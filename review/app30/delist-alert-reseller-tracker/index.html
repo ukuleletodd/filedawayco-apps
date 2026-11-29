@@ -870,7 +870,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
         <label class="field"><span class="l">Est. buyer sales tax (eBay, Etsy, Depop, FB, Whatnot)</span><span class="inp-wrap"><span class="pre">$</span><input id="sTax" inputmode="decimal" value="3.36"></span></label>
       </div>
       <details class="drawer">
-        <summary>Category &amp; fee switches (eBay, Depop Boost, Whatnot $1,500 cap)</summary>
+        <summary>Category &amp; fee switches (eBay category, Depop Boost, Whatnot tier)</summary>
         <div class="inner">
           <div class="grid2">
             <label class="field">
@@ -887,12 +887,14 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
               </select></span><!-- v30: four more eBay category rows, read from ebay.com help id=4822 on 2026-11-29 -->
             </label>
             <label class="field">
-              <span class="l">Whatnot category ($1,500 cap rule)</span>
-              <span class="inp-wrap"><select id="sWnQual">
-                <option value="0">Non-qualifying — Fashion, Home, general (no $1,500 cap — full 8%)</option>
-                <option value="1">Qualifying (TCG/Comics/Toys/Coins/Sports/Bags/Jewelry — 0% over $1,500)</option>
+              <span class="l">Whatnot commission (standard tier unless you type yours)</span>
+              <span class="inp-wrap"><select id="sWnQual"><!-- v30b: Whatnot help centre, read 2026-11-29: standard tier 8%, Coins 4%; the old $1,500 cap was not on the page -->
+                <option value="0.08">Standard tier, most categories (8%)</option>
+                <option value="0.04">Standard tier, Coins (4%)</option>
+                <option value="custom">My own tier rate (type it)</option>
               </select></span>
             </label>
+            <label class="field" id="sWnRateRow" style="display:none"><span class="l">Your Whatnot commission rate (%)</span><span class="inp-wrap"><input id="sWnRate" inputmode="decimal" placeholder="e.g. 7.25" autocomplete="off"></span></label>
           </div>
           <div class="field" style="margin-top:6px">
             <span class="l">Depop (US) listing type</span>
@@ -901,6 +903,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
               <button type="button" data-depop="1" aria-pressed="false">Boosted (+12%)</button>
             </div>
           </div>
+          <p class="cap" style="margin:8px 0 0">Rates in these switches: checked 2026-11-29 on each site's official page. The links are in Where each fee comes from, below the table.</p><!-- v30b -->
         </div>
       </details>
     </div>
@@ -1455,10 +1458,11 @@ function feeFor(platform, price, opts){
     return { fee: fd, buyerPaysLabel: true, note: boost ? "12% Boosted + 3.3%+$0.45 payment fee" : "0% selling fee + 3.3%+$0.45 payment fee" };
   }
   if (p.indexOf("whatnot") >= 0) {
-    var qual = !!opts.whatnotQualifying;
-    var commBase = qual ? Math.min(pr, 1500) : pr;
-    var fw = commBase * 0.08 + tot * 0.029 + 0.30;
-    return { fee: fw, buyerPaysLabel: true, note: qual ? "8% capped at $1,500 + 2.9%+$0.30 full" : "8% full price (no cap) + 2.9%+$0.30" };
+    /* v30b: commission on the item price at the seller's tier rate (standard 8%); the $1,500 cap is gone (not on Whatnot's page, 2026-11-29) */
+    var wr = (opts.whatnotRate != null && isFinite(opts.whatnotRate) && opts.whatnotRate >= 0) ? Number(opts.whatnotRate) : 0.08;
+    var commBase = pr;
+    var fw = commBase * wr + tot * 0.029 + 0.30;
+    return { fee: fw, buyerPaysLabel: true, note: (Math.round(wr * 10000) / 100) + "% commission" + (wr === 0.08 ? " (standard tier)" : (wr === 0.04 ? " (standard tier, Coins)" : " (your tier)")) + " + 2.9%+$0.30 processing" };
   }
   if (p.indexOf("vinted") >= 0) {
     return { fee: 0, buyerPaysLabel: true, note: "$0 seller fee (buyer pays Vinted fee)" };
@@ -1504,11 +1508,11 @@ var EBAY_CATS = [["most","Most categories (13.6%)"],["books","Books, movies & mu
 var FEE_SRC = {
   eBay:     { url: "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822", checked: "2026-11-29", what: "Final value fee by category (13.6% most, 15.3% books/media, 13.25% cards/comics/coins, 8% athletic shoes $150+, bags, jewelry, watches, guitars), 2.35% over $7,500, $0.30 order fee at $10 or less, $0.40 over $10. Charged on the total including shipping and sales tax." },
   Poshmark: { url: "https://poshmark.com/fee_policy", checked: "2026-11-29", what: "$2.95 flat for sales under $15, 20% for sales of $15 and up (US fee policy)." },
-  Mercari:  { url: "https://www.mercari.com/us/help_center/article/169/", checked: "2026-11-29", what: "10% selling fee on the item price plus buyer-paid shipping; no seller payment processing fee (effective January 6, 2025)." },
-  Depop:    { url: "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", checked: "", what: "0% selling fee in the US, 3.3% + $0.45 payment processing, Boosted listings 12%. Not re-checked: the page refused automated reading on 2026-11-29. Check your Depop receipt." },
-  Whatnot:  { url: "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", checked: "", what: "8% commission, 2.9% + $0.30 processing, 0% over $1,500 in qualifying categories. Not re-checked: the page refused automated reading on 2026-11-29. Check Seller Hub." },
+  Mercari:  { url: "https://www.mercari.com/us/help_center/article/169/", checked: "2026-11-29", what: "10% selling fee on the item price plus buyer-paid shipping; no payment processing fee for sellers (page updated 10/23/2026)." },
+  Depop:    { url: "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", checked: "2026-11-29", what: "US: no selling fee; payment processing 3.3% + $0.45 on item price + shipping + taxes; Boosted listings 12% (new listings from 23 March 2026)." },
+  Whatnot:  { url: "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", checked: "2026-11-29", what: "US commission is tiered by category and by your 4-week sales: standard tier 8% in most categories, 4% for Coins (lower tiers are on the page). Commission is on the item price only; processing is 2.9% + $0.30 on the full order incl. buyer-paid shipping and taxes. Page dated November 25, 2026." },
   Vinted:   { url: "https://www.vinted.com/help/373-is-selling-on-vinted-free", checked: "2026-11-29", what: "No fee for listing or selling; the buyer pays the Vinted fee." },
-  Etsy:     { url: "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy", checked: "2026-11-29", what: "$0.20 listing fee and 6.5% transaction fee on the order total incl. shipping: confirmed. The US payment processing fee (3% + $0.25) was not confirmed: etsy.com/legal/etsy-payments refused automated reading on 2026-11-29." },
+  Etsy:     { url: "https://www.etsy.com/legal/etsy-payments/", checked: "2026-11-29", what: "$0.20 listing fee, 6.5% transaction fee on the item price plus shipping and gift wrap (US sales tax excluded; etsy.com/legal/fees, updated Oct 5, 2026), US payment processing 3% + $0.25 on the total incl. tax and shipping (Etsy Payments Policy, updated Nov 24, 2026)." },
   Facebook: { url: "https://www.facebook.com/legal/checkout_terms", checked: "2026-11-29", what: "Shipped Marketplace sales: 10% with a $0.80 minimum, on the whole amount incl. shipping and tax (page last modified May 26, 2026). Local cash sales: no fee." }
 };
 function prettyDate(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return ""; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1]; }
@@ -1631,10 +1635,17 @@ function renderTaxYear(){
     '<p class="cap" style="margin:8px 0 0">' + M.sold + ' sale' + (M.sold === 1 ? '' : 's') + ' dated ' + esc(tyYear) + '. Where an expense belongs on the form depends on your business; these are the lines most resellers use for these categories. Change a category on the expense if it belongs elsewhere.</p>' +
     (notes.length ? '<p class="cap" style="margin:6px 0 0">' + notes.map(esc).join(" ") + '</p>' : '');
 }
+/* v30b: Whatnot commission rate from the Source switch: standard 8%, Coins 4%, or the seller's own tier rate */
+function wnRate(){ var s = document.getElementById("sWnQual"), row = document.getElementById("sWnRateRow"); var v = s ? s.value : "0.08";
+  if (row) row.style.display = v === "custom" ? "" : "none";
+  if (v === "custom") { var r = parseNum((document.getElementById("sWnRate") || {}).value); return r > 0 && r < 100 ? r / 100 : 0.08; }
+  var n = Number(v); return isFinite(n) && n > 0 ? n : 0.08; }
+function feeStamp(pl){ var s = FEE_SRC[pl]; if (!s) return 'not re-checked: no official page recorded';
+  return s.checked ? 'checked ' + esc(s.checked) + ' · <a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">source</a>' : 'not re-checked: ' + esc(s.why || 'page could not be read'); }
 function renderFeeSources(){
   var box = document.getElementById("feeSourcesBox"); if (!box) return;
   box.innerHTML = PLATS.map(function(pl){ var s = FEE_SRC[pl];
-    return '<div class="inv-row"><div><b>' + esc(pl) + '</b> ' + (s.checked ? '<span class="tag good">Checked ' + esc(prettyDate(s.checked)) + '</span>' : '<span class="tag warn">Not re-checked</span>') + '</div><div class="cap" style="margin-top:2px">' + esc(s.what) + '</div><div class="cap" style="margin-top:2px;overflow-wrap:anywhere">Official page: ' + esc(s.url) + '</div></div>';
+    return '<div class="inv-row"><div><b>' + esc(pl) + '</b> ' + (s.checked ? '<span class="tag good">checked ' + esc(s.checked) + '</span>' : '<span class="tag warn">not re-checked</span>') + '</div><div class="cap" style="margin-top:2px">' + esc(s.what) + '</div><div class="cap" style="margin-top:2px;overflow-wrap:anywhere">Official page: <a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a></div></div>';
   }).join("") + '<p class="cap" style="margin:8px 0 0">Marketplaces change fees without notice. Your payout statement is always the real figure.</p>';
 }
 /* v30: offer check, using the Source tab's own shipping, label and tax boxes and the fee engine */
@@ -1648,7 +1659,7 @@ function renderOffer(){
   if (!ss.options.length) { ss.innerHTML = PLATS.map(function(p){ return '<option value="' + p + '">' + p + '</option>'; }).join(""); ss.value = document.getElementById("sSite").value; }
   var offer = parseNum(document.getElementById("ofPrice").value), cost = parseNum(document.getElementById("ofCost").value), min = parseNum(document.getElementById("ofMin").value);
   if (offer <= 0) { out.textContent = "Type an offer to see the fee, what you keep and your profit."; return; }
-  var opts = { ship: parseNum(document.getElementById("sShip").value), tax: parseNum(document.getElementById("sTax").value), label: parseNum(document.getElementById("sLabel").value), ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotQualifying: document.getElementById("sWnQual").value === "1" };
+  var opts = { ship: parseNum(document.getElementById("sShip").value), tax: parseNum(document.getElementById("sTax").value), label: parseNum(document.getElementById("sLabel").value), ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate() };
   var r = offerResult(ss.value, offer, cost, opts);
   var verdict = min > 0 ? (r.profit >= min ? " That clears your " + fmt$(min) + " minimum." : " That is " + fmt$(min - r.profit) + " short of your " + fmt$(min) + " minimum.") : "";
   out.innerHTML = 'Fee <b class="num">' + fmt$(r.fee) + '</b>' + (r.label ? ' · label <b class="num">' + fmt$(r.label) + '</b>' : '') + ' · you keep <b class="num">' + fmt$(r.keep) + '</b> · profit <b class="num" style="color:' + (r.profit < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '">' + fmt$(r.profit) + '</b>.' + esc(verdict);
@@ -1765,7 +1776,7 @@ function renderSource(){
   var tax = parseNum(document.getElementById("sTax").value);
   var target = parseNum(document.getElementById("sTarget").value);
   var site = document.getElementById("sSite").value;
-  var opts = { ship: ship, tax: tax, label: label, targetProfit: target, ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotQualifying: document.getElementById("sWnQual").value === "1" };
+  var opts = { ship: ship, tax: tax, label: label, targetProfit: target, ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate() };
 
   var rows = PLATS.map(function(pl){
     var f = feeFor(pl, price, opts);
@@ -1788,7 +1799,7 @@ function renderSource(){
     var isBest = r.pl === best.pl && price > 0;
     return '<tr' + (isBest ? ' class="best"' : '') + '><td><b>' + esc(r.pl) + '</b>' + (isBest ? ' <span class="tag good">Highest net</span>' : '') + '<div class="cap" style="font-size:12px">' + esc(r.note) + '</div>' +
       /* v30: each row says whether its fee page was confirmed today */
-      '<div class="cap fee30-chk" style="font-size:11.5px">' + (FEE_SRC[r.pl] && FEE_SRC[r.pl].checked ? 'Checked ' + esc(prettyDate(FEE_SRC[r.pl].checked)) + (r.pl === "Etsy" ? ' (payment fee not re-checked)' : '') : 'Not re-checked: confirm in your ' + esc(r.pl) + ' receipt') + '</div></td>' +
+      '<div class="cap fee30-chk" style="font-size:11.5px">' + feeStamp(r.pl) + '</div></td>' +
       '<td class="r num">' + fmt$(r.fee) + '</td><td class="r num">' + fmt$(r.lbl) + '</td><td class="r num"><b>' + fmt$(r.keep) + '</b></td><td class="r num">' + fmt$(r.mb) + '</td></tr>';
   }).join("");
   renderOffer(); /* v30 */
@@ -2436,7 +2447,7 @@ function switchTab(t){
 /* v26: the price check's $40 / $10 are sample numbers: set with the sample, emptied when it is cleared */
 function setSrc26(pr, tg){ var a = document.getElementById("sPrice"), b = document.getElementById("sTarget"); if (a) a.value = pr; if (b) b.value = tg; try { renderSource(); } catch(e){} }
 setTimeout(function(){ if (state.sample && !document.getElementById("sPrice").value) setSrc26("40", "10"); }, 0);
-["sPrice","sTarget","sShip","sLabel","sTax","sSite","sEbayCat","sWnQual"].forEach(function(id){
+["sPrice","sTarget","sShip","sLabel","sTax","sSite","sEbayCat","sWnQual","sWnRate"].forEach(function(id){
   var el = document.getElementById(id);
   el.addEventListener("input", renderSource);
   el.addEventListener("change", renderSource);
@@ -4980,7 +4991,7 @@ var FAQ_APP = {
  ['How does the delist alert work?', 'When you mark an item sold on one site, Still live on other sites lists where it is still posted, so you can take it down before it sells twice.'],
  ['Does it delist for me?', 'No. It does not log in to your marketplaces. It tells you which listings to remove, and you take them down yourself.'],
  ['Can any app delist automatically?', 'Yes, but only paid cross-listing apps that connect to your shop accounts. A file on your device cannot sign in to eBay or Poshmark, so this tool does the remembering instead: the delist list shows every site where a sold item is still up.'],
- ['Are the fees current?', 'Fees use each marketplace\u2019s published rules, with switches for eBay category, Depop Boost and the Whatnot cap. On Source, open Where each fee comes from: each site shows its official page and the date it was last checked, or says it was not re-checked.'],
+ ['Are the fees current?', 'Fees use each marketplace\u2019s published rules, with switches for eBay category, Depop Boost and your Whatnot tier. Every fee row ends with the date it was checked and a link to the official page. Marketplaces change fees, so your payout is always the real number.'],
  ['What if my payout shows a different fee?', 'Your payout is the real number. When you mark an item sold, type the fee the site charged in Fee the site charged. You can also change the fee on any sale in the sales log, and a sales report with a fee column uses the report\u2019s fee.'],
  ['Can I import my sales?', 'Yes. Use Import a sales report CSV, or paste rows copied from a spreadsheet. You see every row first, can change how the columns were matched, and repeats are skipped before anything is saved.'],
  ['Can I bring in my inventory spreadsheet?', 'Yes. On Inventory, open Import inventory CSV. Choose a file or paste rows straight from Excel or Google Sheets, check the column matching and the preview, then tap Import. SKUs you already have, and rows repeated in the file, are skipped.'],
