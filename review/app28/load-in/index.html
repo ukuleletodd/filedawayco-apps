@@ -1590,6 +1590,27 @@ function loadState(){
   return defaultState();
 }
 var state = loadState();
+/* v28: the user's nearest real call leads Home. On open: the earliest real saved call dated today or later, else the real call already open, else the most recently changed real call. During a visit the switch happens only when a new real call appears (a call you opened by hand stays open). The sample call never outranks a real one. */
+function fa28Real(){ return (state.calls || []).filter(function(x){ return x && !x.sample; }); }
+function fa28When(c){ var d = (c && c.call && c.call.callDate) || ''; return d ? d + 'T' + ((c.call.callClock) || '00:00') : ''; }
+var fa28N = fa28Real().length;
+function fa28Pick(onLoad){
+  var R = fa28Real(), grew = R.length > fa28N; fa28N = R.length; if (!R.length) return false;
+  var act = state.activeCallId ? state.calls.filter(function(x){ return x.id === state.activeCallId; })[0] : null;
+  if (!act && callHasData(state.call) && !state.sample) return false;
+  if (!onLoad && !grew && !(act && act.sample)) return false;
+  if (!onLoad && act && !act.sample && !grew) return false;
+  var today = todayIso(), up = R.filter(function(c){ var w = fa28When(c); return w && w.slice(0, 10) >= today; }).sort(function(a, b){ return fa28When(a).localeCompare(fa28When(b)); })[0];
+  var pick = up || (act && !act.sample ? act : R.slice().sort(function(a, b){ return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); })[0]);
+  if (!onLoad && grew && act && !act.sample && !up) return false;
+  if (!pick || pick.id === state.activeCallId) return false;
+  if (act) syncActiveCallToList();
+  state.activeCallId = pick.id; state.call = Object.assign(emptyCall(), clone(pick.call || {})); state.checks = clone(pick.checks || {}); state.scheduleStart = pick.scheduleStart || '06:00'; state.scheduleSteps = clone(pick.scheduleSteps || []);
+  return true;
+}
+try { if (fa28Pick(true)) persist(); } catch(e){}
+/* the sample call steps aside on Home once you have any real call or logged gig of your own */
+window.__LI28 = { pick: fa28Pick, yieldHero: function(){ var act = state.activeCallId ? state.calls.filter(function(x){ return x.id === state.activeCallId; })[0] : null; if (!act || !act.sample) return false; return fa28Real().length > 0 || (state.gigLog || []).some(function(g){ return g && !g.sample; }); } };
 function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
 
 /* v25: the call's date and time (from the calendar row) are saved with the call, so backups and restores keep them (Muse load-in #2) */
@@ -2214,7 +2235,7 @@ function guessDeptFromRole(role){
   return "Stagehand";
 }
 
-function renderAll(){ try { var d0 = document.getElementById("icsDate"), t0 = document.getElementById("icsTime"); if (state.call && state.call.callDate && d0) d0.value = state.call.callDate; if (state.call && state.call.callClock && t0) t0.value = state.call.callClock; } catch(e){} renderBanner(); syncCallInputs(); renderPhoneActions(); renderCallsList(); renderSchedule(); renderChecklist(); renderGigLog(); renderChain(); renderAvCalcs(); renderConnectors(); renderLoop(); renderGlossary(); renderPrintCard(); }
+function renderAll(){ try { if (fa28Pick(false)) persist(); } catch(e){} try { var d0 = document.getElementById("icsDate"), t0 = document.getElementById("icsTime"); if (state.call && state.call.callDate && d0) d0.value = state.call.callDate; if (state.call && state.call.callClock && t0) t0.value = state.call.callClock; } catch(e){} renderBanner(); syncCallInputs(); renderPhoneActions(); renderCallsList(); renderSchedule(); renderChecklist(); renderGigLog(); renderChain(); renderAvCalcs(); renderConnectors(); renderLoop(); renderGlossary(); renderPrintCard(); }
 /* v26: Import shifts from a calendar .ics (Lasso / Google / Apple). Same parser and rules as Crew Kit (crew2): file or link, CORS fallback, UID de-dupe, update on re-import, preview first. Confirmed shifts are ticked; pending (tentative) ones start unticked; cancelled ones are skipped. No server, no live sync. */
 function icsDate26(v){ if (!v) return null; var m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/); if (!m) return null; var d; if (!m[4]) return { date: m[1] + '-' + m[2] + '-' + m[3], time: '', allDay: true };
   if (m[7]) d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])); else d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
@@ -3099,9 +3120,9 @@ var WIZ = function(label){ return { label: label, wizard: true, icon: '✎' }; }
 FAA_P['load-in'] = function(){ return {
   sampleText: 'This is a made-up sample call.', trust: 'Works offline. Your info stays on this device. No account.',
   one: 'Your pocket guide for an event call: what to bring, who to ask, what to say on the radio, and the words you will hear.',
-  kicker: function(q){ return q.v('#cVenue') ? 'Your call: ' + q.v('#cVenue') : 'Your next call'; },
-  big: function(q){ var m = q.t('#chkProg').match(/(\d+)\s*\/\s*(\d+)/); return m ? m[1] + ' of ' + m[2] + ' ready' : q.t('#chkProg'); },
-  sub: function(q){ var a = []; if (q.v('#cTime')) a.push('Call ' + q.v('#cTime')); if (q.v('#cLead')) a.push('ask for ' + q.v('#cLead')); if (q.v('#cRole')) a.push('you are ' + q.v('#cRole')); return (a.length ? a.join(' · ') + '. ' : '') + 'Tick the checklist as you pack and work.'; },
+  kicker: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Your next call'; return q.v('#cVenue') ? 'Your call: ' + q.v('#cVenue') : 'Your next call'; },
+  big: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Ready in 3 questions'; var m = q.t('#chkProg').match(/(\d+)\s*\/\s*(\d+)/); return m ? m[1] + ' of ' + m[2] + ' ready' : q.t('#chkProg'); },
+  sub: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Add your next real call (venue, call time, your lead) and it leads here. The sample call steps aside now that you have your own entries.'; var a = []; if (q.v('#cTime')) a.push('Call ' + q.v('#cTime')); if (q.v('#cLead')) a.push('ask for ' + q.v('#cLead')); if (q.v('#cRole')) a.push('you are ' + q.v('#cRole')); return (a.length ? a.join(' · ') + '. ' : '') + 'Tick the checklist as you pack and work.'; },
   isEmpty: function(q){ return !q.v('#cVenue') && !/[1-9]/.test(q.t('#chkProg').split('/')[0]); },
   stats: [['Checklist', function(q){ return q.t('#chkProg'); }], ['Radio phrases', function(){ return '8 cards'; }], ['Crew terms', function(){ return '27 words'; }]],
   actions: [WIZ('Set up my call (3 questions)'), { label: 'What to say on the radio', tab: 'comms', icon: '📻' }],
