@@ -973,7 +973,9 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       </div>
       <div class="prog-track" aria-hidden="true"><div class="prog-fill" id="bHeroBar" style="width:0%"></div></div>
       <div class="cap num" id="bHeroBarLabel" style="color:#E2EFE8;margin-top:6px">0% of real total paid so far</div>
+      <div class="cap num" id="fa30PaidNote" style="color:#E2EFE8;margin-top:4px" hidden></div><!-- v30b: where "Paid so far" comes from -->
     </div>
+    <div id="fa30LinkOfferB"></div><!-- v30b: offer to link old payments to budget lines -->
 
     <div class="card" id="budgetChartsCard">
       <h2>Budget charts</h2>
@@ -1288,6 +1290,8 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
           <label class="field"><span class="l">Due date</span><span class="inp-wrap"><input type="date" id="pDate" required></span></label>
           <label class="field"><span class="l">Amount ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="pAmt" inputmode="decimal" required placeholder="1500"></span></label>
         </div>
+        <label class="field" style="margin-top:8px"><span class="l">Counts toward (budget line)</span><span class="inp-wrap"><select id="pBid"><option value="">Not linked</option></select></span></label><!-- v30b -->
+        <p class="cap" style="margin:4px 0 0">When this payment is marked paid, it adds to that budget line’s Paid amount, so Home and Budget show one “Paid so far”.</p>
         <label class="field" style="margin-top:8px"><span class="l">Note or check / confirmation # (optional)</span><span class="inp-wrap"><input id="pNote" placeholder="e.g. Check #1042 or card on file" autocomplete="off"></span></label>
         <button type="submit" class="btn sec full" style="margin-top:10px">Add payment reminder</button>
       </form>
@@ -1677,9 +1681,10 @@ function sampleState(){
       { id:"c-s10", phase:"Day-of", cat:"Timeline", daysBefore:0, dueDate:wd, title:"Hand printed Day-Of sheet & rings to coordinator", done:false, doneDate:"", note:"", sample:true }
     ],
     payments:[
-      { id:"p-s1", vendor:"Willow Creek Barn — booking deposit", date:"2026-11-15", amount:3500, paid:true, paidDate:"2026-11-15", note:"ACH transfer #4812", sample:true },
-      { id:"p-s2", vendor:"Cedar & Light Catering — menu deposit", date:"2027-06-18", amount:4800, paid:false, paidDate:"", note:"Check or ACH", sample:true },
-      { id:"p-s3", vendor:"Oak Photo Studio — final balance", date:"2027-08-18", amount:2400, paid:false, paidDate:"", note:"Due 30 days before wedding", sample:true }
+      { id:"p-s1", vendor:"Willow Creek Barn — booking deposit", date:"2026-11-15", amount:3500, paid:true, paidDate:"2026-11-15", note:"ACH transfer #4812", sample:true, bid:"b-s1" },
+      { id:"p-s2", vendor:"Cedar & Light Catering — menu deposit", date:"2027-06-18", amount:4800, paid:false, paidDate:"", note:"Check or ACH", sample:true, bid:"b-s2" },
+      { id:"p-s3", vendor:"Oak Photo Studio — final balance", date:"2027-08-18", amount:2400, paid:false, paidDate:"", note:"Due 30 days before wedding", sample:true, bid:"b-s3" }
+      /* v30b: sample payments count toward their budget lines (bid). No total changes: the $3,500 deposit is already inside the Venue line's $3,500 paid. */
     ],
     kit:{
       photos:[
@@ -2049,6 +2054,8 @@ function renderBudget(){
   document.getElementById("bOutPlanSub").textContent = "Planned " + fmt$(s.estTotal) + (s.cap > 0 ? " · Budget cap " + fmt$(s.cap) : "");
   document.getElementById("bOutLeft").textContent = fmt$(s.leftTotal);
   document.getElementById("bOutPaidSub").textContent = "Paid so far " + fmt$(s.paidTotal) + " (" + s.paidPct + "%)";
+  var pn30 = document.getElementById("fa30PaidNote"); if (pn30) { var pt30 = paidNote30(); pn30.textContent = pt30; pn30.hidden = !pt30; } /* v30b */
+  try { if (window.FA30 && window.FA30.offer) window.FA30.offer(); } catch(e){}
   var bar = document.getElementById("bHeroBar");
   bar.style.width = s.paidPct + "%";
   bar.className = "prog-fill" + (s.target > 0 && s.diff < 0 ? " alert" : "");
@@ -2102,6 +2109,7 @@ function renderBudget(){
           '<label class="field"><span class="l">Actual ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="beAct" inputmode="decimal" value="' + esc(a) + '"></span></label>' +
           '<label class="field"><span class="l">Paid ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="bePaid" inputmode="decimal" value="' + esc(p) + '"></span></label>' +
         '</div>' +
+        (linkedPaid30(x.id) > 0 ? '<p class="cap" style="margin:4px 0 0">Paid includes ' + fmt$2(linkedPaid30(x.id)) + ' from paid payments on your schedule.</p>' : '') + /* v30b */
         '<label class="field" style="margin-top:8px"><span class="l">Vendor or note</span><span class="inp-wrap"><input id="beNote" value="' + esc(x.note || "") + '"></span></label>' +
         '<div class="btn-row">' +
           '<button type="button" class="btn" data-bsave="' + i + '">Save changes</button>' +
@@ -2130,6 +2138,7 @@ function renderBudget(){
         '<div><span>Paid (' + pct + '%)</span><b>' + fmt$(p) + '</b></div>' +
       '</div>' +
       '<div class="prog-track" aria-hidden="true"><div class="prog-fill' + (delta > 0 && e > 0 ? ' warn' : '') + '" style="width:' + pct + '%"></div></div>' +
+      lineSched30(x) + /* v30b: what is on the payment schedule for this line, and Split into payments */
       editHtml +
     '</div>';
   }).join("");
@@ -2932,7 +2941,10 @@ function renderDayOf(){
   var ob = document.getElementById("payOwedBar");
   if (ob) {
     ob.innerHTML = '<span class="tag ' + (owed > 0 ? 'warn' : 'good') + ' num" style="padding:6px 10px;font-size:13.5px">Still owed ' + fmt$2(owed).replace(/\.00$/, "") + '</span>' +
-      (paidTot > 0 ? '<span class="tag good num" style="padding:6px 10px;font-size:13.5px">Paid ' + fmt$2(paidTot).replace(/\.00$/, "") + '</span>' : '');
+      (paidTot > 0 ? '<span class="tag good num" style="padding:6px 10px;font-size:13.5px">Paid on schedule ' + fmt$2(paidTot).replace(/\.00$/, "") + '</span>' : ''); /* v30b: "on schedule", so it is not read as the budget's Paid so far */
+  }
+  var pbS = document.getElementById("pBid"); /* v30b: Counts toward picker, kept in step with the budget lines */
+  if (pbS) { var keep30 = lineById30(pbS.value) ? pbS.value : ""; pbS.innerHTML = bidOptions30(keep30); pbS.value = keep30;
   }
   renderPayCharts(pays, paidTot, owed);
   var pb = document.getElementById("payList");
@@ -2954,6 +2966,7 @@ function renderDayOf(){
             '<label class="field"><span class="l">Date paid (optional)</span><span class="inp-wrap"><input type="date" id="pePaidDate" value="' + esc(p.paidDate || "") + '"></span></label>' +
             '<label class="field"><span class="l">Note / check #</span><span class="inp-wrap"><input id="peNote" value="' + esc(p.note || "") + '"></span></label>' +
           '</div>' +
+          '<label class="field" style="margin-top:8px"><span class="l">Counts toward (budget line)</span><span class="inp-wrap"><select id="peBid">' + bidOptions30(lineById30(p.bid) ? p.bid : "") + '</select></span></label>' + /* v30b */
           '<div class="btn-row">' +
             '<button type="button" class="btn" data-psave="' + i + '">Save payment</button>' +
             '<button type="button" class="btn sec" data-pcancel="1">Cancel</button>' +
@@ -2963,7 +2976,8 @@ function renderDayOf(){
         '<div style="min-width:0;flex:1"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><b>' + esc(p.vendor) + '</b>' +
         (isPaid ? '<span class="tag good">Paid' + (p.paidDate ? ' · ' + esc(p.paidDate) : '') + '</span>' : '<span class="tag warn">Still owed</span>') +
         (p.sample ? '<span class="tag warn">SAMPLE</span>' : '') + '</div>' +
-        '<div class="cap num">' + (p.date ? 'Due ' + esc(p.date) : 'No due date yet (tap Edit to add it)') + ' · <b>' + fmt$2(pAmtV) + '</b>' + (p.note ? ' · ' + esc(p.note) : '') + '</div></div>' +
+        '<div class="cap num">' + (p.date ? 'Due ' + esc(p.date) : 'No due date yet (tap Edit to add it)') + ' · <b>' + fmt$2(pAmtV) + '</b>' + (p.note ? ' · ' + esc(p.note) : '') + '</div>' +
+        '<div class="cap" data-fa30bid="' + i + '">' + (lineById30(p.bid) ? 'Counts toward ' + esc(lineById30(p.bid).cat) : 'Not linked to a budget line') + '</div></div>' + /* v30b */
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
         '<button type="button" class="btn' + (isPaid ? '' : ' sec') + '" data-togpay="' + i + '" aria-pressed="' + String(isPaid) + '" aria-label="' + (isPaid ? 'Paid: ' + esc(p.vendor) + ', mark still owed' : 'Mark paid: ' + esc(p.vendor)) + '" style="min-height:44px;padding:0 12px;font-size:13px">' + (isPaid ? 'Paid' : 'Mark paid') + '</button>' +
         '<span class="ord-btns">' +
@@ -3207,7 +3221,9 @@ document.addEventListener("click", function(e){
       item.group = document.getElementById("beGroup").value === "guest" ? "guest" : "fixed";
       item.est = parseNum(document.getElementById("beEst").value);
       item.actual = parseNum(document.getElementById("beAct").value);
-      item.paid = parseNum(document.getElementById("bePaid").value);
+      var lp30 = linkedPaid30(item.id), np30 = parseNum(document.getElementById("bePaid").value);
+      if (np30 < lp30 - 0.004) { showToast("This line has " + fmt$2(lp30) + " of paid payments on your schedule, so Paid can’t be less than that. To lower it, mark a payment unpaid in Payments."); return; } /* v30b */
+      item.paid = np30;
       item.note = document.getElementById("beNote").value.trim();
       item.sample = false;
       if (state.sample) leaveSample26();
@@ -3215,11 +3231,12 @@ document.addEventListener("click", function(e){
       persist(); renderBanner(); renderBudget(); showToast("Budget item updated.");
     }
   } else if (t.dataset.rmb != null) {
-    var rbi = +t.dataset.rmb, snapB = clone(state.budgetItems || []);
+    var rbi = +t.dataset.rmb, snapB = clone(state.budgetItems || []), snapBP = clone(state.payments || []);
+    var rid30 = (state.budgetItems[rbi] || {}).id; if (rid30) (state.payments || []).forEach(function(p){ if (p.bid === rid30) p.bid = ""; }); /* v30b: its payments stay, unlinked */
     state.budgetItems.splice(rbi, 1);
     if (budgetEditIdx === rbi) budgetEditIdx = -1; else if (budgetEditIdx > rbi) budgetEditIdx -= 1;
-    persist(); renderBanner(); renderBudget();
-    showToast("Budget item removed.", function(){ state.budgetItems = snapB; persist(); renderBanner(); renderBudget(); });
+    persist(); renderBanner(); renderBudget(); renderDayOf();
+    showToast("Budget item removed.", function(){ state.budgetItems = snapB; state.payments = snapBP; persist(); renderBanner(); renderBudget(); renderDayOf(); });
   } else if (t.id === "bSyncGuestsBtn") {
     var itemsB = state.budgetItems || [];
     if (!itemsB.length) { showToast("Add budget items first."); return; }
@@ -3678,7 +3695,7 @@ document.addEventListener("click", function(e){
       state.payments[tiP].paidDate = state.payments[tiP].paid ? (state.payments[tiP].paidDate || todayISO()) : "";
       state.payments[tiP].sample = false;
       /* v30: a payment made by "Start my budget" is linked to its budget line (bid); paying it moves the line's Paid figure too */
-      if (state.payments[tiP].bid) { var bi30 = (state.budgetItems || []).filter(function(x){ return x.id === state.payments[tiP].bid; })[0]; if (bi30) { bi30.paid = Math.max(0, Math.round((parseMoney(bi30.paid) + (state.payments[tiP].paid ? 1 : -1) * parseMoney(state.payments[tiP].amount)) * 100) / 100); renderBudget(); } }
+      if (lineById30(state.payments[tiP].bid)) { adjLine30(state.payments[tiP].bid, (state.payments[tiP].paid ? 1 : -1) * parseMoney(state.payments[tiP].amount)); renderBudget(); } /* v30b: any linked payment */
       if (state.sample) leaveSample26();
       persist(); renderBanner(); renderDayOf();
       var nb = document.querySelector('#payList [data-togpay="' + tiP + '"]');
@@ -3699,11 +3716,17 @@ document.addEventListener("click", function(e){
     if (pItem) {
       var pv = document.getElementById("peVendor").value.trim();
       if (!pv) { showToast("Enter a vendor name."); return; }
+      var old30 = { paid: !!pItem.paid, amt: parseMoney(pItem.amount), bid: lineById30(pItem.bid) ? pItem.bid : "" };
       pItem.vendor = pv;
       pItem.date = document.getElementById("peDate").value || pItem.date;
       pItem.amount = parseNum(document.getElementById("peAmt").value);
       pItem.paidDate = document.getElementById("pePaidDate").value || "";
       if (pItem.paidDate && !pItem.paid) pItem.paid = true;
+      /* v30b: keep the budget line's Paid in step with a paid, linked payment (amount, link or paid state changed) */
+      var peB = document.getElementById("peBid"); if (peB) pItem.bid = lineById30(peB.value) ? peB.value : "";
+      if (old30.paid && old30.bid) adjLine30(old30.bid, -old30.amt);
+      if (pItem.paid && pItem.bid) adjLine30(pItem.bid, parseMoney(pItem.amount));
+      renderBudget();
       pItem.note = document.getElementById("peNote").value.trim();
       pItem.sample = false;
       if (state.sample) leaveSample26();
@@ -3711,11 +3734,12 @@ document.addEventListener("click", function(e){
       persist(); renderBanner(); renderDayOf(); showToast("Payment updated.");
     }
   } else if (t.dataset.rmpay != null) {
-    var pi = +t.dataset.rmpay, snapP = clone(state.payments);
+    var pi = +t.dataset.rmpay, snapP = clone(state.payments), snapPB = clone(state.budgetItems || []);
+    var rp30 = state.payments[pi]; if (rp30 && rp30.paid && lineById30(rp30.bid)) adjLine30(rp30.bid, -parseMoney(rp30.amount)); /* v30b: a removed paid payment leaves its line's Paid */
     state.payments.splice(pi, 1);
     if (payEditIdx === pi) payEditIdx = -1; else if (payEditIdx > pi) payEditIdx -= 1;
-    persist(); renderBanner(); renderDayOf();
-    showToast("Payment removed.", function(){ state.payments = snapP; persist(); renderBanner(); renderDayOf(); });
+    persist(); renderBanner(); renderDayOf(); renderBudget();
+    showToast("Payment removed.", function(){ state.payments = snapP; state.budgetItems = snapPB; persist(); renderBanner(); renderDayOf(); renderBudget(); });
   } else if (t.id === "payPrintBtn") {
     var pList = state.payments || [];
     var pPaid = pList.reduce(function(s, p){ return s + (p.paid ? parseMoney(p.amount) : 0); }, 0);
@@ -4099,8 +4123,9 @@ document.getElementById("chkForm").addEventListener("submit", function(ev){
 document.getElementById("payForm").addEventListener("submit", function(ev){
   ev.preventDefault();
   if (state.sample) leaveSample26();
-  state.payments.push({ id:"p-"+Date.now(), vendor:document.getElementById("pVendor").value.trim(), date:document.getElementById("pDate").value, amount:parseNum(document.getElementById("pAmt").value), paid:false, paidDate:"", note:(document.getElementById("pNote") ? document.getElementById("pNote").value.trim() : ""), sample:false });
-  ev.target.reset(); persist(); renderBanner(); renderDayOf(); showToast("Payment reminder added.");
+  var bid30 = (document.getElementById("pBid") || {}).value || ""; /* v30b: Counts toward */
+  state.payments.push({ id:"p-"+Date.now(), vendor:document.getElementById("pVendor").value.trim(), date:document.getElementById("pDate").value, amount:parseNum(document.getElementById("pAmt").value), paid:false, paidDate:"", note:(document.getElementById("pNote") ? document.getElementById("pNote").value.trim() : ""), sample:false, bid: lineById30(bid30) ? bid30 : "" });
+  ev.target.reset(); var pb30 = document.getElementById("pBid"); if (pb30) { pb30.value = ""; pb30.removeAttribute("data-touched"); } persist(); renderBanner(); renderDayOf(); renderBudget(); showToast("Payment reminder added.");
 });
 document.getElementById("tlForm").addEventListener("submit", function(ev){
   ev.preventDefault();
@@ -4169,10 +4194,46 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 });
 
 window.__WED = { parseMoney:parseMoney, computeQuote:computeQuote, computeGuestMath:computeGuestMath, computeBudgetSummary:computeBudgetSummary, computeSeatingSummary:computeSeatingSummary, computeChecklistSummary:computeChecklistSummary, scanQuoteText:scanQuoteText, buildPaymentsICS:buildPaymentsICS, buildChecklistICS:buildChecklistICS };
+/* ---------- v30b: one truth for "Paid so far" ----------
+   A payment can count toward one budget line (p.bid = line id). When a linked payment is paid, its amount is part of that
+   line's Paid; marking it unpaid, editing its amount, re-linking or removing it moves the line's Paid with it. A line's Paid
+   can never be less than its paid linked payments. Whatever is left of a line's Paid was typed by hand. */
+function r2_30(n){ return Math.round((+n || 0) * 100) / 100; }
+function lineById30(id){ if (!id) return null; var L = state.budgetItems || []; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+function ensureIds30(){ (state.budgetItems || []).forEach(function(x, i){ if (!x.id) x.id = "b-" + Date.now().toString(36) + "-" + i; }); }
+function linkedPaid30(id){ return r2_30((state.payments || []).reduce(function(a, p){ return a + (p.paid && p.bid === id ? parseMoney(p.amount) : 0); }, 0)); }
+function adjLine30(id, d){ var x = lineById30(id); if (x) x.paid = Math.max(0, r2_30(parseMoney(x.paid) + d)); }
+function bidOptions30(sel){ ensureIds30(); return '<option value="">Not linked</option>' + (state.budgetItems || []).map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.cat) + '</option>'; }).join(""); }
+function vKey30(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9&]+/g, " ").replace(/\s+/g, " ").trim(); }
+function payVendor30(v){ return vKey30(String(v || "").split(/\s+[—–-]\s+/)[0]); }
+function lineKeys30(x){ var k = [], m = /\(([^)]+)\)/.exec(x.cat || ""); if (m) k.push(vKey30(m[1])); if (x.note) k.push(vKey30(String(x.note).split(/\s+[—–-]\s+/)[0])); return k.filter(function(s){ return s.length >= 3; }); }
+function matchLines30(vendor){ var v = payVendor30(vendor); if (v.length < 3) return []; return (state.budgetItems || []).filter(function(x){ return lineKeys30(x).some(function(k){ return v.indexOf(k) >= 0 || k.indexOf(v) >= 0; }); }); }
+function paidParts30(){ var L = state.budgetItems || [], total = r2_30(L.reduce(function(a, x){ return a + parseMoney(x.paid); }, 0)), linked = 0, unlinked = 0, un = 0;
+  (state.payments || []).forEach(function(p){ if (!p.paid) return; var a = parseMoney(p.amount); if (lineById30(p.bid)) linked += a; else { unlinked += a; un++; } });
+  linked = r2_30(linked); return { total: total, linked: linked, hand: r2_30(Math.max(0, total - linked)), unlinked: r2_30(unlinked), unlinkedN: un }; }
+function paidNote30(){ var P = paidParts30(), s = "";
+  if (P.total > 0) { if (P.linked > 0 && P.hand > 0) s = "Paid so far " + fmt$(P.total) + ": " + fmt$(P.linked) + " from paid payments on your schedule and " + fmt$(P.hand) + " typed on budget lines.";
+    else if (P.linked > 0) s = "Paid so far " + fmt$(P.total) + " all comes from paid payments on your schedule.";
+    else s = "Paid so far " + fmt$(P.total) + " was typed on budget lines; none of it is a paid payment on your schedule yet."; }
+  if (P.unlinked > 0) s += (s ? " " : "") + fmt$(P.unlinked) + " of paid payments " + (P.unlinkedN === 1 ? "is" : "are") + " not linked to a budget line, so " + (P.unlinkedN === 1 ? "it is" : "they are") + " not in this figure.";
+  return s; }
+/* existing payments that match exactly one line are offered as links (never linked silently). Totals do not move: a paid one is
+   offered only when the line's Paid already covers it. */
+function linkOffers30(){ ensureIds30(); var skip = state.linkSkip || {}, extra = {}, out = [];
+  (state.payments || []).forEach(function(p, i){ if (lineById30(p.bid) || skip[p.id]) return; var m = matchLines30(p.vendor); if (m.length !== 1) return; var x = m[0], a = parseMoney(p.amount);
+    if (p.paid) { var have = linkedPaid30(x.id) + (extra[x.id] || 0); if (parseMoney(x.paid) + 0.004 < have + a) return; extra[x.id] = (extra[x.id] || 0) + a; }
+    out.push({ i: i, id: p.id, bid: x.id, vendor: p.vendor, cat: x.cat, amount: a, paid: !!p.paid }); });
+  return out; }
+function applyLinks30(list){ list.forEach(function(o){ var p = state.payments[o.i]; if (p && p.id === o.id) p.bid = o.bid; }); persist(); renderAll(); }
+function skipLinks30(list){ state.linkSkip = state.linkSkip || {}; list.forEach(function(o){ state.linkSkip[o.id] = 1; }); persist(); renderAll(); }
+function lineSched30(x){ if (!x.id) return ""; var P = (state.payments || []).filter(function(p){ return p.bid === x.id; }), un = P.filter(function(p){ return !p.paid; }), lp = linkedPaid30(x.id), ow = r2_30(un.reduce(function(a, p){ return a + parseMoney(p.amount); }, 0));
+  return '<div class="fa30-ls" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px"><span class="cap" data-fa30ls="' + esc(x.id) + '">' + (P.length ? (lp > 0 ? 'Paid includes ' + fmt$2(lp) + ' from the schedule. ' : '') + (un.length ? un.length + ' payment' + (un.length === 1 ? '' : 's') + ' still due (' + fmt$2(ow) + ')' : 'Nothing still due on the schedule') : 'No payments scheduled for this line') + '</span>' +
+    '<button type="button" class="btn sec" data-fa30split="' + esc(x.id) + '" style="min-height:44px;padding:0 12px;font-size:13px">Split into payments</button></div>'; }
 /* v30: read/write hooks for the v30 home blocks (budget start, next payment, how-it-adds-up, guest import). The math functions above are unchanged. */
 window.__WED.st = function(){ return state; };
 window.__WED.setSt = function(s){ state = normalizeState(s); persist(); renderAll(); };
 window.__WED.save = function(){ persist(); renderAll(); };
+window.__WED.paid = { line: lineById30, linked: linkedPaid30, adj: adjLine30, parts: paidParts30, note: paidNote30, match: matchLines30, offers: linkOffers30, apply: applyLinks30, skip: skipLinks30, ids: ensureIds30 }; /* v30b */
 window.__WED.toast = showToast; window.__WED.clone = clone; window.__WED.heads = guestHeads; window.__WED.rsvp = guestRsvp; window.__WED.today = todayISO;
 renderAll();
 })();
@@ -5200,7 +5261,7 @@ var BLOCK5 = {
     var paid = P.filter(function(p){ return p.paid; }).reduce(function(a, p){ return a + (+p.amount || 0); }, 0), owed = P.filter(function(p){ return !p.paid; }).reduce(function(a, p){ return a + (+p.amount || 0); }, 0);
     var nx = P.filter(function(p){ return !p.paid; }).sort(function(a, b){ return String(a.date || '9999').localeCompare(String(b.date || '9999')); /* v30: undated payments last */ }).slice(0, 3).map(function(p, i){ return { q: fdate(p.date).split(',')[0] || '–', a: p.vendor || 'Payment', s: fdate(p.date).split(', ')[1] || '', v: money(+p.amount || 0), nx: !i }; });
     var meals = [['Meal choice 1', n(g.m1)], ['Meal choice 2', n(g.m2)], ['Meal choice 3', n(g.m3)], ['Kids', n(g.mKid)], ['Vendors', n(g.mVen)]];
-    return (paid + owed ? split('Vendor payments', [['Paid', paid], ['Still to pay', owed]], owed ? money(owed) + ' still to pay across ' + P.filter(function(p){ return !p.paid; }).length + ' payments' : 'All vendor payments are paid') : '') + list('Next payments due', nx) +
+    return (paid + owed ? split('Payment schedule', [['Paid on schedule', paid], ['Still to pay', owed]], /* v30b: named apart from the budget's one "Paid so far" */ owed ? money(owed) + ' still to pay across ' + P.filter(function(p){ return !p.paid; }).length + ' payments' : 'All vendor payments are paid') : '') + list('Next payments due', nx) +
       bars('Guest list by tier', [['Must invite', n(g.tierA), String(n(g.tierA))], ['Likely', n(g.tierB), String(n(g.tierB))], ['If room', n(g.tierC), String(n(g.tierC))]]) + bars('Meal counts for the caterer', meals.map(function(m){ return [m[0], m[1], String(m[1])]; })); },
   'freelancer-money-system': function(){ var S = st(), I = S.invoices || [], E = S.expenses || [], y = String(new Date().getFullYear()), M = {};
     I.forEach(function(v){ var d = String(v.paidDate || ''); if (d.slice(0, 4) === y) { var k = +d.slice(5, 7); M[k] = M[k] || [0, 0]; M[k][0] += +v.paid || 0; } });
@@ -5770,6 +5831,8 @@ var FAQ_APP = {
  ['How can I check the totals?', 'Tap Show how it adds up on Home, or How the total adds up in Budget. Every line is listed with the sum under it, so you can check each total with a calculator.'],
  ['What does cost per guest mean?', 'Your whole wedding total divided by your planned guest count. Each extra guest is different: it only counts the per-guest costs, like food and rentals, so it shows what one more guest adds.'],
  ['How do I import my guest list?', 'Tap Import my guest list. Paste rows from a spreadsheet, a contacts export or your notes, or choose a CSV file. You see every guest before anything is saved. Plus-ones and households are counted, and names already on your list are skipped.'],
+ ['Why do Paid so far and my payments differ?', 'Each payment can count toward one budget line (Counts toward, in Payments). When it is marked paid, it adds to that line’s Paid. Home and Budget then show one Paid so far, with a line under it saying how much came from paid payments and how much was typed on budget lines. If older payments match a line, Home offers to link them; nothing is linked until you tap Link them.'],
+ ['Can I split a vendor into several payments?', 'Yes. In Budget, tap Split into payments on a line, or tap Split the balance into payments in Start my budget. Pick 2 to 12 payments, equal or your own amounts, and the first date: every month, every 2 weeks, or pick each date. Save turns on only when the payments add up to the amount to the cent. Doing it again replaces only the unpaid payments; paid ones stay.'],
  ['Can I use another currency?', 'Yes. Tap Add, then Currency symbol, and pick €, £ or any symbol, before or after the amount. Amounts, prints and exports all use it. Nothing is converted: type your prices in the currency you pick.'],
  ['Can I set an RSVP deadline?', 'Yes. On Home, tap Set dates in the Coming up card and pick your RSVP date. Home shows how many days are left and how many guests have not answered yet.']],
  'debt-payoff-planner': [
@@ -6202,6 +6265,9 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 <style id="fa30-clear-wedding-planner">/* v30 (2026-11-29): budget-first Home for Clear Wedding Planner: Coming up card (next payment, overdue, wedding day, RSVP date), Start my budget sheet, How it adds up sheet, guest import with preview. Uses the product's own soft-romantic theme variables (--th-*). */
 /* v30 fix: the app's own Undo toast sat under the bottom nav (z-index 60 vs the nav's), so its Undo could not be tapped on a phone. Lift it above the nav. */
 html.faa-on #toast{bottom:calc(86px + env(safe-area-inset-bottom))!important;z-index:2147483002!important}
+/* v30b: while you type, the tool's toast steps out of the way so it never sits over the field (the phone keyboard shrinks the screen) */
+html.faa-on body:has(:is(input,textarea,select):focus) #toast{visibility:hidden!important;opacity:0!important}
+.fa30-pan :is(input,textarea,select){scroll-margin-bottom:96px;scroll-margin-top:16px}
 #fa30Next{margin:14px 0 0}
 @media (max-width:520px){#faa .faa-cta:has(> .faa-btn:nth-child(3)){grid-template-columns:1fr!important}}
 #faa .fa4-main #fa30Next{order:3}
@@ -6229,6 +6295,13 @@ html.faa-on #toast{bottom:calc(86px + env(safe-area-inset-bottom))!important;z-i
 #fa30Next ul.fa30-dates span{color:var(--th-muted)}
 #fa30Next ul.fa30-dates b{text-align:right;color:var(--th-ink)}
 #fa30Next ul.fa30-dates b.late{color:#962324}
+.fa30-ol{margin:6px 0 4px;padding-left:20px;font-size:14px;color:var(--th-ink)}.fa30-ol li{margin:2px 0;overflow-wrap:anywhere}
+.fa30-pan table.fa30-spt td{padding:4px 4px;vertical-align:middle}.fa30-pan table.fa30-spt td:first-child{width:26px;color:var(--th-muted)}
+.fa30-pan table.fa30-spt input{min-height:44px;padding:8px 8px;font-size:15px;width:100%;min-width:0}
+.fa30-pan table.fa30-spt td.n input{text-align:right;max-width:130px}
+.fa30-pan table.fa30-spt input[readonly]{background:transparent;border-color:transparent;color:var(--th-ink)}
+.fa30-pan .fa30-spbtn{margin-top:10px;width:100%}
+.fa30-pan .fa30-split{margin-top:8px;border-top:1px dashed color-mix(in srgb,var(--th-c1) 45%,transparent);padding-top:4px}
 #fa30Next .fa30-none{font-size:14.5px;color:var(--th-muted);margin:0}
 .fa30-pan h2{font-family:var(--th-display);font-weight:600;font-size:26px;color:var(--th-ink);margin:4px 0 6px}
 .fa30-pan h3{font-family:var(--th-display);font-weight:600;font-size:20px;color:var(--th-ink);margin:18px 0 6px}
@@ -6358,6 +6431,9 @@ function draw(){ if (!ok()) return; var c = card(); if (!place(c)) return;
       '<div class="fa30-btns">' + (samp ? '' : '<button type="button" class="pri" data-fa30pay="' + n0.i + '">Mark paid</button>') + '<button type="button" data-fa30go="dayof">All payments</button></div></div>'; }
   else if (!ps.over.length) h += '<div class="fa30-blk" data-fa30="next"><p class="fa30-lbl">Next payment due</p><p class="fa30-none">' + (ps.undated.length ? ps.undated.length + ' payment' + (ps.undated.length === 1 ? ' has' : 's have') + ' no due date yet (' + m2(ps.owed) + ' still to pay). Add the date from each contract and the next one shows here.' : (S().payments || []).length ? 'Nothing left to pay on your schedule.' : 'No payments scheduled yet. Add each vendor’s deposit and balance with its due date, and the next one shows here.') + '</p><div class="fa30-btns">' + (ps.undated.length ? '<button type="button" class="pri" data-fa30go="dayof">Add due dates</button>' : '<button type="button" class="pri" data-fa30="start">Add vendors and payments</button>') + '</div></div>';
   if (ps.undated.length && (ps.up.length || ps.over.length)) h += '<p class="fa30-then" data-fa30="undated">' + ps.undated.length + ' payment' + (ps.undated.length === 1 ? ' has' : 's have') + ' no due date yet. Add ' + (ps.undated.length === 1 ? 'it' : 'them') + ' in Payments so ' + (ps.undated.length === 1 ? 'it shows' : 'they show') + ' here.</p>';
+  /* v30b: one "Paid so far" — where it comes from, and the offer to link older payments */
+  if (!samp) h += offerHtml('home');
+  var pnote = W.__WED.paid.note(); if (pnote) h += '<p class="fa30-then" data-fa30="paidnote">' + esc(pnote) + '</p>';
   var wd = wedDate(), rb = (S().guests || {}).rsvpBy || '', rs = rsvpState(), dw = days(ps.today, wd), dr = days(ps.today, rb);
   h += '<ul class="fa30-dates"><li data-fa30="wedday"><span>Wedding day</span><b>' + (wd ? esc(fd(wd, true)) + '<br>' + (dw > 0 ? dw + (dw === 1 ? ' day' : ' days') + ' to go' : dw === 0 ? 'Today' : 'Was ' + rel(dw)) : 'Not set yet') + '</b></li>' +
     '<li data-fa30="rsvp"><span>RSVPs due</span><b' + (rb && dr < 0 && rs.waitH ? ' class="late"' : '') + '>' + (rb ? esc(fd(rb)) + '<br>' + (dr > 0 ? dr + (dr === 1 ? ' day' : ' days') + ' left' : dr === 0 ? 'Today' : 'Passed ' + rel(dr)) + (rs.list ? ' · ' + rs.waitH + ' household' + (rs.waitH === 1 ? '' : 's') + ' still to answer' : '') : 'Not set yet') + '</b></li></ul>' +
@@ -6368,6 +6444,15 @@ function onCard(e){ var b = e.target.closest('button'); if (!b) return; var a = 
   else if (b.hasAttribute('data-fa30go')) { if (W.FAA && W.FAA.show) W.FAA.show('details', b.getAttribute('data-fa30go')); }
   else if (a === 'start') start();
   else if (a === 'dates') datesSheet(); }
+/* ---------- v30b: link older payments to budget lines (offered once, never silent) ---------- */
+function offerHtml(where){ var O = W.__WED.paid.offers(); if (!O.length) return '';
+  var li = O.slice(0, 5).map(function(o){ return '<li>' + esc(o.vendor) + ' (' + m2(o.amount) + (o.paid ? ', paid' : '') + ') → ' + esc(o.cat) + '</li>'; }).join('') + (O.length > 5 ? '<li>and ' + (O.length - 5) + ' more</li>' : '');
+  var q = 'Link these ' + O.length + ' payment' + (O.length === 1 ? '' : 's') + ' to your budget?', why = 'Each one names a vendor that matches one budget line. Once linked, marking a payment paid moves that line’s Paid too. Nothing you see now changes.';
+  if (where === 'home') return '<div class="fa30-blk" data-fa30="linkoffer"><b class="fa30-who">' + q + '</b><ul class="fa30-ol">' + li + '</ul><p class="fa30-then">' + why + '</p><div class="fa30-btns"><button type="button" class="pri" data-fa30link="1">Link them</button><button type="button" data-fa30nolink="1">Not now</button></div></div>';
+  return '<div class="card" data-fa30="linkofferB"><h3>' + q + '</h3><ul class="cap fa30-ol">' + li + '</ul><p class="cap">' + why + '</p><div class="btn-row"><button type="button" class="btn" data-fa30link="1">Link them</button><button type="button" class="btn sec" data-fa30nolink="1">Not now</button></div></div>'; }
+function offerB(){ var b = $('#fa30LinkOfferB'); if (!b || !ok()) return; var h = isSample() ? '' : offerHtml('budget'); if (b.innerHTML !== h) b.innerHTML = h; }
+function doLink(apply){ var O = W.__WED.paid.offers(); if (!O.length) return; var snap = snapRaw(); if (apply) W.__WED.paid.apply(O); else W.__WED.paid.skip(O); refresh(); offerB();
+  toast(apply ? O.length + ' payment' + (O.length === 1 ? '' : 's') + ' linked to your budget. Totals are unchanged.' : 'Left as they are. You can link any payment later with Edit in Payments.', function(){ restoreRaw(snap); offerB(); }); }
 function markPaid(i){ var p = (S().payments || [])[i], btn = $('#payList [data-togpay="' + i + '"]'); if (!p || !btn) return; var nm = p.vendor || 'Payment', amt = pm(p.amount);
   btn.click(); refresh();
   toast('Marked paid: ' + nm + ', ' + m2(amt) + '.', function(){ var b2 = $('#payList [data-togpay="' + i + '"]'); if (b2 && S().payments[i] && S().payments[i].paid) b2.click(); refresh(); }); }
@@ -6391,7 +6476,44 @@ function vRow(i, cat){ var id = 'fa30v' + i; return '<fieldset class="fa30-v" da
   '<div><label class="fa11-lbl" for="' + id + 'n">Vendor name</label><input id="' + id + 'n" class="fa11-in" data-f="name" autocomplete="off" placeholder="e.g. Willow Creek"></div></div>' +
   '<div class="fa30-g2"><div><label class="fa11-lbl" for="' + id + 'p">Price, all in ($)</label><input id="' + id + 'p" class="fa11-in" data-f="price" inputmode="decimal" autocomplete="off" placeholder="9,000"></div>' +
   '<div><label class="fa11-lbl" for="' + id + 'd">Deposit paid ($)</label><input id="' + id + 'd" class="fa11-in" data-f="dep" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>' +
-  '<label class="fa11-lbl" for="' + id + 'u">Balance due on (optional)</label><input type="date" id="' + id + 'u" class="fa11-in" data-f="due"><p class="fa30-note" data-f="dueNote" hidden></p><p class="fa30-err" data-f="err" hidden></p></fieldset>'; }
+  '<div data-f="dueW"><label class="fa11-lbl" for="' + id + 'u">Balance due on (optional)</label><input type="date" id="' + id + 'u" class="fa11-in" data-f="due"><p class="fa30-note" data-f="dueNote" hidden></p></div>' +
+  '<button type="button" class="fa30-sm fa30-spbtn" data-f="splitBtn" aria-expanded="false">Split the balance into payments</button><div data-f="split" hidden></div><p class="fa30-err" data-f="err" hidden></p></fieldset>'; }
+/* ---------- v30b: Split into payments (2 to 12 instalments, equal or typed amounts, monthly / every 2 weeks / picked dates) ---------- */
+function pad2(n){ return String(n).padStart(2, '0'); }
+function addM(iso, k){ var p = iso.split('-').map(Number), m = p[1] - 1 + k, y = p[0] + Math.floor(m / 12); m = ((m % 12) + 12) % 12; var dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return y + '-' + pad2(m + 1) + '-' + pad2(Math.min(p[2], dim)); }
+function eqSplit(total, n){ var c = Math.round(total * 100), b = Math.floor(c / n), o = []; for (var i = 0; i < n; i++) o.push(b); o[n - 1] += c - b * n; return o.map(function(x){ return x / 100; }); }
+function splitUI(box, px, getTotal, pre, onChange){ pre = pre || {}; var n0 = Math.min(12, Math.max(2, pre.n || 3)), A = [], Dt = [];
+  box.innerHTML = '<div class="fa30-split"><div class="fa30-g2"><div><label class="fa11-lbl" for="' + px + 'n">How many payments</label><select id="' + px + 'n" class="fa11-in" data-s="n">' + [2,3,4,5,6,7,8,9,10,11,12].map(function(k){ return '<option' + (k === n0 ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+    '<div><label class="fa11-lbl" for="' + px + 'm">Amounts</label><select id="' + px + 'm" class="fa11-in" data-s="mode"><option value="eq">Equal</option><option value="cu">I’ll type them</option></select></div></div>' +
+    '<div class="fa30-g2"><div><label class="fa11-lbl" for="' + px + 'f">First payment due</label><input type="date" id="' + px + 'f" class="fa11-in" data-s="first" value="' + esc(pre.first || '') + '"></div>' +
+    '<div><label class="fa11-lbl" for="' + px + 'g">Then</label><select id="' + px + 'g" class="fa11-in" data-s="gap"><option value="m">Every month</option><option value="2w">Every 2 weeks</option><option value="pick">Pick each date</option></select></div></div>' +
+    '<p class="fa30-note">Preview. You can change any date or amount before saving.</p><div class="fa30-tw"><table class="fa30-t fa30-spt"><thead><tr><th>#</th><th>Due date</th><th class="n">Amount</th></tr></thead><tbody data-s="rows"></tbody></table></div><p class="fa30-eq" data-s="sum" aria-live="polite"></p></div>';
+  var q = function(k){ return $('[data-s="' + k + '"]', box); };
+  function n(){ return +q('n').value; }
+  function regen(){ var N = n(), f = q('first').value, gap = q('gap').value, tot = getTotal(), cu = q('mode').value === 'cu', eq = eqSplit(tot > 0 ? tot : 0, N);
+    for (var k = 0; k < N; k++) { if (gap !== 'pick' || !Dt[k]) Dt[k] = isoOK(f) ? (gap === '2w' ? addD(f, 14 * k) : addM(f, k)) : (gap === 'pick' ? (Dt[k] || '') : ''); if (!cu || A[k] == null) A[k] = eq[k]; }
+    Dt.length = N; A.length = N; if (!cu) A = eq.slice();
+    q('rows').innerHTML = A.map(function(a, k){ return '<tr><td>' + (k + 1) + '</td><td><input type="date" class="fa11-in" data-k="' + k + '" data-t="d" aria-label="Payment ' + (k + 1) + ' due date" value="' + esc(Dt[k] || '') + '"' + (gap === 'pick' ? '' : ' readonly') + '></td><td class="n"><input class="fa11-in" data-k="' + k + '" data-t="a" inputmode="decimal" autocomplete="off" aria-label="Payment ' + (k + 1) + ' amount" value="' + a.toFixed(2) + '"' + (cu ? '' : ' readonly') + '></td></tr>'; }).join('');
+    check(); }
+  function check(){ var tot = getTotal(), tc = Math.round(tot * 100), sc = A.reduce(function(s, a){ return s + Math.round((+a || 0) * 100); }, 0), dOK = Dt.every(isoOK), aOK = A.every(function(a){ return +a > 0; }), okv = tc > 0 && sc === tc && dOK && aOK, el = q('sum');
+    el.innerHTML = tc <= 0 ? 'Type the price first. There is nothing to split yet.' : 'Adds up to <b>' + m2(sc / 100) + '</b> of ' + m2(tot) + (sc === tc ? '' : ' · off by ' + m2(Math.abs(sc - tc) / 100) + ', change an amount') + (dOK ? '' : ' · pick a date for every payment') + (aOK ? '' : ' · every amount must be more than 0') + (okv ? ' · ready to save' : '');
+    el.setAttribute('data-ok', okv ? '1' : ''); if (onChange) onChange(okv, A.length); return okv; }
+  box.addEventListener('change', function(e){ var s = e.target.getAttribute('data-s'); if (s) regen(); });
+  box.addEventListener('input', function(e){ var t = e.target.getAttribute('data-t'), k = +e.target.getAttribute('data-k'); if (t === 'a') { A[k] = r2(pm(e.target.value)); check(); } else if (t === 'd') { Dt[k] = e.target.value; check(); } else if (e.target.getAttribute('data-s') === 'first') regen(); });
+  regen();
+  return { refresh: regen, ok: check, rows: function(){ return A.map(function(a, k){ return { date: Dt[k], amount: r2(a) }; }); } }; }
+function whoOf(x){ var m = /\(([^)]+)\)/.exec(x.cat || ''); return m ? m[1] : (x.cat || 'Payment'); }
+function splitSheet(id){ if (!ok()) return; var x = W.__WED.paid.line(id); if (!x) return; var amt = pm(x.actual) || pm(x.est), paid = pm(x.paid), toS = r2(amt - paid), samp = isSample(),
+    un = (S().payments || []).filter(function(p){ return p.bid === id && !p.paid; }), unT = r2(un.reduce(function(a, p){ return a + pm(p.amount); }, 0)), first = un.map(function(p){ return p.date; }).filter(isoOK).sort()[0] || '';
+  var pan = openSh('<h2>Split into payments</h2><p><b>' + esc(x.cat) + '</b></p><p class="fa30-eq" data-fa30sp="math">Line ' + m2(amt) + ' − already paid ' + m2(paid) + ' = <b>' + m2(Math.max(0, toS)) + '</b> to schedule</p>' +
+    (toS <= 0 ? '<p>This line is fully paid, so there is nothing left to schedule.</p><div class="fa11-row"><button type="button" class="faa-btn" data-a="close">Close</button></div>' :
+    (un.length ? '<p class="fa30-note" data-fa30sp="replace">Saving replaces the ' + un.length + ' unpaid payment' + (un.length === 1 ? '' : 's') + ' now scheduled for this line (' + m2(unT) + '). Paid payments stay as they are.</p>' : '') +
+    '<div id="fa30SpBox"></div><div class="fa11-row"><button type="button" class="faa-btn ghost" data-a="close">Cancel</button><button type="button" class="faa-btn" id="fa30SpGo" disabled>Save payments</button></div>'), 'Split into payments'); if (!pan || toS <= 0) return;
+  var go = $('#fa30SpGo', pan), ui = splitUI($('#fa30SpBox', pan), 'fa30sp', function(){ return toS; }, { n: un.length >= 2 ? un.length : 3, first: first }, function(okv, N){ go.disabled = !okv; go.textContent = okv ? 'Save ' + N + ' payments' : 'Save payments'; });
+  go.addEventListener('click', function(){ if (!ui.ok()) return; var R = ui.rows(), snap = snapRaw(), st = S(), ts = Date.now().toString(36), who = whoOf(x);
+    st.payments = (st.payments || []).filter(function(p){ return !(p.bid === id && !p.paid); });
+    R.forEach(function(r, k){ st.payments.push({ id: 'p-30s' + ts + '-' + k, vendor: who + ' — payment ' + (k + 1) + ' of ' + R.length, date: r.date, amount: r.amount, paid: false, paidDate: '', note: '', sample: samp, bid: id, split: true }); });
+    W.__WED.save(); closeSh(); refresh(); toast(R.length + ' payments scheduled for ' + who + ', ' + m2(toS) + ' in all.', function(){ restoreRaw(snap); }); }); }
 function start(){ if (!ok()) return; var s = S(), samp = isSample(), bud = samp ? '' : (pm(s.guests.budget) || ''), gs = samp ? '' : (Math.floor(pm(s.guests.planned)) || ''), wd = samp ? '' : wedDate(), have = !samp && (s.budgetItems || []).length;
   var pan = openSh('<h2>' + (have ? 'Add vendors and payments' : 'Start your budget') + '</h2><p>' + (have ? 'Your budget and guest count are filled in. Add each vendor’s price; a deposit and due date are optional.' : 'Three quick answers and your vendors. Only the numbers you know; you can change everything later.') + '</p>' +
     (samp ? '<p class="fa30-note">The sample wedding is cleared when you tap Build my budget. Undo brings it back.</p>' : '') +
@@ -6406,6 +6528,12 @@ function start(){ if (!ok()) return; var s = S(), samp = isSample(), bud = samp 
   dI.addEventListener('change', fillDue); vs.addEventListener('input', function(e){ if (e.target.getAttribute('data-f') === 'due') { e.target.setAttribute('data-auto', ''); var n = $('[data-f="dueNote"]', e.target.closest('fieldset')); if (n) n.hidden = true; } });
   $('#fa30More', pan).addEventListener('click', function(){ var n = $$('fieldset.fa30-v', vs).length; if (n >= 12) return; var used = $$('[data-f="cat"]', vs).map(function(x){ return x.value; }), nx = CATS.filter(function(c){ return used.indexOf(c[0]) < 0; })[0]; var t = D.createElement('div'); t.innerHTML = vRow(n, (nx || CATS[CATS.length - 1])[0]); vs.appendChild(t.firstChild); fillDue(); var f = $('fieldset.fa30-v:last-child [data-f="name"]', vs); if (f) { try { f.scrollIntoView({ block: 'center' }); f.focus(); } catch(e){} } });
   fillDue();
+  /* v30b: per-vendor "Split the balance into payments" */
+  vs.addEventListener('click', function(e){ var b = e.target.closest('[data-f="splitBtn"]'); if (!b) return; var f = b.closest('fieldset'), box = $('[data-f="split"]', f), on = box.hidden;
+    box.hidden = !on; $('[data-f="dueW"]', f).hidden = on; b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Use one balance payment instead' : 'Split the balance into payments';
+    if (on && !f.__sp) { var g = function(k){ return $('[data-f="' + k + '"]', f); }; f.__sp = splitUI(box, 'fa30v' + f.getAttribute('data-r') + 's', function(){ return r2(pm(g('price').value) - pm(g('dep').value)); }, { first: g('due').value || '' }); }
+    f.__spOn = on; });
+  vs.addEventListener('input', function(e){ var f = e.target.closest('fieldset'), k = e.target.getAttribute('data-f'); if (f && f.__sp && f.__spOn && (k === 'price' || k === 'dep')) f.__sp.refresh(); });
   $('#fa30Build', pan).addEventListener('click', function(){ build(pan); }); }
 function build(pan){ var er = $('#fa30Err', pan), bad = false, rows = []; er.hidden = true;
   var bRaw = $('#fa30B', pan).value, gRaw = $('#fa30G', pan).value, wd = $('#fa30D', pan).value, bud = pm(bRaw), gs = Math.floor(pm(gRaw));
@@ -6418,7 +6546,8 @@ function build(pan){ var er = $('#fa30Err', pan), bad = false, rows = []; er.hid
     if (!pr && !nm && !dp) return;
     var msg = !price ? 'Type this vendor’s price as a number, like 9000.' : (dp && !dep && !/^\$?\s*0+(\.0+)?$/.test(dp)) ? 'Type the deposit as a number, or leave it empty.' : dep > price ? 'The deposit is more than the price. Check both numbers.' : (due && !isoOK(due)) ? 'Pick a full due date, or leave it empty.' : '';
     if (msg) { e2.textContent = msg; e2.hidden = false; fail('Check Vendor ' + (+f.getAttribute('data-r') + 1) + '.', g(!price ? 'price' : dep > price ? 'dep' : 'due')); return; }
-    rows.push({ cat: g('cat').value, name: nm, price: price, dep: dep, due: due }); });
+    var spl = null; if (f.__sp && f.__spOn && r2(price - dep) > 0) { if (!f.__sp.ok()) { e2.textContent = 'The payments must add up to ' + m2(r2(price - dep)) + ' (price minus deposit), each with a date.'; e2.hidden = false; fail('Check Vendor ' + (+f.getAttribute('data-r') + 1) + '.', null); return; } spl = f.__sp.rows(); }
+    rows.push({ cat: g('cat').value, name: nm, price: price, dep: dep, due: due, split: spl }); });
   if (bad) return;
   if (!bud && !gs && !rows.length && !wd) return fail('Type at least a total budget, a guest count or one vendor price.', $('#fa30B', pan));
   var snap = snapRaw(), wasSample = isSample(); clearSampleFirst();
@@ -6428,7 +6557,8 @@ function build(pan){ var er = $('#fa30Err', pan), bad = false, rows = []; er.hid
   rows.forEach(function(r, i){ var id = 'b-30' + ts + '-' + i, who = r.name || r.cat;
     st.budgetItems.push({ id: id, cat: r.cat + (r.name ? ' (' + r.name + ')' : ''), group: grpOf(r.cat), est: r.price, actual: r.price, paid: r.dep, note: r.dep ? 'Deposit ' + m2(r.dep) + ' paid' : '', sample: false });
     if (r.dep > 0) st.payments.push({ id: 'p-30' + ts + '-' + i + 'd', vendor: who + ' — deposit', date: t, amount: r.dep, paid: true, paidDate: t, note: '', sample: false, bid: id });
-    var bal = r2(r.price - r.dep); if (bal > 0) st.payments.push({ id: 'p-30' + ts + '-' + i + 'b', vendor: who + ' — balance', date: r.due || '', amount: bal, paid: false, paidDate: '', note: '', sample: false, bid: id }); });
+    var bal = r2(r.price - r.dep); if (bal > 0 && r.split) r.split.forEach(function(x, k){ st.payments.push({ id: 'p-30' + ts + '-' + i + 's' + k, vendor: who + ' — payment ' + (k + 1) + ' of ' + r.split.length, date: x.date, amount: x.amount, paid: false, paidDate: '', note: '', sample: false, bid: id, split: true }); });
+    else if (bal > 0) st.payments.push({ id: 'p-30' + ts + '-' + i + 'b', vendor: who + ' — balance', date: r.due || '', amount: bal, paid: false, paidDate: '', note: '', sample: false, bid: id }); });
   if (rows.length) { var bs = W.__WED.computeBudgetSummary(st.budgetItems, st.guests.budget); st.guests.fixed = String(Math.round(bs.fixedActual > 0 ? bs.fixedActual : bs.fixedEst)); st.guests.varCost = String(Math.round(bs.guestActual > 0 ? bs.guestActual : bs.guestEst)); }
   st.sample = false; W.__WED.save(); syncRoad(); closeSh(); try { localStorage.setItem('faa_started_' + SLUG, '1'); } catch(e){}
   if (W.FAA && W.FAA.show) W.FAA.show('home'); refresh();
@@ -6462,7 +6592,7 @@ function mathSheet(){ if (!ok()) return; var T = totals(), b = T.b, s = T.s, g =
     h += '<h3>Payment schedule</h3><div class="fa30-tw"><table class="fa30-t" data-fa30m="pays"><thead><tr><th>Payment</th><th class="n">Amount</th></tr></thead><tbody>' +
       P.slice().sort(function(a, c){ return String(a.date || '9999') < String(c.date || '9999') ? -1 : 1; }).map(function(p){ return '<tr><td>' + esc(p.vendor || 'Payment') + '<small>' + (p.paid ? 'Paid' : 'Still owed') + ' · ' + (isoOK(p.date) ? 'due ' + esc(fd(p.date)) : 'no due date') + '</small></td><td class="n">' + m2(pm(p.amount)) + '</td></tr>'; }).join('') +
       '<tr class="tot"><td>Paid ' + m2(pd) + ' + still owed ' + m2(ow) + '</td><td class="n">' + m2(pd + ow) + '</td></tr></tbody></table></div>' +
-      '<p class="fa30-note">This is your payment schedule. The Paid column in the budget above comes from each budget line, so the two can differ until every payment is on the schedule.</p>'; }
+      '<p class="fa30-note" data-fa30m="paidnote">' + esc(W.__WED.paid.note() || 'This is your payment schedule.') + '</p>'; }
   h += '<p class="fa30-note">A planning tool, not financial advice. Check amounts and dates against your signed contracts.</p><div class="fa11-row"><button type="button" class="faa-btn ghost" data-a="close">Close</button><button type="button" class="faa-btn" id="fa30MBud">Open the budget</button></div>';
   var pan = openSh(h, 'How it adds up'); if (!pan) return; $('#fa30MBud', pan).addEventListener('click', function(){ closeSh(); if (W.FAA && W.FAA.show) W.FAA.show('details', 'budget'); }); }
 
@@ -6538,9 +6668,20 @@ function guests(){ if (!ok()) return; var s = S(), samp = isSample(), curP = sam
 D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('button'); if (!b) return;
   if (b.closest('#faa .faa-hero') && b.classList.contains('more')) { e.stopPropagation(); e.preventDefault(); mathSheet(); return; }
   if (b.id === 'fa12Guests') { e.stopPropagation(); e.preventDefault(); guests(); return; }
-  if (b.id === 'fa30BudMath') { mathSheet(); return; } }, true);
-W.FA30 = { start: start, guests: guests, math: mathSheet, dates: datesSheet, currency: curSheet, draw: draw, days: days, addD: addD, parseGuests: parseGuests, rel: rel };
-var k = 0; (function boot(){ if (!ok() || !$('#faa .faa-heroW')) { if (++k < 200) setTimeout(boot, 50); return; } draw(); curLabels(); setTimeout(curLabels, 1200);
+  if (b.id === 'fa30BudMath') { mathSheet(); return; }
+  if (b.hasAttribute('data-fa30split')) { splitSheet(b.getAttribute('data-fa30split')); return; }
+  if (b.hasAttribute('data-fa30link')) { e.stopPropagation(); doLink(true); return; }
+  if (b.hasAttribute('data-fa30nolink')) { e.stopPropagation(); doLink(false); return; } }, true);
+/* v30b: when the phone keyboard opens (the screen gets shorter), scroll the sheet so the field you are typing in sits above the sticky Save bar */
+function keepClear(){ var a = D.activeElement, pan = a && a.closest && a.closest('.fa30-pan'); if (!pan) return; var row = $('.fa11-row', pan); if (!row || row.contains(a)) return; var r = a.getBoundingClientRect(), rr = row.getBoundingClientRect(), pt = pan.getBoundingClientRect().top; if (r.bottom > rr.top - 8) pan.scrollTop += r.bottom - rr.top + 16; else if (r.top < pt) pan.scrollTop -= pt - r.top + 16; }
+W.addEventListener('resize', function(){ setTimeout(keepClear, 60); setTimeout(keepClear, 250); });
+if (W.visualViewport) W.visualViewport.addEventListener('resize', function(){ setTimeout(keepClear, 60); });
+D.addEventListener('focusin', function(){ setTimeout(keepClear, 60); });
+/* v30b: Payments form — "Counts toward" follows the vendor name until you pick it yourself */
+D.addEventListener('input', function(e){ if (!e.target || e.target.id !== 'pVendor' || !ok()) return; var sel = $('#pBid'); if (!sel || sel.getAttribute('data-touched')) return; var m = W.__WED.paid.match(e.target.value); sel.value = m.length === 1 ? m[0].id : ''; }, true);
+D.addEventListener('change', function(e){ if (e.target && e.target.id === 'pBid') e.target.setAttribute('data-touched', '1'); }, true);
+W.FA30 = { start: start, guests: guests, math: mathSheet, dates: datesSheet, currency: curSheet, offer: offerB, split: splitSheet, addM: addM, eqSplit: eqSplit, draw: draw, days: days, addD: addD, parseGuests: parseGuests, rel: rel };
+var k = 0; (function boot(){ if (!ok() || !$('#faa .faa-heroW')) { if (++k < 200) setTimeout(boot, 50); return; } draw(); offerB(); curLabels(); setTimeout(curLabels, 1200);
   try { var cm = sessionStorage.getItem('fa30_cur_msg'); if (cm) { sessionStorage.removeItem('fa30_cur_msg'); setTimeout(function(){ toast(cm); }, 600); } } catch(e){}
   var hw = $('#faa .faa-heroW'), tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(draw, 40); }).observe(hw, { childList: true, subtree: true, characterData: true });
   [300, 900, 2000].forEach(function(t){ setTimeout(draw, t); }); setInterval(function(){ var c = $('#fa30Next'); if (c) place(c); }, 700); })();
