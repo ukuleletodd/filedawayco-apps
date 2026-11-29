@@ -1049,6 +1049,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
                   <option value="Advertising &amp; marketing">Advertising &amp; marketing</option>
                   <option value="Contract help">Contract help</option>
                   <option value="Travel &amp; business meals">Travel &amp; business meals</option>
+                  <option value="Business meals">Business meals (counts 50%)</option>
                   <option value="Insurance &amp; fees">Insurance &amp; fees</option>
                   <option value="Rent &amp; workspace">Rent &amp; workspace</option>
                   <option value="Other business cost">Other business cost</option>
@@ -1071,8 +1072,9 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
               <span class="inp-wrap"><input id="wsExpDate" type="date"></span>
             </label>
           </div>
+          <label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="wsExpMeal50"> <span>50% deductible meal (count half of this amount)</span></label>
           <button type="button" class="btn full" id="wsAddExpBtn" style="margin-top:10px">Add expense</button>
-          <p class="cap" style="margin:8px 0 0">Tip: Most business meals are only 50% deductible — enter the deductible portion.</p>
+          <p class="cap" style="margin:8px 0 0" id="wsMealTip">Business meals: type the full amount you paid. The IRS lets you deduct 50% of most business meals, so we count half (Schedule C line 24b). Some meals differ, such as a party for your employees or meals for the public: switch 50% off for that expense.</p><!-- v30b: was "enter the deductible portion" -->
         </div>
         <div id="wsCatTotals"></div>
         <div id="wsExpList"></div>
@@ -1295,6 +1297,40 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     </div>
   </section>
 
+  <!-- 4A. v30b: TAX SAVINGS (reserve) — a running balance of money set aside for tax, checked against the plan -->
+  <section class="card no-print" id="reserveCard" aria-label="Tax savings">
+    <h2>Tax savings: what you have set aside</h2>
+    <p class="cap" style="margin:0 0 10px">Log money you move into your tax savings and the tax payments you make from it. Your balance is checked against the next payment and the rest of the year, using the estimate above.</p>
+    <div id="reserveStatus" class="rsv-status" aria-live="polite"></div>
+    <div class="grid2" style="margin-top:10px">
+      <label class="field">
+        <span class="l">Amount</span>
+        <span class="inp-wrap"><span class="pre">$</span><input id="rsvAmt" inputmode="decimal" autocomplete="off" placeholder="0"></span>
+        <span class="err" id="err-rsvAmt" role="alert"></span>
+      </label>
+      <label class="field">
+        <span class="l">Date</span>
+        <span class="inp-wrap"><input id="rsvDate" type="date"></span>
+      </label>
+    </div>
+    <label class="field" style="margin-top:8px">
+      <span class="l">Note (optional)</span>
+      <span class="inp-wrap"><input id="rsvNote" type="text" autocomplete="off" placeholder="e.g. From the Acme invoice"></span>
+    </label>
+    <div class="rsv-btns">
+      <button type="button" class="btn" id="rsvInBtn">Add to tax savings</button>
+      <button type="button" class="btn sec" id="rsvOutBtn">Took money out</button>
+    </div>
+    <button type="button" class="ws-link-btn" id="rsvSetAsideBtn">Add today's set-aside</button>
+    <div id="rsvLink"></div>
+    <label class="field" style="margin-top:10px">
+      <span class="l">Cushion to keep on top (optional)</span>
+      <span class="inp-wrap"><span class="pre">$</span><input id="rsvBuffer" inputmode="decimal" autocomplete="off" placeholder="0"></span>
+      <span class="cap">An extra amount you want in tax savings beyond the next payment, in case your income grows.</span>
+    </label>
+    <div id="rsvList" class="rsv-list"></div>
+  </section>
+
   <!-- 4B. VISUAL TAX & MONEY CHARTS -->
   <section class="card no-print" id="chartsCard" aria-label="Tax and money charts">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -1420,6 +1456,7 @@ var EXP_CATS = [
   "Advertising & marketing",
   "Contract help",
   "Travel & business meals",
+  "Business meals", /* v30b: counts 50% by default */
   "Insurance & fees",
   "Rent & workspace",
   "Other business cost"
@@ -1500,6 +1537,15 @@ var SAMPLE_STATE = {
     { id: "sample-exp-5", category: "Insurance & fees", desc: "Business insurance & bank fees", amount: 1330, date: "2026-08-05", sample: true }
   ],
   worksheet: { miles: "1600", mileRate: "0.725", officeSqFt: "150" },
+  /* v30b: sample tax savings. In: $3,000 + $3,000 + $3,200 + $2,400 = $11,600. Out: the two logged sample payments ($4,050 each) = $8,100. Balance $3,500. */
+  reserve: { buffer: "500", moves: [
+    { id: "sample-rsv-1", kind: "in", amount: 3000, date: "2026-03-31", note: "Q1 set-aside", sample: true },
+    { id: "sample-rsv-2", kind: "out", amount: 4050, date: "2026-04-12", note: "Payment 1", payId: "sample-2026-q1", sample: true },
+    { id: "sample-rsv-3", kind: "in", amount: 3000, date: "2026-05-29", note: "Q2 set-aside", sample: true },
+    { id: "sample-rsv-4", kind: "out", amount: 4050, date: "2026-06-11", note: "Payment 2", payId: "sample-2026-q2", sample: true },
+    { id: "sample-rsv-5", kind: "in", amount: 3200, date: "2026-09-01", note: "Q3 set-aside", sample: true },
+    { id: "sample-rsv-6", kind: "in", amount: 2400, date: "2026-11-16", note: "From brand project invoice", sample: true }
+  ] },
   savedPlans: [
     { id: "sample-plan-1", name: "Base 2026 plan", note: "Current Juniper Lane numbers", year: 2026, status: "Single", profit: "63590", priorTax: "14200", priorAGI: "78000", statePct: "", stateCode: "", w2Self: "0", w2Spouse: "0", withholding: "0", retirement: "6000", health: "4800", otherDed: "0", credits: "0", useQBI: true, sstb: false, savedAt: "2026-04-01", sample: true },
     { id: "sample-plan-2", name: "Stretch year + Solo 401k", note: "If profit hits $80k and I put $12k in retirement", year: 2026, status: "Single", profit: "80000", priorTax: "14200", priorAGI: "78000", statePct: "4.4", stateCode: "CO", w2Self: "0", w2Spouse: "0", withholding: "0", retirement: "12000", health: "4800", otherDed: "0", credits: "0", useQBI: true, sstb: false, savedAt: "2026-05-15", sample: true }
@@ -1514,6 +1560,7 @@ var BLANK_STATE = {
   incomeItems: [],
   expenseItems: [],
   worksheet: { miles: "", mileRate: "0.725", officeSqFt: "" },
+  reserve: { buffer: "", moves: [] }, /* v30b */
   savedPlans: []
 };
 
@@ -1548,6 +1595,10 @@ function normalizeState(o){
   if (!Array.isArray(merged.savedPlans)) merged.savedPlans = [];
   if (!merged.worksheet || typeof merged.worksheet !== "object") merged.worksheet = clone(BLANK_STATE.worksheet);
   else merged.worksheet = Object.assign(clone(BLANK_STATE.worksheet), merged.worksheet);
+  /* v30b: older saved data and backups have no tax savings yet */
+  if (!merged.reserve || typeof merged.reserve !== "object") merged.reserve = clone(BLANK_STATE.reserve);
+  if (!Array.isArray(merged.reserve.moves)) merged.reserve.moves = [];
+  if (merged.reserve.buffer == null) merged.reserve.buffer = "";
   return merged;
 }
 function loadState(){
@@ -1775,14 +1826,19 @@ function syncPaidYTDFromPayments(){
   state.paidYTD = tot > 0 ? String(tot) : "";
 }
 
+/* v30b: 50% business meals (IRS Pub. 463 "50% Limit"; Schedule C line 24b). A switch per expense; on by default only for the "Business meals" category. */
+function isMeal50(x){ return !!x && (x.meal50 === true || (x.meal50 == null && x.category === "Business meals")); }
+function expCounted(x){ var a = Math.max(0, Number(x && x.amount) || 0); return isMeal50(x) ? Math.round(a * 50) / 100 : a; }
 function computeWorksheet(){
   var incItems = Array.isArray(state.incomeItems) ? state.incomeItems : [];
   var expItems = Array.isArray(state.expenseItems) ? state.expenseItems : [];
   var ws = state.worksheet || { miles: "", mileRate: "0.725", officeSqFt: "" };
-  var incTotal = 0, expTotal = 0, byCat = {};
+  var incTotal = 0, expTotal = 0, paidTotal = 0, byCat = {};
   incItems.forEach(function(x){ incTotal += Math.max(0, Number(x.amount) || 0); });
   expItems.forEach(function(x){
-    var a = Math.max(0, Number(x.amount) || 0);
+    /* v30b: a 50% meal counts half; everything else counts in full (unchanged) */
+    var paid = Math.max(0, Number(x.amount) || 0), a = expCounted(x);
+    paidTotal += paid;
     expTotal += a;
     var cat = x.category || "Other business cost";
     byCat[cat] = (byCat[cat] || 0) + a;
@@ -1801,6 +1857,7 @@ function computeWorksheet(){
     incItems: incItems, expItems: expItems,
     incTotal: Math.round(incTotal * 100) / 100,
     expTotal: Math.round(expTotal * 100) / 100,
+    paidTotal: Math.round(paidTotal * 100) / 100,
     byCat: byCat,
     milesRaw: milesRaw, rateRaw: rateRaw, sqRaw: sqRaw,
     milesVal: milesVal, rateVal: rateVal, sqVal: sqVal,
@@ -1919,6 +1976,7 @@ function renderWorksheet(res){
             '<label class="field"><span class="l">Amount</span><span class="inp-wrap"><span class="pre">$</span><input id="editExpAmt" inputmode="decimal" autocomplete="off" value="' + esc(String(x.amount || "")) + '"></span><span class="err" id="err-editExp" role="alert"></span></label>' +
             '<label class="field"><span class="l">Date (optional)</span><span class="inp-wrap"><input id="editExpDate" type="date" value="' + esc(x.date || "") + '"></span></label>' +
           '</div>' +
+          '<label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="editExpMeal50"' + (isMeal50(x) ? ' checked' : '') + '> <span>50% deductible meal (count half of this amount)</span></label>' +
           '<div class="btn-row" style="margin-top:8px">' +
             '<button type="button" class="btn sm" data-saveexp="' + esc(x.id) + '">Save</button>' +
             '<button type="button" class="btn sec sm" data-cancelexp="1">Cancel</button>' +
@@ -1928,7 +1986,7 @@ function renderWorksheet(res){
       return '<div class="ws-item">' +
         '<div class="ws-item-top"><div class="ws-item-l"><b>' + esc(label) + '</b>' +
         '<div class="cap">' + esc(x.category || "Other business cost") + (x.date ? ' · ' + esc(fmtDateNice(x.date)) : '') + (x.sample ? ' · <span class="tag warn">Sample</span>' : '') + '</div></div>' +
-        '<div class="ws-item-r"><b class="num">' + fmt$(x.amount) + '</b></div></div>' +
+        '<div class="ws-item-r"><b class="num">' + fmt$(x.amount) + '</b>' + (isMeal50(x) ? '<div class="cap num">paid · counts ' + fmt$2(expCounted(x)) + ' (50% meal)</div>' : '') + '</div></div>' + /* v30b: paid and counted */
         '<div class="ws-item-acts">' +
           '<button type="button" class="ws-act-btn" data-editexp="' + esc(x.id) + '" aria-label="Edit ' + esc(label) + '">' + (editingExpId === x.id ? 'Close' : 'Edit') + '</button>' +
           '<button type="button" class="ws-act-btn" data-moveexp="' + idx + '" data-dir="-1" aria-label="Move ' + esc(label) + ' up"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -2157,6 +2215,7 @@ function render(){
   document.getElementById("duesBadge").textContent = R.datesEstimated ? "Estimated: IRS not out yet" : "Checked Nov 29, 2026"; /* v30 */
   document.getElementById("duesBadge").className = "tag " + (R.datesEstimated ? "warn" : "good");
   renderPaymentTracker(res, R);
+  renderReserve(res, R); /* v30b */
   document.getElementById("stateFoot").textContent = res.statePct > 0
     ? ("State tax (separate, at " + res.statePct + "% of profit): about " + fmt$(res.stateQ) + " per quarter (" + fmt$(res.stateAnnual) + "/year). Pay federal via IRS Direct Pay or EFTPS.")
     : "Pay federal estimates through IRS Direct Pay or EFTPS, and log your confirmation number above to keep a record on this device.";
@@ -2551,6 +2610,7 @@ function printDeductionCheatSheet(){
     ["Rent & workspace", "Schedule C Line 20", "Studio, coworking desk, or equipment rentals"],
     ["Supplies & gear", "Schedule C Line 22", "Packaging, shipping supplies, tools, computer gear used for work"],
     ["Travel & business meals", "Schedule C Line 24", "Work flights/hotels (100%); most business meals are 50% deductible"],
+    ["Business meals", "Schedule C Line 24b", "Enter the full amount paid; the planner counts 50% unless you switch it off for that meal"],
     ["Phone, internet & software", "Schedule C Lines 25, 27", "Business % of cell/internet plus work apps, cloud storage, design tools"],
     ["Home office (simplified)", "Schedule C Line 30", "$5 per sq. ft., up to 300 sq. ft. ($1,500 max) for regular & exclusive work space"]
   ];
@@ -2597,6 +2657,8 @@ function leaveSampleMode(keepField){
   state.expenseItems = (state.expenseItems || []).filter(function(x){ return !x.sample; });
   state.savedPlans = (state.savedPlans || []).filter(function(x){ return !x.sample; });
   state.worksheet = clone(BLANK_STATE.worksheet);
+  /* v30b: sample tax-savings entries leave with the sample */
+  state.reserve = { buffer: "", moves: ((state.reserve || {}).moves || []).filter(function(x){ return !x.sample; }) };
   state.sample = false;
 }
 NUM_FIELDS.forEach(function(id){
@@ -2699,7 +2761,8 @@ document.addEventListener("click", function(e){
       category: cat,
       desc: descE || cat,
       amount: Math.round(amtE * 100) / 100,
-      date: document.getElementById("wsExpDate").value || ""
+      date: document.getElementById("wsExpDate").value || "",
+      meal50: !!(document.getElementById("wsExpMeal50") || {}).checked /* v30b */
     });
     document.getElementById("wsExpDesc").value = "";
     document.getElementById("wsExpAmt").value = "";
@@ -2863,6 +2926,7 @@ document.addEventListener("click", function(e){
         x.desc = String(document.getElementById("editExpDesc").value || "").trim() || x.category;
         x.amount = Math.round(amtSE * 100) / 100;
         x.date = document.getElementById("editExpDate").value || "";
+        var m5 = document.getElementById("editExpMeal50"); if (m5) x.meal50 = !!m5.checked; /* v30b */
         delete x.sample;
       }
     });
@@ -3025,7 +3089,100 @@ document.getElementById("bridgeFile").addEventListener("change", function(e){
   rd.readAsText(f); e.target.value = "";
 });
 
-window.__TAX = { input: function(){ return buildComputeInput(); }, compute: compute, buildICS: buildICS, parseMoney: parseMoney, computeWorksheet: computeWorksheet, RATES: RATES, STATE_RATES: STATE_RATES };
+/* ---------- v30b: Tax savings (reserve) ----------
+   A running balance: money moved in minus money taken out (a logged quarterly payment can be taken out once, linked by its id).
+   No new tax maths: the next payment and the year's amounts come straight from compute() (safeQ, leftSafe, leftFull) and the RATES due dates. */
+function c2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+function reserveSummary(res){
+  res = res || compute(buildComputeInput());
+  var rs = state.reserve || { moves: [], buffer: "" }, moves = rs.moves || [];
+  var byId = {}; (state.payments || []).forEach(function(p){ byId[p.id] = p; });
+  var ins = 0, outs = 0;
+  moves.forEach(function(m){ var a = (m.payId && byId[m.payId]) ? Math.max(0, Number(byId[m.payId].amount) || 0) : Math.max(0, Number(m.amount) || 0); if (m.kind === "out") outs += a; else ins += a; });
+  var bal = c2(ins - outs), R = RATES[res.year], t = todayISO(), nx = null;
+  for (var i = 0; i < R.dues.length; i++){ if (R.dues[i].iso >= t) { nx = R.dues[i]; break; } }
+  var paidNext = nx ? getQuarterPayment(res.year, nx.q) : null;
+  var nextAmt = nx && !paidNext ? c2(res.safeQ) : 0;
+  var bufRaw = parseMoney(rs.buffer), buffer = isNaN(bufRaw) ? 0 : Math.max(0, c2(bufRaw));
+  var goal = c2(nextAmt + buffer), gap = c2(bal - goal);
+  var linked = {}; moves.forEach(function(m){ if (m.kind === "out" && m.payId) linked[m.payId] = 1; });
+  var unlinked = (state.payments || []).filter(function(p){ return p && p.id && !linked[p.id] && (Number(p.amount) || 0) > 0; });
+  return { balance: bal, ins: c2(ins), outs: c2(outs), year: res.year, next: nx, nextPaid: !!paidNext, nextAmt: nextAmt, buffer: buffer, goal: goal, gap: gap,
+    covered: gap >= 0, leftSafe: c2(res.leftSafe), leftFull: c2(res.leftFull), unlinked: unlinked, moves: moves, estimated: !!R.datesEstimated, sample: !!state.sample };
+}
+function reserveSentence(s){
+  if (!s.next) return "You have " + fmt$2(s.balance) + " set aside. All " + s.year + " due dates have passed.";
+  var d = fmtDateNice(s.next.iso) + (s.estimated ? " (estimated date)" : "");
+  var a = "You have " + fmt$2(s.balance) + " set aside. ";
+  a += s.nextPaid ? "Payment " + s.next.q + " (due " + d + ") is already logged as paid. " : "The next payment is " + fmt$2(s.nextAmt) + " by " + d + ". ";
+  if (s.buffer > 0) a += "With your " + fmt$2(s.buffer) + " cushion, the goal is " + fmt$2(s.goal) + ". ";
+  a += s.covered ? "You are covered, with " + fmt$2(s.gap) + " to spare." : "You are " + fmt$2(-s.gap) + " short.";
+  return a;
+}
+function renderReserve(res){
+  var box = document.getElementById("reserveStatus"); if (!box) return;
+  var s = reserveSummary(res);
+  box.className = "rsv-status " + (s.covered ? "ok" : "short");
+  box.innerHTML = "<p class='rsv-line'>" + esc(reserveSentence(s)) + "</p>" +
+    "<p class='cap' style='margin:4px 0 0'>Still to pay for " + s.year + " after logged payments: " + fmt$2(s.leftSafe) + " (safe minimum) or " + fmt$2(s.leftFull) + " (full estimate). Moved in " + fmt$2(s.ins) + " · taken out " + fmt$2(s.outs) + ".</p>";
+  var bf = document.getElementById("rsvBuffer"); if (bf && document.activeElement !== bf) bf.value = (state.reserve && state.reserve.buffer != null) ? String(state.reserve.buffer) : "";
+  var dt = document.getElementById("rsvDate"); if (dt && !dt.value) dt.value = todayISO();
+  var sa = document.getElementById("rsvSetAsideBtn"); var tp = parseMoney(state.todayPay), amt = (isNaN(tp) ? 0 : Math.max(0, tp)) * (res.fedSetAsidePct / 100 + res.statePct / 100);
+  if (sa) { sa.textContent = "Add today's set-aside (" + fmt$2(c2(amt)) + " from a " + fmt$2(isNaN(tp) ? 0 : tp) + " payment)"; sa.dataset.amt = String(c2(amt)); sa.hidden = !(amt > 0); }
+  var lk = document.getElementById("rsvLink");
+  if (lk) lk.innerHTML = s.unlinked.length ? "<p class='cap' style='margin:10px 0 4px'>Paid from tax savings? Take a logged payment out in one tap (each payment only once):</p>" + s.unlinked.map(function(p){ return "<button type='button' class='btn sec sm rsv-take' data-rsvtake='" + esc(p.id) + "'>Take out " + p.year + " payment " + p.q + " (" + fmt$2(p.amount) + ")</button>"; }).join("") : "";
+  var ls = document.getElementById("rsvList"); if (!ls) return;
+  var byId = {}; (state.payments || []).forEach(function(p){ byId[p.id] = p; });
+  var mv = s.moves.slice().sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+  ls.innerHTML = mv.length ? "<h3 style='margin:12px 0 6px'>Tax savings history</h3><ul>" + mv.map(function(m){ var lp = m.payId && byId[m.payId], a = lp ? Number(lp.amount) || 0 : Number(m.amount) || 0;
+      return "<li><span><b class='num " + (m.kind === "out" ? "out" : "in") + "'>" + (m.kind === "out" ? "−" : "+") + fmt$2(a) + "</b> " + esc(fmtDateNice(m.date)) + (m.note ? " · " + esc(m.note) : "") + (m.payId ? (lp ? " · linked to the payment log" : " · its payment was removed from the log") : "") + "</span>" +
+      "<button type='button' class='ws-link-btn' data-rsvdel='" + esc(m.id) + "' aria-label='Delete " + (m.kind === "out" ? "money out" : "money in") + " of " + esc(fmt$2(a)) + " on " + esc(fmtDateNice(m.date)) + "'>Delete</button></li>"; }).join("") + "</ul>"
+    : "<p class='cap' style='margin:12px 0 0'>Nothing logged yet. Add what you have in tax savings today to start.</p>";
+}
+function reserveChange(fn, msg){
+  var prev = clone(state);
+  if (state.sample) { leaveSampleMode(null); syncInputsFromState(); }
+  if (!state.reserve) state.reserve = clone(BLANK_STATE.reserve);
+  fn(state.reserve);
+  saveState(); render();
+  showToast(msg, function(){ state = prev; syncInputsFromState(); saveState(); render(); });
+}
+function reserveAdd(kind, amount, date, note, payId){
+  amount = c2(amount); if (!(amount > 0)) return false;
+  var dupe = payId && (state.reserve.moves || []).some(function(m){ return m.payId === payId && m.kind === "out"; });
+  if (dupe) { showToast("That payment is already taken out of tax savings."); return false; }
+  reserveChange(function(r){ r.moves.push({ id: uid("rsv"), kind: kind, amount: amount, date: date || todayISO(), note: note || "", payId: payId || undefined }); },
+    (kind === "out" ? "Took " : "Added ") + fmt$2(amount) + (kind === "out" ? " out of" : " to") + " tax savings.");
+  return true;
+}
+(function(){
+  var card = document.getElementById("reserveCard"); if (!card) return;
+  function fieldVals(){ var a = parseMoney(document.getElementById("rsvAmt").value), e = document.getElementById("err-rsvAmt");
+    if (isNaN(a) || !(a > 0)) { e.textContent = "Type an amount above $0, like 500."; document.getElementById("rsvAmt").focus(); return null; }
+    e.textContent = ""; return { a: a, d: document.getElementById("rsvDate").value || todayISO(), n: document.getElementById("rsvNote").value.trim() }; }
+  function clearFields(){ document.getElementById("rsvAmt").value = ""; document.getElementById("rsvNote").value = ""; }
+  card.addEventListener("click", function(e){
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.id === "rsvInBtn" || t.id === "rsvOutBtn") { var v = fieldVals(); if (!v) return; if (reserveAdd(t.id === "rsvInBtn" ? "in" : "out", v.a, v.d, v.n)) clearFields(); }
+    else if (t.id === "rsvSetAsideBtn") { reserveAdd("in", Number(t.dataset.amt) || 0, todayISO(), "Set-aside from a payment"); }
+    else if (t.dataset.rsvtake) { var p = (state.payments || []).filter(function(x){ return x.id === t.dataset.rsvtake; })[0]; if (p) reserveAdd("out", p.amount, p.date || todayISO(), "Payment " + p.q + " (" + p.year + ")", p.id); }
+    else if (t.dataset.rsvdel) { var id = t.dataset.rsvdel; reserveChange(function(r){ r.moves = r.moves.filter(function(m){ return m.id !== id; }); }, "Removed from tax savings history."); }
+  });
+  document.getElementById("rsvBuffer").addEventListener("input", function(e){ var v = e.target.value;
+    if (state.sample) { leaveSampleMode(null); syncInputsFromState(); }
+    state.reserve = state.reserve || clone(BLANK_STATE.reserve); state.reserve.buffer = v; saveState(); render(); });
+  document.getElementById("rsvAmt").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); document.getElementById("rsvInBtn").click(); } });
+})();
+
+/* v30b: picking "Business meals" switches the 50% box on; any other category switches it off (the user can still change it) */
+(function(){ var c = document.getElementById("wsExpCat"), m = document.getElementById("wsExpMeal50"); if (!c || !m) return;
+  function sync(){ m.checked = c.value === "Business meals"; } c.addEventListener("change", sync); sync();
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-exptpl-cat]"); if (b) setTimeout(sync, 0); });
+  document.addEventListener("change", function(e){ if (e.target && e.target.id === "editExpCat") { var em = document.getElementById("editExpMeal50"); if (em) em.checked = e.target.value === "Business meals"; } });
+})();
+
+window.__TAX = { input: function(){ return buildComputeInput(); }, compute: compute, buildICS: buildICS, parseMoney: parseMoney, computeWorksheet: computeWorksheet, RATES: RATES, STATE_RATES: STATE_RATES,
+  reserve: function(){ var s = reserveSummary(); s.sentence = reserveSentence(s); return s; } /* v30b */ };
 initStatePicker();
 syncInputsFromState();
 render();
@@ -4603,7 +4760,10 @@ var FAQ_APP = {
  ['Is 2027 ready?', 'The 2027 tax brackets, standard deduction, small-business deduction limits and Social Security wage base are the official ones. The IRS has not published the 2027 due dates or the 2027 mileage rate yet, so the 2027 dates are marked as estimates.'],
  ['Do I have to send 1099s to people I pay?', 'Use 1099s you send (people you pay). List each contractor and what you paid them. For payments made in 2026 the IRS threshold for a 1099-NEC is $2,000, and the list flags anyone at that amount or more, plus anyone you still need a W-9 from.'],
  ['I drove before and after July 1. Which mileage rate do I use?', 'Both. Under Miles & Office, type your January to June miles and your July to December miles in Split my 2026 miles, then tap Use these miles. It applies 72.5 cents and 76 cents to the right miles.'],
- ['How much of a payment is mine to keep?', 'Got paid today? shows what to set aside and what is left for you after the set-aside. Business costs still come out of what is left.']],
+ ['How much of a payment is mine to keep?', 'Got paid today? shows what to set aside and what is left for you after the set-aside. Business costs still come out of what is left.'],
+ /* v30b (draft copy for Todd) */
+ ['How do I track my tax savings?', 'Use Tax savings on Home or in All features. Log money you move in and payments you take out. It shows your balance against the next payment and an optional cushion, and tells you if you are covered or short. A payment from your payment log can be taken out in one tap, once.'],
+ ['Do business meals count in full?', 'Usually not. Pick Business meals and type the full amount you paid: the planner counts 50%, the general IRS rule. Some meals count differently, such as a party for your employees or meals for the public. Untick the 50% box for that expense.']],
  'clear-wedding-planner': [
  ['How do I compare venue quotes?', 'Add each quote in Quote details, then open Compare saved venues (up to 6) to see them side by side, including fees that are easy to miss.'],
  ['Can it check a quote for hidden fees?', 'Yes. Paste the quote text into the hidden-fee check. It runs on this device and flags things like service charges, gratuity and cake cutting fees.'],
@@ -5083,7 +5243,8 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 </script>
 <style id="fa30-1099-quarterly-tax-planner">
 /* v30: the January hero (next due date + amount) is the first thing on Home; the line-by-line panel and the figures receipt sit right under it */
-#faa .fa4-main .faa-heroW{order:-3}
+#faa .fa4-main .faa-heroW{order:-4}
+#faa .fa4-main .fa30-rsv{order:-3}
 #faa .fa4-main .fa28-lines{order:-2}
 #faa .fa4-main .fa30-figs{order:-1}
 #faa .fa4-main .fa11-qarow{order:4}
@@ -5108,13 +5269,34 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 @media(max-width:360px){.fa30-split .grid2{grid-template-columns:1fr}}
 .fa30-split .out{margin:8px 0 0;font-size:13.5px}
 #paycheckKeep{display:block;margin-top:2px}
+/* v30b: 50% meal switch */
+.rsv-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
+.rsv-check input{width:22px;height:22px;flex:none;accent-color:var(--accent,#1F6B47)}
+/* v30b: tax savings */
+.rsv-status{border-radius:12px;padding:10px 12px;border:1px solid var(--hairline,#E3E7EE);background:var(--paper,#F7F8FA)}
+.rsv-status.ok{border-color:#B7DEC9;background:var(--accent-soft,#EAF6EF)}
+.rsv-status.short{border-color:#E8C98F;background:var(--warn-bg,#FFF6E5)}
+.rsv-line{margin:0;font-weight:700;line-height:1.45}
+.rsv-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:360px){.rsv-btns{grid-template-columns:1fr}}
+.rsv-take{display:flex;width:100%;margin-top:6px;text-align:left;justify-content:flex-start}
+.rsv-list ul{list-style:none;margin:0;padding:0}
+.rsv-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--hairline,#E3E7EE);font-size:14px;overflow-wrap:anywhere}
+.rsv-list li .ws-link-btn{margin-top:0;flex:none}
+.rsv-list b.out{color:var(--alert-ink,#9B2C2C)}
+.rsv-list b.in{color:var(--good-ink,#1F6B47)}
+.fa30-rsv{margin:0;border:1px solid var(--faa-line,#E6DECF);border-radius:14px;padding:10px 12px;background:var(--faa-card,#fff)}
+.fa30-rsv.short{border-color:#E8C98F}
+.fa30-rsv h3{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--faa-slate,#4A5563)}
+.fa30-rsv p{margin:0 0 8px;font-size:14.5px;line-height:1.45}
+.fa30-rsv button{min-height:44px;width:100%;border-radius:12px;border:1.5px solid var(--faa-line,#E6DECF);background:transparent;font:inherit;font-weight:700;cursor:pointer;color:inherit}
 </style>
 <script id="fa30-1099-quarterly-tax-planner-js">/* v30: figures receipt, 2026 mileage split, January hero first */
 (function(){ var D = document, CHK = 'Nov 29, 2026';
   function $(s, r){ return (r || D).querySelector(s); }
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function d$(n){ return '$' + Number(n).toLocaleString('en-US'); }
-  var U = { rp25: 'https://www.irs.gov/pub/irs-drop/rp-25-32.pdf', rp26: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf', ir26: 'https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts', es: 'https://www.irs.gov/pub/irs-pdf/f1040es.pdf', ssa: 'https://www.ssa.gov/oact/cola/cbb.html', mile: 'https://www.irs.gov/tax-professionals/standard-mileage-rates', nec: 'https://www.irs.gov/businesses/small-businesses-self-employed/am-i-required-to-file-a-form-1099-or-other-information-return', dues: 'https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2', p505: 'https://www.irs.gov/publications/p505' };
+  var U = { rp25: 'https://www.irs.gov/pub/irs-drop/rp-25-32.pdf', rp26: 'https://www.irs.gov/pub/irs-drop/rp-26-35.pdf', ir26: 'https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2027-taxpayers-continue-to-benefit-from-the-working-families-tax-cuts', es: 'https://www.irs.gov/pub/irs-pdf/f1040es.pdf', ssa: 'https://www.ssa.gov/oact/cola/cbb.html', mile: 'https://www.irs.gov/tax-professionals/standard-mileage-rates', nec: 'https://www.irs.gov/businesses/small-businesses-self-employed/am-i-required-to-file-a-form-1099-or-other-information-return', dues: 'https://www.irs.gov/faqs/estimated-tax/individuals/individuals-2', p505: 'https://www.irs.gov/publications/p505', p463: 'https://www.irs.gov/publications/p463' };
   /* each row: [what, value, source label, url, status]; status 1 = checked today on that page, 0 = not yet published, 2 = set by law, not re-checked today */
   function rows(yr, st){ var T = window.__TAX, R = T && T.RATES && T.RATES[yr]; if (!R) return [];
     var br = R.brackets[st] || R.brackets.Single, bl = br.slice(1).map(function(b){ return Math.round(b[0] * 100) + '% over ' + d$(b[1]); }).join(' · ');
@@ -5130,6 +5312,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
       ['Safe minimum rules', '90% of this year, or 100% of last year (110% if last year’s AGI was over $150,000, $75,000 if married filing separately); no payments needed under $1,000 owed', yr === 2026 ? 'IRS 2026 Form 1040-ES' : 'Same rules in the 2026 Form 1040-ES; the 2027 form is not out yet', U.es, yr === 2026 ? 1 : 2],
       ['Quarterly due dates', dues + (R.datesEstimated ? ' (estimates)' : ''), R.datesEstimated ? 'Not published yet: the IRS has not released the 2027 Form 1040-ES. Shown by the usual IRS schedule, moved past weekends and holidays.' : 'IRS 2026 Form 1040-ES', R.datesEstimated ? U.dues : U.es, R.datesEstimated ? 0 : 1],
       ['Business mileage rate', yr === 2026 ? '72.5¢ a mile Jan 1 to Jun 30 (IR-2025-128), 76¢ Jul 1 to Dec 31 (IR-2026-29)' : 'Not published yet. Type it in Miles & Office when the IRS announces it.', 'IRS standard mileage rates', U.mile, yr === 2026 ? 1 : 0],
+      ['Business meals', '50% of most business meals counts (Schedule C line 24b). Exceptions include employee parties, meals sold or given to the public, and 80% for DOT hours-of-service workers.', 'IRS Pub. 463 “50% Limit” (latest edition, for 2025 returns; the rule itself continues)', U.p463, yr === 2026 ? 1 : 2],
       ['1099-NEC threshold for people you pay', yr === 2026 ? '$2,000 for payments made in 2026' : 'Not published yet (adjusted for inflation; see IRS Pub. 1099)', 'IRS: Am I required to file a Form 1099?', U.nec, yr === 2026 ? 1 : 0]
     ]; return out; }
   function list(yr, st){ return '<div class="fa30-fy"><h4>Tax year ' + yr + '</h4><ul class="fa30-fl">' + rows(yr, st).map(function(r){ var s = r[4] === 1 ? '<span class="fa30-ok">Checked ' + CHK + '<\/span>' : (r[4] === 0 ? '<span class="fa30-no">Not yet published<\/span>' : '<span>Set by law, not re-checked today<\/span>'); return '<li><b>' + esc(r[0]) + '<\/b><span class="v">' + esc(r[1]) + '<\/span><small>' + s + ' · <a href="' + r[3] + '" target="_blank" rel="noopener">' + esc(r[2]) + '<\/a><\/small><\/li>'; }).join('') + '<\/ul><\/div>'; }
@@ -5169,7 +5352,22 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
       D.querySelectorAll('[data-milerate]').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); }); /* the blended rate is neither preset */
       O.textContent = 'Added: ' + c.mi.toLocaleString('en-US') + ' miles at a blended ' + (c.rate * 100).toFixed(3).replace(/\.?0+$/, '') + '¢ a mile = $' + c.ded.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '.'; });
   }
-  function tick(){ place(); split(); }
+  /* v30b: Tax savings on Home, right under the due-date card (same numbers as the All features card) */
+  var lastRsv = '';
+  function rsvHome(){ try {
+    var T = window.__TAX; if (!T || !T.reserve) return; var hero = $('#faa .faa-hero'), host = hero && (hero.closest('.faa-heroW') || hero); if (!host) return;
+    var s = T.reserve(), has = s.moves.length > 0;
+    var body = has ? esc(s.sentence) : 'Track the money you put aside for tax. We check it against the next payment.';
+    var html = '<h3>Tax savings</h3><p id="fa30RsvTxt">' + body + '<\/p><button type="button" id="fa30RsvGo">' + (has ? 'Update tax savings' : 'Start tracking tax savings') + ' ›<\/button>';
+    var el = D.getElementById('fa30Rsv');
+    if (!el) { el = D.createElement('section'); el.id = 'fa30Rsv'; el.className = 'fa30-rsv'; el.setAttribute('aria-label', 'Tax savings'); host.parentNode.insertBefore(el, host.nextSibling); lastRsv = ''; }
+    if (html !== lastRsv) { el.innerHTML = html; lastRsv = html; }
+    el.classList.toggle('short', has && !s.covered);
+  } catch(e){} }
+  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#fa30RsvGo'); if (!b) return;
+    var nav = D.querySelector('nav.faa-nav button[data-a="details"]'); if (nav) nav.click();
+    setTimeout(function(){ var c = D.getElementById('reserveCard'); if (!c) return; c.scrollIntoView({ block: 'start' }); }, 450); });
+  function tick(){ place(); split(); rsvHome(); }
   setTimeout(tick, 350); setInterval(tick, 900);
 })();
 </script></body>
