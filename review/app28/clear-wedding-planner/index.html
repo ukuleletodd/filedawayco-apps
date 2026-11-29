@@ -1742,7 +1742,10 @@ function normalizeState(o){
 var state = loadState();
 var quoteFindings = [];
 var quoteEditIdx = -1, quoteLoadIdx = -1;
-function setQBtn(){ var b = document.getElementById("saveQuoteBtn"); if (!b) return; var q = (state.savedQuotes || [])[quoteLoadIdx]; b.textContent = q ? "Update " + (q.name || "this quote") : "Save to venue comparison"; var n = document.getElementById("fa26QNew"); if (n) n.hidden = !q; }
+/* v28: the quote in the form updates the saved venue with the same name (no duplicate); "Save as a new quote instead" makes a copy on purpose */
+function qByName28(){ var n = String((state.quote && state.quote.name) || "").trim().toLowerCase(); if (!n) return -1; var L = state.savedQuotes || []; for (var i = 0; i < L.length; i++) if (String(L[i].name || "").trim().toLowerCase() === n) return i; return -1; }
+function qIdx28(){ return (quoteLoadIdx >= 0 && (state.savedQuotes || [])[quoteLoadIdx]) ? quoteLoadIdx : qByName28(); }
+function setQBtn(){ var b = document.getElementById("saveQuoteBtn"); if (!b) return; var q = (state.savedQuotes || [])[qIdx28()]; b.textContent = q ? "Update " + (q.name || "this quote") : "Save to venue comparison"; var n = document.getElementById("fa26QNew"); if (n) n.hidden = !q; }
 var budgetFilter = "all", budgetEditIdx = -1;
 var guestFilter = "all", guestSearch = "", guestEditIdx = -1;
 var tableEditIdx = -1;
@@ -2161,7 +2164,7 @@ function renderVenueCompareCharts(list){
   }
 }
 
-function renderQuote(){
+function renderQuote(){ try { setQBtn(); } catch(e){}
   var r = computeQuote(state.quote);
   document.getElementById("outAllIn").textContent = fmt$2(r.allIn);
   document.getElementById("outBreakdownSub").textContent = "Base " + fmt$(r.base) + " · Service " + fmt$2(r.svcAmt) + " · Tax " + fmt$2(r.taxAmt) + " · Add-ons " + fmt$(r.addonsTotal);
@@ -3538,8 +3541,9 @@ document.addEventListener("click", function(e){
     if (t.id === "fa26QNew") quoteLoadIdx = -1;
     var r = computeQuote(state.quote);
     if (r.base <= 0) { showToast("Enter a base quote above $0 first."); return; }
-    if (state.sample) leaveSample26();
-    var qUpd = (quoteLoadIdx >= 0 && state.savedQuotes[quoteLoadIdx]) ? quoteLoadIdx : -1;
+    var undoQ28 = clone(state.savedQuotes || []), undoB28 = clone(state.budgetItems || []), undoS28 = !!state.sample;
+    var qUpd = t.id === "fa26QNew" ? -1 : qIdx28(); var old28 = qUpd >= 0 ? clone(state.savedQuotes[qUpd]) : null;
+    if (state.sample && !(old28 && old28.sample)) leaveSample26();
     if (qUpd < 0 && state.savedQuotes.length >= 6) state.savedQuotes.pop();
     (qUpd >= 0 ? function(o){ var old = state.savedQuotes[qUpd]; o.chosen = !!old.chosen; o.sample = !!old.sample && o.name === old.name; Object.keys(old).forEach(function(k){ delete old[k]; }); Object.assign(old, o); } : function(o){ state.savedQuotes.unshift(o); })({
       name:state.quote.name.trim() || "Venue quote",
@@ -3557,7 +3561,14 @@ document.addEventListener("click", function(e){
       sample:false
     });
     quoteEditIdx = -1; quoteLoadIdx = -1; setQBtn();
-    persist(); renderBanner(); renderQuote(); showToast(qUpd >= 0 ? "Venue quote updated. No copy was made." : "Venue quote saved to comparison.");
+    var nq28 = qUpd >= 0 ? state.savedQuotes[qUpd] : null, bud28 = "";
+    if (nq28 && old28) { (state.budgetItems || []).forEach(function(b){ if (nq28.chosen && b.cat === "Venue (" + old28.name + ")" && Math.abs(parseMoney(b.actual) - parseMoney(old28.allIn)) < 0.01) { b.actual = nq28.allIn; if (old28.name !== nq28.name) b.cat = "Venue (" + nq28.name + ")"; bud28 = " The Budget venue line now matches."; } }); }
+    persist(); renderBanner(); renderQuote(); if (bud28) renderBudget();
+    var dl28 = document.getElementById("fa28QDiff"); if (!dl28) { var sb28 = document.getElementById("fa26QNew") || document.getElementById("saveQuoteBtn"); dl28 = document.createElement("p"); dl28.id = "fa28QDiff"; dl28.className = "cap"; dl28.setAttribute("role", "status"); dl28.style.margin = "8px 0 0"; sb28.parentNode.insertBefore(dl28, sb28.nextSibling); }
+    if (nq28 && old28) { var txt28 = nq28.name + ": " + fmt$2(parseMoney(old28.allIn)) + " \u2192 " + fmt$2(parseMoney(nq28.allIn)) + " all-in (base " + fmt$(parseMoney(old28.base)) + " \u2192 " + fmt$(parseMoney(nq28.base)) + "). Updated in place, no copy made.";
+      dl28.textContent = txt28; dl28.hidden = false;
+      showToast(txt28 + bud28, function(){ state.savedQuotes = undoQ28; state.budgetItems = undoB28; state.sample = undoS28; persist(); renderAll(); setQBtn(); var d = document.getElementById("fa28QDiff"); if (d) d.textContent = "Undone: " + old28.name + " is back to " + fmt$2(parseMoney(old28.allIn)) + " all-in."; }); }
+    else { dl28.hidden = true; showToast("Venue quote saved to comparison."); }
   } else if (t.dataset.qpick != null) {
     var qpi = +t.dataset.qpick, sqp = state.savedQuotes || [];
     if (sqp[qpi]) {
