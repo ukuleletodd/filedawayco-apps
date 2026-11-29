@@ -886,7 +886,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
 
 .fa28-rw{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:14px;line-height:1.35}.faa-btn.fa28-danger{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
 #faa .fa4-photo figcaption{color:var(--th-ink)}#faa .fa4-photo figcaption small{color:var(--th-muted)}#faa2 .a2-btn:not(.sec){background:var(--th-primary)!important;color:var(--th-onprimary)!important}</style>
-<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script></head>
+<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script><style id="fa28-qr-css">.fa28-err{display:block;color:#B3261E;font-weight:700;font-size:13.5px;margin-top:4px}.fa28-err[hidden]{display:none}input[aria-invalid="true"]{border-color:#B3261E!important;outline:2px solid #B3261E}</style></head>
 <body>
 <div class="shell">
   <div class="topbar no-print">
@@ -929,7 +929,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     </div>
     <div id="qf-wifi" style="display:none">
       <div class="grid2">
-        <label class="field"><span class="l">Wi-Fi network name</span><span class="inp-wrap"><input id="wSsid" placeholder="GuestWiFi"></span></label>
+        <label class="field"><span class="l">Wi-Fi network name</span><span class="inp-wrap"><input id="wSsid" placeholder="GuestWiFi" aria-describedby="wSsidErr"></span><span class="fa28-err" id="wSsidErr" role="alert" hidden>Add the network name first. A Wi-Fi code with no network name can’t connect anyone.</span></label>
         <label class="field"><span class="l">Password</span><span class="inp-wrap"><input id="wPass" placeholder="welcome2026"></span></label>
         <label class="field"><span class="l">Security</span><span class="inp-wrap"><select id="wSec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">Open (no password)</option></select></span></label>
       </div>
@@ -3835,6 +3835,10 @@ function renderQrToDataUrl(payload, sizePx, fg, bg, ec, opts){
   return { qr:out.qr, dataUrl:dataUrl, canvas:out.canvas, modules:out.modules, version:out.version };
 }
 
+/* v28: on the Wi-Fi tab, every download first checks the network name; empty = a clear message by the field and in a toast, no file */
+function fa28WifiGuard(){ if (activeTab !== 'wifi') return false; var s = document.getElementById('wSsid'), e = document.getElementById('wSsidErr'); if (s && s.value.trim()) { if (e) e.hidden = true; if (s) s.removeAttribute('aria-invalid'); return false; }
+  if (e) e.hidden = false; if (s) { s.setAttribute('aria-invalid', 'true'); if (s.offsetParent) try { s.focus(); } catch(x){} } showToast('Add the network name first. A Wi-Fi code with no network name can\u2019t connect anyone.'); return true; }
+document.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'wSsid' && ev.target.value.trim()) { var e = document.getElementById('wSsidErr'); if (e) e.hidden = true; ev.target.removeAttribute('aria-invalid'); } });
 function showToast(msg, fn){
   var el = document.getElementById("toast");
   document.getElementById("toastMsg").textContent = msg;
@@ -4717,6 +4721,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "toastUndo") {
     if (undoFn) { var f = undoFn; undoFn = null; document.getElementById("toast").classList.remove("on"); f(); }
   } else if (t.id === "dlPngBtn") {
+    if (fa28WifiGuard()) return;
     if (!lastPayload) { showToast("Add a link, Wi-Fi, or contact first."); return; }
     var sz = parseInt(document.getElementById("qSize").value, 10) || 512;
     var fgP = parseHex(document.getElementById("qFg").value), bgP = parseHex(document.getElementById("qBg").value);
@@ -4726,6 +4731,7 @@ document.addEventListener("click", function(e){
     logActivity("PNG", defaultLabelForCurrent(), defaultCategoryForTab(activeTab));
     showToast("PNG downloaded (" + sz + "×" + sz + ").");
   } else if (t.id === "dlSvgBtn") {
+    if (fa28WifiGuard()) return;
     if (!lastQr) { showToast("Add a link, Wi-Fi, or contact first."); return; }
     var sz2 = parseInt(document.getElementById("qSize").value, 10) || 512;
     var fg2 = parseHex(document.getElementById("qFg").value), bg2 = parseHex(document.getElementById("qBg").value);
@@ -4734,6 +4740,7 @@ document.addEventListener("click", function(e){
     logActivity("SVG", defaultLabelForCurrent(), defaultCategoryForTab(activeTab));
     showToast("SVG downloaded (" + sz2 + "×" + sz2 + ").");
   } else if (t.id === "dlJpgBtn") {
+    if (fa28WifiGuard()) return;
     if (!lastPayload) { showToast("Add a link, Wi-Fi, or contact first."); return; }
     var sz3 = parseInt(document.getElementById("qSize").value, 10) || 512;
     var fg3 = parseHex(document.getElementById("qFg").value), bg3 = parseHex(document.getElementById("qBg").value);
