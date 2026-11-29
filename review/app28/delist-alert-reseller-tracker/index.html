@@ -792,7 +792,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
 
 .fa28-rw{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:14px;line-height:1.35}.faa-btn.fa28-danger{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
 #faa .fa4-photo figcaption{color:var(--th-ink)}#faa .fa4-photo figcaption small{color:var(--th-muted)}#faa2 .a2-btn:not(.sec){background:var(--th-primary)!important;color:var(--th-onprimary)!important}</style>
-<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script></head>
+<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script><style id="fa28-dl-css">.fa4-list .fa28-dl{min-height:44px;padding:0 12px;border-radius:12px;border:1.5px solid var(--faa-navy,#1B2A40);background:var(--faa-navy,#1B2A40);color:#fff;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}</style></head>
 <body>
 <div class="shell">
   <div class="topbar">
@@ -3006,7 +3006,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
   rd.readAsText(f); ev.target.value = "";
 });
 
-window.__DL = { feeFor: feeFor, maxBuyPrice: maxBuyPrice, breakEvenPrice: breakEvenPrice, fuzzyMatch: fuzzyMatch, parseCSV: parseCSV, parseNum: parseNum, csvText: csvText, buildDelistICS: buildDelistICS, findCol: findCol, detectPlatformFromHeaders: detectPlatformFromHeaders };
+window.__DL = { delist: function(qi, done){ var q = state.queue && state.queue[qi]; if (!q) return null; q.done = !!done; persist(); renderAll(); return q; }, feeFor: feeFor, maxBuyPrice: maxBuyPrice, breakEvenPrice: breakEvenPrice, fuzzyMatch: fuzzyMatch, parseCSV: parseCSV, parseNum: parseNum, csvText: csvText, buildDelistICS: buildDelistICS, findCol: findCol, detectPlatformFromHeaders: detectPlatformFromHeaders };
 renderAll();
 })();
 </script>
@@ -3903,7 +3903,7 @@ function prog(title, done, total, big, line){
 }
 function list(title, items){
   if (!items.length) return '';
-  return '<section class="fa4-card" aria-label="' + esc(title) + '"><h2>' + esc(title) + '</h2><ul class="fa4-list">' + items.map(function(it){ return '<li' + (it.nx ? ' class="nx"' : '') + '><span class="q">' + esc(it.q) + '</span><span>' + esc(it.a) + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</span><b>' + esc(it.v) + '</b></li>'; }).join('') + '</ul></section>';
+  return '<section class="fa4-card" aria-label="' + esc(title) + '"><h2>' + esc(title) + '</h2><ul class="fa4-list">' + items.map(function(it){ return '<li' + (it.nx ? ' class="nx"' : '') + '><span class="q">' + esc(it.q) + '</span><span>' + esc(it.a) + (it.s ? '<small>' + esc(it.s) + '</small>' : '') + '</span>' + (it.btn || '<b>' + esc(it.v) + '</b>') + '</li>'; }).join('') + '</ul></section>';
 }
 var BLOCK = {
   '1099-quarterly-tax-planner': function(){
@@ -3973,7 +3973,7 @@ var BLOCK5 = {
     var sold = {}; L.forEach(function(x){ sold[x.sku] = 1; }); var act = I.filter(function(x){ return !sold[x.sku]; });
     var rev = L.reduce(function(a, x){ return a + (+x.price || 0); }, 0), fee = L.reduce(function(a, x){ return a + (+x.fee || 0); }, 0), cost = L.reduce(function(a, x){ return a + (+x.cost || 0); }, 0);
     var P = {}; act.forEach(function(x){ (x.platforms || []).forEach(function(p){ P[p] = (P[p] || 0) + 1; }); });
-    var pend = Q.filter(function(q){ return !q.done; }).slice(0, 4).map(function(q, i){ return { q: q.platform, a: q.title, s: 'sold on ' + q.soldOn, v: 'Delist', nx: !i }; });
+    var pend = Q.map(function(q, qi){ return [q, qi]; }).filter(function(x){ return !x[0].done; }).slice(0, 4).map(function(x, i){ var q = x[0]; return { q: q.platform, a: q.title, s: 'sold on ' + q.soldOn, v: 'Delist', nx: !i, btn: '<button type="button" class="fa28-dl" data-fa28dl="' + x[1] + '" aria-label="Mark ' + esc(q.title) + ' delisted on ' + esc(q.platform) + '">Mark delisted</button>' }; }); /* v28: the row button does the queue view's Mark delisted, with Undo on Home */
     return list('Still to delist', pend) + (rev ? split('Your sales so far', [['Profit', Math.max(0, rev - fee - cost)], ['Fees', fee], ['Item cost', cost]]) : '') +
       bars('Unsold items listed on each platform', Object.keys(P).map(function(p){ return [p, P[p], String(P[p])]; }).sort(function(a, b){ return b[1] - a[1]; })) +
       '<section class="fa4-card" aria-label="Inventory"><h2>Inventory<span>' + I.length + ' items</span></h2><p class="fa4-strip" style="justify-content:flex-start"><span>' + act.length + ' still for sale</span><span>' + L.length + ' sold</span><span>' + pend.length + ' delists waiting</span></p></section>'; },
@@ -4948,5 +4948,5 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   function co(){ Array.prototype.forEach.call(document.querySelectorAll('b, strong, span'), function(b){ if (b.textContent !== 'Co' || b.children.length || !/FiledAway\s*$/.test((b.previousSibling && b.previousSibling.textContent) || '')) return; var dk = bgL(b.parentElement) < .2; b.classList.add('fa26-co'); b.classList.toggle('fa26-co-dk', dk); }); }
   co(); setTimeout(co, 400); setInterval(co, 1500); })();
 </script>
-</body>
+<script id="fa28-dl-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28dl]"); if (!b || !window.__DL || !window.__DL.delist) return; e.preventDefault(); var qi = +b.getAttribute("data-fa28dl"), q = window.__DL.delist(qi, true); if (!q) return; var msg = "Marked delisted on " + q.platform + ": " + q.title + ".", un = function(){ window.__DL.delist(qi, false); }; if (window.FAA2 && window.FAA2.toast) window.FAA2.toast(msg, un); });</script></body>
 </html>
