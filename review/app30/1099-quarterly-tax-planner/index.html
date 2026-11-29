@@ -2058,6 +2058,9 @@ function renderPaymentTracker(res, R){
       (manualOnly ? '<div class="cap no-print" style="margin-top:8px">' + fmt$(res.paidYTD) + ' is entered in More details. Log each quarter below to save payment dates and confirmation #s.</div>' : '') +
     '</div>';
 
+  /* v30c: the next instalment after crediting earlier payments, with its one-line reason under the summary */
+  var NN = nextNeed(res), nnLine = nextNeedLine(NN);
+  if (nnLine) document.getElementById("payTrackerSummary").insertAdjacentHTML("beforeend", '<p class="cap fa30-needline" id="payNeedLine" style="margin:8px 0 0">' + esc(nnLine) + ' Per payment: ' + fmt$(res.safeQ) + ' safe minimum, ' + fmt$(res.fullQ) + ' full estimate.</p>');
   var today = new Date(); today.setHours(0,0,0,0);
   var nextMarked = false;
   document.getElementById("duesList").innerHTML = R.dues.map(function(d){
@@ -2098,6 +2101,7 @@ function renderPaymentTracker(res, R){
       formHtml = '<div class="due-pay-form no-print">' +
         '<div style="font-size:14px;font-weight:700;color:var(--brand);margin-bottom:4px">' + (p ? 'Edit Payment ' + d.q : 'Log Payment ' + d.q) + ' (' + yr + ')</div>' +
         (res.safeQ > 0 || res.fullQ > 0 ? '<div class="chip-row">' +
+          (NN && NN.q === d.q && NN.needSafe > 0 && Math.abs(NN.needSafe - res.safeQ) >= 0.5 ? '<button type="button" class="chip-btn" data-pay-fill="' + NN.needSafe.toFixed(2) + '">Use still needed (' + fmt$2(NN.needSafe) + ')</button>' : '') + /* v30c */
           (res.safeQ > 0 ? '<button type="button" class="chip-btn" data-pay-fill="' + Math.round(res.safeQ) + '">Use safe min (' + fmt$(res.safeQ) + ')</button>' : '') +
           (res.fullQ > 0 ? '<button type="button" class="chip-btn" data-pay-fill="' + Math.round(res.fullQ) + '">Use full (' + fmt$(res.fullQ) + ')</button>' : '') +
         '</div>' : '') +
@@ -2122,7 +2126,8 @@ function renderPaymentTracker(res, R){
     return '<div class="due-card' + (isPaidFull ? ' is-paid' : (isNext ? ' is-next' : '')) + '">' +
       '<div class="due-row' + (isNext ? ' next' : '') + '">' +
         '<div><b>' + esc(d.label) + '</b><div class="cap">' + esc(fmtDateNice(d.iso)) + (R.datesEstimated ? ' (est.)' : '') + srTokens + '</div></div>' +
-        '<div class="due-amt"><b class="num">' + fmt$(res.safeQ) + '</b> <span class="cap num">/ ' + fmt$(res.fullQ) + '</span><div class="cap">' + esc(statusVis) + '</div></div>' +
+        '<div class="due-amt"><b class="num">' + fmt$(res.safeQ) + '</b> <span class="cap num">/ ' + fmt$(res.fullQ) + '</span><div class="cap">' + esc(statusVis) + '</div>' +
+          (isNext && NN && NN.q === d.q && NN.share > 0 ? '<div class="cap num fa30-stillneed"><b>Still needed ' + fmt$2(NN.needSafe) + '</b></div>' : '') + '</div>' + /* v30c */
       '</div>' +
       payBarHtml + formHtml +
     '</div>';
@@ -3093,6 +3098,28 @@ document.getElementById("bridgeFile").addEventListener("change", function(e){
    A running balance: money moved in minus money taken out (a logged quarterly payment can be taken out once, linked by its id).
    No new tax maths: the next payment and the year's amounts come straight from compute() (safeQ, leftSafe, leftFull) and the RATES due dates. */
 function c2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+/* v30c: what the NEXT instalment still needs after crediting what is already paid this year.
+   IRS Form 2210 Part III: an overpayment of one instalment goes "to line 12 of the next column" (line 18), and payments are
+   applied first to any earlier underpayment (Form 2210 instructions). So by instalment q you need q equal shares in total.
+   Uses only compute()'s own figures: safeQ / fullQ (the locked per-payment amounts) and paidYTD. */
+function nextNeed(res){
+  res = res || compute(buildComputeInput());
+  var R = RATES[res.year], t = todayISO(), nx = null;
+  for (var i = 0; i < R.dues.length; i++){ if (R.dues[i].iso >= t) { nx = R.dues[i]; break; } }
+  if (!nx) return null;
+  var paid = Math.max(0, Number(res.paidYTD) || 0);
+  return { due: nx, q: nx.q, paid: c2(paid), share: c2(res.safeQ), shareFull: c2(res.fullQ),
+    needSafe: Math.max(0, c2(nx.q * res.safeQ - paid)), needFull: Math.max(0, c2(nx.q * res.fullQ - paid)),
+    ahead: c2(paid - (nx.q - 1) * res.safeQ), estimated: !!R.datesEstimated };
+}
+function nextNeedLine(n){
+  if (!n || !(n.share > 0)) return "";
+  var d = fmtDateNice(n.due.iso) + (n.estimated ? " (estimated date)" : "");
+  if (n.needSafe <= 0) return "Payment " + n.q + " (due " + d + "): the " + fmt$2(n.paid) + " you have paid this year already covers it at the safe minimum.";
+  var why = n.ahead > 0.004 ? "That is the equal " + fmt$2(n.share) + " share less " + fmt$2(n.ahead) + " you paid ahead. Extra paid on an earlier payment counts toward the next one."
+    : (n.ahead < -0.004 ? "That is the equal " + fmt$2(n.share) + " share plus " + fmt$2(-n.ahead) + " still owed from earlier payments." : "That is the equal share.");
+  return "Still needed for payment " + n.q + " by " + d + ": " + fmt$2(n.needSafe) + " (safe minimum) or " + fmt$2(n.needFull) + " (full estimate). " + why;
+}
 function reserveSummary(res){
   res = res || compute(buildComputeInput());
   var rs = state.reserve || { moves: [], buffer: "" }, moves = rs.moves || [];
@@ -3101,8 +3128,9 @@ function reserveSummary(res){
   moves.forEach(function(m){ var a = (m.payId && byId[m.payId]) ? Math.max(0, Number(byId[m.payId].amount) || 0) : Math.max(0, Number(m.amount) || 0); if (m.kind === "out") outs += a; else ins += a; });
   var bal = c2(ins - outs), R = RATES[res.year], t = todayISO(), nx = null;
   for (var i = 0; i < R.dues.length; i++){ if (R.dues[i].iso >= t) { nx = R.dues[i]; break; } }
-  var paidNext = nx ? getQuarterPayment(res.year, nx.q) : null;
-  var nextAmt = nx && !paidNext ? c2(res.safeQ) : 0;
+  /* v30c: the target is what the next instalment still needs after crediting earlier payments (nextNeed), not the plain equal share */
+  var nn = nextNeed(res), paidNext = !!(nn && nn.needSafe <= 0);
+  var nextAmt = nn ? nn.needSafe : 0;
   var bufRaw = parseMoney(rs.buffer), buffer = isNaN(bufRaw) ? 0 : Math.max(0, c2(bufRaw));
   var goal = c2(nextAmt + buffer), gap = c2(bal - goal);
   var linked = {}; moves.forEach(function(m){ if (m.kind === "out" && m.payId) linked[m.payId] = 1; });
@@ -3114,7 +3142,7 @@ function reserveSentence(s){
   if (!s.next) return "You have " + fmt$2(s.balance) + " set aside. All " + s.year + " due dates have passed.";
   var d = fmtDateNice(s.next.iso) + (s.estimated ? " (estimated date)" : "");
   var a = "You have " + fmt$2(s.balance) + " set aside. ";
-  a += s.nextPaid ? "Payment " + s.next.q + " (due " + d + ") is already logged as paid. " : "The next payment is " + fmt$2(s.nextAmt) + " by " + d + ". ";
+  a += s.nextPaid ? "Payment " + s.next.q + " (due " + d + ") is already covered by what you have paid. " : "The next payment is " + fmt$2(s.nextAmt) + " by " + d + ". ";
   if (s.buffer > 0) a += "With your " + fmt$2(s.buffer) + " cushion, the goal is " + fmt$2(s.goal) + ". ";
   a += s.covered ? "You are covered, with " + fmt$2(s.gap) + " to spare." : "You are " + fmt$2(-s.gap) + " short.";
   return a;
@@ -3182,7 +3210,8 @@ function reserveAdd(kind, amount, date, note, payId){
 })();
 
 window.__TAX = { input: function(){ return buildComputeInput(); }, compute: compute, buildICS: buildICS, parseMoney: parseMoney, computeWorksheet: computeWorksheet, RATES: RATES, STATE_RATES: STATE_RATES,
-  reserve: function(){ var s = reserveSummary(); s.sentence = reserveSentence(s); return s; } /* v30b */ };
+  reserve: function(){ var s = reserveSummary(); s.sentence = reserveSentence(s); return s; } /* v30b */,
+  nextNeed: function(){ var n = nextNeed(); if (n) n.line = nextNeedLine(n); return n; } /* v30c */ };
 initStatePicker();
 syncInputsFromState();
 render();
@@ -4757,8 +4786,9 @@ var FAQ_APP = {
  ['Can I save a what-if plan?', 'Yes. Tap Save current numbers as a plan under Saved tax plans & what-if scenarios, then change numbers to compare.'],
  /* v30: new FAQ entries (draft copy for Todd) */
  ['Where do the tax figures come from, and when were they checked?', 'Tap Tax figures used on Home. It lists every rate, limit and date the app uses, the tax year it belongs to, the official IRS or SSA page, and the day it was checked (Nov 29, 2026).'],
- ['Is 2027 ready?', 'The 2027 tax brackets, standard deduction, small-business deduction limits and Social Security wage base are the official ones. The IRS has not published the 2027 due dates or the 2027 mileage rate yet, so the 2027 dates are marked as estimates.'],
- ['Do I have to send 1099s to people I pay?', 'Use 1099s you send (people you pay). List each contractor and what you paid them. For payments made in 2026 the IRS threshold for a 1099-NEC is $2,000, and the list flags anyone at that amount or more, plus anyone you still need a W-9 from.'],
+ ['Is 2027 ready?', 'The 2027 tax brackets, standard deduction, small-business deduction limits and Social Security wage base are the official ones. So is the 2027 1099 reporting threshold ($2,100). The IRS has not published the 2027 due dates or the 2027 mileage rate yet, so the 2027 dates are marked as estimates.'],
+ ['Do I have to send 1099s to people I pay?', 'Use 1099s you send (people you pay). List each contractor and what you paid them. For payments made in 2026 the IRS threshold for a 1099-NEC is $2,000; for 2027 it is $2,100. The list uses the tax year you picked and flags anyone at that amount or more, plus anyone you still need a W-9 from.'],
+ ['I paid more than the plan on an earlier payment. What do I pay next?', 'Less. Extra paid on one payment counts toward the next one, so the app shows what is still needed for the next payment after what you have already paid this year. The equal per-payment amount is shown beside it.'],
  ['I drove before and after July 1. Which mileage rate do I use?', 'Both. Under Miles & Office, type your January to June miles and your July to December miles in Split my 2026 miles, then tap Use these miles. It applies 72.5 cents and 76 cents to the right miles.'],
  ['How much of a payment is mine to keep?', 'Got paid today? shows what to set aside and what is left for you after the set-aside. Business costs still come out of what is left.'],
  /* v30b (draft copy for Todd) */
@@ -4894,6 +4924,8 @@ function nextDay(dom){ var t = new Date(), x = new Date(t.getFullYear(), t.getMo
 function icsFile(title, date, note){ var d = date.replace(/-/g, ''), b = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//FiledAwayCo//EN\r\nBEGIN:VEVENT\r\nUID:' + Date.now() + '@filedawayco\r\nDTSTAMP:' + d + 'T090000\r\nDTSTART;VALUE=DATE:' + d + '\r\nSUMMARY:' + title.replace(/[,;]/g, ' ') + '\r\nDESCRIPTION:' + String(note || '').replace(/[,;\n]/g, ' ') + '\r\nBEGIN:VALARM\r\nTRIGGER:-PT15H\r\nACTION:DISPLAY\r\nDESCRIPTION:Reminder\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
   dlFile(title.replace(/[^\w]+/g, '-').toLowerCase() + '.ics', b, 'text/calendar'); }
 function dlFile(name, body, type){ var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: type })); a.download = name; a.textContent = name; a.style.display = 'none'; (host() || D.body).appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 100); }
+/* v30c: 1099-NEC flag amount for the tax year picked in the app (2026: $2,000 IRS; 2027: $2,100 Rev. Proc. 2026-35 sec. 3.52) */
+function necThr(){ try { return (window.__TAX && window.__TAX.input().year === 2027) ? 2100 : 2000; } catch(e){ return 2000; } }
 var TOOLS = {
  'freelancer-money-system': [{ id: 'clients', title: 'Clients & retainers', intro: 'Save each client once: email, payment terms and any monthly retainer. You see what is due and when.', add: 'Save client',
    fields: [['name', 'Client name', 'text', 1], ['email', 'Billing email', 'email'], ['terms', 'Payment terms', ['Net 15', 'Net 30', 'Due on receipt', 'Net 7']], ['ret', 'Monthly retainer (optional)', 'money'], ['day', 'Invoice day of month', 'num', 0, 1]],
@@ -4970,11 +5002,12 @@ var TOOLS = {
    push: { label: 'Add these forms to my income', note: 'Each form goes into your income worksheet once, dated today, so your tax estimate counts it. Already-added forms are skipped.', fn: function(t){ f1099Push(t); } },
    line: function(r){ return esc(r.payer) + ' · ' + r.form + ' · ' + m2(r.amt) + ' · ' + (r.got === 'Received' ? 'received' : '<span class="fa13-late">not yet<\/span>'); },
    sum: function(R){ var t = R.reduce(function(a, r){ return a + (+r.amt || 0); }, 0), w = R.filter(function(r){ return r.got !== 'Received'; }).length; return R.length + ' forms · ' + m2(t) + (w ? ' · ' + w + ' still to arrive' : ' · all received'); } },
-  /* v30: the other direction — people YOU pay. $2,000 = IRS 1099-NEC reporting threshold for payments made in 2026 (irs.gov "Am I required to file a Form 1099", checked 2026-11-29). The 2027 figure is inflation-adjusted and not yet published. */
-  { id: 'paid', title: '1099s you send (people you pay)', intro: 'List contractors you pay for business work (not employees). For payments made in 2026, the IRS 1099-NEC reporting threshold is $2,000 (checked Nov 29, 2026; the 2027 amount is not published yet). Ask each one for a Form W-9 before you pay them.', add: 'Add contractor',
-   fields: [['name', 'Contractor or business you paid', 'text', 1], ['amt', 'Paid to them in 2026 so far', 'money', 1], ['w9', 'W-9 on file?', ['Not yet', 'Yes']], ['sent', '1099-NEC sent?', ['Not yet', 'Sent', 'Not needed']]],
-   line: function(r){ var big = (+r.amt || 0) >= 2000, todo = big && r.sent === 'Not yet'; return esc(r.name) + ' · ' + m2(r.amt) + (r.w9 === 'Yes' ? ' · W-9 on file' : ' · <span class="fa13-late">ask for a W-9<\/span>') + (big ? (todo ? ' · <span class="fa13-late">$2,000 or more: check if a 1099-NEC is due<\/span>' : ' · 1099-NEC ' + String(r.sent).toLowerCase()) : ' · under $2,000'); },
-   sum: function(R){ var big = R.filter(function(r){ return (+r.amt || 0) >= 2000 && r.sent === 'Not yet'; }).length, w9 = R.filter(function(r){ return r.w9 !== 'Yes'; }).length; return R.length + ' contractor' + (R.length === 1 ? '' : 's') + ' · ' + big + ' at $2,000+ still to check · ' + w9 + ' W-9' + (w9 === 1 ? '' : 's') + ' missing'; } }],
+  /* v30: the other direction — people YOU pay. $2,000 = IRS 1099-NEC reporting threshold for payments made in 2026 (irs.gov "Am I required to file a Form 1099", checked 2026-11-29).
+     v30c: $2,100 for payments made in 2027 = Rev. Proc. 2026-35 section 3.52 (section 6041(a) payment reporting threshold), read 2026-11-29. The flag follows the tax year picked in the app. */
+  { id: 'paid', title: '1099s you send (people you pay)', intro: 'List contractors you pay for business work (not employees). The IRS reporting threshold is $2,000 for payments made in 2026 and $2,100 for payments made in 2027 (Rev. Proc. 2026-35, section 3.52; both checked Nov 29, 2026). The flags use the tax year you picked. Ask each one for a Form W-9 before you pay them.', add: 'Add contractor',
+   fields: [['name', 'Contractor or business you paid', 'text', 1], ['amt', 'Paid to them this tax year so far', 'money', 1], ['w9', 'W-9 on file?', ['Not yet', 'Yes']], ['sent', '1099-NEC sent?', ['Not yet', 'Sent', 'Not needed']]],
+   line: function(r){ var T = necThr(), big = (+r.amt || 0) >= T, todo = big && r.sent === 'Not yet', L = '$' + T.toLocaleString('en-US'); return esc(r.name) + ' · ' + m2(r.amt) + (r.w9 === 'Yes' ? ' · W-9 on file' : ' · <span class="fa13-late">ask for a W-9<\/span>') + (big ? (todo ? ' · <span class="fa13-late">' + L + ' or more: check if a 1099-NEC is due<\/span>' : ' · 1099-NEC ' + String(r.sent).toLowerCase()) : ' · under ' + L); },
+   sum: function(R){ var T = necThr(), big = R.filter(function(r){ return (+r.amt || 0) >= T && r.sent === 'Not yet'; }).length, w9 = R.filter(function(r){ return r.w9 !== 'Yes'; }).length; return R.length + ' contractor' + (R.length === 1 ? '' : 's') + ' · ' + big + ' at $' + T.toLocaleString('en-US') + '+ still to check · ' + w9 + ' W-9' + (w9 === 1 ? '' : 's') + ' missing'; } }],
  'first-100k-banked-planner': [{ id: 'buckets', title: 'Savings buckets', intro: 'Split your savings into goals like Emergency fund or House deposit. Each bucket gets its own bar, plus a combined total.', add: 'Add bucket',
    fields: [['name', 'Bucket name', 'text', 1], ['goal', 'Goal', 'money', 1], ['saved', 'Saved so far', 'money']],
    line: function(r){ var p = Math.min(100, Math.round((+r.saved || 0) * 100 / (+r.goal || 1))); return esc(r.name) + ' · ' + m2(r.saved) + ' of ' + m2(r.goal) + ' (' + p + '%)<div class="fa12-bar"><i style="width:' + p + '%"><\/i><\/div>'; },
@@ -5269,6 +5302,9 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 @media(max-width:360px){.fa30-split .grid2{grid-template-columns:1fr}}
 .fa30-split .out{margin:8px 0 0;font-size:13.5px}
 #paycheckKeep{display:block;margin-top:2px}
+/* v30c: still-needed line in the due-date card */
+.fa30-need{margin:6px 0 0;font-weight:700;font-size:15px;line-height:1.35;color:#9FE3C1}
+.fa30-stillneed b{color:var(--good-ink,#1F6B47)}
 /* v30b: 50% meal switch */
 .rsv-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}
 .rsv-check input{width:22px;height:22px;flex:none;accent-color:var(--accent,#1F6B47)}
@@ -5313,7 +5349,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
       ['Quarterly due dates', dues + (R.datesEstimated ? ' (estimates)' : ''), R.datesEstimated ? 'Not published yet: the IRS has not released the 2027 Form 1040-ES. Shown by the usual IRS schedule, moved past weekends and holidays.' : 'IRS 2026 Form 1040-ES', R.datesEstimated ? U.dues : U.es, R.datesEstimated ? 0 : 1],
       ['Business mileage rate', yr === 2026 ? '72.5¢ a mile Jan 1 to Jun 30 (IR-2025-128), 76¢ Jul 1 to Dec 31 (IR-2026-29)' : 'Not published yet. Type it in Miles & Office when the IRS announces it.', 'IRS standard mileage rates', U.mile, yr === 2026 ? 1 : 0],
       ['Business meals', '50% of most business meals counts (Schedule C line 24b). Exceptions include employee parties, meals sold or given to the public, and 80% for DOT hours-of-service workers.', 'IRS Pub. 463 “50% Limit” (latest edition, for 2025 returns; the rule itself continues)', U.p463, yr === 2026 ? 1 : 2],
-      ['1099-NEC threshold for people you pay', yr === 2026 ? '$2,000 for payments made in 2026' : 'Not published yet (adjusted for inflation; see IRS Pub. 1099)', 'IRS: Am I required to file a Form 1099?', U.nec, yr === 2026 ? 1 : 0]
+      ['1099 reporting threshold for people you pay', yr === 2026 ? '$2,000 for payments made in 2026' : '$2,100 for payments made in 2027', yr === 2026 ? 'IRS: Am I required to file a Form 1099?' : 'IRS Rev. Proc. 2026-35, section 3.52 (payment reporting threshold, § 6041(a))', yr === 2026 ? U.nec : U.rp26, 1] /* v30c: 2027 read in rp-26-35.pdf on 2026-11-29 */
     ]; return out; }
   function list(yr, st){ return '<div class="fa30-fy"><h4>Tax year ' + yr + '</h4><ul class="fa30-fl">' + rows(yr, st).map(function(r){ var s = r[4] === 1 ? '<span class="fa30-ok">Checked ' + CHK + '<\/span>' : (r[4] === 0 ? '<span class="fa30-no">Not yet published<\/span>' : '<span>Set by law, not re-checked today<\/span>'); return '<li><b>' + esc(r[0]) + '<\/b><span class="v">' + esc(r[1]) + '<\/span><small>' + s + ' · <a href="' + r[3] + '" target="_blank" rel="noopener">' + esc(r[2]) + '<\/a><\/small><\/li>'; }).join('') + '<\/ul><\/div>'; }
   function html(id){ var T = window.__TAX, st = 'Single'; try { st = T.input().status || 'Single'; } catch(e){}
@@ -5367,7 +5403,16 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#fa30RsvGo'); if (!b) return;
     var nav = D.querySelector('nav.faa-nav button[data-a="details"]'); if (nav) nav.click();
     setTimeout(function(){ var c = D.getElementById('reserveCard'); if (!c) return; c.scrollIntoView({ block: 'start' }); }, 450); });
-  function tick(){ place(); split(); rsvHome(); }
+  /* v30c: in the due-date card, under the per-payment figure: what the next payment still needs after earlier payments */
+  function needHero(){ try {
+    var T = window.__TAX, hero = $('#faa .faa-hero'); if (!T || !T.nextNeed || !hero) return;
+    var n = T.nextNeed(), el = D.getElementById('fa30Need');
+    if (!n || !(n.share > 0) || Math.abs(n.needSafe - n.share) < 0.005) { if (el) el.remove(); return; }
+    var txt = n.needSafe > 0 ? 'Still needed for this payment: $' + n.needSafe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (n.ahead > 0 ? ' (you paid $' + n.ahead.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ahead)' : ' (includes earlier payments still owed)') : 'Already covered by what you have paid this year.';
+    if (!el || !hero.contains(el)) { if (el) el.remove(); var p = hero.querySelector('p'); el = D.createElement('p'); el.id = 'fa30Need'; el.className = 'fa30-need'; if (p && p.parentNode) p.parentNode.insertBefore(el, p.nextSibling); else hero.appendChild(el); }
+    if (el.textContent !== txt) el.textContent = txt;
+  } catch(e){} }
+  function tick(){ place(); split(); rsvHome(); needHero(); }
   setTimeout(tick, 350); setInterval(tick, 900);
 })();
 </script></body>
