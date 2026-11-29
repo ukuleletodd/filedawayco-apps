@@ -225,6 +225,33 @@ html.faa-on.faa-det .topbar:has(#topSampleBtn[style*="display:none"]){display:no
 .fa30-hl b{white-space:nowrap}
 .fa30-hl.tot{border-top:2px solid var(--accent);font-weight:800;color:var(--good-ink)}
 .fa30-how .cap{padding-bottom:10px}
+/* v30b */
+.fa30-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fa30-yrmodes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+.fa30-yrmodes button{min-height:44px;padding:0 12px;border-radius:9px;border:1.5px solid var(--line);background:#fff;color:var(--brand);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.fa30-yrmodes button[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.fa30-yr{border-top:1px solid var(--hairline);padding:8px 0}
+.fa30-yrname{font-weight:800;color:var(--brand);font-size:14px;margin-bottom:4px}
+.fa30-yrnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13.5px}
+.fa30-yrnums span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;font-weight:700;color:var(--ink)}
+.fa30-yrnums em{font-style:normal;font-weight:600;font-size:12px;color:var(--muted)}
+.fa30-yrnums .p{color:var(--good-ink)}
+.fa30-bar{height:8px;border-radius:6px;background:var(--hairline);margin:6px 0 2px;overflow:hidden}
+.fa30-bar i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.fa30-bar i.neg{background:var(--alert-ink)}
+.fa30-bud{border-top:1px solid var(--hairline);padding:8px 0}
+.fa30-budtop{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.fa30-budtop span{font-weight:700;white-space:nowrap}
+.fa30-bud.ok .fa30-budtop span{color:var(--good-ink)}
+.fa30-bud.over .fa30-budtop span{color:var(--alert-ink)}
+.fa30-small{min-height:44px;padding:0 10px;font-size:12.5px;margin-left:6px}
+.fa30-budadd{margin-top:10px}
+.fa30-proj{margin-top:12px}
+.fa30-h3{font-size:15px;color:var(--brand);margin:14px 0 6px}
+.fa30-acct{border-top:1px solid var(--hairline);padding:8px 0}
+.fa30-acctnums{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;margin:6px 0}
+.fa30-acctadd{display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px}
+@media(min-width:560px){.fa30-acctadd{grid-template-columns:1fr auto;align-items:end}}
 .fa30-catlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .fa30-catlist .btn{min-height:44px;padding:0 12px;font-size:13px}
 </style><style id="fa-name-title">.wm-t b,.wm-text b{font-size:19px;font-weight:800;line-height:1.12;letter-spacing:-.2px;white-space:normal}</style>
@@ -435,7 +462,7 @@ html.faa-on.faa-home body>#faa2#faa2{display:block!important}
    printable sheets, CSV export, dated history logs. All functions return HTML strings or act on elements you pass. */
 (function(){
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-var money = function(v){ v = +v || 0; return (v < 0 ? '−' : '') + (window.FA30_SYM || '$') /* v30 */ + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }); };
+var money = function(v){ v = +v || 0; return (v < 0 ? '−' : '') + (window.FA30_MONEY ? window.FA30_MONEY(Math.round(Math.abs(v)), 0) : (window.FA30_SYM || '$') /* v30 */ + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 })); };
 var PAL = ['#1F5C45', '#E39A2D', '#2F5D8A', '#9A4F62', '#7FB89E', '#8A94A3'];
 function cssv(n, d){ try { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; } catch(e){ return d; } }
 function pal(i){ return [cssv('--fa4-acc', PAL[0]), cssv('--fa4-acc3', PAL[1]), PAL[2], PAL[3], cssv('--fa4-acc2', PAL[4]), PAL[5]][i % 6]; }
@@ -961,6 +988,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     <div class="card" id="draftCard" style="display:none">
       <h2><span class="h-num">2.</span> Confirm draft before saving</h2>
       <p class="cap" id="draftSummary" style="color:var(--warn-ink);font-weight:700;margin:0 0 8px"></p>
+      <label class="field" style="margin:0 0 10px"><span class="l">These rows came from account</span><span class="inp-wrap"><select id="fa30ImpAcct" class="fa30-acct-sel"></select></span></label><!-- v30b -->
       <div id="draftList" role="list" aria-label="Imported CSV draft rows"></div>
       <div class="btn-row">
         <button type="button" class="btn" id="confirmDraftBtn">Confirm &amp; save checked rows</button>
@@ -1000,6 +1028,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <div class="grid2" style="margin-top:10px">
           <label class="field"><span class="l">My business year starts in</span><span class="inp-wrap"><select id="fa30FyIn"></select></span></label>
           <label class="field"><span class="l">Currency shown</span><span class="inp-wrap"><select id="fa30CurIn"></select></span></label>
+          <label class="field" id="fa30NumWrap"><span class="l">Number style</span><span class="inp-wrap"><select id="fa30NumIn"><option value="us">1,234.56</option><option value="eu">1.234,56</option><option value="space">1 234,56</option></select></span></label><!-- v30b -->
         </div>
         <p class="cap" style="margin:8px 0 0">"This year", "This quarter", the chart, Compare and the printout follow your year. For a UK tax year pick April. Changing the currency only changes the symbol shown: it does not convert any amounts.</p>
       </div>
@@ -1113,9 +1142,67 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <div id="cmpResults"></div>
     </div>
 
+    <!-- v30b: business years side by side -->
+    <div class="card" id="fa30YearsCard">
+      <div class="fa30-head"><h2 style="margin:0">Years side by side</h2>
+        <div class="cmp-modes fa30-yrmodes" role="group" aria-label="How many years"><button type="button" data-fa30yrs="3" aria-pressed="true">3 years</button><button type="button" data-fa30yrs="5" aria-pressed="false">5 years</button></div></div>
+      <p class="cap" style="margin:6px 0 10px">Money in, costs and estimated profit for each business year, newest first. Follows your year-start month.</p>
+      <div id="fa30Years"></div>
+    </div>
+
     <div class="card">
       <h2>Category totals</h2>
       <div class="tbl-wrap"><table class="grid" id="catTbl"></table></div>
+    </div>
+
+    <!-- v30b: budget vs actual + year-end estimate -->
+    <div class="card" id="fa30BudCard">
+      <div class="fa30-head"><h2 style="margin:0">Budget vs actual</h2>
+        <div class="cmp-modes fa30-yrmodes" role="group" aria-label="Budget period"><button type="button" data-fa30bud="month" aria-pressed="true">This month</button><button type="button" data-fa30bud="year" aria-pressed="false">This business year</button></div></div>
+      <p class="cap" style="margin:6px 0 10px">Set a monthly budget for a cost category. For the business year it counts 12 months of budget.</p>
+      <div id="fa30BudList"></div>
+      <div class="grid2 fa30-budadd">
+        <label class="field" style="margin:0"><span class="l">Category</span><span class="inp-wrap"><select id="fa30BudCat"></select></span></label>
+        <label class="field" style="margin:0"><span class="l">Monthly budget ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30BudAmt" inputmode="decimal" placeholder="150"></span></label>
+      </div>
+      <button type="button" class="btn sec" id="fa30BudSave" style="margin-top:8px;min-height:46px">Save budget</button>
+      <div id="fa30Proj" class="fa30-proj"></div>
+    </div>
+
+    <!-- v30b: sales tax -->
+    <div class="card" id="fa30TaxCard">
+      <h2>Sales tax you collected</h2>
+      <p class="cap" style="margin:0 0 10px">Sales tax you add to a sale is not your income. Type it on the money-in entry (Sales tax included in this amount) and it stays out of your profit. This app does not file sales tax.</p>
+      <div class="inv-kpis">
+        <div class="inv-kpi"><div class="lbl">Collected</div><div class="val num" id="fa30TaxColl">$0.00</div></div>
+        <div class="inv-kpi good"><div class="lbl">Paid to tax office</div><div class="val num" id="fa30TaxPaid">$0.00</div></div>
+        <div class="inv-kpi alert"><div class="lbl">Still owed</div><div class="val num" id="fa30TaxOwed">$0.00</div></div>
+      </div>
+      <p class="cap" id="fa30TaxPer" style="margin:6px 0 10px"></p>
+      <div class="grid2">
+        <label class="field" style="margin:0"><span class="l">Amount paid ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30RemAmt" inputmode="decimal" placeholder="0.00"></span></label>
+        <label class="field" style="margin:0"><span class="l">Date paid</span><span class="inp-wrap"><input type="date" id="fa30RemDate"></span></label>
+      </div>
+      <button type="button" class="btn sec" id="fa30RemBtn" style="margin-top:8px;min-height:46px">Mark sales tax as paid</button>
+    </div>
+
+    <!-- v30b: accounts and transfers -->
+    <div class="card" id="fa30AcctCard">
+      <h2>Accounts &amp; transfers</h2>
+      <p class="cap" style="margin:0 0 10px">Name your bank, card or cash accounts. Moving money between them is a transfer: it is never income or a cost.</p>
+      <div id="fa30AcctList"></div>
+      <div class="fa30-acctadd">
+        <label class="field" style="margin:0"><span class="l">New account name</span><span class="inp-wrap"><input id="fa30AcctIn" maxlength="30" placeholder="e.g. Business credit card" autocomplete="off"></span></label>
+        <button type="button" class="btn sec" id="fa30AcctAdd" style="min-height:46px">Add account</button>
+      </div>
+      <h3 class="fa30-h3">Record a transfer</h3>
+      <div class="grid2">
+        <label class="field" style="margin:0"><span class="l">From account</span><span class="inp-wrap"><select id="fa30TrFrom" class="fa30-acct-sel"></select></span></label>
+        <label class="field" style="margin:0"><span class="l">To account</span><span class="inp-wrap"><select id="fa30TrTo" class="fa30-acct-sel"></select></span></label>
+        <label class="field" style="margin:0"><span class="l">Amount ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30TrAmt" inputmode="decimal" placeholder="500.00"></span></label>
+        <label class="field" style="margin:0"><span class="l">Date</span><span class="inp-wrap"><input type="date" id="fa30TrDate"></span></label>
+      </div>
+      <button type="button" class="btn sec" id="fa30TrBtn" style="margin-top:8px;min-height:46px">Save transfer</button>
     </div>
 
     <div class="card">
@@ -1130,6 +1217,9 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
           <label class="field"><span class="l">Description</span><span class="inp-wrap"><input id="mDesc" required placeholder="e.g. Staples paper"></span></label>
           <label class="field"><span class="l">Amount ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="mAmt" inputmode="decimal" required placeholder="48.60"></span></label>
           <label class="field"><span class="l">Category</span><span class="inp-wrap"><select id="mCat"></select></span></label>
+          <!-- v30b: account and sales tax -->
+          <label class="field"><span class="l">Account</span><span class="inp-wrap"><select id="mAcct" class="fa30-acct-sel"></select></span></label>
+          <label class="field" id="mTaxWrap"><span class="l">Sales tax included in this amount ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="mTax" inputmode="decimal" placeholder="0.00"></span></label>
           <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:6px">
             <label class="chk-inline" id="mReceiptWrap" style="margin-top:0"><input type="checkbox" id="mReceipt"> Receipt saved</label>
             <button type="submit" class="btn full">Save entry</button>
@@ -1139,6 +1229,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <div class="filter-bar" id="txFilterBar">
         <label class="field" style="margin:0"><span class="l">Search transactions</span><span class="inp-wrap"><input type="search" id="txSearch" placeholder="Store, client, or word…"></span></label>
         <label class="field" style="margin:0"><span class="l">Filter by category</span><span class="inp-wrap"><select id="txCatFilter"></select></span></label>
+        <label class="field" style="margin:0"><span class="l">Filter by account</span><span class="inp-wrap"><select id="txAcctFilter"></select></span></label><!-- v30b -->
         <label class="field" style="margin:0"><span class="l">Receipts</span><span class="inp-wrap"><select id="txRcptFilter"><option value="">All entries</option><option value="missing">Missing receipt</option><option value="saved">Receipt saved</option></select></span></label>
         <button type="button" class="btn sec" id="txFilterClear" style="min-height:46px">Clear</button>
       </div>
@@ -1243,6 +1334,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
 
     <div class="card">
       <h2>Backups &amp; transfers</h2>
+      <label class="field" style="margin:0 0 6px"><span class="l">Tax year to send to the 1099 Tax Planner (calendar year)</span><span class="inp-wrap"><select id="fa30BridgeYear"></select></span></label><!-- v30b -->
       <div class="btn-row">
         <button type="button" class="btn" id="bridgeOutBtn">Export to 1099 Tax Planner (.json)</button>
         <label class="btn sec" for="bridgeInFile" style="cursor:pointer">Import from Host or Seller app (.json)</label>
@@ -1338,6 +1430,18 @@ function guessDateOrder(vals){
   return { order:(c === "GBP" || c === "EUR" || c === "AUD" || c === "NZD") ? "dmy" : "mdy", sure:false, any:(amb + dmy + mdy) > 0 };
 }
 function descKey(s){ return String(s || "").toUpperCase().replace(/[^A-Z0-9]+/g, ""); }
+/* v30b: accounts. An entry without an account belongs to the first account ("Main account" for older data). */
+var txAcctQ = "", fa30BudMode = "month", fa30Yrs = 3;
+var TRANSFER_CAT = "Transfer (not income or cost)";
+function accts(){ return (typeof state === "object" && state && Array.isArray(state.accounts) && state.accounts.length) ? state.accounts : [{ id:"acc1", name:"Main account" }]; }
+function acctOf(t){ var id = t && t.acct; return accts().some(function(a){ return a.id === id; }) ? id : accts()[0].id; }
+function acctName(id){ var a = accts().filter(function(x){ return x.id === id; })[0]; return a ? a.name : accts()[0].name; }
+function acctOptions(sel){ return accts().map(function(a){ return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join(""); }
+function typeWords(t){
+  if (t.type === "Transfer") return "Transfer: " + (t.toAcct ? acctName(acctOf(t)) + " → " + acctName(t.toAcct) : (t.dir === "in" ? "into " : "out of ") + acctName(acctOf(t)));
+  if (t.type === "TaxPaid") return "Sales tax paid · " + acctName(acctOf(t));
+  return t.type + (accts().length > 1 ? " · " + acctName(acctOf(t)) : "");
+}
 
 function offsetDaysISO(deltaDays){
   var d = new Date();
@@ -1390,7 +1494,10 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function localISO(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function todayISO(){ return localISO(new Date()); }
-function fmt$(n){ var v = Math.round((Number(n) || 0) * 100) / 100; return (v < 0 ? "−" : "") + curSym() /* v30: currency setting, "$" by default */ + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function fmt$(n){ var v = Math.round((Number(n) || 0) * 100) / 100; return (v < 0 ? "−" : "") + curSym() /* v30: currency setting, "$" by default */ + numFmt(Math.abs(v), 2); }
+/* v30b: number style: "us" 1,234.56 (default) · "eu" 1.234,56 · "space" 1 234,56 */
+function numStyle(){ var s = typeof state === "object" && state && state.numStyle; return (s === "eu" || s === "space") ? s : "us"; }
+function numFmt(v, dec){ var t = Number(v).toLocaleString("en-US", { minimumFractionDigits:dec, maximumFractionDigits:dec }); var s = numStyle(); if (s === "us") return t; return t.replace(/,/g, "\u0001").replace(/\./g, ",").replace(/\u0001/g, s === "eu" ? "." : "\u00A0"); }
 function csvCell(v){ v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function csvText(v){ v = String(v == null ? "" : v); if (/^\s*[=+\-@]/.test(v) || /^[\t\r]/.test(v)) v = "'" + v; return csvCell(v); }
 
@@ -1551,7 +1658,7 @@ function detectCol(head, names){
 }
 
 function defaultState(){
-  return { sample:false, txs:[], trips:[], invoices:[], customRate:0.70, rules:clone(STARTER_RULES), profitGoal:0, profitGoalScope:"year", profitGoalSample:false, taxReservePct:25, fyStart:1, currency:"USD", mileMode:"irs", extraCats:[] };
+  return { sample:false, txs:[], trips:[], invoices:[], customRate:0.70, rules:clone(STARTER_RULES), profitGoal:0, profitGoalScope:"year", profitGoalSample:false, taxReservePct:25, fyStart:1, currency:"USD", mileMode:"irs", extraCats:[], numStyle:"us", accounts:[{ id:"acc1", name:"Main account" }], budgets:{} };
 }
 function normalizeState(o){
   var st = Object.assign(defaultState(), o || {}, { rules:Object.assign(clone(STARTER_RULES), (o && o.rules) || {}) });
@@ -1561,6 +1668,14 @@ function normalizeState(o){
   st.mileMode = st.mileMode === "own" ? "own" : "irs";
   var exs = {}; st.extraCats = (Array.isArray(st.extraCats) ? st.extraCats : []).map(function(c){ return String(c || "").replace(/\s+/g, " ").trim().slice(0, 30); })
     .filter(function(c){ var k = c.toLowerCase(); if (!c || exs[k] || BASE_CATS.some(function(b){ return b.toLowerCase() === k; })) return false; exs[k] = 1; return true; }).slice(0, 20);
+  /* v30b: number style, accounts (older data = one "Main account"), monthly budgets per category */
+  if (["us", "eu", "space"].indexOf(st.numStyle) < 0) st.numStyle = "us";
+  var accIds = {};
+  st.accounts = (Array.isArray(st.accounts) ? st.accounts : []).filter(function(a){ if (!a || !a.id || accIds[a.id]) return false; accIds[a.id] = 1; return true; })
+    .map(function(a){ return { id:String(a.id), name:String(a.name || "Account").slice(0, 30) }; });
+  if (!st.accounts.length) st.accounts = [{ id:"acc1", name:"Main account" }];
+  var bud = {}; if (st.budgets && typeof st.budgets === "object") Object.keys(st.budgets).forEach(function(k){ var v = Number(st.budgets[k]); if (isFinite(v) && v > 0) bud[k] = Math.round(v * 100) / 100; });
+  st.budgets = bud;
   if (!Array.isArray(st.txs)) st.txs = [];
   st.txs = st.txs.map(function(tx){
     var o2 = Object.assign({ receipt:false }, tx || {}, { receipt: !!(tx && tx.receipt) });
@@ -1623,12 +1738,19 @@ function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state))
 
 /* ---------- Pure P&L + Meals 50% + Outlier + Mileage Math ---------- */
 function computeBooks(txs, trips, customRate){
-  var inc = 0, bookExp = 0, mealsFull = 0, byCat = {}, expByCat = {}, catCounts = {};
+  var inc = 0, bookExp = 0, mealsFull = 0, byCat = {}, expByCat = {}, catCounts = {}, taxColl = 0, taxPaid = 0;
   txs.forEach(function(t){
     var amt = Math.max(0, Number(t.amount) || 0);
     if (t.type === "Income") {
+      /* v30b: sales tax collected inside a payment is kept out of income (0 for every older entry) */
+      var stx = Math.min(amt, Math.max(0, Number(t.salesTax) || 0));
+      taxColl += stx; amt = amt - stx;
       inc += amt;
       byCat[t.cat] = (byCat[t.cat] || 0) + amt;
+    } else if (t.type === "TaxPaid") {
+      taxPaid += amt; /* v30b: sales tax handed to the tax office: not a cost, not income */
+    } else if (t.type === "Transfer") {
+      /* v30b: money moved between your own accounts: never income or a cost */
     } else {
       bookExp += amt;
       if (t.cat === "Meals") mealsFull += amt;
@@ -1664,7 +1786,8 @@ function computeBooks(txs, trips, customRate){
     mealsFull:Math.round(mealsFull * 100) / 100, mealsDed:mealsDed, mealsNonDed:mealsNonDed, dedExp:dedExp,
     h1Amt:Math.round(h1Amt * 100) / 100, h2Amt:Math.round(h2Amt * 100) / 100, othAmt:Math.round(othAmt * 100) / 100,
     totMi:Math.round(totMi * 10) / 10, miTotal:miTotal,
-    taxNet:taxNet, byCat:byCat, outliers:outliers
+    taxNet:taxNet, byCat:byCat, outliers:outliers,
+    taxColl:Math.round(taxColl * 100) / 100, taxPaid:Math.round(taxPaid * 100) / 100 /* v30b */
   };
 }
 
@@ -1806,7 +1929,7 @@ function renderDraft(skipped){
       '<div class="draft-meta"><div><span class="draft-date num">' + esc(r.date) + '</span>' + (r.dup ? ' <span class="tag warn">Duplicate</span>' : '') + (r.near ? ' <span class="tag warn">Check: same date and amount saved</span>' : '') + '</div><div class="draft-desc">' + esc(r.desc) + '</div></div>' +
       '<div class="draft-amt num" style="color:' + (amtSigned < 0 ? 'var(--ink)' : 'var(--good-ink)') + '">' + fmt$(amtSigned) + '</div>' +
       '<div class="draft-cat-cell"><select class="tbl-sel" aria-label="Category for ' + esc(r.desc) + '" data-dcat="' + i + '">' +
-      CATS.map(function(c){ return '<option' + (c === r.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select></div></div>';
+      CATS.concat([TRANSFER_CAT]).map(function(c){ return '<option' + (c === r.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select></div></div>'; /* v30b: Transfer choice */
   }).join("");
 }
 
@@ -1819,8 +1942,9 @@ function niceMax(v){
 }
 function fmtShort$(n){
   var a = Math.abs(n), s = (n < 0 ? "−" : "") + curSym(); /* v30: currency setting */
-  if (a >= 1000000) return s + (a / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
-  if (a >= 1000) return s + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k";
+  var dc = function(x){ return numStyle() === "us" ? x : x.replace(".", ","); }; /* v30b */
+  if (a >= 1000000) return s + dc((a / 1000000).toFixed(1).replace(/\.0$/, "")) + "M";
+  if (a >= 1000) return s + dc((a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, "")) + "k";
   return s + Math.round(a);
 }
 function collectPeriods(){
@@ -2063,7 +2187,7 @@ function renderCharts(b, fTxs, pInfo){
         {
           label: "Profit trend",
           html: function(){
-            var incByM = window.FA6.byMonth(state.txs, "date", function(t){ return t.type === "Income" ? (Number(t.amount) || 0) : 0; });
+            var incByM = window.FA6.byMonth(state.txs, "date", function(t){ return t.type === "Income" ? Math.max(0, (Number(t.amount) || 0) - (Number(t.salesTax) || 0)) : 0; }); /* v30b: sales tax is not income */
             var expByM = window.FA6.byMonth(state.txs, "date", function(t){ return t.type === "Expense" ? (Number(t.amount) || 0) : 0; });
             var keySet = {};
             incByM.keys.forEach(function(k){ keySet[k] = 1; });
@@ -2255,6 +2379,7 @@ function renderLedger(){
   }
   var shownTxs = fTxs.filter(function(t){
     if (txCatQ && t.cat !== txCatQ) return false;
+    if (txAcctQ && acctOf(t) !== txAcctQ && !(t.type === "Transfer" && t.toAcct === txAcctQ)) return false; /* v30b */
     if (txRcptQ === "missing" && (t.type !== "Expense" || t.receipt)) return false;
     if (txRcptQ === "saved" && (t.type !== "Expense" || !t.receipt)) return false;
     if (qLow) {
@@ -2265,7 +2390,7 @@ function renderLedger(){
   });
   var fMeta = document.getElementById("txFilterMeta");
   var fClr = document.getElementById("txFilterClear");
-  var hasFilter = !!(qLow || txCatQ || txRcptQ);
+  var hasFilter = !!(qLow || txCatQ || txRcptQ || txAcctQ);
   if (fClr) fClr.disabled = !hasFilter;
   if (fMeta) {
     fMeta.textContent = hasFilter
@@ -2287,6 +2412,7 @@ function renderLedger(){
       var prevIdx = pos > 0 ? state.txs.indexOf(dispTxs[pos - 1]) : -1;
       var nextIdx = pos < dispTxs.length - 1 ? state.txs.indexOf(dispTxs[pos + 1]) : -1;
       var signed = t.type === "Expense" ? -t.amount : t.amount;
+      var plain = t.type === "Transfer" || t.type === "TaxPaid"; /* v30b: neither income nor a cost */
       var isEd = editTxId === t.id;
       var editHtml = isEd ? (
         '<form class="inline-edit" data-txeditform="' + idx + '">' +
@@ -2299,6 +2425,8 @@ function renderLedger(){
         '<label class="field" style="margin-top:8px"><span class="l">Category</span><span class="inp-wrap"><select name="cat">' +
           CATS.map(function(c){ return '<option' + (c === t.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") +
         '</select></span></label>' +
+        '<div class="grid2" style="margin-top:8px"><label class="field"><span class="l">Account</span><span class="inp-wrap"><select name="acct">' + acctOptions(acctOf(t)) + '</select></span></label>' +
+        '<label class="field"><span class="l">Sales tax included, money in only (' + curSym() + ')</span><span class="inp-wrap"><span class="pre">' + esc(curSym()) + '</span><input name="salesTax" inputmode="decimal" value="' + esc(t.salesTax ? Number(t.salesTax).toFixed(2) : "") + '" placeholder="0.00"></span></label></div>' + /* v30b */
         '<label class="chk-inline"><input type="checkbox" name="receipt"' + (t.receipt ? ' checked' : '') + '> Receipt saved (for expenses)</label>' +
         '<div class="btn-row" style="margin-top:8px"><button type="submit" class="btn">Save changes</button><button type="button" class="btn sec" data-canceledittx="1">Cancel</button></div>' +
         '</form>'
@@ -2309,12 +2437,12 @@ function renderLedger(){
       return '<div class="row-card" data-txrow="' + esc(t.id) + '"><div style="min-width:0;flex:1 1 200px;overflow-wrap:anywhere"><b class="num">' + esc(t.date) + '</b> · ' + esc(t.desc) +
         (t.sample ? ' <span class="tag warn">SAMPLE</span>' : '') +
         (allB.outliers[t.id] ? ' <span class="tag alert">Check receipt</span>' : '') +
-        '<div class="cap">' + esc(t.type) + ' · <b class="num" style="color:' + (signed < 0 ? 'var(--ink)' : 'var(--good-ink)') + '">' + fmt$(signed) + '</b></div></div>' +
+        '<div class="cap">' + esc(typeWords(t)) + ' · <b class="num" style="color:' + (plain || signed < 0 ? 'var(--ink)' : 'var(--good-ink)') + '">' + fmt$(signed) + '</b>' + (t.salesTax > 0 ? ' · incl. ' + esc(fmt$(t.salesTax)) + ' sales tax' : '') + '</div></div>' +
         '<div class="row-actions">' +
-        '<select class="tbl-sel" aria-label="Category for ' + esc(t.desc) + '" data-txcat="' + idx + '">' +
-        CATS.map(function(c){ return '<option' + (c === t.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select>' +
+        (plain ? '' : '<select class="tbl-sel" aria-label="Category for ' + esc(t.desc) + '" data-txcat="' + idx + '">' +
+        CATS.map(function(c){ return '<option' + (c === t.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select>') +
         rcptBtnHtml +
-        '<button type="button" class="btn sec" data-edittx="' + esc(t.id) + '" aria-expanded="' + (isEd ? 'true' : 'false') + '" style="min-height:44px;padding:0 12px;font-size:13.5px">' + (isEd ? 'Close' : 'Edit') + '</button>' +
+        (plain ? '' : '<button type="button" class="btn sec" data-edittx="' + esc(t.id) + '" aria-expanded="' + (isEd ? 'true' : 'false') + '" style="min-height:44px;padding:0 12px;font-size:13.5px">' + (isEd ? 'Close' : 'Edit') + '</button>') +
         '<button type="button" class="icon-btn" data-uptx="' + idx + '" data-swaptx="' + prevIdx + '"' + (prevIdx < 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(t.desc) + ' up" title="Move up">↑</button>' +
         '<button type="button" class="icon-btn" data-dntx="' + idx + '" data-swaptx="' + nextIdx + '"' + (nextIdx < 0 ? ' disabled' : '') + ' aria-label="Move ' + esc(t.desc) + ' down" title="Move down">↓</button>' +
         '<button type="button" class="btn sec" data-deltx="' + idx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Delete</button></div>' +
@@ -2712,6 +2840,12 @@ document.addEventListener("submit", function(ev){
     tx.amount = Math.round(amt * 100) / 100;
     tx.cat = f.elements.cat.value || tx.cat;
     tx.receipt = tx.type === "Expense" ? !!(f.elements.receipt && f.elements.receipt.checked) : false;
+    /* v30b: account and sales tax */
+    if (f.elements.acct) tx.acct = f.elements.acct.value || acctOf(tx);
+    var stE = f.elements.salesTax ? String(f.elements.salesTax.value || "").trim() : "";
+    var stV = stE === "" ? 0 : parseMoneyStrict(stE);
+    if (stV == null || stV < 0 || (tx.type === "Income" && stV > tx.amount)) { showToast("Sales tax must be between 0 and the amount."); return; }
+    if (tx.type === "Income" && stV > 0) tx.salesTax = Math.round(stV * 100) / 100; else delete tx.salesTax;
     editTxId = null;
     persist(); renderAll(); showToast("Transaction updated.");
   } else if (f.dataset.mieditform != null) {
@@ -2810,7 +2944,7 @@ document.addEventListener("change", function(e){
       var one = {}, nAlso = 0; one[tok] = el.value;
       draft.forEach(function(x){
         if (x === r || x.picked) return;
-        if (suggestCategory(x.desc, one).matched && (x.type === "Income") === isIncomeCat(el.value) && x.cat !== el.value) { x.cat = el.value; x.guessed = true; nAlso++; }
+        if (suggestCategory(x.desc, one).matched && (el.value === TRANSFER_CAT || (x.type === "Income") === isIncomeCat(el.value)) && x.cat !== el.value) { x.cat = el.value; x.guessed = true; nAlso++; }
       });
       showToast("Learned: " + tok + " → " + el.value + (nAlso ? ". Also used on " + nAlso + " other row" + (nAlso === 1 ? "" : "s") + " here." : "."));
     }
@@ -2835,7 +2969,14 @@ document.getElementById("manualTxForm").addEventListener("submit", function(ev){
   var entryCat = mCatPicked ? document.getElementById("mCat").value : defaultCatFor(entryType, entryDesc);
   var rcptEl = document.getElementById("mReceipt");
   var entryRcpt = entryType === "Expense" && rcptEl ? !!rcptEl.checked : false;
-  state.txs.push({ id:"tx-" + Date.now(), date:entryDate, desc:entryDesc, amount:amt, type:entryType, cat:entryCat, receipt:entryRcpt, sample:false });
+  /* v30b: account and the sales tax inside a money-in amount */
+  var taxRaw = String((document.getElementById("mTax") || {}).value || "").trim();
+  var taxV = (entryType === "Income" && taxRaw !== "") ? parseMoneyStrict(taxRaw) : 0;
+  if (taxV == null || taxV < 0 || taxV > amt) { showToast("Sales tax must be between 0 and the amount."); return; }
+  var newTx = { id:"tx-" + Date.now(), date:entryDate, desc:entryDesc, amount:amt, type:entryType, cat:entryCat, receipt:entryRcpt, sample:false, acct:(document.getElementById("mAcct") || {}).value || accts()[0].id };
+  if (taxV > 0) newTx.salesTax = Math.round(taxV * 100) / 100;
+  state.txs.push(newTx);
+  if (document.getElementById("mTax")) document.getElementById("mTax").value = "";
   document.getElementById("mDesc").value = ""; document.getElementById("mAmt").value = "";
   if (rcptEl) rcptEl.checked = false;
   mCatPicked = false; document.getElementById("mCat").value = defaultCatFor(entryType, "");
@@ -2986,7 +3127,10 @@ document.addEventListener("click", function(e){
     if (!kept.length) { showToast("No checked rows to save."); return; }
     var snapC = clone(state.txs);
     kept.forEach(function(r, idx){
-      state.txs.push({ id:"tx-" + Date.now() + "-" + idx, date:r.date, desc:r.desc, amount:r.amount, type:r.type, cat:r.cat, sample:draftIsSample });
+      /* v30b: the account picked above the rows; rows marked Transfer stay out of income and costs */
+      var impAcct = (document.getElementById("fa30ImpAcct") || {}).value || accts()[0].id;
+      if (r.cat === TRANSFER_CAT) state.txs.push({ id:"tx-" + Date.now() + "-" + idx, date:r.date, desc:r.desc, amount:r.amount, type:"Transfer", dir:(r.type === "Income" ? "in" : "out"), cat:"Transfer", acct:impAcct, toAcct:"", sample:draftIsSample });
+      else state.txs.push({ id:"tx-" + Date.now() + "-" + idx, date:r.date, desc:r.desc, amount:r.amount, type:r.type, cat:r.cat, sample:draftIsSample, acct:impAcct });
     });
     if (draftIsSample) state.sample = true;
     draft = []; draftIsSample = false; renderDraft(0);
@@ -3079,8 +3223,8 @@ document.addEventListener("click", function(e){
   } else if (t.id === "exportTxCsvBtn") {
     var realT = state.txs.filter(function(x){ return !x.sample; });
     if (!realT.length) { showToast("Save your own transactions first — sample rows are excluded from exports."); return; }
-    var rows = [["Date","Description","Category",curCode() === "USD" ? "Amount" : "Amount (" + curCode() + ")","Type","Receipt saved"].join(",")] /* v30: currency code in the header when it is not USD */.concat(realT.map(function(x){
-      return [csvText(x.date), csvText(x.desc), csvText(x.cat), x.amount.toFixed(2), csvText(x.type), x.type === "Expense" ? (x.receipt ? "Yes" : "No") : "N/A"].join(",");
+    var rows = [["Date","Description","Category",curCode() === "USD" ? "Amount" : "Amount (" + curCode() + ")","Type","Receipt saved","Account","Sales tax included"].join(",")] /* v30b: two columns added at the end */ /* v30: currency code in the header when it is not USD */.concat(realT.map(function(x){
+      return [csvText(x.date), csvText(x.desc), csvText(x.cat), x.amount.toFixed(2), csvText(x.type), x.type === "Expense" ? (x.receipt ? "Yes" : "No") : "N/A", csvText(acctName(acctOf(x)) + (x.type === "Transfer" && x.toAcct ? " -> " + acctName(x.toAcct) : "")), (Number(x.salesTax) || 0).toFixed(2)].join(",");
     }));
     download("bookkeeping-ledger-" + todayISO() + ".csv", rows.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
     showToast("Transactions CSV downloaded.");
@@ -3102,14 +3246,20 @@ document.addEventListener("click", function(e){
     var rTx = state.txs.filter(function(x){ return !x.sample; });
     var rTr = state.trips.filter(function(x){ return !x.sample; });
     if (!rTx.length && !rTr.length) { showToast("Add your own books first — sample data is excluded from 1099 Tax exports."); return; }
+    /* v30b: 1099s are calendar-year forms, so only the entries dated in the chosen calendar year are sent, labelled with that year
+       (before v30b every entry was sent and labelled 2026) */
+    var bYear = +((document.getElementById("fa30BridgeYear") || {}).value) || bridgeYears()[0];
+    var inY = function(x){ var d = parseEntryDate(x.date); return !!d && d.y === bYear; };
+    rTx = rTx.filter(inY); rTr = rTr.filter(inY);
+    if (!rTx.length && !rTr.length) { showToast("No entries of your own are dated in " + bYear + "."); return; }
     var bk = computeBooks(rTx, rTr, state.customRate);
     var payload = JSON.stringify({
-      bridge:"fac-bridge-v1", source:"small-business-bookkeeping", exported:todayISO(), taxYear:2026,
+      bridge:"fac-bridge-v1", source:"small-business-bookkeeping", exported:todayISO(), taxYear:bYear,
       grossSales:bk.inc, deductibleExpenses:bk.dedExp, mileageDeduction:bk.miTotal, trueNet:bk.taxNet,
       disclaimer:"Planning summary from Small Business Bookkeeping — verify against receipts before filing. Not tax advice."
     }, null, 2);
     download("fac-bridge-bookkeeping-" + todayISO() + ".json", payload, "application/json");
-    showToast("1099 Tax Planner file (.json) downloaded.");
+    showToast("1099 Tax Planner file (.json) for " + bYear + " downloaded." + (curCode() !== "USD" ? " Note: the 1099 planner works in US dollars." : ""));
   } else if (t.id === "backupBtn") {
     download("bookkeeping-backup-" + todayISO() + ".json", JSON.stringify({ app:"fac-bookkeeping", exported:todayISO(), state:state }, null, 2), "application/json");
     showToast("Backup JSON saved.");
@@ -3243,6 +3393,7 @@ function fa30After(b){
     var h = ex.length ? ex.map(function(c){ return '<button type="button" class="btn sec" data-fa30rmcat="' + esc(c) + '" aria-label="Remove category ' + esc(c) + '">' + esc(c) + ' ×</button>'; }).join("") : '<span class="cap">Your own categories show up here and in every category list. They count as costs.</span>';
     if (cl.innerHTML !== h) cl.innerHTML = h;
   }
+  fa30bRender(b);
   var how = document.getElementById("fa30HowBox");
   if (how && b) {
     var open = !!(how.querySelector("details") && how.querySelector("details").open);
@@ -3256,6 +3407,127 @@ function fa30After(b){
       '<p class="cap" style="margin:6px 0 0">' + esc(periodLabel(plPeriod)) + '. Every line uses only the entries you can see in this period. A planning figure, not tax advice.</p></details>';
   }
 }
+/* ---------- v30b: accounts, transfers, sales tax, budgets, year-end estimate, years side by side, number style, 1099 year ---------- */
+function bridgeYears(){
+  var ys = {}, now = new Date().getFullYear();
+  state.txs.concat(state.trips).forEach(function(x){ if (x.sample) return; var d = parseEntryDate(x.date); if (d) ys[d.y] = 1; });
+  var list = Object.keys(ys).map(Number).sort(function(a, b){ return b - a; });
+  if (!list.length) list = [now];
+  if (ys[now]) list = [now].concat(list.filter(function(y){ return y !== now; }));
+  return list;
+}
+function fillSel(sel, html, val){ if (!sel) return; if (sel.dataset.fa30h !== html) { sel.innerHTML = html; sel.dataset.fa30h = html; } if (val != null && [].some.call(sel.options, function(o){ return o.value === String(val); })) sel.value = String(val); }
+function expCats(){ return CATS.filter(function(c){ return !isIncomeCat(c) && c !== "Uncategorized"; }); }
+function fa30bRender(b){
+  window.FA30_MONEY = function(v, dec){ return curSym() + numFmt(v, dec); };
+  var nw = document.getElementById("fa30NumWrap"); if (nw) nw.style.display = curCode() === "USD" && numStyle() === "us" ? "none" : "";
+  var ni = document.getElementById("fa30NumIn"); if (ni && document.activeElement !== ni) ni.value = numStyle();
+  /* account pickers */
+  var A = accts(), opts = acctOptions(null);
+  ["mAcct", "fa30ImpAcct", "fa30TrFrom", "fa30TrTo"].forEach(function(id, i){ var s = document.getElementById(id); if (!s) return; var v = s.value; fillSel(s, opts, null);
+    if (!A.some(function(a){ return a.id === v; })) v = (id === "fa30TrTo" && A.length > 1) ? A[1].id : A[0].id; s.value = v; });
+  fillSel(document.getElementById("txAcctFilter"), '<option value="">All accounts</option>' + opts, txAcctQ);
+  var mtw = document.getElementById("mTaxWrap"); if (mtw) mtw.style.display = document.getElementById("mType").value === "Income" ? "" : "none";
+  /* a transfer needs two accounts */
+  var trB = document.getElementById("fa30TrBtn"), trH = document.getElementById("fa30TrHint");
+  if (trB) { var two = A.length > 1; [document.getElementById("fa30TrFrom"), document.getElementById("fa30TrTo"), document.getElementById("fa30TrAmt"), document.getElementById("fa30TrDate")].forEach(function(x){ var fl = x && x.closest(".field"); if (fl) fl.style.display = two ? "" : "none"; }); trB.style.display = two ? "" : "none";
+    if (!trH) { trH = document.createElement("p"); trH.id = "fa30TrHint"; trH.className = "cap"; trH.style.margin = "0"; trB.insertAdjacentElement("afterend", trH); }
+    trH.textContent = two ? "" : "Add a second account above to record a transfer between them."; }
+  /* example amounts in money fields follow the number style */
+  document.querySelectorAll('.shell input[inputmode="decimal"][placeholder]:not(#fa30RemAmt)').forEach(function(x){
+    if (x.dataset.fa30ph == null) { if (!/^\d+\.\d{2}$/.test(x.placeholder)) return; x.dataset.fa30ph = x.placeholder; }
+    var p = numStyle() === "us" ? x.dataset.fa30ph : x.dataset.fa30ph.replace(".", ","); if (x.placeholder !== p) x.placeholder = p; });
+  /* 1099 year */
+  var by = bridgeYears(), bs = document.getElementById("fa30BridgeYear");
+  fillSel(bs, by.map(function(y){ return '<option value="' + y + '">' + y + '</option>'; }).join(""), bs && bs.value ? bs.value : by[0]);
+  /* period entries */
+  var pT = state.txs.filter(function(t){ return inPeriod(t.date, plPeriod); });
+  /* sales tax */
+  var owed = Math.round(((b ? b.taxColl : 0) - (b ? b.taxPaid : 0)) * 100) / 100;
+  var setT = function(id, v){ var e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+  setT("fa30TaxColl", fmt$(b ? b.taxColl : 0)); setT("fa30TaxPaid", fmt$(b ? b.taxPaid : 0)); setT("fa30TaxOwed", fmt$(Math.max(0, owed)));
+  setT("fa30TaxPer", periodLabel(plPeriod) + (owed < 0 ? ". You paid " + fmt$(-owed) + " more than you collected in this period (often tax from an earlier period)." : "."));
+  var ra = document.getElementById("fa30RemAmt"); if (ra && document.activeElement !== ra && !ra.value && owed > 0) ra.placeholder = owed.toFixed(2);
+  var rd = document.getElementById("fa30RemDate"); if (rd && !rd.value) rd.value = todayISO();
+  var td = document.getElementById("fa30TrDate"); if (td && !td.value) td.value = todayISO();
+  /* accounts list with totals for the period */
+  var al = document.getElementById("fa30AcctList");
+  if (al) {
+    var h = '<div class="fa30-acctrows">' + A.map(function(a){
+      var inA = 0, outA = 0, trIn = 0, trOut = 0, used = 0;
+      state.txs.forEach(function(t){
+        var mine = acctOf(t) === a.id, toMe = t.type === "Transfer" && t.toAcct === a.id;
+        if (mine || toMe) used++;
+        if (!inPeriod(t.date, plPeriod)) return;
+        var v = Number(t.amount) || 0;
+        if (t.type === "Transfer") { if (mine) { if (t.toAcct || t.dir !== "in") trOut += v; else trIn += v; } if (toMe) trIn += v; }
+        else if (!mine) return;
+        else if (t.type === "Income") inA += v; else outA += v;
+      });
+      var net = Math.round((inA - outA + trIn - trOut) * 100) / 100;
+      return '<div class="fa30-acct"><label class="field" style="margin:0"><span class="l">Account name</span><span class="inp-wrap"><input data-fa30acctname="' + esc(a.id) + '" value="' + esc(a.name) + '" maxlength="30" autocomplete="off"></span></label>' +
+        '<div class="fa30-acctnums num"><span>In ' + fmt$(inA) + '</span><span>Out ' + fmt$(outA) + '</span><span>Transfers ' + (trIn - trOut >= 0 ? '+' : '') + fmt$(trIn - trOut) + '</span><b>Change ' + fmt$(net) + '</b></div>' +
+        (A.length > 1 && !used ? '<button type="button" class="btn sec fa30-small" data-fa30rmacct="' + esc(a.id) + '">Remove ' + esc(a.name) + '</button>' : '') + '</div>';
+    }).join("") + '</div><p class="cap" style="margin:6px 0 10px">Totals for ' + esc(periodLabel(plPeriod)) + '. Money in counts the whole payment, sales tax included.</p>';
+    if (al.dataset.fa30h !== h && !al.contains(document.activeElement)) { al.innerHTML = h; al.dataset.fa30h = h; }
+  }
+  /* years side by side (business years, newest first) */
+  var yb = document.getElementById("fa30Years");
+  if (yb) {
+    document.querySelectorAll("[data-fa30yrs]").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.fa30yrs === fa30Yrs ? "true" : "false"); });
+    var n0 = new Date(), cur = fyOf(n0.getFullYear(), n0.getMonth() + 1), rows = [], mx = 0;
+    for (var k = 0; k < fa30Yrs; k++) {
+      var Y = cur - k, key = "yy:" + Y;
+      var bb = computeBooks(state.txs.filter(function(t){ return inPeriod(t.date, key); }), state.trips.filter(function(tr){ return inPeriod(tr.date, key); }), state.customRate);
+      rows.push({ y:Y, b:bb }); mx = Math.max(mx, Math.abs(bb.taxNet), bb.inc);
+    }
+    var yh = rows.map(function(r){
+      var w = mx > 0 ? Math.round(Math.abs(r.b.taxNet) / mx * 100) : 0;
+      return '<div class="fa30-yr"><div class="fa30-yrname">' + esc(fyS() === 1 ? String(r.y) : fyName(r.y)) + (r.y === cur ? ' <span class="tag">so far</span>' : '') + '</div>' +
+        '<div class="fa30-yrnums num"><span><em>Money in</em>' + fmt$(r.b.inc) + '</span><span><em>Costs</em>' + fmt$(r.b.bookExp) + '</span><span class="p"><em>Est. profit</em>' + fmt$(r.b.taxNet) + '</span></div>' +
+        '<div class="fa30-bar" aria-hidden="true"><i class="' + (r.b.taxNet < 0 ? 'neg' : '') + '" style="width:' + w + '%"></i></div></div>';
+    }).join("");
+    if (yb.innerHTML !== yh) yb.innerHTML = yh;
+  }
+  /* budget vs actual */
+  var bl = document.getElementById("fa30BudList");
+  if (bl) {
+    document.querySelectorAll("[data-fa30bud]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.fa30bud === fa30BudMode ? "true" : "false"); });
+    var n1 = new Date(), bKey = fa30BudMode === "year" ? "yy:" + fyOf(n1.getFullYear(), n1.getMonth() + 1) : "month", mult = fa30BudMode === "year" ? 12 : 1;
+    var spent = {};
+    state.txs.forEach(function(t){ if (t.type === "Expense" && inPeriod(t.date, bKey)) spent[t.cat] = (spent[t.cat] || 0) + (Number(t.amount) || 0); });
+    var cats = expCats().filter(function(c){ return (state.budgets[c] > 0) || spent[c] > 0; });
+    var bh = cats.length ? cats.map(function(c){
+      var bud = Math.round((state.budgets[c] || 0) * mult * 100) / 100, sp = Math.round((spent[c] || 0) * 100) / 100;
+      var words, cls = "";
+      if (!bud) words = "No budget set";
+      else if (sp <= bud) { words = fmt$(bud - sp) + " left"; cls = "ok"; }
+      else { words = "Over by " + fmt$(sp - bud); cls = "over"; }
+      var pct = bud > 0 ? Math.min(100, Math.round(sp / bud * 100)) : 0;
+      return '<div class="fa30-bud ' + cls + '"><div class="fa30-budtop"><b>' + esc(c) + '</b><span class="num">' + esc(words) + '</span></div>' +
+        '<div class="fa30-bar" role="img" aria-label="' + esc(c + ': spent ' + fmt$(sp) + (bud ? ' of ' + fmt$(bud) : '')) + '"><i class="' + (cls === "over" ? "neg" : "") + '" style="width:' + (bud ? pct : 0) + '%"></i></div>' +
+        '<div class="cap num">Spent ' + fmt$(sp) + (bud ? ' of ' + fmt$(bud) + ' budget' : '') + (state.budgets[c] > 0 ? ' <button type="button" class="btn sec fa30-small" data-fa30rmbud="' + esc(c) + '">Remove budget</button>' : '') + '</div></div>';
+    }).join("") : '<p class="cap" style="margin:0 0 8px">No costs or budgets yet for ' + esc(periodLabel(bKey)) + '.</p>';
+    bh = '<p class="cap" style="margin:0 0 6px">' + esc(periodLabel(bKey)) + '</p>' + bh;
+    if (bl.innerHTML !== bh) bl.innerHTML = bh;
+    var bc = document.getElementById("fa30BudCat"); fillSel(bc, expCats().map(function(c){ return '<option>' + esc(c) + '</option>'; }).join(""), bc && bc.value ? bc.value : null);
+  }
+  /* year-end estimate for the current business year */
+  var pj = document.getElementById("fa30Proj");
+  if (pj) {
+    var n2 = new Date(), Yc = fyOf(n2.getFullYear(), n2.getMonth() + 1);
+    var st0 = new Date(Yc, fyS() - 1, 1), en0 = new Date(Yc + 1, fyS() - 1, 1), day = 864e5;
+    var total = Math.round((en0 - st0) / day), done = Math.min(total, Math.round((new Date(n2.getFullYear(), n2.getMonth(), n2.getDate()) - st0) / day) + 1); /* round: a clock change in the year must not lose a day */
+    var soFar = function(x){ var iso = String(x.date || ""); var d = parseEntryDate(iso); if (!d || !inPeriod(iso, "yy:" + Yc)) return false; return new Date(d.y, d.m - 1, d.d) <= n2; };
+    var yb2 = computeBooks(state.txs.filter(soFar), state.trips.filter(soFar), state.customRate), fac = total / Math.max(1, done);
+    var ph = (yb2.inc || yb2.bookExp) ? ('<h3 class="fa30-h3">Year-end estimate for ' + esc(fyS() === 1 ? String(Yc) : fyName(Yc)) + '</h3>' +
+      '<div class="fa30-hl"><span>Money in</span><b class="num">' + fmt$(yb2.inc * fac) + '</b></div><div class="fa30-hl"><span>Costs</span><b class="num">' + fmt$(yb2.bookExp * fac) + '</b></div><div class="fa30-hl tot"><span>Est. profit</span><b class="num">' + fmt$(yb2.taxNet * fac) + '</b></div>' +
+      '<p class="cap" style="margin:6px 0 0">An estimate, not a promise. Method: your figures from the first ' + done + ' of ' + total + ' days of this business year, scaled to the whole year.' + (done < 60 ? ' Early in the year this can swing a lot.' : '') + '</p>')
+      : '<p class="cap" style="margin:10px 0 0">Add entries dated in this business year to see a year-end estimate.</p>';
+    if (pj.innerHTML !== ph) pj.innerHTML = ph;
+  }
+}
+
 (function fa30Init(){
   var fyIn = document.getElementById("fa30FyIn"), cuIn = document.getElementById("fa30CurIn"), miIn = document.getElementById("fa30MileIn"), btn = document.getElementById("fa30SetBtn"), box = document.getElementById("fa30SetBox");
   if (fyIn) fyIn.innerHTML = MONTH_FULL.map(function(n, i){ return '<option value="' + (i + 1) + '">' + n + (i === 0 ? ' (calendar year)' : (i === 3 ? ' (UK tax year)' : (i === 6 ? ' (July to June)' : ''))) + '</option>'; }).join("");
@@ -3294,6 +3566,54 @@ function fa30After(b){
     persist(); renderAll();
     showToast("Removed category " + c + ".", function(){ state.extraCats = old; persist(); renderAll(); });
   });
+  /* v30b wiring */
+  var byId = function(id){ return document.getElementById(id); };
+  function commit(msg, old){ persist(); renderAll(); showToast(msg, old ? function(){ state = old; persist(); renderAll(); showToast("Put back."); } : null); }
+  var niIn = byId("fa30NumIn"); if (niIn) niIn.addEventListener("change", function(){ setting("numStyle", niIn.value, "Numbers now look like " + numFmt(1234.56, 2) + "."); });
+  if (cuIn) cuIn.addEventListener("change", function(){ if (cuIn.value === "USD" && state.numStyle !== "us") { state.numStyle = "us"; persist(); renderAll(); } });
+  document.getElementById("mType").addEventListener("change", function(){ var w = byId("mTaxWrap"); if (w) w.style.display = this.value === "Income" ? "" : "none"; });
+  var af = byId("txAcctFilter"); if (af) af.addEventListener("change", function(){ txAcctQ = af.value || ""; renderLedger(); });
+  var clr = byId("txFilterClear"); if (clr) clr.addEventListener("click", function(){ txAcctQ = ""; setTimeout(renderLedger, 0); });
+  document.addEventListener("click", function(e){
+    var t = e.target.closest ? e.target.closest("button") : null; if (!t) return;
+    if (t.dataset.fa30yrs) { fa30Yrs = +t.dataset.fa30yrs === 5 ? 5 : 3; renderLedger(); }
+    else if (t.dataset.fa30bud) { fa30BudMode = t.dataset.fa30bud === "year" ? "year" : "month"; renderLedger(); }
+    else if (t.dataset.fa30rmbud) { var old = clone(state); delete state.budgets[t.dataset.fa30rmbud]; commit("Budget removed for " + t.dataset.fa30rmbud + ".", old); }
+    else if (t.dataset.fa30rmacct) { var o2 = clone(state), id = t.dataset.fa30rmacct; if (state.txs.some(function(x){ return acctOf(x) === id || x.toAcct === id; })) { showToast("Entries use this account. Move them first."); return; }
+      state.accounts = state.accounts.filter(function(a){ return a.id !== id; }); commit("Account removed.", o2); }
+    else if (t.id === "fa30BudSave") {
+      var c = byId("fa30BudCat").value, v = parseMoneyStrict(byId("fa30BudAmt").value);
+      if (!c) return; if (v == null || v <= 0) { showToast("Type a monthly budget above zero."); byId("fa30BudAmt").focus(); return; }
+      var o3 = clone(state); state.budgets[c] = Math.round(v * 100) / 100; byId("fa30BudAmt").value = ""; commit("Monthly budget for " + c + ": " + fmt$(v) + ".", o3);
+    } else if (t.id === "fa30RemBtn") {
+      var ra = byId("fa30RemAmt"), raw = String(ra.value || ra.placeholder || "").trim(), amt = parseMoneyStrict(raw);
+      if (amt == null || amt <= 0) { showToast("Type the amount of sales tax you paid."); ra.focus(); return; }
+      var o4 = clone(state);
+      state.txs.push({ id:"tx-st-" + Date.now(), date:byId("fa30RemDate").value || todayISO(), desc:"Sales tax paid to tax office", amount:Math.round(amt * 100) / 100, type:"TaxPaid", cat:"Sales tax paid", acct:accts()[0].id, sample:false });
+      ra.value = ""; commit("Marked " + fmt$(amt) + " of sales tax as paid.", o4);
+    } else if (t.id === "fa30AcctAdd") {
+      var ai = byId("fa30AcctIn"), nm = String(ai.value || "").replace(/\s+/g, " ").trim().slice(0, 30);
+      if (!nm) { showToast("Type an account name first."); ai.focus(); return; }
+      if (accts().some(function(a){ return a.name.toLowerCase() === nm.toLowerCase(); })) { showToast(nm + " is already an account."); return; }
+      if (accts().length >= 12) { showToast("You can have up to 12 accounts."); return; }
+      var o5 = clone(state); state.accounts = accts().concat([{ id:"acc" + Date.now(), name:nm }]); ai.value = ""; commit("Added account " + nm + ".", o5);
+    } else if (t.id === "fa30TrBtn") {
+      var fr = byId("fa30TrFrom").value, to = byId("fa30TrTo").value, ta = parseMoneyStrict(byId("fa30TrAmt").value);
+      if (fr === to) { showToast("Pick two different accounts."); return; }
+      if (ta == null || ta <= 0) { showToast("Type the amount you moved."); byId("fa30TrAmt").focus(); return; }
+      var o6 = clone(state);
+      state.txs.push({ id:"tx-tr-" + Date.now(), date:byId("fa30TrDate").value || todayISO(), desc:"Transfer " + acctName(fr) + " → " + acctName(to), amount:Math.round(ta * 100) / 100, type:"Transfer", cat:"Transfer", acct:fr, toAcct:to, sample:false });
+      byId("fa30TrAmt").value = ""; commit("Transfer saved. It is not income or a cost.", o6);
+    }
+  });
+  document.addEventListener("change", function(e){
+    var el = e.target; if (!el.dataset || el.dataset.fa30acctname == null) return;
+    var nm = String(el.value || "").replace(/\s+/g, " ").trim().slice(0, 30), id = el.dataset.fa30acctname;
+    if (!nm) { el.value = acctName(id); return; }
+    var old = clone(state); state.accounts = accts().map(function(a){ return a.id === id ? { id:a.id, name:nm } : a; });
+    commit("Account renamed to " + nm + ".", old);
+  });
+  ["fa30AcctIn", "fa30BudAmt"].forEach(function(id){ var e = byId(id); if (e) e.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); byId(id === "fa30AcctIn" ? "fa30AcctAdd" : "fa30BudSave").click(); } }); });
   /* the column choices re-read the file at once */
   ["mapDate","mapDesc","mapAmt","mapDebit","mapCredit","mapSign","mapDateFmt"].forEach(function(id){ var e = document.getElementById(id); if (e) e.addEventListener("change", function(){ if (rawRows.length > 1) runMapping(); }); });
 })();
@@ -3319,7 +3639,7 @@ function $(s, r){ return (r || D).querySelector(s); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } }
-function fmt$(n){ n = Number(n) || 0; return (n < 0 ? '-' : '') + (window.FA30_SYM || '$') /* v30 */ + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmt$(n){ n = Number(n) || 0; if (window.FA30_MONEY) return (n < 0 ? '-' : '') + window.FA30_MONEY(Math.abs(n), 2); /* v30b */ return (n < 0 ? '-' : '') + (window.FA30_SYM || '$') /* v30 */ + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 
 /* ---------- CSV / paste parsing ---------- */
 function parseCSV(text){
@@ -4203,7 +4523,7 @@ var $ = function(s, r){ try { return (r || D).querySelector(s); } catch(e){ retu
 var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var t = function(s){ var e = $(s); return e ? (e.value != null && /INPUT|SELECT|TEXTAREA/.test(e.tagName) ? e.value : e.textContent).trim() : ''; };
 var n = function(s){ s = String(s == null ? '' : s); var m = s.replace(/,/g, '').match(/-?\d+(\.\d+)?/); var v = m ? parseFloat(m[0]) : 0; return /\(\s*\$|−\$|-\$/.test(s) ? -Math.abs(v) : v; };
-var money = function(v){ return (v < 0 ? '−' : '') + (window.FA30_SYM || '$') /* v30 */ + Math.round(Math.abs(v)).toLocaleString('en-US'); };
+var money = function(v){ return (v < 0 ? '−' : '') + (window.FA30_MONEY ? window.FA30_MONEY(Math.round(Math.abs(v)), 0) : (window.FA30_SYM || '$') /* v30 */ + Math.round(Math.abs(v)).toLocaleString('en-US')); };
 var COL = ['var(--fa4-acc)', 'var(--fa4-acc3)', 'var(--fa4-acc2)', '#8A94A3', '#C9B99A'];
 function split(title, parts, note){
   parts = parts.filter(function(p){ return p[1] > 0; }); var tot = parts.reduce(function(a, p){ return a + p[1]; }, 0); if (!tot) return '';
@@ -4897,6 +5217,14 @@ var FAQ_APP = {
  ['Does it work with Debit and Credit columns or DR and CR?', 'Yes. It reads one Amount column with minus signs or brackets, separate Debit and Credit columns, amounts marked CR or DR, and a Debit/Credit word column. It also reads files split by semicolons and files with no header row.'],
  ['How is my profit worked out?', 'On Ledger & P&L, open How we got under the totals. It lists money in, minus costs, plus back the half of meals that does not count, minus mileage, so you can check it with a calculator.'],
  ['Can I add my own categories?', 'Yes. On Import CSV, under Remembered store categories, type a name such as Materials or Labor and tap Add category. It shows up in every category list and in Category totals, and counts as a cost. You can remove it once no entry uses it.'],
+ ['How do I set a budget?', 'On Ledger & P&L, under Budget vs actual, pick a cost category, type a monthly budget and tap Save budget. Each category shows what you spent beside it, how much is left or how much you are over, and a bar. This business year counts 12 months of budget.'],
+ ['What is the year-end estimate?', 'It takes your figures from the business year so far and scales them to the whole year. It is an estimate, not a promise, and it can swing a lot early in the year.'],
+ ['How do I handle sales tax I collect?', 'When you add money in, type the sales tax inside that amount in Sales tax included. It stays out of your income and profit. Sales tax you collected shows what you collected, what you paid and what is still owed for the period. Tap Mark sales tax as paid when you pay it. This app does not file sales tax.'],
+ ['Can I keep more than one bank account or card?', 'Yes. Under Accounts & transfers, add and name your accounts. Pick the account on each entry, or for a whole bank file in the import preview. Filter the list by account and see each account’s totals.'],
+ ['How do I record moving money between my accounts?', 'Use Record a transfer under Accounts & transfers, or pick Transfer (not income or cost) on an imported row. A transfer never counts as income or a cost.'],
+ ['Can I see several years side by side?', 'Yes. Years side by side on Ledger & P&L shows money in, costs and estimated profit for the last 3 or 5 business years. It follows your year-start month.'],
+ ['Can numbers show as 1.234,56?', 'Yes. When you pick a currency other than US dollars, Number style appears under Change year or currency. Pick 1,234.56, 1.234,56 or 1 234,56. You can type amounts either way. Downloads keep plain numbers.'],
+ ['Which year goes to the 1099 Tax Planner?', 'Pick the calendar year above Export to 1099 Tax Planner. Only your entries dated in that year are sent, because 1099 forms follow the calendar year even if your business year does not.'],
  ['I am not in the US. What about mileage?', 'The IRS rates are for US taxes. On the Mileage tab, set Mileage rate to use to My own rate for every trip and type the rate your tax office uses.']],
  'tips-overtime-deduction-tracker': [
  ['What is the tips and overtime deduction?', 'It is the federal deduction for qualified tips and overtime premium pay starting with 2025. The app estimates it from your records; check your final amount with a tax professional.'],
