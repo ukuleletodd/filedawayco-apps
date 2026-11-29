@@ -3540,9 +3540,14 @@ function seller27Commit(vals){ var S = W.SD27; if (S && !KEEP && S.sample()) S.c
   if (best && (bs >= Math.min(2, ws.length) || !name)) { best.click(); rest(); return true; }
   if (!name && $('[data-act="pickprod"]')) { $('[data-act="pickprod"]').click(); rest(); return true; }
   var np = $('[data-act="newprod"]'); if (!np) return false; np.click(); setF('#pn', name || 'My product'); var sp = $('[data-act="saveprod"]'); if (sp) sp.click(); rest(); return true; }
+/* v27: "venue" from a typed line uses the existing "Venue" category instead of making a lowercase twin */
+function wedCat27(n){ var lc = n.toLowerCase(), names = [], el = $('#bCat'), dl = el && el.list; if (dl) $$('option', dl).forEach(function(o){ names.push(o.value); }); if (el && el.tagName === 'SELECT') $$('option', el).forEach(function(o){ names.push(o.value); });
+  $$('#budgetTable tbody tr td:first-child, #budgetList [data-cat], .bud-cat').forEach(function(td){ names.push((td.getAttribute('data-cat') || td.textContent || '').trim()); });
+  for (var i = 0; i < names.length; i++) if (names[i] && names[i].toLowerCase() === lc) return names[i];
+  return n.charAt(0).toUpperCase() + n.slice(1); }
 function weddingCommit(vals, quiet){ var A = api(); if (!KEEP && W.FAA && W.FAA.isSample && W.FAA.isSample() && A.clearSample) A.clearSample(); if (A.goTab) A.goTab('budget');
   var line = vals.__line || '', amt = +vals['#bEst'] || 0, paid = /\b(deposit|paid|booked)\b/i.test(line);
-  setF('#bCat', (String(vals['#bCat'] || 'Budget item').replace(/\b(deposit|paid|booked)\b/ig, '').replace(/\s+/g, ' ').trim() || 'Budget item')); setF('#bEst', amt); setF('#bAct', amt); setF('#bPaid', paid ? amt : 0);
+  setF('#bCat', wedCat27(String(vals['#bCat'] || 'Budget item').replace(/\b(deposit|paid|booked)\b/ig, '').replace(/\s+/g, ' ').trim() || 'Budget item')); setF('#bEst', amt); setF('#bAct', amt); setF('#bPaid', paid ? amt : 0);
   setF('#bNote', (paid ? 'Deposit paid' : 'Added') + (vals['#bNoteDate'] ? ' ' + vals['#bNoteDate'] : '') + ' (quick add)');
   var f = $('#budgetForm'); if (!f) return false; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   if (!quiet) { if (A.show) A.show('home'); if (A.refresh) A.refresh(true); } try { localStorage.setItem('faa_started_' + SLUG, '1'); } catch(e){} return true; }
