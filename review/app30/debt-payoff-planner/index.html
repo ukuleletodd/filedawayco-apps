@@ -5,6 +5,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content">
 <title>Debt Payoff Planner · FiledAwayCo</title><style id="fa27-pre">html.faa-pre:not(.faa-on) body>*{display:none!important}</style><script id="fa27-pre-js">(function(){try{if(window.__FA_APP_TEST||/[?&]stage=1/.test(location.search))return;var h=document.documentElement;h.classList.add("faa-pre");setTimeout(function(){h.classList.remove("faa-pre")},1500)}catch(e){}})();</script>
+<script id="fa30-cur">
+/* v30b: money symbol setting (symbol and placement only; nothing is converted; numbers keep the 1,234.56 style).
+   Stored in the planner's own record (fac_debt_payoff_v2 .currency). At the default ($ before the number) every
+   function here returns its input unchanged, so all figures stay byte-identical. */
+window.FA30C = (function(){
+  var KEY = 'fac_debt_payoff_v2', DEF = { sym: '$', pos: 'before' }, cur = { sym: '$', pos: 'before' };
+  function clean(c){
+    c = c && typeof c === 'object' ? c : {};
+    var s = typeof c.sym === 'string' ? c.sym.replace(/[0-9\s.,<>&"'`\\\-+()%=]/g, '').slice(0, 4) : '$';
+    if (typeof c.sym !== 'string') s = '$';
+    return { sym: s, pos: c.pos === 'after' ? 'after' : 'before' };
+  }
+  var PROT = []; // v30c: user-typed text that contains "$" (debt names, notes, labels) is never rewritten
+  function protectFrom(st){
+    var L = [];
+    try {
+      var add = function(v){ v = String(v == null ? '' : v); if (v.indexOf('$') < 0) return; L.push(v); var h = v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); if (h !== v) L.push(h); };
+      var parts = [st || {}], pu = st && st.prevSettings && st.prevSettings.userData; if (pu) parts.push(pu);
+      parts.forEach(function(x){ (x.debts || []).forEach(function(d){ add(d.name); }); (x.payments || []).forEach(function(p){ add(p.note); add(p.debtName); }); (x.windfalls || []).forEach(function(w){ add(w.label); }); ((x.budgetFinder && x.budgetFinder.items) || []).forEach(function(b){ add(b.name); }); });
+    } catch(e){}
+    L.sort(function(a, b){ return b.length - a.length; });
+    var changed = L.join('\u0000') !== PROT.join('\u0000'); PROT = L; return changed;
+  }
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || 'null'); if (raw && raw.currency) cur = clean(raw.currency); if (raw) protectFrom(raw); } catch(e){}
+  function isDef(){ return cur.sym === '$' && cur.pos === 'before'; }
+  function num(sign, n, suf){ return cur.pos === 'after' ? sign + n + (suf || '') + (cur.sym ? ' ' + cur.sym : '') : sign + cur.sym + n + (suf || ''); }
+  // "$1,234.56", "−$12", "+$50/mo", "$10k" -> chosen symbol and place. "$100K" (a product name) is left alone.
+  function fmt(str){
+    if (isDef() || str == null) return str;
+    str = String(str);
+    if (PROT.length) { // convert only the parts that are not user text
+      var out = '', i = 0;
+      while (i < str.length) {
+        var hit = -1, len = 0;
+        for (var k = 0; k < PROT.length; k++) { var j = str.indexOf(PROT[k], i); if (j >= 0 && (hit < 0 || j < hit)) { hit = j; len = PROT[k].length; } }
+        if (hit < 0) { out += fmt0(str.slice(i)); break; }
+        out += fmt0(str.slice(i, hit)) + str.slice(hit, hit + len); i = hit + len;
+      }
+      return out;
+    }
+    return fmt0(str);
+  }
+  function fmt0(str){
+    if (!str) return str;
+    var s = String(str).replace(/([−\-+]?)\$(?![\d,.]*K\b)(\d[\d,]*(?:\.\d+)?)([kM](?![A-Za-z]))?/g, function(_, sg, n, k){ return num(sg, n, k); });
+    // labels such as "($)", "($/mo)", "($, optional)", "(balance under $)", "Payment $"
+    if (cur.sym) s = s.replace(/\$(?=\)|\/|,|\s|$)/g, cur.sym);
+    else s = s.replace(/\(\$\/mo\)/g, '(per month)').replace(/\(\$,\s*/g, '(').replace(/\s*\(\$\)/g, '').replace(/\s\$(?=\)|\s|$)/g, '').replace(/\(\$(?=[\s)])/g, '(');
+    return s;
+  }
+  // Quick-add and paste: turn the chosen symbol back into "$" so the existing parsers read it.
+  function toDollar(str){
+    if (isDef() || !cur.sym) return str;
+    return String(str).split(cur.sym).join(cur.pos === 'after' ? '' : '$');
+  }
+  /* ---- the screen: convert money text as it appears (text, placeholders, labels, input prefixes) ---- */
+  var ORIG = new WeakMap(), WROTE = new WeakMap(), ATTRS = ['placeholder', 'aria-label', 'title'];
+  function skip(n){ var p = n.parentNode; return !p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.nodeName) || (p.closest && p.closest('[data-fa30-raw]')); }
+  function doText(n){
+    if (skip(n)) return;
+    if (WROTE.get(n) !== n.data) ORIG.set(n, n.data);
+    var o = ORIG.get(n); if (o == null || o.indexOf('$') < 0) return;
+    var v = (o === '$' && n.parentNode.classList && n.parentNode.classList.contains('pre')) ? cur.sym : fmt(o);
+    if (n.data !== v) { WROTE.set(n, v); n.data = v; }
+  }
+  function doAttrs(el){
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i]; if (!el.hasAttribute(a)) continue;
+      var k = 'data-fa30o-' + a, v = el.getAttribute(a), mark = el.getAttribute('data-fa30w-' + a);
+      if (mark !== v) { if (v.indexOf('$') < 0 && !el.hasAttribute(k)) continue; el.setAttribute(k, v); }
+      var o = el.getAttribute(k), nv = fmt(o);
+      if (v !== nv) { el.setAttribute('data-fa30w-' + a, nv); el.setAttribute(a, nv); }
+    }
+  }
+  function walk(root){
+    if (!root) return;
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(root.nodeName)) return;
+    doAttrs(root);
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), x;
+    while ((x = tw.nextNode())) { if (x.nodeType === 3) doText(x); else doAttrs(x); }
+  }
+  var mo = null, active = false;
+  function start(){
+    if (active || !document.body) return; active = true;
+    walk(document.body);
+    mo = new MutationObserver(function(ms){
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'characterData') doText(m.target);
+        else if (m.type === 'attributes') { if (m.target.nodeType === 1) doAttrs(m.target); }
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    });
+    mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+  function boot(){ if (!isDef()) start(); document.documentElement.classList.toggle('fa30-nosym', !cur.sym); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  function set(c){
+    var n = clean(c), changed = n.sym !== cur.sym || n.pos !== cur.pos; cur = n;
+    if (changed && document.body) { start(); walk(document.body); document.documentElement.classList.toggle('fa30-nosym', !cur.sym); }
+    return changed;
+  }
+  function protect(st){ if (protectFrom(st) && !isDef() && document.body) walk(document.body); }
+  return { get: function(){ return { sym: cur.sym, pos: cur.pos }; }, set: set, protect: protect, clean: clean, fmt: fmt, toDollar: toDollar, isDefault: isDef, DEF: DEF, refresh: function(){ if (document.body) walk(document.body); } };
+})();
+</script>
 <style>
 :root,[data-temp="ledger"]{
   --brand:#1B2A40; --brand-ink:#FFFFFF; --accent:#1F5C45; --accent-ink:#FFFFFF;
@@ -435,6 +542,7 @@ function views(el, list, key){
 function move(arr, i, d){ var j = i + d; if (j < 0 || j >= arr.length) return false; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; return true; }
 /* printable sheet in a new window (falls back to in-page print frame) */
 function printSheet(title, bodyHtml){
+  if (window.FA30C) { title = window.FA30C.fmt(title); bodyHtml = window.FA30C.fmt(bodyHtml); } /* v30b: money symbol */
   var doc = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font:14px/1.45 system-ui,"Segoe UI",sans-serif;color:#1B2A40;margin:28px}h1{font-size:22px;margin:0 0 4px}p.s{color:#5B6576;margin:0 0 16px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #CFC6B6;padding:7px 8px;text-align:left;vertical-align:top}th{background:#F3EEE4}td.n{text-align:right}.line td{height:26px}@page{margin:14mm}</style></' + 'head><body><h1>' + esc(title) + '</h1><p class="s">FiledAwayCo · printed ' + new Date().toLocaleDateString('en-US') + '</p>' + bodyHtml + '</' + 'body></html>';
   var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
@@ -901,6 +1009,13 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <label class="field fa30-pd fa30-anc" hidden><span class="l">Any one payday</span><span class="inp-wrap"><input type="date" id="inpPayAnchor"></span></label>
       </div>
       <p class="cap fa30-pd" id="fa30FreqNote" hidden style="margin:-4px 0 8px"></p>
+      <!-- v30b: money symbol -->
+      <div class="grid3" id="fa30CurRow" data-fa30-raw="1">
+        <label class="field"><span class="l">Money symbol</span><span class="inp-wrap"><select id="inpCurSym"><option value="$">$ (dollar)</option><option value="£">£ (pound)</option><option value="€">€ (euro)</option><option value="¥">¥ (yen or yuan)</option><option value="₹">₹ (rupee)</option><option value="">No symbol</option><option value="custom">My own symbol…</option></select></span></label>
+        <label class="field fa30-cc" hidden><span class="l">Your symbol (up to 4 letters or signs)</span><span class="inp-wrap"><input id="inpCurCustom" maxlength="4" autocomplete="off" placeholder="e.g. CHF or kr"></span></label>
+        <label class="field"><span class="l">Symbol goes</span><span class="inp-wrap"><select id="inpCurPos"><option value="before">Before the number (£12)</option><option value="after">After the number (12 €)</option></select></span></label>
+      </div>
+      <p class="cap" id="fa30CurNote" style="margin:-4px 0 8px">Only the symbol changes. Nothing is converted, and numbers keep the 1,234.56 style.</p>
       <div class="grid3">
         <label class="field"><span class="l">Monthly budget ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="inpBudget" inputmode="decimal" placeholder="0"></span></label>
         <label class="field"><span class="l">Extra on top of budget ($/mo)</span><span class="inp-wrap"><span class="pre">$</span><input id="inpExtra" inputmode="decimal" placeholder="0"></span></label>
@@ -1243,6 +1358,7 @@ var NF2 = new Intl.NumberFormat("en-US", { minimumFractionDigits:2, maximumFract
 function fmt$(n){ var v = Math.round((Number(n) || 0) * 100) / 100; return (v < 0 ? "−" : "") + "$" + NF2.format(Math.abs(v)); }
 function fmt$0(n){ var v = Number(n) || 0; return (v < 0 ? "−" : "") + "$" + NF0.format(Math.round(Math.abs(v))); }
 function csvCell(v){ v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function curH(h){ if (!window.FA30C || window.FA30C.isDefault()) return h; var c = window.FA30C.get(); return c.sym ? String(h).replace("$", c.sym) : String(h).replace(" $/mo", " per month").replace(/\s\$$/, ""); } // v30b: CSV column names
 function csvText(v){ v = String(v == null ? "" : v); if (/^\s*[=+\-@]/.test(v) || /^[\t\r]/.test(v)) v = "'" + v; return csvCell(v); }
 function round2(n){ return Math.round((Number(n) + 1e-12) * 100) / 100; }
 
@@ -1295,16 +1411,16 @@ function paydaysInMonth(ym, anchorISO, period){
   var off = ((anc - first) % period + period) % period, d1 = first + off;
   return d1 > last ? 0 : Math.floor((last - d1) / period) + 1;
 }
-function simulatePlan(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn){
+function simulatePlan(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn, hyCut){
   var f = payFreqInfo();
-  if (!f || !f.days || !f.anchor || strategy === "minimums") return simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn);
+  if (!f || !f.days || !f.anchor || strategy === "minimums") return simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn, null, hyCut);
   var per = round2((Number(budget) || 0) / f.base);
   return simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn, function(mo){
     var n = paydaysInMonth(addMonthsYM(startYM, mo - 1), f.anchor, f.days);
     return n > f.base ? round2((n - f.base) * per) : 0;
-  });
+  }, hyCut);
 }
-function simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn, plusFn){
+function simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, startYM, windfallsIn, plusFn, hyCut){
   var active = (debtsIn || []).filter(function(d){ return Number(d.bal) > 0; }).map(function(d, idx){
     var pEnd = (d && typeof d.promoEndYM === "string" && /^\d{4}-\d{2}$/.test(d.promoEndYM)) ? d.promoEndYM : "";
     var pApr = pEnd ? Math.min(99.99, Math.max(0, Number(d.promoAfterApr) || 0)) : 0;
@@ -1376,6 +1492,15 @@ function simulatePlanCore(debtsIn, budget, strategy, extraMo, windAmt, windMo, s
         var ra = active[a].min > 0 ? (afterMin[a] / active[a].min) : 1e12;
         var rb = active[b].min > 0 ? (afterMin[b] / active[b].min) : 1e12;
         return Math.abs(ra - rb) > 1e-6 ? ra - rb : a - b;
+      });
+    } else if (strategy === "hybrid") {
+      // v30c: Home "Hybrid plan" sheet: balances under the cutoff smallest first, then the rest by highest APR.
+      var hc = Math.max(0, Number(hyCut) || 0);
+      order.sort(function(a, b){
+        var qa = afterMin[a] < hc ? 0 : 1, qb = afterMin[b] < hc ? 0 : 1;
+        if (qa !== qb) return qa - qb;
+        if (qa === 0) return afterMin[a] !== afterMin[b] ? afterMin[a] - afterMin[b] : a - b;
+        return effAprs[b] !== effAprs[a] ? effAprs[b] - effAprs[a] : a - b;
       });
     } else if (strategy === "util") {
       // v30: card utilization first: debts with a credit limit, highest balance ÷ limit first; then debts with no limit by highest APR.
@@ -1473,7 +1598,7 @@ function solveTargetBudget(debtsIn, strategy, extraMo, windAmt, windMo, startYM,
 }
 
 function defaultState(){
-  return { sample:false, prevSettings:null, strategy:"avalanche", budget:0, extra:0, windAmt:0, windMo:1, startYM:defaultStartYM(), targetYM:"", payFreq:"monthly", payAmt:0, payAnchor:"", debts:[], payments:[], windfalls:[], budgetFinder:{ income:0, items:[] } }; // v30: payFreq/payAmt/payAnchor
+  return { sample:false, prevSettings:null, strategy:"avalanche", budget:0, extra:0, windAmt:0, windMo:1, startYM:defaultStartYM(), targetYM:"", payFreq:"monthly", payAmt:0, payAnchor:"", currency:{ sym:"$", pos:"before" }, debts:[], payments:[], windfalls:[], budgetFinder:{ income:0, items:[] } }; // v30: payFreq/payAmt/payAnchor
 }
 function sampleState(){
   // v28: canonical 3-debt Maya tie example (matches the workbook, demo films and listing): Store Card $850 @ 26.99% min $25,
@@ -1590,6 +1715,7 @@ function sanitizeState(raw){
   st.payFreq = PAY_FREQS[raw.payFreq] ? raw.payFreq : "monthly";
   st.payAmt = Math.max(0, round2(Number(raw.payAmt) || 0));
   st.payAnchor = (typeof raw.payAnchor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.payAnchor)) ? raw.payAnchor : "";
+  st.currency = window.FA30C ? window.FA30C.clean(raw.currency || window.FA30C.DEF) : { sym:"$", pos:"before" }; // v30b: old data and old backups have no currency: "$" before the number
   if (st.payFreq !== "monthly") { if (st.payAmt > 0) st.budget = round2(st.payAmt * PAY_FREQS[st.payFreq].base); else st.payAmt = round2(st.budget / PAY_FREQS[st.payFreq].base); }
   st.debts = Array.isArray(raw.debts) ? raw.debts.map(sanitizeDebt).filter(function(d){ return d.bal > 0 || d.paidOff; }) : [];
   st.payments = Array.isArray(raw.payments) ? raw.payments.map(sanitizePayment).filter(function(p){ return p.amount > 0; }) : [];
@@ -1612,8 +1738,10 @@ function loadState(){
   return defaultState();
 }
 var state = loadState();
-function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
+if (window.FA30C) { window.FA30C.protect(state); if (state.currency) window.FA30C.set(state.currency); } // v30b
+function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} if (window.FA30C) { window.FA30C.protect(state); if (state.currency) window.FA30C.set(state.currency); } } // v30b, v30c: user text with "$" is protected
 
+function curT(s){ return window.FA30C ? window.FA30C.fmt(s) : s; } // v30b: money text that leaves the screen (calendar files)
 function icsEsc(s){ return String(s || "").replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\r?\n/g, "\\n"); }
 function buildMilestonesICS(plan, startYM){
   var stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -1648,8 +1776,8 @@ function buildDueRemindersICS(debts, startYM){
     lines.push("DTSTAMP:" + stamp);
     lines.push("DTSTART;VALUE=DATE:" + dt);
     lines.push(rrule);
-    lines.push("SUMMARY:" + icsEsc("Debt Due: " + d.name + " (Min " + fmt$(d.min) + ")"));
-    lines.push("DESCRIPTION:" + icsEsc("Monthly payment reminder from Debt Payoff Planner. Minimum: " + fmt$(d.min) + " · Balance: " + fmt$(d.bal) + " · APR: " + Number(d.apr).toFixed(2) + "%."));
+    lines.push("SUMMARY:" + icsEsc(curT("Debt Due: " + d.name + " (Min " + fmt$(d.min) + ")")));
+    lines.push("DESCRIPTION:" + icsEsc(curT("Monthly payment reminder from Debt Payoff Planner. Minimum: " + fmt$(d.min) + " · Balance: " + fmt$(d.bal) + " · APR: " + Number(d.apr).toFixed(2) + "%.")));
     lines.push("END:VEVENT");
   });
   lines.push("END:VCALENDAR");
@@ -2410,6 +2538,23 @@ function syncInputs(){
   var bfInc = document.getElementById("bfIncome");
   if (bfInc) bfInc.value = (state.budgetFinder && state.budgetFinder.income) ? String(state.budgetFinder.income) : "";
   syncFreqUI();
+  syncCurUI();
+}
+/* v30b: money symbol controls */
+var CUR_LIST = ["$", "£", "€", "¥", "₹", ""];
+function syncCurUI(){
+  var c = state.currency || { sym:"$", pos:"before" }, sel = document.getElementById("inpCurSym"); if (!sel) return;
+  var custom = CUR_LIST.indexOf(c.sym) < 0;
+  if (!(sel.value === "custom" && document.activeElement && document.activeElement.id === "inpCurCustom")) sel.value = custom ? "custom" : c.sym;
+  var cc = document.querySelector(".fa30-cc"); if (cc) cc.hidden = sel.value !== "custom";
+  var ci = document.getElementById("inpCurCustom"); if (ci && document.activeElement !== ci) ci.value = custom ? c.sym : "";
+  var ps = document.getElementById("inpCurPos"); if (ps) { ps.value = c.pos; ps.disabled = !c.sym; }
+}
+function setCurrency(c, quiet){
+  var snap = clone(state.currency || { sym:"$", pos:"before" });
+  state.currency = window.FA30C ? window.FA30C.clean(c) : c;
+  persist(); syncCurUI(); renderAll();
+  if (!quiet) { var sy = state.currency.sym; showToast(sy ? ("Money symbol: " + sy + (state.currency.pos === "after" ? " after the number." : " before the number.")) : "No money symbol.", function(){ state.currency = snap; persist(); syncCurUI(); renderAll(); }); }
 }
 /* v30: payment frequency controls */
 function setMonthlyBudget(v){ // v30: keeps the payday amount in step when paying by payday (rounded up to the cent)
@@ -2457,7 +2602,7 @@ function exportScheduleCsv(){
   var realW = (state.windfalls || []).filter(function(w){ return !w.sample; });
   var pl = simulatePlan(realD, state.budget, state.strategy, state.extra, state.windAmt, state.windMo, state.startYM, realW);
   if (pl.empty || pl.unpaid) { showToast("Enter a budget above minimums first to export the schedule."); return; }
-  var head = ["\uFEFFMonth #","Month","Focus Debt","Payment $","Interest $","Principal $","Ending Balance $"];
+  var head = ["\uFEFFMonth #","Month","Focus Debt","Payment $","Interest $","Principal $","Ending Balance $"].map(curH); // v30b
   var rows = pl.schedule.map(function(r){
     return [r.mo, r.label, String(r.focus || "").replace(/^\s*[=+\-@]/, "'$&"), r.paid.toFixed(2), r.interest.toFixed(2), (r.principal != null ? r.principal : Math.max(0, r.paid - r.interest)).toFixed(2), r.endBal.toFixed(2)];
   });
@@ -2578,6 +2723,13 @@ document.getElementById("inpBudget").addEventListener("input", function(e){
   var fq = PAY_FREQS[state.payFreq]; // v30: when paying by payday, a change here (for example from the Home what-if slider) changes the payday amount
   if (fq && state.payFreq !== "monthly") { state.payAmt = round2(state.budget / fq.base); state.budget = round2(state.payAmt * fq.base); var pa = document.getElementById("inpPayAmt"); if (pa) pa.value = state.payAmt ? String(state.payAmt) : ""; syncFreqUI(); }
   persist(); renderAll(); });
+document.getElementById("inpCurSym").addEventListener("change", function(e){ // v30b
+  var v = e.target.value, pos = (state.currency && state.currency.pos) || "before";
+  if (v === "custom") { var cc = document.querySelector(".fa30-cc"); if (cc) cc.hidden = false; var ci = document.getElementById("inpCurCustom"); if (ci) { try { ci.focus(); } catch(x){} } if (ci && ci.value.trim()) setCurrency({ sym:ci.value.trim(), pos:pos }); return; }
+  setCurrency({ sym:v, pos:pos });
+});
+document.getElementById("inpCurCustom").addEventListener("change", function(e){ var v = String(e.target.value || "").trim(); if (!v) return; setCurrency({ sym:v, pos:(state.currency && state.currency.pos) || "before" }); });
+document.getElementById("inpCurPos").addEventListener("change", function(e){ setCurrency({ sym:(state.currency && state.currency.sym != null) ? state.currency.sym : "$", pos:e.target.value }); });
 document.getElementById("inpPayFreq").addEventListener("change", function(e){ // v30
   var k = PAY_FREQS[e.target.value] ? e.target.value : "monthly", prev = state.payFreq || "monthly";
   if (k === prev) return;
@@ -3046,7 +3198,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "exportPayCsvBtn") {
     var realP = (state.payments || []).filter(function(p){ return !p.sample; });
     if (!realP.length) { showToast("Log your own payment first — sample rows are left out of downloads."); return; }
-    var pLines = [["Date","Debt name","Amount $","Balance lowered","Note"].join(",")].concat(realP.map(function(p){
+    var pLines = [["Date","Debt name","Amount $","Balance lowered","Note"].map(curH).join(",")].concat(realP.map(function(p){
       return [csvText(p.date), csvText(p.debtName), Number(p.amount).toFixed(2), p.applied ? "Yes" : "No", csvText(p.note || "")].join(",");
     }));
     download("debt-payment-log-" + todayISO() + ".csv", "\uFEFF" + pLines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
@@ -3059,7 +3211,7 @@ document.addEventListener("click", function(e){
   else if (t.id === "exportCsvBtn") {
     var realD = state.debts.filter(function(d){ return !d.sample; });
     if (!realD.length) { showToast("Add your own debts first — sample debts are excluded from exports."); return; }
-    var lines = [["Debt name","Balance $","APR %","Minimum payment $/mo","Due day","Credit limit $","Debt type"].join(",")].concat(realD.map(function(d){
+    var lines = [["Debt name","Balance $","APR %","Minimum payment $/mo","Due day","Credit limit $","Debt type"].map(curH).join(",")].concat(realD.map(function(d){
       return [csvText(d.name), d.bal.toFixed(2), Number(d.apr).toFixed(2), d.min.toFixed(2), d.dueDay || "", d.limit ? Number(d.limit).toFixed(2) : "", csvText(d.debtType ? (DEBT_TYPES[d.debtType] || d.debtType) : "")].join(",");
     }));
     download("debt-payoff-list-" + todayISO() + ".csv", "\uFEFF" + lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
@@ -3111,12 +3263,12 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
   rd.readAsText(f); ev.target.value = "";
 });
 
-window.__DEBT = { simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
+window.__DEBT = { payFreq:function(){ var k = PAY_FREQS[state.payFreq] ? state.payFreq : "monthly"; return { key:k, label:PAY_FREQS[k].label, base:PAY_FREQS[k].base, days:PAY_FREQS[k].days, anchor:state.payAnchor || "", payAmt:state.payAmt || 0 }; }, simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
 syncInputs();
 renderAll();
 })();
 </script>
-<script id="faux-cfg">window.FAUX_CFG={"slug": "debt-payoff-planner", "name": "Debt Payoff Planner", "key": "fac_debt_payoff_v2", "blank": {"sample": false, "prevSettings": null, "strategy": "avalanche", "budget": 0, "extra": 0, "windAmt": 0, "windMo": 1, "targetYM": "", "payFreq": "monthly", "payAmt": 0, "payAnchor": "", "debts": [], "payments": [], "windfalls": [], "budgetFinder": {"income": 0, "items": []}}, "oneLine": "See your debt-free date and compare snowball, avalanche or your own payoff order.", "steps": ["List each <b>debt<\/b>: balance, APR and minimum (or paste them).", "Set what you can <b>pay each month<\/b>.", "Compare plans and follow the <b>month-by-month schedule<\/b>."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Debt list", "kind": "adapter", "adapter": "debts", "tab": "plan", "drop": true, "formats": "Rows of Name, Balance, APR, Minimum payment from any spreadsheet, or this app’s own debt list (CSV) download.", "pastePlaceholder": "Name, Balance, APR, Minimum\nVisa, 4200, 24.99, 120\nCar loan, 9800, 6.9, 310"}], "cannot": "balances from your lenders or credit report; they don’t offer a file this tool can read. Type or paste them once and they are remembered here.", "publish": {"click": "#bridgeOutBtn", "source": "debt-payoff-planner"}};</script>
+<script id="faux-cfg">window.FAUX_CFG={"slug": "debt-payoff-planner", "name": "Debt Payoff Planner", "key": "fac_debt_payoff_v2", "blank": {"sample": false, "prevSettings": null, "strategy": "avalanche", "budget": 0, "extra": 0, "windAmt": 0, "windMo": 1, "targetYM": "", "payFreq": "monthly", "payAmt": 0, "payAnchor": "", "currency": {"sym": "$", "pos": "before"}, "debts": [], "payments": [], "windfalls": [], "budgetFinder": {"income": 0, "items": []}}, "oneLine": "See your debt-free date and compare snowball, avalanche or your own payoff order.", "steps": ["List each <b>debt<\/b>: balance, APR and minimum (or paste them).", "Set what you can <b>pay each month<\/b>.", "Compare plans and follow the <b>month-by-month schedule<\/b>."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Debt list", "kind": "adapter", "adapter": "debts", "tab": "plan", "drop": true, "formats": "Rows of Name, Balance, APR, Minimum payment from any spreadsheet, or this app’s own debt list (CSV) download.", "pastePlaceholder": "Name, Balance, APR, Minimum\nVisa, 4200, 24.99, 120\nCar loan, 9800, 6.9, 310"}], "cannot": "balances from your lenders or credit report; they don’t offer a file this tool can read. Type or paste them once and they are remembered here.", "publish": {"click": "#bridgeOutBtn", "source": "debt-payoff-planner"}};</script>
 <script id="faux-js">/* FiledAwayCo UX layer v1 (2026-11-27). Runs on top of the product app; it never edits the app's calculations.
    Adds: first-open welcome (one line, 3 steps, sample / import / blank), a help button, an "Import or paste" sheet,
    drag-and-drop, platform pre-formatters (PayPal, Stripe, Wells Fargo), list importers, and on-device auto-fill
@@ -3161,7 +3313,8 @@ function money(v){
   if (/^\(.*\)$/.test(s)){ neg = true; s = s.slice(1, -1); }
   if (/-$/.test(s)){ neg = true; s = s.slice(0, -1); }
   if (/^-/.test(s)){ neg = !neg; s = s.slice(1); }
-  s = s.replace(/^-/, '').replace(/[$£€\s,]|USD/gi, '');
+  if (window.FA30C) s = window.FA30C.toDollar(s); /* v30b: the chosen symbol */
+  s = s.replace(/^-/, '').replace(/[$£€¥₹\s,]|USD/gi, '');
   if (s.charAt(0) === '-'){ neg = !neg; s = s.slice(1); }
   if (!/^\d*\.?\d+$/.test(s)) return NaN;
   var n = parseFloat(s); return neg ? -n : n;
@@ -3548,13 +3701,13 @@ FAA_P['debt-payoff-planner'] = function(){ return {
     if (/debt-free!/i.test(hd)) return q.t('#heroSub');
     var m = hd.match(/\((\d+) mo\)/);
     var bud = q.t('#heroSub').split('·')[0].replace(/^Budget:\s*/, '').trim();
-    var ks0 = q.t('#kSave'), kn = parseFloat(ks0.replace(/[^\d.]/g, '')), ks = /^\$/.test(ks0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : ks0.replace(/\.\d\d$/, ''); /* v27: nearest dollar, like the panel */
+    var ks0 = q.t('#kSave'), kn = parseFloat(ks0.replace(/[^\d.]/g, '')), ks = /\d/.test(ks0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : ks0.replace(/\.\d\d$/, ''); /* v30b: any money symbol (shown with it by FA30C) */ /* v27: nearest dollar, like the panel */
     var prefix = (m ? m[1] + ' months at ' : 'At ') + bud + '. ';
     if (!/^\$/.test(ks)) return prefix + 'Paying only minimums would not pay this off. Illustrative, not a prediction.';
     return prefix + 'Saves ' + ks + ' in interest vs paying minimums. Illustrative, not a prediction.';
   },
   isEmpty: function(q){ return /Add your debts/i.test(q.t('#heroDate')) || Number(q.t('#debtCount')) === 0; },
-  stats: [['Total debt', function(q){ return q.t('#kDebt'); }], ['Interest you’ll pay', function(q){ var k0 = q.t('#kInt'), kn = parseFloat(k0.replace(/[^\d.]/g, '')); return /^\$/.test(k0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : k0; /* v30: nearest dollar (was cut off), so it matches the total card below */ }], ['Debts', function(q){ return q.t('#debtCount'); }]],
+  stats: [['Total debt', function(q){ return q.t('#kDebt'); }], ['Interest you’ll pay', function(q){ var k0 = q.t('#kInt'), kn = parseFloat(k0.replace(/[^\d.]/g, '')); return /\d/.test(k0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : k0; /* v30: nearest dollar (was cut off), so it matches the total card below */ }], ['Debts', function(q){ return q.t('#debtCount'); }]],
   actions: [WIZ('Add a debt (5 questions)'), IMP('Paste or import my debt list', 'Name, balance, APR, minimum from a spreadsheet or CSV')],
   more: [{ label: 'Log a payment', tab: 'payments', icon: '✓', note: 'Record a payment and lower your balance' }, { label: 'Month-by-month schedule', tab: 'schedule', icon: '📅' }, { label: 'Print the fridge chart', tab: 'export', icon: '🖨' }],
   detailsGo: 'plan', moreLabel: 'Compare snowball and avalanche',
@@ -4267,7 +4420,7 @@ var QA = {
  'seller-dashboard': { ex: '$24 Seating Chart Etsy', noun: 'sale', alabel: 'Price', tlabel: 'Product', help: 'saves a $24 Etsy sale of your Seating Chart product (a new product is made if you do not have one by that name).', amt: '#f-price', text: '#pn', sample: function(){ return !!(W.SD27 && W.SD27.sample()); }, commit: function(v, q){ return seller27Commit(v, q); } },
  'well-kept-host-kit': { ex: '3 nights $525, cleaning $75', noun: 'booking', alabel: 'Booking total', help: 'saves a 3-night, $525 stay with a $75 cleaning fee.', nights: '#bkNights', amt: '#bkGross', date: '#bkDate', kw: [[/clean/, '#bkCleanCost']] }
 };
-function parseLine(line, c){ var out = {}, chips = [], words = [], toks = String(line || '').trim().split(/\s+/).filter(Boolean), pend = null, i;
+function parseLine(line, c){ if (W.FA30C) line = W.FA30C.toDollar(line); /* v30b */ var out = {}, chips = [], words = [], toks = String(line || '').trim().split(/\s+/).filter(Boolean), pend = null, i;
   for (i = 0; i < toks.length; i++) { var t = toks[i], lo = t.toLowerCase().replace(/[,.;]$/, ''), two = (toks[i] + ' ' + (toks[i + 1] || '')).toLowerCase();
     var hit = (c.kw || []).filter(function(k){ return k[0].test(lo); })[0]; if (hit) { pend = hit[1]; continue; }
     if (c.date && /^[a-z]{3,9}$/.test(lo) && MON.indexOf(lo.slice(0, 3)) >= 0 && /^\d{1,2},?$/.test(toks[i + 1] || '')) { var d2 = parseDate(two.replace(',', ''), c.fwd); if (d2) { out[c.date] = d2; chips.push(['Date', d2]); i++; continue; } }
@@ -4704,6 +4857,7 @@ var FAQ_APP = {
  ['Is there a plan that lowers my card balances first?', 'Yes. Card utilization pays the card that uses the biggest share of its credit limit first. Add a credit limit to each card for it to work. It is simple math, not a credit score promise.'],
  ['How many debts can I add?', 'As many as you need. Fifty or more is fine, and the plan still updates as you type.'],
  ['Where do I see how far I have come?', 'Home shows How far you’ve come: the share paid off, dollars paid down, debts cleared and the next one to clear. Log payments to watch it move.'],
+ ['Can I use pounds, euros or no money symbol?', 'Yes. In Strategy & budget controls, pick a Money symbol ($, \u00a3, \u20ac, \u00a5, \u20b9, no symbol, or your own) and whether it goes before or after the number. Only the symbol changes. Nothing is converted, and numbers keep the 1,234.56 style.'],
  ['What if I type something wrong in a box?', 'Nothing breaks. The box tells you it wants a number, and the plan keeps the last number that worked until you fix it.']],
  'delist-alert-reseller-tracker': [
  ['How does the delist alert work?', 'When you mark an item sold on one site, Still live on other sites lists where it is still posted, so you can take it down before it sells twice.'],
@@ -4874,8 +5028,14 @@ var TOOLS = {
      if (!debts.length) return '<p class="fa11-p">Add your debts first, then come back here.<\/p>';
      var av = function(L){ return L.slice().sort(function(a, b){ return b.r - a.r; }); }, sn = function(L){ return L.slice().sort(function(a, b){ return a.b - b.b; }); },
        hy = function(L){ var q = L.filter(function(x){ return x.b < cut; }), r = L.filter(function(x){ return x.b >= cut; }); return sn(q).concat(av(r)); };
-     var O = { extra: +d.extra || 0, windAmt: +d.windAmt || 0, windMo: d.windMo, wfs: d.windfalls || [], startYM: d.startYM }, R = [['Hybrid', debtSim(debts, bud, hy, O)], ['Avalanche (highest rate)', debtSim(debts, bud, av, O)], ['Snowball (smallest balance)', debtSim(debts, bud, sn, O)]];
-     return '<table class="fa14-t"><thead><tr><th>Plan<\/th><th>Debt-free in<\/th><th>Interest<\/th><\/tr><\/thead><tbody>' + R.map(function(x, i){ return '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + x[0] + '<small>First paid off: ' + esc(x[1].first.slice(0, 2).join(', ') || '\u2014') + '<\/small><\/td><td>' + fmtMo(x[1].mo) + '<\/td><td>' + m2(x[1].int) + '<\/td><\/tr>'; }).join('') + '<\/tbody><\/table><p class="fa11-p">Budget ' + m2(bud) + ' a month' + (O.extra ? ' plus ' + m2(O.extra) + ' extra' : '') + ((O.windAmt || O.wfs.length) ? ', with your windfalls' : '') + (debts.some(function(x){ return x.promoEndYM; }) ? ', promo rates switch to the after-promo rate when they end' : '') + '. Hybrid costs ' + m2(Math.max(0, R[0][1].int - R[1][1].int)) + ' more interest than avalanche, in exchange for earlier wins. Estimates: rates and minimums as saved, no new charges.<\/p>'; } }],
+     var O = { extra: +d.extra || 0, windAmt: +d.windAmt || 0, windMo: d.windMo, wfs: d.windfalls || [], startYM: d.startYM }, R;
+     /* v30c: run the planner's own engine (same rounding, payday months and promo rates as Compare & Plan); debtSim stays as the fallback */
+     var E = W.__DEBT, PF = E && E.payFreq ? E.payFreq() : { key: 'monthly', base: 1, days: 0 };
+     if (E && E.simulatePlan) { var run = function(k){ var r = E.simulatePlan(debts, bud, k, O.extra, O.windAmt, O.windMo || 1, O.startYM, O.wfs, cut); return r.unpaid || r.empty ? { mo: 0, int: 0, first: [], unpaid: true } : { mo: r.months, int: r.totalInterest, first: (r.milestones || []).map(function(m){ return m.name; }) }; };
+       R = [['Hybrid', run('hybrid')], ['Avalanche (highest rate)', run('avalanche')], ['Snowball (smallest balance)', run('snowball')]]; }
+     else R = [['Hybrid', debtSim(debts, bud, hy, O)], ['Avalanche (highest rate)', debtSim(debts, bud, av, O)], ['Snowball (smallest balance)', debtSim(debts, bud, sn, O)]];
+     var budTxt = PF.key === 'monthly' ? 'Budget ' + m2(bud) + ' a month' : ('Paid ' + String(PF.label).toLowerCase() + ': ' + m2(bud / PF.base) + ' each payday (' + m2(bud) + (PF.days && PF.anchor ? ' or more' : '') + ' a month' + (PF.days && PF.anchor ? '; a month with an extra payday sends it to the focus debt' : '') + ')');
+     return '<table class="fa14-t"><thead><tr><th>Plan<\/th><th>Debt-free in<\/th><th>Interest<\/th><\/tr><\/thead><tbody>' + R.map(function(x, i){ return '<tr' + (i === 0 ? ' class="best"' : '') + '><td>' + x[0] + '<small>First paid off: ' + esc(x[1].first.slice(0, 2).join(', ') || '\u2014') + '<\/small><\/td><td>' + (x[1].unpaid ? 'Does not pay off' : fmtMo(x[1].mo)) + '<\/td><td>' + (x[1].unpaid ? '\u2014' : m2(x[1].int)) + '<\/td><\/tr>'; }).join('') + '<\/tbody><\/table><p class="fa11-p">' + budTxt + (O.extra ? ' plus ' + m2(O.extra) + ' extra' : '') + ((O.windAmt || O.wfs.length) ? ', with your windfalls' : '') + (debts.some(function(x){ return x.promoEndYM; }) ? ', promo rates switch to the after-promo rate when they end' : '') + '. Hybrid costs ' + m2(Math.max(0, R[0][1].int - R[1][1].int)) + ' more interest than avalanche, in exchange for earlier wins. Estimates: rates and minimums as saved, no new charges.<\/p>'; } }],
  'tips-overtime-deduction-tracker': [{ id: 'find', calc: 1, formFirst: 1, title: 'Find shifts', intro: 'Search your saved shifts by employer, date range or tip size, and see the totals for just those shifts.',
    fields: [['q', 'Employer contains', 'text', 0, ''], ['from', 'From', 'date', 0, ''], ['to', 'To', 'date', 0, ''], ['min', 'Tips at least ($)', 'money', 0, ''], ['ot', 'Only shifts with overtime?', ['No', 'Yes']]],
    calc: function(v){ var E = (appData().entries || []).filter(function(e){ var t = (+e.cash || 0) + (+e.card || 0) - (+e.out || 0); return (!v.q || String(e.emp || '').toLowerCase().indexOf(String(v.q).toLowerCase()) >= 0) && (!v.from || e.date >= v.from) && (!v.to || e.date <= v.to) && (!(+v.min) || t >= +v.min) && (v.ot !== 'Yes' || +e.otH > 0); }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
@@ -5131,7 +5291,11 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 .inp-wrap:has(input[aria-invalid="true"]){outline:2px solid var(--alert-ink,#9B2C2C);outline-offset:1px}
 .inp-wrap input[aria-invalid="true"]{outline:none}
 #fa30FreqRow{margin-top:8px}
-.fa30-pd[hidden]{display:none!important}
+.fa30-pd[hidden],.fa30-cc[hidden]{display:none!important}
+.inp-wrap .pre:empty{display:none}
+/* v30b: while typing on a phone (keyboard open, short screen) a message shows at the top, never over the field */
+@media (max-height:640px){html:has(.shell input:focus) #toast{top:10px;bottom:auto;transform:translateY(-120px)}html:has(.shell input:focus) #toast.on{transform:none}}
+#fa30CurRow select{width:100%}
 #fa30FreqRow select{width:100%}
 .inp-wrap:has(#inpBudget[readonly]){background:transparent;border-style:dashed;box-shadow:none}
 #inpBudget[readonly]{background:transparent;cursor:default}
@@ -5160,6 +5324,8 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
     var bad = !ok(el); hint(el, bad);
     if (bad && LIVE[el.id]) e.stopImmediatePropagation();
   }, true);
+  // v30b: Escape closes an open tool sheet (hybrid plan, calendar, quick add) even when focus stayed on the button that opened it.
+  document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; var sh = document.querySelector('.fa11-sh'); if (!sh || sh.contains(document.activeElement)) return; var x = sh.querySelector('[data-x]'); if (x) x.click(); });
   // Forms clear their fields after saving: drop any hint left behind.
   document.addEventListener('submit', function(){ setTimeout(function(){ document.querySelectorAll('.fa30-hint').forEach(function(h){ var el = document.getElementById(h.getAttribute('data-for')); if (!el || ok(el)) { if (el) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); } h.remove(); } }); }, 0); }, true);
 })();
