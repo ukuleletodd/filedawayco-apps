@@ -895,6 +895,16 @@ p.fa28-err{margin:8px 0 0;line-height:1.4}
 .fa30-glist{margin:6px 0 12px;padding-left:20px;font-size:14px;line-height:1.4;color:#1B2430}.fa30-glist li{margin:0 0 6px}
 .fa30-ov .faux-card{max-width:440px}
 input:disabled{opacity:.55}
+/* v30b: kind-of-code chips (wrap at 390px), hidden legacy select, maps-link helper */
+.fa30-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.fa30-chips-h{flex:1 0 100%;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:-2px}
+.fa30-chips button{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--brand);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;max-width:100%}
+.fa30-chips button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.fa30-chips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fa30-hide{display:none!important}
+.fa30-paste{margin-top:10px}.fa30-paste .btn{margin-top:8px;min-height:44px;font-size:13.5px}
+#fa30Social[hidden],#fa30Pay[hidden],#fa30Web[hidden],#fa30BodyRow[hidden],#fa30MeNote[hidden]{display:none}
+#cBody{width:100%;min-height:72px;resize:vertical}
 /* v30: the tool's toast sat under the bottom nav in All features, so its Undo button could not be tapped */
 html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-inset-bottom));z-index:2147483050}
 @media (max-width:420px){.export-grid .btn{font-size:13.5px;padding:10px 8px}}
@@ -937,8 +947,26 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
   <div class="sticky-qr no-print" id="stickyQr" aria-label="Mini live preview"><canvas id="stickyQrCanvas" width="104" height="104" aria-hidden="true"></canvas><div class="sq-meta"><b>Live preview</b><span id="stickyQrNote">Updates as you type</span></div><button type="button" id="stickyQrDl">Download PNG</button></div>
   <div class="card no-print" id="singleInputsCard">
     <div id="qf-url">
-      <label class="field"><span class="l">URL or plain text</span><span class="inp-wrap"><input id="qUrl" placeholder="https://example.com/menu" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"></span></label>
+      <!-- v30b: dedicated forms; the chip picks the kind of code -->
+      <div class="fa30-chips" role="group" aria-label="Kind of link code" data-fa30k="qUrlKind"><span class="fa30-chips-h">Kind of code</span>
+        <button type="button" data-k="web" aria-pressed="true">Website link</button><button type="button" data-k="social" aria-pressed="false">Social profile</button><button type="button" data-k="text" aria-pressed="false">Plain text</button><button type="button" data-k="pay" aria-pressed="false">Payment address</button>
+      </div>
+      <input type="hidden" id="qUrlKind" value="web">
+      <div id="fa30Social" hidden>
+        <div class="grid2">
+          <label class="field"><span class="l">Network or site</span><span class="inp-wrap"><select id="qSocNet"><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option><option value="x">X</option><option value="linkedin">LinkedIn</option><option value="pinterest">Pinterest</option><option value="etsy">Etsy shop</option><option value="snapchat">Snapchat</option><option value="github">GitHub</option></select></span></label>
+          <label class="field"><span class="l">Your handle or username</span><span class="inp-wrap"><input id="qSocHandle" placeholder="harborcoffee" autocapitalize="off" autocorrect="off" spellcheck="false"></span></label>
+        </div>
+        <p class="cap" id="fa30SocOut" style="margin:6px 0 0">The code is just the link to your profile page. FiledAwayCo is not connected with these sites.</p>
+      </div>
+      <div id="fa30Pay" hidden>
+        <label class="field"><span class="l">Payment address or payment link</span><span class="inp-wrap"><input id="qPay" placeholder="Paste the address or link exactly" autocapitalize="off" autocorrect="off" spellcheck="false"></span></label>
+        <p class="cap" style="margin:6px 0 0">The code holds exactly what you paste, nothing added. Check every character against the original before you print it.</p>
+      </div>
+      <div id="fa30Web">
+      <label class="field"><span class="l" id="fa30UrlLabel">URL or plain text</span><span class="inp-wrap"><input id="qUrl" placeholder="https://example.com/menu" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"></span></label>
       <div id="fa30UrlHint" class="fa30-hint" hidden><span>This looks like a web address without <b>https://</b>. Some phone cameras show it as plain text instead of opening it.</span><button type="button" class="btn sec" id="fa30AddHttps">Add https:// to the start</button></div>
+      </div>
     </div>
     <div id="qf-wifi" style="display:none">
       <div class="grid2">
@@ -950,6 +978,11 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
       <p class="cap" id="fa30WifiNote" style="margin:6px 0 0">The name and password go into the code exactly as typed, capitals and spaces included.</p>
     </div>
     <div id="qf-vcard" style="display:none">
+      <div class="fa30-chips" role="group" aria-label="Contact card format" data-fa30k="vFormat"><span class="fa30-chips-h">Card format</span>
+        <button type="button" data-k="vcard" aria-pressed="true">vCard</button><button type="button" data-k="mecard" aria-pressed="false">MeCard (shorter code)</button>
+      </div>
+      <input type="hidden" id="vFormat" value="vcard">
+      <p class="cap" id="fa30MeNote" hidden style="margin:0 0 8px">MeCard has no company or job title field, so those two are left out of the code.</p>
       <div class="grid2">
         <label class="field"><span class="l">Full name</span><span class="inp-wrap"><input id="vName" placeholder="Jordan Lee"></span></label>
         <label class="field"><span class="l">Company / org</span><span class="inp-wrap"><input id="vOrg" placeholder="Harbor Studio"></span></label>
@@ -962,13 +995,20 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
       </div>
     </div>
     <div id="qf-email" style="display:none">
+      <div class="fa30-chips" role="group" aria-label="Kind of message code" data-fa30k="cType"><span class="fa30-chips-h">Kind of code</span>
+        <button type="button" data-k="mailto" aria-pressed="true">Email</button><button type="button" data-k="sms" aria-pressed="false">Text (SMS)</button><button type="button" data-k="tel" aria-pressed="false">Phone call</button><button type="button" data-k="whatsapp" aria-pressed="false">WhatsApp</button>
+      </div>
       <div class="grid2">
-        <label class="field"><span class="l">Type</span><span class="inp-wrap"><select id="cType"><option value="mailto">Email (mailto:)</option><option value="tel">Phone (tel:)</option><option value="sms">Text / SMS (sms:)</option><option value="whatsapp">WhatsApp chat (wa.me)</option></select></span></label>
-        <label class="field"><span class="l">Address or phone number</span><span class="inp-wrap"><input id="cVal" placeholder="hello@example.com or +15550199"></span></label>
+        <label class="field fa30-hide"><span class="l">Type</span><span class="inp-wrap"><select id="cType"><option value="mailto">Email (mailto:)</option><option value="tel">Phone (tel:)</option><option value="sms">Text / SMS (sms:)</option><option value="whatsapp">WhatsApp chat (wa.me)</option></select></span></label>
+        <label class="field"><span class="l" id="fa30CValLabel">Address or phone number</span><span class="inp-wrap"><input id="cVal" placeholder="hello@example.com or +15550199"></span></label>
       </div>
       <div id="cMsgRow" style="margin-top:10px">
         <label class="field"><span class="l" id="cMsgLabel">Prefilled subject or message (optional)</span><span class="inp-wrap"><input id="cMsg" placeholder="Hi! I have a quick question"></span></label>
       </div>
+      <div id="fa30BodyRow" style="margin-top:10px" hidden>
+        <label class="field"><span class="l">Email message (optional)</span><span class="inp-wrap"><textarea id="cBody" class="box-in" rows="3" placeholder="Hi, I'd like to book a table for…"></textarea></span></label>
+      </div>
+      <p class="cap" id="fa30CNote" style="margin:6px 0 0"></p>
     </div>
     <div id="qf-event" style="display:none">
       <div class="grid2">
@@ -990,6 +1030,12 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
         <label class="field"><span class="l">Place name or address</span><span class="inp-wrap"><input id="geoPlace" placeholder="123 Main St, Austin TX"></span></label>
         <label class="field"><span class="l">Latitude (for GPS pin)</span><span class="inp-wrap"><input id="geoLat" inputmode="decimal" placeholder="30.2672"></span></label>
         <label class="field"><span class="l">Longitude (for GPS pin)</span><span class="inp-wrap"><input id="geoLng" inputmode="decimal" placeholder="-97.7431"></span></label>
+      </div>
+      <!-- v30b: read coordinates out of a pasted maps link, only when the link states them -->
+      <div class="fa30-paste">
+        <label class="field"><span class="l">Paste a maps link to fill the GPS pin (optional)</span><span class="inp-wrap"><input id="geoPaste" inputmode="url" placeholder="https://www.google.com/maps/place/…" autocapitalize="off" autocorrect="off" spellcheck="false"></span></label>
+        <button type="button" class="btn sec" id="fa30GeoRead">Read the coordinates</button>
+        <p class="cap" id="fa30GeoMsg" role="status" style="margin:6px 0 0"></p>
       </div>
     </div>
 
@@ -1032,6 +1078,7 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
 
     <div class="grid2" style="margin-top:10px">
       <label class="check-row"><input type="checkbox" id="qTransBg"><span>Transparent background (PNG &amp; SVG)</span></label>
+      <label class="field fa30-iconpick"><span class="l">Center icon (drawn here, no brand logos)</span><span class="inp-wrap"><select id="qIcon"><option value="">No icon</option><option value="wifi">Wi-Fi</option><option value="mail">Envelope</option><option value="phone">Phone</option><option value="link">Link</option><option value="calendar">Calendar</option><option value="pin">Map pin</option><option value="person">Person</option><option value="star">Star</option><option value="heart">Heart</option><option value="globe">Globe</option><option value="bag">Shopping bag</option><option value="music">Music note</option></select></span></label>
       <div class="logo-bar" style="margin-top:0">
         <button type="button" class="btn sec" id="pickLogoBtn" style="min-height:44px;padding:6px 12px;font-size:13.5px">Add center logo</button>
         <button type="button" class="btn sec" id="clearLogoBtn" style="display:none;min-height:44px;padding:6px 12px;font-size:13.5px">Remove logo</button>
@@ -1062,7 +1109,7 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav) + 28px + env(safe-area-ins
       <button type="button" class="btn sec" id="dlPdfBtn">Download PDF (vector)</button>
       <button type="button" class="btn sec" id="dlEpsBtn">Download EPS (vector)</button>
     </div>
-    <p class="cap" style="margin:6px 0 0">PDF and EPS are for print shops and design programs. They use classic square dots and no center logo, so they scan the same at any size.</p>
+    <p class="cap" style="margin:6px 0 0">PDF and EPS are for print shops and design programs. They use classic square dots and no center logo or icon, so they scan the same at any size.</p>
     <button type="button" class="btn sec full" id="saveToLibBtn" style="margin-top:8px">Save to my device library</button>
     <div class="grid2" style="margin-top:12px">
       <label class="field"><span class="l">Printable sign headline (optional)</span><span class="inp-wrap"><input id="signTitle" placeholder="e.g. Scan for Guest Wi-Fi"></span></label>
@@ -3569,8 +3616,24 @@ function icsDt(dateStr, timeStr){
 }
 /* v30: vCard 3.0 text values escape backslash, comma, semicolon and line breaks (RFC 2426 section 4) */
 function vcEsc(s){ return String(s || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;"); }
+/* v30b: profile link patterns (the code is only the public profile URL) */
+var FA30_SOC = { instagram: ["Instagram", "https://www.instagram.com/{h}/"], facebook: ["Facebook", "https://www.facebook.com/{h}"], tiktok: ["TikTok", "https://www.tiktok.com/@{h}"], youtube: ["YouTube", "https://www.youtube.com/@{h}"], x: ["X", "https://x.com/{h}"], linkedin: ["LinkedIn", "https://www.linkedin.com/in/{h}"], pinterest: ["Pinterest", "https://www.pinterest.com/{h}/"], etsy: ["Etsy shop", "https://www.etsy.com/shop/{h}"], snapchat: ["Snapchat", "https://www.snapchat.com/add/{h}"], github: ["GitHub", "https://github.com/{h}"] };
+function fa30SocialUrl(net, handle){
+  var h = String(handle || "").trim(); if (!h) return "";
+  if (/^https?:\/\//i.test(h)) return h; /* a full link pasted in is used exactly as given */
+  h = h.replace(/^@+/, "").replace(/\s+/g, ""); if (!h) return "";
+  var t = (FA30_SOC[net] || FA30_SOC.instagram)[1];
+  return t.replace("{h}", encodeURIComponent(h).replace(/%40/g, "@"));
+}
+/* v30b: MeCard (DoCoMo) values escape backslash, colon and semicolon like the ZXing encoder; commas too inside N, where a comma splits family and given name */
+function mcEsc(s){ return String(s || "").replace(/\r?\n/g, " ").replace(/([\\:;])/g, "\\$1"); }
 function buildPayload(tab, vals){
-  if (tab === "url") return (vals.url || "").trim();
+  if (tab === "url") {
+    var uk = vals.urlKind || "web";
+    if (uk === "social") return fa30SocialUrl(vals.socNet, vals.socHandle);
+    if (uk === "pay") return (vals.pay || "").trim();
+    return (vals.url || "").trim();
+  }
   if (tab === "wifi") {
     var ssid = (vals.ssid || "").trim(); if (!ssid) return "";
     /* v30: an open network carries no P: field; a hidden network adds H:true (ZXing Wi-Fi format) */
@@ -3583,6 +3646,16 @@ function buildPayload(tab, vals){
         addr = (vals.vaddr || "").trim(), note = (vals.vnote || "").trim();
     var fn = nm || org || ph || em;
     if (!fn) return "";
+    if (vals.vFormat === "mecard") {
+      var mp = nm ? nm.split(/\s+/) : [], mn = mp.length > 1 ? (mcEsc(mp[mp.length - 1]).replace(/,/g, "\\,") + "," + mcEsc(mp.slice(0, -1).join(" ")).replace(/,/g, "\\,")) : mcEsc(nm || fn).replace(/,/g, "\\,");
+      var mc = "MECARD:N:" + mn + ";";
+      if (ph) mc += "TEL:" + mcEsc(ph.replace(/\s+/g, "")) + ";";
+      if (em) mc += "EMAIL:" + mcEsc(em) + ";";
+      if (u) mc += "URL:" + mcEsc(u) + ";";
+      if (addr) mc += "ADR:" + mcEsc(addr) + ";";
+      if (note) mc += "NOTE:" + mcEsc(note) + ";";
+      return mc + ";";
+    }
     /* v30: vCard 3.0 needs N as well as FN; the last word of the name is the family name */
     var np = nm ? nm.split(/\s+/) : [];
     var nLine = np.length > 1 ? (vcEsc(np[np.length - 1]) + ";" + vcEsc(np.slice(0, -1).join(" ")) + ";;;") : (np.length ? vcEsc(np[0]) + ";;;;" : ";;;;");
@@ -3605,7 +3678,14 @@ function buildPayload(tab, vals){
       if (!digits) return "";
       return "https://wa.me/" + digits + (msg ? ("?text=" + encodeURIComponent(msg)) : "");
     }
-    if (ct === "mailto") return "mailto:" + v + (msg ? ("?subject=" + encodeURIComponent(msg)) : "");
+    /* v30b: email body added (RFC 6068: percent-encoded, line breaks as %0D%0A); phone numbers lose spaces, which a URI cannot hold */
+    if (ct === "mailto") {
+      var body = String(vals.cbody || "").replace(/\r?\n/g, "\r\n").replace(/^\s+|\s+$/g, ""), q = [];
+      if (msg) q.push("subject=" + encodeURIComponent(msg));
+      if (body) q.push("body=" + encodeURIComponent(body));
+      return "mailto:" + v.replace(/[%?#&\s]/g, function(c){ return encodeURIComponent(c); }) + (q.length ? "?" + q.join("&") : "");
+    }
+    v = v.replace(/\s+/g, "");
     if (ct === "sms") return "sms:" + v + (msg ? ("?body=" + encodeURIComponent(msg)) : "");
     return ct + ":" + v;
   }
@@ -3654,7 +3734,8 @@ function getStyleOpts(){
     logoImg: logoImg,
     /* v30: optional colors; an empty or invalid entry means off */
     eyeFg: (parseHex((document.getElementById("qEyeFg") || {}).value) || [])[3] || "",
-    fg2: (parseHex((document.getElementById("qFg2") || {}).value) || [])[3] || ""
+    fg2: (parseHex((document.getElementById("qFg2") || {}).value) || [])[3] || "",
+    icon: logoImg ? "" : ((document.getElementById("qIcon") || {}).value || "") /* v30b: an uploaded logo wins */
   };
 }
 function getFrameLabel(opts){
@@ -3749,8 +3830,8 @@ function buildSvgString(qr, sizePx, fg, bg, opts){
   var logoUrl = opts.logoDataUrl || "";
   var mc = qr.getModuleCount();
   /* v30: optional corner eye color and top-to-bottom fade between two code colors */
-  var eyeC = opts.eyeFg || fg, fg2 = opts.fg2 || "";
-  if (dotStyle === "square" && eyeStyle === "square" && !frameLabel && !logoUrl && !fg2 && !opts.eyeFg) {
+  var eyeC = opts.eyeFg || fg, fg2 = opts.fg2 || "", iconFg = fg;
+  if (dotStyle === "square" && eyeStyle === "square" && !frameLabel && !logoUrl && !fg2 && !opts.eyeFg && !opts.icon) {
     var qz = 4, total = mc + qz * 2;
     var paths = [];
     for (var r = 0; r < mc; r++){
@@ -3825,6 +3906,11 @@ function buildSvgString(qr, sizePx, fg, bg, opts){
     var bx = ox + (qrW - badge) / 2, by = oy + (qrW - badge) / 2, bpad = badge * 0.12;
     parts.push('<rect x="' + fmtN(bx) + '" y="' + fmtN(by) + '" width="' + fmtN(badge) + '" height="' + fmtN(badge) + '" rx="' + fmtN(badge * 0.18) + '" fill="' + (bg || "#FFFFFF") + '"/>');
     parts.push('<image href="' + esc(logoUrl) + '" x="' + fmtN(bx + bpad) + '" y="' + fmtN(by + bpad) + '" width="' + fmtN(badge - bpad * 2) + '" height="' + fmtN(badge - bpad * 2) + '" preserveAspectRatio="xMidYMid meet"/>');
+  } else if (opts.icon && FA30_ICONS[opts.icon]) {
+    /* v30b: a built-in icon, drawn as vector paths in the code color on a background-colored badge */
+    var iW = mc * cell, iB = iW * 0.21, ix = ox + (iW - iB) / 2, iy = oy + (iW - iB) / 2, ip = iB * 0.16, isc = (iB - ip * 2) / 24;
+    parts.push('<rect x="' + fmtN(ix) + '" y="' + fmtN(iy) + '" width="' + fmtN(iB) + '" height="' + fmtN(iB) + '" rx="' + fmtN(iB * 0.18) + '" fill="' + (bg || "#FFFFFF") + '"/>');
+    parts.push('<g transform="translate(' + fmtN(ix + ip) + ' ' + fmtN(iy + ip) + ') scale(' + fmtN(isc) + ')">' + FA30_ICONS[opts.icon].p.map(function(q){ return q[0] === "f" ? '<path d="' + q[1] + '" fill="' + iconFg + '"/>' : '<path d="' + q[1] + '" fill="none" stroke="' + iconFg + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'; }).join("") + '</g>');
   }
   parts.push('</svg>');
   return parts.join("");
@@ -3873,6 +3959,7 @@ function renderQrToCanvas(payload, sizePx, fg, bg, ec, opts){
     drawQrModulesCanvas(ctx, qr, qrOx, qrOy, cell, fa30Paint(ctx, fg, opts.fg2, qrOy, qrW), bg, dotStyle, eyeStyle, transBg, opts.eyeFg);
   }
   if (opts.logoImg) drawCenterLogoCanvas(ctx, opts.logoImg, qrOx, qrOy, qrW, bg);
+  else if (opts.icon) fa30DrawIconCanvas(ctx, opts.icon, qrOx, qrOy, qrW, bg, fg); /* v30b */
   return { qr:qr, canvas:c, modules:mc, version:Math.round((mc - 17) / 4), cellPx: qrW / mc };
 }
 /* v30: solid code color, or a top-to-bottom fade when a second color is set */
@@ -3922,6 +4009,7 @@ function getFieldVals(){
   var g = function(id){ var e = document.getElementById(id); return e ? e.value : ""; };
   return {
     url: g("qUrl"),
+    urlKind: g("qUrlKind") || "web", socNet: g("qSocNet") || "instagram", socHandle: g("qSocHandle"), pay: g("qPay"), vFormat: g("vFormat") || "vcard", cbody: g("cBody"), /* v30b */
     ssid: g("wSsid"), pass: g("wPass"), sec: g("wSec") || "WPA", hidden: !!(document.getElementById("wHidden") || {}).checked,
     name: g("vName"), org: g("vOrg"), vtitle: g("vTitle"), phone: g("vPhone"), email: g("vEmail"), vurl: g("vUrl"), vaddr: g("vAddr"), vnote: g("vNote"),
     ctype: g("cType") || "mailto", cval: g("cVal"), cmsg: g("cMsg"),
@@ -3939,6 +4027,8 @@ function defaultLabelForCurrent(){
   if (t === "event" && v.evTitle.trim()) return v.evTitle.trim();
   if (t === "geo" && (v.geoPlace.trim() || v.geoLat.trim())) return v.geoPlace.trim() || (v.geoLat + ", " + v.geoLng);
   if (t === "email" && v.cval.trim()) return (v.ctype === "whatsapp" ? "WhatsApp " : "") + v.cval.trim();
+  if (t === "url" && v.urlKind === "social" && v.socHandle.trim()) return (FA30_SOC[v.socNet] || FA30_SOC.instagram)[0] + (/^https?:\/\//i.test(v.socHandle.trim()) ? " profile" : " @" + v.socHandle.trim().replace(/^@+/, "")); /* v30b */
+  if (t === "url" && v.urlKind === "pay" && v.pay.trim()) return "Payment address";
   if (t === "url" && v.url.trim()) return v.url.trim().replace(/^https?:\/\//i, "").slice(0, 38);
   return "My QR Code";
 }
@@ -4034,6 +4124,7 @@ function renderBanner(){
 }
 
 function renderSingle(){
+  fa30bForms(); /* v30b: show the form for the chosen kind of code */
   var frSel = document.getElementById("qFrame"), frRow = document.getElementById("qFrameCustomRow");
   if (frSel && frRow) frRow.style.display = frSel.value === "custom" ? "block" : "none";
   var ctSel = document.getElementById("cType"), cMsgRow = document.getElementById("cMsgRow"), cMsgLbl = document.getElementById("cMsgLabel");
@@ -4082,7 +4173,7 @@ function renderSingle(){
   }
   try {
     var ec = document.getElementById("qEc").value;
-    var isSmooth = styleOpts.dotStyle !== "square" || styleOpts.eyeStyle !== "square" || styleOpts.frame !== "none" || !!styleOpts.logoImg;
+    var isSmooth = styleOpts.dotStyle !== "square" || styleOpts.eyeStyle !== "square" || styleOpts.frame !== "none" || !!styleOpts.logoImg || !!styleOpts.icon;
     var res = renderQrToDataUrl(payload, 520, fgP[3], bgP[3], ec, styleOpts);
     lastQr = res.qr;
     var img = new Image();
@@ -4278,7 +4369,7 @@ function captureCurrentCode(customName, customCat, customNote, customDate){
       frame: style.frame,
       frameText: style.frameText,
       transBg: style.transBg,
-      eyeFg: style.eyeFg, fg2: style.fg2, /* v30 */
+      eyeFg: style.eyeFg, fg2: style.fg2, icon: style.icon, /* v30, v30b */
       signTitle: document.getElementById("signTitle").value,
       signSub: document.getElementById("signSub").value,
       signTemplate: document.getElementById("signTemplate").value
@@ -4335,6 +4426,7 @@ function loadSavedCodeIntoEditor(item){
   setV("qUrl", f.url || "");
   setV("wSsid", f.ssid || ""); setV("wPass", f.pass || ""); setV("wSec", f.sec || "WPA");
   var whd = document.getElementById("wHidden"); if (whd) whd.checked = !!f.hidden; /* v30 */
+  setV("qUrlKind", f.urlKind || "web"); setV("qSocNet", f.socNet || "instagram"); setV("qSocHandle", f.socHandle || ""); setV("qPay", f.pay || ""); setV("vFormat", f.vFormat || "vcard"); setV("cBody", f.cbody || ""); /* v30b: older saved codes have none of these and get the defaults */
   setV("vName", f.name || ""); setV("vOrg", f.org || ""); setV("vTitle", f.vtitle || ""); setV("vPhone", f.phone || ""); setV("vEmail", f.email || ""); setV("vUrl", f.vurl || ""); setV("vAddr", f.vaddr || ""); setV("vNote", f.vnote || "");
   setV("cType", f.ctype || "mailto"); setV("cVal", f.cval || ""); setV("cMsg", f.cmsg || "");
   setV("evTitle", f.evTitle || ""); setV("evLoc", f.evLoc || ""); setV("evStartDate", f.evStartDate || ""); setV("evStartTime", f.evStartTime || ""); setV("evEndDate", f.evEndDate || ""); setV("evEndTime", f.evEndTime || ""); setV("evNote", f.evNote || "");
@@ -4343,6 +4435,7 @@ function loadSavedCodeIntoEditor(item){
   setV("qFg", st.fg || "#1B2A40"); setV("qBg", st.bg || "#FFFFFF"); setV("qSize", st.size || "512"); setV("qEc", st.ec || "M");
   setV("qDotStyle", st.dotStyle || "square"); setV("qEyeStyle", st.eyeStyle || "square");
   setV("qEyeFg", st.eyeFg || ""); setV("qFg2", st.fg2 || ""); /* v30 */
+  setV("qIcon", st.icon || ""); /* v30b */
   setV("qFrame", st.frame || "none"); setV("qFrameText", st.frameText || "");
   setV("signTitle", st.signTitle != null ? st.signTitle : item.name); setV("signSub", st.signSub || ""); setV("signTemplate", st.signTemplate || "counter");
   var tb = document.getElementById("qTransBg"); if (tb) tb.checked = !!st.transBg;
@@ -4557,7 +4650,7 @@ function onUserInput(){
   }
   renderSingle();
 }
-["qUrl","wSsid","wPass","wSec","wHidden","qEyeFg","qFg2","vName","vOrg","vTitle","vPhone","vEmail","vUrl","vAddr","vNote","cType","cVal","cMsg","evTitle","evLoc","evStartDate","evStartTime","evEndDate","evEndTime","evNote","geoMode","geoPlace","geoLat","geoLng","qFg","qBg","qSize","qEc","qDotStyle","qEyeStyle","qFrame","qFrameText","qTransBg","signTitle","signSub","signTemplate"].forEach(function(id){
+["qUrl","qSocNet","qSocHandle","qPay","cBody","qIcon","wSsid","wPass","wSec","wHidden","qEyeFg","qFg2","vName","vOrg","vTitle","vPhone","vEmail","vUrl","vAddr","vNote","cType","cVal","cMsg","evTitle","evLoc","evStartDate","evStartTime","evEndDate","evEndTime","evNote","geoMode","geoPlace","geoLat","geoLng","qFg","qBg","qSize","qEc","qDotStyle","qEyeStyle","qFrame","qFrameText","qTransBg","signTitle","signSub","signTemplate"].forEach(function(id){
   var el = document.getElementById(id);
   if (!el) return;
   el.addEventListener("input", onUserInput); el.addEventListener("change", onUserInput);
@@ -4864,10 +4957,10 @@ function fa30Risks(opts){
   var cols = [fg[3]]; if (st.eyeFg) cols.push(st.eyeFg); if (st.fg2) cols.push(st.fg2);
   var worst = Infinity, worstHex = fg[3], inv = false;
   cols.forEach(function(c){ var r = wcagContrast(c, bg[3]); if (r < worst) { worst = r; worstHex = c; } if (relLum(parseHex(c)) > relLum(bg)) inv = true; });
-  var list = [], lowC = worst < 4.5, logoLow = !opts.noLogo && !!st.logoImg && (ec === "L" || ec === "M");
+  var list = [], lowC = worst < 4.5, logoLow = !opts.noLogo && !!(st.logoImg || st.icon) && (ec === "L" || ec === "M"); /* v30b: built-in icons count like a logo */
   if (lowC) list.push("Low scan contrast (" + worst.toFixed(2) + ":1" + (cols.length > 1 ? ", " + worstHex + " on " + bg[3] : "") + "). Phone cameras need dark squares on light paper: aim for 4.5:1 or higher. Tap Swap or pick a darker code color.");
   else if (inv) list.push("Inverted colors (light squares on a dark background, " + worst.toFixed(2) + ":1). Some phone cameras cannot read light-on-dark codes. Tap Swap for dark squares on light paper.");
-  if (logoLow) list.push("A center logo covers part of the code. With smudge protection " + ec + " there may not be enough spare data left to read it. Use Q or H.");
+  if (logoLow) list.push("A center " + (st.icon ? "icon" : "logo") + " covers part of the code. With smudge protection " + ec + " there may not be enough spare data left to read it. Use Q or H.");
   return { list: list, ratio: worst, inverted: inv, lowC: lowC, logoLow: logoLow, trans: !!st.transBg, bad: list.length > 0 };
 }
 /* Print size guide: about 0.6 mm per square including the 4-square border, and never under 1 inch */
@@ -4900,7 +4993,7 @@ function fa30FieldNotes(){
   var pw = document.getElementById("fa30PrintWarn"); if (pw) pw.hidden = true;
   var v = getFieldVals();
   var h = document.getElementById("fa30UrlHint");
-  if (h) { var u = v.url.trim(); h.hidden = !(activeTab === "url" && u && !/\s/.test(u) && !/^[a-z][a-z0-9+.\-]*:/i.test(u) && /^(www\.)?[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(u)); }
+  if (h) { var u = v.url.trim(); h.hidden = !(activeTab === "url" && v.urlKind === "web" && u && !/\s/.test(u) && !/^[a-z][a-z0-9+.\-]*:/i.test(u) && /^(www\.)?[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}(:\d+)?([\/?#]\S*)?$/i.test(u)); }
   var ew = document.getElementById("fa30EvWarn");
   if (ew) { var s = v.evStartDate ? v.evStartDate + "T" + (v.evStartTime || "00:00") : "", e = (v.evEndDate || (v.evEndTime ? v.evStartDate : "")); e = e ? e + "T" + (v.evEndTime || "23:59") : ""; ew.hidden = !(s && e && e < s); }
   var wn = document.getElementById("fa30WifiNote");
@@ -5028,7 +5121,7 @@ function fa30Vector(kind){
   var body = kind === "pdf" ? fa30Pdf(qr, S, fg[3], bg[3], st.eyeFg, st.transBg) : fa30Eps(qr, S, fg[3], bg[3], st.eyeFg, st.transBg);
   fa30DownloadBlob(fa30FileName(kind), body, kind === "pdf" ? "application/pdf" : "application/postscript");
   logActivity(kind.toUpperCase(), defaultLabelForCurrent(), defaultCategoryForTab(activeTab));
-  var left = []; if (st.dotStyle !== "square" || st.eyeStyle !== "square") left.push("dot shapes"); if (st.fg2) left.push("the fade"); if (st.logoImg) left.push("the logo"); if (st.frame !== "none") left.push("the frame label");
+  var left = []; if (st.dotStyle !== "square" || st.eyeStyle !== "square") left.push("dot shapes"); if (st.fg2) left.push("the fade"); if (st.logoImg) left.push("the logo"); if (st.icon) left.push("the center icon"); if (st.frame !== "none") left.push("the frame label");
   showToast(kind.toUpperCase() + " downloaded (" + (sz / 96).toFixed(1) + " in, vector)" + (left.length ? ". Classic squares: " + left.join(", ") + " left out." : "."));
 }
 /* ---- Batch: print-size check for the chosen layout, and full-size files for the ZIP ---- */
@@ -5106,6 +5199,89 @@ document.addEventListener("click", function(e){
   else if (t.id === "fa30RestoreBtn") { if (store.privateMode) { showToast("Private session is ON. Turn it off to restore codes to this device."); return; } if (fa30Rf) fa30Rf.click(); }
   else if (t.id === "fa30AddHttps") { var u = document.getElementById("qUrl"); u.value = "https://" + u.value.trim().replace(/^\/+/, ""); renderSingle(); try { u.focus(); } catch(x){} showToast("Added https:// — the code now opens the page."); }
 });
+/* ===================== v30b (2026-11-29): dedicated forms, maps-link reader, built-in center icons ===================== */
+/* Icons drawn for this app on a 24-unit grid: [mode, path]; mode "s" = 2-unit round stroke, "f" = fill. No icon set or brand mark copied. */
+var FA30_ICONS = {
+  wifi: { p: [["s", "M2.5 9.5a14 14 0 0 1 19 0"], ["s", "M5.8 13a9.2 9.2 0 0 1 12.4 0"], ["s", "M9.1 16.4a4.4 4.4 0 0 1 5.8 0"], ["f", "M10.4 19.6a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0z"]] },
+  mail: { p: [["s", "M3 6.5h18v11H3z"], ["s", "M3.5 7l8.5 6.2L20.5 7"]] },
+  phone: { p: [["s", "M8 2.5h8a1.2 1.2 0 0 1 1.2 1.2v16.6a1.2 1.2 0 0 1 -1.2 1.2H8a1.2 1.2 0 0 1 -1.2 -1.2V3.7A1.2 1.2 0 0 1 8 2.5z"], ["s", "M10.8 18.3h2.4"]] },
+  link: { p: [["s", "M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0 -5.6 -5.6l-1.2 1.2"], ["s", "M13.8 10.2a4 4 0 0 0 -5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.2 -1.2"]] },
+  calendar: { p: [["s", "M4 5.5h16v14.5H4z"], ["s", "M4 10h16"], ["s", "M8.5 3v4.5"], ["s", "M15.5 3v4.5"]] },
+  pin: { p: [["s", "M12 21.5s6.8 -7 6.8 -12.2a6.8 6.8 0 0 0 -13.6 0c0 5.2 6.8 12.2 6.8 12.2z"], ["f", "M9.6 9.3a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0z"]] },
+  person: { p: [["s", "M8.2 7.8a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0z"], ["s", "M4.5 20.5a7.5 7.5 0 0 1 15 0"]] },
+  star: { p: [["f", "M12 2.6l2.85 5.95 6.55 .85 -4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2 -6.5 -4.8 -4.55 6.55 -.85z"]] },
+  heart: { p: [["f", "M12 20.6s-7.9 -5 -7.9 -10.6a4.4 4.4 0 0 1 7.9 -2.7a4.4 4.4 0 0 1 7.9 2.7c0 5.6 -7.9 10.6 -7.9 10.6z"]] },
+  globe: { p: [["s", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0z"], ["s", "M3.5 12h17"], ["s", "M12 3c2.8 3.2 2.8 14.8 0 18"], ["s", "M12 3c-2.8 3.2 -2.8 14.8 0 18"]] },
+  bag: { p: [["s", "M5.2 8.2h13.6l-1 12.3H6.2z"], ["s", "M9 8.2V6.5a3 3 0 0 1 6 0v1.7"]] },
+  music: { p: [["s", "M9 17.5V5.2l10.5 -2v12"], ["f", "M3.8 17.8a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z"], ["f", "M14.3 15.5a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0z"]] }
+};
+function fa30DrawIconCanvas(ctx, name, ox, oy, qrW, bg, fg){
+  var ic = FA30_ICONS[name]; if (!ic || !window.Path2D) return;
+  var b = qrW * 0.21, x = ox + (qrW - b) / 2, y = oy + (qrW - b) / 2, pad = b * 0.16, sc = (b - pad * 2) / 24;
+  ctx.save(); ctx.fillStyle = bg || "#FFFFFF"; canvasRoundRect(ctx, x, y, b, b, b * 0.18); ctx.fill();
+  ctx.translate(x + pad, y + pad); ctx.scale(sc, sc);
+  ctx.strokeStyle = fg; ctx.fillStyle = fg; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ic.p.forEach(function(q){ var p = new Path2D(q[1]); if (q[0] === "f") ctx.fill(p); else ctx.stroke(p); });
+  ctx.restore();
+}
+/* chips: each sets a hidden value (or the old select) and shows that form */
+function fa30bForms(){
+  var v = getFieldVals();
+  document.querySelectorAll("[data-fa30k]").forEach(function(g){ var cur = (document.getElementById(g.getAttribute("data-fa30k")) || {}).value; g.querySelectorAll("button[data-k]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-k") === cur ? "true" : "false"); }); });
+  var uk = v.urlKind;
+  var soc = document.getElementById("fa30Social"), pay = document.getElementById("fa30Pay"), web = document.getElementById("fa30Web");
+  if (soc) soc.hidden = uk !== "social"; if (pay) pay.hidden = uk !== "pay"; if (web) web.hidden = uk === "social" || uk === "pay";
+  var ul = document.getElementById("fa30UrlLabel"), qu = document.getElementById("qUrl");
+  if (ul) ul.textContent = uk === "text" ? "Text" : "Web address (URL)";
+  if (qu) { qu.placeholder = uk === "text" ? "Any text, for example a note or a code word" : "https://example.com/menu"; qu.setAttribute("inputmode", uk === "text" ? "text" : "url"); }
+  var so = document.getElementById("fa30SocOut");
+  if (so) { var su = fa30SocialUrl(v.socNet, v.socHandle); so.textContent = su ? "Opens: " + su + ". The code is just this link; FiledAwayCo is not connected with these sites." : "The code is just the link to your profile page. FiledAwayCo is not connected with these sites."; }
+  var ct = v.ctype, cl = document.getElementById("fa30CValLabel"), cv = document.getElementById("cVal"), cm = document.getElementById("cMsgLabel"), cr = document.getElementById("cMsgRow"), br = document.getElementById("fa30BodyRow"), cn = document.getElementById("fa30CNote");
+  if (cl) cl.textContent = ct === "mailto" ? "Email address" : ct === "whatsapp" ? "Phone number with country code" : "Phone number";
+  if (cv) { cv.setAttribute("inputmode", ct === "mailto" ? "email" : "tel"); cv.placeholder = ct === "mailto" ? "hello@example.com" : "+15550199"; cv.setAttribute("autocapitalize", "off"); }
+  if (cm) cm.textContent = ct === "mailto" ? "Email subject (optional)" : "Prefilled message (optional)";
+  if (cr) cr.style.display = ct === "tel" ? "none" : "block";
+  if (br) br.hidden = ct !== "mailto";
+  if (cn) cn.textContent = ct === "mailto" ? "Scanning opens a new email with these filled in. Nothing is sent until they tap Send." : ct === "tel" ? "Scanning offers to call this number. Spaces are left out of the code." : ct === "sms" ? "Scanning opens a new text with the message filled in. Nothing is sent until they tap Send." : "Opens a WhatsApp chat with this number through a wa.me link. Use the full number with country code.";
+  var mn = document.getElementById("fa30MeNote"); if (mn) mn.hidden = v.vFormat !== "mecard";
+}
+/* Read coordinates out of a maps link only where the link states them; never guess from a map view or a short link */
+function fa30ParseMaps(s){
+  s = String(s || "").trim(); if (!s) return { err: "Paste a maps link first." };
+  var t; try { t = decodeURIComponent(s.replace(/\+/g, " ")); } catch(e){ t = s; }
+  var ok = function(a, b){ a = +a; b = +b; return isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180; };
+  var m = t.match(/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/) || t.match(/^geo:(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/i) ||
+          t.match(/[?&](?:q|ll|query|destination|daddr|sll)=(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?:[&#]|$)/i);
+  if (m && ok(m[1], m[2])) return { lat: m[1], lng: m[2] };
+  if (/goo\.gl|maps\.app\.|app\.goo/i.test(t)) return { err: "That is a short link. It hides the coordinates and can't be opened offline. Open it on your phone, then copy the coordinates or the full link." };
+  if (/@-?\d{1,2}\.\d+,-?\d{1,3}\.\d+/.test(t)) return { err: "That link only has the map's view point, not a pinned place. Drop a pin on the place, then share that link." };
+  return { err: "No coordinates found in that link. Type the latitude and longitude instead." };
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("[data-fa30k] button[data-k]");
+  if (b) {
+    var id = b.closest("[data-fa30k]").getAttribute("data-fa30k"), el = document.getElementById(id);
+    if (el) { el.value = b.getAttribute("data-k"); if (isSample) { isSample = false; } }
+    renderSingle(); return;
+  }
+  var t = e.target.closest && e.target.closest("button"); if (!t) return;
+  if (t.id === "fa30GeoRead") {
+    var r = fa30ParseMaps(document.getElementById("geoPaste").value), msg = document.getElementById("fa30GeoMsg");
+    if (r.err) { msg.textContent = r.err; return; }
+    document.getElementById("geoMode").value = "geo"; document.getElementById("geoLat").value = r.lat; document.getElementById("geoLng").value = r.lng;
+    msg.textContent = "Read " + r.lat + ", " + r.lng + " from the link. Check the pin is the right place."; renderSingle();
+  }
+});
+var fa30Ic = document.getElementById("qIcon");
+if (fa30Ic) fa30Ic.addEventListener("change", function(){
+  if (!fa30Ic.value) return;
+  if (logoImg) { logoDataUrl = ""; logoImg = null; var cb = document.getElementById("clearLogoBtn"); if (cb) cb.style.display = "none"; var ls = document.getElementById("logoStatus"); if (ls) ls.textContent = "Optional — stays 100% offline"; }
+  var ecEl = document.getElementById("qEc"); if (ecEl && ecEl.value !== "H") ecEl.value = "H";
+  renderSingle(); showToast("Center icon added — smudge protection set to H (30%) for safe scanning.");
+});
+var fa30Lf = document.getElementById("qLogoFile");
+if (fa30Lf) fa30Lf.addEventListener("change", function(){ var ic = document.getElementById("qIcon"); if (ic) ic.value = ""; });
+
 var fa30Lay = document.getElementById("batchLayout");
 if (fa30Lay) fa30Lay.addEventListener("change", function(){ if (lastBatchItems.length) fa30BatchCheck(lastBatchItems); });
 
@@ -6746,7 +6922,13 @@ var FAQ_APP = {
  ['How small can I print a code?', 'About 0.6 mm per square, and never under 1 inch. The live preview shows the smallest size for your code, and the print layouts warn you when a layout is too small for it.'],
  ['What are the PDF and EPS files for?', 'Print shops and design programs. They are vector files, so they stay sharp at any size. They use classic square dots and leave out the logo and the color fade.'],
  ['How do I make a code for a hidden Wi-Fi network?', 'On the Wi-Fi tab, tick Hidden network. For a network with no password, choose Open under Security and no password goes into the code.'],
- ['Can I change the corner color or add a fade?', 'Yes. Set a Corner eye color or a second code color to fade into. Keep both dark on a light background; the app warns you if they are too light to scan.']],
+ ['Can I change the corner color or add a fade?', 'Yes. Set a Corner eye color or a second code color to fade into. Keep both dark on a light background; the app warns you if they are too light to scan.'],
+ ['Which kinds of code can I make?', 'Website link, social profile, plain text and payment address on the URL tab; Wi-Fi; contact card (vCard or MeCard); email, text, phone call and WhatsApp on Call / Msg; calendar event; and map location. Pick the tab, then the kind.'],
+ ['How do I make a code for my social profile?', 'On the URL tab, tap Social profile, pick the site and type your handle. The code is just the link to your profile; the app shows it under the box so you can check it.'],
+ ['What is MeCard?', 'A shorter contact card format. It makes a smaller code but has no company or job title field. Pick vCard if you need those.'],
+ ['Can it read coordinates from a maps link?', 'Yes, when the link has them in it. On the Location tab, paste the link and tap Read the coordinates. Short links hide the coordinates, so open those first and copy the full link.'],
+ ['Can I put an icon in the middle?', 'Yes. Pick a Center icon such as Wi-Fi, envelope or map pin. They are simple shapes drawn by the app, not brand logos. Smudge protection is set to H so the code still scans.'],
+ ['Can I make a code for a payment address?', 'Yes. On the URL tab, tap Payment address and paste it. The code holds exactly what you paste, so check every character before you print it.']],
  'small-business-bookkeeping': [
  ['Can I import my bank statement?', 'Yes. Choose a CSV file and confirm the drafts before saving. Rows you already imported are skipped.'],
  ['Will it remember my categories?', 'Yes. Remembered store categories learn from your choices and sort the same stores next time.'],
