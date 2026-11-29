@@ -2919,18 +2919,26 @@ function reload(msg){ if (msg) s(K.msg, msg); lock = true; setTimeout(function()
 function backToReal(resume, slug){ var hit = false; PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; var x = snap(p); if (!x) return; writePart(p, x.data); r(K.real + p.slug); hit = true; });
   if (!hit) return false; if (resume) s(K.res, JSON.stringify(resume)); reload('real'); return true; }
 /* ---------- backup ---------- */
-function backupObj(){ var data = {}, parts = [], any = false, mix = false;
-  PARTS.forEach(function(p){ var o = realOf(p); if (!o) { o = mixedOf(p); if (o) mix = true; } if (o) { any = true; parts.push(p.slug); Object.keys(o).forEach(function(k){ if (k === BR && data[BR]) { var a = J(data[BR], {}), b = J(o[BR], {}); Object.keys(b).forEach(function(x){ a[x] = b[x]; }); data[BR] = JSON.stringify(a); } else data[k] = o[k]; }); } });
+/* v28: the sample entries still on screen are left out of a backup unless the user ticks Include */
+function fa28Strip(p, o){ var fp = J(g(FPK + p.slug), null), cur = J(o[p.main], null); if (!cur || typeof cur !== 'object') return o;
+  var cut = function(c, f, refs, acc){ if (Array.isArray(c)) { var S = {}, I = {}; (Array.isArray(f) ? f : []).forEach(function(x){ S[JSON.stringify(x)] = 1; if (x && typeof x === 'object' && x.id != null) I[String(x.id)] = 1; });
+      return c.filter(function(x){ var o2 = x && typeof x === 'object', sm = S[JSON.stringify(x)] || (o2 && x.id != null && I[String(x.id)]) || (o2 && x.sample === true), k = !sm || (o2 && x.id != null && refs[String(x.id)]); if (k) refsOf(x, acc); return k; }).map(function(x){ return x && typeof x === 'object' ? cut(x, null, refs, acc) : x; }); }
+    if (c && typeof c === 'object') { var out = {}; Object.keys(c).forEach(function(k){ out[k] = cut(c[k], f && typeof f === 'object' ? f[k] : undefined, refs, acc); }); return out; } return c; };
+  var refsOf = function(v, R){ if (typeof v === 'string' && v.length > 2) R[v] = 1; else if (v && typeof v === 'object') Object.keys(v).forEach(function(k){ refsOf(v[k], R); }); return R; };
+  var refs = {}, x; for (var i = 0; i < 3; i++) { var acc = {}; x = cut(cur, fp, refs, acc); refs = acc; }
+  if (x.sample === true) x.sample = false; var n = {}; Object.keys(o).forEach(function(k){ n[k] = o[k]; }); n[p.main] = JSON.stringify(x); return n; }
+function backupObj(inc){ var data = {}, parts = [], any = false, mix = false, cut = false;
+  PARTS.forEach(function(p){ var o = realOf(p); if (!o) { o = mixedOf(p); if (o) { if (inc) mix = true; else { o = fa28Strip(p, o); cut = true; } } } if (o) { any = true; parts.push(p.slug); Object.keys(o).forEach(function(k){ if (k === BR && data[BR]) { var a = J(data[BR], {}), b = J(o[BR], {}); Object.keys(b).forEach(function(x){ a[x] = b[x]; }); data[BR] = JSON.stringify(a); } else data[k] = o[k]; }); } });
   if (!any) return null;
-  return { format: 'filedawayco-backup', version: 1, app: SL, appName: C.name, parts: parts, includesSample: mix, savedAt: new Date().toISOString(),
+  return { format: 'filedawayco-backup', version: 1, app: SL, appName: C.name, parts: parts, includesSample: mix, sampleLeftOut: cut, savedAt: new Date().toISOString(),
     howToUse: 'Keep this file somewhere safe (email it to yourself or save it to your cloud drive). To bring your data back: open ' + C.name + ', tap Save a backup file / Restore, then Restore from backup and pick this file.', data: data }; }
-function saveBackup(){
-  var f = backupObj();
+function saveBackup(inc){
+  var f = backupObj(inc === true);
   if (!f) { toast(isAnyS() ? 'Nothing to back up yet: sample data is never saved in a backup. Add your own cues, presets, or settings first.' : 'Nothing to back up yet. Add your own cues, presets, or settings first.'); return null; }
   var txt = JSON.stringify(f, null, 1), name = 'FiledAwayCo-' + SL + '-backup-' + ymd() + '.json';
   try { var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; a.rel = 'noopener'; D.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch(e){}
   s(K.bk, Date.now()); W.__FAA2_LAST = txt; renderNudge();
-  toast('Backup saved: ' + name + (f.includesSample ? '. It has your own entries and the sample ones still on screen' : '') + '. Keep it somewhere safe.'); closeSheet(); return txt; }
+  toast('Backup saved: ' + name + (f.includesSample ? '. It has your own entries and the sample ones still on screen' : f.sampleLeftOut ? '. The sample entries were left out' : '') + '. Keep it somewhere safe.'); closeSheet(); return txt; }
 function isAnyS(){ return PARTS.some(isS); }
 /* ---------- restore: check the file, show what is in it, then replace (with undo) ---------- */
 var pending = null;
@@ -2959,7 +2967,7 @@ function preview(txt, fname){
   pending = clean; var cur = PARTS.some(function(p){ return !!realOf(p); });
   openSheet('<h2>Restore this backup?</h2>' +
     '<div class="a2-card"><b>' + esc(f.appName || C.name) + '</b><span>Saved ' + esc(when(f.savedAt)) + '</span><span>' + esc(fname || '') + ' · ' + Math.max(1, Math.round(txt.length / 1024)) + ' KB</span>' +
-    '<ul>' + summary(clean).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+    '<ul>' + summary(clean).map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' + (f.includesSample ? '<p class="a2-smp" style="margin:8px 0 0;font-weight:700">This backup contains sample entries (made-up examples that were on screen when it was saved).</p>' : '') + '</div>' +
     '<p>' + (cur ? 'This <b>replaces</b> what is in ' + esc(C.name) + ' on this device now. You can undo it right after.' : 'This puts the backup into ' + esc(C.name) + ' on this device. You can undo it right after.') + '</p>' +
     '<button type="button" class="a2-btn" data-a2="commit">Restore this backup</button><button type="button" class="a2-btn ghost" data-a2="close">Cancel</button>', 'Restore preview'); }
 function commit(){
@@ -3002,7 +3010,7 @@ function ui(){ if (root) return; root = D.createElement('div'); root.id = 'faa2'
   D.body.appendChild(root); sh = root.querySelector('.a2-sh');
   sh.addEventListener('click', function(e){ if (e.target === sh) closeSheet(); });
   root.addEventListener('click', function(e){ var b = e.target.closest('[data-a2]'); if (!b) return; var a = b.getAttribute('data-a2');
-    if (a === 'close') closeSheet(); else if (a === 'save') saveBackup(); else if (a === 'pick') pick(); else if (a === 'lcommit') legacyCommit();
+    if (a === 'close') closeSheet(); else if (a === 'save') { var ic = D.getElementById('a2Inc'); saveBackup(!!(ic && ic.checked)); } else if (a === 'pick') pick(); else if (a === 'lcommit') legacyCommit();
     else if (a === 'commit') commit(); else if (a === 'undo') undoRestore();
     else if (a === 'try') { closeSheet(); trySample(); } else if (a === 'clear') { closeSheet(); clearSample(); }
     else if (a === 'bring') { closeSheet(); backToReal(null); } else if (a === 'drop') dropSnap(b); else if (a === 'data') openData(); });
@@ -3021,7 +3029,7 @@ function openData(){
   openSheet('<h2>Your data</h2>' +
     '<p>Your stage cues, Classroom and Workout settings, and saved presets are saved <b>only in this browser on this device</b>. Nothing is uploaded and there is no account. If you clear your browser, switch phones or open the app in a different browser, your saved data will not be there, so save a backup file now and then.</p>' +
     '<p class="a2-meta">Last backup: <b>' + esc(lastBk()) + '</b></p>' +
-    '<button type="button" class="a2-btn" data-a2="save">Save a backup file</button>' +
+    '<button type="button" class="a2-btn" data-a2="save">Save a backup file</button>' + (sm && !sn ? '<label class="a2-chk" style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0 0 8px;font-size:15px"><input type="checkbox" id="a2Inc" style="width:22px;height:22px"> Include sample entries still on screen</label>' : '') +
     '<button type="button" class="a2-btn sec" data-a2="pick">Restore from backup</button>' +
     (u ? '<button type="button" class="a2-btn ghost" data-a2="undo">Undo the last restore (' + esc(when(u.at)) + ')</button>' : '') +
     '<h3>Sample data</h3>' +
