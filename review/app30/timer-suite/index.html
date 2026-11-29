@@ -910,6 +910,38 @@ body.live-fs .cue-note{font-size:clamp(18px,3vw,34px)}
 .stage-disp.theme-hc .fa30-bar{background:rgba(255,230,0,.25)}.stage-disp.theme-hc .fa30-bar i{background:#FFE600}.stage-disp.theme-hc.warn .fa30-bar i{background:#000}
 body.live-fs .fa30-bar{height:clamp(14px,3vh,34px)}
 @media(prefers-reduced-motion:reduce){.fa30-bar i{transition:none}}
+
+/* v30b: picture timers, banner palette, start date, after-last-cue */
+.fa30-vis{justify-content:center;margin:4px auto 2px;color:#FBF8F2;--vis-fill:#7FB89E}
+.fa30-vis svg{height:112px;width:auto;max-width:92%;display:block}
+.fa30-vis svg[viewBox="0 0 200 40"]{height:44px;width:min(92%,440px)}
+body.live-fs .fa30-vis svg{height:min(26vh,40vw)}
+body.live-fs .fa30-vis svg[viewBox="0 0 200 40"]{height:min(9vh,9vw);width:min(92%,1100px)}
+.stage-disp.warn .fa30-vis{--vis-fill:#F5B742}.stage-disp.warn.red .fa30-vis,.stage-disp.over .fa30-vis{--vis-fill:#E25B5B}
+.stage-disp.theme-light .fa30-vis{color:#1B2A40;--vis-fill:#1F5C45}.stage-disp.theme-hc .fa30-vis{color:#FFFFFF;--vis-fill:#FFE600}
+.stage-disp.theme-hc.warn .fa30-vis{color:#000;--vis-fill:#000}.stage-disp.theme-gym .fa30-vis{--vis-fill:#FF6B6B}
+.fa30-vsvg .v-o{stroke:currentColor}.fa30-vsvg .v-f{fill:var(--vis-fill,#7FB89E)}.fa30-vsvg .v-e{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.45}.fa30-vsvg .v-d{stroke:var(--vis-fill,#7FB89E)}
+.fa30-vpick-f{margin-top:12px}
+.fa30-vpick-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.fa30-vpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;flex:1 1 300px;min-width:0}
+.fa30-vchip{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 6px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;line-height:1.2}
+.fa30-vchip[aria-checked="true"]{border:2px solid var(--accent);box-shadow:0 0 0 2px var(--mint-on-dark) inset}
+.fa30-vth{display:flex;align-items:center;justify-content:center;height:40px;color:currentColor;--vis-fill:var(--accent)}
+.fa30-vth svg{height:38px;width:auto;max-width:84px}.fa30-vth-off{font-size:12px;opacity:.7}
+.fa30-vprev{flex:0 0 140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border-radius:var(--radius-sm);background:#0E1520;color:#FBF8F2;--vis-fill:#7FB89E;min-height:120px}
+.fa30-vprev .cap{color:#C9D2DC;margin:0}.fa30-vprev-box{display:flex;align-items:center;justify-content:center;min-height:84px;width:100%}.fa30-vprev-box svg{height:84px;width:auto;max-width:100%}
+.fa30-vprev-box svg[viewBox="0 0 200 40"]{height:28px}
+@media(max-width:520px){.fa30-vprev{flex:1 1 100%;min-height:100px}}
+.fa30-pal-f{margin:10px 0 0}
+.fa30-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.fa30-pchip{min-height:44px;border-radius:999px;border:2px solid transparent;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.fa30-pchip[aria-checked="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.fa30-daychips{display:flex;gap:8px;margin-top:6px}.fa30-daychips .btn{flex:1}
+#cueWrapBtn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fa23-svis{display:flex;justify-content:center;color:#fff;--vis-fill:#7FB89E}.fa23-svis svg{height:min(22vh,40vw);width:auto}
+#fa23Stage.fa23-hasvis{gap:1.2vh}#fa23Stage.fa23-hasvis .fa23-sc{font-size:min(26vw,36vh)}
+.fa23-svis svg[viewBox="0 0 200 40"]{height:min(10vh,10vw);width:min(90vw,1200px)}
+#fa23Stage.fa23-warn .fa23-svis{--vis-fill:#ffd166}#fa23Stage.fa23-red .fa23-svis,#fa23Stage.fa23-over .fa23-svis{--vis-fill:#ff6b6b}
 /* v30: full screen used to keep the nav gap (124 px) at the bottom of the page */
 html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
 .fa30-urg{width:100%;min-height:44px;font-size:13.5px;margin:10px 0 0}
@@ -919,6 +951,65 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
 .fa30-snd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--input-border);font-size:14px;font-weight:600}
 .fa30-snd .btn{min-height:44px;flex:none}
 </style>
+<script id="fa30-vis">
+/* v30b: classroom visual timers, drawn in code (inline SVG written for this app; no images).
+   FA30VIS(style, left) -> SVG markup. "left" is the share of time still to go (1 = full, 0 = time's up),
+   taken from the exact timing engine. Each style is a pure function of "left", so the main screen,
+   the stage screen and the picker preview always agree. Nothing moves on its own: the picture only
+   changes when the time changes, so there is no flashing and nothing to turn off for reduced motion. */
+(function(){
+  var N_JAR = 20, N_DOTS = 10, uid = 0;
+  function f3(n){ return (Math.round(n * 1000) / 1000).toString(); }
+  function clamp(x){ return Math.max(0, Math.min(1, +x || 0)); }
+  function count(style, left){
+    left = clamp(left);
+    if (style === "jar") return Math.floor((1 - left) * N_JAR + 1e-9);   // marbles dropped in so far
+    if (style === "dots") return Math.ceil(left * N_DOTS - 1e-9);         // dots still lit
+    return null;
+  }
+  function svg(inner, label, vb){ return '<svg viewBox="' + (vb || "0 0 100 100") + '" role="img" aria-label="' + label + '" class="fa30-vsvg">' + inner + '</svg>'; }
+  function draw(style, left, key){
+    left = clamp(left);
+    var pct = Math.round((1 - left) * 100), lab = pct + "% of the time used";
+    if (style === "pie") {
+      var a = left * 360, inner = '<circle cx="50" cy="50" r="44" class="v-o" fill="none" stroke-width="4"/>';
+      if (left >= 0.9995) inner += '<circle cx="50" cy="50" r="40" class="v-f" data-v="pie"/>';
+      else if (left > 0.0005) {
+        var r = 40, rad = (a - 90) * Math.PI / 180, x = 50 + r * Math.cos(rad), y = 50 + r * Math.sin(rad);
+        inner += '<path class="v-f" data-v="pie" data-angle="' + f3(a) + '" d="M50 50 L50 10 A40 40 0 ' + (a > 180 ? 1 : 0) + ' 1 ' + f3(x) + ' ' + f3(y) + ' Z"/>';
+      } else inner += '<path class="v-d" d="M32 51 L45 64 L69 38" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>';
+      return svg(inner, "Pie timer, " + lab);
+    }
+    if (style === "sand") {
+      // two bulbs; top sand height falls with the time left, bottom pile rises
+      var topH = 36 * left, botH = 36 * (1 - left), u = "fa30c" + (key || "x");
+      var inner2 = '<defs><clipPath id="' + u + 't"><path d="M22 10 H78 L52 48 H48 Z"/></clipPath><clipPath id="' + u + 'b"><path d="M48 52 H52 L78 90 H22 Z"/></clipPath></defs>' +
+        '<rect class="v-f" data-v="sandTop" data-h="' + f3(topH) + '" x="20" y="' + f3(48 - topH) + '" width="60" height="' + f3(topH) + '" clip-path="url(#' + u + 't)"/>' +
+        '<rect class="v-f" data-v="sandBot" data-h="' + f3(botH) + '" x="20" y="' + f3(90 - botH) + '" width="60" height="' + f3(botH) + '" clip-path="url(#' + u + 'b)"/>' +
+        (left > 0.0005 && left < 0.9995 ? '<rect class="v-f" x="49.2" y="48" width="1.6" height="' + f3(42 - botH) + '"/>' : '') +
+        '<path class="v-o" fill="none" stroke-width="3" stroke-linejoin="round" d="M18 6 H82 M18 94 H82 M22 6 V10 L48 48 V52 L22 90 V94 M78 6 V10 L52 48 V52 L78 90 V94"/>';
+      return svg(inner2, "Sand timer, " + lab);
+    }
+    if (style === "jar") {
+      var n = count("jar", left), m = "";
+      for (var i = 0; i < N_JAR; i++) {
+        var row = Math.floor(i / 5), col = i % 5, cx = 26 + col * 12 + (row % 2 ? 3 : 0), cy = 84 - row * 11;
+        m += '<circle cx="' + cx + '" cy="' + cy + '" r="5.2" class="' + (i < n ? 'v-f v-on' : 'v-e') + '"/>';
+      }
+      var inner3 = m + '<path class="v-o" fill="none" stroke-width="3.5" stroke-linejoin="round" d="M24 18 H76 M28 18 V26 Q16 30 16 42 V86 Q16 94 24 94 H76 Q84 94 84 86 V42 Q84 30 72 26 V18"/>';
+      return svg(inner3, "Marble jar, " + n + " of " + N_JAR + " marbles in");
+    }
+    if (style === "dots") {
+      var lit = count("dots", left), d = "";
+      for (var k = 0; k < N_DOTS; k++) d += '<circle cx="' + (10 + k * 20) + '" cy="20" r="7.5" class="' + (k < lit ? 'v-f v-on' : 'v-e') + '"/>';
+      return svg(d, lit + " of " + N_DOTS + " steps left", "0 0 200 40");
+    }
+    return "";
+  }
+  window.FA30VIS = { draw: draw, count: count, N_JAR: N_JAR, N_DOTS: N_DOTS, styles: ["pie", "sand", "jar", "dots"],
+    names: { none: "Off", pie: "Shrinking pie", sand: "Sand timer", jar: "Marble jar", dots: "Steps" } };
+})();
+</script>
 <style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script></head>
 <body>
 <div class="shell">
@@ -949,6 +1040,7 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
     <div class="stage-badge" id="dispBadge">READY</div>
     <div class="wall-clock num" id="dispWallClock" style="display:none" aria-label="Current time of day"></div>
     <div id="dispStageMsg" class="stage-msg" style="display:none"></div>
+    <div class="fa30-vis" id="fa30Vis" style="display:none"></div><!-- v30b: picture timer -->
     <div class="vis-ring-wrap" id="visRingWrap" style="display:none" aria-hidden="true">
       <svg class="vis-ring" viewBox="0 0 100 100">
         <circle class="tr" cx="50" cy="50" r="42"/>
@@ -997,6 +1089,8 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
       <button type="button" class="msg-chip" data-qmsg="MIC CHECK">MIC CHECK</button>
       <button type="button" class="msg-chip" data-qmsg="EYES UP">EYES UP</button>
     </div>
+    <div class="field fa30-pal-f"><span class="l" id="fa30PalLbl">Banner color</span>
+      <div class="fa30-pal" role="radiogroup" aria-labelledby="fa30PalLbl" id="fa30Pal"></div></div><!-- v30b -->
     <button type="button" class="btn sec fa30-urg" id="msgUrgentBtn" role="switch" aria-checked="false">Urgent red banner: Off</button><!-- v30 -->
     <div class="toggle-grid three">
       <button type="button" class="btn sec" id="visualRingBtn" role="switch" aria-checked="false" style="min-height:44px;font-size:13.5px">Visual ring: Off</button>
@@ -1004,6 +1098,14 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
       <button type="button" class="btn sec" id="wallClockBtn" role="switch" aria-checked="false" style="min-height:44px;font-size:13.5px">Wall clock: Off</button>
       <button type="button" class="btn sec" id="voiceBtn" role="switch" aria-checked="false" style="min-height:44px;font-size:13.5px">Voice callouts: Off</button>
       <button type="button" class="btn sec" id="progressBarBtn" role="switch" aria-checked="false" style="min-height:44px;font-size:13.5px">Progress bar: Off</button>
+    </div>
+    <div class="field fa30-vpick-f"><!-- v30b: picture timer picker with a live preview -->
+      <span class="l" id="fa30VisLbl">Picture timer (good for classrooms)</span>
+      <p class="cap" style="margin:0 0 8px">Shows time going by as a picture, so nobody needs to read the clock. It only changes as time passes: no flashing.</p>
+      <div class="fa30-vpick-row">
+        <div class="fa30-vpick" role="radiogroup" aria-labelledby="fa30VisLbl" id="fa30VisPick"></div>
+        <div class="fa30-vprev"><div class="fa30-vprev-box" id="fa30VisPrev"></div><span class="cap" id="fa30VisPrevCap">Preview</span></div>
+      </div>
     </div>
     <div class="field" style="margin-top:12px">
       <span class="l" id="themeGrpLbl">Display color theme</span>
@@ -1025,6 +1127,8 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
       <label class="field"><span class="l">Must end by (clock time, optional)</span><span class="inp-wrap"><input type="time" id="stHardOut"></span></label>
       <label class="field"><span class="l">Red warning (min left)</span><span class="inp-wrap"><input id="stRed" inputmode="decimal" value="1"></span></label>
       <label class="field"><span class="l">Start by itself at (clock time, optional)</span><span class="inp-wrap"><input type="time" id="stStartAt"></span></label>
+      <div class="field"><label class="l" for="stStartDate">Start date</label><span class="inp-wrap"><input type="date" id="stStartDate"></span>
+        <div class="fa30-daychips"><button type="button" class="btn sec cue-btn" id="fa30Today">Today</button><button type="button" class="btn sec cue-btn" id="fa30Tomorrow">Tomorrow</button></div></div>
     </div>
     <p class="cap fa30-startat" id="fa30StartAtNote" aria-live="polite"></p>
     <div class="auto-adv-row">
@@ -1033,6 +1137,13 @@ html.faa-on.faa-det body.live-fs{padding-bottom:0!important}
         <p class="cap" style="margin:2px 0 0">At 00:00, start the next cue automatically instead of counting overtime.</p>
       </div>
       <button type="button" class="btn sec" id="autoAdvBtn" role="switch" aria-checked="false" style="min-height:44px;min-width:168px">Auto-advance: Off</button>
+    </div>
+    <div class="auto-adv-row"><!-- v30b -->
+      <div style="flex:1;min-width:180px">
+        <b style="color:var(--brand);font-size:14.5px">After the last cue</b>
+        <p class="cap" style="margin:2px 0 0">What Next cue does on the last cue: stay put, or start again from cue 1.</p>
+      </div>
+      <button type="button" class="btn sec" id="cueWrapBtn" aria-pressed="false" style="min-height:44px;min-width:168px">Stop at the last cue</button>
     </div>
     <p class="cap" style="margin:10px 0 0">Keyboard keys (when not typing): <code>Space</code> Start/Pause · <code>R</code> Restart · <code>N</code> Next cue · <code>−</code> / <code>+</code> Nudge 1 min · <code>F</code> Full screen. Your screen stays awake while the timer runs.</p>
   </div>
@@ -1197,8 +1308,18 @@ function computeHardOutRemainingSec(hhmm, nowDate){
   return Math.round((tgt.getTime() - now.getTime()) / 1000);
 }
 
+/* v30b: banner colours. Text colour chosen per background; contrast ratios are checked in checks/timer-suite.js (all 7:1 or better). */
+var MSG_COLORS = [
+  { id:"amber", name:"Amber", bg:"#F5B742", fg:"#1A1204" },
+  { id:"sky", name:"Sky", bg:"#8EC5FF", fg:"#0B1B2E" },
+  { id:"mint", name:"Mint", bg:"#7FB89E", fg:"#0E1520" },
+  { id:"lilac", name:"Lilac", bg:"#C9B6FF", fg:"#1E1240" },
+  { id:"white", name:"White", bg:"#FFFFFF", fg:"#1B2A40" },
+  { id:"pink", name:"Pink", bg:"#FFB3C7", fg:"#3A0A1A" }
+];
+function msgColorOf(id){ for (var i = 0; i < MSG_COLORS.length; i++) if (MSG_COLORS[i].id === id) return MSG_COLORS[i]; return MSG_COLORS[0]; }
 function defaultSettings(){
-  return { stMin:10, stWarn:2, clMin:15, clWarn:2, wkWork:40, wkRest:20, wkRounds:6, wkPrep:0, autoAdvance:false, soundTone:"soft", warnChime:false, stageMsg:"", visualRing:false, flashAlert:false, wallClock:false, theme:"dark", voice:false, stRed:1, ticks:false, msgUrgent:false, stStartAt:"", visualBar:false };
+  return { stMin:10, stWarn:2, clMin:15, clWarn:2, wkWork:40, wkRest:20, wkRounds:6, wkPrep:0, autoAdvance:false, soundTone:"soft", warnChime:false, stageMsg:"", visualRing:false, flashAlert:false, wallClock:false, theme:"dark", voice:false, stRed:1, ticks:false, msgUrgent:false, stStartAt:"", visualBar:false, visStyle:"none", msgColor:"amber", cueWrap:false, stStartDate:"" };
 }
 function defaultState(){ return { sample:false, cues:[], soundEnd:true, settings:defaultSettings(), presets:[], exercises:[] }; }
 function normalizeState(o){
@@ -1234,6 +1355,10 @@ function normalizeState(o){
     stRed: (isFinite(+rs.stRed) && +rs.stRed >= 0) ? +rs.stRed : ds.stRed,
     ticks: !!rs.ticks,
     visualBar: !!rs.visualBar,
+    visStyle: (["pie","sand","jar","dots"].indexOf(rs.visStyle) >= 0) ? rs.visStyle : "none",
+    msgColor: (MSG_COLORS.map(function(c){ return c.id; }).indexOf(rs.msgColor) >= 0) ? rs.msgColor : "amber",
+    cueWrap: !!rs.cueWrap,
+    stStartDate: (typeof rs.stStartDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rs.stStartDate)) ? rs.stStartDate : "",
     msgUrgent: !!rs.msgUrgent,
     stStartAt: (typeof rs.stStartAt === "string" && /^\d{2}:\d{2}$/.test(rs.stStartAt)) ? rs.stStartAt : ""
   };
@@ -1274,6 +1399,7 @@ function applySettingsToInputs(){
   var sm = document.getElementById("stageMsgInput"); if (sm) sm.value = st.stageMsg || "";
   var sr = document.getElementById("stRed"); if (sr) sr.value = String(st.stRed != null ? st.stRed : 1); // v30
   var sa = document.getElementById("stStartAt"); if (sa) sa.value = st.stStartAt || ""; // v30
+  var sd = document.getElementById("stStartDate"); if (sd) sd.value = st.stStartDate || ""; // v30b
 }
 function syncInputsToSettings(){
   if (!state.settings) state.settings = defaultSettings();
@@ -1300,6 +1426,8 @@ function syncInputsToSettings(){
   if (isFinite(stRed) && stRed >= 0) state.settings.stRed = stRed;
   var saEl = document.getElementById("stStartAt"); // v30
   if (saEl) state.settings.stStartAt = /^\d{2}:\d{2}$/.test(saEl.value) ? saEl.value : "";
+  var sdEl = document.getElementById("stStartDate"); // v30b
+  if (sdEl) state.settings.stStartDate = /^\d{4}-\d{2}-\d{2}$/.test(sdEl.value) ? sdEl.value : "";
   persist();
 }
 
@@ -1440,6 +1568,41 @@ function renderSoundSwitch(){
     vcb.textContent = von ? "Voice callouts: On" : "Voice callouts: Off";
     vcb.className = von ? "btn" : "btn sec";
   }
+}
+/* v30b renderers: picture-timer picker, banner palette, after-last-cue switch */
+function renderVisPicker(){
+  var host = document.getElementById("fa30VisPick"); if (!host || !window.FA30VIS) return;
+  var cur = (state.settings && state.settings.visStyle) || "none";
+  if (!host.childElementCount) {
+    host.innerHTML = ["none"].concat(window.FA30VIS.styles).map(function(s){
+      return '<button type="button" class="fa30-vchip" role="radio" data-vis="' + s + '" aria-checked="false">' +
+        (s === "none" ? '<span class="fa30-vth fa30-vth-off" aria-hidden="true">Off</span>' : '<span class="fa30-vth" aria-hidden="true">' + window.FA30VIS.draw(s, 0.6, "th" + s) + '</span>') +
+        '<span>' + window.FA30VIS.names[s] + '</span></button>';
+    }).join("");
+  }
+  Array.prototype.forEach.call(host.querySelectorAll("[data-vis]"), function(b){ b.setAttribute("aria-checked", b.dataset.vis === cur ? "true" : "false"); });
+}
+function renderPalette(){
+  var host = document.getElementById("fa30Pal"); if (!host) return;
+  var cur = (state.settings && state.settings.msgColor) || "amber";
+  if (!host.childElementCount) {
+    host.innerHTML = MSG_COLORS.map(function(c){
+      return '<button type="button" class="fa30-pchip" role="radio" data-msgcolor="' + c.id + '" aria-checked="false" style="background:' + c.bg + ';color:' + c.fg + '">' + c.name + '</button>';
+    }).join("");
+  }
+  Array.prototype.forEach.call(host.querySelectorAll("[data-msgcolor]"), function(b){ b.setAttribute("aria-checked", b.dataset.msgcolor === cur ? "true" : "false"); });
+}
+function renderCueWrap(){
+  var b = document.getElementById("cueWrapBtn"); if (!b) return;
+  var on = !!(state.settings && state.settings.cueWrap);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.textContent = on ? "Go back to cue 1" : "Stop at the last cue";
+}
+function timeLeftShare(){
+  if (terminal) return 0;
+  if (mode === "stage" && (zeroHit || remSec < 0)) return 0;
+  var ms = (running && anchorEndMs != null && hardOutTargetMs == null) ? (anchorEndMs - Date.now()) : (running && hardOutTargetMs != null ? hardOutTargetMs - Date.now() : remMs);
+  return totalSec > 0 ? Math.max(0, Math.min(1, ms / (totalSec * 1000))) : 0;
 }
 function playTick(){
   if (!state.settings || !state.settings.ticks || state.soundEnd === false || !userInteracted) return;
@@ -1926,6 +2089,7 @@ function nextText(){
   if (mode === "stage") {
     if (!state.cues.length) return "";
     var nc = state.cues[activeCueIdx + 1];
+    if (!nc && state.settings && state.settings.cueWrap && state.cues.length > 1) return "Last cue. Next goes back to: " + state.cues[0].label;
     return nc ? ("Next: " + nc.label + " (" + nc.min + " min)") : "Last cue";
   }
   if (mode === "workout") {
@@ -2007,7 +2171,9 @@ function stageSnap(){
     next: nextText(),
     banner: (state.settings && state.settings.stageMsg || "").trim(),
     urgent: !!(state.settings && state.settings.msgUrgent),
-    flashSeq: window.__fa30FlashSeq || 0
+    flashSeq: window.__fa30FlashSeq || 0,
+    totalMs: totalSec * 1000, vis: (mode === "stopwatch") ? "none" : ((state.settings && state.settings.visStyle) || "none"),
+    msgBg: msgColorOf(state.settings && state.settings.msgColor).bg, msgFg: msgColorOf(state.settings && state.settings.msgColor).fg
   };
 }
 /* Pause the page (tab hidden, phone locked): when it comes back, repaint at once from the clock and ask for the wake lock again. */
@@ -2017,23 +2183,48 @@ document.addEventListener("visibilitychange", function(){
   } else { saveRun(); }
 });
 window.addEventListener("pagehide", saveRun);
-/* Start at a set clock time (stage timer) */
-function checkStartAt(){
+/* Start at a set date and clock time (stage timer). v30b: a date as well as a time, a live countdown to the start,
+   one-shot (cleared once it fires), and a start time in an earlier minute is refused. */
+function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function startTarget(){
   var st = state.settings || {};
-  var v = st.stStartAt || "";
+  if (!st.stStartAt) return null;
+  var ds = st.stStartDate || ymd(new Date());
+  var dp = ds.split("-"), tp = st.stStartAt.split(":");
+  return new Date(+dp[0], +dp[1] - 1, +dp[2], +tp[0], +tp[1], 0, 0).getTime();
+}
+function fmtUntil(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  if (d > 0) return d + " day" + (d === 1 ? "" : "s") + " " + h + " h " + m + " min";
+  if (h > 0) return h + " h " + String(m).padStart(2, "0") + " min";
+  return m + " min " + String(x).padStart(2, "0") + " s";
+}
+function validateStartAt(){
+  var tgt = startTarget(); if (tgt == null) return true;
+  if (tgt < Date.now() - 60000) {
+    state.settings.stStartAt = ""; persist(); applySettingsToInputs(); checkStartAt();
+    showToast("That start time has already passed. Pick a later time, or tap Tomorrow.");
+    return false;
+  }
+  return true;
+}
+function checkStartAt(){
   var lbl = document.getElementById("fa30StartAtNote");
-  if (!v || mode !== "stage") { if (lbl) lbl.textContent = ""; return; }
-  var p = v.split(":"), n = new Date();
-  var tgt = new Date(n.getFullYear(), n.getMonth(), n.getDate(), +p[0], +p[1], 0, 0).getTime();
-  var key = new Date(tgt).toDateString() + " " + v;
-  var late = n.getTime() - tgt;
-  if (late >= 0 && late < 60000 && startAtFired !== key && !running) {
+  var tgt = startTarget();
+  if (tgt == null || mode !== "stage") { if (lbl) lbl.textContent = ""; return; }
+  var n = Date.now(), late = n - tgt, key = String(tgt);
+  if (late >= 0 && startAtFired !== key) {
     startAtFired = key;
-    if (!hasStarted) { toggleStart(); showToast("Started on schedule at " + n.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) + "."); }
+    state.settings.stStartAt = ""; state.settings.stStartDate = ""; persist(); applySettingsToInputs();
+    if (late < 60000 && !running && !hasStarted) { toggleStart(); showToast("Started on schedule at " + new Date(n).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }) + "."); }
+    else if (late >= 60000) showToast("The planned start time passed while this page was closed, so the timer did not start.");
+    if (lbl) lbl.textContent = "";
+    return;
   }
   if (lbl) {
-    var t = new Date(tgt).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
-    lbl.textContent = (late < 0 && !running && !hasStarted) ? ("Starts by itself at " + t + ". Keep this page open.") : "";
+    var d = new Date(tgt), today = ymd(new Date()), tom = ymd(new Date(Date.now() + 86400000)), dd = ymd(d);
+    var when = (dd === today ? "today" : (dd === tom ? "tomorrow" : d.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" }))) + " at " + d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+    lbl.textContent = (!running && !hasStarted) ? ("Starts by itself " + when + " (in " + fmtUntil(tgt - n) + "). Keep this page open.") : ("Planned start " + when + ". The timer is already running, so it will not start again.");
   }
 }
 setInterval(checkStartAt, 1000);
@@ -2132,6 +2323,21 @@ function renderDisplay(){
     barW.style.display = showBar ? "block" : "none";
     if (showBar) { var bfrac = terminal ? 0 : (totalSec > 0 ? Math.max(0, Math.min(1, (running && anchorEndMs != null && hardOutTargetMs == null ? (anchorEndMs - Date.now()) : remMs) / (totalSec * 1000))) : 0); barF.style.width = (bfrac * 100).toFixed(2) + "%"; }
   }
+  /* v30b: picture timer on the main display and in the picker preview */
+  var visEl = document.getElementById("fa30Vis"), visSt = (state.settings && state.settings.visStyle) || "none";
+  var share = mode === "stopwatch" ? 0 : timeLeftShare();
+  if (visEl && window.FA30VIS) {
+    var showV = visSt !== "none" && mode !== "stopwatch";
+    visEl.style.display = showV ? "flex" : "none";
+    if (showV) { var mk = window.FA30VIS.draw(visSt, share, "main"); if (visEl.__mk !== mk) { visEl.innerHTML = mk; visEl.__mk = mk; } visEl.setAttribute("data-left", String(share)); }
+  }
+  var prevEl = document.getElementById("fa30VisPrev");
+  if (prevEl && window.FA30VIS) {
+    var pv = visSt === "none" ? "" : window.FA30VIS.draw(visSt, (hasStarted && mode !== "stopwatch") ? share : 0.6, "prev");
+    if (prevEl.__mk !== pv) { prevEl.innerHTML = pv || '<span class="cap">Off</span>'; prevEl.__mk = pv; }
+    var pc = document.getElementById("fa30VisPrevCap"); if (pc) pc.textContent = (hasStarted && mode !== "stopwatch") ? "Preview (follows the timer)" : "Preview";
+  }
+  if (msgEl) { var mc = msgColorOf(state.settings && state.settings.msgColor); msgEl.style.background = (state.settings && state.settings.msgUrgent) ? "" : mc.bg; msgEl.style.color = (state.settings && state.settings.msgUrgent) ? "" : mc.fg; }
   var ringWrap = document.getElementById("visRingWrap");
   var ringFg = document.getElementById("visRingFg");
   if (ringWrap && ringFg) {
@@ -2220,12 +2426,12 @@ function selectCue(idx){
   loadTimerFromInputs();
 }
 
-["stMin","stWarn","stHardOut","clMin","clWarn","wkWork","wkRest","wkRounds","wkPrep","soundTone","stRed","stStartAt"].forEach(function(id){
+["stMin","stWarn","stHardOut","clMin","clWarn","wkWork","wkRest","wkRounds","wkPrep","soundTone","stRed","stStartAt","stStartDate"].forEach(function(id){
   var el = document.getElementById(id);
   if (!el) return;
   /* v30: changing the red warning or the start time does not reset a running clock */
-  el.addEventListener("change", function(){ syncInputsToSettings(); if (id === "stRed") { renderDisplay(); return; } if (id === "stStartAt") { startAtFired = ""; checkStartAt(); if (state.settings.stStartAt) showToast("The timer will start by itself at that time. Keep this page open."); return; } if (id !== "soundTone") loadTimerFromInputs(); });
-  if (id !== "stHardOut" && id !== "soundTone" && id !== "stStartAt") el.addEventListener("input", syncInputsToSettings);
+  el.addEventListener("change", function(){ syncInputsToSettings(); if (id === "stRed") { renderDisplay(); return; } if (id === "stStartAt" || id === "stStartDate") { startAtFired = ""; if (validateStartAt()) { checkStartAt(); if (state.settings.stStartAt) showToast("The timer will start by itself then. Keep this page open."); } return; } if (id !== "soundTone") loadTimerFromInputs(); });
+  if (id !== "stHardOut" && id !== "soundTone" && id !== "stStartAt" && id !== "stStartDate") el.addEventListener("input", syncInputsToSettings);
 });
 
 var stageMsgFormEl = document.getElementById("stageMsgForm");
@@ -2264,9 +2470,10 @@ document.getElementById("wkExForm").addEventListener("submit", function(ev){
 /* v30: Next cue keeps the show running. It used to stop the clock, so the next cue sat at READY until someone tapped Start. */
 function goNextCue(){
   if (!state.cues.length) { showToast("Add cues below first."); return; }
-  if (activeCueIdx >= state.cues.length - 1) { showToast("That was the last cue. Tap Load on any cue to go back."); return; }
+  var wrap = !!(state.settings && state.settings.cueWrap); // v30b: "After the last cue" setting
+  if (activeCueIdx >= state.cues.length - 1 && !wrap) { showToast("That was the last cue. Tap Load on any cue to go back."); return; }
   var wasRunning = running && hardOutTargetMs == null;
-  selectCue(activeCueIdx + 1);
+  selectCue(activeCueIdx >= state.cues.length - 1 ? 0 : activeCueIdx + 1);
   if (wasRunning) toggleStart();
   showToast("Cue " + (activeCueIdx + 1) + ": " + state.cues[activeCueIdx].label + (wasRunning ? " (running)" : ""));
 }
@@ -2316,6 +2523,26 @@ document.addEventListener("click", function(e){
     if (!state.settings) state.settings = defaultSettings();
     state.settings.visualBar = !state.settings.visualBar; persist(); renderDisplayOpts(); renderDisplay();
     showToast(state.settings.visualBar ? "Progress bar is on." : "Progress bar is off.");
+  }
+  else if (t.dataset.vis) {
+    if (!state.settings) state.settings = defaultSettings();
+    state.settings.visStyle = t.dataset.vis; persist(); renderVisPicker(); renderDisplay();
+    showToast(t.dataset.vis === "none" ? "Picture timer is off." : ("Picture timer: " + window.FA30VIS.names[t.dataset.vis] + "."));
+  }
+  else if (t.dataset.msgcolor) {
+    if (!state.settings) state.settings = defaultSettings();
+    state.settings.msgColor = t.dataset.msgcolor; persist(); renderPalette(); renderDisplay();
+    showToast("Banner color: " + msgColorOf(t.dataset.msgcolor).name + (state.settings.msgUrgent ? ". Urgent red is on, so banners stay red until you turn it off." : "."));
+  }
+  else if (t.id === "cueWrapBtn") {
+    if (!state.settings) state.settings = defaultSettings();
+    state.settings.cueWrap = !state.settings.cueWrap; persist(); renderCueWrap(); renderDisplay();
+    showToast(state.settings.cueWrap ? "After the last cue, Next goes back to cue 1." : "Next stops at the last cue.");
+  }
+  else if (t.id === "fa30Today" || t.id === "fa30Tomorrow") {
+    var sdi = document.getElementById("stStartDate");
+    sdi.value = ymd(new Date(Date.now() + (t.id === "fa30Tomorrow" ? 86400000 : 0)));
+    sdi.dispatchEvent(new Event("change", { bubbles: true }));
   }
   else if (t.id === "fa30SndBtn") { userInteracted = true; ensureAudio(); showSoundNote(false); showToast("Sound is on."); }
   else if (t.id === "wkExQuickBtn") { addExercises("Jumping jacks, Squats, Push-ups, Lunges, Plank, Mountain climbers"); }
@@ -2533,6 +2760,7 @@ if (state.cues.length > 0 && state.cues[0] && isFinite(+state.cues[0].min) && +s
 renderBannerAndCues();
 loadTimerFromInputs();
 renderExercises(); renderWake(); // v30
+renderVisPicker(); renderPalette(); renderCueWrap(); applySettingsToInputs(); checkStartAt(); // v30b
 try { restoreRun(); } catch(e){} // v30: pick up a timer that was running when the page closed
 })();
 </script>
@@ -4019,6 +4247,7 @@ function dsmStageView(){ /* runs in the stage window / cast receiver: a clean bl
      and shows the yellow and red warnings, PAUSED, what's next, and the banner (which never reached it before). */
   var owner = null, last = null, recvAt = 0, lastFlash = 0, nb = D.createElement('div'); nb.className = 'fa23-sbadge'; nb.id = 'fa23Badge'; v.insertBefore(nb, v.firstChild);
   var nx = D.createElement('div'); nx.className = 'fa23-snext'; nx.id = 'fa23Next'; $('#fa23Ban').parentNode.insertBefore(nx, $('#fa23Ban'));
+  var vz = D.createElement('div'); vz.className = 'fa23-svis'; vz.id = 'fa23Vis'; v.insertBefore(vz, $('#fa23Sc')); /* v30b: picture timer on the stage screen */
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function fmt(sec){ var neg = sec < 0, a = Math.abs(Math.round(sec)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), s = a % 60; return (neg ? '+' : '') + (h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s)); }
   function fmtSw(ms){ var a = Math.max(0, Math.floor(ms)), te = Math.floor((a % 1000) / 100), ts = Math.floor(a / 1000), h = Math.floor(ts / 3600), m = Math.floor((ts % 3600) / 60), s = ts % 60; return (h > 0 ? h + ':' + pad(m) + ':' + pad(s) : pad(m) + ':' + pad(s)) + '.' + te; }
@@ -4033,13 +4262,14 @@ function dsmStageView(){ /* runs in the stage window / cast receiver: a clean bl
       if (!m.running && !/PAUSED|READY/.test(bd) && m.ms !== 0) bd = 'PAUSED'; }
     if (/^(LIVE|RUNNING|READY)$/.test(bd)) bd = '';
     $('#fa23Sc').textContent = txt; nb.textContent = bd; nb.style.display = bd ? '' : 'none';
-    v.className = cls + (/PAUSED/.test(bd) ? ' fa23-paused' : ''); }
+    if (W.FA30VIS && m.vis && m.vis !== 'none' && m.mode !== 'stopwatch') { var lf = m.terminal || /fa23-over/.test(cls) ? 0 : Math.max(0, Math.min(1, ms / (m.totalMs || 1))); var mk = W.FA30VIS.draw(m.vis, lf, 'st'); if (vz.__mk !== mk) { vz.innerHTML = mk; vz.__mk = mk; } vz.style.display = ''; vz.setAttribute('data-left', lf.toFixed(4)); v.classList.add('fa23-hasvis'); } else { vz.style.display = 'none'; v.classList.remove('fa23-hasvis'); }
+    v.className = cls + (/PAUSED/.test(bd) ? ' fa23-paused' : '') + ((W.FA30VIS && m.vis && m.vis !== 'none' && m.mode !== 'stopwatch') ? ' fa23-hasvis' : ''); }
   function paint(m){ if (!m || test) return;
     if (m.v === 30) { /* v30: with two control windows open, follow the one used most recently (a running one wins a tie) */
       if (owner && m.src !== owner.src && ((m.act || 0) < (owner.act || 0) || ((m.act || 0) === (owner.act || 0) && !m.running)) && Date.now() - owner.at < 3000) return;
       owner = { src: m.src, act: m.act || 0, at: Date.now() };
       last = m; recvAt = W.performance ? performance.now() : Date.now();
-      $('#fa23Cue').textContent = m.cue || ''; nx.textContent = m.next || ''; var bn = $('#fa23Ban'); bn.textContent = m.banner || ''; bn.classList.toggle('fa23-urg', !!m.urgent);
+      $('#fa23Cue').textContent = m.cue || ''; nx.textContent = m.next || ''; var bn = $('#fa23Ban'); bn.textContent = m.banner || ''; bn.classList.toggle('fa23-urg', !!m.urgent); bn.style.background = m.urgent ? '' : (m.msgBg || ''); bn.style.color = m.urgent ? '' : (m.msgFg || '');
       if (m.flashSeq && m.flashSeq !== lastFlash) { if (lastFlash) { bn.classList.remove('fa23-blink'); void bn.offsetWidth; bn.classList.add('fa23-blink'); } lastFlash = m.flashSeq; }
       draw(); return; }
     if (m.clock != null) $('#fa23Sc').textContent = m.clock; $('#fa23Cue').textContent = m.cue || ''; $('#fa23Ban').textContent = m.banner || ''; v.className = m.over ? 'fa23-over' : ''; }
@@ -4100,8 +4330,10 @@ var FAQ_APP = {
  ['What happens if I close or reload the page in the middle?', 'Open it again on the same device and the timer comes back where it should be, still running or still paused. Workout rounds and stage cues that ended while it was closed are moved past.'],
  ['Why don\u2019t I hear the end sound?', 'Browsers only play sound after you tap the page once, so tap Start yourself or tap Turn sound on. Check the volume and the silent switch: a muted phone stays quiet. The screen still turns red and glows at the end, so you can see it without sound. Vibrate Only works on Android phones.'],
  ['What do the yellow and red warnings mean?', 'The stage clock turns yellow at the Yellow warning time and red at the Red warning time (minutes left). Set either to 0 to turn it off. At 00:00 it counts up the overtime in red.'],
- ['Can the timer start by itself at a set time?', 'Yes, for the stage timer. Set Start by itself at to a clock time and keep the page open. It starts on its own when that minute comes.'],
- ['Is there a timer kids can read without reading a clock?', 'Yes. Turn on Visual ring or Progress bar under Live screen message and visual alerts. The ring and the bar empty as time runs out and change color near the end, and both show in Full screen.'],
+ ['Can the timer start by itself at a set time?', 'Yes, for the stage timer. Set Start by itself at to a clock time and pick a Start date (Today, Tomorrow or any date). The line under it counts down to the start. Keep the page open: it starts on its own when that minute comes. A time that has already passed is not accepted.'],
+ ['Is there a timer kids can read without reading a clock?', 'Yes. Under Picture timer, pick a shrinking pie, a sand timer, a marble jar that fills up, or a row of steps that go out one by one. The small preview shows how it looks. It shows in Full screen and on the stage screen, works with the sound off, and never flashes. Visual ring and Progress bar are there too.'],
+ ['Can I change the banner color?', 'Yes. Under Banner color, pick one of six colors; each keeps the text easy to read. Urgent red banner is a separate switch and wins while it is on.'],
+ ['What does Next cue do on the last cue?', 'You choose. Under After the last cue, Stop at the last cue keeps you there and says so; Go back to cue 1 starts the list again.'],
  ['How do I add exercise names to my workout?', 'Open Workout timer, then type names under Round exercise names, separated by commas, or tap Fill 6-move circuit. Round 1 uses the first name and the list repeats. The big screen shows the move now and what comes next.']],
  '1099-quarterly-tax-planner': [
  ['Is this tax advice?', 'No. It gives planning estimates from the numbers you enter, using the published federal rules it lists. Check final amounts with a tax professional or the IRS forms.'],
