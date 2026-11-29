@@ -858,7 +858,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
 
 .fa28-rw{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:14px;line-height:1.35}.faa-btn.fa28-danger{background:#B3261E!important;border-color:#B3261E!important;color:#fff!important}
 #faa .fa4-photo figcaption{color:var(--th-ink)}#faa .fa4-photo figcaption small{color:var(--th-muted)}#faa2 .a2-btn:not(.sec){background:var(--th-primary)!important;color:var(--th-onprimary)!important}</style>
-<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script></head>
+<style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script><style id="fa28-host-css">.row-card.fa28-od{border-left:5px solid #B3261E}.fa28-odl{color:#B3261E;font-weight:700;font-size:13.5px;margin:2px 0}#dlBadge.fa28-odb{background:#B3261E;color:#fff}.fa28-odc{border:2px solid #B3261E}.fa28-odc h2{color:#B3261E}.fa28-odc .fa4-list li.od .q{background:#B3261E;color:#fff}.fa28-odc .fa4-list li.od small{color:#B3261E;font-weight:700}.fa28-odgo{margin-top:10px;width:100%;min-height:44px;border-radius:12px;border:0;background:#B3261E;color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}</style></head>
 <body class="print-summary">
 <div class="shell">
   <div class="topbar no-print">
@@ -5061,7 +5061,7 @@ function renderMoney(){
 
 function renderPermits(){
   var now = new Date(); now.setHours(0,0,0,0);
-  var urgent = 0;
+  var urgent = 0, od28 = 0;
   var box = document.getElementById("dlList");
   var showProp = activeProp === "all" && hasMultiProps();
   var list = state.deadlines.map(function(d, idx){ return { d:d, rawIdx:idx }; }).filter(function(x){ return matchesActiveProp(x.d); });
@@ -5075,9 +5075,10 @@ function renderPermits(){
       if (days <= 45) urgent++;
       var cls = days < 0 ? "alert" : (days <= 45 ? "warn" : "good");
       var lbl = days < 0 ? ("Overdue " + Math.abs(days) + "d") : (days === 0 ? "Due today" : ("Due in " + days + "d"));
-      return '<div class="row-card"><div class="dl-row-wrap">' +
+      if (days < 0) od28++;
+      return '<div class="row-card' + (days < 0 ? ' fa28-od' : '') + '"><div class="dl-row-wrap">' +
         '<div><b>' + esc(d.name) + '</b>' +
-        '<div class="cap num">Due ' + esc(d.date) + (showProp ? (' · ' + esc(propNameById(itemPropId(d)))) : '') + '</div></div>' +
+        (days < 0 ? '<div class="fa28-odl">Past due by ' + Math.abs(days) + (Math.abs(days) === 1 ? ' day' : ' days') + '. Renew or file now, then edit the date.</div>' : '') + '<div class="cap num">Due ' + esc(d.date) + (showProp ? (' · ' + esc(propNameById(itemPropId(d)))) : '') + '</div></div>' +
         '<div class="dl-badges"><span class="tag ' + cls + '">' + esc(lbl) + '</span>' + (d.sample ? '<span class="tag warn">SAMPLE</span>' : '') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;width:100%">' +
         '<button type="button" class="btn sec" data-icsdl="' + i + '" style="min-height:44px;padding:0 10px;font-size:13px">Add to calendar</button>' +
@@ -5088,6 +5089,7 @@ function renderPermits(){
   var b = document.getElementById("dlBadge");
   b.style.display = urgent ? "inline-flex" : "none";
   b.textContent = String(urgent);
+  b.setAttribute("data-od", String(od28)); b.classList.toggle("fa28-odb", od28 > 0); /* v28: overdue dates count in the header and turn the badge red */
 }
 
 function renderGaps(){
@@ -6784,7 +6786,7 @@ FAA_P['well-kept-host-kit'] = function(){ return {
   kicker: 'You kept from these bookings',
   big: function(q){ return q.t('#dNet'); },
   sub: function(q){ return 'of ' + q.t('#dGross') + ' booked, after platform fees ' + q.t('#dFees') + ' and cleaning and supplies ' + q.t('#dCosts') + '.'; },
-  stats: [['Kept per night', function(q){ return q.t('#dNight'); }], ['Nights', function(q){ return q.t('#dNights'); }], ['Permit or tax dates due', function(q){ return q.t('#dlBadge') || '0'; }]],
+  stats: [['Kept per night', function(q){ return q.t('#dNight'); }], ['Nights', function(q){ return q.t('#dNights'); }], ['Permit or tax dates due', function(q){ var b = document.getElementById('dlBadge'), o = b ? +(b.getAttribute('data-od') || 0) : 0; return (q.t('#dlBadge') || '0') + (o ? ' (' + o + ' overdue)' : ''); }]],
   actions: [IMP('Import my Airbnb or Vrbo file', 'Earnings or transaction CSV'), WIZ('Add a booking (3 questions)')],
   more: [{ label: 'Permits and deadlines', tab: 'permits', icon: '📅' }, { label: 'Print the Wi-Fi card for guests', tab: 'wifi', icon: '📶' }],
   detailsGo: 'money', moreLabel: 'See every booking',
@@ -7320,9 +7322,9 @@ var BLOCK = {
     return split('What you will pay in total', [['What you owe now', d], ['Interest on this plan', i]], s ? 'This plan saves ' + money(s) + ' in interest vs paying minimums' : '');
   },
   'well-kept-host-kit': function(){
-    var MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], L = $('#dlList'), dl = [];
-    if (L) Array.prototype.slice.call(L.children).forEach(function(r){ var x = r.textContent.replace(/\s+/g, ' '), d = x.match(/Due (\d{4})-(\d\d)-(\d\d)/), nm = x.split(/Due in|Due \d|Overdue|SAMPLE/)[0].trim(), l = x.match(/Due in (\d+)d/); if (d && nm && dl.length < 3) dl.push({ q: MO[+d[2] - 1], a: nm, s: l ? 'in ' + l[1] + ' days' : '', v: (+d[3]) + '', nx: !dl.length }); });
-    return split('Where the booking money went', [['You kept', n(t('#dNet'))], ['Platform fees', n(t('#dFees'))], ['Cleaning and supplies', n(t('#dCosts'))]]) + list('Permits and tax dates coming up', dl);
+    var MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], L = $('#dlList'), dl = [], od = [];
+    if (L) Array.prototype.slice.call(L.children).forEach(function(r){ var x = r.textContent.replace(/\s+/g, ' '), d = x.match(/Due (\d{4})-(\d\d)-(\d\d)/), nm = x.split(/Past due by|Due in|Due \d|Overdue|SAMPLE/)[0].trim(), l = x.match(/Due in (\d+)d/); var o = x.match(/Overdue (\d+)d/); if (d && nm && o) { od.push({ q: MO[+d[2] - 1], a: nm, s: 'Past due by ' + o[1] + (o[1] === '1' ? ' day' : ' days'), v: (+d[3]) + '' }); return; } if (d && nm && dl.length < 3) dl.push({ q: MO[+d[2] - 1], a: nm, s: l ? 'in ' + l[1] + ' days' : (/Due today/.test(x) ? 'due today' : ''), v: (+d[3]) + '', nx: !dl.length }); });
+    return (od.length ? '<section class="fa4-card fa28-odc" role="alert" aria-label="Overdue permit or tax dates"><h2>Overdue: ' + od.length + (od.length === 1 ? ' permit or tax date' : ' permit or tax dates') + '</h2><ul class="fa4-list">' + od.map(function(it){ return '<li class="od"><span class="q">' + esc(it.q) + '</span><span>' + esc(it.a) + '<small>' + esc(it.s) + '</small></span><b>' + esc(it.v) + '</b></li>'; }).join('') + '</ul><button type="button" class="fa28-odgo" data-fa28od="1">Open Permits to renew or update</button></section>' : '') + split('Where the booking money went', [['You kept', n(t('#dNet'))], ['Platform fees', n(t('#dFees'))], ['Cleaning and supplies', n(t('#dCosts'))]]) + list('Permits and tax dates coming up', dl);
   },
   'small-business-bookkeeping': function(){
     var inc = n(t('#kInc')), ex = n(t('#kExp')); return split('Money in, split', [['Profit', Math.max(0, inc - ex)], ['Costs', ex]]);
@@ -8344,5 +8346,5 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   function co(){ Array.prototype.forEach.call(document.querySelectorAll('b, strong, span'), function(b){ if (b.textContent !== 'Co' || b.children.length || !/FiledAway\s*$/.test((b.previousSibling && b.previousSibling.textContent) || '')) return; var dk = bgL(b.parentElement) < .2; b.classList.add('fa26-co'); b.classList.toggle('fa26-co-dk', dk); }); }
   co(); setTimeout(co, 400); setInterval(co, 1500); })();
 </script>
-</body>
+<script id="fa28-host-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28od]"); if (!b) return; e.preventDefault(); var A = window.FAA && window.FAA.api; if (A && A.show) A.show("details", "permits"); else if (A && A.goTab) A.goTab("permits"); });</script></body>
 </html>
