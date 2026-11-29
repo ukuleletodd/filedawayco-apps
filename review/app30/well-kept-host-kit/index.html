@@ -892,7 +892,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <h2 style="margin:0">Your rental properties</h2>
       <button type="button" class="btn sec" id="closePropsBtn" style="min-height:44px;padding:0 12px;font-size:13.5px">Done</button>
     </div>
-    <p class="cap" style="margin:0 0 10px">Track 1 rental or up to 30 properties or units in one file (one per room works too). Pick <b>All properties</b> to see your combined total, or pick one property to filter bookings, calendar, bills, permits, and guest printables.</p>
+    <p class="cap" style="margin:0 0 10px">Track 1 rental or up to 120 properties or units in one file (one per room works too). Pick <b>All properties</b> to see your combined total, or pick one property to filter bookings, calendar, bills, permits, and guest printables.</p>
     <form id="propAddForm" style="margin-bottom:10px">
       <div class="grid2">
         <label class="field"><span class="l">Add another property</span><span class="inp-wrap"><input id="propAddName" placeholder="e.g. Cedar Creek Loft"></span></label>
@@ -1055,12 +1055,13 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
             <label class="field"><span class="l">Platform &amp; fee model</span><span class="inp-wrap"><select id="bkModel">
               <option value="airbnb-host">Airbnb — Single fee (15.5%, most hosts now)</option>
               <option value="airbnb-split">Airbnb — Old split fee (3%, bookings from before your switch)</option>
-              <option value="vrbo-ppb">Vrbo — Pay-per-booking (8%)</option>
-              <option value="vrbo-annual">Vrbo — Annual plan (3% processing)</option>
-              <option value="direct">Direct booking (0% platform fee)</option>
+              <option value="vrbo-ppb">Vrbo — Pay-per-booking (8%, not re-checked 2026-11-29)</option>
+              <option value="vrbo-annual">Vrbo — Annual plan (3%, not re-checked 2026-11-29)</option>
+              <option value="direct">Direct booking (0%, or your card rate)</option>
               <option value="booking-com">Booking.com (type your commission %)</option>
+              <option value="other">Other platform (fee from your file or your %)</option>
             </select></span></label>
-            <label class="field" id="bkFeePctWrap" style="display:none"><span class="l">Your Booking.com commission (%)</span><span class="inp-wrap"><input id="bkFeePct" inputmode="decimal" placeholder="e.g. 15"></span><span class="h">Booking.com sets this per property. Find it in your contract or the "Commission %" column of your reservations file.</span></label>
+            <label class="field" id="bkFeePctWrap" style="display:none"><span class="l" id="bkFeePctL">Your Booking.com commission (%)</span><span class="inp-wrap"><input id="bkFeePct" inputmode="decimal" placeholder="Type your own %"></span><span class="h" id="bkFeePctH">Booking.com sets it by country, property type and your agreement.</span></label>
             <label class="field"><span class="l">Nights</span><span class="inp-wrap"><input id="bkNights" inputmode="numeric" value="2"></span></label>
             <label class="field"><span class="l">Stay price (before cleaning fee, $)</span><span class="inp-wrap"><span class="pre">$</span><input id="bkGross" inputmode="decimal" placeholder="0.00"></span><span class="h">Combined total for all nights.</span></label>
             <label class="field"><span class="l">Or enter nightly rate ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="bkNightlyHelper" inputmode="decimal" placeholder="Auto-fills stay price"></span><span class="h">Multiplies by Nights to fill Stay price above.</span></label>
@@ -1075,7 +1076,14 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
           </div>
         </form>
       </div>
+      <!-- v30b: find and group bookings, so hundreds of stays stay usable on a phone -->
+      <div class="bk-tools" id="bkTools">
+        <label class="field" style="margin:0"><span class="l">Find a booking</span><span class="inp-wrap"><input id="bkFind" type="search" autocomplete="off" placeholder="Guest, date, platform, property or code" aria-describedby="bkFindInfo"></span></label>
+        <div class="bk-view" role="group" aria-label="How to list bookings"><button type="button" class="chip-btn" data-bkview="list" aria-pressed="true">Newest first</button><button type="button" class="chip-btn" data-bkview="group" aria-pressed="false">Group by property</button></div>
+        <p class="cap" id="bkFindInfo" aria-live="polite" style="margin:0"></p>
+      </div>
       <div id="bkList"></div>
+      <div id="bkMore"></div>
     </div>
 
     <div class="card">
@@ -3755,13 +3763,15 @@ var STORE_KEY = "fac_wellkept_host_v1";
 var MODELS = {
   "airbnb-split": { platform:"Airbnb", label:"Airbnb old split fee (3%)", rate:0.03 },
   "airbnb-host":  { platform:"Airbnb", label:"Airbnb single fee (15.5%)", rate:0.155 },
-  "vrbo-ppb":     { platform:"Vrbo",   label:"Vrbo Pay-per-booking (8%)", rate:0.08 },
-  "vrbo-annual":  { platform:"Vrbo",   label:"Vrbo Annual (3%)", rate:0.03 },
-  "direct":       { platform:"Direct", label:"Direct (0%)", rate:0 },
+  "vrbo-ppb":     { platform:"Vrbo",   label:"Vrbo Pay-per-booking (8%)", rate:0.08, own:true },
+  "vrbo-annual":  { platform:"Vrbo",   label:"Vrbo Annual (3%)", rate:0.03, own:true },
+  "direct":       { platform:"Direct", label:"Direct (0%)", rate:0, own:true }, /* v30b: own:true = the host may type their own rate on a booking; blank keeps the default */
   /* v30: Booking.com sets commission per property, so the host types their own % (or the import reads it from the file). No default rate is assumed. */
-  "booking-com":  { platform:"Booking.com", label:"Booking.com (your commission %)", rate:0, custom:true }
+  "booking-com":  { platform:"Booking.com", label:"Booking.com (your commission %)", rate:0, custom:true },
+  /* v30b: any other platform, brought in with the column-mapping import: fee read from the file, or the host's own % */
+  "other":        { platform:"Other", label:"Other platform", rate:0, custom:true }
 };
-var MAX_PROPS = 30; /* v30: was 10 */
+var MAX_PROPS = 120; /* v30: was 10; v30b: 120, measured with a year of bookings (see the app30 log) */
 
 var TOPIC_RULES = [
   { cat:"Wi-Fi", page:"Welcome Guide — Wi-Fi & TV", re:/\b(wi[\-\s]?fi|wifi|internet|password|network|router|modem)\b/i, snippet:"The Wi-Fi name and scannable QR card sit right on the entry counter (and in the Wi-Fi & TV section of your welcome guide)." },
@@ -3874,6 +3884,7 @@ var occSelectedMonth = "";
 var activeProp = "all";
 var calMonth = "";
 var calSelectedDay = "";
+var expShowN = 30; var BK_PAGE = 50, bkShowN = 50, bkFindQ = "", bkView = "list"; /* v30b: booking list paging, search and grouping */
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function esc(s){
@@ -3911,9 +3922,9 @@ function sampleState(){
   return {
     sample: true,
     bookings: [
-      { id:"b-s1", name:"Rivera — 3-night weekend", date:addDaysISO(-21), nights:3, gross:540, cleanIn:75, model:"airbnb-host", cleanCost:60, supplies:18, sample:true },
-      { id:"b-s2", name:"Chen — 2-night weekday", date:addDaysISO(-14), nights:2, gross:320, cleanIn:75, model:"airbnb-host", cleanCost:60, supplies:12, sample:true },
-      { id:"b-s3", name:"Okafor — Vrbo stay", date:addDaysISO(-7), nights:4, gross:640, cleanIn:85, model:"vrbo-ppb", cleanCost:65, supplies:20, sample:true }
+      { id:"b-s1", name:"Rivera — 3-night weekend", date:addDaysISO(-21), nights:3, gross:540, cleanIn:75, model:"airbnb-host", cleanCost:60, supplies:18, sample:true, paidOn:addDaysISO(-20) },
+      { id:"b-s2", name:"Chen — 2-night weekday", date:addDaysISO(-14), nights:2, gross:320, cleanIn:75, model:"airbnb-host", cleanCost:60, supplies:12, sample:true, paidOn:addDaysISO(-13) },
+      { id:"b-s3", name:"Okafor — Vrbo stay", date:addDaysISO(-7), nights:4, gross:640, cleanIn:85, model:"vrbo-ppb", cleanCost:65, supplies:20, sample:true, paidOn:addDaysISO(-6) }
     ],
     deadlines: [
       { id:"dl-s1", name:"City rental permit renewal", date:addDaysISO(24), sample:true },
@@ -3951,7 +3962,9 @@ function sampleState(){
     ],
     msgScripts: null,
     properties: [],
-    mileage: [ { id:"mi-s1", date:addDaysISO(-12), miles:24, purpose:"Drive to the cabin for the porch-bulb repair", sample:true } ] /* v30 */
+    mileage: [ { id:"mi-s1", date:addDaysISO(-12), miles:24, purpose:"Drive to the cabin for the porch-bulb repair", sample:true } ], /* v30 */
+    /* v30b: sample payouts. Chen's is $3.77 short of what the booking should pay, so the Payouts check has something to show. */
+    payouts: [ { id:"po-s1", date:addDaysISO(-20), amount:519.67, src:"", ref:"", plat:"Airbnb", sample:true }, { id:"po-s2", date:addDaysISO(-13), amount:330, src:"", ref:"", plat:"Airbnb", sample:true }, { id:"po-s3", date:addDaysISO(-6), amount:667, src:"", ref:"", plat:"Vrbo", sample:true } ]
   };
 }
 function getProperties(){
@@ -3976,10 +3989,16 @@ function ensureProperties(){
   return state.properties;
 }
 function hasMultiProps(){ return getProperties().length > 1; }
+/* v30b: property-id lookup is cached (same answer as before) so 120 units and thousands of bookings stay fast */
+var propIdCache = { ref:null, len:-1, ids:null };
+function propIdSet(){
+  var arr = state.properties;
+  if (propIdCache.ref !== arr || !arr || propIdCache.len !== arr.length) { var ids = {}; getProperties().forEach(function(p){ ids[p.id] = true; }); propIdCache = { ref:arr, len:arr ? arr.length : -1, ids:ids }; }
+  return propIdCache.ids;
+}
 function itemPropId(item){
   var pid = item && item.propId ? String(item.propId) : PRIMARY_PROP_ID;
-  var props = getProperties();
-  return props.some(function(p){ return p.id === pid; }) ? pid : PRIMARY_PROP_ID;
+  return propIdSet()[pid] ? pid : PRIMARY_PROP_ID;
 }
 function matchesActiveProp(item){
   return activeProp === "all" || itemPropId(item) === activeProp;
@@ -4029,6 +4048,7 @@ function getActiveMonthlyCosts(){
   return combined;
 }
 function getExpenses(){ return Array.isArray(state.expenses) ? state.expenses : []; }
+function getPayouts(){ return Array.isArray(state.payouts) ? state.payouts : []; } /* v30b: payout ledger */
 function getSigns(){ return Array.isArray(state.signs) ? state.signs : []; }
 function getGuideSections(){ return Array.isArray(state.guideSections) ? state.guideSections : []; }
 function getBlockedDays(){ return (state.blockedDays && typeof state.blockedDays === "object" && !Array.isArray(state.blockedDays)) ? state.blockedDays : {}; }
@@ -4076,17 +4096,22 @@ function calcBooking(b){
   var totalGross = Math.round((nightly + cleanIn) * 100) / 100;
   /* v30: custom-rate model (Booking.com). Fixed-rate models are untouched: same inputs, same outputs. */
   var rate = m.rate, label = m.label;
+  var plat = m.platform;
+  if (b.model === "other" && b.plat) plat = String(b.plat).slice(0, 40);
+  var hasAmt = m.custom && b.feeAmt != null && b.feeAmt !== "" && isFinite(+b.feeAmt) && +b.feeAmt >= 0;
   if (m.custom) {
     var pct = Math.max(0, Math.min(100, Number(b.feePct) || 0));
-    rate = pct / 100; label = m.platform + " (" + (Math.round(pct * 100) / 100) + "% commission)";
+    rate = pct / 100; label = plat + (b.model === "booking-com" ? " (" + (Math.round(pct * 100) / 100) + "% commission)" : (hasAmt ? " (fee from your file)" : " (" + (Math.round(pct * 100) / 100) + "% fee)"));
+  } else if (m.own && b.feePct != null && b.feePct !== "" && isFinite(+b.feePct)) { /* v30b: the host's own rate for this booking */
+    var op = Math.max(0, Math.min(100, +b.feePct)); rate = op / 100; label = plat + " (your " + (Math.round(op * 100) / 100) + "% rate)";
   }
-  var fee = (m.custom && b.feeAmt != null && isFinite(+b.feeAmt) && +b.feeAmt >= 0) ? Math.round(+b.feeAmt * 100) / 100 : Math.round(totalGross * rate * 100) / 100;
+  var fee = hasAmt ? Math.round(+b.feeAmt * 100) / 100 : Math.round(totalGross * rate * 100) / 100;
   var cleanCost = Math.max(0, Number(b.cleanCost) || 0);
   var supplies = Math.max(0, Number(b.supplies) || 0);
   var costs = Math.round((cleanCost + supplies) * 100) / 100;
   var net = Math.round((totalGross - fee - costs) * 100) / 100;
   var nights = Math.max(0, Number(b.nights) || 0);
-  return { platform:m.platform, modelLabel:label, nightly:nightly, cleanIn:cleanIn, totalGross:totalGross, fee:fee, costs:costs, net:net, nights:nights, netPerNight:nights > 0 ? net / nights : 0 };
+  return { platform:plat, modelLabel:label, nightly:nightly, cleanIn:cleanIn, totalGross:totalGross, fee:fee, costs:costs, net:net, nights:nights, netPerNight:nights > 0 ? net / nights : 0 };
 }
 
 /* ---------- CSV Parser (UTF-8 BOM, Airbnb Payout Summary Row Dedup, Strict Money) ---------- */
@@ -4159,6 +4184,11 @@ function markHostDups(res){
     if (!d.isSummary && !d.cancelled) seen[key] = true;
     d.checked = !d.isSummary && !d.cancelled && !d.dup && d.gross > 0;
   });
+  /* v30b: a payout already in the ledger (same platform, date, amount and reference) or twice in this file is left unchecked */
+  var pseen = {};
+  (res.payouts || []).forEach(function(p){ var k = (p.src || "") + "|" + p.date + "|" + p.amount.toFixed(2) + "|" + (p.ref || "");
+    p.dup = getPayouts().some(function(q){ return (q.src || "") === (p.src || "") && q.date === p.date && Math.abs(q.amount - p.amount) < 0.005 && (q.ref || "") === (p.ref || ""); });
+    p.dupInFile = !p.dup && !!pseen[k]; pseen[k] = 1; p.checked = !p.dup && !p.dupInFile && p.amount > 0; });
   return res;
 }
 function parseHostCSV(text){
@@ -4185,11 +4215,11 @@ function parseHostCSV0(text){
   ci.svc = findCol(head, ["service fee","host fee"]);
   ci.otax = findCol(head, ["occupancy taxes","occupancy tax","pass through tot","lodging tax"]);
   /* v30: payout check. Airbnb's file lists each reservation's Amount and each bank transfer's Paid out; when both are there, add them up so a missing or doubled file shows */
-  var payoutCheck = null, iAmt = head.indexOf("amount"), iPaid = findCol(head, ["paid out"]);
+  var payoutCheck = null, iAmt = head.indexOf("amount"), iPaid = findCol(head, ["paid out"]), iTx = head.indexOf("date"), payoutsOut = []; /* v30b: payouts go to the ledger */
   if (ci.type >= 0 && iAmt >= 0 && iPaid >= 0) {
     var pc = { res:0, paid:0, nPay:0, seenRef:{} };
     rows.slice(1).forEach(function(r){ var ty = String(r[ci.type] || "").toLowerCase(), refK = ci.ref >= 0 ? String(r[ci.ref] || "") : "";
-      if (/payout/.test(ty) && !/resolution/.test(ty)) { var p = parseMoneyStrict(r[iPaid]); if (p != null) { pc.paid += p; pc.nPay++; } }
+      if (/payout/.test(ty) && !/resolution/.test(ty)) { var p = parseMoneyStrict(r[iPaid]); if (p != null) { pc.paid += p; pc.nPay++; if (iTx >= 0) payoutsOut.push({ date:toISODate(r[iTx]), amount:Math.round(p * 100) / 100, ref:"" }); } }
       else if (/reservation/.test(ty)) { if (refK && pc.seenRef[refK]) return; if (refK) pc.seenRef[refK] = 1; var a = parseMoneyStrict(r[iAmt]); if (a != null) pc.res += a; } });
     if (pc.nPay) payoutCheck = { res:Math.round(pc.res * 100) / 100, paid:Math.round(pc.paid * 100) / 100, n:pc.nPay };
   }
@@ -4222,9 +4252,12 @@ function parseHostCSV0(text){
     var ref = ci.ref >= 0 ? String(r[ci.ref] || "").trim() : "";
     var listing = ci.listing >= 0 ? String(r[ci.listing] || "").trim() : "";
     var dup = state.bookings.some(function(b){ return b.name.toLowerCase() === nm.toLowerCase() && Math.abs(b.gross - nightly) < 0.01 && b.date === dtStr; });
-    out.push({ name:nm, date:dtStr, nights:nights, gross:nightly, cleanIn:cleanIn, model:model, ref:ref, listing:listing, feeGuess:feeGuess, src:isAirbnb ? "airbnb" : "", rowType:rType || "Reservation", isSummary:isSummary, dup:dup, checked:(!isSummary && !dup && g > 0) });
+    var row = { name:nm, date:dtStr, nights:nights, gross:nightly, cleanIn:cleanIn, model:model, ref:ref, listing:listing, feeGuess:feeGuess, src:isAirbnb ? "airbnb" : "", rowType:rType || "Reservation", isSummary:isSummary, dup:dup, checked:(!isSummary && !dup && g > 0) };
+    if (payoutCheck && iTx >= 0 && /reservation/i.test(rType)) { var pa = parseMoneyStrict(r[iAmt]); row.paidOn = toISODate(r[iTx]); if (pa != null) row.payAmt = pa; } /* v30b: which payout this stay is part of */
+    out.push(row);
   });
-  return { rows:out, skipped:skipped, separatedClean:separatedClean, taxCol:taxCol, payoutCheck:payoutCheck, source:isAirbnb ? "Airbnb" : "", error:null };
+  payoutsOut.forEach(function(p){ p.src = isAirbnb ? "airbnb" : ""; });
+  return { rows:out, payouts:payoutsOut, skipped:skipped, separatedClean:separatedClean, taxCol:taxCol, payoutCheck:payoutCheck, source:isAirbnb ? "Airbnb" : "", error:null };
 }
 
 /* ---------- Deterministic Guest Question Miner (L5/L6 — skips compliments!) ---------- */
@@ -4547,9 +4580,12 @@ function renderMonthlyTotals(calcList){
   if (rollBox) {
     var props = getProperties();
     if (activeProp === "all" && props.length > 1) {
+      var gB = {}, gE = {}; /* v30b: grouped once instead of once per property */
+      state.bookings.forEach(function(b){ var k = itemPropId(b); (gB[k] = gB[k] || []).push(b); });
+      allExps.forEach(function(e){ var k = itemPropId(e); (gE[k] = gE[k] || []).push(e); });
       var pRows = props.map(function(pr){
-        var pb = state.bookings.filter(function(b){ return itemPropId(b) === pr.id; });
-        var pe = allExps.filter(function(e){ return itemPropId(e) === pr.id; });
+        var pb = gB[pr.id] || [];
+        var pe = gE[pr.id] || [];
         var pmc = getPropMonthlyCosts(pr.id);
         var g = 0, bn = 0, nt = 0, bl = 0;
         pb.forEach(function(b){ var c = calcBooking(b); g += c.totalGross; bn += c.net; nt += c.nights; });
@@ -4558,12 +4594,13 @@ function renderMonthlyTotals(calcList){
         g = Math.round(g * 100) / 100; bn = Math.round(bn * 100) / 100; bl = Math.round(bl * 100) / 100;
         return { name:pr.name, stays:pb.length, nights:nt, gross:g, bnet:bn, bills:bl, net:Math.round((bn - bl) * 100) / 100 };
       });
-      rollBox.innerHTML = '<h3 style="margin:0 0 6px">Portfolio rollup by property</h3><div class="tbl-wrap"><table class="grid" id="portfolioRollupTbl"><thead><tr>' +
+      var bigRoll = props.length > 8; /* v30b: a long rollup folds away on phones */
+      rollBox.innerHTML = (bigRoll ? '<details class="bk-grp"><summary><b>Portfolio rollup by property</b><span class="cap">' + props.length + ' properties · tap to open</span></summary>' : '<h3 style="margin:0 0 6px">Portfolio rollup by property</h3>') + '<div class="tbl-wrap"><table class="grid" id="portfolioRollupTbl"><thead><tr>' +
         '<th>Property</th><th class="r">Stays</th><th class="r">Gross</th><th class="r">Booking net</th><th class="r">Bills</th><th class="r">Net after bills</th>' +
         '</tr></thead><tbody>' +
         pRows.map(function(r){
           return '<tr><td><b>' + esc(r.name) + '</b></td><td class="r num">' + r.stays + '</td><td class="r num">' + fmt$(r.gross) + '</td><td class="r num">' + fmt$(r.bnet) + '</td><td class="r num">' + fmt$(r.bills) + '</td><td class="r num"><b style="color:' + (r.net < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '">' + fmt$(r.net) + '</b></td></tr>';
-        }).join("") + '</tbody></table></div>';
+        }).join("") + '</tbody></table></div>' + (bigRoll ? '</details>' : '');
     } else {
       rollBox.innerHTML = "";
     }
@@ -4648,8 +4685,11 @@ function renderMonthlyTotals(calcList){
   var expListBox = document.getElementById("expList");
   if (expListBox) {
     if (!filtered.length) {
+      var m0 = document.getElementById("expMore"); if (m0) m0.innerHTML = "";
       expListBox.innerHTML = '<p class="cap" style="margin:0">No monthly bills logged yet. Tap <b>Add monthly bill</b> to track utilities, insurance, repairs, mortgage, or supplies.</p>';
     } else {
+      var expAll = filtered; filtered = filtered.slice(0, expShowN); /* v30b: 30 bills at a time */
+      setTimeout(function(){ var m = document.getElementById("expMore"); if (!m) { m = document.createElement("div"); m.id = "expMore"; expListBox.parentNode.insertBefore(m, expListBox.nextSibling); } m.innerHTML = expAll.length > expShowN ? '<button type="button" class="btn sec full" id="expMoreBtn" style="margin-top:8px">Show ' + Math.min(30, expAll.length - expShowN) + ' more bills (' + (expAll.length - expShowN) + ' not shown)</button>' : ""; }, 0);
       expListBox.innerHTML = filtered.map(function(item){
         var e = item.e;
         return '<div class="row-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' +
@@ -4693,23 +4733,24 @@ function shiftMonthYM(ym, delta){
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
 }
 function findBookingOverlaps(bookings){
+  /* v30b: same pairs as the old all-pairs loop, found per property in date order (fast with thousands of stays) */
   var parsed = bookings.map(function(b, i){
     var st = parseISODayNum(b && b.date);
     var nt = Math.max(1, Math.floor(Number(b && b.nights) || 0));
     return st != null ? { i:i, b:b, propId:itemPropId(b), start:st, end:st + nt } : null;
   }).filter(Boolean);
-  var conflicts = [], idxSet = {};
-  for (var i = 0; i < parsed.length; i++){
-    for (var j = i + 1; j < parsed.length; j++){
-      var a = parsed[i], b = parsed[j];
-      if (a.propId !== b.propId) continue;
-      if (a.start < b.end && b.start < a.end) {
-        var ov = Math.min(a.end, b.end) - Math.max(a.start, b.start);
-        conflicts.push({ a:a.b, b:b.b, aIdx:a.i, bIdx:b.i, propId:a.propId, propName:propNameById(a.propId), aRange:fmtShortDay(a.start) + "–" + fmtShortDay(a.end), bRange:fmtShortDay(b.start) + "–" + fmtShortDay(b.end), overlapDays:ov });
-        idxSet[a.i] = true; idxSet[b.i] = true;
-      }
+  var byProp = {}, pairs = [], idxSet = {};
+  parsed.forEach(function(x){ (byProp[x.propId] = byProp[x.propId] || []).push(x); });
+  Object.keys(byProp).forEach(function(k){
+    var L = byProp[k].sort(function(a, b){ return a.start - b.start || a.i - b.i; });
+    for (var x = 0; x < L.length; x++) for (var y = x + 1; y < L.length && L[y].start < L[x].end; y++) {
+      var a = L[x].i < L[y].i ? L[x] : L[y], b = a === L[x] ? L[y] : L[x];
+      if (a.start < b.end && b.start < a.end) pairs.push([a, b]);
     }
-  }
+  });
+  pairs.sort(function(p, q){ return p[0].i - q[0].i || p[1].i - q[1].i; });
+  var conflicts = pairs.map(function(pr){ var a = pr[0], b = pr[1]; idxSet[a.i] = true; idxSet[b.i] = true;
+    return { a:a.b, b:b.b, aIdx:a.i, bIdx:b.i, propId:a.propId, propName:propNameById(a.propId), aRange:fmtShortDay(a.start) + "–" + fmtShortDay(a.end), bRange:fmtShortDay(b.start) + "–" + fmtShortDay(b.end), overlapDays:Math.min(a.end, b.end) - Math.max(a.start, b.start) }; });
   return { conflicts:conflicts, idxSet:idxSet };
 }
 function bookedNightsByMonth(bookings){
@@ -5028,8 +5069,9 @@ function renderBookingCalendar(calcList, overlaps){
         else if (pKeys[0] === "Vrbo") cls += " vrbo";
         else if (pKeys[0] === "Direct") cls += " direct";
         else if (pKeys[0] === "Booking.com") cls += " bkcom"; /* v30 */
-        else cls += " air";
-        marker = info.stays.length > 1 ? (info.stays.length + "×") : (info.checkIns ? "IN" : (pKeys[0] === "Vrbo" ? "V" : (pKeys[0] === "Direct" ? "D" : (pKeys[0] === "Booking.com" ? "B" : "A"))));
+        else if (pKeys[0] === "Airbnb") cls += " air";
+        else cls += " multi"; /* v30b: other platforms from the column-mapping import */
+        marker = info.stays.length > 1 ? (info.stays.length + "×") : (info.checkIns ? "IN" : (pKeys[0] === "Vrbo" ? "V" : (pKeys[0] === "Direct" ? "D" : (pKeys[0] === "Booking.com" ? "B" : (pKeys[0] === "Airbnb" ? "A" : String(pKeys[0] || "O").charAt(0).toUpperCase())))));
         ariaExtra = info.stays.length + " booking" + (info.stays.length === 1 ? "" : "s");
       }
     }
@@ -5045,13 +5087,13 @@ function renderBookingCalendar(calcList, overlaps){
     detEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">' +
       '<b>' + esc(calSelectedDay) + ' · ' + selInfo.stays.length + ' stay' + (selInfo.stays.length === 1 ? '' : 's') + '</b>' +
       (selInfo.overlap ? '<span class="tag alert">OVERLAP</span>' : '<span class="tag good">Booked</span>') + '</div>' +
-      selInfo.stays.map(function(s){
+      selInfo.stays.slice(0, 12).map(function(s){ /* v30b: at most 12 here; with many units, pick a property to see the rest */
         return '<div class="row-card" style="padding:8px 0"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' +
           '<div style="min-width:0"><b>' + esc(s.b.name) + '</b>' + (showProp ? ' <span class="tag">' + esc(propNameById(s.propId)) + '</span>' : '') + (s.isCheckIn ? ' <span class="tag good">Check-in</span>' : '') +
           '<div class="cap num">' + esc(s.c.platform) + ' · ' + s.c.nights + ' night(s) (out ' + esc(s.endISO) + ') · Booking net <b>' + fmt$(s.c.net) + '</b></div></div>' +
           '<button type="button" class="btn sec" data-editbk="' + s.rawIdx + '" style="min-height:44px;padding:0 12px;font-size:13px">Edit</button>' +
         '</div></div>';
-      }).join("") +
+      }).join("") + (selInfo.stays.length > 12 ? '<p class="cap" style="margin:8px 0 0">' + (selInfo.stays.length - 12) + ' more stays this day. Pick one property at the top to see each one, or use Find a booking.</p>' : '') +
       '<div style="margin-top:8px"><button type="button" class="btn sec" data-caladd="' + esc(calSelectedDay) + '" style="min-height:44px;padding:0 12px;font-size:13.5px">+ Add booking on ' + esc(calSelectedDay) + '</button></div>';
   } else {
     detEl.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
@@ -5098,18 +5140,38 @@ function renderMoney(){
 
   var showPropTag = activeProp === "all" && hasMultiProps();
   var box = document.getElementById("bkList");
-  if (!calcList.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">No bookings yet' + (activeProp !== "all" ? (' for ' + esc(propNameById(activeProp))) : '') + '. Tap <b>Add booking</b> or import an earnings CSV below.</p>';
-  } else {
-    box.innerHTML = calcList.map(function(x, i){
+  function bkRowHtml(x, i){
       var b = x.b, c = x.c;
       return '<div class="row-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' +
         '<div><b>' + esc(b.name) + '</b>' + (showPropTag ? ' <span class="tag">' + esc(propNameById(itemPropId(b))) + '</span>' : '') + (overlaps.idxSet[i] ? ' <span class="tag alert">OVERLAP</span>' : '') + (b.sample ? ' <span class="tag warn">SAMPLE</span>' : '') +
-        '<div class="cap">' + esc(b.date || "") + ' · ' + esc(c.modelLabel) + ' · ' + c.nights + ' night(s)</div>' +
+        '<div class="cap">' + esc(b.date || "") + ' · ' + esc(c.modelLabel) + ' · ' + c.nights + ' night(s)' + (b.ref ? ' · ' + esc(b.ref) : '') + '</div>' +
         '<div class="cap num">Gross ' + fmt$(c.totalGross) + ' (stay ' + fmt$(c.nightly) + ' + clean ' + fmt$(c.cleanIn) + ') − Fee ' + fmt$(c.fee) + ' − Costs ' + fmt$(c.costs) + ' = <b style="color:var(--good-ink)">' + fmt$(c.net) + '</b> (' + fmt$(c.netPerNight) + '/nt)</div></div>' +
         '<div style="display:flex;gap:6px"><button type="button" class="btn sec" data-editbk="' + x.rawIdx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Edit</button>' +
         '<button type="button" class="btn sec" data-rmbk="' + x.rawIdx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Delete</button></div></div></div>';
-    }).join("");
+  }
+  if (!calcList.length) {
+    box.innerHTML = '<p class="cap" style="margin:0">No bookings yet' + (activeProp !== "all" ? (' for ' + esc(propNameById(activeProp))) : '') + '. Tap <b>Add booking</b> or import an earnings CSV below.</p>';
+  } else {
+    /* v30b: search, newest-first or grouped by property, and 50 rows at a time */
+    var q = String(bkFindQ || "").trim().toLowerCase(), info = document.getElementById("bkFindInfo"), more = document.getElementById("bkMore");
+    var rowsAll = calcList.map(function(x, i){ return { x:x, i:i }; });
+    if (q) rowsAll = rowsAll.filter(function(r){ var b = r.x.b; return [b.name, b.date, r.x.c.modelLabel, r.x.c.platform, b.ref, propNameById(itemPropId(b))].join(" ").toLowerCase().indexOf(q) >= 0; });
+    rowsAll.sort(function(a, b){ var da = String(a.x.b.date || ""), db = String(b.x.b.date || ""); return da < db ? 1 : (da > db ? -1 : a.i - b.i); });
+    var rowHtml = function(r){ return bkRowHtml(r.x, r.i); };
+    if (info) info.textContent = q ? (rowsAll.length + " of " + calcList.length + " bookings match “" + bkFindQ.trim() + "”.") : (calcList.length > BK_PAGE ? calcList.length + " bookings." : "");
+    if (!rowsAll.length) { box.innerHTML = '<p class="cap" style="margin:0">No bookings match. Try a guest name, a date like 2026-03, or a platform.</p>'; if (more) more.innerHTML = ""; }
+    else if (bkView === "group") {
+      var groups = {}, order = [];
+      rowsAll.forEach(function(r){ var pid = itemPropId(r.x.b); if (!groups[pid]) { groups[pid] = []; order.push(pid); } groups[pid].push(r); });
+      order.sort(function(a, b){ return propNameById(a).localeCompare(propNameById(b), undefined, { numeric:true }); });
+      box.innerHTML = order.map(function(pid){ var g = groups[pid], net = 0, nt = 0; g.forEach(function(r){ net += r.x.c.net; nt += r.x.c.nights; });
+        return '<details class="bk-grp"><summary><b>' + esc(propNameById(pid)) + '</b><span class="cap num">' + g.length + ' stay' + (g.length === 1 ? '' : 's') + ' · ' + nt + ' nights · kept ' + fmt$(Math.round(net * 100) / 100) + '</span></summary>' +
+          g.slice(0, 20).map(rowHtml).join("") + (g.length > 20 ? '<button type="button" class="btn sec full" data-bkonly="' + esc(pid) + '" style="margin-top:6px">Show all ' + g.length + ' for this property</button>' : '') + '</details>'; }).join("");
+      if (more) more.innerHTML = "";
+    } else {
+      box.innerHTML = rowsAll.slice(0, bkShowN).map(rowHtml).join("");
+      if (more) more.innerHTML = rowsAll.length > bkShowN ? '<button type="button" class="btn sec full" id="bkMoreBtn" style="margin-top:8px">Show ' + Math.min(BK_PAGE, rowsAll.length - bkShowN) + ' more (' + (rowsAll.length - bkShowN) + ' not shown)</button>' : "";
+    }
   }
 
   var expsAll = getExpenses().filter(matchesActiveProp);
@@ -5491,9 +5553,18 @@ function updateBkPreview(){
   var supplies = parsePosNum(document.getElementById("bkSupplies").value);
   var model = document.getElementById("bkModel").value || "airbnb-host";
   /* v30: commission % field shows only for Booking.com */
-  var fpw = document.getElementById("bkFeePctWrap"); if (fpw) fpw.style.display = model === "booking-com" ? "block" : "none";
-  var feePct = parsePosNum(document.getElementById("bkFeePct").value);
-  var c = calcBooking({ nights:nights, gross:gross, cleanIn:cleanIn, cleanCost:cleanCost, supplies:supplies, model:model, feePct:feePct });
+  var fpw = document.getElementById("bkFeePctWrap"), FPL = { /* v30b: one rate field, worded for each fee model */
+    "booking-com":["Your Booking.com commission (%)", "Booking.com sets it by country, property type and your agreement. Find it in your agreement or the Commission % column of your reservations file."],
+    "vrbo-ppb":["Your Vrbo rate (%), optional", "Blank uses 8%. Not re-checked on 2026-11-29: compare with a payout in your Vrbo account."],
+    "vrbo-annual":["Your Vrbo rate (%), optional", "Blank uses 3%. Not re-checked on 2026-11-29: compare with a payout in your Vrbo account."],
+    "direct":["Your card processor's rate (%), optional", "Blank means 0% (cash or bank transfer). Paid by card? Type your own processor's rate."],
+    "other":["Fee (%), optional", "Blank uses the fee amount from your file."] }[model];
+  if (fpw) fpw.style.display = FPL ? "block" : "none";
+  if (FPL) { document.getElementById("bkFeePctL").textContent = FPL[0]; document.getElementById("bkFeePctH").textContent = FPL[1]; }
+  var rawFp = document.getElementById("bkFeePct").value.trim();
+  var feePct = rawFp === "" ? (model === "booking-com" ? 0 : null) : parsePosNum(rawFp);
+  var eIdx = +document.getElementById("bkEditIdx").value, eB = eIdx >= 0 ? state.bookings[eIdx] : null;
+  var c = calcBooking({ nights:nights, gross:gross, cleanIn:cleanIn, cleanCost:cleanCost, supplies:supplies, model:model, feePct:feePct, plat:eB && eB.plat, feeAmt:(eB && eB.model === model && model === "other" && rawFp === "") ? eB.feeAmt : null });
   var perNightStay = nights > 0 ? (gross / nights) : 0;
   el.innerHTML = '<b>Live preview:</b> ' + nights + ' night(s) (' + fmt$(perNightStay) + '/nt stay) · Gross ' + fmt$(c.totalGross) + ' − Fee ' + fmt$(c.fee) + ' − Costs ' + fmt$(c.costs) + ' = <b style="color:' + (c.net < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '">' + fmt$(c.net) + ' booking net</b> (' + fmt$(c.netPerNight) + '/nt)';
 }
@@ -5515,7 +5586,7 @@ function loadSample(){
   var prevSups = state.suppliesList;
   var prevScripts = state.msgScripts;
   var prevProps = Array.isArray(state.properties) ? clone(state.properties) : [];
-  var prevV30 = { currency:state.currency, taxDays:state.taxDays, mileage:Array.isArray(state.mileage) ? state.mileage : [] };
+  var prevV30 = { currency:state.currency, taxDays:state.taxDays, mileage:Array.isArray(state.mileage) ? state.mileage : [], payouts:getPayouts() };
   state = {
     sample: true,
     bookings: s.bookings.concat(ub),
@@ -5538,6 +5609,7 @@ function loadSample(){
   if (prevV30.currency) state.currency = prevV30.currency;
   if (prevV30.taxDays) state.taxDays = prevV30.taxDays;
   state.mileage = (s.mileage || []).concat(prevV30.mileage.filter(function(x){ return !x.sample; }));
+  state.payouts = (s.payouts || []).concat(prevV30.payouts.filter(function(x){ return !x.sample; })); /* v30b */
   persist(); renderAll();
 }
 
@@ -5609,6 +5681,7 @@ document.addEventListener("click", function(e){
     state.guideSections = getGuideSections().filter(function(x){return !x.sample;});
     state.turnoverLog = getTurnoverLog().filter(function(x){return !x.sample;});
     if (Array.isArray(state.mileage)) state.mileage = state.mileage.filter(function(x){ return !x.sample; }); /* v30 */
+    if (Array.isArray(state.payouts)) state.payouts = state.payouts.filter(function(x){ return !x.sample; }); /* v30b */
     if (state.wifi.ssid === "MapleStays_Guest") state.wifi = defaultState().wifi;
     persist(); renderAll();
     showToast("Sample property cleared.", function(){ state = snap; persist(); renderAll(); showToast("Sample restored."); });
@@ -5843,7 +5916,7 @@ document.addEventListener("click", function(e){
     state.bookings.splice(ri, 1); persist(); renderAll();
     showToast("Booking deleted.", function(){ state.bookings = snapB; persist(); renderAll(); });
   } else if (t.id === "discardCsvBtn") {
-    csvDraft = []; document.getElementById("csvReviewBox").style.display = "none";
+    csvDraft = []; payDraft = []; document.getElementById("csvReviewBox").style.display = "none";
   } else if (t.id === "confirmCsvBtn") {
     var checks = document.querySelectorAll("[data-csvchk]");
     var added = 0, snapC = clone(state.bookings);
@@ -5856,15 +5929,20 @@ document.addEventListener("click", function(e){
       if (d.ref) bkNew.ref = d.ref;
       if (d.src) bkNew.src = d.src;
       if (d.model === "booking-com") { bkNew.feePct = d.feePct || 0; if (d.feeAmt != null) bkNew.feeAmt = d.feeAmt; }
+      if (d.model === "other") { if (d.feeAmt != null) bkNew.feeAmt = d.feeAmt; if (d.feePct != null) bkNew.feePct = d.feePct; if (d.plat) bkNew.plat = d.plat; } /* v30b */
+      if (d.paidOn) bkNew.paidOn = d.paidOn; if (d.payAmt != null) bkNew.payAmt = d.payAmt;
       if (d.propId && d.propId !== PRIMARY_PROP_ID) bkNew.propId = d.propId;
       else if (!d.propId && activeProp !== "all" && activeProp !== PRIMARY_PROP_ID) bkNew.propId = activeProp;
       state.bookings.push(bkNew);
       added++;
     });
-    if (!added) { showToast("No checked rows selected to import."); return; }
+    var paysAdded = 0, snapP = clone(getPayouts()); if (!Array.isArray(state.payouts)) state.payouts = [];
+    document.querySelectorAll("[data-csvpay]").forEach(function(ch){ if (!ch.checked) return; var p = payDraft[+ch.dataset.csvpay]; if (!p) return; state.payouts.push({ id:"po-" + Date.now() + "-" + paysAdded, date:p.date, amount:p.amount, src:p.src || "", ref:p.ref || "", plat:p.plat || "", sample:false }); paysAdded++; });
+    if (!added && !paysAdded) { showToast("No checked rows selected to import."); return; }
     csvDraft = []; document.getElementById("csvReviewBox").style.display = "none";
     persist(); renderAll();
-    showToast("Imported " + added + " booking(s).", function(){ state.bookings = snapC; persist(); renderAll(); });
+    payDraft = [];
+    showToast("Imported " + added + " booking(s)" + (paysAdded ? " and " + paysAdded + " payout(s)" : "") + ".", function(){ state.bookings = snapC; state.payouts = snapP; persist(); renderAll(); });
   } else if (t.id === "exportCsvBtn") {
     var realBk = state.bookings.filter(function(b){ return !b.sample; });
     if (!realBk.length) { showToast("Add or import your own bookings first — sample rows are excluded from exports."); return; }
@@ -6403,10 +6481,15 @@ document.getElementById("bkForm").addEventListener("submit", function(ev){
   };
   /* v30: Booking.com commission %, the import's reference code, and a commission amount read from the file (kept only while the % is unchanged) */
   var oldB = idx >= 0 ? state.bookings[idx] : null;
+  var rawFp2 = document.getElementById("bkFeePct").value.trim();
   if (rec.model === "booking-com") {
-    rec.feePct = parsePosNum(document.getElementById("bkFeePct").value);
+    rec.feePct = parsePosNum(rawFp2);
     if (oldB && oldB.model === "booking-com" && oldB.feeAmt != null && Number(oldB.feePct) === rec.feePct && oldB.gross === rec.gross && Number(oldB.cleanIn || 0) === rec.cleanIn) rec.feeAmt = oldB.feeAmt;
-  }
+  } else if (MODELS[rec.model] && (MODELS[rec.model].own || rec.model === "other") && rawFp2 !== "") { rec.feePct = parsePosNum(rawFp2); } /* v30b */
+  if (rec.model === "other" && rawFp2 === "" && oldB && oldB.model === "other" && oldB.feeAmt != null && oldB.gross === rec.gross && Number(oldB.cleanIn || 0) === rec.cleanIn) rec.feeAmt = oldB.feeAmt;
+  if (oldB && oldB.plat) rec.plat = oldB.plat;
+  if (oldB && oldB.paidOn) rec.paidOn = oldB.paidOn;
+  if (oldB && oldB.payAmt != null) rec.payAmt = oldB.payAmt;
   if (oldB && oldB.ref) rec.ref = oldB.ref;
   if (oldB && oldB.src) rec.src = oldB.src;
   if (bkPid && bkPid !== PRIMARY_PROP_ID) rec.propId = bkPid;
@@ -6415,6 +6498,20 @@ document.getElementById("bkForm").addEventListener("submit", function(ev){
   document.getElementById("bookingFormCard").style.display = "none";
   persist(); renderAll(); showToast("Booking saved.");
 });
+
+/* v30b: find, group and page the booking list */
+(function(){
+  var fi = document.getElementById("bkFind"), t = null;
+  if (fi) fi.addEventListener("input", function(){ clearTimeout(t); t = setTimeout(function(){ bkFindQ = fi.value; bkShowN = BK_PAGE; renderMoney(); }, 180); });
+  document.addEventListener("click", function(e){
+    var v = e.target.closest && e.target.closest("[data-bkview]");
+    if (v) { bkView = v.getAttribute("data-bkview"); bkShowN = BK_PAGE; document.querySelectorAll("[data-bkview]").forEach(function(b){ b.setAttribute("aria-pressed", String(b === v)); }); renderMoney(); return; }
+    if (e.target.closest && e.target.closest("#bkMoreBtn")) { bkShowN += BK_PAGE; renderMoney(); return; }
+    if (e.target.closest && e.target.closest("#expMoreBtn")) { expShowN += 30; renderMoney(); return; }
+    var o = e.target.closest && e.target.closest("[data-bkonly]");
+    if (o) { activeProp = o.getAttribute("data-bkonly"); bkView = "list"; bkShowN = BK_PAGE; document.querySelectorAll("[data-bkview]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-bkview") === "list")); }); renderAll(); var c = document.getElementById("bkList"); if (c) c.closest(".card").scrollIntoView({ block:"start" }); }
+  });
+})();
 
 document.getElementById("mcMonth").addEventListener("change", function(){
   var ym = this.value;
@@ -6483,10 +6580,17 @@ function listingProp(listing){
   var hit = getProperties().filter(function(p){ var n = String(p.name || "").trim().toLowerCase(); return n && (n === L || L.indexOf(n) >= 0 || n.indexOf(L) >= 0); })[0];
   return hit ? hit.id : "";
 }
+var payDraft = [];
 function showCsvDraft(text){
+    window.__hostLastCsv = text; /* v30b: the column mapper reads the same text */
     var res = parseHostCSV(text);
     if (res.error) { showToast(res.error); return false; }
-    if (!res.rows.length) { showToast("No booking rows found. The first row should be the column names."); return false; }
+    return showDraftRes(res);
+}
+function showDraftRes(res, already){
+    if (already) markHostDups(res);
+    payDraft = res.payouts || [];
+    if (!res.rows.length && !payDraft.length) { showToast("No booking rows found. The first row should be the column names. Or use Map the columns myself."); return false; }
     csvDraft = res.rows;
     var nSum = csvDraft.filter(function(r){ return r.isSummary; }).length;
     var nDup = csvDraft.filter(function(r){ return r.dup && !r.dupInFile; }).length;
@@ -6500,7 +6604,9 @@ function showCsvDraft(text){
     if (res.source) notes.push("Read as " + (/^[AEIOU]/.test(res.source) ? "an " : "a ") + res.source + " file.");
     if (res.separatedClean) notes.push("Split the cleaning fee out of Airbnb's gross total on " + res.separatedClean + " row(s) so it isn't counted twice.");
     if (nSum) notes.push(nSum + " payout/tax summary row(s) unchecked automatically so bookings aren't double-counted.");
-    if (nDup) notes.push(nDup + " row(s) already saved, unchecked.");
+    var nPayDup = payDraft.filter(function(p){ return p.dup; }).length;
+    if (nDup + nPayDup) notes.push((nDup + nPayDup) + " row" + (nDup + nPayDup === 1 ? " was" : "s were") + " already here, left unchecked so nothing counts twice.");
+    if (payDraft.length) notes.push(payDraft.length + " payout row(s) found: they go to Payouts check.");
     if (nDupF) notes.push(nDupF + " row(s) appear twice in this file, counted once.");
     if (nCan) notes.push(nCan + " cancelled or no-show row(s) unchecked. Tick one if you were paid for it.");
     if (nSplit) notes.push(nSplit + " row(s) show Airbnb's 3% split fee in the Service fee column, so they use the split-fee model.");
@@ -6519,7 +6625,8 @@ function showCsvDraft(text){
         return '<tr' + (!d.checked ? ' class="skip-row"' : '') + '><td><label class="chk-lbl"><input type="checkbox" data-csvchk="' + i + '"' + (d.checked ? ' checked' : '') + ' aria-label="Keep ' + esc(d.name) + '"></label></td>' +
           '<td><b>' + esc(d.name) + '</b><div class="cap">' + esc(d.rowType) + ' · ' + esc(d.date) + (d.ref ? ' · ' + esc(d.ref) : '') + '</div><div class="cap">' + esc(c.modelLabel) + ' · fee ' + fmt$(c.fee) + (d.propId ? ' · ' + esc(propNameById(d.propId)) : '') + '</div></td>' +
           '<td class="r num">' + fmt$(d.gross) + '</td><td class="r num">' + fmt$(d.cleanIn) + '</td><td>' + st + '</td></tr>';
-      }).join("") + '</tbody>';
+      }).join("") + payDraft.map(function(p, i){ var st = p.dup ? '<span class="tag warn">Already here</span>' : (p.dupInFile ? '<span class="tag warn">Twice in file</span>' : '<span class="tag good">Ready</span>');
+        return '<tr' + (!p.checked ? ' class="skip-row"' : '') + '><td><label class="chk-lbl"><input type="checkbox" data-csvpay="' + i + '"' + (p.checked ? ' checked' : '') + ' aria-label="Keep payout of ' + fmt$(p.amount) + ' on ' + esc(p.date) + '"></label></td><td><b>Payout</b><div class="cap">' + esc(p.date) + (p.ref ? ' · ' + esc(p.ref) : '') + '</div></td><td class="r num">' + fmt$(p.amount) + '</td><td></td><td>' + st + '</td></tr>'; }).join("") + '</tbody>';
     document.getElementById("csvReviewBox").style.display = "block";
     return true;
 }
@@ -6559,7 +6666,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 window.__HOST = { calcBooking:calcBooking, parseMoneyStrict:parseMoneyStrict, parseHostCSV:parseHostCSV, mineGuestMessages:mineGuestMessages, buildDeadlinesICS:buildDeadlinesICS, buildGuestCardHTML:buildGuestCardHTML, buildGuestSignHTML:buildGuestSignHTML, buildWelcomeGuideHTML:buildWelcomeGuideHTML, findBookingOverlaps:findBookingOverlaps, bookedNightsByMonth:bookedNightsByMonth, csvText:csvText,
   /* v30: read access for the fa30 block (fees panel, insights, tax summary, mileage, currency) */
   st:function(){ return state; }, persist:persist, renderAll:renderAll, MODELS:MODELS, MAX_PROPS:MAX_PROPS, fmt$:fmt$, showToast:showToast, todayISO:todayISO, toISODate:toISODate, parseMoneyStrict:parseMoneyStrict,
-  getProperties:getProperties, propNameById:propNameById, itemPropId:itemPropId, getPropMonthlyCosts:getPropMonthlyCosts, getExpenses:getExpenses, activeProp:function(){ return activeProp; }, PRIMARY:PRIMARY_PROP_ID, showCsvDraft:showCsvDraft, download:download, csvCell:csvCell };
+  getProperties:getProperties, propNameById:propNameById, itemPropId:itemPropId, getPropMonthlyCosts:getPropMonthlyCosts, getExpenses:getExpenses, activeProp:function(){ return activeProp; }, PRIMARY:PRIMARY_PROP_ID, showCsvDraft:showCsvDraft, showDraftRes:showDraftRes, getPayouts:getPayouts, lastCsv:function(){ return window.__hostLastCsv || ""; }, parseCSV:parseCSV, download:download, csvCell:csvCell };
 renderAll();
 })();
 </script>
@@ -8154,13 +8261,15 @@ var FAQ_APP = {
  ['Can I track renewals and permits?', 'Yes. Add them under Upcoming renewals & filings.'],
  ['How are the platform fees worked out?', 'Open How the fees are worked out on the Money tab. It lists each fee model, what the fee is taken from, the date the rates were checked, and a worked example you can add up by hand.'],
  ['Can I import a Booking.com file?', 'Yes. Pick the reservations CSV from Booking.com, or paste its rows. The app reads the commission from the file, leaves cancelled stays unchecked, and skips bookings you already saved.'],
- ['How many properties can I track?', 'Up to 30 properties or units in one file. Pick All properties for the combined total, or one property to filter everything.'],
+ ['How many properties can I track?', 'Up to 120 properties or units in one file. Use Find a booking and Group by property to keep a long list easy on a phone. Pick All properties for the combined total, or one property to filter everything.'],
  ['Does it fill in Schedule E?', 'It lays out your year by property in Schedule E line order, with fair-rental and personal-use days and flags for the 14-day and 7-night rules. It does not file anything. Check the totals with your preparer.'],
  ['I host outside the US. Is there a summary for me?', 'Yes. In Tax summary by property, pick Any country: plain summary. It lists income, fees and costs with no US lines. You can also change the currency symbol.'],
  ['Can I log car trips to my rental?', 'Yes. Use Car trips for your rentals in the Tax summary. The value uses the IRS mileage rate for the trip date.'],
  ['Can I change the currency symbol?', 'Yes. Use Currency symbol on the Money tab. It changes the symbol only, not the amounts.'],
  ['Is my guest data private?', 'Yes. Guest names, codes and bookings stay in this browser on this device. Nothing is uploaded and there is no account. Save a backup file to move it.'],
  ['Can I make an owner statement as a co-host?', 'Yes. Use Owner statement on the Money tab. Pick the property and month, type your management fee, and print one page for the owner with the amount due.'],
+ ['How do I check my payouts?', 'Open Payouts check on the Money tab. Each payout shows the stays it pays for and the difference to the cent: Matches, Short by, Over by, or No reservations found. Tap Only the ones that don’t match to see the problems.'],
+ ['My platform is not Airbnb or Booking.com. Can I import it?', 'Yes. Paste the rows or pick the file, then tap Map the columns myself. Pick which column is the date, guest, nights, amount, fee and payout. The app remembers your choices for that file layout next time.'],
  ['Can I compare platforms or years?', 'Yes. Insights on the Money tab shows each platform’s real fee rate, whether cleaning fees cover your cleaner, and year-by-year and property-by-property totals.']]
 };
 var FAQ_OWN = {
@@ -8236,10 +8345,12 @@ var TOOLS = {
    calc: function(v){ var cost = (+v.mat || 0) + (+v.pack || 0) + (+v.mins || 0) / 60 * (+v.rate || 0) + (+v.label || 0), k = 1 - (+v.pct || 0) / 100 - (+v.margin || 0) / 100;
      if (k <= 0) return '<p class="fa13-warn">Fees plus margin add up to 100% or more. Lower the margin.<\/p>'; var price = (cost + (+v.fixed || 0)) / k, fees = price * (+v.pct || 0) / 100 + (+v.fixed || 0);
      return '<div class="fa13-out"><div><b>' + m2(price) + '<\/b><span>price to charge<\/span><\/div><div><b>' + m2(cost) + '<\/b><span>your full cost<\/span><\/div><div><b>' + m2(fees) + '<\/b><span>platform fees<\/span><\/div><div><b>' + m2(price - cost - fees) + '<\/b><span>profit (' + (+v.margin || 0) + '%)<\/span><\/div><\/div>'; } }],
- 'well-kept-host-kit': [{ id: 'payout', calc: 1, title: 'What will this booking pay out?', intro: 'Pick the platform. Fees differ: Airbnb host-only is about 15.5%, split-fee about 3%, Vrbo about 8%, Booking.com about 15%, direct card about 3%. Check your own account, since rates vary.',
-   fields: [['plat', 'Platform', ['Airbnb (host-only fee 15.5%)', 'Airbnb (split fee 3%)', 'Vrbo (8%)', 'Booking.com (15%)', 'Direct (card 3%)', 'Direct (cash 0%)']], ['nights', 'Nights', 'num', 0, 3], ['total', 'Total stay price', 'money', 0, 525], ['clean', 'Cleaning cost you pay', 'money', 0, 75], ['guest', 'Guest or booking name (optional)', 'text', 0, '']],
-   push: { label: 'Save as a booking', note: 'Adds this stay to your bookings, so it counts in your earnings once. The app applies the fee for the platform you pick in the booking.', fn: hostPush },
-   calc: function(v){ var pc = +((v.plat.match(/([\d.]+)%/) || [0, 0])[1]), fee = Math.round(v.total * pc) / 100 /* v26: fee rounded to cents first, like the saved booking */, net = v.total - fee - v.clean; W.__fa14pay = v; return '<div class="fa13-out"><div><b>' + m2(v.total - fee) + '<\/b><span>payout after ' + pc + '% fee<\/span><\/div><div><b>' + m2(net) + '<\/b><span>after cleaning<\/span><\/div><div><b>' + m2(v.nights ? net / v.nights : 0) + '<\/b><span>per night, kept<\/span><\/div><\/div>'; } }],
+ 'well-kept-host-kit': [{ id: 'payout', calc: 1, title: 'What will this booking pay out?', intro: 'Pick the platform. Airbnb rates were checked on 2026-11-29 (Airbnb service fees page). Booking.com sets commission by country, property type and your agreement (Booking.com Understanding your commission page), so type your own %. Vrbo 8% was not re-checked on 2026-11-29: type your own rate if your payouts differ. Paid by card? Type your card processor\u2019s rate.',
+   fields: [['plat', 'Platform', ['Airbnb (single fee 15.5%)', 'Airbnb (split fee 3%)', 'Vrbo (8%, not re-checked 2026-11-29)', 'Booking.com (type your %)', 'Direct, paid by card (type your rate)', 'Direct, cash or transfer (0%)']], ['rate', 'Your rate % (Booking.com or card; optional for Vrbo)', 'num', 0, ''], ['nights', 'Nights', 'num', 0, 3], ['total', 'Total stay price', 'money', 0, 525], ['clean', 'Cleaning cost you pay', 'money', 0, 75], ['guest', 'Guest or booking name (optional)', 'text', 0, '']],
+   push: { label: 'Save as a booking', note: 'Adds this stay to your bookings, so it counts in your earnings once, with the rate shown here.', fn: hostPush },
+   calc: function(v){ /* v30b: Booking.com and card rates are typed by the host; Vrbo may be overridden */ var own = /type your/.test(v.plat), typed = +v.rate > 0 ? +v.rate : 0, pc = own ? typed : (/^Vrbo/.test(v.plat) && typed ? typed : +((v.plat.match(/([\d.]+)%/) || [0, 0])[1]));
+     W.__fa14pay = v; v.pc = pc; if (own && !typed) return '<p class="fa13-warn">Type your rate first: ' + (/^Booking/.test(v.plat) ? 'your Booking.com commission % from your agreement.' : 'your card processor\u2019s % for this payment.') + '<\/p>';
+     var fee = Math.round(v.total * pc) / 100 /* v26: fee rounded to cents first, like the saved booking */, net = v.total - fee - v.clean; return '<div class="fa13-out"><div><b>' + m2(v.total - fee) + '<\/b><span>payout after ' + pc + '% fee<\/span><\/div><div><b>' + m2(net) + '<\/b><span>after cleaning<\/span><\/div><div><b>' + m2(v.nights ? net / v.nights : 0) + '<\/b><span>per night, kept<\/span><\/div><\/div>'; } }],
  'debt-payoff-planner': [{ id: 'duecal', defer: 1, calc: 1, formFirst: 1, title: 'Due-day calendar', intro: 'Every minimum payment on its due day for the month you pick, with what is due in each half of the month so you can line bills up with paydays.',
    fields: [['mo', 'Month', (function(){ var L = [], t = new Date(); for (var i = 0; i < 6; i++) { var x = new Date(t.getFullYear(), t.getMonth() + i, 1); L.push(x.toLocaleString('en-US', { month: 'long', year: 'numeric' })); } return L; })()]],
    calc: function(v){ var d = appData(), debts = (d.debts || []).filter(function(x){ return !x.paidOff && (+x.bal || 0) > 0; });
@@ -8374,12 +8485,13 @@ function billsPush(t){ var R = toolRows(t), now = new Date(), ym = iso(now).slic
 function hostPush(t){ var v = W.__fa14pay; if (!v || !(+v.total)) { toast('Enter the stay price first.'); return; }
   var pk = 'fa15_posted_pay_' + SLUG, done; try { done = JSON.parse(lsG(pk) || '{}'); } catch(e){ done = {}; } var id = tday() + '|' + v.plat + '|' + v.total + '|' + v.nights + '|' + v.clean;
   if (done[id]) { toast('This stay is already saved as a booking.'); return; }
-  var MAP = { 'airbnb (host-only': 'airbnb-host', 'airbnb (split': 'airbnb-split', 'vrbo': 'vrbo-ppb', 'direct (cash': 'direct', 'direct (card': 'direct', 'booking.com': 'booking-com' /* v30 */ }, key = Object.keys(MAP).filter(function(k){ return v.plat.toLowerCase().indexOf(k) === 0; })[0];
+  var MAP = { 'airbnb (single': 'airbnb-host', 'airbnb (host-only': 'airbnb-host', 'airbnb (split': 'airbnb-split', 'vrbo': 'vrbo-ppb', 'direct, cash': 'direct', 'direct, paid by card': 'direct', 'booking.com': 'booking-com' /* v30b */ }, key = Object.keys(MAP).filter(function(k){ return v.plat.toLowerCase().indexOf(k) === 0; })[0];
   if (!key) { toast('The booking log has no ' + v.plat.replace(/ \(.*/, '') + ' fee model yet, so add this stay by hand.'); return; }
   var snap = snapshot(); snap[pk] = lsG(pk); close();
   var vals = { '#bkNights': String(+v.nights || 1), '#bkGross': +v.total, '#bkCleanCost': +v.clean || 0, '#bkDate': tday(), '#bkModel': MAP[key], '#bkName': String(v.guest || '').trim() || (v.plat.replace(/ \(.*/, '') + ' stay, ' + (+v.nights || 1) + ' night' + ((+v.nights || 1) === 1 ? '' : 's') + ', ' + tday()) };
-  if (MAP[key] === 'booking-com') vals['#bkFeePct'] = String(+((v.plat.match(/([\d.]+)%/) || [0, 0])[1])); /* v30: the % shown in the calculator */
-  commit(vals, true); done[id] = 1; lsS(pk, JSON.stringify(done)); var A = api(); if (A.show) A.show('home'); if (A.refresh) A.refresh(true); toast('Booking saved: it now counts in your earnings.' + (key === 'direct (card' ? ' Card fees are not taken off in the booking log.' : ''), snap); }
+  if (/type your/.test(v.plat) && !(+v.rate > 0)) { toast('Type your rate first.'); return; }
+  if (key === 'booking.com' || key === 'direct, paid by card' || (key === 'vrbo' && +v.rate > 0)) vals['#bkFeePct'] = String(+v.rate); /* v30b: the host's own rate */
+  commit(vals, true); done[id] = 1; lsS(pk, JSON.stringify(done)); var A = api(); if (A.show) A.show('home'); if (A.refresh) A.refresh(true); toast('Booking saved: it now counts in your earnings.', snap); }
 function toastFn(msg, undo){ var t = D.createElement('div'); t.className = 'fa11-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<span>' + esc(msg) + '<\/span><button type="button">Undo<\/button>'; (host() || D.body).appendChild(t); t.querySelector('button').addEventListener('click', function(){ undo(); t.remove(); }); setTimeout(function(){ t.remove(); }, 5000); }
 var OPENL = {"1099 forms from clients": "Open 1099 forms", "Brand contacts & follow-ups": "Open brand contacts", "Call hours, minimums & OT": "Open call hours", "Clients & retainers": "Open clients", "Due-day calendar": "Open the calendar", "Find shifts": "Find shifts", "Hybrid plan: quick wins, then the highest rate": "Open the hybrid plan", "Place cards & table cards": "Make place cards", "Price for the profit margin you want": "Open margin pricing", "Recurring bills & subscriptions": "Open recurring bills", "Same item, every platform": "Compare platforms", "Savings buckets": "Open savings buckets", "Shipping, supplies & mileage": "Open shipping costs", "Top 10 products & money-losing orders": "Open top products", "What will this booking pay out?": "Check a booking payout"};
 function openLbl(t){ return OPENL[t.title] || 'Open'; }
@@ -8513,6 +8625,17 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   co(); setTimeout(co, 400); setInterval(co, 1500); })();
 </script>
 <style id="fa30-well-kept-host-kit">/* v30 (FiledAwayCo app30, 2026-11-29): fees panel, insights, tax summary, mileage, privacy and currency cards. Uses the Host Kit's own hearth tokens and classes. */
+/* v30b: the Undo toast sat under the bottom nav bar, so Undo could not be tapped. Lift it above the bar. */
+html:not(.fa26-kbon) body:has(nav.faa-nav) #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;z-index:2147483001!important}
+.bk-tools{display:grid;gap:8px;margin:0 0 10px}
+#fa13F .fa13-fi:first-child{grid-column:1 / -1} /* v30b: the platform list is long; give it the full width */
+.bk-view{display:flex;flex-wrap:wrap;gap:6px}
+.bk-grp{border:1px solid var(--line);border-radius:12px;padding:0 12px;margin:0 0 8px;background:var(--card)}
+.bk-grp>summary{min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;cursor:pointer;padding:8px 0;list-style:none}
+.bk-grp>summary::-webkit-details-marker{display:none}
+.bk-grp>summary::before{content:"+";font-weight:800;color:var(--accent);width:14px}
+.bk-grp[open]>summary::before{content:"\2212"}
+.bk-grp[open]{padding-bottom:10px}
 .fa30-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .fa30-jump .chip-btn{min-height:44px;flex:none}
 @media(max-width:560px){.fa30-jump{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-14px;padding-right:14px}.fa30-jump::-webkit-scrollbar{display:none}}
@@ -8554,10 +8677,11 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
 .fa30-range .field{margin:0}
 #fa30Ins table.grid td,#fa30Ins table.grid th{white-space:nowrap}
 #fa30Ins table.grid td:first-child{white-space:normal;min-width:84px}
+.fa30-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fa30-sub{display:block;font-size:12px;font-weight:600;color:var(--muted);white-space:normal}
 @media(max-width:480px){table.fa30-t{font-size:13px}table.fa30-t th,table.fa30-t td{padding:7px 3px}#fa30Ins table.fa30-t td:first-child{min-width:0}}
 @media(max-width:430px){.prop-bar label{flex-basis:100%}.prop-bar #managePropsBtn{flex:1}} /* v30: property names were cut off beside the button */
-@media print{#fa30Own,#fa30Jump,#fa30Fees,#fa30Ins,#fa30Tax,#fa30Priv,#fa30Cur{display:none!important}}
+@media print{#fa30Pay,#fa30Map,#fa30Own,#fa30Jump,#fa30Fees,#fa30Ins,#fa30Tax,#fa30Priv,#fa30Cur{display:none!important}}
 </style>
 <script id="fa30-well-kept-host-kit-js">/* v30 (FiledAwayCo app30, 2026-11-29): Host Kit additions. Reads the app's own data through window.__HOST and its own calcBooking,
    so every money figure is the app's own math. New stored data (state.mileage, state.taxDays, state.currency) lives inside the app's
@@ -8594,19 +8718,31 @@ function tripsAll(){ var m = S().mileage; return Array.isArray(m) ? m : []; }
 function pidOf(x){ return H.itemPropId(x); }
 
 /* Totals for one property and one year. Every booking figure comes from the app's calcBooking. */
+/* v30b: one pass groups bookings, bills and trips by property and year; cleared on every refresh and data change */
+var IDX = null, TAXMEMO = {};
+function idx(){ if (IDX) return IDX; IDX = { b:{}, e:{}, t:{}, years:{} };
+  function put(m, x, d){ var y = yr(d); if (/^\d{4}$/.test(y)) IDX.years[y] = 1; var k = pidOf(x) + "|" + y; (m[k] = m[k] || []).push(x); }
+  bookingsAll().forEach(function(b){ put(IDX.b, b, b.date); }); expensesAll().forEach(function(e){ put(IDX.e, e, e.date); }); tripsAll().forEach(function(t){ put(IDX.t, t, t.date); });
+  TAXMEMO = {}; return IDX; }
+function dirty(){ IDX = null; TAXMEMO = {}; }
 function taxFor(pid, year){
+  var mk = pid + "|" + year; idx(); if (TAXMEMO[mk]) { TAXMEMO[mk].personal = personalDays(pid, year); return TAXMEMO[mk]; }
+  var o = taxFor0(pid, year); TAXMEMO[mk] = o; return o;
+}
+function taxFor0(pid, year){
   var o = { pid:pid, year:year, lines:{}, check:0, fair:0, stays:0, gross:0, fee:0, clean:0, sup:0, bills:{}, billsTot:0, miles:0, milesNoRate:0, plat:{} };
   function add(l, v){ if (!v) return; o.lines[l] = r2((o.lines[l] || 0) + v); }
-  bookingsAll().forEach(function(b){ if (pidOf(b) !== pid || yr(b.date) !== year) return; var c = H.calcBooking(b);
+  var I = idx(), key = pid + "|" + year;
+  (I.b[key] || []).forEach(function(b){ var c = H.calcBooking(b);
     o.stays++; o.fair += c.nights; o.gross = r2(o.gross + c.totalGross); o.fee = r2(o.fee + c.fee);
     var cc = Math.max(0, +b.cleanCost || 0), sp = Math.max(0, +b.supplies || 0); o.clean = r2(o.clean + cc); o.sup = r2(o.sup + sp);
     add(3, c.totalGross); add(8, c.fee); add(7, cc); add(15, sp); });
-  expensesAll().forEach(function(e){ if (pidOf(e) !== pid || yr(e.date) !== year) return; var a = r2(Math.max(0, +e.amount || 0)), cat = e.cat || "Other", l = CATLINE[cat] || 19;
+  (I.e[key] || []).forEach(function(e){ var a = r2(Math.max(0, +e.amount || 0)), cat = e.cat || "Other", l = CATLINE[cat] || 19;
     o.bills[cat] = r2((o.bills[cat] || 0) + a); o.billsTot = r2(o.billsTot + a);
     if (l === "check") o.check = r2(o.check + a); else add(l, a); });
   var mc = H.getPropMonthlyCosts(pid) || {}; Object.keys(mc).forEach(function(ym){ if (!/^\d{4}-\d{2}$/.test(ym) || ym.slice(0, 4) !== year) return; var a = r2(Math.max(0, +mc[ym] || 0)); if (!a) return;
     o.bills["Lump-sum monthly costs"] = r2((o.bills["Lump-sum monthly costs"] || 0) + a); o.billsTot = r2(o.billsTot + a); add(19, a); });
-  tripsAll().forEach(function(t){ if (pidOf(t) !== pid || yr(t.date) !== year) return; o.miles += (+t.miles || 0); if (tripRate(t) == null) o.milesNoRate += (+t.miles || 0); add(6, tripValue(t)); });
+  (I.t[key] || []).forEach(function(t){ o.miles += (+t.miles || 0); if (tripRate(t) == null) o.milesNoRate += (+t.miles || 0); add(6, tripValue(t)); });
   var tot = 0; Object.keys(o.lines).forEach(function(l){ if (+l !== 3) tot += o.lines[l]; }); o.total = r2(tot); o.net21 = r2((o.lines[3] || 0) - o.total);
   o.personal = personalDays(pid, year);
   o.net = r2(o.gross - o.fee - o.clean - o.sup - o.billsTot);
@@ -8630,7 +8766,7 @@ function flagsFor(o){
 }
 
 /* ---------- 1. Jump row ---------- */
-var JUMP = [["Fees", "#fa30Fees"], ["Bookings", "#bkList"], ["Calendar", "#bookingCalCard"], ["Bills", "#monthlyTotalsCard"], ["Insights", "#fa30Ins"], ["Tax summary", "#fa30Tax"], ["Owner statement", "#fa30Own"], ["Import", "#csvFile"]];
+var JUMP = [["Fees", "#fa30Fees"], ["Bookings", "#bkList"], ["Calendar", "#bookingCalCard"], ["Bills", "#monthlyTotalsCard"], ["Insights", "#fa30Ins"], ["Tax summary", "#fa30Tax"], ["Owner statement", "#fa30Own"], ["Import", "#csvFile"], ["Payouts", "#fa30Pay"]];
 var cap0 = pane.querySelector("p.cap");
 var jump = D.createElement("div"); jump.className = "fa30-jump no-print"; jump.id = "fa30Jump"; jump.setAttribute("role", "navigation"); jump.setAttribute("aria-label", "Jump to a part of Host Money");
 jump.innerHTML = JUMP.map(function(j){ return '<button type="button" class="chip-btn" data-fa30jump="' + j[1] + '">' + esc(j[0]) + '</button>'; }).join("");
@@ -8645,12 +8781,12 @@ var exS = H.calcBooking({ model:"airbnb-split", nights:3, gross:540, cleanIn:75,
 fees.innerHTML = '<h2>How the fees are worked out</h2>' +
   '<p class="cap" style="margin:0 0 10px">Every booking uses one fee model. The fee is a percentage of the stay price plus the cleaning fee you charge. This app leaves taxes out of both your income and the fee.</p>' +
   '<div class="tbl-wrap"><table class="grid" id="fa30FeeTbl"><thead><tr><th>Fee model</th><th class="r">Fee</th><th>Taken from</th></tr></thead><tbody>' +
-  '<tr><td><b>Airbnb single fee</b> (host-only)</td><td class="r">15.5%</td><td>Stay + cleaning fee. Airbnb says most hosts pay 15.5%; some pay 14% to 16%.</td></tr>' +
-  '<tr><td><b>Airbnb split fee</b></td><td class="r">3%</td><td>Stay + cleaning fee. The guest pays a separate service fee, which is never your income. Most hosts pay 3%; some pay more.</td></tr>' +
-  '<tr><td><b>Vrbo pay-per-booking</b></td><td class="r">8%</td><td>Stay + cleaning fee.</td></tr>' +
-  '<tr><td><b>Vrbo annual plan</b></td><td class="r">3%</td><td>Payment processing on stay + cleaning fee.</td></tr>' +
-  '<tr><td><b>Booking.com</b></td><td class="r">Your %</td><td>Booking.com sets commission per property. Type yours, or import the reservations file and the app reads its Commission columns.</td></tr>' +
-  '<tr><td><b>Direct booking</b></td><td class="r">0%</td><td>No platform fee. Add card-processing costs as a bill.</td></tr>' +
+  '<tr><td><b>Airbnb single fee</b> (host-only)</td><td class="r">15.5%</td><td>Stay + cleaning fee. Airbnb says most hosts pay 15.5%; others typically pay 14% to 16%. Checked 2026-11-29.</td></tr>' +
+  '<tr><td><b>Airbnb split fee</b></td><td class="r">3%</td><td>Stay + cleaning fee. Most hosts pay 3%; some pay more. The guest pays a separate service fee, which is never your income. <b>Being phased out:</b> Airbnb is moving hosts to the single fee, and you can\u2019t switch back. Checked 2026-11-29.</td></tr>' +
+  '<tr><td><b>Vrbo pay-per-booking</b></td><td class="r">8%</td><td>Stay + cleaning fee. <span class="tag warn">Not re-checked on 2026-11-29</span> Type your own rate on the booking if your payouts differ.</td></tr>' +
+  '<tr><td><b>Vrbo annual plan</b></td><td class="r">3%</td><td>Payment processing on stay + cleaning fee. <span class="tag warn">Not re-checked on 2026-11-29</span> Type your own rate on the booking if it differs.</td></tr>' +
+  '<tr><td><b>Booking.com</b></td><td class="r">Your %</td><td>A set percentage of the total booking amount, cleaning fees included; not charged on local taxes such as city tax. The rate depends on your country, property type and agreement, so type yours (or import the file and the app reads its commission columns). Checked 2026-11-29.</td></tr>' +
+  '<tr><td><b>Direct booking</b></td><td class="r">0%</td><td>No platform fee. Paid by card? Type your own card processor\u2019s rate on the booking.</td></tr>' +
   '</tbody></table></div>' +
   '<div class="fa30-ok"><span aria-hidden="true">✓</span><span><b>Kept out of income:</b> occupancy, lodging and tourist taxes the platform collects and pays for you. When an import file has an Occupancy taxes or Pass Through Tax line, it is left unchecked.</span></div>' +
   '<div class="fa30-ex" id="fa30Worked"><b>Worked example you can re-add by hand</b> (the Rivera stay in the sample)<ol>' +
@@ -8660,7 +8796,7 @@ fees.innerHTML = '<h2>How the fees are worked out</h2>' +
   '<li>Your costs: cleaner $60.00 + supplies $18.00 = $78.00</li>' +
   '<li>You kept: ' + fm(r2(exC.totalGross - exC.fee)) + ' − $78.00 = <b>' + fm(exC.net) + '</b>, or ' + fm(r2(exC.net / 3)) + ' a night</li>' +
   '</ol><p class="cap" style="margin:8px 0 0">On the 3% split fee the same stay pays a ' + fm(exS.fee) + ' fee and you keep ' + fm(exS.net) + '. Each booking in your list shows the same sum, so you can check any of them.</p></div>' +
-  '<p class="fa30-src">Checked: Airbnb rates on November 29, 2026 at airbnb.com/help/article/1857 (Airbnb’s service fees page). Vrbo rates were last checked November 24, 2026; on November 29, 2026 Vrbo’s help pages did not load for us, so they were not re-checked. Your own rate can differ, so compare with a payout in your account. A planning tool, not tax or accounting advice.</p>';
+  '<p class="fa30-src">Sources, checked 2026-11-29: Airbnb, ' + '<a href="https://www.airbnb.com/help/article/1857" target="_blank" rel="noopener">Airbnb service fees</a>' + '. Booking.com, ' + '<a href="https://partner.booking.com/en-us/help/commission-invoices-tax/invoices/understanding-your-commission" target="_blank" rel="noopener">Understanding your commission</a>' + '. Vrbo: ' + '<a href="https://www.vrbo.com/lp/b/host-fees" target="_blank" rel="noopener">Vrbo host fees</a>' + ' could not be read on 2026-11-29 (a bot check blocked it), so the 8% and 3% defaults are from our November 24, 2026 check and are not re-checked. Your own rate can differ, so compare with a payout in your account. A planning tool, not tax or accounting advice.</p>';
 if (kpiCard) kpiCard.parentNode.insertBefore(fees, kpiCard.nextSibling);
 
 /* ---------- 3. Private by design ---------- */
@@ -8710,10 +8846,12 @@ function renderIns(){
     ys.map(function(y){ var a = Y[y]; return '<tr><td><b>' + y + '</b>' + sm(a.n + ' stay' + (a.n === 1 ? '' : 's') + ' · ' + a.nt + ' night' + (a.nt === 1 ? '' : 's')) + '</td><td class="r num">' + fm(a.g) + sm('fees ' + fm(a.f)) + '</td><td class="r num">' + fm(a.k) + '</td><td class="r num"><b>' + fm(r2(a.k - a.bills)) + '</b>' + sm('bills ' + fm(a.bills)) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
     '<p class="cap" style="margin:6px 0 0">Stays count in the year they check in. Bills are the full year’s bills, whatever dates you picked.</p>';
   if (P.length > 1) {
-    h += '<h3 style="margin-top:14px">Property by property (' + esc(R[2]) + ')</h3><div class="tbl-wrap"><table class="grid fa30-t" id="fa30PropTbl"><thead><tr><th>Property</th><th class="r">Booked</th><th class="r">You kept</th></tr></thead><tbody>' +
-      P.map(function(p){ var a = { n:0, nt:0, g:0, k:0 }; list.forEach(function(b){ if (pidOf(b) !== p.id) return; var c = H.calcBooking(b); a.n++; a.nt += c.nights; a.g = r2(a.g + c.totalGross); a.k = r2(a.k + c.net); });
+    var bigP = P.length > 8; /* v30b: fold a long property table */
+    h += (bigP ? '<details class="bk-grp" style="margin-top:14px"><summary><b>Property by property (' + esc(R[2]) + ')</b><span class="cap">' + P.length + ' properties · tap to open</span></summary>' : '<h3 style="margin-top:14px">Property by property (' + esc(R[2]) + ')</h3>') + '<div class="tbl-wrap"><table class="grid fa30-t" id="fa30PropTbl"><thead><tr><th>Property</th><th class="r">Booked</th><th class="r">You kept</th></tr></thead><tbody>' +
+      (function(){ var G = {}; list.forEach(function(b){ var c = H.calcBooking(b), a = G[pidOf(b)] || (G[pidOf(b)] = { n:0, nt:0, g:0, k:0 }); a.n++; a.nt += c.nights; a.g = r2(a.g + c.totalGross); a.k = r2(a.k + c.net); }); P.__g = G; return ''; })() +
+      P.map(function(p){ var a = P.__g[p.id] || { n:0, nt:0, g:0, k:0 };
         if (!a.n) return '';
-        return '<tr><td><b>' + esc(p.name) + '</b>' + sm(a.n + ' stay' + (a.n === 1 ? '' : 's') + ' · ' + a.nt + ' night' + (a.nt === 1 ? '' : 's')) + '</td><td class="r num">' + fm(a.g) + '</td><td class="r num"><b>' + fm(a.k) + '</b>' + sm((a.nt ? fm(r2(a.k / a.nt)) : "—") + ' / night') + '</td></tr>'; }).join("") + '</tbody></table></div>';
+        return '<tr><td><b>' + esc(p.name) + '</b>' + sm(a.n + ' stay' + (a.n === 1 ? '' : 's') + ' · ' + a.nt + ' night' + (a.nt === 1 ? '' : 's')) + '</td><td class="r num">' + fm(a.g) + '</td><td class="r num"><b>' + fm(a.k) + '</b>' + sm((a.nt ? fm(r2(a.k / a.nt)) : "—") + ' / night') + '</td></tr>'; }).join("") + '</tbody></table></div>' + (bigP ? '</details>' : '');
   }
   out.innerHTML = h;
 }
@@ -8740,7 +8878,7 @@ tax.innerHTML = '<h2>Tax summary by property</h2><p class="cap" style="margin:0 
 var insAnchor = $("#fa30Ins") || pnlCard;
 if (insAnchor) insAnchor.parentNode.insertBefore(tax, insAnchor.nextSibling);
 var view = lsG(VK) === "plain" ? "plain" : "us";
-function years(){ var Y = {}; Y[H.todayISO().slice(0, 4)] = 1; bookingsAll().forEach(function(b){ var y = yr(b.date); if (/^\d{4}$/.test(y)) Y[y] = 1; }); expensesAll().forEach(function(e){ var y = yr(e.date); if (/^\d{4}$/.test(y)) Y[y] = 1; }); tripsAll().forEach(function(t){ var y = yr(t.date); if (/^\d{4}$/.test(y)) Y[y] = 1; }); return Object.keys(Y).sort().reverse(); }
+function years(){ var Y = {}; Y[H.todayISO().slice(0, 4)] = 1; Object.keys(idx().years).forEach(function(y){ Y[y] = 1; }); return Object.keys(Y).sort().reverse(); }
 function fillYears(){ var sel = $("#fa30Yr"), cur = sel.value, ys = years(); sel.innerHTML = ys.map(function(y){ return '<option value="' + y + '">' + y + '</option>'; }).join(""); var withData = ys.filter(function(y){ return props().some(function(p){ var o = taxFor(p.id, y); return o.stays || o.billsTot || o.miles; }); }); sel.value = ys.indexOf(cur) >= 0 ? cur : (withData[0] || ys[0]); }
 function lnRow(n, amt, extra){ return '<div class="fa30-ln"><span>Line ' + n + ' · ' + esc(LN[n]) + (extra ? ' <small class="cap">' + extra + '</small>' : '') + '</span><span>' + fm(amt) + '</span></div>'; }
 function renderTax(){
@@ -8751,6 +8889,15 @@ function renderTax(){
   var any = T.some(function(x){ return x.o.stays || x.o.billsTot || x.o.miles; });
   if (P.length > 1) { T = T.filter(function(x){ return x.o.stays || x.o.billsTot || x.o.miles; }); P = T.map(function(x){ return x.p; }); } /* only properties with something logged */
   if (!any) { out.innerHTML = '<p class="cap" style="margin:0 0 6px">Nothing logged for ' + esc(year) + ' yet' + (H.activeProp() !== "all" ? ' for ' + esc(P[0] ? P[0].name : "this property") : '') + '. Bookings, bills and car trips dated ' + esc(year) + ' show up here.</p>'; return; }
+  /* v30b: with many properties, one short row each; tap Open for the full card */
+  if (T.length > 6) {
+    var gT = 0, eT = 0, nT = 0;
+    out.innerHTML = '<p class="cap" style="margin:0 0 8px">' + T.length + ' properties have something logged in ' + esc(year) + '. Tap <b>Open</b> for one property’s full ' + (view === "us" ? 'Schedule E lines, days and flags' : 'summary and days') + '.</p><div class="tbl-wrap"><table class="grid fa30-t" id="fa30TaxTbl"><thead><tr><th>Property</th><th class="r">' + (view === "us" ? 'Line 3 rents' : 'Income') + '</th><th class="r">' + (view === "us" ? 'Line 21' : 'Net') + '</th><th><span class="fa30-vh">Open</span></th></tr></thead><tbody>' +
+      T.map(function(x){ var o = x.o, fl = flagsFor(o).length; gT += (view === "us" ? (o.lines[3] || 0) : o.gross); nT += (view === "us" ? o.net21 : o.net); eT += o.total;
+        return '<tr><td><b>' + esc(x.p.name) + '</b><small class="fa30-sub">' + o.stays + ' stays · ' + o.fair + ' nights' + (view === "us" && fl ? ' · ' + fl + ' flag' + (fl === 1 ? '' : 's') : '') + '</small></td><td class="r num">' + fm(view === "us" ? (o.lines[3] || 0) : o.gross) + '</td><td class="r num"><b>' + fm(view === "us" ? o.net21 : o.net) + '</b></td><td><button type="button" class="btn sec" data-fa30open="' + esc(x.p.id) + '" style="min-height:44px;padding:0 10px;font-size:13.5px" aria-label="Open ' + esc(x.p.name) + '">Open</button></td></tr>'; }).join("") +
+      '</tbody></table></div><div class="fa30-pcard" style="margin-top:12px" id="fa30AllTot"><h3>All properties</h3>' + (view === "us" ? '<div class="fa30-ln"><span>Line 23a · Total rents (line 3)</span><span>' + fm(r2(gT)) + '</span></div><div class="fa30-ln"><span>Line 23e · Total expenses (line 20)</span><span>' + fm(r2(eT)) + '</span></div>' : '') + '<div class="fa30-ln tot"><span>' + (view === "us" ? 'Rents minus expenses' : 'Net before tax') + '</span><span>' + fm(r2(nT)) + '</span></div></div>';
+    return;
+  }
   var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   var h = '<div class="fa30-props">' + T.map(function(x, i){ var o = x.o, p = x.p, L = o.lines, id = "fa30Pd" + i;
     var days = '<div class="fa30-days"><div class="field"><span class="l">Fair-rental days</span><div class="ro" aria-label="Fair-rental days ' + o.fair + '">' + o.fair + '</div></div>' +
@@ -8781,7 +8928,8 @@ function renderTax(){
       : '<div class="fa30-pcard" style="margin-top:12px" id="fa30AllTot"><h3>All properties</h3><div class="fa30-ln tot"><span>Net before tax</span><span>' + fm(r2(T.reduce(function(a, x){ return a + x.o.net; }, 0))) + '</span></div></div>'; }
   out.innerHTML = h;
 }
-tax.addEventListener("click", function(e){ var b = e.target.closest("[data-fa30view]"); if (!b) return; view = b.getAttribute("data-fa30view"); lsS(VK, view); renderTax(); });
+tax.addEventListener("click", function(e){ var op = e.target.closest("[data-fa30open]"); if (op) { var ps = $("#propSelect"); if (ps) { ps.value = op.getAttribute("data-fa30open"); ps.dispatchEvent(new Event("change", { bubbles:true })); setTimeout(function(){ tax.scrollIntoView({ block:"start" }); }, 150); } return; }
+  var b = e.target.closest("[data-fa30view]"); if (!b) return; view = b.getAttribute("data-fa30view"); lsS(VK, view); renderTax(); });
 tax.addEventListener("change", function(e){ if (e.target.id === "fa30Yr") renderTax(); var pd = e.target.closest("[data-fa30pd]"); if (pd) { setPersonal(pd.getAttribute("data-fa30pd"), $("#fa30Yr").value, String(pd.value).replace(/[^\d]/g, "")); var f = pd.id; renderTax(); var n = $("#" + f); if (n) try { n.focus({ preventScroll:true }); } catch(x){} H.showToast("Personal-use days saved."); } });
 function taxRows(){ var year = $("#fa30Yr").value, out = [["Tax year", "Property", "View", "Line", "Item", "Amount"]], sampleOnly = !bookingsAll().some(function(b){ return !b.sample; }) && !expensesAll().some(function(x){ return !x.sample; });
   props().forEach(function(p){ var o = taxFor(p.id, year); if (!o.stays && !o.billsTot && !o.miles) return;
@@ -8816,10 +8964,10 @@ $("#fa30MiForm").addEventListener("submit", function(e){ e.preventDefault(); var
   if (irsRate(d) == null && !(own > 0)) { H.showToast("Type a rate per mile for this date."); $("#fa30MiRate").focus(); return; }
   var st = S(); if (!Array.isArray(st.mileage)) st.mileage = []; var t = { id:"mi-" + Date.now(), date:d, miles:mi, purpose:$("#fa30MiWhy").value.trim(), sample:false };
   var pid = $("#fa30MiProp").value; if (pid && pid !== H.PRIMARY) t.propId = pid; if (irsRate(d) == null) t.rate = own;
-  st.mileage.push(t); H.persist(); $("#fa30MiMiles").value = ""; $("#fa30MiWhy").value = ""; $("#fa30MiRate").value = ""; miPreview(); renderTrips(); renderTax();
-  H.showToast("Trip added: " + mi + " miles, " + fm(tripValue(t)) + ".", function(){ var s2 = S(); s2.mileage = (s2.mileage || []).filter(function(x){ return x.id !== t.id; }); H.persist(); renderTrips(); renderTax(); }); });
+  st.mileage.push(t); H.persist(); dirty(); $("#fa30MiMiles").value = ""; $("#fa30MiWhy").value = ""; $("#fa30MiRate").value = ""; miPreview(); renderTrips(); renderTax();
+  H.showToast("Trip added: " + mi + " miles, " + fm(tripValue(t)) + ".", function(){ var s2 = S(); s2.mileage = (s2.mileage || []).filter(function(x){ return x.id !== t.id; }); H.persist(); dirty(); renderTrips(); renderTax(); }); });
 tax.addEventListener("click", function(e){ var b = e.target.closest("[data-fa30rmtrip]"); if (!b) return; var st = S(), id = b.getAttribute("data-fa30rmtrip"), old = (st.mileage || []).slice();
-  st.mileage = old.filter(function(x){ return x.id !== id; }); H.persist(); renderTrips(); renderTax(); H.showToast("Trip deleted.", function(){ S().mileage = old; H.persist(); renderTrips(); renderTax(); }); });
+  st.mileage = old.filter(function(x){ return x.id !== id; }); H.persist(); dirty(); renderTrips(); renderTax(); H.showToast("Trip deleted.", function(){ S().mileage = old; H.persist(); dirty(); renderTrips(); renderTax(); }); });
 
 /* ---------- 5b. Owner statement for co-hosts (one property, one month, one printable page) ---------- */
 var own = D.createElement("div"); own.className = "card no-print"; own.id = "fa30Own";
@@ -8853,6 +9001,95 @@ $("#fa30OwPrint").addEventListener("click", function(){ var o = ownerCalc(); if 
   /* the owner gets a plain page: no FiledAwayCo name on it */
   var f = $$('iframe[data-fa26pv]').pop(); try { var s = f && f.contentDocument.querySelector("p.s"); if (s) s.textContent = "Printed " + new Date().toLocaleDateString("en-US"); } catch(e){} });
 
+/* ---------- 5c. Payouts check: every payout, the reservations that make it up, the difference to the cent (v30b) ---------- */
+var payC = D.createElement("div"); payC.className = "card no-print"; payC.id = "fa30Pay";
+var PFK = "fa30_host_payfilter";
+payC.innerHTML = '<h2>Payouts check</h2><p class="cap" style="margin:0 0 10px">Each payout you imported or typed, with the stays it pays for and the difference to the cent. Stays are matched to a payout by their paid-on date (and platform). Imports add to the same list month after month, and a row already here is never counted twice.</p>' +
+  '<div class="bk-view" role="group" aria-label="Which payouts to show" style="margin:0 0 10px"><button type="button" class="chip-btn" data-fa30pf="all" aria-pressed="true">All payouts</button><button type="button" class="chip-btn" data-fa30pf="bad" aria-pressed="false">Only the ones that don’t match</button></div>' +
+  '<div id="fa30PayOut" aria-live="polite"></div>' +
+  '<details class="bk-grp" id="fa30PayAddW" style="margin-top:10px"><summary><b>Add a payout by hand</b><span class="cap">a bank deposit or a direct payment</span></summary>' +
+  '<form id="fa30PayForm" class="grid2" novalidate><label class="field"><span class="l">Payout date</span><span class="inp-wrap"><input type="date" id="fa30PayDate"></span></label>' +
+  '<label class="field"><span class="l">Amount received ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30PayAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"></span></label>' +
+  '<label class="field"><span class="l">Platform (as on your bookings)</span><span class="inp-wrap"><input id="fa30PayPlat" placeholder="e.g. Vrbo or Direct" autocomplete="off"></span><span class="h">Matches stays with that platform and the same paid-on date. Leave blank to match any platform.</span></label>' +
+  '<div style="display:flex;align-items:flex-end"><button type="submit" class="btn full" id="fa30PayAdd">Add payout</button></div></form></details>';
+var impCard2 = $("#csvFile") && $("#csvFile").closest(".card"); if (impCard2) impCard2.parentNode.insertBefore(payC, impCard2.nextSibling);
+var payFilter = lsG(PFK) === "bad" ? "bad" : "all";
+function payoutsAll(){ return H.getPayouts(); }
+function expectedOf(b){ var c = H.calcBooking(b); return (b.payAmt != null && isFinite(+b.payAmt)) ? r2(+b.payAmt) : r2(c.totalGross - c.fee); }
+function payRows(){ var bs = bookingsAll(), byDate = {};
+  bs.forEach(function(b){ if (b.paidOn) (byDate[b.paidOn] = byDate[b.paidOn] || []).push(b); });
+  return payoutsAll().slice().sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).map(function(p){
+    var cand = (byDate[p.date] || []).filter(function(b){ if (p.src) return (b.src || "") === p.src; if (p.plat) return H.calcBooking(b).platform.toLowerCase() === String(p.plat).toLowerCase(); return true; });
+    var sum = r2(cand.reduce(function(a, b){ return a + expectedOf(b); }, 0)), diff = r2(p.amount - sum), st;
+    if (!cand.length) st = { k:"none", t:"No reservations found" }; else if (Math.abs(diff) < 0.005) st = { k:"ok", t:"Matches" }; else if (diff < 0) st = { k:"short", t:"Short by " + fm(-diff) }; else st = { k:"over", t:"Over by " + fm(diff) };
+    return { p:p, list:cand, sum:sum, diff:diff, st:st }; }); }
+function renderPay(){ var out = $("#fa30PayOut"); if (!out) return;
+  $$("[data-fa30pf]", payC).forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-fa30pf") === payFilter)); });
+  var R = payRows(), bad = R.filter(function(r){ return r.st.k !== "ok"; }), show = payFilter === "bad" ? bad : R;
+  if (!R.length) { out.innerHTML = '<p class="cap" style="margin:0">No payouts yet. Import a transaction file that has payout rows, map a payouts file with Map the columns myself, or add one by hand below.</p>'; return; }
+  out.innerHTML = '<p class="cap" style="margin:0 0 8px" id="fa30PaySum"><b>' + (R.length - bad.length) + ' of ' + R.length + ' payouts match.</b>' + (bad.length ? ' ' + bad.length + (bad.length === 1 ? ' needs' : ' need') + ' a look.' : '') + ' Short means you were paid less than the stays add up to; over means more.</p>' +
+    (show.length ? show.slice(0, 60).map(function(r){ var p = r.p, cls = r.st.k === "ok" ? "good" : (r.st.k === "none" ? "warn" : "alert");
+      return '<details class="bk-grp" data-fa30po="' + esc(p.id) + '"><summary><b>' + esc(p.date) + ' · ' + fm(p.amount) + '</b><span class="tag ' + cls + '">' + esc(r.st.t) + '</span><span class="cap">' + (p.plat || (p.src === "airbnb" ? "Airbnb" : "")) + (p.ref ? ' · ' + esc(p.ref) : '') + ' · ' + r.list.length + ' stay' + (r.list.length === 1 ? '' : 's') + (p.sample ? ' · sample' : '') + '</span></summary>' +
+        (r.list.length ? r.list.map(function(b){ return '<div class="fa30-ln"><span>' + esc(b.name) + ' <small class="cap">check-in ' + esc(b.date) + '</small></span><span>' + fm(expectedOf(b)) + '</span></div>'; }).join("") : '<p class="cap" style="margin:4px 0">No stays have a paid-on date of ' + esc(p.date) + (p.plat ? ' for ' + esc(p.plat) : '') + '. The file with those stays may not be imported yet.</p>') +
+        '<div class="fa30-ln tot"><span>Stays add up to</span><span>' + fm(r.sum) + '</span></div><div class="fa30-ln"><span>Payout received</span><span>' + fm(p.amount) + '</span></div><div class="fa30-ln tot"><span>Difference</span><span>' + (r.diff < 0 ? '−' : (r.diff > 0 ? '+' : '')) + fm(Math.abs(r.diff)) + '</span></div>' +
+        '<button type="button" class="btn sec" data-fa30rmpay="' + esc(p.id) + '" style="min-height:44px;margin-top:6px">Delete this payout</button></details>'; }).join("") + (show.length > 60 ? '<p class="cap">Showing the newest 60.</p>' : '')
+    : '<p class="cap" style="margin:0">Every payout matches.</p>'); }
+payC.addEventListener("click", function(e){ var f = e.target.closest("[data-fa30pf]"); if (f) { payFilter = f.getAttribute("data-fa30pf"); lsS(PFK, payFilter); renderPay(); return; }
+  var rm = e.target.closest("[data-fa30rmpay]"); if (rm) { var st = S(), id = rm.getAttribute("data-fa30rmpay"), old = (st.payouts || []).slice(); st.payouts = old.filter(function(x){ return x.id !== id; }); H.persist(); renderPay(); H.showToast("Payout deleted.", function(){ S().payouts = old; H.persist(); renderPay(); }); } });
+$("#fa30PayDate").value = H.todayISO();
+$("#fa30PayForm").addEventListener("submit", function(e){ e.preventDefault(); var d = H.toISODate($("#fa30PayDate").value), a = H.parseMoneyStrict($("#fa30PayAmt").value);
+  if (!/^\d{4}-\d\d-\d\d$/.test(d)) { H.showToast("Pick the payout date."); $("#fa30PayDate").focus(); return; }
+  if (a == null || a <= 0) { H.showToast("Type the amount received, like 519.67."); $("#fa30PayAmt").focus(); return; }
+  var st = S(); if (!Array.isArray(st.payouts)) st.payouts = []; var plat = $("#fa30PayPlat").value.trim();
+  if (st.payouts.some(function(q){ return q.date === d && Math.abs(q.amount - a) < 0.005 && String(q.plat || "").toLowerCase() === plat.toLowerCase(); })) { H.showToast("That payout is already here."); return; }
+  var p = { id:"po-" + Date.now(), date:d, amount:r2(a), src:"", ref:"", plat:plat, sample:false }; st.payouts.push(p); H.persist(); $("#fa30PayAmt").value = ""; renderPay();
+  H.showToast("Payout added: " + fm(p.amount) + " on " + d + ".", function(){ var s2 = S(); s2.payouts = (s2.payouts || []).filter(function(x){ return x.id !== p.id; }); H.persist(); renderPay(); }); });
+
+/* ---------- 5d. Map the columns myself: any platform's CSV, mapping remembered per file layout (v30b). No platform's column names are built in here. ---------- */
+var MAPK = "fa30_host_maps";
+var mapC = D.createElement("div"); mapC.id = "fa30Map"; mapC.className = "fa30-map";
+mapC.innerHTML = '<button type="button" class="btn sec full" id="fa30MapOpen" style="margin-top:10px">Map the columns myself (any platform)</button><div id="fa30MapBox" hidden></div>';
+var pasteGo = $("#csvPasteGo"); if (pasteGo) pasteGo.parentNode.insertBefore(mapC, pasteGo.nextSibling);
+var BF = [["date", "Check-in date", 1], ["name", "Guest or booking name", 0], ["ref", "Reservation code", 0], ["nights", "Nights", 0], ["gross", "Amount guest paid for the stay (with cleaning fee)", 1], ["clean", "Cleaning fee charged (if a separate column)", 0], ["fee", "Platform fee (amount)", 0], ["pay", "Payout for this stay", 0], ["paidOn", "Paid-on date (the payout it was part of)", 0]];
+var PF = [["date", "Payout date", 1], ["amount", "Amount paid out", 1], ["ref", "Payout reference", 0]];
+function mapText(){ var ta = $("#csvPaste"), t = ta && ta.value.trim() ? ta.value : H.lastCsv(); if (t && t.indexOf("\t") >= 0) t = t.split(/\r?\n/).map(function(l){ return l.split("\t").map(H.csvCell).join(","); }).join("\n"); return t || ""; }
+function layoutKey(head){ return head.map(function(h){ return String(h).trim().toLowerCase(); }).join("|"); }
+function readMaps(){ try { return JSON.parse(lsG(MAPK) || "{}") || {}; } catch(e){ return {}; } }
+function openMapper(){ var box = $("#fa30MapBox"), text = mapText(), rows = H.parseCSV(text);
+  if (rows.length < 2) { box.hidden = false; box.innerHTML = '<p class="fa30-flag">Paste your rows in the box above, or choose a file, first. The first row must be the column names.</p>'; return; }
+  var head = rows[0], key = layoutKey(head), saved = readMaps()[key] || {}, kind = saved.kind || "bookings";
+  var opts = function(sel){ return '<option value="">Not in this file</option>' + head.map(function(h, i){ return '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + esc(String(h).trim() || ("Column " + (i + 1))) + ' (e.g. ' + esc(String(rows[1][i] == null ? "" : rows[1][i]).slice(0, 18)) + ')</option>'; }).join(""); };
+  var fieldsHtml = function(list){ return list.map(function(f){ return '<label class="field"><span class="l">' + esc(f[1]) + (f[2] ? ' *' : '') + '</span><span class="inp-wrap"><select data-fa30map="' + f[0] + '">' + opts(saved.cols ? saved.cols[f[0]] : "") + '</select></span></label>'; }).join(""); };
+  box.hidden = false;
+  box.innerHTML = '<div class="fa30-ex"><b>Match each item to a column in your file</b> (' + (rows.length - 1) + ' rows, ' + head.length + ' columns).' + (readMaps()[key] ? ' <span class="tag good">Remembered from last time</span>' : '') +
+    '<div class="fa30-seg" role="group" aria-label="What these rows are" style="margin-top:8px"><button type="button" data-fa30kind="bookings" aria-pressed="' + (kind === "bookings") + '">These rows are stays</button><button type="button" data-fa30kind="payouts" aria-pressed="' + (kind === "payouts") + '">These rows are payouts</button></div>' +
+    '<div id="fa30MapB"' + (kind === "bookings" ? '' : ' hidden') + '><label class="field"><span class="l">Platform name for these stays</span><span class="inp-wrap"><input id="fa30MapPlat" value="' + esc(saved.plat || "") + '" placeholder="e.g. Vrbo, Direct, Hipcamp" autocomplete="off"></span></label><div class="grid2">' + fieldsHtml(BF) + '</div>' +
+    '<label class="field"><span class="l">No fee column? Fee % to use (optional)</span><span class="inp-wrap"><input id="fa30MapPct" inputmode="decimal" value="' + esc(saved.pct || "") + '" placeholder="Your own rate"></span></label></div>' +
+    '<div id="fa30MapP"' + (kind === "payouts" ? '' : ' hidden') + '><div class="grid2">' + fieldsHtml(PF) + '</div><label class="field"><span class="l">Platform for these payouts (optional)</span><span class="inp-wrap"><input id="fa30MapPPlat" value="' + esc(saved.pplat || "") + '" placeholder="e.g. Vrbo" autocomplete="off"></span></label></div>' +
+    '<div class="btn-row"><button type="button" class="btn" id="fa30MapGo">Preview with these columns</button><button type="button" class="btn sec" id="fa30MapClose">Close</button></div></div>';
+  box.__rows = rows; box.__key = key; box.__kind = kind; }
+function mapCols(){ var c = {}; $$("[data-fa30map]", mapC).forEach(function(s){ if (s.closest("[hidden]")) return; if (s.value !== "") c[s.getAttribute("data-fa30map")] = +s.value; }); return c; }
+function runMapper(){ var box = $("#fa30MapBox"), rows = box.__rows, kind = box.__kind, c = mapCols(), need = (kind === "bookings" ? BF : PF).filter(function(f){ return f[2] && c[f[0]] == null; });
+  if (need.length) { H.showToast("Pick a column for: " + need.map(function(f){ return f[1]; }).join(", ") + "."); return; }
+  var M = readMaps(); M[box.__key] = { kind:kind, cols:c, plat:($("#fa30MapPlat") || {}).value || "", pct:($("#fa30MapPct") || {}).value || "", pplat:($("#fa30MapPPlat") || {}).value || "" }; lsS(MAPK, JSON.stringify(M));
+  var get = function(r, k){ return c[k] == null ? "" : r[c[k]]; }, money = function(v){ var s2 = String(v == null ? "" : v).replace(/[^\d.,()\-]/g, "").replace(/,/g, ""); return H.parseMoneyStrict(s2); }, bad = 0, res = { rows:[], payouts:[], skipped:0, source:"", error:null };
+  if (kind === "payouts") { var pp = M[box.__key].pplat.trim();
+    rows.slice(1).forEach(function(r){ var d = H.toISODate(get(r, "date")), a = money(get(r, "amount")); if (!/^\d{4}-\d\d-\d\d$/.test(d) || a == null) { bad++; return; } res.payouts.push({ date:d, amount:r2(Math.abs(a)), ref:String(get(r, "ref") || "").trim(), src:"", plat:pp }); });
+  } else { var plat = M[box.__key].plat.trim() || "Other", pct = H.parseMoneyStrict(M[box.__key].pct), known = { "airbnb":1, "booking.com":1 };
+    rows.slice(1).forEach(function(r){ var d = H.toISODate(get(r, "date")), g = money(get(r, "gross")); if (!/^\d{4}-\d\d-\d\d$/.test(d) || g == null) { bad++; return; }
+      var cl = c.clean != null ? (money(get(r, "clean")) || 0) : 0, fee = c.fee != null ? money(get(r, "fee")) : null, pay = c.pay != null ? money(get(r, "pay")) : null, nt = Math.max(1, Math.floor(+String(get(r, "nights")).replace(/[^\d.]/g, "") || 1)), ref = String(get(r, "ref") || "").trim(), nm = String(get(r, "name") || "").trim() || (plat + " " + (ref || d));
+      var row = { name:nm, date:d, nights:nt, gross:r2(Math.max(0, Math.abs(g) - Math.abs(cl))), cleanIn:r2(Math.abs(cl)), model:"other", plat:plat, ref:ref, src:"map:" + plat.toLowerCase(), rowType:"Stay", isSummary:false };
+      if (fee != null) row.feeAmt = r2(Math.abs(fee)); else if (pct != null) row.feePct = pct;
+      if (pay != null) row.payAmt = r2(pay); if (c.paidOn != null) { var po = H.toISODate(get(r, "paidOn")); if (/^\d{4}-\d\d-\d\d$/.test(po)) row.paidOn = po; }
+      res.rows.push(row); });
+    res.source = plat; }
+  res.skipped = bad; H.showDraftRes(res, true); var rb = $("#csvReviewBox"); if (rb) rb.scrollIntoView({ block:"nearest" }); }
+mapC.addEventListener("click", function(e){ var t = e.target;
+  if (t.closest("#fa30MapOpen")) { openMapper(); return; }
+  if (t.closest("#fa30MapClose")) { $("#fa30MapBox").hidden = true; return; }
+  var k = t.closest("[data-fa30kind]"); if (k) { var box = $("#fa30MapBox"); box.__kind = k.getAttribute("data-fa30kind"); $$("[data-fa30kind]", mapC).forEach(function(b){ b.setAttribute("aria-pressed", String(b === k)); }); $("#fa30MapB").hidden = box.__kind !== "bookings"; $("#fa30MapP").hidden = box.__kind !== "payouts"; return; }
+  if (t.closest("#fa30MapGo")) runMapper(); });
+
 /* ---------- 6. Currency symbol (display only) ---------- */
 var expCard = $("#exportCsvBtn") && $("#exportCsvBtn").closest(".card");
 var curC = D.createElement("div"); curC.className = "card no-print"; curC.id = "fa30Cur";
@@ -8882,7 +9119,7 @@ D.addEventListener("click", function(e){ var t = e.target.closest && e.target.cl
   setTimeout(function(){ var ta = $("#csvPaste"); if (ta) { (ta.closest(".card") || ta).scrollIntoView({ block:"start" }); try { ta.focus({ preventScroll:true }); } catch(y){} } }, 350); }, true);
 
 /* ---------- refresh when the app redraws ---------- */
-var rt = null; function refresh(){ clearTimeout(rt); rt = setTimeout(function(){ try { renderIns(); renderTax(); renderOwner(); fillMiProps(); renderTrips(); miPreview(); } catch(e){ if (window.console) console.warn("fa30", e); } }, 80); }
+var rt = null; function refresh(){ clearTimeout(rt); rt = setTimeout(function(){ try { dirty(); renderIns(); renderTax(); renderOwner(); renderPay(); fillMiProps(); renderTrips(); miPreview(); } catch(e){ if (window.console) console.warn("fa30", e); } }, 80); }
 ["#bkList", "#expList", "#dNet", "#propSelect", "#monthlyTotalsBox"].forEach(function(s){ var n = $(s); if (n) try { new MutationObserver(refresh).observe(n, { childList:true, subtree:true, characterData:true }); } catch(e){} });
 D.addEventListener("change", function(e){ if (e.target && e.target.id === "propSelect") refresh(); });
 refresh();
