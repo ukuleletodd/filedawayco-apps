@@ -31,7 +31,7 @@ html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-famil
 .wm-t span{display:block;font-size:12px;color:var(--muted)}
 .banner{background:var(--warn-bg);border:1px solid var(--input-border);color:var(--warn-ink);border-radius:var(--radius-sm);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:14px}
 .banner button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--warn-ink);background:#fff;color:var(--warn-ink);font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;flex:none}
-.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--cream);padding:5px;border-radius:12px;margin-bottom:16px}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--cream);padding:5px;border-radius:12px;margin-bottom:16px}
 .tabbar button{min-height:46px;border:0;border-radius:9px;background:transparent;color:var(--brand);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;padding:6px 4px;display:flex;align-items:center;justify-content:center;text-align:center}
 .tabbar button[aria-current="page"]{background:var(--brand);color:#fff}
 h1{font-family:var(--font-display);font-size:24px;line-height:1.2;color:var(--brand);margin:0 0 6px}
@@ -150,6 +150,34 @@ html.faa-on.faa-det .toast{bottom:calc(var(--faa-nav,68px) + 14px + env(safe-are
 .fa30-tbl th{font-size:12.5px;color:var(--muted);font-weight:700}
 .fa30-tbl td.r,.fa30-tbl th.r{text-align:right;white-space:nowrap}
 .fa30-tag-good{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--good-bg);color:var(--good-ink);font-size:12px;font-weight:800}
+/* v30b: lock screen, photo thumbnails, dialogs */
+html.fa30-locked,html.fa30-locked body{overflow:hidden!important}
+#fa30Lock{position:fixed;inset:0;z-index:2147483600;background:var(--paper);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:block!important}
+#fa30Lock[hidden]{display:none!important}
+/* v30b: the Home view hides every other body child; these two must stay visible there (two ids out-rank that rule) */
+html body>div#fa30Lock#fa30Lock:not([hidden]){display:block!important}
+html body>div.fa30-ov:not(#fa30n1):not(#fa30n2){display:flex!important}
+.fa30-lk-in{max-width:360px;margin:0 auto;padding:28px 16px 32px;text-align:center}
+.fa30-lk-in h2{margin:10px 0 6px}
+.fa30-lk-in .field,.fa30-lk-in .warn-box{text-align:left}
+.fa30-lk-mark{margin:0 auto}
+.fa30-dots{display:flex;justify-content:center;gap:12px;margin:14px 0 16px}
+.fa30-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand);display:block}
+.fa30-dots i.on{background:var(--brand)}
+.fa30-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fa30-key{min-height:60px;min-width:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--brand);font:inherit;font-size:24px;font-weight:700;cursor:pointer}
+.fa30-key.sm{font-size:15px}
+.fa30-key:active{background:var(--good-bg)}
+.fa30-key:disabled{opacity:.45}
+.fa30-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fa30-thumbs:empty{display:none}
+.fa30-th{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:44px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:12px;color:var(--brand);font-weight:700}
+.fa30-th img{width:56px;height:56px;object-fit:cover;border-radius:6px;display:block}
+.fa30-ov{position:fixed;inset:0;z-index:2147483500;background:rgba(20,28,40,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.fa30-ov-in{background:var(--paper);border-radius:var(--radius);padding:18px 16px;max-width:520px;width:100%;max-height:100%;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.fa30-big{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;border-radius:10px}
+[data-fa30photo][aria-disabled="true"]{opacity:.7}
+@media(max-width:559px){#shiftList .row-card>div:first-child{flex:1 1 100%}#shiftList .row-card>.row-actions{width:100%}}
 .hero .fa30-aside-hero{margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.12);font-size:13px;color:#E4E9F0;line-height:1.4}
 </style>
 <style id="fa-name-title">.wm-t b,.wm-text b{font-size:19px;font-weight:800;line-height:1.12;letter-spacing:-.2px;white-space:normal}</style>
@@ -828,6 +856,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     <button type="button" data-tab="calc" aria-current="page"><span>Shift Calc</span></button>
     <button type="button" data-tab="log"><span>Shift Log</span></button>
     <button type="button" data-tab="split"><span>Split Tools</span></button>
+    <button type="button" data-tab="set"><span>Settings</span></button><!-- v30b -->
   </nav>
 
   <!-- TAB 1: SHIFT & TIP-OUT CALCULATOR -->
@@ -1067,6 +1096,34 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       </div>
       <div id="bsWarnBox"></div>
       <div class="note-box num" id="bsOut"></div>
+    </div>
+  </section>
+
+  <!-- v30b: TAB 4: SETTINGS (reminder, privacy lock, photos) -->
+  <section class="pane" id="pane-set" aria-label="Settings">
+    <h1>Settings</h1>
+
+    <div class="card" id="fa30Rem">
+      <h2>Remind me to log my shift</h2>
+      <p class="cap" style="margin:0 0 8px">A web page cannot alert you while it is closed, so this makes a calendar file. Open it and your phone adds a repeating reminder to its own calendar.</p>
+      <span class="l" style="display:block;font-size:13.5px;font-weight:700;color:var(--brand);margin-bottom:4px">Days</span>
+      <div class="chips" role="group" aria-label="Reminder days" id="fa30RemDays"></div>
+      <p class="cap" id="fa30RemHint" style="margin:-4px 0 8px"></p>
+      <label class="field"><span class="l">Time</span><span class="inp-wrap"><input type="time" id="fa30RemTime" value="22:30"></span></label>
+      <button type="button" class="btn full" id="fa30RemBtn" style="margin-top:10px">Download calendar reminder (.ics)</button>
+      <p class="note-box" style="font-size:13px">The reminder lives in your phone's calendar, not in this app. To stop it, open your calendar, find "Log my shift - True Hourly" and delete the event (choose all future events).</p>
+    </div>
+
+    <div class="card" id="fa30LockCard">
+      <h2>Privacy lock</h2>
+      <div id="fa30LockBox"></div>
+    </div>
+
+    <div class="card" id="fa30PhotoCard">
+      <h2>Shift photos</h2>
+      <p class="cap" style="margin:0 0 8px">Add up to 2 photos to a shift in Shift Log (a receipt or a checkout slip). They are made smaller and kept only on this device.</p>
+      <p class="num" id="fa30PhotoUse" style="margin:0 0 8px;font-weight:700"></p>
+      <button type="button" class="btn sec full" id="fa30PhotoClear">Remove all photos</button>
     </div>
   </section>
 
@@ -1672,13 +1729,16 @@ function renderLog(){
       var extraCosts = [];
       if (Number(s.ccFee) > 0) extraCosts.push("CC fee " + fmt$(s.ccFee));
       if (Number(s.costs) > 0) extraCosts.push("costs " + fmt$(s.costs));
+      if (Number(s.shared) > 0) extraCosts.push("shared to you +" + fmt$(s.shared)); /* v30 */
       return '<div class="row-card"><div style="min-width:0;flex:1"><b class="num">' + esc(s.date) + '</b> · ' + s.hours + 'h · <b>' + fmt$(hr) + '/hr</b>' +
         (s.shiftType ? ' <span class="tag">' + esc(s.shiftType) + '</span>' : '') +
         (s.jobName ? ' <span class="tag">' + esc(s.jobName) + '</span>' : '') +
         (s.sample ? ' <span class="tag warn">Sample</span>' : '') +
         '<div class="cap num">Net tips ' + fmt$(s.netTips) + ' (tip-out ' + fmt$(s.tipOut) + (extraCosts.length ? ', ' + extraCosts.join(', ') : '') + ') · Take-home <b>' + fmt$(s.total) + '</b></div>' +
-        (s.note ? '<div class="cap" style="margin-top:2px">' + esc(s.note) + '</div>' : '') + '</div>' +
+        (s.note ? '<div class="cap" style="margin-top:2px">' + esc(s.note) + '</div>' : '') +
+        (s.sample ? '' : '<div class="fa30-thumbs" data-fa30thumbs="' + esc(s.id) + '"></div>') + '</div>' + /* v30b: photo thumbnails */
         '<div class="row-actions">' +
+        (s.sample ? '' : '<button type="button" class="btn sec" data-fa30photo="' + esc(s.id) + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Add photo</button>') +
         '<button type="button" class="btn sec" data-editsh="' + idx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Edit</button>' +
         '<button type="button" class="btn sec" data-delsh="' + idx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Delete</button></div></div>';
     }).join("");
@@ -1686,6 +1746,7 @@ function renderLog(){
 
   renderLogCharts(shown);
   fa30RenderPay(); fa30RenderAside(); /* v30 */
+  fa30FillThumbs(); fa30RenderSettings(); /* v30b */
 
   var realS = state.shifts.filter(function(s){ return !s.sample; });
   var isSamplePrint = !realS.length && state.shifts.length > 0;
@@ -2045,6 +2106,7 @@ document.addEventListener("click", function(e){
     var nout = parseNumStrict(document.getElementById("esTipOut").value);
     var nccRaw = (document.getElementById("esCcFee").value || "").trim();
     var ncostRaw = (document.getElementById("esCosts").value || "").trim();
+    var nshRaw = (document.getElementById("esShared").value || "").trim(); var nsh = nshRaw === "" ? 0 : parseNumStrict(nshRaw); /* v30 */
     var ncc = nccRaw === "" ? 0 : parseNumStrict(nccRaw);
     var ncost = ncostRaw === "" ? 0 : parseNumStrict(ncostRaw);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(nd)) { showToast("Pick a valid shift date."); return; }
@@ -2370,7 +2432,424 @@ document.addEventListener("click", function(e){
 });
 var FA30_IMPORT_MORE = 2; /* index of the Import item in the Home "more" list (faa-products) */
 
-window.__TH30 = { payCalc:fa30PayCalc, asideCalc:fa30AsideCalc, asideOf:fa30AsideOf, weeks:fa30Weeks, jobs:fa30Jobs, parseRows:fa30ParseRows, colMap:fa30ColMap };
+/* ===== v30b: calendar reminder (.ics), privacy lock, shift photos (IndexedDB) ===== */
+var FA30_LOCK_KEY = "fa30_th_lock_v1", FA30_DBN = "fa30_true_hourly_photos", FA30_PHOTO_MAX = 2;
+function fa30P2(n){ return String(n).padStart(2, "0"); }
+
+/* ---- reminder: an .ics file the phone's calendar keeps (a closed page cannot alert) ---- */
+var FA30_DAYS = [{ c:"MO", s:"Mon", d:1 }, { c:"TU", s:"Tue", d:2 }, { c:"WE", s:"Wed", d:3 }, { c:"TH", s:"Thu", d:4 }, { c:"FR", s:"Fri", d:5 }, { c:"SA", s:"Sat", d:6 }, { c:"SU", s:"Sun", d:0 }];
+function fa30RemPattern(list, today){
+  // a "usual shift day" is a weekday you worked in at least 2 different weeks of the last 8 weeks
+  var t = parseISO(today || todayISO()); t.setDate(t.getDate() - 56); var cut = localISO(t), by = {};
+  (list || []).forEach(function(s){ if (!s.date || s.date < cut) return; var d = parseISO(s.date); if (!d) return; (by[d.getDay()] = by[d.getDay()] || {})[fa30Monday(s.date)] = 1; });
+  return FA30_DAYS.filter(function(x){ return by[x.d] && Object.keys(by[x.d]).length >= 2; }).map(function(x){ return x.c; });
+}
+function fa30RemCfg(){
+  var r = state.rem && typeof state.rem === "object" ? state.rem : null;
+  if (r && Array.isArray(r.days) && r.days.length) return { days:r.days.slice(), time:/^\d{2}:\d{2}$/.test(r.time || "") ? r.time : "22:30", src:"saved" };
+  var pat = fa30RemPattern(state.shifts);
+  return { days:pat.length ? pat : FA30_DAYS.map(function(x){ return x.c; }), time:(r && /^\d{2}:\d{2}$/.test(r.time || "")) ? r.time : "22:30", src:pat.length ? "log" : "daily" };
+}
+function fa30IcsEsc(t){ return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+function fa30IcsFold(line){ var out = [], s = line; while (s.length > 74) { out.push(s.slice(0, 74)); s = " " + s.slice(74); } out.push(s); return out.join("\r\n"); }
+function fa30Ics(days, time, now){
+  now = now || new Date();
+  var m = /^(\d{1,2}):(\d{2})$/.exec(time || "") || [0, "22", "30"], all = !days.length || days.length === 7;
+  var st = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2], 0);
+  for (var i = 0; i < 8; i++) { var code = FA30_DAYS.filter(function(x){ return x.d === st.getDay(); })[0].c; if ((all || days.indexOf(code) >= 0) && st > now) break; st.setDate(st.getDate() + 1); }
+  var loc = function(d){ return d.getFullYear() + fa30P2(d.getMonth() + 1) + fa30P2(d.getDate()) + "T" + fa30P2(d.getHours()) + fa30P2(d.getMinutes()) + "00"; };
+  var utc = function(d){ return d.getUTCFullYear() + fa30P2(d.getUTCMonth() + 1) + fa30P2(d.getUTCDate()) + "T" + fa30P2(d.getUTCHours()) + fa30P2(d.getUTCMinutes()) + fa30P2(d.getUTCSeconds()) + "Z"; };
+  var order = FA30_DAYS.filter(function(x){ return days.indexOf(x.c) >= 0; }).map(function(x){ return x.c; });
+  var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FiledAwayCo//True Hourly//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "UID:true-hourly-log-reminder-" + now.getTime() + "-filedawayco", "DTSTAMP:" + utc(now), "DTSTART:" + loc(st), "DURATION:PT10M",
+    all ? "RRULE:FREQ=DAILY" : "RRULE:FREQ=WEEKLY;BYDAY=" + order.join(","),
+    "SUMMARY:Log my shift - True Hourly",
+    "DESCRIPTION:" + fa30IcsEsc("Open True Hourly and save this shift: hours, wage, cash and card tips. This reminder lives in your calendar, not in the app. To stop it, delete this event (all future events)."),
+    "TRANSP:TRANSPARENT", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Log my shift in True Hourly", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"];
+  return L.map(fa30IcsFold).join("\r\n") + "\r\n";
+}
+function fa30RenderRem(){
+  var box = document.getElementById("fa30RemDays"); if (!box) return;
+  var c = fa30RemCfg();
+  box.innerHTML = FA30_DAYS.map(function(x){ return '<button type="button" class="chip-btn" data-fa30remday="' + x.c + '" aria-pressed="' + (c.days.indexOf(x.c) >= 0) + '">' + x.s + '</button>'; }).join("");
+  var full = FA30_DAYS.filter(function(x){ return c.days.indexOf(x.c) >= 0; }).map(function(x){ return x.s; });
+  document.getElementById("fa30RemHint").textContent = c.src === "log" ? "Picked from your log: you usually work " + full.join(", ") + ". Change them if you like."
+    : c.src === "daily" ? "No regular pattern in your log yet, so every day is picked. Change them if you like." : (c.days.length === 7 ? "Every day." : "Your days: " + full.join(", ") + ".");
+  var tm = document.getElementById("fa30RemTime"); if (document.activeElement !== tm) tm.value = c.time;
+}
+
+/* ---- privacy lock: keeps casual eyes out; not encryption. Only salted PBKDF2 hashes are stored, never the PIN or the word. ---- */
+function fa30Hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join(""); }
+function fa30LockOK(){ return !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues && window.TextEncoder); }
+function fa30Salt(){ var a = new Uint8Array(16); window.crypto.getRandomValues(a); return fa30Hex(a.buffer); }
+function fa30Hash(secret, saltHex, iter){
+  var salt = new Uint8Array(saltHex.match(/../g).map(function(h){ return parseInt(h, 16); }));
+  return window.crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveBits"]).then(function(k){
+    return window.crypto.subtle.deriveBits({ name:"PBKDF2", salt:salt, iterations:iter, hash:"SHA-256" }, k, 256); }).then(fa30Hex);
+}
+function fa30Word(w){ return String(w || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function fa30LockCfg(){ try { var o = JSON.parse(localStorage.getItem(FA30_LOCK_KEY) || "null"); return o && o.hash && o.salt && o.rhash ? o : null; } catch(e){ return null; } }
+function fa30LockSave(o){ try { if (o) localStorage.setItem(FA30_LOCK_KEY, JSON.stringify(o)); else localStorage.removeItem(FA30_LOCK_KEY); } catch(e){} }
+var fa30Lk = { on:false, pin:"", view:"pin", busy:false, wrong:0, waitUntil:0, erase:"" };
+function fa30LockEl(){
+  var el = document.getElementById("fa30Lock"); if (el) return el;
+  el = document.createElement("div"); el.id = "fa30Lock"; el.className = "no-print"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "True Hourly is locked"); el.hidden = true;
+  document.body.appendChild(el);
+  el.addEventListener("click", fa30LockClick);
+  return el;
+}
+function fa30LockRender(msg){
+  var el = fa30LockEl(), cfg = fa30LockCfg(); if (!cfg) return;
+  var head = '<div class="fa30-lk-in"><div class="mark fa30-lk-mark" aria-hidden="true">fa</div><h2>True Hourly is locked</h2>';
+  if (fa30Lk.view === "pin") {
+    var dots = ""; for (var i = 0; i < cfg.len; i++) dots += '<i class="' + (i < fa30Lk.pin.length ? "on" : "") + '"></i>';
+    var keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "del"].map(function(k){
+      return '<button type="button" class="fa30-key' + (k.length > 1 ? " sm" : "") + '" data-lk="k' + k + '"' + (fa30Lk.busy ? " disabled" : "") + '>' + (k === "clear" ? "Clear" : k === "del" ? "Delete" : k) + '</button>'; }).join("");
+    el.innerHTML = head + '<p class="cap" id="fa30LkMsg" role="status">' + esc(msg || ("Enter your " + cfg.len + "-digit PIN.")) + '</p><div class="fa30-dots" aria-label="' + fa30Lk.pin.length + ' of ' + cfg.len + ' digits entered">' + dots + '</div>' +
+      '<div class="fa30-keys">' + keys + '</div><button type="button" class="btn sec full" data-lk="forgot" style="margin-top:12px">Forgot PIN?</button></div>';
+  } else if (fa30Lk.view === "rec") {
+    el.innerHTML = head + '<label class="field"><span class="l">Recovery word</span><span class="inp-wrap"><input id="fa30LkWord" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="The word you chose"></span></label>' +
+      '<p class="cap" id="fa30LkMsg" role="status" style="margin:6px 0 10px">' + esc(msg || "Type the recovery word you chose when you set up the lock. It turns the lock off.") + '</p>' +
+      '<button type="button" class="btn full" data-lk="word">Unlock with recovery word</button><button type="button" class="btn sec full" data-lk="back" style="margin-top:10px">Back to PIN</button></div>';
+  } else {
+    var restore = fa30Lk.erase === "restore";
+    el.innerHTML = head + '<p class="cap" id="fa30LkMsg" role="status">' + esc(msg || "The recovery word did not match 3 times. To keep your shifts private, the app can only start again from here.") + '</p>' +
+      (fa30Lk.erase ? '<p class="warn-box" style="margin:8px 0">' + (restore ? "This erases True Hourly's data on this device, then asks for your backup file." : "This erases True Hourly's data on this device: shifts, settings and photos. It cannot be undone.") + '</p>' +
+        '<label class="field"><span class="l">Type ERASE to confirm</span><span class="inp-wrap"><input id="fa30LkErase" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ERASE"></span></label>' +
+        '<button type="button" class="btn full" data-lk="doerase" style="margin-top:10px">' + (restore ? "Erase, then restore from my backup" : "Erase this device's data") + '</button><button type="button" class="btn sec full" data-lk="nochoice" style="margin-top:10px">Back</button>'
+      : '<button type="button" class="btn full" data-lk="restore">Restore from a backup file</button><button type="button" class="btn sec full" data-lk="erase" style="margin-top:10px">Erase this device\'s data</button>') + '</div>';
+  }
+}
+function fa30InertRest(on){ Array.prototype.forEach.call(document.body.children, function(c){ if (c.id === "fa30Lock") return; if (on) c.setAttribute("inert", ""); else c.removeAttribute("inert"); }); }
+function fa30ShowLock(){
+  var cfg = fa30LockCfg(); if (!cfg || fa30Lk.on) return;
+  fa30Lk.on = true; fa30Lk.pin = ""; fa30Lk.view = (cfg.rfail || 0) >= 3 ? "erase" : "pin"; fa30Lk.erase = "";
+  try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch(e){}
+  fa30LockRender(); fa30LockEl().hidden = false; document.documentElement.classList.add("fa30-locked"); fa30InertRest(true);
+  /* parts of the app shell are added to the page after this script runs: keep them inert while locked */
+  if (!fa30Lk.mo && window.MutationObserver) { fa30Lk.mo = new MutationObserver(function(){ if (fa30Lk.on) { fa30InertRest(true); var el = document.getElementById("fa30Lock"); if (el && el.nextElementSibling) document.body.appendChild(el); } }); fa30Lk.mo.observe(document.body, { childList:true }); }
+}
+function fa30HideLock(){ fa30Lk.on = false; fa30Lk.pin = ""; var el = document.getElementById("fa30Lock"); if (el) { el.hidden = true; el.innerHTML = ""; } document.documentElement.classList.remove("fa30-locked"); fa30InertRest(false); }
+function fa30TryPin(){
+  var cfg = fa30LockCfg(); if (!cfg) { fa30HideLock(); return; }
+  fa30Lk.busy = true; fa30LockRender("Checking…");
+  fa30Hash(fa30Lk.pin, cfg.salt, cfg.iter || 120000).then(function(h){
+    fa30Lk.busy = false;
+    if (h === cfg.hash) { fa30Lk.wrong = 0; fa30HideLock(); return; }
+    fa30Lk.wrong++; fa30Lk.pin = "";
+    if (fa30Lk.wrong >= 5) { fa30Lk.waitUntil = Date.now() + 30000; fa30Lk.wrong = 0; fa30Lk.busy = true; fa30LockRender("Too many tries. Wait 30 seconds, then try again.");
+      setTimeout(function(){ fa30Lk.busy = false; if (fa30Lk.on && fa30Lk.view === "pin") fa30LockRender(); }, 30000); return; }
+    fa30LockRender("That PIN did not match. Try again.");
+  }, function(){ fa30Lk.busy = false; fa30LockRender("This browser could not check the PIN. Use Forgot PIN?"); });
+}
+function fa30LockClick(e){
+  var b = e.target.closest("[data-lk]"); if (!b) return; var a = b.getAttribute("data-lk"), cfg = fa30LockCfg();
+  if (a.charAt(0) === "k" && fa30Lk.view === "pin") {
+    if (fa30Lk.busy) return; var k = a.slice(1);
+    if (k === "clear") fa30Lk.pin = ""; else if (k === "del") fa30Lk.pin = fa30Lk.pin.slice(0, -1); else if (cfg && fa30Lk.pin.length < cfg.len) fa30Lk.pin += k;
+    fa30LockRender(); if (cfg && fa30Lk.pin.length === cfg.len) fa30TryPin();
+  } else if (a === "forgot") { fa30Lk.view = (cfg && (cfg.rfail || 0) >= 3) ? "erase" : "rec"; fa30LockRender(); var w = document.getElementById("fa30LkWord"); if (w) try { w.focus(); } catch(x){} }
+  else if (a === "back") { fa30Lk.view = "pin"; fa30LockRender(); }
+  else if (a === "word") {
+    var word = fa30Word((document.getElementById("fa30LkWord") || {}).value); if (!word || !cfg) return;
+    fa30Hash(word, cfg.rsalt, cfg.iter || 120000).then(function(h){
+      if (h === cfg.rhash) { fa30LockSave(null); fa30HideLock(); fa30RenderSettings(); showToast("The privacy lock is off. Set a new PIN in Settings if you want it."); return; }
+      cfg.rfail = (cfg.rfail || 0) + 1; fa30LockSave(cfg);
+      if (cfg.rfail >= 3) { fa30Lk.view = "erase"; fa30Lk.erase = ""; fa30LockRender(); return; }
+      fa30LockRender("That recovery word did not match (" + cfg.rfail + " of 3 tries)."); var w2 = document.getElementById("fa30LkWord"); if (w2) try { w2.focus(); } catch(x){}
+    });
+  }
+  else if (a === "restore" || a === "erase") { fa30Lk.erase = a; fa30LockRender(); var ce = document.getElementById("fa30LkErase"); if (ce) try { ce.focus(); } catch(x){} }
+  else if (a === "nochoice") { fa30Lk.erase = ""; fa30LockRender(); }
+  else if (a === "doerase") {
+    var typed = String((document.getElementById("fa30LkErase") || {}).value || "").trim();
+    if (typed !== "ERASE") { fa30LockRender("Type ERASE in capital letters to confirm. Nothing was erased."); return; }
+    fa30EraseAll(fa30Lk.erase === "restore");
+  }
+}
+function fa30EraseAll(thenRestore){
+  var own = (window.FAA2_CFG && window.FAA2_CFG.keys) || [STORE_KEY], keys = [];
+  try { for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch(e){}
+  keys.forEach(function(k){ if (own.indexOf(k) >= 0 || /true-hourly/.test(k) || /^fa30_th_/.test(k)) { try { localStorage.removeItem(k); } catch(e){} } });
+  try { var bm = JSON.parse(localStorage.getItem("fac_bridge_auto_v1") || "{}"); if (bm && bm["true-hourly"]) { delete bm["true-hourly"]; localStorage.setItem("fac_bridge_auto_v1", JSON.stringify(bm)); } } catch(e){}
+  try { localStorage.setItem("fa30_th_after_erase", thenRestore ? "restore" : "erased"); localStorage.setItem("faux_seen_true-hourly", "1"); } catch(e){}
+  var go = function(){ location.reload(); };
+  try { if (fa30Db) { fa30Db.close(); fa30Db = null; } var rq = window.indexedDB.deleteDatabase(FA30_DBN); rq.onsuccess = rq.onerror = rq.onblocked = go; setTimeout(go, 1500); } catch(e){ go(); }
+}
+function fa30RenderLockBox(){
+  var box = document.getElementById("fa30LockBox"); if (!box) return; var cfg = fa30LockCfg();
+  var what = '<p class="cap" style="margin:0 0 8px">An optional 4 to 6 digit PIN that covers the screen when the app opens or when you come back to it. It keeps casual eyes out. <b>It is not encryption:</b> someone with full access to this phone\'s browser data could still read your shifts.</p>';
+  if (!fa30LockOK()) { box.innerHTML = what + '<p class="warn-box">This browser cannot set up the lock (it has no built-in way to hash a PIN). Your phone\'s own screen lock still protects the app.</p>'; return; }
+  if (cfg) {
+    box.innerHTML = '<p style="margin:0 0 8px"><span class="fa30-tag-good">On</span> The lock shows when the app opens and when you come back to it.</p>' + what +
+      '<button type="button" class="btn full" id="fa30LockNow">Lock now</button>' +
+      '<label class="field" style="margin-top:12px"><span class="l">Your PIN (to turn the lock off)</span><span class="inp-wrap"><input id="fa30LockOffPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="PIN"></span></label>' +
+      '<button type="button" class="btn sec full" id="fa30LockOff" style="margin-top:10px">Turn the lock off</button><div id="fa30LockErr"></div>';
+    return;
+  }
+  box.innerHTML = what +
+    '<div class="grid2"><label class="field"><span class="l">New PIN (4 to 6 digits)</span><span class="inp-wrap"><input id="fa30Pin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="4 to 6 digits"></span></label>' +
+    '<label class="field"><span class="l">Same PIN again</span><span class="inp-wrap"><input id="fa30Pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="Repeat it"></span></label>' +
+    '<label class="field"><span class="l">Recovery word (your choice)</span><span class="inp-wrap"><input id="fa30Rw1" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="A word you will remember"></span></label>' +
+    '<label class="field"><span class="l">Same recovery word again</span><span class="inp-wrap"><input id="fa30Rw2" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Repeat it"></span></label></div>' +
+    '<p class="cap" style="margin:8px 0 0">If you forget the PIN, the recovery word turns the lock off. After 3 wrong recovery words the app can only restore a backup file or erase this device\'s data, so keep a backup.</p>' +
+    '<button type="button" class="btn full" id="fa30LockOn" style="margin-top:10px">Turn on the lock</button><div id="fa30LockErr"></div>';
+}
+function fa30LockErr(m){ var e = document.getElementById("fa30LockErr"); if (e) e.innerHTML = m ? '<div class="warn-box">' + esc(m) + '</div>' : ''; }
+function fa30LockOn(){
+  var p1 = document.getElementById("fa30Pin1").value.trim(), p2 = document.getElementById("fa30Pin2").value.trim();
+  var w1 = fa30Word(document.getElementById("fa30Rw1").value), w2 = fa30Word(document.getElementById("fa30Rw2").value);
+  if (!/^\d{4,6}$/.test(p1)) return fa30LockErr("The PIN must be 4 to 6 digits.");
+  if (p1 !== p2) return fa30LockErr("The two PINs are not the same.");
+  if (w1.length < 3) return fa30LockErr("Pick a recovery word of at least 3 letters.");
+  if (w1 !== w2) return fa30LockErr("The two recovery words are not the same.");
+  var o = { v:1, len:p1.length, iter:120000, salt:fa30Salt(), rsalt:fa30Salt(), rfail:0, at:new Date().toISOString() };
+  Promise.all([fa30Hash(p1, o.salt, o.iter), fa30Hash(w1, o.rsalt, o.iter)]).then(function(h){
+    o.hash = h[0]; o.rhash = h[1]; fa30LockSave(o); fa30RenderLockBox();
+    showToast("Privacy lock is on. It shows when the app opens or comes back.");
+  }, function(){ fa30LockErr("This browser could not set up the lock."); });
+}
+function fa30LockOff(){
+  var cfg = fa30LockCfg(); if (!cfg) return; var p = document.getElementById("fa30LockOffPin").value.trim();
+  fa30Hash(p, cfg.salt, cfg.iter || 120000).then(function(h){ if (h !== cfg.hash) return fa30LockErr("That PIN did not match.");
+    fa30LockSave(null); fa30RenderLockBox(); showToast("Privacy lock is off."); });
+}
+
+/* ---- shift photos: downscaled on this device, kept in IndexedDB (never localStorage), never sent anywhere ---- */
+var fa30Db = null, fa30DbState = "unknown", fa30Thumbs = [];
+function fa30DbOpen(){
+  if (fa30Db) return Promise.resolve(fa30Db);
+  return new Promise(function(res, rej){
+    try {
+      if (!window.indexedDB) { fa30DbState = "none"; rej(new Error("no IndexedDB")); return; }
+      var rq = window.indexedDB.open(FA30_DBN, 1);
+      rq.onupgradeneeded = function(){ var db = rq.result; ["thumbs", "photos", "stage"].forEach(function(n){ if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath:"id" }); }); };
+      rq.onsuccess = function(){ fa30Db = rq.result; fa30DbState = "ok"; fa30Db.onversionchange = function(){ try { fa30Db.close(); } catch(e){} fa30Db = null; }; res(fa30Db); };
+      rq.onerror = function(ev){ fa30DbState = "none"; try { ev.preventDefault(); } catch(e){} rej(rq.error); };
+    } catch(e){ fa30DbState = "none"; rej(e); }
+  });
+}
+function fa30Tx(stores, mode, fn){
+  return fa30DbOpen().then(function(db){ return new Promise(function(res, rej){
+    var tx = db.transaction(stores, mode), out = fn(tx);
+    tx.oncomplete = function(){ res(out && typeof out === "object" && "result" in out && "readyState" in out ? out.result : out); };
+    tx.onerror = function(ev){ try { ev.preventDefault(); } catch(e){} rej(tx.error); }; tx.onabort = function(){ rej(tx.error); };
+  }); });
+}
+function fa30LoadThumbs(){
+  return fa30Tx(["thumbs"], "readonly", function(tx){ return tx.objectStore("thumbs").getAll(); }).then(function(r){ fa30Thumbs = r || []; fa30FillThumbs(); fa30RenderPhotoUse(); },
+    function(){ fa30DbState = "none"; fa30Thumbs = []; fa30FillThumbs(); fa30RenderPhotoUse(); });
+}
+function fa30Draw(img, w, h, max, q){
+  var s = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+  var c = document.createElement("canvas"); c.width = cw; c.height = ch; var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cw, ch); x.drawImage(img, 0, 0, cw, ch);
+  return { url:c.toDataURL("image/jpeg", q), w:cw, h:ch };
+}
+function fa30Downscale(file){
+  return new Promise(function(res, rej){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){ try { var w = img.naturalWidth, h = img.naturalHeight; if (!w || !h) throw new Error("size");
+      var big = fa30Draw(img, w, h, 1024, 0.6), th = fa30Draw(img, w, h, 160, 0.6); URL.revokeObjectURL(url);
+      res({ data:big.url, w:big.w, h:big.h, thumb:th.url, bytes:Math.round((big.url.length - big.url.indexOf(",") - 1) * 3 / 4) });
+    } catch(e){ URL.revokeObjectURL(url); rej(e); } };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("decode")); };
+    img.src = url;
+  });
+}
+function fa30PhotosOf(shId){ return fa30Thumbs.filter(function(t){ return t.shiftId === shId; }).sort(function(a, b){ return String(a.at).localeCompare(String(b.at)); }); }
+function fa30FillThumbs(){
+  document.querySelectorAll("[data-fa30photo]").forEach(function(b){
+    var n = fa30PhotosOf(b.getAttribute("data-fa30photo")).length;
+    b.textContent = fa30DbState === "none" ? "Photos can't be saved here" : (n >= FA30_PHOTO_MAX ? "Photos full (2 of 2)" : (n ? "Add photo (" + n + " of 2)" : "Add photo"));
+    b.setAttribute("aria-disabled", String(fa30DbState === "none" || n >= FA30_PHOTO_MAX));
+  });
+  document.querySelectorAll("[data-fa30thumbs]").forEach(function(box){
+    var sh = box.getAttribute("data-fa30thumbs"), list = fa30PhotosOf(sh), s = (state.shifts || []).filter(function(x){ return x.id === sh; })[0];
+    box.innerHTML = list.map(function(t, i){ return '<button type="button" class="fa30-th" data-fa30view="' + esc(t.id) + '" aria-label="Open photo ' + (i + 1) + ' of the ' + esc(s ? s.date : "") + ' shift"><img src="' + esc(t.thumb) + '" alt=""><span>Photo ' + (i + 1) + '</span></button>'; }).join("");
+  });
+}
+function fa30Bytes(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " bytes"; }
+function fa30RenderPhotoUse(){
+  var el = document.getElementById("fa30PhotoUse"), btn = document.getElementById("fa30PhotoClear"); if (!el) return;
+  if (fa30DbState === "none") { el.textContent = "This browser is not letting the app store photos (often a private window). Your shifts still save as normal."; btn.hidden = true; return; }
+  var bytes = fa30Thumbs.reduce(function(a, t){ return a + (Number(t.bytes) || 0); }, 0);
+  el.textContent = "Photos use " + (bytes / 1048576).toFixed(1) + " MB on this device (" + plural(fa30Thumbs.length, "photo") + ").";
+  btn.hidden = !fa30Thumbs.length; btn.removeAttribute("data-sure"); btn.textContent = "Remove all photos";
+}
+var fa30PhotoFor = "";
+function fa30PhotoInput(){
+  var i = document.getElementById("fa30PhotoFile"); if (i) return i;
+  i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.id = "fa30PhotoFile"; i.hidden = true; i.setAttribute("aria-label", "Choose a photo for this shift");
+  document.body.appendChild(i);
+  i.addEventListener("change", function(){
+    var f = i.files && i.files[0], sh = fa30PhotoFor; i.value = ""; if (!f || !sh) return;
+    if (!/^image\//.test(f.type || "image/")) { showToast("That file is not a photo."); return; }
+    fa30Downscale(f).then(function(p){
+      if (fa30PhotosOf(sh).length >= FA30_PHOTO_MAX) { showToast("A shift can have 2 photos. Remove one first."); return; }
+      var id = "ph-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), at = new Date().toISOString();
+      var th = { id:id, shiftId:sh, at:at, thumb:p.thumb, bytes:p.bytes, w:p.w, h:p.h };
+      return fa30Tx(["thumbs", "photos"], "readwrite", function(tx){ tx.objectStore("thumbs").put(th); tx.objectStore("photos").put({ id:id, shiftId:sh, at:at, data:p.data }); }).then(function(){
+        fa30Thumbs.push(th); fa30FillThumbs(); fa30RenderPhotoUse();
+        showToast("Photo added (" + p.w + " × " + p.h + ", " + fa30Bytes(p.bytes) + ").", function(){ fa30DelPhotos([id]); });
+      });
+    }).catch(function(){ showToast("That photo could not be read or saved. Nothing was changed."); });
+  });
+  return i;
+}
+function fa30DelPhotos(ids, quiet){
+  var keepT = fa30Thumbs.filter(function(t){ return ids.indexOf(t.id) >= 0; });
+  return fa30Tx(["thumbs", "photos"], "readonly", function(tx){ return tx.objectStore("photos").getAll(); }).then(function(all){
+    var keepP = (all || []).filter(function(p){ return ids.indexOf(p.id) >= 0; });
+    return fa30Tx(["thumbs", "photos"], "readwrite", function(tx){ ids.forEach(function(id){ tx.objectStore("thumbs").delete(id); tx.objectStore("photos").delete(id); }); }).then(function(){
+      fa30Thumbs = fa30Thumbs.filter(function(t){ return ids.indexOf(t.id) < 0; }); fa30FillThumbs(); fa30RenderPhotoUse();
+      return { t:keepT, p:keepP };
+    });
+  });
+}
+function fa30PutBack(saved){
+  return fa30Tx(["thumbs", "photos"], "readwrite", function(tx){ saved.t.forEach(function(r){ tx.objectStore("thumbs").put(r); }); saved.p.forEach(function(r){ tx.objectStore("photos").put(r); }); })
+    .then(function(){ fa30Thumbs = fa30Thumbs.concat(saved.t); fa30FillThumbs(); fa30RenderPhotoUse(); });
+}
+function fa30ViewPhoto(id){
+  fa30Tx(["photos"], "readonly", function(tx){ return tx.objectStore("photos").get(id); }).then(function(p){
+    if (!p) return; var ov = document.createElement("div"); ov.className = "fa30-ov no-print"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Shift photo");
+    ov.innerHTML = '<div class="fa30-ov-in"><img src="' + esc(p.data) + '" alt="Photo saved with this shift" class="fa30-big"><div class="btn-row"><button type="button" class="btn sec" data-fa30ov="del">Remove this photo</button><button type="button" class="btn" data-fa30ov="close">Close</button></div></div>';
+    document.body.appendChild(ov);
+    var close = function(){ ov.remove(); document.removeEventListener("keydown", esck, true); };
+    var esck = function(e){ if (e.key === "Escape") close(); }; document.addEventListener("keydown", esck, true);
+    ov.addEventListener("click", function(e){ var b = e.target.closest("[data-fa30ov]"); if (e.target === ov) close(); if (!b) return;
+      if (b.getAttribute("data-fa30ov") === "close") close();
+      else { close(); fa30DelPhotos([id]).then(function(sv){ showToast("Photo removed.", function(){ fa30PutBack(sv); }); }); } });
+    try { ov.querySelector("[data-fa30ov=close]").focus(); } catch(e){}
+  });
+}
+
+/* ---- backup with or without photos (the shell's backup file holds browser storage; photos ride along only when asked) ---- */
+var fa30BkPass = false;
+function fa30Download(name, text){ download(name, text, "application/json"); }
+function fa30BackupChoice(inc){
+  var f = window.FAA2 && window.FAA2.backupObj ? window.FAA2.backupObj(!!inc) : null;
+  if (!f) { fa30BkPass = true; try { window.FAA2.save(inc); } finally { fa30BkPass = false; } return; }
+  var base = JSON.stringify(f, null, 1).length, ph = fa30Thumbs.reduce(function(a, t){ return a + Math.round((Number(t.bytes) || 0) * 4 / 3) + 60; }, 0);
+  var ov = document.createElement("div"); ov.className = "fa30-ov no-print"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Backup with or without photos");
+  ov.innerHTML = '<div class="fa30-ov-in"><h2>Include your shift photos?</h2><p class="cap" style="margin:0 0 10px">You have ' + plural(fa30Thumbs.length, "photo") + '. A backup with photos is bigger. Nothing leaves this device until you move the file yourself.</p>' +
+    '<button type="button" class="btn full" data-fa30bk="with">Save with photos (about ' + fa30Bytes(base + ph) + ')</button>' +
+    '<button type="button" class="btn sec full" data-fa30bk="without" style="margin-top:10px">Save without photos (about ' + fa30Bytes(base) + ')</button>' +
+    '<button type="button" class="btn sec full" data-fa30bk="cancel" style="margin-top:10px">Cancel</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click", function(e){ var b = e.target.closest("[data-fa30bk]"); if (!b) return; var a = b.getAttribute("data-fa30bk"); ov.remove(); if (a === "cancel") return;
+    var cl = document.querySelector('#faa2 [data-a2="close"]'); if (cl) cl.click();
+    if (a === "without") { fa30BkPass = true; try { window.FAA2.save(inc); } finally { fa30BkPass = false; } return; }
+    fa30Tx(["photos"], "readonly", function(tx){ return tx.objectStore("photos").getAll(); }).then(function(all){
+      var thBy = {}; fa30Thumbs.forEach(function(t){ thBy[t.id] = t; });
+      f.photos = (all || []).filter(function(p){ return thBy[p.id]; }).map(function(p){ var t = thBy[p.id]; return { id:p.id, shiftId:p.shiftId, at:p.at, data:p.data, thumb:t.thumb, bytes:t.bytes, w:t.w, h:t.h }; });
+      f.photoCount = f.photos.length;
+      var name = "FiledAwayCo-true-hourly-backup-" + todayISO() + ".json";
+      fa30Download(name, JSON.stringify(f, null, 1));
+      try { localStorage.setItem("faa2_lastbk_true-hourly", String(Date.now())); } catch(x){}
+      if (window.FAA2 && window.FAA2.toast) window.FAA2.toast("Backup saved with " + plural(f.photoCount, "photo") + ": " + name + ". Keep it somewhere safe.");
+    });
+  });
+  try { ov.querySelector("[data-fa30bk=with]").focus(); } catch(e){}
+}
+function fa30HookBackup(){
+  var F = window.FAA2; if (!F || F.__fa30) return; F.__fa30 = true;
+  var orig = F.save;
+  F.save = function(inc){ if (!fa30BkPass && fa30Thumbs.length) { fa30BackupChoice(inc); return null; } return orig.apply(this, arguments); };
+  document.addEventListener("click", function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-a2="save"], [data-a2="commit"]') : null; if (!t) return;
+    if (t.getAttribute("data-a2") === "save") { if (fa30Thumbs.length && !fa30BkPass) { e.preventDefault(); e.stopImmediatePropagation(); var ic = document.getElementById("a2Inc"); fa30BackupChoice(!!(ic && ic.checked)); } }
+    else { try { localStorage.setItem("fa30_th_restoring", JSON.stringify({ at:Date.now(), stage:+(localStorage.getItem("fa30_th_pstage") || 0) })); } catch(x){} }
+  }, true);
+  document.addEventListener("change", function(e){
+    var t = e.target; if (!t || t.id !== "faa2File" || !t.files || !t.files[0]) return;
+    var rd = new FileReader(); rd.onload = function(){
+      var f = null; try { f = JSON.parse(String(rd.result || "")); } catch(x){}
+      var ph = f && f.format === "filedawayco-backup" && f.app === "true-hourly" && Array.isArray(f.photos) ? f.photos.filter(function(p){ return p && p.id && p.shiftId && /^data:image\/jpeg;base64,/.test(String(p.data || "")); }) : [];
+      fa30Tx(["stage"], "readwrite", function(tx){ var st = tx.objectStore("stage"); st.clear(); ph.forEach(function(p){ st.put(p); }); }).then(function(){
+        try { if (ph.length) localStorage.setItem("fa30_th_pstage", String(ph.length)); else localStorage.removeItem("fa30_th_pstage"); } catch(x){}
+      }, function(){});
+    }; rd.readAsText(t.files[0]);
+  }, true);
+}
+/* after a restore: photos from the file come in, and the lock is turned off (a restored backup never brings a lock back) */
+function fa30AfterRestoreSync(){
+  var raw = null; try { raw = localStorage.getItem("fa30_th_restoring"); localStorage.removeItem("fa30_th_restoring"); } catch(e){}
+  var msg = null; try { msg = localStorage.getItem("faa2_msg_true-hourly"); } catch(e){}
+  if (!raw) return null;
+  var info = null; try { info = JSON.parse(raw); } catch(e){}
+  if (msg !== "restored") { try { localStorage.removeItem("fa30_th_pstage"); } catch(e){} return null; }
+  var wasLocked = !!fa30LockCfg(); if (wasLocked) fa30LockSave(null);
+  return { lockOff:wasLocked, stage:info && info.stage ? info.stage : 0 };
+}
+function fa30AfterRestoreAsync(r){
+  if (!r) return;
+  var say = function(n){ var bits = []; if (n) bits.push("Your " + plural(n, "shift photo") + " came back too."); if (r.lockOff) bits.push("The privacy lock is off after a restore; turn it on again in Settings if you want it.");
+    if (bits.length) setTimeout(function(){ showToast(bits.join(" ")); }, 1600); };
+  try { localStorage.removeItem("fa30_th_pstage"); } catch(e){}
+  if (!r.stage) { say(0); return; }
+  fa30Tx(["stage"], "readonly", function(tx){ return tx.objectStore("stage").getAll(); }).then(function(st){
+    st = st || [];
+    return fa30Tx(["thumbs", "photos", "stage"], "readwrite", function(tx){ st.forEach(function(p){
+      tx.objectStore("thumbs").put({ id:p.id, shiftId:p.shiftId, at:p.at, thumb:p.thumb || p.data, bytes:p.bytes || Math.round(String(p.data).length * 3 / 4), w:p.w || 0, h:p.h || 0 });
+      tx.objectStore("photos").put({ id:p.id, shiftId:p.shiftId, at:p.at, data:p.data }); }); tx.objectStore("stage").clear(); }).then(function(){ say(st.length); return fa30LoadThumbs(); });
+  }, function(){ say(0); });
+}
+
+function fa30RenderSettings(){ fa30RenderRem(); fa30RenderLockBox(); fa30RenderPhotoUse(); }
+
+/* ---- v30b events ---- */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fa30remday) {
+    var c = fa30RemCfg(), d = b.dataset.fa30remday, i = c.days.indexOf(d);
+    if (i >= 0) { if (c.days.length === 1) { showToast("Keep at least one day."); return; } c.days.splice(i, 1); } else c.days.push(d);
+    state.rem = { days:c.days, time:document.getElementById("fa30RemTime").value || c.time }; persist(); fa30RenderRem();
+  } else if (b.id === "fa30RemBtn") {
+    var rc = fa30RemCfg(), tm = document.getElementById("fa30RemTime").value || rc.time;
+    state.rem = { days:rc.days, time:tm }; persist();
+    download("true-hourly-shift-reminder.ics", fa30Ics(rc.days, tm), "text/calendar;charset=utf-8");
+    showToast("Reminder file downloaded. Open it to add it to your calendar.");
+  } else if (b.id === "fa30LockOn") fa30LockOn();
+  else if (b.id === "fa30LockOff") fa30LockOff();
+  else if (b.id === "fa30LockNow") fa30ShowLock();
+  else if (b.dataset.fa30photo) {
+    var sid = b.dataset.fa30photo;
+    if (fa30DbState === "none") { showToast("This browser is not letting the app store photos (often a private window). Your shifts still save as normal."); return; }
+    if (fa30PhotosOf(sid).length >= FA30_PHOTO_MAX) { showToast("A shift can have 2 photos. Open one and remove it to add another."); return; }
+    fa30PhotoFor = sid; fa30PhotoInput().click();
+  } else if (b.dataset.fa30view) fa30ViewPhoto(b.dataset.fa30view);
+  else if (b.id === "fa30PhotoClear") {
+    if (!fa30Thumbs.length) return;
+    if (b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = "Tap again to remove all " + plural(fa30Thumbs.length, "photo"); return; }
+    fa30DelPhotos(fa30Thumbs.map(function(t){ return t.id; })).then(function(sv){ showToast("All photos removed from this device.", function(){ fa30PutBack(sv); }); });
+  }
+});
+document.getElementById("fa30RemTime").addEventListener("change", function(e){ var c = fa30RemCfg(); state.rem = { days:c.days, time:e.target.value || "22:30" }; persist(); });
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") return; if (fa30LockCfg()) fa30ShowLock(); });
+window.addEventListener("pageshow", function(e){ if (e.persisted && fa30LockCfg()) fa30ShowLock(); });
+document.addEventListener("keydown", function(e){
+  if (!fa30Lk.on || fa30Lk.view !== "pin") return;
+  if (/^[0-9]$/.test(e.key)) { e.preventDefault(); var k = document.querySelector('[data-lk="k' + e.key + '"]'); if (k) k.click(); }
+  else if (e.key === "Backspace") { e.preventDefault(); var dl = document.querySelector('[data-lk="kdel"]'); if (dl) dl.click(); }
+}, true);
+/* boot: restore follow-up first (it can turn the lock off), then the lock, then photos */
+var fa30Restored = fa30AfterRestoreSync();
+if (fa30LockCfg()) fa30ShowLock();
+fa30DbOpen().then(function(){ fa30LoadThumbs(); fa30AfterRestoreAsync(fa30Restored); }, function(){ fa30DbState = "none"; fa30FillThumbs(); fa30RenderPhotoUse(); fa30AfterRestoreAsync(fa30Restored && { lockOff:fa30Restored.lockOff, stage:0 }); });
+(function(){ var ae = null; try { ae = localStorage.getItem("fa30_th_after_erase"); localStorage.removeItem("fa30_th_after_erase"); } catch(e){} if (!ae) return;
+  setTimeout(function(){
+    if (ae === "erased") { showToast("True Hourly's data on this device was erased."); return; }
+    var ov = document.createElement("div"); ov.className = "fa30-ov no-print"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Restore your backup");
+    ov.innerHTML = '<div class="fa30-ov-in"><h2>Bring your shifts back</h2><p class="cap">This device\'s True Hourly data was erased. Pick the backup file you saved (its name starts with FiledAwayCo-true-hourly-backup).</p><button type="button" class="btn full" id="fa30PickBk">Pick my backup file</button><button type="button" class="btn sec full" id="fa30PickLater" style="margin-top:10px">Not now</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector("#fa30PickBk").addEventListener("click", function(){ ov.remove(); if (window.FAA2 && window.FAA2.pick) window.FAA2.pick(); });
+    ov.querySelector("#fa30PickLater").addEventListener("click", function(){ ov.remove(); });
+  }, 900); })();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fa30HookBackup); else setTimeout(fa30HookBackup, 0);
+
+window.__TH30 = { ics:fa30Ics, remPattern:fa30RemPattern, lockCfg:fa30LockCfg, photos:function(){ return fa30Thumbs.slice(); }, dbState:function(){ return fa30DbState; },
+  payCalc:fa30PayCalc, asideCalc:fa30AsideCalc, asideOf:fa30AsideOf, weeks:fa30Weeks, jobs:fa30Jobs, parseRows:fa30ParseRows, colMap:fa30ColMap };
 
 window.__TH = {
   computeShift:computeShift, computeTipPool:computeTipPool, getPayPeriodRange:getPayPeriodRange,
@@ -2790,7 +3269,7 @@ FAA_P['true-hourly'] = function(){ return {
     } },
     { label: 'My shift log', tab: 'log', icon: '📒' }
   ],
-  more: [{ label: 'Split a bill', tab: 'split', icon: '÷' }, { label: 'Set my tip-out roles', tab: 'calc', icon: '⚙' }, IMP('Import shifts from a spreadsheet', 'A CSV file or pasted rows. You see a preview first.', 0), { label: 'Check a paycheck', tab: 'log', icon: '$', note: 'Compare a pay stub with your logged shifts.' }], /* v30: import (index 2) and paycheck check */
+  more: [{ label: 'Split a bill', tab: 'split', icon: '÷' }, { label: 'Set my tip-out roles', tab: 'calc', icon: '⚙' }, IMP('Import shifts from a spreadsheet', 'A CSV file or pasted rows. You see a preview first.', 0), { label: 'Check a paycheck', tab: 'log', icon: '$', note: 'Compare a pay stub with your logged shifts.' }, { label: 'Settings: reminder, lock, photos', tab: 'set', icon: '⚙', note: 'Shift reminder for your calendar, privacy lock, photo storage.' }], /* v30: import (index 2) and paycheck check */
   detailsGo: 'calc', moreLabel: 'See tip-out math & save shift',
   wizard: { tab: 'calc', finish: 'Show my real hourly', saveLogLabel: 'Save to shift log', saveLogBtn: '#saveShiftBtn', fields: [
     { sel: '#sHours', q: 'How many hours did you work?', kind: 'num', ph: '8', keep: false },
@@ -4000,7 +4479,11 @@ var FAQ_APP = {
  ['How do I set money aside for taxes?', 'Open Shift Log, then Set money aside from each shift. Pick a percent or type your own. It starts Off. This is a savings rule you pick, not the tax you owe; the app does not work out your tax.'],
  ['Which job or week pays best?', 'Shift Log shows your best shift and best job. In Best nights & shift charts, By week adds up each week (Monday to Sunday) and By job compares your jobs.'],
  ['Can I import shifts from a spreadsheet?', 'Yes. Tap Import shifts in Shift Log (or Add, then Import shifts). Choose a CSV file or paste rows with a header row (Date, Hours, Cash tips, Card tips, Tip-out and so on). You see a preview first and can undo right after.'],
- ['Where is the federal tip deduction?', 'Not in this app. The Tips & Overtime Deduction Tracker estimates it. Send your shifts there with Export file for Tips & Overtime app.']],
+ ['Where is the federal tip deduction?', 'Not in this app. The Tips & Overtime Deduction Tracker estimates it. Send your shifts there with Export file for Tips & Overtime app.'],
+ ['Can it remind me to log my shift?', 'Yes, through your calendar. Open Settings, pick your days and time, and tap Download calendar reminder. Open the file and your phone adds a repeating reminder. It lives in your calendar, not in the app; delete the event there to stop it.'],
+ ['Can I lock the app with a PIN?', 'Yes. Open Settings, then Privacy lock, and pick a 4 to 6 digit PIN and a recovery word. It covers the screen when the app opens or comes back. It keeps casual eyes out; it is not encryption.'],
+ ['I forgot my PIN. What now?', 'Tap Forgot PIN? on the lock screen and type your recovery word; the lock turns off. After 3 wrong recovery words you can only restore a backup file or erase this device\'s data.'],
+ ['Can I add a photo of a receipt to a shift?', 'Yes. In Shift Log, tap Add photo on a shift (up to 2). Photos are made smaller and stay on this device. Settings shows how much space they use. When you save a backup you choose with or without photos.']],
  'ugc-creator-kit': [
  ['How do I price a UGC video?', 'Fill in Deliverables & usage. The itemized breakdown shows the price, with add-ons for whitelisting, exclusivity, raw footage, rush and revisions.'],
  ['What should I charge for paid ads usage?', 'The kit shows 3 paid-ad options to send the brand (30 days, 90 days, 12 months), using My pricing rules. Your rates are your call.'],
