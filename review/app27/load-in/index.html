@@ -882,6 +882,7 @@ html.fa25-dark #fa23Faq details{border-color:#2A3242!important}
 .fa26-hasx>h2:first-of-type,.fa26-hasx>h3:first-of-type,.fa26-hasx>.fa26-grab+h2,.fa26-hasx>.grab+h2{padding-right:38px}
 html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!important}
 .fa27-sdqa{margin:2px 0 6px}.fa27-sdqa .fa11-qa{min-height:44px!important;padding:4px 12px!important;font-size:15px!important;line-height:1.2!important}.fa27-sdqa .fa16-qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fa27-sdqa .fa11-qa>span[aria-hidden]{width:26px!important;height:26px!important;min-width:26px!important;font-size:16px!important}
+.fa27-ics{display:flex;align-items:center;min-height:44px;margin:6px 0 0;font-size:15px;color:inherit;text-decoration:underline;word-break:break-all}
 #faa .fa4-photo figcaption{color:var(--th-ink)}#faa .fa4-photo figcaption small{color:var(--th-muted)}#faa2 .a2-btn:not(.sec){background:var(--th-primary)!important;color:var(--th-onprimary)!important}html.backstage-dark .a2-pan h2,html.backstage-dark .a2-pan b{color:#F1F4F8!important}html.backstage-dark .a2-pan p{color:#C3CBD6!important}html.backstage-dark #faa2 .a2-btn.sec{background:transparent!important;color:#F1F4F8!important;border:1.5px solid #C3CBD6!important}html.backstage-dark #faa2 .a2-pan button:not(.a2-btn){color:#C3CBD6!important}</style>
 <style id="fa14-boot">html.fa14-boot:not(.faa-on) body{visibility:hidden}</style><script>document.documentElement.classList.add("fa14-boot");var u=function(){document.documentElement.classList.remove("fa14-boot")};document.addEventListener("DOMContentLoaded",u);setTimeout(u,2500)</script></head>
 <body>
@@ -3624,8 +3625,14 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(
     var desc = ["Call: " + (c.time || t), c.doors && ("Doors/show: " + c.doors), c.role && ("My role: " + c.role), c.lead && ("Lead: " + c.lead), c.phone && ("Phone: " + c.phone), c.radio && ("Radio: " + c.radio), c.parking && ("Dock/parking: " + c.parking), c.dress && ("Dress/PPE: " + c.dress)].filter(Boolean).join("\n");
     var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + "00Z";
     var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//FiledAwayCo//LOAD-IN//EN","BEGIN:VEVENT","UID:loadin-" + st + "-" + Math.random().toString(36).slice(2, 8) + "@filedawayco","DTSTAMP:" + stamp,"DTSTART:" + st,"DTEND:" + en,"SUMMARY:" + esc("Call: " + (c.venue || "Load-in")),"LOCATION:" + esc(c.venue || ""),"DESCRIPTION:" + esc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + esc("Call at " + (c.venue || "load-in")),"TRIGGER:-PT" + al + "M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "load-in-call-" + d + ".ics"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
-    if (typeof showToast === "function") showToast("Calendar file saved. Open it to add the call with a " + al + "-minute alarm.");
+    var fname = "load-in-call-" + d + ".ics", blob = new Blob([ics], { type: "text/calendar" }), file = null; try { file = new File([blob], fname, { type: "text/calendar" }); } catch(e27){}
+    var toast27 = function(m){ if (typeof showToast === "function") showToast(m); };
+    var link27 = function(){ var l = document.getElementById("fa27Ics"); if (!l) { l = document.createElement("a"); l.id = "fa27Ics"; l.className = "fa27-ics"; b.insertAdjacentElement("afterend", l); } if (l.href && /^blob:/.test(l.href)) { try { URL.revokeObjectURL(l.href); } catch(e27){} } l.href = URL.createObjectURL(blob); l.download = fname; l.textContent = "Nothing happened? Tap here to save " + fname; return l; };
+    var dl27 = function(){ var l = link27(); try { l.click(); } catch(e27){} toast27("Calendar file saved. Open it to add the call with a " + al + "-minute alarm."); };
+    var phone27 = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+    if (phone27 && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      link27(); navigator.share({ files: [file], title: "Call: " + (c.venue || "Load-in") }).then(function(){ toast27("Pick your calendar app to add the call with a " + al + "-minute alarm."); }, function(err){ if (err && err.name === "AbortError") return; dl27(); });
+    } else dl27(); /* v27: share sheet on phones, download elsewhere, link kept as a fallback */
   });
   setTimeout(prefill, 600);
 })();
