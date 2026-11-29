@@ -1374,6 +1374,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <div class="btn-row">
         <button type="button" class="btn sec" data-fa30rcexp="1" id="fa30RcExpBtn" hidden>Download all receipt photos</button>
       </div>
+      <div data-fa30rcorphbox="1"></div><!-- v30d -->
       <p class="cap" style="margin:10px 0 0">Add a photo from any entry under Saved transactions. Photos are shrunk and kept in this browser only. Downloading saves one picture file per receipt.</p>
       <h2 style="margin-top:18px">Start over</h2>
       <button type="button" class="btn sec" id="fa30EraseBtn">Erase all Bookkeeping data on this device</button>
@@ -3586,8 +3587,46 @@ function fa30RcTx(stores, mode, fn){
   }); });
 }
 function fa30RcBytes(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n >= 1024 ? Math.round(n / 1024) + " KB" : n + " bytes"; }
-function fa30RcList(){ return Object.keys(fa30RcIdx).map(function(k){ return fa30RcIdx[k]; }); }
-function fa30RcTotal(){ return fa30RcList().reduce(function(a, t){ return a + (Number(t.bytes) || 0); }, 0); }
+/* v30d: counts, sizes, downloads and backups cover only photos whose entry exists now (on screen, or your own entries set aside
+   while the sample is shown). Photos with no entry are listed apart and are only removed when you tap Remove them. */
+var fa30RcSweepIds = [], fa30RcRestoreUntil = 0;
+function fa30RcLiveIds(){
+  var ids = {}; (state.txs || []).forEach(function(t){ ids[t.id] = 1; });
+  try { var F = window.FAA2; if (F && F.parts && F.realOf) F.parts.forEach(function(p){ var o = F.realOf(p); var s = o && o[STORE_KEY] ? JSON.parse(o[STORE_KEY]) : null; ((s && s.txs) || []).forEach(function(t){ ids[t.id] = 1; }); }); } catch(e){}
+  return ids;
+}
+function fa30RcList(){ var live = fa30RcLiveIds(); return Object.keys(fa30RcIdx).filter(function(k){ return live[k]; }).map(function(k){ return fa30RcIdx[k]; }); }
+function fa30RcOrphans(){ var live = fa30RcLiveIds(); return Object.keys(fa30RcIdx).filter(function(k){ return !live[k]; }).map(function(k){ return fa30RcIdx[k]; }); }
+function fa30RcSum(a){ return a.reduce(function(s, t){ return s + (Number(t.bytes) || 0); }, 0); }
+function fa30RcTotal(){ return fa30RcSum(fa30RcList()); }
+/* an Undo that could bring entries back is still on screen (any product Undo, the restore Undo, or a deleted row's 7 s) */
+function fa30RcUndoPending(){ return !!undoFn || fa30RcSweepIds.length > 0 || Date.now() < fa30RcRestoreUntil || !!document.querySelector("#faa2 .a2-toast button"); }
+function fa30RcDownload(list){
+  var want = {}; list.forEach(function(t){ want[t.id] = 1; });
+  return fa30RcAll().then(function(all){
+    all = all.filter(function(p){ return want[p.id]; });
+    all.forEach(function(p, i){ setTimeout(function(){
+      var tx0 = state.txs.filter(function(x){ return x.id === p.txId; })[0];
+      var nm = "receipt-" + (tx0 ? tx0.date + "-" + String(tx0.desc || "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) : String(p.at || "").slice(0, 10) + "-no-entry") + "-" + (i + 1) + ".jpg";
+      var a = document.createElement("a"); a.href = p.data; a.download = nm; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); }, 400);
+    }, i * 350); });
+    return all.length;
+  });
+}
+function fa30RcOrphanHtml(){
+  if (fa30RcState === "none" || fa30RcUndoPending()) return "";
+  var o = fa30RcOrphans(); if (!o.length) return "";
+  return '<p style="margin:10px 0 8px" data-fa30rcorphline="1">' + o.length + ' receipt photo' + (o.length === 1 ? '' : 's') + ' belong' + (o.length === 1 ? 's' : '') + ' to entries that are no longer here (' + fa30RcBytes(fa30RcSum(o)) + ').</p>' +
+    '<div class="btn-row fa30rc-orph"><button type="button" class="btn sec a2-btn" data-fa30rcorph="dl">Download them</button><button type="button" class="btn sec a2-btn" data-fa30rcorph="rm">Remove them</button></div>';
+}
+function fa30RcOrphanAct(b){
+  var o = fa30RcOrphans();
+  if (b.getAttribute("data-fa30rcorph") === "dl") { fa30RcDownload(o).then(function(n){ showToast("Downloading " + n + " receipt photo" + (n === 1 ? "" : "s") + " with no entry, one file each."); }); return; }
+  if (fa30RcUndoPending()) { showToast("Wait until the Undo has gone, then try again."); return; }
+  if (b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = "Tap again to remove " + o.length + " photo" + (o.length === 1 ? "" : "s"); return; }
+  var ids = o.map(function(t){ return t.id; });
+  fa30RcDel(ids).then(function(){ renderAll(); fa30RcUse(); showToast("Removed " + ids.length + " receipt photo" + (ids.length === 1 ? "" : "s") + " that belonged to no entry. Photos on your entries were not touched."); });
+}
 function fa30RcLoad(){
   return fa30RcTx(["thumbs"], "readonly", function(tx){ return tx.objectStore("thumbs").getAll(); }).then(function(r){
     fa30RcIdx = {}; (r || []).forEach(function(t){ fa30RcIdx[t.id] = t; }); renderAll(); fa30RcUse(); },
@@ -3694,9 +3733,11 @@ function fa30RcUse(){
     : (n ? "Receipt photos: " + n + " kept on this device, using " + fa30RcBytes(fa30RcTotal()) + ". They are only in this browser; back them up with Save a backup file." : "No receipt photos yet. Add one from any entry under Saved transactions.");
   document.querySelectorAll("[data-fa30rcuse]").forEach(function(el){ if (el.textContent !== txt) el.textContent = txt; });
   document.querySelectorAll("[data-fa30rcexp]").forEach(function(b){ b.hidden = !n; });
+  var oh = fa30RcOrphanHtml(); /* v30d */
+  document.querySelectorAll("[data-fa30rcorphbox]").forEach(function(el){ if (el.getAttribute("data-k") !== oh) { el.setAttribute("data-k", oh); el.innerHTML = oh; } });
 }
 function fa30RcExportAll(){
-  fa30RcAll().then(function(all){
+  fa30RcAll().then(function(all){ var live = fa30RcLiveIds(); all = all.filter(function(p){ return live[p.id]; }); /* v30d */
     if (!all.length) { showToast("There are no receipt photos to download."); return; }
     all.forEach(function(p, i){ setTimeout(function(){
       var tx0 = state.txs.filter(function(x){ return x.id === p.txId; })[0];
@@ -3707,12 +3748,12 @@ function fa30RcExportAll(){
   }, function(){ showToast("The receipt photos could not be read here."); });
 }
 /* a deleted entry's photo goes once its Undo has run out (and is kept if the entry came back) */
-function fa30RcSweep(ids){ setTimeout(function(){ var gone = ids.filter(function(id){ return fa30RcIdx[id] && !state.txs.some(function(x){ return x.id === id; }); }); if (gone.length) fa30RcDel(gone).then(function(){ renderAll(); fa30RcUse(); }); }, 7600); }
+function fa30RcSweep(ids){ fa30RcSweepIds = fa30RcSweepIds.concat(ids); setTimeout(function(){ fa30RcSweepIds = fa30RcSweepIds.filter(function(x){ return ids.indexOf(x) < 0; }); var gone = ids.filter(function(id){ return fa30RcIdx[id] && !state.txs.some(function(x){ return x.id === id; }); }); if (gone.length) fa30RcDel(gone).then(function(){ renderAll(); fa30RcUse(); }); }, 7600); }
 /* erase everything on this device: entries, settings and receipt photos, with Undo while the page stays open */
 function fa30EraseAll(){
   var snapS = clone(state);
   fa30RcAll().then(function(ph){ return ph; }, function(){ return []; }).then(function(ph){
-    var ths = fa30RcList();
+    var ths = Object.keys(fa30RcIdx).map(function(k){ return fa30RcIdx[k]; }); /* every photo, with or without an entry */
     var go = function(){ state = defaultState(); persist(); draft = []; renderDraft(0); renderAll(); fa30RcUse();
       showToast("Everything in Bookkeeping on this device was erased, receipt photos included.", function(){ state = normalizeState(snapS); persist(); (ths.length ? fa30RcPut(ths, ph) : Promise.resolve()).then(function(){ renderAll(); fa30RcUse(); showToast("Put back."); }); }); };
     if (!ths.length) { go(); return; }
@@ -3733,7 +3774,7 @@ function fa30RcBackupChoice(inc){
     var cl = document.querySelector('#faa2 [data-a2="close"]'); if (cl) cl.click();
     if (a === "without") { fa30RcBkPass = true; try { F.save(inc); } finally { fa30RcBkPass = false; } return; }
     fa30RcAll().then(function(all){
-      f.receiptPhotos = all.filter(function(p){ return fa30RcIdx[p.id]; }).map(function(p){ var t = fa30RcIdx[p.id]; return { id:p.id, txId:p.txId, at:p.at, data:p.data, thumb:t.thumb, bytes:t.bytes, w:t.w, h:t.h }; });
+      var live = fa30RcLiveIds(); f.receiptPhotos = all.filter(function(p){ return fa30RcIdx[p.id] && live[p.id]; }).map(function(p){ var t = fa30RcIdx[p.id]; return { id:p.id, txId:p.txId, at:p.at, data:p.data, thumb:t.thumb, bytes:t.bytes, w:t.w, h:t.h }; });
       f.receiptPhotoCount = f.receiptPhotos.length;
       var txt = JSON.stringify(f, null, 1), name = "FiledAwayCo-small-business-bookkeeping-backup-" + todayISO() + ".json";
       download(name, txt, "application/json"); window.__FAA2_LAST = txt;
@@ -3765,9 +3806,10 @@ function fa30RcBackupChoice(inc){
 function fa30RcDataLine(){
   setTimeout(function(){ var pan = document.querySelector("#faa2 .a2-pan"); if (!pan || pan.querySelector("[data-fa30rcuse]")) return;
     var h = pan.querySelector("h3"); var box = document.createElement("div"); box.className = "fa30rc-data";
-    box.innerHTML = '<p data-fa30rcuse="1" style="margin:0 0 8px"></p><button type="button" class="a2-btn sec" data-fa30rcexp="1">Download all receipt photos</button>';
+    box.innerHTML = '<p data-fa30rcuse="1" style="margin:0 0 8px"></p><button type="button" class="a2-btn sec" data-fa30rcexp="1">Download all receipt photos</button><div data-fa30rcorphbox="1"></div>';
     if (h) pan.insertBefore(box, h); else pan.appendChild(box);
-    box.querySelector("button").addEventListener("click", fa30RcExportAll); fa30RcUse(); }, 30);
+    box.querySelector("button").addEventListener("click", fa30RcExportAll);
+    box.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-fa30rcorph]") : null; if (b) fa30RcOrphanAct(b); }); fa30RcUse(); }, 30);
 }
 /* after a restore: receipt photos from the file come in; a file without photos says so */
 function fa30RcAfterRestore(msg){
@@ -3775,6 +3817,7 @@ function fa30RcAfterRestore(msg){
   /* Undo of a restore: photos that restore added (for entries that were not here before) go again */
   if (msg === "undone") { var add = []; try { add = JSON.parse(localStorage.getItem("fa30_bk_added") || "[]"); localStorage.removeItem("fa30_bk_added"); } catch(e){}
     if (add.length) fa30RcDel(add).then(function(){ renderAll(); fa30RcUse(); }, function(){}); return; }
+  if (msg === "restored") { fa30RcRestoreUntil = Date.now() + 13000; setTimeout(fa30RcUse, 13200); } /* v30d: the restore Undo toast */
   if (!raw) return;
   var info = null; try { info = JSON.parse(raw); } catch(e){}
   try { localStorage.removeItem("fa30_bk_pstage"); } catch(e){}
@@ -3797,6 +3840,7 @@ function fa30RcAfterRestore(msg){
     else if (t.dataset.fa30rcview) fa30RcView(t.dataset.fa30rcview);
     else if (t.dataset.fa30rcno) fa30RcPick("");
     else if (t.dataset.fa30rcexp && !t.closest("#faa2")) fa30RcExportAll();
+    else if (t.dataset.fa30rcorph && !t.closest("#faa2")) fa30RcOrphanAct(t); /* v30d */
     else if (t.id === "fa30EraseBtn") {
       if (t.getAttribute("data-sure") !== "1") { t.setAttribute("data-sure", "1"); t.textContent = "Tap again to erase everything"; setTimeout(function(){ t.removeAttribute("data-sure"); t.textContent = "Erase all Bookkeeping data on this device"; }, 6000); return; }
       t.removeAttribute("data-sure"); t.textContent = "Erase all Bookkeeping data on this device"; fa30EraseAll();
@@ -3806,6 +3850,7 @@ function fa30RcAfterRestore(msg){
   try { new MutationObserver(function(){ var p = document.querySelector('#faa2 .a2-pan[aria-label="Your data"]'); if (p && !p.querySelector("[data-fa30rcuse]")) fa30RcDataLine(); }).observe(document.body, { childList:true, subtree:true }); } catch(e){}
   var msg0 = null; try { msg0 = localStorage.getItem("faa2_msg_small-business-bookkeeping"); } catch(e){}
   fa30RcLoad().then(function(){ fa30RcAfterRestore(msg0); });
+  setInterval(function(){ if (fa30RcState === "ok") fa30RcUse(); }, 1500); /* v30d: the leftover-photo line shows once no Undo is waiting */
 })();
 
 (function fa30Init(){
