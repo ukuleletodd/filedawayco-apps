@@ -41,7 +41,15 @@
     if (e.key.indexOf(P) !== 0) return;
     var n2; try { n2 = new StorageEvent('storage', { key: e.key.slice(P.length), oldValue: e.oldValue, newValue: e.newValue, url: e.url, storageArea: LS }); } catch(x){ return; }
     n2.__sems = 1; W.dispatchEvent(n2); }, true);
-  W.__SEMS_NS = { prefix: P, part: PART, raw: function(x){ return g0.call(LS, x); }, rawSet: function(x, v){ return s0.call(LS, x, v); }, rawKeys: function(){ var o = [], n = ld.get.call(LS); for (var i = 0; i < n; i++) o.push(k0.call(LS, i)); return o; } };
+  /* v30b: IndexedDB too (receipt photos in Bookkeeping): the hub's databases are named "sems_<name>", so on the same site the
+     hub's photos stay apart from the single Bookkeeping app's photos, in both directions */
+  var IP = 'sems_', IF = W.IDBFactory && W.IDBFactory.prototype, io0 = IF && IF.open, id0 = IF && IF.deleteDatabase, ib0 = IF && IF.databases;
+  if (IF && io0) {
+    IF.open = function(n){ var a = Array.prototype.slice.call(arguments); a[0] = IP + String(n); return io0.apply(this, a); };
+    if (id0) IF.deleteDatabase = function(n){ return id0.call(this, IP + String(n)); };
+    if (ib0) IF.databases = function(){ return ib0.call(this).then(function(l){ return (l || []).filter(function(d){ return d && String(d.name).indexOf(IP) === 0; }).map(function(d){ return { name: String(d.name).slice(IP.length), version: d.version }; }); }); };
+  }
+  W.__SEMS_NS = { prefix: P, idbPrefix: IP, rawIdbOpen: function(n, v){ return v == null ? io0.call(W.indexedDB, n) : io0.call(W.indexedDB, n, v); }, rawIdbDelete: function(n){ return id0.call(W.indexedDB, n); }, part: PART, raw: function(x){ return g0.call(LS, x); }, rawSet: function(x, v){ return s0.call(LS, x, v); }, rawKeys: function(){ var o = [], n = ld.get.call(LS); for (var i = 0; i < n; i++) o.push(k0.call(LS, i)); return o; } };
 })();</script>
 <style>/* FiledAwayCo app design system v1 (2026-11-27). Tokens follow the Seller Dashboard look. */
 :root{--faa-navy:#1B2A40;--faa-paper:#FBF8F2;--faa-cream:#E8E0D2;--faa-amber:#E39A2D;--faa-green:#1F5C45;--faa-mint:#7FB89E;--faa-mintbg:#E3F1EA;--faa-slate:#4A5563;--faa-line:#E6DECF;--faa-warn:#FFF4D6;--faa-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--faa-r:18px;--faa-nav:68px}
@@ -1711,8 +1719,8 @@ var FAQ_OWN = {
  ['Where do I start?', 'Follow Where to start on Home, in order. 1: import your bank file in Bookkeeping. 2: log any unpaid invoices in Invoices. 3: use your Bookkeeping profit in Tax. Each step shows a tick when it is done.'],
  ['Do the parts share numbers?', 'Some. Tax can use your Bookkeeping profit: tap step 3 on Home, or Use these numbers inside Tax. You see the number and confirm before anything changes, and you can undo it. Invoices uses the set-aside rate from Tax unless you type your own. Paid invoices are not copied into Bookkeeping, because your bank file already has those payments.'],
  ['How do I move between parts?', 'Tap Bookkeeping, Invoices or Tax in the dark bar at the top. Each part stays where you left it. Tap ‹ System, or use your phone’s Back button, to come back here.'],
- ['Where is my data saved?', 'Only in this browser on this device. Nothing is uploaded and there is no account. This app keeps its own copy, apart from the single apps (1099 Quarterly Tax Planner, Freelancer Money System, Small Business Bookkeeping) if you also use them on this device.'],
- ['How do I back up all three parts?', 'On Home, tap Save a backup file: one file holds Bookkeeping, Invoices and Tax. Restore a backup shows what is in the file before anything changes, and you can undo it right after. A backup saved by one of the single apps also restores here, into its own part only.'],
+ ['Where is my data saved?', 'Only in this browser on this device. Nothing is uploaded and there is no account. This app keeps its own copy, apart from the single apps (1099 Quarterly Tax Planner, Freelancer Money System, Small Business Bookkeeping) if you also use them on this device. Receipt photos you add in Bookkeeping are kept in this browser too, in the hub’s own photo store, apart from the single Bookkeeping app’s photos.'],
+ ['How do I back up all three parts?', 'On Home, tap Save a backup file: one file holds Bookkeeping, Invoices and Tax. If you have receipt photos, it asks whether to put them in the file too and shows the size of each choice. Restore a backup shows what is in the file before anything changes, and you can undo it right after. A backup saved by one of the single apps also restores here, into its own part only. A file without receipt photos says so when you restore it, and photos already on this device are left as they are.'],
  ['Can I search the questions inside each part?', 'Yes. Type in the box above: it also looks through the questions inside Bookkeeping, Invoices and Tax, and an Open button takes you to that part.'],
  ['Is the tax part tax advice?', 'No. It gives planning estimates from your numbers. Check final amounts with a tax professional.'],
  ['Can I import my bank statement?', 'Yes. In Bookkeeping, import a CSV file from your bank or card and check the rows before saving. There is no bank connection: you download the file from your bank and pick it here.'],
@@ -2180,5 +2188,117 @@ W.addEventListener('resize', kbBar); if (W.visualViewport) W.visualViewport.addE
 D.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; var p = Array.prototype.filter.call(D.querySelectorAll('.fa11-pn'), function(x){ var r = x.getBoundingClientRect(); return r.height > 0 && getComputedStyle(x).visibility !== 'hidden'; }).pop(); if (!p) return; var x = p.querySelector('.fa26-x'); if (x) { e.preventDefault(); x.click(); } });
 /* start loading the parts when Help opens, so their questions can be searched */
 D.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('#fa20Open')) { var Su = S(); if (Su.loadAll) Su.loadAll(); } }, true);
+})();
+</script>
+<script id="fa30-sems-photos">/* v30b: receipt photos (Bookkeeping part) in the hub's one backup. The photos live in this browser's IndexedDB under the hub's
+   own name (the storage shim turns "fa30_bookkeeping_receipts" into "sems_fa30_bookkeeping_receipts"), apart from the single
+   Bookkeeping app. Save a backup file asks whether to put them in the file, with sizes; Restore brings them back with the
+   entries, and Undo takes them out again (photos it replaced are put back). A file without photos says so. Nothing is uploaded. */
+(function(){ 'use strict';
+var D = document, W = window, F = W.FAA2; if (!F || !F.cfg || !F.cfg.suite || W.__FA_APP_TEST) return;
+var DB = 'fa30_bookkeeping_receipts', SL = F.cfg.slug, BK = 'fac_bookkeeping_v2';
+var KM = 'faa2_msg_' + SL, KS = 'fa30_hub_pstage', KR = 'fa30_hub_restoring', KU = 'fa30_hub_phundo', UP = 'undo:';
+function g(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function s(k, v){ try { localStorage.setItem(k, String(v)); } catch(e){} }
+function r(k){ try { localStorage.removeItem(k); } catch(e){} }
+function J(x, d){ try { var v = JSON.parse(x); return v == null ? d : v; } catch(e){ return d; } }
+function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function size(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' bytes'; }
+function ymd(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function pl(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
+function open(){ return new Promise(function(res, rej){ try { if (!W.indexedDB) { rej(new Error('none')); return; }
+  var q = W.indexedDB.open(DB, 1);
+  q.onupgradeneeded = function(){ var db = q.result; ['thumbs', 'photos', 'stage'].forEach(function(n){ if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); }); };
+  q.onsuccess = function(){ var db = q.result; db.onversionchange = function(){ try { db.close(); } catch(e){} }; res(db); };
+  q.onerror = function(ev){ try { ev.preventDefault(); } catch(e){} rej(q.error); }; } catch(e){ rej(e); } }); }
+function tx(st, mode, fn){ return open().then(function(db){ return new Promise(function(res, rej){ var t = db.transaction(st, mode), out = fn(t);
+  t.oncomplete = function(){ try { db.close(); } catch(e){} res(out && typeof out === 'object' && 'readyState' in out && 'result' in out ? out.result : out); };
+  t.onerror = function(ev){ try { ev.preventDefault(); } catch(e){} try { db.close(); } catch(x){} rej(t.error); }; t.onabort = function(){ try { db.close(); } catch(x){} rej(t.error); }; }); }); }
+function all(n){ return tx([n], 'readonly', function(t){ return t.objectStore(n).getAll(); }).then(function(a){ return a || []; }); }
+function ids(data){ var o = J(data && data[BK], null), m = {}; ((o && o.txs) || []).forEach(function(t){ if (t && t.id != null) m[String(t.id)] = 1; }); return m; }
+function framesReload(){ D.querySelectorAll('iframe').forEach(function(f){ try { var w = f.contentWindow; if (w && typeof w.fa30RcLoad === 'function') w.fa30RcLoad(); } catch(e){} }); }
+function sheet(html, label){ var sh = D.querySelector('#faa2 .a2-sh'); if (!sh) { try { F.open(); } catch(e){} sh = D.querySelector('#faa2 .a2-sh'); } if (!sh) return;
+  sh.innerHTML = '<div class="a2-pan" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><div class="grab"></div>' + html + '</div>'; sh.hidden = false;
+  var b = sh.querySelector('button'); if (b) try { b.focus({ preventScroll: true }); } catch(e){} }
+function closeSh(){ var sh = D.querySelector('#faa2 .a2-sh'); if (sh) { sh.hidden = true; sh.innerHTML = ''; } }
+/* ---------- save ---------- */
+var oSave = F.save, pass = false, incW = false;
+function plain(inc){ pass = true; try { return oSave(inc); } finally { pass = false; } }
+function choose(inc){ var f = F.backupObj(!!inc); if (!f) return plain(inc);
+  all('thumbs').then(function(th){ var m = ids(f.data); th = th.filter(function(t){ return t && m[String(t.id)]; }); if (!th.length) { plain(inc); return; }
+    var base = JSON.stringify(f, null, 1).length, tot = th.reduce(function(a, t){ return a + (Number(t.bytes) || 0); }, 0), add = th.reduce(function(a, t){ return a + Math.round((Number(t.bytes) || 0) * 4 / 3) + 120 + String(t.thumb || '').length; }, 0);
+    incW = !!inc;
+    sheet('<h2>Include receipt photos?</h2><p>Bookkeeping has ' + pl(th.length, 'receipt photo') + ' for the entries in this backup (' + size(tot) + '). A backup with photos is bigger. Nothing leaves this device until you move the file yourself.</p>' +
+      '<button type="button" class="a2-btn" data-fa30hbk="with">Save with receipt photos (about ' + size(base + add) + ')</button>' +
+      '<button type="button" class="a2-btn sec" data-fa30hbk="without">Save without photos (about ' + size(base) + ')</button>' +
+      '<button type="button" class="a2-btn ghost" data-a2="close">Cancel</button>', 'Backup with or without receipt photos');
+  }, function(){ plain(inc); }); }
+function saveWith(inc){ var f = F.backupObj(!!inc); if (!f) { closeSh(); return plain(inc); }
+  Promise.all([all('thumbs'), all('photos')]).then(function(a){ var m = ids(f.data), T = {}; a[0].forEach(function(t){ T[t.id] = t; });
+    f.receiptPhotos = a[1].filter(function(p){ return p && T[p.id] && m[String(p.id)]; }).map(function(p){ var t = T[p.id]; return { id: p.id, txId: p.txId, at: p.at, data: p.data, thumb: t.thumb, bytes: t.bytes, w: t.w, h: t.h }; });
+    f.receiptPhotoCount = f.receiptPhotos.length;
+    var txt = JSON.stringify(f, null, 1), name = 'FiledAwayCo-' + SL + '-backup-' + ymd() + '.json';
+    try { var el = D.createElement('a'); el.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); el.download = name; el.rel = 'noopener'; D.body.appendChild(el); el.click(); setTimeout(function(){ URL.revokeObjectURL(el.href); el.remove(); }, 1500); } catch(e){}
+    s('faa2_lastbk_' + SL, Date.now()); W.__FAA2_LAST = txt; closeSh();
+    F.toast('Backup saved with ' + pl(f.receiptPhotoCount, 'receipt photo') + ': ' + name + '. Keep it somewhere safe.');
+  }, function(){ closeSh(); F.toast('The receipt photos could not be read here. Nothing was saved; try Save without photos.'); }); }
+F.save = function(inc){ if (pass) return oSave.apply(this, arguments); choose(inc); return null; };
+D.addEventListener('click', function(e){ var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+  var sv = t.closest('#faa2 [data-a2="save"]');
+  if (sv) { e.preventDefault(); e.stopImmediatePropagation(); var ic = D.getElementById('a2Inc'); choose(!!(ic && ic.checked)); return; }
+  var b = t.closest('[data-fa30hbk]'); if (b) { e.preventDefault(); if (b.getAttribute('data-fa30hbk') === 'with') saveWith(incW);
+    else { closeSh(); var txt = plain(incW); if (txt) F.toast('Backup saved without receipt photos: FiledAwayCo-' + SL + '-backup-' + ymd() + '.json. The photos stay only on this device; to keep them, save again and choose With receipt photos.'); } return; }
+  if (t.closest('#faa2 [data-a2="commit"]')) { var i = J(g(KS), null); r(KS); r(KU); s(KR, JSON.stringify({ at: Date.now(), books: !!(i && i.books), n: i ? i.n : 0 })); }
+}, true);
+/* ---------- the Your data sheet: how many photos, and that backups can carry them ---------- */
+function dataLine(p){ var box = D.createElement('p'); box.setAttribute('data-fa30hph', '1'); box.className = 'a2-meta'; box.textContent = 'Receipt photos (Bookkeeping): checking…';
+  var meta = p.querySelector('.a2-meta'); if (meta && meta.nextSibling) p.insertBefore(box, meta.nextSibling); else p.appendChild(box);
+  all('thumbs').then(function(th){ var tot = th.reduce(function(a, t){ return a + (Number(t.bytes) || 0); }, 0);
+    box.textContent = th.length ? 'Receipt photos (Bookkeeping): ' + th.length + ' on this device, ' + size(tot) + '. Save a backup file asks whether to put them in the file.' : 'Receipt photos (Bookkeeping): none on this device yet.'; },
+    function(){ box.textContent = 'Receipt photos: this browser is not letting the app store photos here.'; }); }
+/* ---------- restore: photos in the chosen file are staged, shown in the preview, and put in after Restore ---------- */
+var pv = null;
+function pvLine(){ var p = D.querySelector('#faa2 .a2-pan[aria-label="Restore preview"]'); if (!p || !pv || p.querySelector('[data-fa30hpv]')) return;
+  var txt = pv.n ? 'Also in this file: ' + pl(pv.n, 'receipt photo') + ' for Bookkeeping (' + size(pv.bytes) + '). They come back with the entries.' : pv.books ? 'This file has no receipt photos. Receipt photos already on this device stay as they are.' : '';
+  if (!txt) return; var el = D.createElement('p'); el.setAttribute('data-fa30hpv', '1'); el.textContent = txt;
+  var c = p.querySelector('[data-a2="commit"]'); if (c) p.insertBefore(el, c); else p.appendChild(el); }
+D.addEventListener('change', function(e){ var t = e.target; if (!t || t.id !== 'faa2File' || !t.files || !t.files[0]) return; pv = null; r(KS);
+  var fr = new FileReader(); fr.onload = function(){ var f = J(String(fr.result || ''), null);
+    var books = !!(f && f.format === 'filedawayco-backup' && f.data && typeof f.data[BK] === 'string');
+    var ph = books && Array.isArray(f.receiptPhotos) ? f.receiptPhotos.filter(function(p){ return p && p.id != null && /^data:image\/jpeg;base64,/.test(String(p.data || '')); }) : [];
+    pv = { books: books, n: ph.length, bytes: ph.reduce(function(a, p){ return a + (Number(p.bytes) || Math.round(String(p.data).length * 3 / 4)); }, 0) };
+    var keep = function(){ s(KS, JSON.stringify({ books: books, n: ph.length })); pvLine(); };
+    if (!ph.length) { keep(); return; }
+    tx(['stage'], 'readwrite', function(x){ var st = x.objectStore('stage'), q = st.getAllKeys();
+      q.onsuccess = function(){ (q.result || []).forEach(function(k){ if (String(k).indexOf(UP) !== 0) st.delete(k); }); ph.forEach(function(p){ st.put({ id: String(p.id), txId: p.txId || p.id, at: p.at, data: p.data, thumb: p.thumb, bytes: p.bytes, w: p.w, h: p.h }); }); }; })
+      .then(keep, function(){ pv.n = 0; pv.fail = true; keep(); }); };
+  fr.readAsText(t.files[0]); }, true);
+try { new MutationObserver(function(){ var p = D.querySelector('#faa2 .a2-pan[aria-label="Your data"]'); if (p && !p.querySelector('[data-fa30hph]')) dataLine(p); pvLine(); }).observe(D.body, { childList: true, subtree: true }); } catch(e){}
+/* after the reload: say what happened to the photos, in the same message as the Undo */
+function tell(m){ var n = 0, iv = setInterval(function(){ var sp = D.querySelector('#faa2 .a2-toast span'); if (sp || ++n > 40) { clearInterval(iv); if (sp) { if (sp.textContent.indexOf(m) < 0) sp.textContent += ' ' + m; } else F.toast(m); } }, 100); }
+function after(){ var msg = g(KM), info = J(g(KR), null); r(KR);
+  if (msg === 'restored' && info && info.books) {
+    if (!info.n) { tell('Receipt photos were not in this backup file, so none came back. Photos already on this device were left as they are.'); return; }
+    Promise.all([all('stage'), all('thumbs'), all('photos')]).then(function(a){ var st = a[0].filter(function(p){ return String(p.id).indexOf(UP) !== 0; }), T = {}, P = {}; a[1].forEach(function(t){ T[t.id] = t; }); a[2].forEach(function(p){ P[p.id] = p; });
+      var added = [], repl = [];
+      return tx(['thumbs', 'photos', 'stage'], 'readwrite', function(x){ var ts = x.objectStore('thumbs'), ps = x.objectStore('photos'), ss = x.objectStore('stage');
+        a[0].forEach(function(p){ ss.delete(p.id); });
+        st.forEach(function(p){ if (T[p.id]) { repl.push(p.id); ss.put({ id: UP + p.id, th: T[p.id], ph: P[p.id] || null }); } else added.push(p.id);
+          ts.put({ id: p.id, txId: p.txId || p.id, at: p.at, thumb: p.thumb || p.data, bytes: p.bytes || Math.round(String(p.data).length * 3 / 4), w: p.w || 0, h: p.h || 0 });
+          ps.put({ id: p.id, txId: p.txId || p.id, at: p.at, data: p.data }); }); })
+        .then(function(){ s(KU, JSON.stringify({ at: Date.now(), added: added, repl: repl })); framesReload(); setTimeout(framesReload, 1500);
+          tell('Your ' + pl(st.length, 'receipt photo') + ' came back too.'); });
+    }).then(null, function(){ tell('Receipt photos could not be put back in this browser. Your entries were restored.'); });
+    return; }
+  if (msg === 'undone') { var u = J(g(KU), null); r(KU); if (!u) return;
+    var back = 0, lost = 0; all('stage').then(function(sa){ var U = {}; sa.forEach(function(p){ if (String(p.id).indexOf(UP) === 0) U[String(p.id).slice(UP.length)] = p; });
+      return tx(['thumbs', 'photos', 'stage'], 'readwrite', function(x){ var ts = x.objectStore('thumbs'), ps = x.objectStore('photos'), ss = x.objectStore('stage');
+        (u.added || []).forEach(function(id){ ts.delete(id); ps.delete(id); });
+        (u.repl || []).forEach(function(id){ var o = U[id]; if (!o) { lost++; return; } if (o.th) ts.put(o.th); if (o.ph) ps.put(o.ph); back++; });
+        Object.keys(U).forEach(function(id){ ss.delete(UP + id); }); })
+        .then(function(){ framesReload(); setTimeout(framesReload, 1500); var n = (u.added || []).length + (u.repl || []).length; if (n) tell('The receipt photos that restore brought in were taken out again' + (back ? ', and the ' + pl(back, 'photo') + ' it replaced ' + (back === 1 ? 'is' : 'are') + ' back' : '') + (lost ? '. ' + pl(lost, 'photo') + ' it replaced could not be put back' : '') + '.'); });
+    }).then(null, function(){}); }
+}
+after();
 })();
 </script><!--/fa30-sems-hub--></body></html>

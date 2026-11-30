@@ -39,7 +39,15 @@
     if (e.key.indexOf(P) !== 0) return;
     var n2; try { n2 = new StorageEvent('storage', { key: e.key.slice(P.length), oldValue: e.oldValue, newValue: e.newValue, url: e.url, storageArea: LS }); } catch(x){ return; }
     n2.__sems = 1; W.dispatchEvent(n2); }, true);
-  W.__SEMS_NS = { prefix: P, part: PART, raw: function(x){ return g0.call(LS, x); }, rawSet: function(x, v){ return s0.call(LS, x, v); }, rawKeys: function(){ var o = [], n = ld.get.call(LS); for (var i = 0; i < n; i++) o.push(k0.call(LS, i)); return o; } };
+  /* v30b: IndexedDB too (receipt photos in Bookkeeping): the hub's databases are named "sems_<name>", so on the same site the
+     hub's photos stay apart from the single Bookkeeping app's photos, in both directions */
+  var IP = 'sems_', IF = W.IDBFactory && W.IDBFactory.prototype, io0 = IF && IF.open, id0 = IF && IF.deleteDatabase, ib0 = IF && IF.databases;
+  if (IF && io0) {
+    IF.open = function(n){ var a = Array.prototype.slice.call(arguments); a[0] = IP + String(n); return io0.apply(this, a); };
+    if (id0) IF.deleteDatabase = function(n){ return id0.call(this, IP + String(n)); };
+    if (ib0) IF.databases = function(){ return ib0.call(this).then(function(l){ return (l || []).filter(function(d){ return d && String(d.name).indexOf(IP) === 0; }).map(function(d){ return { name: String(d.name).slice(IP.length), version: d.version }; }); }); };
+  }
+  W.__SEMS_NS = { prefix: P, idbPrefix: IP, rawIdbOpen: function(n, v){ return v == null ? io0.call(W.indexedDB, n) : io0.call(W.indexedDB, n, v); }, rawIdbDelete: function(n){ return id0.call(W.indexedDB, n); }, part: PART, raw: function(x){ return g0.call(LS, x); }, rawSet: function(x, v){ return s0.call(LS, x, v); }, rawKeys: function(){ var o = [], n = ld.get.call(LS); for (var i = 0; i < n; i++) o.push(k0.call(LS, i)); return o; } };
 })();</script><style id="fa9-in-suite">/* v9: no triple header inside the suite: the suite bar already names the part */
 html.in-suite #faa .faa-hd{display:none!important}
 html.in-suite #faa .faa-bar .in>:not(button){display:none!important}
