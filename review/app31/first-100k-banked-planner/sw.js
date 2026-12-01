@@ -1,5 +1,5 @@
-/* FiledAwayCo first-100k-banked-planner offline cache (v-app31a) (2026-11-30). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
-var C='faa25-first-100k-banked-planner-v31a', F=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "photo.webp", "fonts/Fraunces.woff2", "fonts/Manrope.woff2"];
+/* FiledAwayCo first-100k-banked-planner offline cache (v-app31b) (2026-11-30). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
+var C='faa25-first-100k-banked-planner-v31b', F=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "photo.webp", "fonts/Fraunces.woff2", "fonts/Manrope.woff2"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('faa25-first-100k-banked-planner-')===0&&x!==C;}).map(function(x){return caches.delete(x);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
