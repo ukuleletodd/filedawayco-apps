@@ -3,14 +3,15 @@
 <head><script id="fa30-sems-ns" data-part="tax">/* v30: Self-Employed Money System storage (hub and its three parts). Every key this hub saves gets the "sems:" prefix,
    so the hub's data stays apart from the single apps (1099 Tax Planner, Freelancer Money System, Small Business Bookkeeping)
    on the same device. The three parts share the hub's space, as they always did, so Bookkeeping can still hand its profit
-   to Tax. Session-only keys get a per-part prefix. The first time the app30 hub opens, data saved by an earlier hub
+   to Tax. Session-only keys get a per-part prefix. The first time the app31 hub opens, data saved by an earlier hub
    version (no prefix) is copied in once; the old copies are left for the single apps. Nothing is sent anywhere. */
 (function(){
   var W = window, D = document, inHub = false;
   try { inHub = !!W.__FAUX_SUITE || (W.parent !== W && !!W.parent.__FAUX_SUITE); } catch(e){}
   if (!inHub || W.__SEMS_NS) return;
   var cs = D.currentScript, PART = (cs && cs.getAttribute('data-part')) || (W.parent !== W ? 'part' : 'hub');
-  if (PART !== 'hub') { try { D.documentElement.classList.add('in-suite'); } catch(e){} }
+  /* v31: a part keeps its hub mode for as long as it is open (if the class is ever taken off, it goes straight back on) */
+  if (PART !== 'hub') { try { var HE = D.documentElement; HE.classList.add('in-suite'); new MutationObserver(function(){ if (!HE.classList.contains('in-suite')) HE.classList.add('in-suite'); }).observe(HE, { attributes: true, attributeFilter: ['class'] }); } catch(e){} }
   var P = 'sems:', SP = Storage.prototype, g0 = SP.getItem, s0 = SP.setItem, r0 = SP.removeItem, k0 = SP.key, c0 = SP.clear;
   var ld = Object.getOwnPropertyDescriptor(SP, 'length');
   var LS = null, SS = null; try { LS = W.localStorage; } catch(e){} try { SS = W.sessionStorage; } catch(e){}
@@ -25,7 +26,7 @@
     keys.forEach(function(x){ if (x == null || x.indexOf(P) === 0) return;
       var hit = MAIN.indexOf(x) >= 0 || SL.some(function(sl){ return x.indexOf(sl) >= 0; }); if (!hit) return;
       if (g0.call(LS, P + x) == null) { s0.call(LS, P + x, g0.call(LS, x)); copied++; } });
-    s0.call(LS, P + '__v', JSON.stringify({ v: 'app30', at: Date.now(), copied: copied }));
+    s0.call(LS, P + '__v', JSON.stringify({ v: 'app31', at: Date.now(), copied: copied }));
   } } catch(e){} }
   SP.getItem = function(key){ var p = pre(this); return g0.call(this, p == null ? key : p + String(key)); };
   SP.setItem = function(key, v){ var p = pre(this); return s0.call(this, p == null ? key : p + String(key), v); };
@@ -56,6 +57,14 @@ html.in-suite .topbar:not(:has(button)){display:none!important}
 html.in-suite .topbar{padding-bottom:0!important;margin-bottom:6px!important;border-bottom:0!important}
 /* v30 (hub): while the phone keyboard is open inside a part, messages show at the top, never over the field being typed into */
 html.in-suite.fa26-kbon #toast,html.in-suite.fa26-kbon .toast,html.in-suite.fa26-kbon #faa .faa-toast,html.in-suite.fa26-kbon .a2-toast,html.in-suite.fa26-kbon .faux-toast{top:8px!important;bottom:auto!important}
+/* v31 (hub): the Tax part's old "set aside per quarter" strip was fixed to the bottom edge and could sit over the field being typed into; inside the hub it never shows (the figure is on the Estimate tab and on the hub's Tax drawer) */
+html.in-suite #vrSticky{display:none!important}
+html.in-suite body.vr-pad{padding-bottom:0!important}
+/* v31 (hub): the Invoices set-aside line says on the card where its rate comes from */
+html.in-suite #faa .fa31-totals .r.sems-match{justify-content:flex-end;padding-top:0;margin-top:-4px}
+html.in-suite #faa .fa31-totals .r.sems-match span{text-align:right;color:var(--d-ink,#20232A);font-weight:700}
+/* v31 (hub): the Invoices part sits under the hub's 52px drawer-tab row; 6px less above its own tabs keeps "Saved only on this device" and the backup links on the first phone screen */
+html.in-suite #faa .fa31-top{padding-top:6px!important}
 </style><!-- v30: Self-Employed Money System part "tax", built from review/app31 standalone by tools/sems-build-parts.js -->
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
@@ -1128,12 +1137,17 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
               <span class="inp-wrap"><input id="wsExpDate" type="date"></span>
             </label>
           </div>
-          <label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="wsExpMeal50"> <span>50% deductible meal (count half of this amount)</span></label>
+          <label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="wsExpMeal50"> <span id="wsExpMeal50Lbl">50% deductible meal (count half of this amount)</span></label>
           <button type="button" class="btn full" id="wsAddExpBtn" style="margin-top:10px">Add expense</button>
           <p class="cap" style="margin:8px 0 0" id="wsMealTip">Business meals: type the full amount you paid. The IRS lets you deduct 50% of most business meals, so we count half (Schedule C line 24b). Some meals differ, such as a party for your employees or meals for the public: switch 50% off for that expense.</p><!-- v30b: was "enter the deductible portion" -->
+          <!-- v31: 80% DOT hours-of-service meal rate (owed item). Default off. -->
+          <label class="rsv-check" style="margin-top:6px" id="wsDotWrap"><input type="checkbox" id="wsDotMeals"> <span>I work under DOT hours-of-service limits: count 80% of meals, not 50%</span></label>
+          <p class="cap" style="margin:0" id="wsDotTip">For interstate truck and bus drivers and certain air, rail and merchant marine workers. The 80% covers meals while you travel away from your tax home during or around a period under those limits (IRS Pub. 463, checked Nov 30, 2026). Leave it off if that is not you.</p>
         </div>
         <div id="wsCatTotals"></div>
-        <div id="wsExpList"></div>
+        <!-- v31: filter chips + "Showing X of Y" for the expense list (filled by the fa31 layer) -->
+        <div data-fa31-list id="fa31ExpWrap"><div class="fa31-chips" id="fa31ExpChips" role="group" aria-label="Show expenses by category" hidden></div><p class="fa31-count" id="fa31ExpCount" aria-live="polite" hidden></p>
+        <div id="wsExpList"></div></div>
       </div>
 
       <div id="wsPaneMiles" hidden>
@@ -1155,7 +1169,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
             <button type="button" class="chip-btn" data-milerate="0.725" aria-pressed="false">72.5¢ (Jan–Jun 2026)</button>
             <button type="button" class="chip-btn" data-milerate="0.76" aria-pressed="false">76¢ (Jul–Dec 2026)</button>
           </div>
-          <p class="cap" style="margin:0">2026 IRS standard business rates: 72.5¢/mi Jan–Jun (IR-2025-128) and 76¢/mi Jul–Dec (IR-2026-29), checked Nov 29, 2026. The IRS has not published a 2027 rate yet: type it here when it does.</p><!-- v30: citation as listed on irs.gov/tax-professionals/standard-mileage-rates -->
+          <p class="cap" style="margin:0">2026 IRS standard business rates: 72.5¢/mi Jan–Jun (Notice 2026-10; news release IR-2025-128) and 76¢/mi Jul–Dec (Announcement 2026-11, in Internal Revenue Bulletin 2026-29), checked Nov 30, 2026. The IRS has not published a 2027 rate yet: type it here when it does.</p><!-- v31: citation corrected. Read on irs.gov 2026-11-30: the mileage page's source link for the July rate goes to IRB 2026-29, where the rate is Announcement 2026-11 (page 49), which modifies Notice 2026-10 (2026-4 I.R.B. 378). "IR-2026-29" is not a news release number. -->
           <div id="fa30MileSplit" class="fa30-split"></div>
           <div class="ws-helper-out"><span>Estimated mileage deduction</span><b class="num" id="wsMilesOut">$0</b></div>
         </div>
@@ -1616,7 +1630,7 @@ var BLANK_STATE = {
   payments: [],
   incomeItems: [],
   expenseItems: [],
-  worksheet: { miles: "", mileRate: "0.725", officeSqFt: "" },
+  worksheet: { miles: "", mileRate: "0.725", officeSqFt: "", dotMeals: false }, /* v31: dotMeals = the 80% DOT hours-of-service meal rate, off by default */
   reserve: { buffer: "", moves: [] }, /* v30b */
   savedPlans: []
 };
@@ -1885,7 +1899,10 @@ function syncPaidYTDFromPayments(){
 
 /* v30b: 50% business meals (IRS Pub. 463 "50% Limit"; Schedule C line 24b). A switch per expense; on by default only for the "Business meals" category. */
 function isMeal50(x){ return !!x && (x.meal50 === true || (x.meal50 == null && x.category === "Business meals")); }
-function expCounted(x){ var a = Math.max(0, Number(x && x.amount) || 0); return isMeal50(x) ? Math.round(a * 50) / 100 : a; }
+/* v31: 80% instead of 50% for people subject to Department of Transportation hours-of-service limits (IRS Pub. 463, "Individuals subject to hours of service limits"; IRC 274(n)(3); read 2026-11-30). Off by default, so every saved figure is unchanged. */
+function mealPct(){ return (state && state.worksheet && state.worksheet.dotMeals === true) ? 80 : 50; }
+function expCounted(x){ var a = Math.max(0, Number(x && x.amount) || 0); return isMeal50(x) ? Math.round(a * mealPct()) / 100 : a; }
+function mealLabel(){ return mealPct() === 80 ? "80% deductible meal (count 80% of this amount)" : "50% deductible meal (count half of this amount)"; }
 function computeWorksheet(){
   var incItems = Array.isArray(state.incomeItems) ? state.incomeItems : [];
   var expItems = Array.isArray(state.expenseItems) ? state.expenseItems : [];
@@ -2033,17 +2050,17 @@ function renderWorksheet(res){
             '<label class="field"><span class="l">Amount</span><span class="inp-wrap"><span class="pre">$</span><input id="editExpAmt" inputmode="decimal" autocomplete="off" value="' + esc(String(x.amount || "")) + '"></span><span class="err" id="err-editExp" role="alert"></span></label>' +
             '<label class="field"><span class="l">Date (optional)</span><span class="inp-wrap"><input id="editExpDate" type="date" value="' + esc(x.date || "") + '"></span></label>' +
           '</div>' +
-          '<label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="editExpMeal50"' + (isMeal50(x) ? ' checked' : '') + '> <span>50% deductible meal (count half of this amount)</span></label>' +
+          '<label class="rsv-check" style="margin-top:8px"><input type="checkbox" id="editExpMeal50"' + (isMeal50(x) ? ' checked' : '') + '> <span>' + mealLabel() + '</span></label>' + /* v31: 50% or 80% */
           '<div class="btn-row" style="margin-top:8px">' +
             '<button type="button" class="btn sm" data-saveexp="' + esc(x.id) + '">Save</button>' +
             '<button type="button" class="btn sec sm" data-cancelexp="1">Cancel</button>' +
           '</div>' +
         '</div>';
       }
-      return '<div class="ws-item">' +
+      return '<div class="ws-item" data-cat="' + esc(x.category || "Other business cost") + '">' + /* v31: for the filter chips */
         '<div class="ws-item-top"><div class="ws-item-l"><b>' + esc(label) + '</b>' +
         '<div class="cap">' + esc(x.category || "Other business cost") + (x.date ? ' · ' + esc(fmtDateNice(x.date)) : '') + (x.sample ? ' · <span class="tag warn">Sample</span>' : '') + '</div></div>' +
-        '<div class="ws-item-r"><b class="num">' + fmt$(x.amount) + '</b>' + (isMeal50(x) ? '<div class="cap num">paid · counts ' + fmt$2(expCounted(x)) + ' (50% meal)</div>' : '') + '</div></div>' + /* v30b: paid and counted */
+        '<div class="ws-item-r"><b class="num">' + fmt$(x.amount) + '</b>' + (isMeal50(x) ? '<div class="cap num">paid · counts ' + fmt$2(expCounted(x)) + ' (' + mealPct() + '% meal)</div>' : '') + '</div></div>' + /* v30b: paid and counted */
         '<div class="ws-item-acts">' +
           '<button type="button" class="ws-act-btn" data-editexp="' + esc(x.id) + '" aria-label="Edit ' + esc(label) + '">' + (editingExpId === x.id ? 'Close' : 'Edit') + '</button>' +
           '<button type="button" class="ws-act-btn" data-moveexp="' + idx + '" data-dir="-1" aria-label="Move ' + esc(label) + ' up"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -2205,6 +2222,7 @@ function renderPaymentTracker(res, R){
 }
 
 function render(){
+  syncDotMeals(); /* v31 */
   var sb = document.getElementById("sampleBanner");
   sb.style.display = state.sample ? "flex" : "none";
   document.getElementById("loadSampleTopBtn").style.display = state.sample ? "none" : "inline-flex";
@@ -2670,12 +2688,12 @@ function printDeductionCheatSheet(){
     ["Advertising & marketing", "Schedule C Line 8", "Website domain, ads, business cards, flyers, listing fees"],
     ["Car, truck & business miles", "Schedule C Line 9", "2026 IRS standard rate: 72.5¢/mi Jan–Jun, 76¢/mi Jul–Dec (keep date, miles, purpose)"],
     ["Contract help (1099 subs)", "Schedule C Line 11", "Freelancers, editors, designers you pay for business work"],
-    ["Insurance & business fees", "Schedule C Lines 15, 17, 27", "Business liability insurance, bank/payment processing fees (Stripe, PayPal)"],
+    ["Insurance & business fees", "Schedule C Lines 15, 17, 27b", /* v31: the 2026 Schedule C splits line 27 into 27a and 27b; Other expenses is 27b (irs.gov/pub/irs-pdf/f1040sc.pdf, read Nov 30, 2026) */ "Business liability insurance, bank/payment processing fees (Stripe, PayPal)"],
     ["Rent & workspace", "Schedule C Line 20", "Studio, coworking desk, or equipment rentals"],
     ["Supplies & gear", "Schedule C Line 22", "Packaging, shipping supplies, tools, computer gear used for work"],
     ["Travel & business meals", "Schedule C Line 24", "Work flights/hotels (100%); most business meals are 50% deductible"],
-    ["Business meals", "Schedule C Line 24b", "Enter the full amount paid; the planner counts 50% unless you switch it off for that meal"],
-    ["Phone, internet & software", "Schedule C Lines 25, 27", "Business % of cell/internet plus work apps, cloud storage, design tools"],
+    ["Business meals", "Schedule C Line 24b", "Enter the full amount paid; the planner counts 50% unless you switch it off for that meal (80% if you turned on the DOT hours-of-service switch)"],
+    ["Phone, internet & software", "Schedule C Lines 25, 27b", /* v31: 27 is 27b on the 2026 form */ "Business % of cell/internet plus work apps, cloud storage, design tools"],
     ["Home office (simplified)", "Schedule C Line 30", "$5 per sq. ft., up to 300 sq. ft. ($1,500 max) for regular & exclusive work space"]
   ];
   var html = "<p>Common 1099 self-employed expense categories (general IRS Schedule C overview — informational only, not tax advice; check IRS.gov or a tax pro).</p>" +
@@ -3261,6 +3279,17 @@ function reserveAdd(kind, amount, date, note, payId){
   document.getElementById("rsvAmt").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); document.getElementById("rsvInBtn").click(); } });
 })();
 
+/* v31: the 80% DOT meal switch. It lives in the saved worksheet (state.worksheet.dotMeals), so it rides in backups, restores and Clear sample. */
+function syncDotMeals(){ var on = mealPct() === 80, c = document.getElementById("wsDotMeals"); if (c && c.checked !== on) c.checked = on;
+  var l = document.getElementById("wsExpMeal50Lbl"); if (l && l.textContent !== mealLabel()) l.textContent = mealLabel();
+  var o = document.querySelector('#wsExpCat option[value="Business meals"]'), ot = "Business meals (counts " + mealPct() + "%)"; if (o && o.textContent !== ot) o.textContent = ot;
+  var t = document.getElementById("wsMealTip"), tt = on ? "Business meals: type the full amount you paid. The DOT switch is on, so we count 80% of every expense ticked as a meal (Schedule C line 24b). Some meals differ: a business meal that is not a travel meal under those limits still counts 50%, so untick the box and type half for that one."
+    : "Business meals: type the full amount you paid. The IRS lets you deduct 50% of most business meals, so we count half (Schedule C line 24b). Some meals differ, such as a party for your employees or meals for the public: switch 50% off for that expense.";
+  if (t && t.textContent !== tt) t.textContent = tt; }
+(function(){ var c = document.getElementById("wsDotMeals"); if (!c) return;
+  c.addEventListener("change", function(){ if (!state.worksheet || typeof state.worksheet !== "object") state.worksheet = clone(BLANK_STATE.worksheet);
+    state.worksheet.dotMeals = !!c.checked; saveState(); render(); showToast(c.checked ? "Meals now count 80% (DOT hours-of-service limits)." : "Meals count 50% again."); });
+})();
 /* v30b: picking "Business meals" switches the 50% box on; any other category switches it off (the user can still change it) */
 (function(){ var c = document.getElementById("wsExpCat"), m = document.getElementById("wsExpMeal50"); if (!c || !m) return;
   function sync(){ m.checked = c.value === "Business meals"; } c.addEventListener("change", sync); sync();
@@ -3270,7 +3299,9 @@ function reserveAdd(kind, amount, date, note, payId){
 
 window.__TAX = { input: function(){ return buildComputeInput(); }, compute: compute, buildICS: buildICS, parseMoney: parseMoney, computeWorksheet: computeWorksheet, RATES: RATES, STATE_RATES: STATE_RATES,
   reserve: function(){ var s = reserveSummary(); s.sentence = reserveSentence(s); return s; } /* v30b */,
-  nextNeed: function(){ var n = nextNeed(); if (n) n.line = nextNeedLine(n); return n; } /* v30c */ };
+  nextNeed: function(){ var n = nextNeed(); if (n) n.line = nextNeedLine(n); return n; } /* v30c */,
+  /* v31: read-only views for the voucher strip and the 80% meal switch */
+  payments: function(yr){ return clone(getYearPayments(yr || state.year)); }, isSample: function(){ return !!state.sample; }, mealPct: mealPct, today: todayISO };
 initStatePicker();
 syncInputsFromState();
 render();
@@ -3295,7 +3326,7 @@ function sync(){vs.textContent=s.textContent.trim()||'—';vf.textContent=f.text
 sync();new MutationObserver(sync).observe(s,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(f,{childList:true,characterData:true,subtree:true});
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var below=e.boundingClientRect.top>window.innerHeight;var show=!e.isIntersecting&&below;bar.hidden=!show;document.body.classList.toggle('vr-pad',show);});});io.observe(s);
 function go(){s.scrollIntoView({behavior:'smooth',block:'center'});}bar.addEventListener('click',go);bar.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});})();</script>
-<script id="faux-cfg">window.FAUX_CFG={"slug": "1099-quarterly-tax-planner", "name": "1099 Quarterly Tax Planner", "key": "fac-1099-estimator-2026-v2", "oneLine": "See how much federal tax to set aside each quarter as a 1099 worker, and when each payment is due.", "steps": ["Pick your <b>filing status<\/b>, expected profit, and last year’s total tax (switch between 2026 and 2027 under All features).", "Enter your expected <b>profit<\/b>, or auto-fill it from your other FiledAwayCo tools.", "Get your <b>four payment amounts<\/b>, due dates and a calendar reminder."], "sample": "#loadSampleTopBtn", "helpIn": ".topbar", "blankFocus": "#status", "imports": [{"label": "Profit summary from another FiledAwayCo tool", "kind": "feed", "raw": true, "target": "#bridgeFile", "open": "#bridgeDetails", "accept": ".json,application/json", "formats": "The saved profit summary from Seller Dashboard, Delist Alert, Freelancer Money System, Well Kept Host Kit, UGC Kit or Bookkeeping. If you use those apps in this same browser, it shows up automatically on Home with no file needed.", "pasteHint": "Paste the profit summary text you copied from another FiledAwayCo app."}], "cannot": "your IRS account or last year’s return. The IRS has no download this tool can read, so type last year’s total tax once for the safe-harbor amount; it is remembered on this device.", "consume": {"sources": ["seller-dashboard", "delist-alert", "freelancer-money-system", "small-business-bookkeeping", "well-kept-host-kit", "ugc-creator-kit"], "input": "#bridgeFile", "open": "#bridgeDetails", "draft": "#bridgeDraft", "before": "section.card", "hint": "Pick the one tool that holds all your income and costs (usually Bookkeeping). Using two tools that track the same money would count it twice. You confirm before anything changes."}};</script>
+<script id="faux-cfg">window.FAUX_CFG={"slug": "1099-quarterly-tax-planner", "name": "1099 Quarterly Tax Planner", "key": "fac-1099-estimator-2026-v2", "oneLine": "See how much federal tax to set aside each quarter as a 1099 worker, and when each payment is due.", "steps": ["Pick your <b>filing status<\/b>, expected profit, and last year’s total tax (switch between 2026 and 2027 under Your numbers).", "Enter your expected <b>profit<\/b>, or auto-fill it from your other FiledAwayCo tools.", "Get your <b>four payment amounts<\/b>, due dates and a calendar reminder."], "sample": "#loadSampleTopBtn", "helpIn": ".topbar", "blankFocus": "#status", "imports": [{"label": "Profit summary from another FiledAwayCo tool", "kind": "feed", "raw": true, "target": "#bridgeFile", "open": "#bridgeDetails", "accept": ".json,application/json", "formats": "The saved profit summary from Seller Dashboard, Delist Alert, Freelancer Money System, Well Kept Host Kit, UGC Kit or Bookkeeping. If you use those apps in this same browser, it shows up automatically on Home with no file needed.", "pasteHint": "Paste the profit summary text you copied from another FiledAwayCo app."}], "cannot": "your IRS account or last year’s return. The IRS has no download this tool can read, so type last year’s total tax once for the safe-harbor amount; it is remembered on this device.", "consume": {"sources": ["seller-dashboard", "delist-alert", "freelancer-money-system", "small-business-bookkeeping", "well-kept-host-kit", "ugc-creator-kit"], "input": "#bridgeFile", "open": "#bridgeDetails", "draft": "#bridgeDraft", "before": "section.card", "hint": "Pick the one tool that holds all your income and costs (usually Bookkeeping). Using two tools that track the same money would count it twice. You confirm before anything changes."}};</script>
 <script id="faux-js">/* FiledAwayCo UX layer v1 (2026-11-27). Runs on top of the product app; it never edits the app's calculations.
    Adds: first-open welcome (one line, 3 steps, sample / import / blank), a help button, an "Import or paste" sheet,
    drag-and-drop, platform pre-formatters (PayPal, Stripe, Wells Fargo), list importers, and on-device auto-fill
@@ -3679,11 +3710,11 @@ FAA_P['1099-quarterly-tax-planner'] = function(){
   var impAct = IMP('Import profit from another FiledAwayCo app (optional)', 'Their saved profit summary file; on the same device it fills in by itself');
   impAct.homeIf = hasBridge;
   return {
-  one: 'See how much federal tax to set aside each quarter as a 1099 worker, and when each payment is due.',
+  one: 'See how much federal tax to set aside each quarter as a 1099 worker, and when each payment is due.', sampleText: 'Made-up sample numbers.', /* v31: short label beside the SAMPLE stamp */
   isEmpty: function(q){ return !String(q.v('#profit') || '').trim(); },
   kicker: function(q){ var yr = getYear(q), est = yr === '2027' ? ' (est.)' : '', r = q.el('.due-row.next'), d = r ? q.date(r.textContent) : '', zero = q.n(q.t('#outSafeQ')) === 0; return d ? (zero ? 'Next date: ' : 'Pay by ') + d + est : yr + ' estimate per quarter' + est; },
   big: function(q){ var r = q.el('.due-row.next'); var m = r && r.textContent.match(/\$[\d,]+(\.\d\d)?/); return m ? m[0] : q.t('#outSafeQ'); },
-  sub: function(q){ if (q.n(q.t('#outSafeQ')) === 0) { var fq = q.t('#outFullQ'); return (q.n(fq) > 0 ? 'No quarterly payment is needed (safe minimum is $0). Full estimate: ' + fq + ' per quarter if you want to pay ahead.' : 'No quarterly payment is needed for these numbers.') + ' General info only — check IRS Form 1040-ES.'; } return 'Estimated safe minimum per payment. Full estimate: ' + q.t('#outFullQ') + '. General info only — check IRS Form 1040-ES.'; },
+  sub: function(q){ if (q.n(q.t('#outSafeQ')) === 0) { var fq = q.t('#outFullQ'); return (q.n(fq) > 0 ? 'No quarterly payment is needed (safe minimum is $0). Full estimate: ' + fq + ' per quarter if you want to pay ahead.' : 'No quarterly payment is needed for these numbers.') + ' General info only — check IRS Form 1040-ES.'; } return 'Estimated safe minimum per payment. General info only — check IRS Form 1040-ES.'; }, /* v31: the full estimate and both sums are printed on the voucher (#fa31Recon) */
   stats: [[function(q){ return 'Save from each $' + (Number(String(q.v('#todayPay') || 0).replace(/[$,\s]/g, '')) || 0).toLocaleString('en-US') + ' you get paid'; }, function(q){ return q.t('#paycheckAmt'); }], [function(q){ return getYear(q) + ' federal tax'; }, function(q){ var m = q.t('#outFullMeta').match(/\$[\d,]+/); return m ? m[0] : ''; }], ['Next due', function(q){ var r = q.el('.due-row.next'); var m = r && r.textContent.match(/(\d+)d left/); return m ? m[1] + ' days' : '–'; }]],
   actions: [WIZ('Answer 3 questions'), impAct],
   more: [{ label: 'See all four due dates', details: true, icon: '📅' }],
@@ -3691,7 +3722,7 @@ FAA_P['1099-quarterly-tax-planner'] = function(){
   wizard: { finish: 'Show what to set aside', fields: [
     { sel: '#status', q: 'How do you file?', kind: 'select' },
     { sel: '#profit', q: 'What profit do you expect this year?', help: 'Income minus business costs, before tax. A rough guess is fine.', kind: 'money', ph: '45000' },
-    { sel: '#priorTax', q: 'What was your total tax last year?', help: 'Line 24 of last year’s Form 1040. Leave blank if you don’t know. Made over $150,000 last year? Add last year’s income under All features so the 110% rule applies.', kind: 'money', req: false, ph: 'optional' } ] }
+    { sel: '#priorTax', q: 'What was your total tax last year?', help: 'Line 24 of last year’s Form 1040. Leave blank if you don’t know. Made over $150,000 last year? Add last year’s income under Your numbers so the 110% rule applies.', kind: 'money', req: false, ph: 'optional' } ] }
 }; };
 })();
 </script>
@@ -3888,7 +3919,7 @@ function helpSheet(){
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
     '<p>Uses 2026 &amp; 2027 federal IRS numbers (Rev. Proc. 2025-32 &amp; 2026-35, checked Nov 29, 2026). General info only — check IRS.gov or a tax pro before you file.</p>' +
-    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>All features<small>Full breakdown, settings, calendar and print</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
+    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>Your numbers<small>Full worksheet, settings, calendar and print</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -4822,12 +4853,12 @@ var FAQ_ALL = [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser\u2019s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file here, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample data at the top of the Estimate tab. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'PX']];
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
 function pxEl(){ var t = PX[SLUG]; if (!t) return null; var L = $$('h2, h3, summary, button').filter(function(e){ return !e.closest('.no-help, .fa11-sh, #faa .faa-sh') && hLabel(e).indexOf(t) === 0; }); return L[0] || null; }
-function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
+function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? /* v31: no bottom bar any more */ 'Open the Your numbers tab and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on the Estimate tab and tap Show me to jump straight to it. A backup file (Add your numbers, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
 var FAQ_APP = {
  'timer-suite': [
  ['How do I put the timer on a stage monitor (DSM)?', 'Tap Show on stage monitor (DSM) at the top of Home. Pick Laptop + HDMI, Cast to a smart TV, or Mirror your phone, follow the numbered steps, then tap Show test screen to check it before the show.'],
@@ -4844,15 +4875,19 @@ var FAQ_APP = {
  ['How do I count mileage and a home office?', 'Use Business miles estimate and Home office (simplified estimate). You can compare the simplified method with the actual-expense method.'],
  ['Can I save a what-if plan?', 'Yes. Tap Save current numbers as a plan under Saved tax plans & what-if scenarios, then change numbers to compare.'],
  /* v30: new FAQ entries (draft copy for Todd) */
- ['Where do the tax figures come from, and when were they checked?', 'Tap Tax figures used on Home. It lists every rate, limit and date the app uses, the tax year it belongs to, the official IRS or SSA page, and the day it was checked (Nov 29, 2026).'],
+ ['Where do the tax figures come from, and when were they checked?', 'Tap Tax figures used on the Estimate tab. It lists every rate, limit and date the app uses, the tax year it belongs to, the official IRS or SSA page, and the day it was checked (Nov 29, 2026).'],
  ['Is 2027 ready?', 'The 2027 tax brackets, standard deduction, small-business deduction limits and Social Security wage base are the official ones. So is the 2027 1099 reporting threshold ($2,100). The IRS has not published the 2027 due dates or the 2027 mileage rate yet, so the 2027 dates are marked as estimates.'],
  ['Do I have to send 1099s to people I pay?', 'Use 1099s you send (people you pay). List each contractor and what you paid them. For payments made in 2026 the IRS threshold for a 1099-NEC is $2,000; for 2027 it is $2,100. The list uses the tax year you picked and flags anyone at that amount or more, plus anyone you still need a W-9 from.'],
  ['I paid more than the plan on an earlier payment. What do I pay next?', 'Less. Extra paid on one payment counts toward the next one, so the app shows what is still needed for the next payment after what you have already paid this year. The equal per-payment amount is shown beside it.'],
  ['I drove before and after July 1. Which mileage rate do I use?', 'Both. Under Miles & Office, type your January to June miles and your July to December miles in Split my 2026 miles, then tap Use these miles. It applies 72.5 cents and 76 cents to the right miles.'],
  ['How much of a payment is mine to keep?', 'Got paid today? shows what to set aside and what is left for you after the set-aside. Business costs still come out of what is left.'],
  /* v30b (draft copy for Todd) */
- ['How do I track my tax savings?', 'Use Tax savings on Home or in All features. Log money you move in and payments you take out. It shows your balance against the next payment and an optional cushion, and tells you if you are covered or short. A payment from your payment log can be taken out in one tap, once.'],
- ['Do business meals count in full?', 'Usually not. Pick Business meals and type the full amount you paid: the planner counts 50%, the general IRS rule. Some meals count differently, such as a party for your employees or meals for the public. Untick the 50% box for that expense.']],
+ ['How do I track my tax savings?', 'Use Tax savings on the Estimate tab or under Payments. Log money you move in and payments you take out. It shows your balance against the next payment and an optional cushion, and tells you if you are covered or short. A payment from your payment log can be taken out in one tap, once.'],
+ ['Do business meals count in full?', 'Usually not. Pick Business meals and type the full amount you paid: the planner counts 50%, the general IRS rule. Some meals count differently, such as a party for your employees or meals for the public. Untick the 50% box for that expense.'],
+ /* v31 (draft copy for Todd) */
+ ['I drive under DOT hours-of-service rules. Do my meals count at 80%?', 'They can. Open Write-offs and tick the DOT hours-of-service switch under the meal note. The planner then counts 80% of each expense ticked as a meal, the IRS rate for meals while travelling away from your tax home under those limits (IRS Pub. 463, checked Nov 30, 2026). It is off unless you turn it on. A business meal that is not a travel meal under those limits still counts 50%: untick the box and type half for that one.'],
+ ['Why are there two amounts on the payment voucher?', 'The large amount is the safe minimum for one payment: usually 90% of this year’s tax, split in four. The full estimate is 100% of this year’s tax, split in four. The voucher prints both sums so you can see how each is worked out.'],
+ ['How do I get around the app?', 'Use the numbered tabs at the top: Estimate, Your numbers, Income, Write-offs, Payments and 1099s. On a computer they are the index on the left. Add your numbers is in the header.']],
  'clear-wedding-planner': [
  ['How do I compare venue quotes?', 'Add each quote in Quote details, then open Compare saved venues (up to 6) to see them side by side, including fees that are easy to miss.'],
  ['Can it check a quote for hidden fees?', 'Yes. Paste the quote text into the hidden-fee check. It runs on this device and flags things like service charges, gratuity and cake cutting fees.'],
@@ -4976,7 +5011,7 @@ function suiteUI(){ var home = $('#home'), first = home && $('.sc', home), c = Q
 /* ---------- v13 breadth tools: small list/calculator tools that close named competitor gaps (own storage, CSV out, Undo) ---------- */
 function m2(n){ n = +n || 0; return (n < -0.004 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function tday(){ return iso(new Date()); }
-/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c IR-2025-128; Jul-Dec 76c IR-2026-29; 2025 70c) */
+/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c Notice 2026-10 / IR-2025-128; Jul-Dec 76c Announcement 2026-11, IRB 2026-29 (v31: citation corrected); 2025 70c) */
 function irsRate(d){ d = String(d || tday()); if (d >= '2026-07-01') return 0.76; if (d >= '2026-01-01') return 0.725; if (d >= '2025-01-01') return 0.70; return 0.67; }
 function addDays(d, n){ var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
 function nextDay(dom){ var t = new Date(), x = new Date(t.getFullYear(), t.getMonth(), Math.min(+dom || 1, 28), 12); if (x < t) x.setMonth(x.getMonth() + 1); return iso(x); }
@@ -5164,7 +5199,7 @@ function hostPush(t){ var v = W.__fa14pay; if (!v || !(+v.total)) { toast('Enter
   var vals = { '#bkNights': String(+v.nights || 1), '#bkGross': +v.total, '#bkCleanCost': +v.clean || 0, '#bkDate': tday(), '#bkModel': MAP[key], '#bkName': String(v.guest || '').trim() || (v.plat.replace(/ \(.*/, '') + ' stay, ' + (+v.nights || 1) + ' night' + ((+v.nights || 1) === 1 ? '' : 's') + ', ' + tday()) };
   commit(vals, true); done[id] = 1; lsS(pk, JSON.stringify(done)); var A = api(); if (A.show) A.show('home'); if (A.refresh) A.refresh(true); toast('Booking saved: it now counts in your earnings.' + (key === 'direct (card' ? ' Card fees are not taken off in the booking log.' : ''), snap); }
 function toastFn(msg, undo){ var t = D.createElement('div'); t.className = 'fa11-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<span>' + esc(msg) + '<\/span><button type="button">Undo<\/button>'; (host() || D.body).appendChild(t); t.querySelector('button').addEventListener('click', function(){ undo(); t.remove(); }); setTimeout(function(){ t.remove(); }, 5000); }
-var OPENL = {"1099 forms from clients": "Open 1099 forms", "Brand contacts & follow-ups": "Open brand contacts", "Call hours, minimums & OT": "Open call hours", "Clients & retainers": "Open clients", "Due-day calendar": "Open the calendar", "Find shifts": "Find shifts", "Hybrid plan: quick wins, then the highest rate": "Open the hybrid plan", "Place cards & table cards": "Make place cards", "Price for the profit margin you want": "Open margin pricing", "Recurring bills & subscriptions": "Open recurring bills", "Same item, every platform": "Compare platforms", "Savings buckets": "Open savings buckets", "Shipping, supplies & mileage": "Open shipping costs", "Top 10 products & money-losing orders": "Open top products", "What will this booking pay out?": "Check a booking payout"};
+var OPENL = {"1099s you send (people you pay)": "Open 1099s you send", /* v31: was a bare "Open" */ "1099 forms from clients": "Open 1099 forms", "Brand contacts & follow-ups": "Open brand contacts", "Call hours, minimums & OT": "Open call hours", "Clients & retainers": "Open clients", "Due-day calendar": "Open the calendar", "Find shifts": "Find shifts", "Hybrid plan: quick wins, then the highest rate": "Open the hybrid plan", "Place cards & table cards": "Make place cards", "Price for the profit margin you want": "Open margin pricing", "Recurring bills & subscriptions": "Open recurring bills", "Same item, every platform": "Compare platforms", "Savings buckets": "Open savings buckets", "Shipping, supplies & mileage": "Open shipping costs", "Top 10 products & money-losing orders": "Open top products", "What will this booking pay out?": "Check a booking payout"};
 function openLbl(t){ return OPENL[t.title] || 'Open'; }
 function paintCard(t){ var c = $('#fa13c-' + t.id); if (!c) return; var s = $('.fa13-s', c); if (s) s.textContent = t.calc ? t.intro.split('.')[0] + '.' : (toolRows(t).length ? t.sum(toolRows(t)).replace(/<[^>]+>/g, '') : 'Nothing saved yet. Use the button below to add the first one.'); }
 /* v18: Wedding printable place cards and table-number cards (fold-in-half tent cards, from the guest list and tables) */
@@ -5324,7 +5359,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
     h += row('Safe minimum: ' + r.safeRule + ' = ' + m(r.requiredPlan) + ' ÷ 4', m(r.safeQ), 'b');
     var extra = []; [['retirement', 'retirement'], ['health', 'health insurance'], ['otherDed', 'other deductions'], ['credits', 'credits'], ['withholding', 'withholding'], ['w2Self', 'W-2 wages']].forEach(function(k){ if (Number(inp[k[0]]) > 0) extra.push(k[1] + ' ' + m(inp[k[0]])); });
     return { r: r, html: '<details id="fa28Lines" class="fa28-lines"><summary>See every line of this estimate<\/summary><table>' + h + '<\/table>' +
-      '<p class="fa28-ln">Same calculation as the full worksheet under All features: the 3 questions fill in that worksheet\u2019s own boxes.' + (extra.length ? ' Also counted from the worksheet: ' + extra.join(', ') + '.' : '') + ' General info only \u2014 check IRS Form 1040-ES.<\/p><\/details>' };
+      '<p class="fa28-ln">Same calculation as the full worksheet under Your numbers: the 3 questions fill in that worksheet\u2019s own boxes.' + (extra.length ? ' Also counted from the worksheet: ' + extra.join(', ') + '.' : '') + ' General info only \u2014 check IRS Form 1040-ES.<\/p><\/details>' };
   }
   function tick(){ try { var hero = D.querySelector('#faa .faa-hero'); if (!hero) return; var b = build(); if (!b) return; var sig = b.html; if (sig === last && D.getElementById('fa28Lines')) return; last = sig;
       var old = D.getElementById('fa28Lines'), open = old && old.open; if (old) old.remove(); if (!b.html) return;
@@ -5406,11 +5441,12 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
       ['Extra Medicare tax', '0.9% over ' + d$(R.addlThr.Single) + ' (' + d$(R.addlThr['Married filing jointly']) + ' joint, ' + d$(R.addlThr['Married filing separately']) + ' separate)', 'Set by law, not indexed (Form 8959)', U.p505, 2],
       ['Safe minimum rules', '90% of this year, or 100% of last year (110% if last year’s AGI was over $150,000, $75,000 if married filing separately); no payments needed under $1,000 owed', yr === 2026 ? 'IRS 2026 Form 1040-ES' : 'Same rules in the 2026 Form 1040-ES; the 2027 form is not out yet', U.es, yr === 2026 ? 1 : 2],
       ['Quarterly due dates', dues + (R.datesEstimated ? ' (estimates)' : ''), R.datesEstimated ? 'Not published yet: the IRS has not released the 2027 Form 1040-ES. Shown by the usual IRS schedule, moved past weekends and holidays.' : 'IRS 2026 Form 1040-ES', R.datesEstimated ? U.dues : U.es, R.datesEstimated ? 0 : 1],
-      ['Business mileage rate', yr === 2026 ? '72.5¢ a mile Jan 1 to Jun 30 (IR-2025-128), 76¢ Jul 1 to Dec 31 (IR-2026-29)' : 'Not published yet. Type it in Miles & Office when the IRS announces it.', 'IRS standard mileage rates', U.mile, yr === 2026 ? 1 : 0],
-      ['Business meals', '50% of most business meals counts (Schedule C line 24b). Exceptions include employee parties, meals sold or given to the public, and 80% for DOT hours-of-service workers.', 'IRS Pub. 463 “50% Limit” (latest edition, for 2025 returns; the rule itself continues)', U.p463, yr === 2026 ? 1 : 2],
+      /* v31: citation corrected (was "IR-2026-29", which is the bulletin number, not a news release). Rows with a 6th item were re-read on that date. */
+      ['Business mileage rate', yr === 2026 ? '72.5¢ a mile Jan 1 to Jun 30 (Notice 2026-10; news release IR-2025-128), 76¢ Jul 1 to Dec 31 (Announcement 2026-11, Internal Revenue Bulletin 2026-29)' : 'Not published yet. Type it in Miles & Office when the IRS announces it.', yr === 2026 ? 'IRS standard mileage rates; Announcement 2026-11 is in I.R.B. 2026-29 (irs.gov/irb/2026-29_irb)' : 'IRS standard mileage rates', U.mile, yr === 2026 ? 1 : 0, 'Nov 30, 2026'],
+      ['Business meals', '50% of most business meals counts (Schedule C line 24b). 80% for meals while travelling away from your tax home under Department of Transportation hours-of-service limits (the switch is in Write-offs, off unless you turn it on). Exceptions include employee parties and meals sold or given to the public.', 'IRS Pub. 463 “50% Limit” and “Individuals subject to hours of service limits” (latest edition, for 2025 returns; the rule itself continues)', U.p463, yr === 2026 ? 1 : 2, 'Nov 30, 2026'],
       ['1099 reporting threshold for people you pay', yr === 2026 ? '$2,000 for payments made in 2026' : '$2,100 for payments made in 2027', yr === 2026 ? 'IRS: Am I required to file a Form 1099?' : 'IRS Rev. Proc. 2026-35, section 3.52 (payment reporting threshold, § 6041(a))', yr === 2026 ? U.nec : U.rp26, 1] /* v30c: 2027 read in rp-26-35.pdf on 2026-11-29 */
     ]; return out; }
-  function list(yr, st){ return '<div class="fa30-fy"><h4>Tax year ' + yr + '</h4><ul class="fa30-fl">' + rows(yr, st).map(function(r){ var s = r[4] === 1 ? '<span class="fa30-ok">Checked ' + CHK + '<\/span>' : (r[4] === 0 ? '<span class="fa30-no">Not yet published<\/span>' : '<span>Set by law, not re-checked today<\/span>'); return '<li><b>' + esc(r[0]) + '<\/b><span class="v">' + esc(r[1]) + '<\/span><small>' + s + ' · <a href="' + r[3] + '" target="_blank" rel="noopener">' + esc(r[2]) + '<\/a><\/small><\/li>'; }).join('') + '<\/ul><\/div>'; }
+  function list(yr, st){ return '<div class="fa30-fy"><h4>Tax year ' + yr + '</h4><ul class="fa30-fl">' + rows(yr, st).map(function(r){ var s = r[4] === 1 ? '<span class="fa30-ok">Checked ' + (r[5] || CHK) + '<\/span>' : (r[4] === 0 ? '<span class="fa30-no">Not yet published<\/span>' : '<span>Set by law, not re-checked today<\/span>'); return '<li><b>' + esc(r[0]) + '<\/b><span class="v">' + esc(r[1]) + '<\/span><small>' + s + ' · <a href="' + r[3] + '" target="_blank" rel="noopener">' + esc(r[2]) + '<\/a><\/small><\/li>'; }).join('') + '<\/ul><\/div>'; }
   function html(id){ var T = window.__TAX, st = 'Single'; try { st = T.input().status || 'Single'; } catch(e){}
     return '<details id="' + id + '" class="fa30-figs"><summary>Tax figures used <small>checked ' + CHK + '<\/small><\/summary>' +
       '<p class="fa30-note">Every rate, limit and date this planner uses, the tax year it belongs to, and the official page it comes from. Links open the IRS or SSA page when you are online.<\/p>' + list(2026, st) + list(2027, st) +
@@ -5473,6 +5509,331 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   } catch(e){} }
   function tick(){ place(); split(); rsvHome(); needHero(); }
   setTimeout(tick, 350); setInterval(tick, 900);
+})();
+</script><style id="fa31-1099-quarterly-tax-planner">
+/* v31 (2026-11-30): "the preparer's worksheet". Replaces what the buyer saw of the shared chassis: the dark hero card
+   becomes a payment-voucher book (four stubs + the next voucher enlarged, with the sums printed on it), the yellow
+   banner becomes a SAMPLE stamp, the tile grid goes (sections live in numbered form tabs / a form index), the bottom
+   bar and the raised + go. Deep green, Space Grotesk numerals and the preparer's voice are kept. Layout only: every
+   figure still comes from the app's own compute(). Inside the Self-Employed hub (html.in-suite) the masthead and the
+   desktop index are switched off and the tabs stay as a row. */
+:root{--w-green:#0F3D2E;--w-paper:#F4F7F2;--w-sheet:#FCFDFB;--w-ink:#12241C;--w-tint:#E3ECE4;--w-gt:#0F5C41;--w-muted:#465A50;--w-rule:#8FA89A;--w-hair:#C9D6CC;--w-amber:#E79A28;--w-brick:#A2391F;--w-alert:#FBECE6;--w-mint:#A8E6C8;
+ --w-num:"FA Space Grotesk","Segoe UI",system-ui,sans-serif;--w-txt:"FA Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ --th-bg:#F4F7F2;--th-surface:#FCFDFB;--th-ink:#12241C;--th-muted:#465A50;--th-primary:#0F3D2E;--th-onprimary:#FFFFFF;--th-hero:#FCFDFB;--th-onhero:#12241C;--th-kicker:#0F5C41;--th-c1:#0F5C41;--th-c2:#5E7F70;--th-c3:#E79A28;--th-r:4px;
+ --faa-nav:0px;--faa-line:#C9D6CC;--faa-mintbg:#E3ECE4;--faa-paper:#F4F7F2;--faa-green:#0F3D2E;--fa4-line:#C9D6CC;--fa4-card:#FCFDFB;--fa4-shadow:none;--fa4-r:4px;--faa-r:4px;
+ --brand:#0F3D2E;--accent:#0F5C41;--accent-soft:#E3ECE4;--paper:#F4F7F2;--card:#FCFDFB;--cream:#E3ECE4;--ink:#12241C;--muted:#465A50;--line:#B9C9BE;--hairline:#D5E0D8;--good-ink:#0F5C41;--good-bg:#E3ECE4;--auto-ink:#12241C;--radius:6px;--radius-sm:4px;--font-display:"FA Space Grotesk","Segoe UI",system-ui,sans-serif;--font-body:"FA Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+/* ---- chrome: nothing fixed at the bottom ---- */
+html.faa-on.faa-home,html.faa-on.faa-home body{background:var(--w-paper)!important}
+html.faa-on.faa-det body{padding-bottom:28px!important}
+html.faa-on.faa-det{scroll-padding-top:10px;scroll-padding-bottom:40px}
+#faa{padding-bottom:0!important;font-family:var(--w-txt);color:var(--w-ink)}
+#faa .faa-bar,#faa .faa-hd,#faa .faa-one,#faa .fa4-ph,#faa .fa4-card[aria-label="Shortcuts"],#faa .fa4-card[aria-label="Your four payments"]{display:none!important}
+#faa .faa-toast,html.faa-on .toast,#faa2 .a2-toast,.fa11-toast{bottom:16px!important}
+/* ---- masthead + numbered form tabs (phone: top; desktop: form index on the left) ---- */
+#fa31Side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;max-width:520px;margin:0 auto;padding:10px 0 0}
+#fa31Mast{grid-row:1;grid-column:1;display:flex;align-items:center;gap:10px;min-width:0;padding-left:16px}
+#fa31Mast .faa-mk{width:36px;height:36px}
+#fa31Mast .mk-dk{display:none}
+#fa31Mast .t{min-width:0}
+#fa31Mast h1{margin:0;font:700 16.5px/1.12 var(--w-num);letter-spacing:-.2px;color:var(--w-ink)}
+#fa31Mast small{display:block;margin-top:2px;font:600 11.5px/1.2 var(--w-txt);color:var(--w-muted)}
+#faa .fa31-add{grid-row:1;grid-column:2;margin-right:16px;min-height:44px;padding:0 12px;border:1.5px solid var(--w-green);border-radius:4px;background:var(--w-sheet);color:var(--w-green);font:700 13.5px/1.1 var(--w-txt);white-space:nowrap}
+#faa .fa31-add::before{content:"+";display:inline-block;margin-right:6px;font:700 16px/1 var(--w-num)}
+#faa nav.faa-nav{grid-row:2;grid-column:1/-1;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto!important;z-index:auto;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;min-width:0}
+#faa nav.faa-nav .in{display:flex;align-items:flex-end;height:auto;max-width:none;margin:0;padding:0 16px;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-bottom:2px solid var(--w-green)}
+#faa nav.faa-nav .in::-webkit-scrollbar{display:none}
+#faa nav.faa-nav button{flex:none;flex-direction:row;align-items:center;gap:6px;min-height:44px;min-width:44px;margin:0 -1px 0 0;padding:0 11px 0 8px;border:1px solid var(--w-rule);border-bottom:0;border-radius:4px 4px 0 0;background:var(--w-sheet);color:var(--w-ink);font:700 13.5px/1 var(--w-txt);white-space:nowrap;position:relative}
+#faa nav.faa-nav button .no{display:grid;place-items:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:2px;font:700 12px/1 var(--w-num)}
+#faa nav.faa-nav button[aria-current="page"]{background:var(--w-green);border-color:var(--w-green);color:#fff;min-height:48px}
+#faa nav.faa-nav.fa31-more::after{content:"";position:absolute;right:0;top:0;bottom:2px;width:34px;pointer-events:none;background:linear-gradient(90deg,rgba(244,247,242,0),#F4F7F2 80%)}
+#faa .fa31-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--w-brick);color:#fff;font:700 11.5px/1 var(--w-num)}
+/* ---- Home page ---- */
+#faa .faa-homev{max-width:520px;padding:10px 16px 28px;gap:10px;min-height:0}
+#faa .fa31-info{display:none}
+/* sample marker: a rubber stamp and a plain button, no yellow banner */
+#faa .faa-samp{background:transparent;border:0;border-radius:0;padding:0;gap:10px;color:var(--w-ink);font:600 13px/1.3 var(--w-txt)}
+#faa .faa-samp::before{content:"SAMPLE";flex:none;padding:5px 7px 4px;border:2px solid var(--w-brick);border-radius:3px;color:var(--w-brick);font:700 12px/1 var(--w-num);letter-spacing:1.6px;transform:rotate(-4deg)}
+#faa .faa-samp>span{text-align:left}
+#faa .faa-samp>button{min-height:44px;border:1.5px solid var(--w-green)!important;border-radius:4px;background:var(--w-sheet);color:var(--w-green);font:700 13.5px/1.1 var(--w-txt)}
+/* ---- the voucher book (the shell's hero, redrawn on paper) ---- */
+#faa .faa-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;padding:0;background:var(--w-sheet);color:var(--w-ink);border:1.5px solid var(--w-green);border-radius:4px;box-shadow:0 12px 22px -20px rgba(15,61,46,.7);overflow:hidden}
+#faa .faa-hero::after{display:none}
+#faa .faa-hero>*{grid-column:1/-1;order:20}
+#faa .faa-hero.is-tinted{background:var(--w-alert);border-color:var(--w-brick);box-shadow:inset 5px 0 0 var(--w-brick)}
+.fa31-strip{order:1!important;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--w-tint);border-bottom:1.5px solid var(--w-green)}
+.fa31-strip li{min-width:0;border-right:1.5px dashed var(--w-rule)}
+.fa31-strip li:last-child{border-right:0}
+#faa .fa31-strip button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;width:100%;height:100%;min-height:66px;padding:7px 4px 7px 8px;border:0;border-radius:0;background:transparent;color:var(--w-ink);text-align:left;font:600 12px/1.2 var(--w-txt)}
+.fa31-strip .n{font:700 11px/1 var(--w-num);letter-spacing:.7px;color:var(--w-muted);text-transform:uppercase}
+.fa31-strip .d{font:700 14.5px/1.1 var(--w-num);white-space:nowrap}
+.fa31-strip .c{display:none;font:500 12px/1.2 var(--w-txt);color:var(--w-muted)}
+.fa31-strip .w{font:700 11px/1.15 var(--w-num);letter-spacing:.4px;color:var(--w-gt)}
+.fa31-strip li.is-next{background:var(--w-sheet);box-shadow:inset 0 4px 0 var(--w-amber)}
+.fa31-strip li.is-next .w{color:var(--w-ink)}
+.fa31-strip li.is-attn .w{color:var(--w-brick)}
+.fa31-strip li.is-later .w{color:var(--w-muted)}
+.fa31-vhead{order:2!important;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 14px 0;font:600 12px/1.3 var(--w-txt);color:var(--w-muted)}
+.fa31-vhead b{font:700 12px/1.2 var(--w-num);letter-spacing:1px;text-transform:uppercase;color:var(--w-gt)}
+#faa .faa-hero .k{order:3;grid-column:1;align-self:center;padding:8px 0 0 14px;font:700 15px/1.2 var(--w-num);letter-spacing:.6px;text-transform:uppercase;color:var(--w-ink)}
+.fa31-chip{order:3!important;grid-column:2!important;align-self:center;margin:8px 14px 0 0;padding:5px 8px 4px;border:1.5px solid var(--w-gt);border-radius:3px;color:var(--w-gt);font:700 11.5px/1 var(--w-num);letter-spacing:.8px;white-space:nowrap;text-transform:uppercase}
+#faa .faa-hero.is-tinted .fa31-chip{background:var(--w-brick);border-color:var(--w-brick);color:#fff}
+#faa .faa-hero .big{order:4;margin:2px 0 0;padding:0 14px;font:700 46px/1.05 var(--w-num);letter-spacing:-1px;color:var(--w-green);font-variant-numeric:lining-nums tabular-nums}
+#faa .faa-hero .big.md{font-size:36px}#faa .faa-hero .big.sm{font-size:24px;letter-spacing:-.3px;line-height:1.15;padding-top:4px}
+#faa .faa-hero .sub{order:5;margin:2px 0 0;padding:0 14px;font:500 13px/1.4 var(--w-txt);color:var(--w-muted)}
+.fa31-recon{order:6!important;margin:8px 14px 0;padding:8px 10px;background:var(--w-tint);border-left:3px solid var(--w-green);font:600 13.5px/1.45 var(--w-num);color:var(--w-ink);font-variant-numeric:lining-nums tabular-nums}
+#faa .faa-hero.is-tinted .fa31-recon{background:#F6DED4}
+.fa31-recon span{display:block}
+.fa31-recon i{display:block;font:700 11px/1.3 var(--w-num);letter-spacing:.9px;text-transform:uppercase;font-style:normal;color:var(--w-gt)}
+.fa31-recon span+span{margin-top:4px}
+.fa31-recon b{font-weight:700;font-size:1.06em}
+#faa .fa30-need{order:7;margin:8px 0 0;padding:0 14px;font:700 14px/1.35 var(--w-txt);color:var(--w-gt)}
+#faa .faa-hero.is-tinted .fa30-need{color:var(--w-brick)}
+.fa31-attn{order:8!important;margin:6px 0 0;padding:0 14px;font:700 13.5px/1.35 var(--w-txt);color:var(--w-brick)}
+#faa .faa-hero .st{order:9;position:relative;display:block;margin:12px 0 0;padding:2px 14px 0;border-top:2px dashed var(--w-rule);counter-reset:fa31ln}
+#faa .faa-hero .st::before,#faa .faa-hero .st::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--w-paper);border:1.5px solid var(--w-green)}
+#faa .faa-hero .st::before{left:-9px}#faa .faa-hero .st::after{right:-9px}
+#faa .faa-hero.is-tinted .st::before,#faa .faa-hero.is-tinted .st::after{border-color:var(--w-brick)}
+#faa .faa-hero .st div,#faa .faa-hero .st div+div{position:relative;display:flex;flex-direction:row-reverse;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;padding:8px 0 7px 30px;border:0;border-bottom:1px solid var(--w-hair);counter-increment:fa31ln}
+#faa .faa-hero .st div::before{content:counter(fa31ln,lower-alpha);position:absolute;left:0;top:7px;width:21px;height:21px;display:grid;place-items:center;background:var(--w-tint);color:var(--w-gt);font:700 12px/1 var(--w-num)}
+#faa .faa-hero.is-tinted .st div::before{background:#F6DED4}
+#faa .faa-hero .st b{flex:none;font:700 16px/1.2 var(--w-num);color:var(--w-ink);white-space:nowrap;overflow:visible;font-variant-numeric:lining-nums tabular-nums}
+#faa .faa-hero .st span{flex:1;min-width:0;margin:0;font:500 13.5px/1.3 var(--w-txt);color:var(--w-ink)}
+.fa31-acts{order:10!important;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 12px}
+#faa .fa31-acts button{min-height:46px;margin:0;width:100%;padding:0 8px;border-radius:4px;font:700 14px/1.15 var(--w-txt)}
+#faa .fa31-rec{border:0;background:var(--w-green);color:#fff}
+#faa .faa-hero .fa31-acts .more{margin:0!important;width:100%!important;min-height:46px;border:1.5px solid var(--w-green)!important;border-radius:4px;background:transparent;color:var(--w-green);font:700 14px/1.15 var(--w-txt)}
+#faa .faa-hero>.more{order:10;margin:10px 14px 12px;width:auto;min-height:46px;border:1.5px solid var(--w-green);border-radius:4px;background:transparent;color:var(--w-green);font:700 14px/1.15 var(--w-txt)}
+/* ---- the rest of Home: form blocks on the same paper ---- */
+#faa .fa4-card,#faa .fa30-rsv{background:var(--w-sheet);border:1px solid var(--w-rule);border-radius:4px;box-shadow:none;color:var(--w-ink)}
+#faa .fa4-card h2,#faa .fa30-rsv h3{margin:0 0 8px;padding:0 0 6px;border-bottom:1.5px solid var(--w-green);font:700 12.5px/1.2 var(--w-num);letter-spacing:1px;text-transform:uppercase;color:var(--w-gt)}
+#faa .fa30-rsv.short{border-color:var(--w-brick);box-shadow:inset 4px 0 0 var(--w-brick)}
+#faa .fa30-rsv button,#faa .faa-btn.ghost{border:1.5px solid var(--w-green);border-radius:4px;color:var(--w-green);background:transparent}
+#faa .faa-btn{border-radius:4px;background:var(--w-green);color:#fff}
+#faa .faa-btn.sec{background:var(--w-sheet);color:var(--w-green);border:1.5px solid var(--w-green)}
+#faa .fa11-qa{border:1px solid var(--w-rule);border-left:4px solid var(--w-green);border-radius:4px;background:var(--w-sheet);color:var(--w-muted)}
+#faa .fa11-qa>span:first-child{border-radius:2px;background:var(--w-tint);color:var(--w-gt)}
+/* the worksheet: every line numbered like a form */
+#faa .fa28-lines{margin:0;padding:0;border:1.5px solid var(--w-green);border-radius:4px;background:var(--w-sheet);overflow:hidden}
+#faa .fa28-lines summary{justify-content:space-between;gap:10px;min-height:46px;padding:0 14px;background:var(--w-green);color:#fff;font:700 14px/1.2 var(--w-num);letter-spacing:.2px;list-style:none}
+#faa .fa28-lines summary::-webkit-details-marker{display:none}
+#faa .fa28-lines summary::after{content:"Open";flex:none;padding:4px 8px;border:1.5px solid rgba(255,255,255,.7);border-radius:3px;font:700 11.5px/1 var(--w-num);letter-spacing:.8px;text-transform:uppercase}
+#faa .fa28-lines[open] summary::after{content:"Close"}
+#faa .fa28-lines table{counter-reset:fa31wl;font-size:13.5px;line-height:1.35}
+#faa .fa28-lines tr{counter-increment:fa31wl}
+#faa .fa28-lines td{padding:7px 0;border-top:1px solid var(--w-hair)}
+#faa .fa28-lines tr:first-child td{border-top:0}
+#faa .fa28-lines td:first-child{position:relative;padding-left:42px}
+#faa .fa28-lines td:first-child::before{content:counter(fa31wl);position:absolute;left:10px;top:6px;width:24px;height:20px;display:grid;place-items:center;background:var(--w-tint);color:var(--w-gt);font:700 11.5px/1 var(--w-num)}
+#faa .fa28-lines td.r{padding-right:14px;font:600 13.5px/1.35 var(--w-num);font-variant-numeric:lining-nums tabular-nums}
+#faa .fa28-lines tr.b td{background:#EEF4EF}
+#faa .fa28-lines tr.b td.r{font-weight:700}
+#faa .fa28-ln{margin:8px 14px 10px;font-size:12.5px;color:var(--w-muted)}
+#faa .fa30-figs{margin:0;border:1px solid var(--w-rule);border-radius:4px;background:var(--w-sheet)}
+#faa .fa30-figs summary{font:700 14px/1.2 var(--w-num)}
+#faa .fa30-figs summary small{color:var(--w-muted)}
+#faa .fa30-ok{color:var(--w-gt)}
+/* pattern hooks */
+.fa31-hint{margin:6px 0 0;font:500 12.5px/1.35 var(--w-txt,system-ui);color:var(--w-muted,#465A50)}
+.fa31-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.fa31-chips button{min-height:44px;padding:0 12px;border:1.5px solid var(--w-rule,#8FA89A);border-radius:4px;background:var(--w-sheet,#FCFDFB);color:var(--w-ink,#12241C);font:700 13px/1.1 var(--w-txt,system-ui);cursor:pointer}
+.fa31-chips button[aria-pressed="true"]{background:var(--w-green,#0F3D2E);border-color:var(--w-green,#0F3D2E);color:#fff}
+.fa31-count{margin:8px 0 6px;font:600 12.5px/1.3 var(--w-txt,system-ui);color:var(--w-muted,#465A50)}
+.fa31-cardattn{margin:0 0 8px;font:700 13px/1.3 var(--w-txt,system-ui);color:var(--w-brick,#A2391F)}
+/* ---- desktop: the form index down the left, the worksheet open on the page ---- */
+@media (min-width:900px){
+ html.faa-on:not(.in-suite) body{padding-left:248px!important}
+ html:not(.in-suite) #fa31Side{position:fixed;left:0;top:0;bottom:0;width:248px;z-index:30;display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:none;margin:0;padding:24px 0 18px;overflow:auto;background:var(--w-green);color:#fff}
+ html:not(.in-suite) #fa31Mast{padding:0 20px 18px;align-items:flex-start}
+ html:not(.in-suite) #fa31Mast .mk-lt{display:none}html:not(.in-suite) #fa31Mast .mk-dk{display:block}
+ html:not(.in-suite) #fa31Mast h1{color:#fff;font-size:19px;line-height:1.15}
+ html:not(.in-suite) #fa31Mast small{color:#CFE3D8}
+ html:not(.in-suite) #faa nav.faa-nav::before{content:"Form index";display:block;padding:0 20px 8px;font:700 11.5px/1 var(--w-num);letter-spacing:1.6px;text-transform:uppercase;color:var(--w-mint)}
+ html:not(.in-suite) #faa nav.faa-nav .in{display:block;padding:0;border-bottom:0;border-top:1px solid rgba(255,255,255,.22);overflow:visible}
+ html:not(.in-suite) #faa nav.faa-nav button{display:flex;width:100%;min-height:48px;margin:0;padding:0 16px 0 20px;gap:12px;border:0;border-bottom:1px solid rgba(255,255,255,.22);border-radius:0;background:transparent;color:#fff;font-size:15px;text-align:left;justify-content:flex-start}
+ html:not(.in-suite) #faa nav.faa-nav button .no{width:24px;height:24px;font-size:13px}
+ html:not(.in-suite) #faa nav.faa-nav button .lb{flex:1}
+ html:not(.in-suite) #faa nav.faa-nav button[aria-current="page"]{min-height:48px;background:var(--w-sheet);color:var(--w-green);box-shadow:inset 5px 0 0 var(--w-amber)}
+ html:not(.in-suite) #faa nav.faa-nav.fa31-more::after{display:none}
+ html:not(.in-suite) #faa .fa31-add{margin:18px 20px 0;min-height:46px;border-color:#fff;background:transparent;color:#fff;font-size:14.5px}
+ #faa .faa-homev{max-width:1080px;padding:26px 30px 36px;gap:14px}
+ #faa .fa31-info{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;border:1.5px solid var(--w-green);border-radius:4px;background:var(--w-sheet)}
+ #faa .fa31-info div{padding:7px 12px 8px;border-left:1px solid var(--w-rule);min-width:0}
+ #faa .fa31-info div:first-child{border-left:0}
+ #faa .fa31-info span{display:block;font:700 10.5px/1.2 var(--w-num);letter-spacing:1.1px;text-transform:uppercase;color:var(--w-muted)}
+ #faa .fa31-info b{display:block;margin-top:2px;font:700 16px/1.2 var(--w-num);color:var(--w-ink)}
+ #faa .fa4-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px}
+ #faa .fa4-main,#faa .fa4-side{padding-bottom:0}
+ #faa .fa31-strip button{min-height:84px;padding:10px 8px 10px 12px}
+ .fa31-strip .d{font-size:17px}.fa31-strip .c{display:block}.fa31-strip .w{font-size:12px}
+ .fa31-vhead{padding:14px 18px 0;font-size:13px}
+ #faa .faa-hero .k{padding:10px 0 0 18px;font-size:17px}
+ .fa31-chip{margin:10px 18px 0 0;font-size:12.5px}
+ #faa .faa-hero .big{padding:0 18px;font-size:60px}
+ #faa .faa-hero .sub{padding:0 18px;font-size:13.5px}
+ .fa31-recon{margin:10px 18px 0;font-size:14.5px}
+ .fa31-recon i{display:inline-block;min-width:118px}
+ #faa .fa30-need,.fa31-attn{padding:0 18px}
+ #faa .faa-hero .st{padding:2px 18px 0}
+ .fa31-acts{padding:12px 18px 14px}
+ #faa .faa-hero>.more{margin:12px 18px 14px}
+}
+/* inside the hub: its own bar names the part, so no masthead; the tabs stay as a row at every width */
+html.in-suite #fa31Mast{display:none}
+html.in-suite #fa31Side{grid-template-columns:minmax(0,1fr);padding-top:6px;max-width:1080px}
+html.in-suite #faa nav.faa-nav{grid-row:1;grid-column:1}
+html.in-suite #faa .fa31-add{grid-row:2;grid-column:1;justify-self:start;margin:0 16px}
+/* the full worksheet (Your numbers): same paper, same stamp */
+@media(min-width:768px){.app{border-radius:6px}}
+#sampleBanner{background:var(--w-sheet)!important;border:1px solid var(--w-rule)!important;border-left:4px solid var(--w-brick)!important;border-radius:4px!important;color:var(--w-ink)!important}
+/* nothing typed yet: room under the invitation, and the Answer 3 questions button sits directly under the voucher */
+html.fa31-empty #faa .faa-hero.fa31-voucher .sub{padding-bottom:16px}
+html.fa31-empty #faa .faa-cta{order:-4}
+@media print{#fa31Side{display:none!important}}
+</style>
+<script id="fa31-1099-quarterly-tax-planner-js">/* v31 (2026-11-30): the preparer's worksheet. Numbered form tabs / form index, the voucher book with the sums printed on
+   it, attention counts, hint lines, filter chips with "Showing X of Y". Reads the app's own results (window.__TAX);
+   computes no tax of its own. Hub note: inside the Self-Employed hub (html.in-suite) the masthead is hidden by CSS and
+   the tabs stay as a top row; element ids and storage keys from earlier versions are unchanged. */
+(function(){ 'use strict';
+  var D = document, H = D.documentElement, W = window, SLUG = '1099-quarterly-tax-planner';
+  function $(s, r){ return (r || D).querySelector(s); }
+  function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function m0(n){ n = Math.round(Number(n) || 0); return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US'); }
+  function m2(n){ n = Number(n) || 0; return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dShort(iso){ var m = String(iso).match(/(\d{4})-(\d\d)-(\d\d)/); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) : ''; }
+  function dLong(iso){ var m = String(iso).match(/(\d{4})-(\d\d)-(\d\d)/); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; }
+
+  /* ---------- one reading of the payment plan: the strip, the voucher, the alert tint and the tab badge all use it ---------- */
+  function plan(){ var T = W.__TAX; if (!T || !T.input || !T.payments) return null;
+    var r, R; try { r = T.compute(T.input()); R = T.RATES[r.year]; } catch(e){ return null; } if (!R) return null;
+    var today = T.today(), pays = T.payments(r.year), paid = Math.max(0, Number(r.paidYTD) || 0), share = Number(r.safeQ) || 0, seen = false;
+    var rows = R.dues.map(function(d){
+      var p = pays.filter(function(x){ return +x.q === +d.q; })[0], amt = p ? Math.max(0, Number(p.amount) || 0) : 0;
+      var days = Math.round((new Date(d.iso + 'T00:00:00') - new Date(today + 'T00:00:00')) / 864e5), passed = days < 0, isNext = !seen && days >= 0; if (isNext) seen = true;
+      var covered = share > 0 && paid >= d.q * share - 0.5, cov = (String(d.label).match(/\(([^)]+)\)/) || [])[1] || '', st, word, attn = false;
+      if (amt > 0) { st = 'paid'; word = (share <= 0 || covered) ? 'Paid' : 'Part paid'; attn = share > 0 && !covered && (passed || (isNext && days <= 14)); }
+      else if (covered && (passed || isNext)) { st = 'covered'; word = 'Covered'; }
+      else if (passed) { st = 'passed'; word = share > 0 ? 'Not logged' : 'Date passed'; attn = share > 0; }
+      else if (isNext) { st = 'next'; word = days === 0 ? 'Due today' : 'Due in ' + days + (days === 1 ? ' day' : ' days'); attn = share > 0 && days <= 14; }
+      else { st = 'later'; word = 'Upcoming'; }
+      return { q: d.q, iso: d.iso, covers: cov, days: days, passed: passed, isNext: isNext, amt: amt, st: st, word: word, attn: attn };
+    });
+    return { r: r, R: R, rows: rows, next: rows.filter(function(x){ return x.isNext; })[0] || null, attn: rows.filter(function(x){ return x.attn; }).length, est: !!R.datesEstimated, share: share };
+  }
+  /* the sums behind the two per-payment figures, from compute()'s own fields */
+  function recon(r){ if (!r || !(r.totalTax > 0.5)) return null;
+    var T = m0(r.totalTax), w = r.withholding > 0.5, full = T + (w ? ' − ' + m0(r.withholding) + ' withheld = ' + m0(r.estNeeded) : '') + ' ÷ 4 = ' + m0(r.fullQ);
+    if (r.underMin) return { safe: 'Safe minimum: $0. Under $1,000 is owed for the year' + (w ? ' after withholding' : '') + ', so quarterly payments are generally optional.', full: 'Full estimate: ' + full };
+    var prior = r.safePriorAmt != null && r.safePriorAmt <= r.safeCurrent;
+    var safe = (prior ? Math.round(r.priorMult * 100) + '% of last year’s tax = ' + m0(r.safePriorAmt) : '90% of ' + T + ' = ' + m0(r.safeCurrent)) + (w ? ' − ' + m0(r.withholding) + ' withheld = ' + m0(r.requiredPlan) : '') + ' ÷ 4 = ' + m0(r.safeQ);
+    return { safe: 'Safe minimum: ' + safe, full: 'Full estimate: ' + full };
+  }
+  /* 1099s you send: who still needs something from you (same test as the list's own flags) */
+  function rows1099(id){ try { return JSON.parse(localStorage.getItem('fa13_' + id + '_' + SLUG) || '[]') || []; } catch(e){ return []; } }
+  function thr(){ try { return W.__TAX.input().year === 2027 ? 2100 : 2000; } catch(e){ return 2000; } }
+  function paidTodo(x){ return !!x && (x.w9 !== 'Yes' || ((+x.amt || 0) >= thr() && x.sent === 'Not yet')); }
+  function formTodo(x){ return !!x && x.got !== 'Received'; }
+  function attn1099(){ return rows1099('paid').filter(paidTodo).length; }
+
+  /* ---------- masthead + numbered form tabs ---------- */
+  var TABS = [['estimate', '1', 'Estimate', 'home'], ['numbers', '2', 'Your numbers', 'details'], ['income', '3', 'Income', 'details'], ['writeoffs', '4', 'Write-offs', 'details'], ['payments', '5', 'Payments', 'details'], ['forms', '6', '1099s', 'home'], ['help', '?', 'Help', 'help']];
+  var cur = 'estimate', nav, navIn;
+  function build(){ var root = $('#faa'); nav = root && $('nav.faa-nav', root); if (!root || !nav) return false; if ($('#fa31Side')) return true;
+    var L = W.FAA_LOGO || {}, name = (W.FAUX_CFG || {}).name || '1099 Quarterly Tax Planner', side = D.createElement('div'); side.id = 'fa31Side';
+    side.innerHTML = '<div id="fa31Mast"><span class="faa-mk mk-lt" aria-hidden="true">' + (L.light || '') + '<\/span><span class="faa-mk mk-dk" aria-hidden="true">' + (L.dark || '') + '<\/span><div class="t"><h1>' + esc(name) + '<\/h1><small>by FiledAway<b>Co<\/b><\/small><\/div><\/div><button type="button" class="fa31-add" data-a="add">Add your numbers<\/button>';
+    root.insertBefore(side, root.firstChild); side.insertBefore(nav, side.lastChild);
+    nav.setAttribute('aria-label', 'Sections of this planner'); navIn = $('.in', nav);
+    navIn.innerHTML = TABS.map(function(t){ return '<button type="button" data-a="' + t[3] + '" data-fa31="' + t[0] + '"><span class="no" aria-hidden="true">' + t[1] + '<\/span><span class="lb">' + t[2] + '<\/span><\/button>'; }).join('');
+    nav.addEventListener('click', function(e){ var b = e.target.closest('button[data-fa31]'); if (!b) return; var k = b.getAttribute('data-fa31'); if (k === 'help') return; setCur(k); setTimeout(function(){ go(k); }, 40); });
+    navIn.addEventListener('scroll', more, { passive: true }); W.addEventListener('resize', more);
+    new MutationObserver(function(){ var home = H.classList.contains('faa-home'); if (home && cur !== 'estimate' && cur !== 'forms') setCur('estimate'); else if (!home && H.classList.contains('faa-det') && (cur === 'estimate' || cur === 'forms')) setCur('numbers'); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+    try { H.style.setProperty('--fa4-acc', '#0F5C41'); H.style.setProperty('--fa4-acc2', '#5E7F70'); H.style.setProperty('--fa4-acc3', '#E79A28'); } catch(e){}
+    setCur(cur); return true; }
+  function more(){ if (nav && navIn) nav.classList.toggle('fa31-more', navIn.scrollWidth - navIn.clientWidth - navIn.scrollLeft > 6); }
+  function setCur(k){ cur = k; if (!navIn) return; $$('button[data-fa31]', navIn).forEach(function(b){ if (b.getAttribute('data-fa31') === k) { b.setAttribute('aria-current', 'page'); var l = b.offsetLeft, r = l + b.offsetWidth; if (l < navIn.scrollLeft + 16) navIn.scrollLeft = Math.max(0, l - 24); else if (r > navIn.scrollLeft + navIn.clientWidth - 16) navIn.scrollLeft = r - navIn.clientWidth + 40; } else b.removeAttribute('aria-current'); }); more(); }
+  function top(el){ if (!el) return; try { el.scrollIntoView({ block: 'start' }); } catch(e){ el.scrollIntoView(); } }
+  function go(k){ var el;
+    if (k === 'income' || k === 'writeoffs') { el = $('#profitWorksheet'); if (el) { el.open = true; var t = $(k === 'income' ? '#wsTabIncome' : '#wsTabExpenses'); if (t) t.click(); top(el); } }
+    else if (k === 'payments') { el = $('#duesHeading'); top(el && (el.closest('section') || el)); }
+    else if (k === 'forms') top($('#fa13c-forms') || $('#fa13c-paid'));
+  }
+  function toPayments(q){ setCur('payments'); if (W.FAA && W.FAA.show) W.FAA.show('details'); setTimeout(function(){ go('payments'); if (q) { var b = $('[data-pay-edit="' + q + '"]'); if (b && !$('#payFormAmt')) b.click(); setTimeout(function(){ var f = $('#payFormAmt'); if (f) { try { f.scrollIntoView({ block: 'center' }); } catch(e){} } }, 60); } }, 60); }
+  function badges(p){ if (!navIn) return; [['payments', p ? p.attn : 0, 'payment'], ['forms', attn1099(), 'contractor']].forEach(function(x){ var b = $('button[data-fa31="' + x[0] + '"]', navIn); if (!b) return; var s = $('.fa31-badge', b);
+      if (x[1] > 0) { if (!s) { s = D.createElement('span'); s.className = 'fa31-badge'; b.appendChild(s); } if (s.textContent !== String(x[1])) { s.textContent = String(x[1]); s.setAttribute('title', x[1] + ' ' + x[2] + (x[1] === 1 ? ' needs' : 's need') + ' attention'); } } else if (s) s.remove(); }); }
+
+  /* ---------- the voucher book ---------- */
+  function dress(p){ var hero = $('#faa .faa-hero'); if (!hero) return; var full = !!$('[data-faa="kicker"]', hero), rc = p && full ? recon(p.r) : null, nx = p && p.next;
+    D.documentElement.classList.toggle('fa31-empty', !full); /* nothing typed yet: the Answer 3 questions button moves up under the voucher */
+    var sig = JSON.stringify([full, p ? p.rows.map(function(x){ return [x.iso, x.word, x.amt, x.st, x.attn]; }) : 0, rc, p ? [p.attn, p.est, Math.round(p.share)] : 0]);
+    if (hero.getAttribute('data-fa31sig') === sig && $('#fa31Strip', hero)) return;
+    ['#fa31Strip', '#fa31VHead', '#fa31Chip', '#fa31Recon', '#fa31Attn'].forEach(function(s){ var o = $(s, hero); if (o) o.remove(); });
+    hero.setAttribute('data-fa31sig', sig); hero.classList.add('fa31-voucher', 'fa31-alert'); hero.classList.toggle('is-tinted', !!(p && full && p.attn > 0));
+    var frag = D.createDocumentFragment(), strip, vh;
+    if (p) { strip = D.createElement('ol'); strip.id = 'fa31Strip'; strip.className = 'fa31-strip'; strip.setAttribute('aria-label', 'Your four payments for ' + p.r.year);
+      strip.innerHTML = p.rows.map(function(x){ var sub = x.amt > 0 ? ' ' + m0(x.amt) : '';
+        return '<li class="is-' + x.st + (x.isNext ? ' is-next' : '') + (x.attn ? ' is-attn' : '') + '"><button type="button" data-fa31q="' + x.q + '" aria-label="Payment ' + x.q + ', due ' + esc(dLong(x.iso)) + (p.est ? ' (estimated date)' : '') + ', covers ' + esc(x.covers) + ': ' + esc(x.word + sub) + '. Open Payments."><span class="n">No. ' + x.q + '<\/span><span class="d">' + esc(dShort(x.iso)) + (p.est ? '*' : '') + '<\/span><span class="c">' + esc(x.covers) + '<\/span><span class="w">' + esc(x.word + sub) + '<\/span><\/button><\/li>'; }).join('');
+      frag.appendChild(strip);
+      vh = D.createElement('div'); vh.id = 'fa31VHead'; vh.className = 'fa31-vhead';
+      vh.innerHTML = nx ? '<b>Payment voucher ' + nx.q + ' of 4<\/b><span>Covers ' + esc(nx.covers) + (p.est ? ' · *estimated date' : '') + ' · planner copy, not an IRS form<\/span>' : '<b>Payment vouchers, ' + p.r.year + '<\/b><span>All four dates have passed · planner copy, not an IRS form<\/span>';
+      frag.appendChild(vh); }
+    hero.insertBefore(frag, hero.firstChild);
+    if (!full || !p) return;
+    var k = $('.k', hero), big = $('[data-faa="big"]', hero), more = $(':scope > .more', hero) || $('.fa31-acts .more', hero);
+    if (nx && k) { var chip = D.createElement('span'); chip.id = 'fa31Chip'; chip.className = 'fa31-chip'; chip.textContent = nx.word; k.parentNode.insertBefore(chip, k.nextSibling); }
+    if (rc && big) { var rcEl = D.createElement('p'); rcEl.id = 'fa31Recon'; rcEl.className = 'fa31-recon'; rcEl.innerHTML = [rc.safe, rc.full].map(function(t){ var i = t.indexOf(': '), j = t.lastIndexOf(' = '), lab = t.slice(0, i + 1), rest = t.slice(i + 2); if (j > i && /\u00f7 4 = \S+$/.test(t)) rest = esc(t.slice(i + 2, j + 3)) + '<b>' + esc(t.slice(j + 3)) + '<\/b>'; else rest = esc(rest); return '<span><i>' + esc(lab) + '<\/i> ' + rest + '<\/span>'; }).join(''); var sub = $('.sub', hero); (sub || big).parentNode.insertBefore(rcEl, (sub || big).nextSibling); }
+    if (p.attn > 0) { var late = p.rows.filter(function(x){ return x.attn && x.passed; }).length, a = D.createElement('p'); a.id = 'fa31Attn'; a.className = 'fa31-attn';
+      a.textContent = (late ? late + (late === 1 ? ' earlier payment date has' : ' earlier payment dates have') + ' passed without the safe minimum being covered. ' : '') + (nx && nx.attn ? 'This payment is due ' + (nx.days === 0 ? 'today' : 'in ' + nx.days + (nx.days === 1 ? ' day' : ' days')) + ' and is not recorded as covered yet.' : '');
+      var st = $('.st', hero); if (st) hero.insertBefore(a, st); else hero.appendChild(a); }
+    if (more && !$('.fa31-acts', hero)) { var acts = D.createElement('div'); acts.className = 'fa31-acts'; hero.insertBefore(acts, more);
+      if (nx) { var rec = D.createElement('button'); rec.type = 'button'; rec.id = 'fa31Rec'; rec.className = 'fa31-rec'; rec.setAttribute('data-fa31q', nx.q); rec.textContent = 'Record this payment'; acts.appendChild(rec); }
+      acts.appendChild(more); }
+  }
+  /* desktop worksheet header boxes (Home) */
+  function info(p){ var hv = $('#faa .faa-homev'); if (!hv) return; var el = $('#fa31Info'); if (!el) { el = D.createElement('div'); el.id = 'fa31Info'; el.className = 'fa31-info'; hv.insertBefore(el, hv.firstChild); }
+    var chk = ($('#fa30Figs summary small') || {}).textContent || '', st = p ? p.r.status : '', yr = p ? p.r.year : '';
+    var h = '<div><span>Worksheet<\/span><b>Quarterly estimated tax<\/b><\/div><div><span>Tax year<\/span><b>' + esc(yr || '–') + '<\/b><\/div><div><span>Filing status<\/span><b>' + esc(st || '–') + '<\/b><\/div><div><span>Tax figures<\/span><b>' + esc(chk ? chk.replace(/^checked/, 'Checked') : '–') + '<\/b><\/div>';
+    if (el.__h !== h) { el.innerHTML = h; el.__h = h; } }
+
+  /* ---------- pattern hooks: hint lines, chips + Showing X of Y ---------- */
+  function hints(){ var q = $('#fa20Q'); if (q) { var row = q.closest('.fa20-row') || q; if (!(row.nextElementSibling && row.nextElementSibling.classList.contains('fa31-hint'))) { var h = D.createElement('p'); h.className = 'fa31-hint'; h.textContent = 'Searches this planner’s buttons, section names and help answers.'; row.parentNode.insertBefore(h, row.nextSibling); } }
+    $$('.fa26-fq').forEach(function(f){ if (f.nextElementSibling && f.nextElementSibling.classList.contains('fa31-hint')) return; var h = D.createElement('p'); h.className = 'fa31-hint'; h.textContent = 'Searches the questions and answers in the list below.'; f.parentNode.insertBefore(h, f.nextSibling); }); }
+  var expCat = 'All';
+  function expList(){ var list = $('#wsExpList'), chips = $('#fa31ExpChips'), cnt = $('#fa31ExpCount'); if (!list || !chips || !cnt) return;
+    var items = $$('.ws-item', list), cats = []; items.forEach(function(i){ var c = i.getAttribute('data-cat') || ''; if (c && cats.indexOf(c) < 0) cats.push(c); });
+    if (expCat !== 'All' && cats.indexOf(expCat) < 0) expCat = 'All';
+    var none = !items.length; chips.hidden = none || cats.length < 2; cnt.hidden = none; if (none) return;
+    var h = ['All'].concat(cats).map(function(c){ return '<button type="button" data-fa31cat="' + esc(c) + '" aria-pressed="' + (c === expCat ? 'true' : 'false') + '">' + esc(c) + '<\/button>'; }).join('');
+    if (chips.__h !== h) { chips.innerHTML = h; chips.__h = h; }
+    var n = 0; items.forEach(function(i){ var on = expCat === 'All' || i.getAttribute('data-cat') === expCat; if (on) n++; var d = on ? '' : 'none'; if (i.style.display !== d) i.style.display = d; });
+    var t = 'Showing ' + n + ' of ' + items.length + (items.length === 1 ? ' expense' : ' expenses') + (expCat === 'All' ? '' : ' in ' + expCat); if (cnt.textContent !== t) cnt.textContent = t; }
+  var sheetF = {};
+  function toolLists(){ var ul = $('.fa11-sh #fa13L'); if (!ul) return; var pn = ul.closest('.fa11-pn'), ttl = (($('.fa11-h', pn) || {}).textContent || ''), id = /1099s you send/.test(ttl) ? 'paid' : (/1099 forms from clients/.test(ttl) ? 'forms' : ''); if (!id) return;
+    var wrap = ul.parentNode; if (!wrap.hasAttribute('data-fa31-list')) { wrap = D.createElement('div'); wrap.setAttribute('data-fa31-list', id); ul.parentNode.insertBefore(wrap, ul); wrap.innerHTML = '<div class="fa31-chips" role="group" aria-label="Filter this list"><\/div><p class="fa31-count" aria-live="polite"><\/p>'; wrap.appendChild(ul); sheetF[id] = 'all'; }
+    var rows = rows1099(id), test = id === 'paid' ? paidTodo : formTodo, todo = rows.filter(test).length, lis = $$('li', ul).filter(function(l){ return !l.classList.contains('fa13-empty'); }), chips = $('.fa31-chips', wrap), cnt = $('.fa31-count', wrap);
+    var none = !rows.length || lis.length !== rows.length; chips.hidden = none; cnt.hidden = none; if (none) return;
+    var f = sheetF[id] || 'all', lab = id === 'paid' ? 'Needs action' : 'Not received yet', h = '<button type="button" data-fa31f="all" aria-pressed="' + (f === 'all') + '">All<\/button><button type="button" data-fa31f="todo" aria-pressed="' + (f === 'todo') + '">' + lab + ' (<span data-fa31todo>' + todo + '<\/span>)<\/button>';
+    if (chips.__h !== h) { chips.innerHTML = h; chips.__h = h; }
+    var n = 0; lis.forEach(function(l, i){ var on = f === 'all' || test(rows[i]); if (on) n++; var d = on ? '' : 'none'; if (l.style.display !== d) l.style.display = d; });
+    var noun = id === 'paid' ? (rows.length === 1 ? ' contractor' : ' contractors') : (rows.length === 1 ? ' form' : ' forms'), t = 'Showing ' + n + ' of ' + rows.length + noun + (f === 'todo' ? ' (' + lab.toLowerCase() + ')' : ''); if (cnt.textContent !== t) cnt.textContent = t; }
+  function cardAttn(){ var c = $('#fa13c-paid'); if (!c) return; var n = attn1099(), el = $('.fa31-cardattn', c);
+    if (n > 0) { var t = n + (n === 1 ? ' contractor needs' : ' contractors need') + ' action (a W-9 or a 1099-NEC check)'; if (!el) { el = D.createElement('p'); el.className = 'fa31-cardattn'; var b = $('.fa13-open', c); c.insertBefore(el, b); } if (el.textContent !== t) { el.textContent = t; el.setAttribute('data-n', String(n)); } } else if (el) el.remove(); }
+
+  D.addEventListener('click', function(e){ var t = e.target; if (!t || !t.closest) return; var b;
+    if ((b = t.closest('[data-fa31q]'))) { e.preventDefault(); toPayments(b.id === 'fa31Rec' ? +b.getAttribute('data-fa31q') : 0); }
+    else if ((b = t.closest('[data-fa31cat]'))) { expCat = b.getAttribute('data-fa31cat'); var c = $('#fa31ExpChips'); if (c) c.__h = ''; expList(); }
+    else if ((b = t.closest('[data-fa31f]'))) { var w = b.closest('[data-fa31-list]'); if (w) { sheetF[w.getAttribute('data-fa31-list')] = b.getAttribute('data-fa31f'); toolLists(); } }
+  });
+
+  /* ---------- run ---------- */
+  var busy = false, tm = 0, lines = false;
+  function tick(){ if (busy) return; busy = true; try { if (build()) { var p = plan(); dress(p); info(p); badges(p); hints(); expList(); toolLists(); cardAttn(); more();
+        if (!lines && W.innerWidth >= 900) { var d = $('#fa28Lines'); if (d) { d.open = true; lines = true; } } } } catch(e){ if (W.console) console.error('fa31', e); } busy = false; }
+  function soon(){ clearTimeout(tm); tm = setTimeout(tick, 30); }
+  function start(){ tick(); new MutationObserver(function(){ if (!busy) soon(); }).observe(D.body, { childList: true, subtree: true }); setInterval(tick, 900); W.addEventListener('storage', soon); }
+  W.FA31 = { plan: plan, recon: function(){ var p = plan(); return p ? recon(p.r) : null; }, attn: function(){ var p = plan(); return p ? p.attn : 0; }, attn1099: attn1099, go: function(k){ setCur(k); go(k); }, current: function(){ return cur; } };
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ setTimeout(start, 0); }); else setTimeout(start, 0);
 })();
 </script></body>
 </html>
