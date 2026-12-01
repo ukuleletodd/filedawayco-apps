@@ -4,6 +4,143 @@
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1, interactive-widget=resizes-content">
+<script id="fa31-delist-alert-reseller-tracker-store">/* v31 big store (Delist Alert Reseller Tracker): room for inventories far beyond what localStorage holds.
+   What limited it before: every saved item lived in one localStorage value, and a browser gives one site about 5 million
+   characters of localStorage in total (shared by every FiledAwayCo app opened from the same address, and by the kit's
+   set-aside and undo copies). Measured 2026-12-01 in Chrome: 5,238,501 characters, which 20,995 test items filled with nothing else stored.
+   What changes: the four big values (the inventory itself, the set-aside copy made while you look at the sample, the undo
+   copy made by a restore, and the sample fingerprint) move into this browser's IndexedDB once they pass MOVE_AT characters
+   or no longer fit. A small marker stays in localStorage in their place. Everything else reads and writes them through
+   localStorage.getItem / setItem exactly as before, so old data, old backups and the backup file format are untouched.
+   Nothing is sent anywhere: IndexedDB is storage inside this browser on this device. */
+(function(){
+  'use strict';
+  var W = window;
+  if (W.__FA_APP_TEST || W.FA31Store) return;
+  var LS; try { LS = W.localStorage; if (!LS) return; } catch (e) { return; }
+  var SP = Storage.prototype, oGet = SP.getItem, oSet = SP.setItem, oRem = SP.removeItem;
+  var SLUG = 'delist-alert-reseller-tracker', MAIN = 'fac_delist_v1';
+  var BIG = [MAIN, 'faa2_real_' + SLUG, 'faa2_undo_' + SLUG, 'faa2_smpfp_' + SLUG];
+  var MOVE_AT = 2000000;   /* characters: above this a value lives in IndexedDB (roughly 8,000 items) */
+  var BACK_AT = 1000000;   /* characters: below this it moves back into localStorage */
+  var DBN = 'fa31-' + SLUG, STORE = 'kv';
+  var mem = {}, inIdb = {}, loading = false, staleRead = false, applied = false, lost = false;
+  var db = null, dbOff = false, dbReady = false, q = {}, busy = false, idle = [], errCb = null, lastErr = '';
+  var H = document.documentElement;
+  function isBig(k){ return BIG.indexOf(k) >= 0; }
+  function isMark(v){ return typeof v === 'string' && v.length < 200 && v.indexOf('{"fa31idb":1') === 0; }
+  function mark(v){ return '{"fa31idb":1,"n":' + v.length + ',"at":' + Date.now() + '}'; }
+  function raw(k){ try { return oGet.call(LS, k); } catch (e) { return null; } }
+  function fail(msg){ lastErr = msg; if (errCb) { try { errCb(msg); } catch (e) {} } }
+
+  /* ---- IndexedDB: one small key/value store ---- */
+  function open(cb){
+    var idb; try { idb = W.indexedDB; } catch (e) { idb = null; }
+    if (!idb) { dbOff = true; cb(false); return; }
+    var rq; try { rq = idb.open(DBN, 1); } catch (e) { dbOff = true; cb(false); return; }
+    rq.onupgradeneeded = function(){ try { rq.result.createObjectStore(STORE); } catch (e) {} };
+    rq.onsuccess = function(){ db = rq.result; dbReady = true; db.onversionchange = function(){ try { db.close(); } catch (e) {} }; cb(true); };
+    rq.onerror = rq.onblocked = function(){ dbOff = true; cb(false); };
+  }
+  function flush(){
+    if (busy || !dbReady) return;
+    var keys = Object.keys(q); if (!keys.length) { var w = idle; idle = []; w.forEach(function(f){ try { f(); } catch (e) {} }); return; }
+    var job = q; q = {}; busy = true;
+    var tx; try { tx = db.transaction(STORE, 'readwrite'); } catch (e) { busy = false; fail('This browser could not open its storage, so the last change was not saved. Save a backup file now.'); return; }
+    var st = tx.objectStore(STORE);
+    keys.forEach(function(k){ try { if (job[k] === null) st['delete'](k); else st.put(job[k], k); } catch (e) {} });
+    tx.oncomplete = function(){ busy = false; flush(); };
+    tx.onerror = tx.onabort = function(){ busy = false; fail('This device is out of storage room, so the last change was not saved. Save a backup file now, then free some space.'); var w = idle; idle = []; w.forEach(function(f){ try { f(); } catch (e) {} }); };
+  }
+  function put(k, v){ q[k] = v; flush(); }
+  function askPersist(){ try { if (navigator.storage && navigator.storage.persist && !askPersist.done) { askPersist.done = true; navigator.storage.persist()['catch'](function(){}); } } catch (e) {} }
+
+  /* ---- move a value into IndexedDB, leaving a marker ---- */
+  function toIdb(k, v){
+    mem[k] = v; inIdb[k] = true; put(k, v); askPersist();
+    try { oRem.call(LS, k); } catch (e) {}
+    try { oSet.call(LS, k, mark(v)); return true; } catch (e) {}
+    /* not even the marker fits: move the largest big value still in localStorage out of the way and try again */
+    var best = null, bl = 0;
+    BIG.forEach(function(x){ if (x === k || inIdb[x]) return; var r = raw(x); if (r && r.length > bl) { bl = r.length; best = x; } });
+    if (best) { var bv = raw(best); mem[best] = bv; inIdb[best] = true; put(best, bv); try { oRem.call(LS, best); oSet.call(LS, best, mark(bv)); } catch (e) {} }
+    try { oSet.call(LS, k, mark(v)); return true; } catch (e) { return false; }
+  }
+
+  /* ---- the patched localStorage calls (only the four big keys are treated differently) ---- */
+  SP.getItem = function(k){
+    if (this !== LS || !isBig(k)) return oGet.call(this, k);
+    if (inIdb[k]) { if (loading) { if (k === MAIN) staleRead = true; return oGet.call(this, k); } return (k in mem) ? mem[k] : null; }
+    return oGet.call(this, k);
+  };
+  SP.setItem = function(k, v){
+    if (this !== LS || !isBig(k)) return oSet.call(this, k, v);
+    v = String(v);
+    if ((loading && inIdb[k]) || (k === MAIN && staleRead && !applied)) return;   /* the saved data has not been read or handed to the app yet: never write over it */
+    if (inIdb[k] && v.length >= BACK_AT && !dbOff) { mem[k] = v; put(k, v); try { oSet.call(LS, k, mark(v)); } catch (e) {} return; }
+    if (!inIdb[k] && v.length > MOVE_AT && !dbOff) { toIdb(k, v); return; }
+    try {
+      oSet.call(this, k, v);
+      if (inIdb[k]) { delete inIdb[k]; delete mem[k]; put(k, null); }
+    } catch (e) {
+      if (dbOff) throw e;                                    /* no IndexedDB here: same behaviour as before (the app says it is out of room) */
+      if (!toIdb(k, v)) throw e;
+    }
+  };
+  SP.removeItem = function(k){
+    if (this !== LS || !isBig(k)) return oRem.call(this, k);
+    if ((loading && inIdb[k]) || (k === MAIN && staleRead && !applied)) return;
+    if (inIdb[k]) { delete inIdb[k]; delete mem[k]; put(k, null); }
+    return oRem.call(this, k);
+  };
+
+  /* ---- start: find markers, read their values, then hand the inventory to the app ---- */
+  BIG.forEach(function(k){ if (isMark(raw(k))) { inIdb[k] = true; loading = true; } });
+  if (loading) H.classList.add('fa31-loading');
+  function apply(){
+    if (loading || applied) return;
+    if (!staleRead) { applied = true; H.classList.remove('fa31-loading'); return; }
+    if (!W.__DL || !W.__DL.setState) return;               /* the app's own script has not run yet: DOMContentLoaded calls this again */
+    applied = true;
+    try { var o = JSON.parse(mem[MAIN] || 'null'); if (o) W.__DL.setState(o); } catch (e) { fail('The saved inventory could not be read. Nothing was changed. Restore your last backup file.'); }
+    H.classList.remove('fa31-loading');
+    try { if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } catch (e) {}
+  }
+  open(function(ok){
+    if (!ok) {
+      if (loading) { H.classList.remove('fa31-loading'); H.classList.add('fa31-store-error'); fail('This browser could not open the storage that holds your inventory. Nothing was changed. Close other tabs of this app and reload.'); }
+      /* a write accepted before the open failed: put it back in localStorage if it fits; if not, keep it in memory for this visit and say so */
+      var notSaved = false;
+      Object.keys(q).forEach(function(k){ var v = q[k]; delete q[k]; if (v === null) return; try { oRem.call(LS, k); oSet.call(LS, k, v); delete inIdb[k]; delete mem[k]; } catch (e) { notSaved = true; try { oSet.call(LS, k, mark(v)); } catch (e2) {} } });
+      if (notSaved) fail('This browser could not open its larger storage, so the last change was not saved. Save a backup file now.');
+      var w0 = idle; idle = []; w0.forEach(function(f){ try { f(); } catch (e) {} });
+      return;
+    }
+    if (!loading) { flush(); return; }
+    var keys = Object.keys(inIdb), left = keys.length, tx;
+    try { tx = db.transaction(STORE, 'readonly'); } catch (e) { H.classList.remove('fa31-loading'); H.classList.add('fa31-store-error'); return; }
+    keys.forEach(function(k){
+      var rq = tx.objectStore(STORE).get(k);
+      rq.onsuccess = function(){
+        if (typeof rq.result === 'string') mem[k] = rq.result;
+        else { delete inIdb[k]; if (k === MAIN) lost = true; try { oRem.call(LS, k); } catch (e) {} }   /* marker without a value: the browser cleared its storage */
+        if (--left === 0) { loading = false; apply(); flush(); if (lost) fail('The inventory saved in this browser could not be found. The browser may have cleared its storage. Restore your last backup file.'); }
+      };
+      rq.onerror = function(){ if (--left === 0) { loading = false; apply(); } };
+    });
+  });
+  document.addEventListener('DOMContentLoaded', function(){ setTimeout(apply, 0); });
+
+  W.FA31Store = {
+    /* run f once every queued write is on disk (used before the page reloads after a restore) */
+    whenIdle: function(f){ if (!busy && !Object.keys(q).length) { f(); return; } idle.push(f); flush(); },
+    pending: function(){ return busy || Object.keys(q).length > 0; },
+    onError: function(f){ errCb = f; if (lastErr) { try { f(lastErr); } catch (e) {} } },
+    info: function(){ var o = { idb: !dbOff, loading: loading, keys: {} }; BIG.forEach(function(k){ var r = raw(k); o.keys[k] = { where: inIdb[k] ? 'indexeddb' : (r == null ? 'none' : 'localstorage'), chars: inIdb[k] ? (mem[k] || '').length : (r ? r.length : 0) }; }); return o; },
+    MOVE_AT: MOVE_AT, BACK_AT: BACK_AT, keys: BIG
+  };
+})();
+</script>
 <title>Delist Alert Reseller Tracker · FiledAwayCo</title><style id="fa27-pre">html.faa-pre:not(.faa-on) body>*{display:none!important}</style><script id="fa27-pre-js">(function(){try{if(window.__FA_APP_TEST||/[?&]stage=1/.test(location.search))return;var h=document.documentElement;h.classList.add("faa-pre");setTimeout(function(){h.classList.remove("faa-pre")},1500)}catch(e){}})();</script>
 <style>
 :root,[data-temp="counter"]{
@@ -182,7 +319,7 @@ html.faux-quiet #toast,html.faux-quiet #toast-bar{visibility:hidden!important}
 @media print{.faux-ov,.faux-fab,.faux-help,.faux-drop,.faux-toast,.faux-auto{display:none!important}}
 </style>
 <!-- FiledAwayCo app shell v2 + data kit v3 (v-app3) + design layer v-app11 (per-product theme) 2026-11-27 -->
-<meta name="theme-color" content="#1B2A40"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Delist Alert"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"%3E%3Crect x="6" y="6" width="228" height="228" rx="48" fill="%2316283C"/%3E%3Cg transform="translate%2858,38%29 scale%281.1%29"%3E%3Crect x="0" y="0" width="28" height="140" rx="4" fill="%23F5F0E4"/%3E%3Crect x="0" y="0" width="100" height="26" rx="4" fill="%23F5F0E4"/%3E%3Crect x="0" y="54" width="72" height="24" rx="4" fill="%23F5F0E4"/%3E%3C/g%3E%3Crect x="138" y="138" width="86" height="86" rx="18" fill="%23E79A28" stroke="%23F5F0E4" stroke-width="4"/%3E%3Cpath d="M160.36,182.72 L175.84,198.20 L203.36,163.80" fill="none" stroke="%2316283C" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E" data-faa="1"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADaUlEQVR4nOxXWUhUYRT+7uKspjY102ZaWRkKFUSrbRAFUVEPifXQQhHag6BSTwVBIFEvJRWE2UNJYpkRCj70ED5oZjERlBsqbqO5jHqdGWfu6My9/Xcy6c7iMly1h76ne875/v98nH+552cRAoaE/avpCCEBCoDi3Y0D7V96g8Zk1pqDGpPGkwsR50jECAUhAr0kWVE/z95AeyUfIMCwPiWZZfGKuJIxpxDrPB6kDbVU10kW7fMlJalYhiqa++QSqGSGwUsp56QAo9dwm9RiM+YJFEVt8eXExBIYE1M44oz2Jx47tAuPcrMwWwiCgAtZd1D1+XtIjiiKIwNN1TGscc325cGSS4hdaUI4oGkaq6cZK+WUctOiRr0JCwQpN01q4QhF4EbsCGtiUURXT/9MqHZ2qmh3r1VmN7dZcOTsNSgJGguM/wKm3ANJG+Jl9oa1sWj7VBzAc4+N4VL2XXw010FRARQ9swKpVSqoNSqEg397CSw/B2T20LANhaXvg3IbmjuguIARm/yOGuRseFDwZqohoCkKOq0maEwgXYHTyc9cwGxx8dQe7EyMgS4ieNw+6kTbIPD0bS1sDpeyAjJO70Lm7iF4usuA8RAk8u89sC4OW64fx/lbJT6XIptQKvveJANJXhWSw3tIT2anINg6sUxsRfwqk3ICpDVXs2LIOOeikPoiBieeGdBHROiYMej1WuUETAWvICKnPAqdHAuDXkCMVpDFFRdQ3RaB7LJINPQxPvteZSTMlgioGRF5J22kUvJGXNFTIOFdnRofWjT4alHhZDKP4m+/S5171IZNJm8An7Xa+XrjIo1AWqSAajS2diHvr3Pf5XcxBcOVnU7UdKjA8TSem3U+3+UdThzeKD8aZMcIVoe3nkWP2YnElGbiS/SfzDrITXvx+GOjUUBB6gjSS6PJ5qOxb60bmSmj8H8DqVm2E5YaFzuh5gkJ30eYkFqwMbdz0pZKXXiGQ0WjBmlbXVIDKuMLwjhWLF3yWvr2ld3aVP2QiDAjTIy6ePzoocBExU364hYLyNjtxGJt4PEc1m9zqOG4KX3/2YReQksnpaglYhmEgccltUjIOYEoVSu0bPCr0OUex3j0ZqGzg8vKz8/3kRR/nMbHmqDXaQP8DENbo6MiKzqGvFfN5fmT60WFmmi+nue/AAAA//8/yZowAAAABklEQVQDAH3QLPbPURqYAAAAAElFTkSuQmCC" data-faa="1"><link rel="apple-touch-icon" href="data:image/png;base64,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" data-faa="1"><script>window.__FA_UX_NO_WELCOME=1;</script><style id="faa-css">/* FiledAwayCo app design system v1 (2026-11-27). Tokens follow the Seller Dashboard look. */
+<meta name="theme-color" content="#4B2A7A"><!-- v31: the aisle sign purple --><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Delist Alert"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"%3E%3Crect x="6" y="6" width="228" height="228" rx="48" fill="%2316283C"/%3E%3Cg transform="translate%2858,38%29 scale%281.1%29"%3E%3Crect x="0" y="0" width="28" height="140" rx="4" fill="%23F5F0E4"/%3E%3Crect x="0" y="0" width="100" height="26" rx="4" fill="%23F5F0E4"/%3E%3Crect x="0" y="54" width="72" height="24" rx="4" fill="%23F5F0E4"/%3E%3C/g%3E%3Crect x="138" y="138" width="86" height="86" rx="18" fill="%23E79A28" stroke="%23F5F0E4" stroke-width="4"/%3E%3Cpath d="M160.36,182.72 L175.84,198.20 L203.36,163.80" fill="none" stroke="%2316283C" stroke-width="16.5" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E" data-faa="1"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADaUlEQVR4nOxXWUhUYRT+7uKspjY102ZaWRkKFUSrbRAFUVEPifXQQhHag6BSTwVBIFEvJRWE2UNJYpkRCj70ED5oZjERlBsqbqO5jHqdGWfu6My9/Xcy6c7iMly1h76ne875/v98nH+552cRAoaE/avpCCEBCoDi3Y0D7V96g8Zk1pqDGpPGkwsR50jECAUhAr0kWVE/z95AeyUfIMCwPiWZZfGKuJIxpxDrPB6kDbVU10kW7fMlJalYhiqa++QSqGSGwUsp56QAo9dwm9RiM+YJFEVt8eXExBIYE1M44oz2Jx47tAuPcrMwWwiCgAtZd1D1+XtIjiiKIwNN1TGscc325cGSS4hdaUI4oGkaq6cZK+WUctOiRr0JCwQpN01q4QhF4EbsCGtiUURXT/9MqHZ2qmh3r1VmN7dZcOTsNSgJGguM/wKm3ANJG+Jl9oa1sWj7VBzAc4+N4VL2XXw010FRARQ9swKpVSqoNSqEg397CSw/B2T20LANhaXvg3IbmjuguIARm/yOGuRseFDwZqohoCkKOq0maEwgXYHTyc9cwGxx8dQe7EyMgS4ieNw+6kTbIPD0bS1sDpeyAjJO70Lm7iF4usuA8RAk8u89sC4OW64fx/lbJT6XIptQKvveJANJXhWSw3tIT2anINg6sUxsRfwqk3ICpDVXs2LIOOeikPoiBieeGdBHROiYMej1WuUETAWvICKnPAqdHAuDXkCMVpDFFRdQ3RaB7LJINPQxPvteZSTMlgioGRF5J22kUvJGXNFTIOFdnRofWjT4alHhZDKP4m+/S5171IZNJm8An7Xa+XrjIo1AWqSAajS2diHvr3Pf5XcxBcOVnU7UdKjA8TSem3U+3+UdThzeKD8aZMcIVoe3nkWP2YnElGbiS/SfzDrITXvx+GOjUUBB6gjSS6PJ5qOxb60bmSmj8H8DqVm2E5YaFzuh5gkJ30eYkFqwMbdz0pZKXXiGQ0WjBmlbXVIDKuMLwjhWLF3yWvr2ld3aVP2QiDAjTIy6ePzoocBExU364hYLyNjtxGJt4PEc1m9zqOG4KX3/2YReQksnpaglYhmEgccltUjIOYEoVSu0bPCr0OUex3j0ZqGzg8vKz8/3kRR/nMbHmqDXaQP8DENbo6MiKzqGvFfN5fmT60WFmmi+nue/AAAA//8/yZowAAAABklEQVQDAH3QLPbPURqYAAAAAElFTkSuQmCC" data-faa="1"><link rel="apple-touch-icon" href="data:image/png;base64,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" data-faa="1"><script>window.__FA_UX_NO_WELCOME=1;</script><style id="faa-css">/* FiledAwayCo app design system v1 (2026-11-27). Tokens follow the Seller Dashboard look. */
 :root{--faa-navy:#1B2A40;--faa-paper:#FBF8F2;--faa-cream:#E8E0D2;--faa-amber:#E79A28;--faa-green:#1F5C45;--faa-mint:#7FB89E;--faa-mintbg:#E3F1EA;--faa-slate:#4A5563;--faa-line:#E6DECF;--faa-warn:#FFF4D6;--faa-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--faa-r:18px;--faa-nav:68px}
 html.faa-on.faa-home body>*:not(#faa):not(.faux-ov):not(.faux-toast):not(.faux-drop){display:none!important}
 html.faa-on.faa-home,html.faa-on.faa-home body{background:var(--faa-paper)!important;overflow-x:hidden}
@@ -804,6 +941,270 @@ html.dl30-typing .toast.on{opacity:0;visibility:hidden;pointer-events:none}
 /* v30: a closed drawer's fields take no space at all (some browsers kept them laid out, which confused focus checks) */
 details.drawer:not([open]) > .inner{display:none}
 details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed drawer inside an open one said Hide */
+</style>
+<style id="fa31-delist-alert-reseller-tracker">/* v31 Delist Alert Reseller Tracker: "the thrift aisle". Hang tags, shelf labels, stickers. Replaces the shared hero card,
+   sample banner, tile grid and bottom bar. Colours measured on their real backgrounds (see the design-evidence note). */
+:root{
+  --t-cream:#FBF5E6; --t-paper:#FFFDF6; --t-kraft:#E9DCC3; --t-kraft2:#C9B487; --t-ink:#2A1F3D; --t-soft:#5A4E6B;
+  --t-purple:#4B2A7A; --t-yellow:#F4D23C; --t-red:#B0301F; --t-redbg:#FBE3DC; --t-green:#16533C; --t-line:#D5C7A6;
+  --t-mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Courier New",monospace;
+  /* the classic tool's own tokens, moved onto the same palette so both views are one product */
+  --brand:#2A1F3D; --accent:#4B2A7A; --paper:#FBF5E6; --cream:#FBF5E6; --card:#FFFDF6; --ink:#2A1F3D; --muted:#5A4E6B;
+  --line:#D5C7A6; --hairline:#E8DCC0; --auto-bg:#F3EAD3; --auto-ink:#2A1F3D; --radius:6px; --radius-sm:5px;
+  --alert-ink:#9A2A1B; --alert-bg:#FBE3DC; --warn-ink:#5C4500; --warn-bg:#FBEFB4; --good-ink:#16533C; --good-bg:#E2F1E7;
+  --font-display:"FA Rubik",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --font-body:"FA Rubik",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --th-bg:#FBF5E6; --th-surface:#FFFDF6; --th-ink:#2A1F3D; --th-muted:#5A4E6B; --th-primary:#4B2A7A; --th-r:6px;
+  --faa-nav:0px; --faa-line:#D5C7A6; --faa-warn:#E9DCC3; --faa-mintbg:#F3EAD3;
+  --fa4-acc:#4B2A7A; --fa4-acc2:#F4D23C; --fa4-acc3:#B0301F;
+}
+html,body{background:var(--t-cream)!important}
+html.faa-on.faa-det body{padding-bottom:28px!important}
+/* while a large inventory is read from the browser's bigger store (only for inventories kept in IndexedDB) */
+html.fa31-loading body::before{content:"Opening your inventory…";position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#FBF5E6;color:#2A1F3D;font:700 18px "FA Rubik",system-ui,sans-serif}
+
+/* ---------- the rail: aisle sign, sample label, shelf labels ---------- */
+#faa .fa31-rail{background:var(--t-cream)}
+#faa .fa31-sign{display:flex;align-items:center;gap:12px;background:var(--t-purple);color:#fff;padding:12px 16px 13px;position:relative}
+#faa .fa31-sign::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:repeating-linear-gradient(90deg,var(--t-ink) 0 10px,transparent 10px 16px)}
+#faa .fa31-sign .faa-mk{width:38px;height:38px;flex:none}
+#faa .fa31-sign h1{margin:0;font:800 21px/1.05 var(--font-display);letter-spacing:-.2px;color:#fff}
+#faa .fa31-sign h1 span{display:block;font:700 11.5px/1.3 var(--t-mono);letter-spacing:1.6px;text-transform:uppercase;color:#F4D23C;margin-top:3px}
+#faa .fa31-sign small{display:block;font-size:12px;font-weight:600;color:#E9DCC3;margin-top:1px}
+#faa .fa31-sign small b{color:#E2BE8C}
+#faa .fa31-samp{display:flex;align-items:center;gap:10px;margin:14px 12px 0;padding:8px 8px 8px 34px;background:var(--t-kraft);color:var(--t-ink);border:1.5px dashed #7A6A45;border-radius:4px;position:relative;font-size:13.5px;line-height:1.3}
+#faa .fa31-samp::before{content:"";position:absolute;left:11px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--t-cream);box-shadow:0 0 0 1.5px var(--t-ink)}
+#faa .fa31-samp .t{flex:1;min-width:0}
+#faa .fa31-samp .t b{display:block;font:700 12px/1.2 var(--t-mono);letter-spacing:1.4px;text-transform:uppercase}
+#faa .fa31-samp button{flex:none;min-height:44px;padding:0 12px;border-radius:5px;border:1.5px solid var(--t-ink);background:transparent;color:var(--t-ink);font-weight:700;font-size:13.5px;white-space:nowrap}
+#faa .fa31-shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;margin:12px 0 0;padding:0 12px}
+#faa .fa31-shelf nav,#faa .fa31-shelf nav .in{display:contents}
+#faa .fa31-shelf .faa-nav{position:static;background:none;border:0;padding:0}
+#faa .fa31-shelf button{order:9;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;min-width:0;margin:0 0 10px;padding:4px 6px;border:1.5px solid var(--t-ink);border-bottom-width:4px;border-radius:4px 4px 0 0;background:var(--t-paper);color:var(--t-ink);font:700 14px/1.15 var(--font-body);text-align:center;cursor:pointer;box-shadow:none;flex-direction:row}
+#faa .fa31-shelf button span{font-size:14px}
+#faa .fa31-shelf button[data-a="home"]{order:1}
+#faa .fa31-shelf button[data-tab="queue"]{order:2}
+#faa .fa31-shelf button[data-tab="inv"]{order:3}
+#faa .fa31-shelf button[data-tab="export"]{order:4}
+#faa .fa31-shelf button[data-a="details"]{order:5}
+#faa .fa31-shelf button[data-a="help"]{order:6}
+#faa .fa31-shelf button[data-tab="source"]{display:none}
+#faa .fa31-shelf button.is-on{background:var(--t-yellow);color:var(--t-ink);font-weight:800}
+#faa .fa31-shelf button:focus-visible{outline:3px solid var(--t-purple);outline-offset:2px}
+#faa .fa31-badge,.fa31-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:4px;background:var(--t-red);color:#fff;font:800 12.5px/1 var(--font-body);margin-left:2px}
+#faa .faa-bar{display:none!important}
+#faa .faa-hd,#faa .faa-one,#faa .faa-samp{display:none!important}
+.shell>.topbar,.shell>.banner{display:none!important}
+
+/* ---------- Home ---------- */
+#faa .faa-homev{max-width:520px;padding:14px 14px 28px;gap:12px;min-height:0}
+#faa .faa-heroW,#faa .fa4-ph,#faa .fa4-strip{display:none!important}
+#faa .fa4-side>section[aria-label="Shortcuts"],#faa .fa4-side>section[aria-label="Still to delist"],#faa .fa4-side>section[aria-label="Inventory"],#faa .fa4-side>section[aria-label^="Where the"],#faa .fa4-side>section[aria-label="What you will see"]{display:none!important}
+#faa .fa31-alert{background:var(--t-paper);border:1.5px solid var(--t-line);border-radius:5px;padding:10px 12px;color:var(--t-ink)}
+#faa .fa31-alert .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#faa .fa31-alert .n{font:800 15px/1.25 var(--font-display);flex:1;min-width:0}
+#faa .fa31-alert p{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--t-soft)}
+#faa .fa31-alert.is-tinted{background:var(--t-redbg);border-color:var(--t-red);border-left-width:8px;padding:12px 12px 6px}
+#faa .fa31-alert.is-tinted .n{font-size:21px;letter-spacing:-.2px}
+#faa .fa31-alert.is-tinted p{color:var(--t-ink)}
+#faa .fa31-alert ul{list-style:none;margin:8px 0 0;padding:0}
+#faa .fa31-alert li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #C98F84}
+#faa .fa31-alert li .w{flex:1;min-width:0;font-size:14.5px;line-height:1.3}
+#faa .fa31-alert li .w b{display:block;font-weight:700;overflow-wrap:anywhere}
+#faa .fa31-alert li .w small{display:block;font-size:12.5px;color:var(--t-ink)}
+#faa .fa31-alert .fa28-dl{min-height:44px;padding:0 12px;border-radius:5px;border:1.5px solid var(--t-ink);background:var(--t-ink);color:#fff;font:700 13.5px var(--font-body);white-space:nowrap;cursor:pointer;flex:none}
+#faa .fa31-alert .all{display:flex;justify-content:flex-end;padding:2px 0 6px}
+#faa .fa31-alert .all button{min-height:44px;border:0;background:transparent;color:var(--t-ink);font:700 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:0 4px}
+.fa31-stk{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:3px;font:700 11.5px/1.2 var(--t-mono);letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;transform:rotate(-1.5deg)}
+.fa31-stk.red{background:var(--t-red);color:#fff}
+.fa31-stk.yel{background:var(--t-yellow);color:var(--t-ink)}
+.fa31-stk.ink{background:var(--t-ink);color:#fff}
+.fa31-stk.kraft{background:var(--t-kraft);color:var(--t-ink);border:1px dashed #7A6A45;transform:none}
+.fa31-stk.ok{background:var(--good-bg);color:var(--t-green);transform:none}
+
+/* the price-check hang tag */
+#faa .fa31-tagw{position:relative;padding-top:30px}
+#faa .fa31-tagw svg.str{position:absolute;left:50%;top:0;width:64px;height:54px;margin-left:-32px;overflow:visible;pointer-events:none}
+#faa .fa31-tag{background:var(--t-ink);padding:1.5px;clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%,0 26px)}
+#faa .fa31-tag>.in{background:var(--t-paper);clip-path:polygon(25.4px 0,calc(100% - 25.4px) 0,100% 25.4px,100% 100%,0 100%,0 25.4px);padding:34px 16px 0;position:relative;text-align:center}
+#faa .fa31-tag>.in::before{content:"";position:absolute;left:50%;top:11px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--t-cream);box-shadow:0 0 0 1.5px var(--t-ink),0 0 0 5px var(--t-kraft),0 0 0 6.5px var(--t-ink)}
+#faa .fa31-tag .k{font:700 12px/1.3 var(--t-mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--t-purple);margin-top:6px}
+#faa .fa31-tag .big{display:block;font:800 60px/1 var(--font-display);letter-spacing:-2px;color:var(--t-ink);margin:6px 0 6px;font-variant-numeric:lining-nums tabular-nums}
+#faa .fa31-tag .big.sm{font-size:26px;letter-spacing:-.4px;line-height:1.15}
+#faa .fa31-tag .sub{margin:0 auto 12px;max-width:34ch;font-size:14.5px;line-height:1.4;color:var(--t-ink)}
+#faa .fa31-tag .stub{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px dashed #8E80A6;margin:0 -16px;text-align:left}
+#faa .fa31-tag .stub>div{padding:9px 6px 10px 14px;min-width:0}
+#faa .fa31-tag .stub>div+div{border-left:1px solid var(--t-line)}
+#faa .fa31-tag .stub span{display:block;font-size:11.5px;line-height:1.25;color:var(--t-soft);font-weight:600}
+#faa .fa31-tag .stub b{display:block;font:800 18px/1.2 var(--font-display);color:var(--t-ink);font-variant-numeric:tabular-nums}
+#faa .fa31-tag .more{display:flex;align-items:center;justify-content:center;width:calc(100% + 32px);min-height:46px;margin:0 -16px;border:0;border-top:1px solid var(--t-line);background:var(--t-kraft);color:var(--t-ink);font:700 14.5px var(--font-body);cursor:pointer}
+#faa .faa-cta{display:grid;gap:8px}
+#faa .faa-btn{border-radius:5px;background:var(--t-purple);color:#fff;font-family:var(--font-body);min-height:52px}
+#faa .faa-btn.sec{background:var(--t-paper);color:var(--t-ink);border:1.5px solid var(--t-ink)}
+#faa .faa-btn.ghost{background:transparent;color:var(--t-ink);border:1.5px solid var(--t-kraft2)}
+#faa .fa31-rack{background:var(--t-paper);border:1.5px solid var(--t-line);border-radius:5px;padding:0 0 4px;overflow:hidden}
+#faa .fa31-rack .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--t-kraft);padding:6px 6px 6px 12px;border-bottom:1.5px solid var(--t-ink)}
+#faa .fa31-rack .hd h2{margin:0;font:700 12px/1.2 var(--t-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--t-ink)}
+#faa .fa31-rack .hd button{min-height:44px;padding:0 12px;border-radius:5px;border:1.5px solid var(--t-ink);background:var(--t-paper);color:var(--t-ink);font:700 13.5px var(--font-body);cursor:pointer;white-space:nowrap}
+.fa31-three{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.fa31-three>div,.fa31-three>button{min-width:0;padding:8px 6px 8px 10px;text-align:left;background:transparent;border:0;color:inherit;font:inherit}
+.fa31-three>*+*{border-left:1px solid var(--t-line)}
+.fa31-three span{display:block;font-size:11.5px;line-height:1.25;color:var(--t-soft);font-weight:600}
+.fa31-three b{display:block;font:800 17px/1.25 var(--font-display);color:var(--t-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#faa .fa31-rack .fa31-three>button{min-height:56px;cursor:pointer}
+#faa .fa31-rack .fa31-three>button span::after{content:" ›"}
+#faa .fa31-rack .bins{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 8px;border-top:1px solid var(--t-line)}
+#faa .fa31-rack .bins i{font-style:normal;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--t-ink);border-radius:3px;background:#fff;font:600 12.5px var(--font-body);color:var(--t-ink)}
+#faa .fa31-rack .bins i b{font:700 12.5px var(--t-mono)}
+#faa .fa31-rack .note{margin:0;padding:0 12px 8px;font-size:12.5px;color:var(--t-soft)}
+#faa .fa31-empty{margin:0;padding:10px 12px;font-size:14px;line-height:1.45;color:var(--t-ink)}
+#faa .fa31-empty button{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 12px;border:1.5px solid var(--t-ink);border-radius:5px;background:transparent;color:var(--t-ink);font:700 14px var(--font-body);cursor:pointer}
+#faa .faa-trust{margin:6px 0 0;color:var(--t-soft)}
+#faa .fa11-qa,#faa #fa11QaBtn{border-radius:5px!important;border:1.5px dashed var(--t-ink)!important;background:var(--t-paper)!important;color:var(--t-ink)!important}
+#faa .fa4-card{background:var(--t-paper);border:1.5px solid var(--t-line);border-radius:5px;box-shadow:none}
+#faa .fa4-card h2{font:700 12px/1.2 var(--t-mono)!important;letter-spacing:1.4px;text-transform:uppercase;color:var(--t-ink)}
+#faa .fa4-bar,#faa .fa4-bars .t{border-radius:2px}
+#faa .fa4-bars .t i,#faa .fa4-bar i{border-radius:0}
+
+/* ---------- sheets (add, help, your data, wizard): tag paper, square corners ---------- */
+#faa .faa-pan,#faa2 .a2-pan{background:var(--t-paper)!important;border-radius:8px 8px 0 0;border-top:10px solid var(--t-kraft);color:var(--t-ink)}
+#faa .faa-pan h2,#faa2 .a2-pan h2{font-family:var(--font-display);font-weight:800;color:var(--t-ink)}
+#faa .faa-pan p,#faa2 .a2-pan p{color:var(--t-soft)}
+#faa .faa-pan .grab,#faa2 .a2-pan .grab{background:var(--t-kraft2)}
+#faa .faa-item{border-radius:5px;border:1.5px solid var(--t-ink);background:#fff;color:var(--t-ink)}
+#faa .faa-item .ic{display:none}
+#faa .faa-item small{color:var(--t-soft)}
+#faa .faa-wz .fld{border-radius:5px;border-color:var(--t-ink)}
+#faa .faa-wz .opts button{border-radius:5px;border-color:var(--t-ink)}
+#faa .faa-wz .opts button[aria-pressed="true"]{border-color:var(--t-purple);background:var(--t-yellow)}
+#faa .faa-wz .dots i.on{background:var(--t-purple)}
+#faa .faa-wz .qn{color:var(--t-purple)}
+#faa .faa-toast,#faa2 .a2-toast{background:var(--t-ink)!important;border-radius:5px!important}
+@media (min-width:700px){#faa .faa-pan,#faa2 .a2-pan{border-radius:8px}}
+.fa31-hint{display:block;margin:5px 0 0;font-size:12.5px;line-height:1.35;color:var(--t-soft);font-weight:500}
+#faa .fa31-hint{margin:4px 0 8px}
+
+/* ---------- the classic tool, on the same paper ---------- */
+html.faa-det .shell{max-width:940px;margin:0 auto;min-height:0;background:transparent;border:0;box-shadow:none;border-radius:0;padding:14px 14px 28px}
+.shell h1{font:800 25px/1.15 var(--font-display);letter-spacing:-.3px;color:var(--t-ink);margin:2px 0 6px}
+.shell h2{font:700 17px/1.25 var(--font-display);color:var(--t-ink)}
+.shell .card{background:var(--t-paper);border:1.5px solid var(--t-line);border-radius:5px}
+.shell .card.hero{background:var(--t-ink);border-color:var(--t-ink)}
+.shell .hero .ey{color:#F4D23C}
+.shell .tabbar{display:none}
+.fa31-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding-bottom:8px;border-bottom:3px solid var(--t-ink)}
+.fa31-ph h1{margin:0}
+.fa31-ph .btn{flex:none}
+.shell .btn{border-radius:5px;background:var(--t-purple);border-color:var(--t-purple);font-family:var(--font-body)}
+.shell .btn.sec{background:var(--t-paper);color:var(--t-ink);border-color:var(--t-ink)}
+.shell .btn.danger-sec{background:var(--t-paper);color:var(--alert-ink);border-color:#C98F84}
+.shell .inp-wrap:focus-within{border-color:var(--t-purple);box-shadow:0 0 0 2px rgba(75,42,122,.2)}
+.shell .chip-btn,.shell .inv-pills button{border-radius:4px;border:1.5px solid var(--t-ink);background:#fff;color:var(--t-ink)}
+.shell .chip-btn[aria-pressed="true"],.shell .inv-pills button[aria-pressed="true"]{background:var(--t-yellow);border-color:var(--t-ink);color:var(--t-ink);font-weight:800}
+.shell .tag{border-radius:3px;background:#fff;border:1px solid var(--t-ink);color:var(--t-ink);font-weight:600}
+.shell .tag.good{background:var(--good-bg);border-color:#8DB9A0;color:var(--t-green)}
+.shell .tag.warn{background:var(--warn-bg);border-color:#C9B26B;color:var(--warn-ink)}
+.shell .tag.alert{background:var(--t-redbg);border-color:#C98F84;color:var(--alert-ink)}
+.shell table.grid th{background:var(--t-kraft);color:var(--t-ink)}
+.shell table.grid tr.best{background:#FBEFB4}
+.shell tr.best .tag.good{background:#fff}
+.shell details.drawer{background:var(--t-cream);border:1.5px solid var(--t-line);border-radius:5px}
+.shell details.drawer summary::after{color:var(--t-purple)}
+.shell .seg{background:var(--t-kraft);border-radius:5px}
+.shell .seg button{border-radius:4px;color:var(--t-ink)}
+.shell .badread{color:var(--t-purple)}
+.shell a{color:var(--t-purple)}
+.dl30-honest{background:var(--t-kraft)!important;color:var(--t-ink)!important;border:1.5px dashed #7A6A45!important;border-radius:4px!important}
+.toast{background:var(--t-ink);border-radius:5px;bottom:18px}
+.toast button{background:var(--t-yellow);color:var(--t-ink);border-radius:4px}
+.fa31-count{margin:0;font-size:13.5px;font-weight:700;color:var(--t-ink)}
+.fa31-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fa31-jump button{min-height:44px;padding:0 12px;border:1.5px solid var(--t-ink);border-radius:4px;background:var(--t-paper);color:var(--t-ink);font:700 13.5px var(--font-body);cursor:pointer}
+#fa31AddBox[hidden]{display:none}
+
+/* item hang tags (inventory, sales log, delist list) */
+.fa31-tagc{position:relative;margin:0 0 12px 12px;padding:0!important;border:0!important}
+.fa31-tagc::before{content:"";position:absolute;left:-12px;top:6px;width:26px;height:20px;border:1.5px solid var(--t-ink);border-right:0;border-radius:12px 0 0 12px;transform:rotate(-8deg);pointer-events:none}
+.fa31-tagc>.fa31-tagb{background:var(--t-ink);padding:1.5px;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%,0 16px)}
+.fa31-tagc>.fa31-tagb>.in{background:var(--t-paper);clip-path:polygon(15.4px 0,100% 0,100% 100%,0 100%,0 15.4px);padding:10px 12px 10px 34px;position:relative}
+.fa31-tagc>.fa31-tagb>.in::before{content:"";position:absolute;left:12px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--t-cream);box-shadow:0 0 0 1.5px var(--t-ink)}
+.fa31-tagc.is-delist>.fa31-tagb{background:var(--t-red)}
+.fa31-tagc.is-delist>.fa31-tagb>.in{background:#FFF6F3}
+.fa31-tag-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fa31-tag-hd .t{min-width:0;flex:1}
+.fa31-sku{display:block;font:600 12px/1.3 var(--t-mono);letter-spacing:.4px;color:var(--t-soft);overflow-wrap:anywhere}
+.fa31-title{display:block;font:700 16px/1.25 var(--font-display);color:var(--t-ink);overflow-wrap:anywhere}
+.fa31-tag-hd .s{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;max-width:52%}
+.fa31-tagc .fa31-three{margin:8px 0 2px -4px;border-top:1px dashed #8E80A6;border-bottom:1px dashed #8E80A6}
+.fa31-tagc .fa31-three>div{padding-left:8px}
+.fa31-tagc .fa31-three>div:first-child{padding-left:4px}
+.fa31-status{font-size:13px;line-height:1.4;color:var(--t-soft);margin-top:4px}
+.fa31-sites{margin-top:4px}
+.fa31-tagc .act-row{margin-top:8px}
+.fa31-tagc .edit-box{background:var(--t-cream);border-color:var(--t-line)}
+.fa31-pos{color:var(--t-green)!important}.fa31-neg{color:var(--alert-ink)!important}
+.shell .job{background:var(--t-redbg);border:1.5px solid var(--t-red);border-radius:4px}
+.shell .job button{border-radius:5px;border:1.5px solid var(--t-ink);background:var(--t-ink);color:#fff}
+.shell .job-grp{background:#FFF6F3;border:1.5px solid var(--t-red);border-radius:5px}
+.fa31-qhd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+
+/* Whatnot tier list and the 1099-K check */
+.fa31-wn{margin-top:10px}
+.fa31-wn ul{list-style:none;margin:6px 0 0;padding:0;border:1.5px solid var(--t-ink);border-radius:4px;background:#fff;overflow:hidden}
+.fa31-wn li{margin:0}
+.fa31-wn li button{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:6px 10px;border:0;border-top:1px solid var(--t-line);background:transparent;color:var(--t-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.fa31-wn li:first-child button{border-top:0}
+.fa31-wn li button .a{flex:1;min-width:0}
+.fa31-wn li button .a b{font-weight:700}
+.fa31-wn li button .r{font:700 15px var(--t-mono)}
+.fa31-wn li button[aria-pressed="true"]{background:var(--t-yellow);font-weight:700}
+.fa31-wn li button[aria-pressed="true"] .a::after{content:" · your tier";font-weight:700}
+.k31-site{border:1.5px solid var(--t-line);border-radius:5px;background:#fff;padding:10px 12px;margin:0 0 10px}
+.k31-site h3{margin:0 0 2px;font:700 16px var(--font-display);color:var(--t-ink);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.k31-out{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--t-ink)}
+.k31-tot{background:var(--t-kraft);border:1.5px solid var(--t-ink);border-radius:4px;padding:10px 12px;font-size:14px;line-height:1.5;color:var(--t-ink)}
+
+/* ---------- desktop: a left sidebar of shelf labels ---------- */
+@media (min-width:900px){
+  html.faa-on.faa-home body,html.faa-on.faa-det body{padding:0 0 28px 248px!important}
+  #faa .fa31-rail{position:fixed;left:0;top:0;bottom:0;width:248px;background:var(--t-kraft);border-right:3px solid var(--t-ink);overflow:auto;z-index:50;display:flex;flex-direction:column}
+  #faa .fa31-sign{padding:18px 14px 16px}
+  #faa .fa31-shelf{grid-template-columns:1fr;padding:0 14px;margin-top:22px}
+  #faa .fa31-shelf button{justify-content:flex-start;padding:4px 12px;margin-bottom:10px;min-height:50px;font-size:15px;text-align:left}
+  #faa .fa31-shelf button span{font-size:15px}
+  #faa .fa31-samp{order:3;margin:10px 14px 16px;background:var(--t-paper);flex-wrap:wrap;padding:10px 10px 10px 34px}
+  #faa .fa31-samp button{width:100%}
+  #faa .fa31-shelf{order:2}
+  #faa .faa-homev{max-width:1060px;padding:26px 28px 28px;margin:0}
+  html.faa-det .shell{max-width:1000px;margin:0;padding:26px 28px 28px}
+  #faa .fa4-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:22px;align-items:start}
+  #faa .fa4-main{display:flex;flex-direction:column;gap:12px}
+  #faa .fa31-tag .big{font-size:72px}
+  .fa31-list2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+}
+@media (max-width:899px){ #faa .fa4-main{display:flex;flex-direction:column;gap:12px} #faa .fa4-grid{display:flex;flex-direction:column;gap:12px} }
+@media (max-width:380px){ #faa .fa31-shelf button,#faa .fa31-shelf button span{font-size:13px} #faa .fa31-tag .big{font-size:52px} }
+@media print{ #faa .fa31-rail{display:none!important} html.faa-on body{padding:0!important} .fa31-tagc::before{display:none} }
+@media (prefers-reduced-motion:reduce){ .fa31-stk{transform:none} }
+
+/* v31 second pass */
+#faa .fa31-alert li .w small b{display:inline}
+#faa .fa4-side>section[aria-label^="Unsold items"]{display:none!important}
+#faa #fa11QaBtn>span[aria-hidden]{display:none!important} /* no round + disc */
+#faa #fa11QaBtn{border:1.5px dashed var(--t-ink);border-radius:5px;background:var(--t-paper);color:var(--t-ink);min-height:48px}
+.fa31-list2 .is-edit{grid-column:1/-1}
+.fa31-three b small{font-size:.68em;font-weight:700;letter-spacing:0}
+.fa31-tagc .act-row{gap:6px}
+.fa31-tagc .act-row .btn.sm{padding-left:10px;padding-right:10px;font-size:13.5px}
+.fa31-link{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--t-purple);font:700 14px var(--font-body);text-decoration:underline;cursor:pointer}
+/* placeholders at 4.5:1 or better on the cream and yellow field fills */
+html.faa-on input::placeholder,html.faa-on textarea::placeholder{color:#5A4E6B!important;opacity:1}
+/* the two Home actions never clip their words: stacked, each on one line */
+#faa .faa-cta{grid-template-columns:1fr!important}
+#faa .faa-cta .faa-btn{grid-column:1/-1!important;height:auto;min-height:48px;white-space:normal;line-height:1.25;padding-top:10px;padding-bottom:10px}
+/* quiet buttons stay outlined, with an outline that can be seen (3:1 on paper) */
+#faa .faa-btn.ghost,#faa2 .a2-btn.ghost:not(.a2-red){border-color:#8E80A6}
+/* the toast's Undo sits level with its message (it hugged the top edge) */
+#toast button{align-items:center!important;justify-content:center!important}
 </style></head>
 <body>
 <div class="shell">
@@ -821,16 +1222,17 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
   </div>
 
   <nav class="tabbar no-print" aria-label="Main navigation">
-    <button type="button" data-tab="source" aria-current="page"><span>Source</span></button>
-    <button type="button" data-tab="queue"><span>Delist<span class="badge-dot" id="qBadge" style="display:none">0</span></span></button>
+    <!-- v31: these four move into the shelf-label rail at the top (fa31 layer); the Fees page is opened from the rail's own Fees label -->
+    <button type="button" data-tab="source" aria-current="page"><span>Fees</span></button>
+    <button type="button" data-tab="queue"><span>Delist</span><span class="fa31-badge" id="qBadge" style="display:none">0</span></button>
     <button type="button" data-tab="inv"><span>Inventory</span></button>
-    <button type="button" data-tab="export"><span>Export</span></button>
+    <button type="button" data-tab="export"><span>Sales</span></button>
   </nav>
 
   <!-- TAB 1: SOURCE (Pocket Max-Buy-Price Calculator) -->
   <section class="pane active" id="pane-source" aria-label="Pocket Max Buy Price Calculator">
-    <h1>Where to list &amp; Max Buy Price</h1>
-    <p class="cap" style="margin:0 0 12px">Standing in the thrift aisle? Enter the expected sale price and target profit to see what you keep on all 8 marketplaces — and the most you should pay.</p>
+    <div class="fa31-ph"><h1>Fees on every site</h1></div><!-- v31 -->
+    <p class="cap" style="margin:0 0 12px">Type a sale price and the profit you want. Each of the 8 sites shows its fee, what you keep and the most to pay for the item.</p>
 
     <div class="card hero">
       <div class="ey">
@@ -869,7 +1271,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
         </label>
         <label class="field"><span class="l">Est. buyer sales tax (eBay, Etsy, Depop, FB, Whatnot)</span><span class="inp-wrap"><span class="pre">$</span><input id="sTax" inputmode="decimal" value="3.36"></span></label>
       </div>
-      <details class="drawer">
+      <details class="drawer" id="feeSwitches">
         <summary>Category &amp; fee switches (eBay category, Depop Boost, Whatnot tier)</summary>
         <div class="inner">
           <div class="grid2">
@@ -886,24 +1288,21 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
                 <option value="guitars">Guitars &amp; basses (6.7%)</option>
               </select></span><!-- v30: four more eBay category rows, read from ebay.com help id=4822 on 2026-11-29 -->
             </label>
-            <label class="field">
-              <span class="l">Whatnot commission (standard tier unless you type yours)</span>
-              <span class="inp-wrap"><select id="sWnQual"><!-- v30b: Whatnot help centre, read 2026-11-29: standard tier 8%, Coins 4%; the old $1,500 cap was not on the page -->
-                <option value="0.08">Standard tier, most categories (8%)</option>
-                <option value="0.04">Standard tier, Coins (4%)</option>
-                <option value="custom">My own tier rate (type it)</option>
-              </select></span>
-            </label>
+            <!-- v31: Whatnot's tier list (help.whatnot.com seller fees, read 2026-11-30). Category and tier pick the rate; a typed rate still wins. -->
+            <label class="field"><span class="l">Whatnot category</span><span class="inp-wrap"><select id="sWnCat"></select></span></label>
+            <label class="field"><span class="l">Whatnot tier (your sales in your last four-week period)</span><span class="inp-wrap"><select id="sWnTier"></select></span></label>
             <label class="field" id="sWnRateRow" style="display:none"><span class="l">Your Whatnot commission rate (%)</span><span class="inp-wrap"><input id="sWnRate" inputmode="decimal" placeholder="e.g. 7.25" autocomplete="off"></span></label>
           </div>
-          <div class="field" style="margin-top:6px">
+          <label class="chk-lbl" style="margin-top:4px"><input type="checkbox" id="sWnHV"><span>Whatnot high-value promotion: no commission on the part of the price over $1,500 (certain categories only, listed below)</span></label>
+          <div class="fa31-wn" id="wnTierBox"></div>
+          <div class="field" style="margin-top:10px">
             <span class="l">Depop (US) listing type</span>
             <div class="seg" role="group" aria-label="Depop Boosted">
               <button type="button" data-depop="0" aria-pressed="true">Standard (0% + 3.3%+$0.45)</button>
               <button type="button" data-depop="1" aria-pressed="false">Boosted (+12%)</button>
             </div>
           </div>
-          <p class="cap" style="margin:8px 0 0">Rates in these switches: checked 2026-11-29 on each site's official page. The links are in Where each fee comes from, below the table.</p><!-- v30b -->
+          <p class="cap" style="margin:8px 0 0">Rates in these switches come from each site's official page. Each row of the table shows the date it was checked; the links are in Where each fee comes from, below the table.</p><!-- v31 -->
         </div>
       </details>
     </div>
@@ -919,6 +1318,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
           <tbody id="srcTable"></tbody>
         </table>
       </div>
+      <p class="cap" style="margin:8px 0 0"><button type="button" class="fa31-link" data-fa31-open="#feeSwitches" data-fa31-jump="#wnTierBox">Whatnot: pick your category and tier</button> The Whatnot row uses the category and tier picked there.</p><!-- v31 -->
       <p class="cap" style="margin:8px 0 0">Buyer shipping pays the label on Poshmark, Mercari, Depop, Whatnot, and Vinted; on eBay, Etsy, and Facebook Shipped you buy the label. Vinted charges $0 seller fee (buyer pays Vinted's fee). Fees here are estimates from each site's published rules. Your payout is the real number: when it differs, type the fee your payout shows on the sale.</p>
       <details class="drawer" id="feeSources"><summary>Where each fee comes from (and when it was checked)</summary><div class="inner" id="feeSourcesBox"></div></details>
     </div>
@@ -937,7 +1337,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
 
   <!-- TAB 2: QUEUE (CSV Import + Deterministic Fuzzy Matcher + Delist Queue + .ics) -->
   <section class="pane" id="pane-queue" aria-label="Delist list and CSV import">
-    <h1>Delist list &amp; sales import</h1>
+    <div class="fa31-ph"><h1>Delist</h1></div><!-- v31 -->
     <p class="cap dl30-honest" id="dlHonest" style="margin:0 0 12px"><b>This app does not delist for you.</b> It can't sign in to eBay, Poshmark or any other site. Automatic delisting needs a paid cross-listing app that connects to your shops. This tool does the remembering instead: it lists every site where a sold item is still up, and you take each one down yourself.</p><!-- v30: the one plain statement of what the tool cannot do -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -988,10 +1388,10 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
 
   <!-- TAB 3: INVENTORY (+ Stale Break-Even Markdown Drawer + Collapsed Bins/Consignment) -->
   <section class="pane" id="pane-inv" aria-label="Inventory and Stale Stock">
-    <h1>Inventory &amp; Stale Markdowns</h1>
+    <div class="fa31-ph"><h1>Inventory</h1><button type="button" class="btn" id="fa31InvAdd" data-a="add" aria-expanded="false" aria-controls="fa31AddBox">Add an item</button></div><!-- v31: Add is a labelled button in the page header -->
 
-    <div class="card">
-      <h2>Quick add item</h2>
+    <div class="card" id="fa31AddBox" hidden>
+      <h2>Add an item</h2>
       <form id="invForm">
         <div class="grid2">
           <label class="field"><span class="l">SKU <span id="iSkuHint" style="font-weight:500">(blank = next number)</span></span><span class="inp-wrap"><input id="iSku" placeholder="e.g. BIN3-042" autocomplete="off"></span></label><!-- v30: SKU optional, the next number is filled in -->
@@ -1051,31 +1451,11 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
       </details>
     </div>
 
-    <div class="card" id="staleCard" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <h2 style="margin:0">Stale stock break-even markdowns</h2>
-        <span class="tag warn num" id="staleCountTag">0 stale (&gt;90d)</span>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-        <p class="cap" style="margin:0;flex:1;min-width:180px">Lowest price you can mark down to on each live site without selling below your item cost (after 2026 platform fees).</p>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--brand)">
-          <span>Stale after</span>
-          <span class="inp-wrap" style="min-height:44px;padding:0 8px"><select id="staleDaysSel" aria-label="Stale stock threshold in days" style="width:auto">
-            <option value="30">30 days</option>
-            <option value="60">60 days</option>
-            <option value="90" selected>90 days</option>
-            <option value="120">120 days</option>
-          </select></span>
-        </label>
-      </div>
-      <div id="staleList"></div>
-    </div>
-
-    <div class="card">
+    <div class="card" id="invListCard" data-fa31-list><!-- v31: search with a hint line, filter chips, Showing X of Y -->
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <h2 style="margin:0">Your cross-listed items</h2>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <span class="tag" id="invCountTag">0 items</span>
+          <span class="tag" id="invCountTag" style="display:none">0 items</span>
           <button type="button" class="btn sec sm" id="printPickListBtn">Print bin pick-list</button>
           <button type="button" class="btn sec sm" id="printSkuLabelsBtn">Print SKU labels</button>
           <button type="button" class="btn sec sm" id="invExportBtn">Download inventory (CSV)</button>
@@ -1084,9 +1464,10 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
       <div class="inv-tools" id="invTools">
         <label class="field" style="margin:0">
           <span class="faux-sr">Search inventory by SKU, title, bin, or consignor</span>
-          <span class="inp-wrap"><input id="invSearch" type="search" placeholder="Search SKU, title, bin, or consignor..." autocomplete="off"></span>
+          <span class="inp-wrap"><input id="invSearch" type="search" placeholder="Search your items" autocomplete="off" aria-describedby="invSearchHint"></span>
         </label>
-        <div class="inv-pills" role="group" aria-label="Filter inventory status">
+        <p class="fa31-hint" id="invSearchHint" style="margin:-4px 0 0">Searches SKU, item title, bin and consignor.</p>
+        <div class="inv-pills fa31-chips" role="group" aria-label="Filter inventory status">
           <button type="button" data-inv-filter="all" aria-pressed="true">All</button>
           <button type="button" data-inv-filter="active" aria-pressed="false">Active</button>
           <button type="button" data-inv-filter="sold" aria-pressed="false">Sold</button>
@@ -1114,14 +1495,38 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
           </label>
         </div>
       </div>
-      <div id="invBox"></div>
+      <p class="fa31-count" id="invCount" aria-live="polite" style="margin:0 0 10px">Showing 0 of 0 items</p>
+      <div id="invBox" class="fa31-list2"></div>
+    </div>
+
+    <div class="card" id="staleCard" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="margin:0">Stale stock break-even markdowns</h2>
+        <span class="tag warn num" id="staleCountTag">0 stale (&gt;90d)</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <p class="cap" style="margin:0;flex:1;min-width:180px">Lowest price you can mark down to on each live site without selling below your item cost (after 2026 platform fees).</p>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--brand)">
+          <span>Stale after</span>
+          <span class="inp-wrap" style="min-height:44px;padding:0 8px"><select id="staleDaysSel" aria-label="Stale stock threshold in days" style="width:auto">
+            <option value="30">30 days</option>
+            <option value="60">60 days</option>
+            <option value="90" selected>90 days</option>
+            <option value="120">120 days</option>
+          </select></span>
+        </label>
+      </div>
+      <div id="staleList"></div>
     </div>
   </section>
 
   <!-- TAB 4: EXPORT & TOOLS -->
   <section class="pane" id="pane-export" aria-label="Export and Tools">
-    <h1>Export &amp; Backup</h1>
-    <div class="card">
+    <div class="fa31-ph"><h1>Sales</h1></div><!-- v31 -->
+    <div class="fa31-jump" role="group" aria-label="Jump to a part of this page">
+      <button type="button" data-fa31-jump="#salesLogCard">Sales log</button><button type="button" data-fa31-jump="#taxYearCard">Year-end summary</button><button type="button" data-fa31-jump="#k1099Card">1099-K check</button><button type="button" data-fa31-jump="#expMileageCard">Expenses and miles</button><button type="button" data-fa31-jump="#analyticsCard">Charts</button>
+    </div>
+    <div class="card" id="fa31Files">
       <h2>Confirmed sales summary</h2>
       <div id="expStats"></div>
       <div class="btn-row">
@@ -1143,6 +1548,17 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
       </div>
     </div>
 
+    <div class="card" id="salesLogCard" data-fa31-list>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <h2 style="margin:0">Confirmed sales log</h2>
+        <span class="tag num" id="salesCountTag">0 sales</span>
+      </div>
+      <p class="cap" style="margin:0 0 8px">Edit any sale (price, fee, label or ad cost), log a return or refund, or delete a mistake. Totals update right away.</p>
+      <div class="inv-pills fa31-chips" id="salesChips" role="group" aria-label="Filter the sales log"></div>
+      <p class="fa31-count" id="salesCount" aria-live="polite" style="margin:8px 0 10px">Showing 0 of 0 sales</p>
+      <div id="salesBox" class="fa31-list2"></div>
+    </div>
+
     <div class="card" id="taxYearCard"><!-- v30: year-end summary in Schedule C line order, with cost of goods the IRS way -->
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
         <h2 style="margin:0">Year-end summary (Schedule C order)</h2>
@@ -1156,9 +1572,16 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
       </div>
     </div>
 
+    <div class="card" id="k1099Card"><!-- v31: 1099-K check (owed item) -->
+      <h2>1099-K check</h2>
+      <p class="cap" style="margin:0 0 8px">Got a Form 1099-K from a marketplace? Type its Box 1a amount beside that site. You see it next to the sales you logged there for the tax year picked above, and the gap between the two. A record-keeping check, not tax advice.</p>
+      <div id="k1099Box"></div>
+      <div class="btn-row"><button type="button" class="btn sec" id="k1099CsvBtn">Download this check (CSV)</button></div>
+    </div>
+
     <div class="card" id="srcProfitCard"><!-- v30: profit by where you bought -->
       <h2>Profit by where you bought</h2>
-      <p class="cap" style="margin:0 0 8px">Which stores and sales pay off. Add "Where you bought it" under More details when you add an item.</p>
+      <p class="cap" style="margin:0 0 8px">Which stores and sales pay off. Add "Where you bought it" under More details when you add an item.</p><!-- v31: unchanged -->
       <div id="srcProfitBox"></div>
     </div>
 
@@ -1169,15 +1592,6 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
       </div>
       <div class="kpi-grid" id="analyticsKpis"></div>
       <div id="analyticsCharts"></div>
-    </div>
-
-    <div class="card" id="salesLogCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-        <h2 style="margin:0">Confirmed sales log</h2>
-        <span class="tag num" id="salesCountTag">0 sales</span>
-      </div>
-      <p class="cap" style="margin:0 0 8px">Edit any sale (price, fee, label or ad cost), log a return or refund, or delete a mistake. Totals update right away.</p>
-      <div id="salesBox"></div>
     </div>
 
     <div class="card" id="expMileageCard">
@@ -1240,7 +1654,7 @@ details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed dra
     <div class="card">
       <h2>About &amp; rules checked</h2>
       <p class="cap" style="margin:0 0 6px"><b>Imports are drafts</b> — you confirm every row; your confirmed records are the record. Everything stays locally on this device.</p>
-      <p class="cap" style="margin:0 0 6px" id="aboutFees">Fee rules: see “Where each fee comes from” on the Source tab for each site's official page and the date it was last checked. Mileage uses the IRS business standard mileage rate for each trip's date (irs.gov, checked November 29, 2026). Not tax, legal, or financial advice.</p>
+      <p class="cap" style="margin:0 0 6px" id="aboutFees">Fee rules: see “Where each fee comes from” on Fees for each site's official page and the date it was last checked. Mileage uses the IRS business standard mileage rate for each trip's date (irs.gov, checked November 29, 2026). Not tax, legal, or financial advice.</p>
       <p class="cap" style="margin:0">Delist Alert Reseller Tracker · FiledAwayCo · Support: filedawayco@gmail.com</p>
     </div>
   </section>
@@ -1293,6 +1707,35 @@ function daysSince(iso){
   return Math.max(0, Math.round((n - d) / 86400000));
 }
 
+/* v31 helpers ---------------------------------------------------------------------------------------------------------
+   fa31Waiting: the one count of listings still to delist. The Delist label's badge, the Delist page and the Home alert all use it.
+   ageOf: days an item has been listed. A sample item is aged to the day the sample was loaded (state.sampleAsOf), so the
+          sample's "listed 12 days" and "listed 108 days" hold on any later day. Your own items are aged to today.
+   fa31Rack: the Home rack summary (for sale, listed too long, sold, unsold by site). */
+function fa31Waiting(){ var n = 0; for (var i = 0; i < state.queue.length; i++) if (!state.queue[i].done) n++; return n; }
+function ageOf(it){
+  var ok = /^\d{4}-\d{2}-\d{2}$/;
+  if (it && it.sample && ok.test(state.sampleAsOf || "") && ok.test(it.listed || "")) return Math.max(0, Math.round((new Date(state.sampleAsOf + "T00:00:00") - new Date(it.listed + "T00:00:00")) / 86400000));
+  return daysSince(it && it.listed);
+}
+function fa31Rack(){
+  var sd = getStaleDays(), forSale = 0, stale = 0, by = {};
+  state.inv.forEach(function(it){ if (isItemSoldOut(it)) return; forSale++; if (it.listed && ageOf(it) > sd) stale++; (it.platforms || []).forEach(function(p){ by[p] = (by[p] || 0) + 1; }); });
+  var sold = 0; state.sales.forEach(function(s){ if (!(s.returned && s.restoredToInv)) sold++; });
+  return { total: state.inv.length, forSale: forSale, stale: stale, sold: sold, staleDays: sd, sampleAsOf: state.sample ? (state.sampleAsOf || "") : "",
+    bySite: Object.keys(by).map(function(p){ return [p, by[p]]; }).sort(function(a, b){ return b[1] - a[1] || PLATS.indexOf(a[0]) - PLATS.indexOf(b[0]); }) };
+}
+function invCountSet(n){ var e = document.getElementById("invCount"); if (e) e.textContent = "Showing " + n + " of " + state.inv.length + (state.inv.length === 1 ? " item" : " items"); }
+var salesFilter = "all";
+function salesCountSet(n){ var e = document.getElementById("salesCount"); if (e) e.textContent = "Showing " + n + " of " + state.sales.length + (state.sales.length === 1 ? " sale" : " sales"); }
+function salesChipsDraw(){
+  var el = document.getElementById("salesChips"); if (!el) return;
+  var seen = {}, anyRet = false; state.sales.forEach(function(s){ seen[s.platform] = 1; if (s.returned) anyRet = true; });
+  var list = [["all", "All"]]; PLATS.forEach(function(p){ if (seen[p]) list.push([p, p]); }); Object.keys(seen).forEach(function(p){ if (PLATS.indexOf(p) < 0 && p) list.push([p, p]); }); if (anyRet) list.push(["returned", "Returned"]);
+  if (!list.some(function(c){ return c[0] === salesFilter; })) salesFilter = "all";
+  el.innerHTML = state.sales.length ? list.map(function(c){ return '<button type="button" data-sales-filter="' + esc(c[0]) + '" aria-pressed="' + (salesFilter === c[0]) + '">' + esc(c[1]) + '</button>'; }).join("") : "";
+  if (!el.getAttribute("data-on")) { el.setAttribute("data-on", "1"); el.addEventListener("click", function(ev){ var b = ev.target.closest("[data-sales-filter]"); if (!b) return; salesFilter = b.getAttribute("data-sales-filter"); salesShown = 50; renderSalesLog(); }); }
+}
 function defaultState(){ return { sample: false, staleDays: 90, inv: [], sales: [], queue: [], expenses: [], mileage: [] }; }
 function getStaleDays(){ var d = Number(state.staleDays); return (d === 30 || d === 60 || d === 90 || d === 120) ? d : 90; }
 function normalizeState(o){
@@ -1319,6 +1762,7 @@ function sampleState(){
   var f3 = feeFor("Mercari", 58, { ship: 0, tax: 0 }).fee;
   return {
     sample: true,
+    sampleAsOf: todayISO(), /* v31: sample ages are counted to this date, so "listed 108 days" holds however long the sample stays loaded */
     staleDays: 90,
     inv: [
       { sku:"SAMPLE-001", title:"Vintage brass table lamp", cost:18, qty:1, listed:recent, bin:"Shelf A · Bin 2", consignor:"", consignPct:0, platforms:["eBay","Poshmark","Mercari"], sample:true },
@@ -1460,9 +1904,12 @@ function feeFor(platform, price, opts){
   if (p.indexOf("whatnot") >= 0) {
     /* v30b: commission on the item price at the seller's tier rate (standard 8%); the $1,500 cap is gone (not on Whatnot's page, 2026-11-29) */
     var wr = (opts.whatnotRate != null && isFinite(opts.whatnotRate) && opts.whatnotRate >= 0) ? Number(opts.whatnotRate) : 0.08;
-    var commBase = pr;
+    /* v31: Whatnot's high-value promotion (help.whatnot.com article 27912945518733, read 2026-11-30): no commission on the part of the
+       price over $1,500 in certain categories. Only when the caller asks for it, so every old input gives its old fee. */
+    var hv = !!opts.whatnotHighValue && pr > 1500;
+    var commBase = hv ? 1500 : pr;
     var fw = commBase * wr + tot * 0.029 + 0.30;
-    return { fee: fw, buyerPaysLabel: true, note: (Math.round(wr * 10000) / 100) + "% commission" + (wr === 0.08 ? " (standard tier)" : (wr === 0.04 ? " (standard tier, Coins)" : " (your tier)")) + " + 2.9%+$0.30 processing" };
+    return { fee: fw, buyerPaysLabel: true, note: (opts.whatnotNote || ((Math.round(wr * 10000) / 100) + "% commission" + (wr === 0.08 ? " (standard tier)" : (wr === 0.04 ? " (standard tier, Coins)" : " (your tier)")))) + (hv ? ", none on the part over $1,500" : "") + " + 2.9%+$0.30 processing" };
   }
   if (p.indexOf("vinted") >= 0) {
     return { fee: 0, buyerPaysLabel: true, note: "$0 seller fee (buyer pays Vinted fee)" };
@@ -1510,14 +1957,14 @@ var FEE_SRC = {
   Poshmark: { url: "https://poshmark.com/fee_policy", checked: "2026-11-29", what: "$2.95 flat for sales under $15, 20% for sales of $15 and up (US fee policy)." },
   Mercari:  { url: "https://www.mercari.com/us/help_center/article/169/", checked: "2026-11-29", what: "10% selling fee on the item price plus buyer-paid shipping; no payment processing fee for sellers (page updated 10/23/2026)." },
   Depop:    { url: "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127-Seller-fees-and-charges", checked: "2026-11-29", what: "US: no selling fee; payment processing 3.3% + $0.45 on item price + shipping + taxes; Boosted listings 12% (new listings from 23 March 2026)." },
-  Whatnot:  { url: "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", checked: "2026-11-29", what: "US commission is tiered by category and by your 4-week sales: standard tier 8% in most categories, 4% for Coins (lower tiers are on the page). Commission is on the item price only; processing is 2.9% + $0.30 on the full order incl. buyer-paid shipping and taxes. Page dated November 25, 2026." },
+  Whatnot:  { url: "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", checked: "2026-11-30", what: "US commission depends on the category and on your tier, which is set by your total sales in your last four-week period. Standard tier: 8% in every category except Coins (4%). The top tier is 4% to 6.5% (Coins 3.5%). Every tier is listed under Category & fee switches. Commission is on the item price only; processing is 2.9% + $0.30 on the whole order incl. buyer-paid shipping and taxes. Tiers in effect since September 21, 2026; page dated November 25, 2026." }, /* v31: re-read 2026-11-30 */
   Vinted:   { url: "https://www.vinted.com/help/373-is-selling-on-vinted-free", checked: "2026-11-29", what: "No fee for listing or selling; the buyer pays the Vinted fee." },
   Etsy:     { url: "https://www.etsy.com/legal/etsy-payments/", checked: "2026-11-29", what: "$0.20 listing fee, 6.5% transaction fee on the item price plus shipping and gift wrap (US sales tax excluded; etsy.com/legal/fees, updated Oct 5, 2026), US payment processing 3% + $0.25 on the total incl. tax and shipping (Etsy Payments Policy, updated Nov 24, 2026)." },
   Facebook: { url: "https://www.facebook.com/legal/checkout_terms", checked: "2026-11-29", what: "Shipped Marketplace sales: 10% with a $0.80 minimum, on the whole amount incl. shipping and tax (page last modified May 26, 2026). Local cash sales: no fee." }
 };
 function prettyDate(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return ""; return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1]; }
 /* IRS business standard mileage rate by trip date (irs.gov/tax-professionals/standard-mileage-rates, read 2026-11-29):
-   2023 65.5c (IR-2022-234), 2024 67c (IR-2023-239), 2025 70c (IR-2024-312), 2026 Jan 1-Jun 30 72.5c (IR-2025-128), 2026 Jul 1-Dec 31 76c (IR-2026-29).
+   2023 65.5c (IR-2022-234), 2024 67c (IR-2023-239), 2025 70c (IR-2024-312), 2026 Jan 1-Jun 30 72.5c (IR-2025-128), 2026 Jul 1-Dec 31 76c (Announcement 2026-11, Internal Revenue Bulletin 2026-29).
    Dates outside 2023-2026 return null: no verified rate is loaded, so the trip is not priced. */
 var MILE_RATES = [["2023-01-01","2023-12-31",0.655],["2024-01-01","2024-12-31",0.67],["2025-01-01","2025-12-31",0.70],["2026-01-01","2026-06-30",0.725],["2026-07-01","2026-12-31",0.76]];
 function mileRate(d){ d = String(d || ""); for (var i = 0; i < MILE_RATES.length; i++) if (d >= MILE_RATES[i][0] && d <= MILE_RATES[i][1]) return MILE_RATES[i][2]; return null; }
@@ -1636,10 +2083,61 @@ function renderTaxYear(){
     (notes.length ? '<p class="cap" style="margin:6px 0 0">' + notes.map(esc).join(" ") + '</p>' : '');
 }
 /* v30b: Whatnot commission rate from the Source switch: standard 8%, Coins 4%, or the seller's own tier rate */
-function wnRate(){ var s = document.getElementById("sWnQual"), row = document.getElementById("sWnRateRow"); var v = s ? s.value : "0.08";
-  if (row) row.style.display = v === "custom" ? "" : "none";
-  if (v === "custom") { var r = parseNum((document.getElementById("sWnRate") || {}).value); return r > 0 && r < 100 ? r / 100 : 0.08; }
-  var n = Number(v); return isFinite(n) && n > 0 ? n : 0.08; }
+/* v31: Whatnot commission by category and tier (US), read from help.whatnot.com/hc/en-us/articles/4847069165965 on 2026-11-30
+   (page dated November 25, 2026; tiers in effect since September 21, 2026). Percent of the item price. A tier is set by total
+   sales in the seller's last four-week period. */
+var WN_TIERS = [["Standard","$0 to $14,999"],["Tier 1","$15,000 to $34,999"],["Tier 2","$35,000 to $49,999"],["Tier 3","$50,000 to $99,999"],["Tier 4","$100,000 to $249,999"],["Tier 5","$250,000 to $499,999"],["Tier 6","$500,000 and up"]];
+var WN_RATES = {
+  "Sports":             [8, 7.75, 7.5, 7.25, 7, 6.75, 6.5],
+  "TCG":                [8, 7.75, 7.5, 7.25, 7, 6.75, 6.5],
+  "Fashion":            [8, 7, 6.5, 5.5, 5, 4.5, 4.5],
+  "Other Collectibles": [8, 7.25, 6.5, 6, 5, 5, 5],
+  "Coins":              [4, 3.9, 3.8, 3.7, 3.6, 3.55, 3.5],
+  "Other":              [8, 7, 6.5, 5.5, 4, 4, 4]
+};
+var WN_CATS = [["Fashion","Fashion"],["Other","Other"],["Other Collectibles","Other Collectibles"],["Sports","Sports"],["TCG","TCG (trading card games)"],["Coins","Coins"]];
+var WN_URL = "https://help.whatnot.com/hc/en-us/articles/4847069165965-Whatnot-seller-fees", WN_HV_URL = "https://help.whatnot.com/hc/en-us/articles/27912945518733-Reduced-Commission-on-High-Value-Orders";
+function wnInit(){
+  var cs = document.getElementById("sWnCat"), ts = document.getElementById("sWnTier"); if (!cs || !ts) return;
+  cs.innerHTML = WN_CATS.map(function(c){ return '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'; }).join("");
+  ts.innerHTML = WN_TIERS.map(function(t, i){ return '<option value="' + i + '">' + t[0] + ': ' + t[1] + '</option>'; }).join("") + '<option value="custom">My own rate (type it)</option>';
+  var box = document.getElementById("wnTierBox");
+  if (box) box.addEventListener("click", function(ev){ var b = ev.target.closest("[data-wn-tier]"); if (!b) return; ts.value = b.getAttribute("data-wn-tier"); renderSource(); });
+}
+/* The Whatnot commission rate picked on Fees: the category and tier from the list, or the seller's own typed rate (0 is allowed: Whatnot runs 0% promotions) */
+function wnRate(){
+  var cs = document.getElementById("sWnCat"), ts = document.getElementById("sWnTier"), row = document.getElementById("sWnRateRow");
+  var tv = ts && ts.value !== "" ? ts.value : "0";
+  if (row) row.style.display = tv === "custom" ? "" : "none";
+  if (tv === "custom") { var raw = String((document.getElementById("sWnRate") || {}).value || "").trim(), r = parseFloat(raw.replace(/[%\s]/g, "")); return raw !== "" && isFinite(r) && r >= 0 && r < 100 ? r / 100 : 0.08; }
+  var R = WN_RATES[cs && cs.value] || WN_RATES.Fashion, i = Math.max(0, Math.min(6, parseInt(tv, 10) || 0));
+  return R[i] / 100;
+}
+function wnHV(){ var c = document.getElementById("sWnHV"); return !!(c && c.checked); }
+function wnNote(){
+  var cs = document.getElementById("sWnCat"), ts = document.getElementById("sWnTier"); if (!cs || !ts) return "";
+  var p = (Math.round(wnRate() * 10000) / 100) + "% commission";
+  if (ts.value === "custom") return p + " (your own rate)";
+  var i = Math.max(0, Math.min(6, parseInt(ts.value, 10) || 0));
+  return p + " (" + cs.value + ", " + WN_TIERS[i][0] + (i ? "" : " tier") + ")";
+}
+function renderWnTiers(){
+  var box = document.getElementById("wnTierBox"), cs = document.getElementById("sWnCat"), ts = document.getElementById("sWnTier"); if (!box || !cs || !ts || !cs.options.length) return;
+  var cat = cs.value, R = WN_RATES[cat] || WN_RATES.Fashion, cur = ts.value, wr = wnRate(), pct = Math.round(wr * 10000) / 100;
+  var ex = feeFor("Whatnot", 100, { ship: 7.99, tax: 3.36, whatnotRate: wr });
+  var sig = cat + "|" + cur + "|" + pct;
+  if (box.getAttribute("data-sig") === sig) return; box.setAttribute("data-sig", sig);
+  box.innerHTML = '<p class="cap" style="margin:0"><b>Whatnot commission for ' + esc(cat) + ' (US), by tier.</b> Your tier comes from your total sales in your last four-week period. Tap your tier.</p><ul>' +
+    WN_TIERS.map(function(t, i){ return '<li><button type="button" data-wn-tier="' + i + '" aria-pressed="' + (String(i) === cur) + '"><span class="a"><b>' + t[0] + '</b> · ' + t[1] + '</span><span class="r num">' + R[i] + '%</span></button></li>'; }).join("") + '</ul>' +
+    '<p class="cap" style="margin:8px 0 0">Worked example at ' + pct + '%: a $100 item, with $7.99 shipping and $3.36 tax paid by the buyer. Commission ' + pct + '% of $100 = ' + fmt$(100 * wr) + '. Processing 2.9% of $111.35 + $0.30 = $3.53. Fee ' + fmt$(ex.fee) + '.</p>' +
+    '<p class="cap" style="margin:6px 0 0">Commission is charged on the item price only. Processing is charged on the whole order, shipping and tax included. Your rate is fixed for each four-week period. A promotional or custom rate from Whatnot replaces the tier rate: pick My own rate and type it.</p>' +
+    '<p class="cap" style="margin:6px 0 0">High-value promotion: no commission on the part of the price over $1,500, in Comics &amp; Anime, Toys &amp; Hobbies, Coins &amp; Money, Trading Card Games, Entertainment Cards, Sports Singles, Bags &amp; Accessories and Jewelry &amp; Watches. Whatnot calls it a limited-time promotion and can end it.</p>' +
+    '<p class="cap" style="margin:6px 0 0">Checked 2026-11-30 on Whatnot\'s own pages: <a href="' + WN_URL + '" target="_blank" rel="noopener noreferrer">Whatnot seller fees</a> (dated November 25, 2026) and <a href="' + WN_HV_URL + '" target="_blank" rel="noopener noreferrer">Reduced Commission on High-Value Orders</a> (dated July 31, 2026).</p>' +
+    '<details class="drawer"><summary>All six Whatnot categories, every tier</summary><div class="inner"><div class="tbl-wrap"><table class="grid"><thead><tr><th>Category</th>' + WN_TIERS.map(function(t){ return '<th class="r">' + t[0] + '</th>'; }).join("") + '</tr></thead><tbody>' +
+    WN_CATS.map(function(c){ return '<tr><td><b>' + esc(c[0]) + '</b></td>' + WN_RATES[c[0]].map(function(v){ return '<td class="r num">' + v + '%</td>'; }).join("") + '</tr>'; }).join("") +
+    '</tbody></table></div><p class="cap" style="margin:8px 0 0">Four-week sales for each tier: ' + WN_TIERS.map(function(t){ return t[0] + ' ' + t[1]; }).join("; ") + '.</p></div></details>';
+}
+
 function feeStamp(pl){ var s = FEE_SRC[pl]; if (!s) return 'not re-checked: no official page recorded';
   return s.checked ? 'checked ' + esc(s.checked) + ' · <a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">source</a>' : 'not re-checked: ' + esc(s.why || 'page could not be read'); }
 function renderFeeSources(){
@@ -1659,7 +2157,7 @@ function renderOffer(){
   if (!ss.options.length) { ss.innerHTML = PLATS.map(function(p){ return '<option value="' + p + '">' + p + '</option>'; }).join(""); ss.value = document.getElementById("sSite").value; }
   var offer = parseNum(document.getElementById("ofPrice").value), cost = parseNum(document.getElementById("ofCost").value), min = parseNum(document.getElementById("ofMin").value);
   if (offer <= 0) { out.textContent = "Type an offer to see the fee, what you keep and your profit."; return; }
-  var opts = { ship: parseNum(document.getElementById("sShip").value), tax: parseNum(document.getElementById("sTax").value), label: parseNum(document.getElementById("sLabel").value), ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate() };
+  var opts = { ship: parseNum(document.getElementById("sShip").value), tax: parseNum(document.getElementById("sTax").value), label: parseNum(document.getElementById("sLabel").value), ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate(), whatnotHighValue: wnHV(), whatnotNote: wnNote() };
   var r = offerResult(ss.value, offer, cost, opts);
   var verdict = min > 0 ? (r.profit >= min ? " That clears your " + fmt$(min) + " minimum." : " That is " + fmt$(min - r.profit) + " short of your " + fmt$(min) + " minimum.") : "";
   out.innerHTML = 'Fee <b class="num">' + fmt$(r.fee) + '</b>' + (r.label ? ' · label <b class="num">' + fmt$(r.label) + '</b>' : '') + ' · you keep <b class="num">' + fmt$(r.keep) + '</b> · profit <b class="num" style="color:' + (r.profit < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '">' + fmt$(r.profit) + '</b>.' + esc(verdict);
@@ -1680,6 +2178,90 @@ function renderSrcProfit(){
     rows.map(function(r){ return '<tr><td><b>' + esc(r.src) + '</b></td><td class="r num">' + r.n + '</td><td class="r num">' + fmt$(r.sales) + '</td><td class="r num" style="color:' + (r.profit < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '"><b>' + fmt$(r.profit) + '</b></td><td class="r num">' + fmt$(r.profit / r.n) + '</td></tr>'; }).join("") + '</tbody></table></div>';
 }
 var invShown = 50, salesShown = 50;
+/* ---------- v31: 1099-K check (owed item) ----------
+   For the tax year picked in the year-end card: per marketplace, the sales you logged beside the Box 1a amount you type from
+   that site's Form 1099-K, and the gap. Saved in state.k1099[year][site] = { form, ship }, so it is in every backup and restore.
+   What the IRS pages say (read 2026-11-30): the Box 1a gross amount is not adjusted for fees, credits, refunds, shipping,
+   cash equivalents or discounts (irs.gov/businesses/what-to-do-with-form-1099-k, reviewed 23-Nov-2026; Instructions for Form
+   1099-K); a payment app or online marketplace reports when payments total over $20,000 in more than 200 transactions
+   (irs.gov/businesses/understanding-your-form-1099-k, reviewed 17-Nov-2026). No rate or threshold is applied to your numbers. */
+function k1099Rows(Y){
+  Y = String(Y); var y0 = Y + "-01-01", y1 = Y + "-12-31", by = {}, r2 = function(v){ return Math.round(v * 100) / 100; };
+  state.sales.forEach(function(s){
+    var d = String(s.date || ""); if (d < y0 || d > y1) return;
+    var p = s.platform || "Not recorded", x = by[p] || (by[p] = { site: p, n: 0, gross: 0, refunds: 0, fees: 0 });
+    x.n++; x.gross += Number(s.price) || 0; x.fees += (Number(s.fee) || 0) + (Number(s.adFee) || 0);
+    if (s.returned) x.refunds += s.refundAmt != null ? (Number(s.refundAmt) || 0) : (Number(s.price) || 0);
+  });
+  var saved = (state.k1099 && state.k1099[Y]) || {};
+  Object.keys(saved).forEach(function(p){ if (!by[p] && saved[p]) by[p] = { site: p, n: 0, gross: 0, refunds: 0, fees: 0 }; });
+  return Object.keys(by).sort(function(a, b){ var ia = PLATS.indexOf(a), ib = PLATS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); }).map(function(p){
+    var x = by[p], sv = saved[p] || {};
+    x.gross = r2(x.gross); x.refunds = r2(x.refunds); x.fees = r2(x.fees);
+    x.form = (sv.form == null || sv.form === "") ? null : r2(Number(sv.form) || 0);
+    x.ship = r2(Number(sv.ship) || 0);
+    x.diff = x.form == null ? null : r2(x.form - x.gross - x.ship);
+    return x;
+  });
+}
+function k1099Verdict(x){
+  if (x.form == null) return 'Type the Box 1a amount to compare. Leave it blank if this site sent no form.';
+  var base = 'Form ' + fmt$(x.form) + ' − sale prices you logged ' + fmt$(x.gross) + (x.ship ? ' − shipping buyers paid ' + fmt$(x.ship) : '') + ' = <b class="num">' + fmt$(x.diff) + '</b>. ';
+  if (Math.abs(x.diff) < 0.005) return base + '<span class="tag good">Matches</span> The form equals what you logged for ' + esc(x.site) + '.';
+  if (x.diff > 0) return base + '<span class="tag warn">Form is higher</span> by ' + fmt$(x.diff) + '. Look for ' + esc(x.site) + ' sales missing from your log, and for shipping or other amounts the site counted.';
+  return base + '<span class="tag warn">Your log is higher</span> by ' + fmt$(-x.diff) + '. Look for a sale logged twice, a sale logged under the wrong site or year, or a payment the site did not count.';
+}
+function k1099Total(rows, Y){
+  var withForm = rows.filter(function(x){ return x.form != null; });
+  var f = 0, g = 0, sh = 0; withForm.forEach(function(x){ f += x.form; g += x.gross; sh += x.ship; });
+  var L = yearSummary(Y);
+  return (withForm.length
+      ? '<b>' + withForm.length + (withForm.length === 1 ? ' form' : ' forms') + ' typed in: ' + fmt$(f) + '.</b> Sale prices you logged on ' + (withForm.length === 1 ? 'that site' : 'those sites') + ': ' + fmt$(g) + (sh ? ', plus ' + fmt$(sh) + ' shipping buyers paid' : '') + '. Gap: <b class="num">' + fmt$(Math.round((f - g - sh) * 100) / 100) + '</b>. '
+      : '<b>No form typed in yet.</b> ') +
+    'Line 1 of your year-end summary for ' + esc(Y) + ' (every site): ' + fmt$(L.l1) + '.' +
+    '<br>What the IRS says (irs.gov, read Nov 30, 2026): Box 1a is the gross amount. It is not reduced for fees, refunds, shipping, credits or discounts. Report your income from your own books and records, whether or not a form arrives. A marketplace sends a 1099-K when your payments there total over $20,000 in more than 200 transactions in the year. If a form is wrong, ask the company that sent it for a corrected one.';
+}
+function renderK1099(){
+  var box = document.getElementById("k1099Box"); if (!box) return;
+  var Y = tyYear || taxYears()[0], rows = k1099Rows(Y);
+  var saved = (state.k1099 && state.k1099[Y]) || {};
+  var rest = PLATS.filter(function(p){ return !rows.some(function(x){ return x.site === p; }); });
+  box.setAttribute("data-year", Y);
+  box.innerHTML = (rows.length ? rows.map(function(x){
+      var sv = saved[x.site] || {};
+      return '<div class="k31-site" data-k-site="' + esc(x.site) + '"><h3>' + esc(x.site) + '<span class="cap">' + x.n + (x.n === 1 ? ' sale' : ' sales') + ' logged for ' + esc(Y) + '</span></h3>' +
+        '<div class="fa31-three"><div><span>Sale prices you logged</span><b>' + fmt$(x.gross) + '</b></div><div><span>Refunds you logged</span><b>' + fmt$(x.refunds) + '</b></div><div><span>Fees you logged</span><b>' + fmt$(x.fees) + '</b></div></div>' +
+        '<div class="grid2" style="margin-top:8px">' +
+        '<label class="field"><span class="l">Box 1a on the ' + esc(x.site) + ' 1099-K</span><span class="inp-wrap"><span class="pre">$</span><input data-k-form="' + esc(x.site) + '" inputmode="decimal" autocomplete="off" placeholder="blank = no form" value="' + esc(sv.form == null ? "" : sv.form) + '"></span></label>' +
+        '<label class="field"><span class="l">Shipping buyers paid on ' + esc(x.site) + ' (from its sales report)</span><span class="inp-wrap"><span class="pre">$</span><input data-k-ship="' + esc(x.site) + '" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + esc(sv.ship == null ? "" : sv.ship) + '"></span></label>' +
+        '</div><p class="k31-out" data-k-out="' + esc(x.site) + '" aria-live="polite">' + k1099Verdict(x) + '</p></div>';
+    }).join("") : '<p class="cap" style="margin:0 0 10px">No sales are logged for ' + esc(Y) + ' yet. Pick the site below if a form came anyway.</p>') +
+    (rest.length ? '<label class="field" style="margin:0 0 10px"><span class="l">A form from a site with no sales logged here for ' + esc(Y) + '?</span><span class="inp-wrap"><select id="k1099Add" aria-label="Add a site to the 1099-K check"><option value="">Pick the site</option>' + rest.map(function(p){ return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join("") + '</select></span></label>' : '') +
+    '<div class="k31-tot" id="k1099Tot">' + k1099Total(rows, Y) + '</div>';
+}
+var k1099T = null;
+function k1099Input(ev){
+  var el = ev.target, box = document.getElementById("k1099Box"); if (!box || !el || !el.getAttribute) return;
+  var Y = box.getAttribute("data-year") || tyYear;
+  if (el.id === "k1099Add") { if (ev.type !== "change" || !el.value) return; state.k1099 = state.k1099 || {}; state.k1099[Y] = state.k1099[Y] || {}; state.k1099[Y][el.value] = state.k1099[Y][el.value] || { form: null, ship: null }; persist(); renderK1099(); var f0 = box.querySelector('[data-k-form="' + el.value + '"]'); if (f0) f0.focus(); return; }
+  var site = el.getAttribute("data-k-form") || el.getAttribute("data-k-ship"); if (!site) return;
+  state.k1099 = state.k1099 || {}; state.k1099[Y] = state.k1099[Y] || {};
+  var rec = state.k1099[Y][site] || (state.k1099[Y][site] = { form: null, ship: null });
+  var raw = String(el.value).trim(), v = raw === "" ? null : parseNum(raw);
+  if (el.getAttribute("data-k-form")) rec.form = v; else rec.ship = v;
+  var rows = k1099Rows(Y), x = rows.filter(function(r){ return r.site === site; })[0];
+  var out = box.querySelector('[data-k-out="' + site + '"]'); if (out && x) out.innerHTML = k1099Verdict(x);
+  var tot = document.getElementById("k1099Tot"); if (tot) tot.innerHTML = k1099Total(rows, Y);
+  clearTimeout(k1099T); k1099T = setTimeout(persist, 350); /* saved without redrawing, so the field keeps its focus */
+}
+(function(){ var box = document.getElementById("k1099Box"); if (!box) return; box.addEventListener("input", k1099Input); box.addEventListener("change", k1099Input);
+  var b = document.getElementById("k1099CsvBtn"); if (b) b.addEventListener("click", function(){
+    var Y = box.getAttribute("data-year") || tyYear || taxYears()[0], rows = k1099Rows(Y);
+    var lines = [["Tax year", "Site", "Sales logged", "Sale prices logged", "Refunds logged", "Fees logged", "1099-K Box 1a", "Shipping buyers paid", "Form minus log"].join(",")].concat(rows.map(function(x){
+      return [csvText(Y), csvText(x.site), x.n, x.gross.toFixed(2), x.refunds.toFixed(2), x.fees.toFixed(2), x.form == null ? "" : x.form.toFixed(2), x.ship.toFixed(2), x.diff == null ? "" : x.diff.toFixed(2)].join(","); }));
+    download("delist-1099k-check-" + Y + ".csv", lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8"); showToast("1099-K check (CSV) downloaded.");
+  }); })();
+
 
 /* ---------- Deterministic On-Device Fuzzy SKU/Title Matcher (L6 — zero LLM) ---------- */
 function tokens(s){
@@ -1776,7 +2358,7 @@ function renderSource(){
   var tax = parseNum(document.getElementById("sTax").value);
   var target = parseNum(document.getElementById("sTarget").value);
   var site = document.getElementById("sSite").value;
-  var opts = { ship: ship, tax: tax, label: label, targetProfit: target, ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate() };
+  var opts = { ship: ship, tax: tax, label: label, targetProfit: target, ebayCat: document.getElementById("sEbayCat").value, depopBoosted: depopBoosted, whatnotRate: wnRate(), whatnotHighValue: wnHV(), whatnotNote: wnNote() };
 
   var rows = PLATS.map(function(pl){
     var f = feeFor(pl, price, opts);
@@ -1803,6 +2385,7 @@ function renderSource(){
       '<td class="r num">' + fmt$(r.fee) + '</td><td class="r num">' + fmt$(r.lbl) + '</td><td class="r num"><b>' + fmt$(r.keep) + '</b></td><td class="r num">' + fmt$(r.mb) + '</td></tr>';
   }).join("");
   renderOffer(); /* v30 */
+  renderWnTiers(); /* v31 */
 }
 
 function renderBanner(){
@@ -1815,8 +2398,9 @@ function renderBanner(){
 function renderQueue(){
   var open = state.queue.filter(function(q){ return !q.done; });
   var badge = document.getElementById("qBadge");
-  badge.style.display = open.length ? "inline-flex" : "none";
-  badge.textContent = String(open.length);
+  var nWait = fa31Waiting(); /* v31: the badge, this page and the Home alert all read this one count */
+  badge.style.display = nWait ? "inline-flex" : "none";
+  badge.textContent = String(nWait);
 
   var box = document.getElementById("queueBox");
   if (!state.queue.length) {
@@ -1824,7 +2408,7 @@ function renderQueue(){
     return;
   }
   if (!open.length) {
-    box.innerHTML = '<p class="cap" style="margin:0;color:var(--good-ink);font-weight:700">Delist list clear. You have marked every cross-listing from your confirmed sales as taken down.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0;color:var(--good-ink);font-weight:700"><span class="fa31-stk ok">All clear</span> You have marked every cross-listing from your confirmed sales as taken down.</p>';
     return;
   }
   // Group open cross-listings by SKU so multi-platform items can be cleared with 1 tap or individually
@@ -1834,15 +2418,16 @@ function renderQueue(){
     if (!byKey[k]) { byKey[k] = { sku: q.sku, title: q.title, soldOn: q.soldOn, items: [] }; groups.push(byKey[k]); }
     byKey[k].items.push({ q: q, idx: state.queue.indexOf(q) });
   });
-  var topBar = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
-    '<p class="cap" style="margin:0;color:var(--alert-ink);font-weight:700">' + open.length + ' cross-listing' + (open.length === 1 ? '' : 's') + ' still live — pull now to avoid double-selling:</p>' +
+  var shownQ = 0; groups.slice(0, 60).forEach(function(g){ shownQ += g.items.length; });
+  var topBar = '<div class="fa31-qhd">' + /* v31: Showing X of Y */
+    '<p class="fa31-count" id="qCount" style="color:var(--alert-ink)">Showing ' + shownQ + ' of ' + nWait + (nWait === 1 ? ' listing' : ' listings') + ' to delist</p>' +
     (open.length >= 2 ? '<button type="button" class="btn sec sm" id="delistAllBtn">Mark all delisted (' + open.length + ')</button>' : '') +
-    '</div>';
+    '</div><p class="cap" style="margin:0 0 8px">Each one is still live. Take it down on that site so it cannot sell twice, then mark it here.</p>';
   var qMore = groups.length > 60 ? '<p class="cap" style="margin:8px 0 0">Showing the first 60 items. Mark these taken down and the next ones appear, or print the delist list to see all ' + groups.length + '.</p>' : ''; /* v30 */
   box.innerHTML = topBar + groups.slice(0, 60).map(function(g){
     if (g.items.length >= 2) {
       return '<div class="job-grp">' +
-        '<div class="job-grp-hd"><div><b>' + esc(g.sku) + '</b> · ' + esc(g.title) + '<div class="cap">Sold on ' + esc(g.soldOn) + ' · still live on ' + g.items.length + ' sites</div></div>' +
+        '<div class="job-grp-hd"><div><span class="fa31-stk red">Sold · delist</span><br><b>' + esc(g.sku) + '</b> · ' + esc(g.title) + '<div class="cap">Sold on ' + esc(g.soldOn) + ' · still live on ' + g.items.length + ' sites</div></div>' +
         '<button type="button" class="btn sec sm" data-delist-sku="' + esc(g.sku) + '">Mark all ' + g.items.length + ' delisted</button></div>' +
         g.items.map(function(entry){
           return '<div class="job" style="margin-bottom:6px"><div>Still live on <b>' + esc(entry.q.platform) + '</b></div>' +
@@ -1850,7 +2435,7 @@ function renderQueue(){
         }).join("") + '</div>';
     }
     var entry = g.items[0];
-    return '<div class="job"><div><b>' + esc(entry.q.sku) + '</b> · ' + esc(entry.q.title) + '<div class="cap">Sold on ' + esc(entry.q.soldOn) + ' · still live on <b>' + esc(entry.q.platform) + '</b></div></div>' +
+    return '<div class="job"><div><span class="fa31-stk red">Sold · delist</span><br><b>' + esc(entry.q.sku) + '</b> · ' + esc(entry.q.title) + '<div class="cap">Sold on ' + esc(entry.q.soldOn) + ' · still live on <b>' + esc(entry.q.platform) + '</b></div></div>' +
       '<button type="button" data-delist="' + entry.idx + '">Mark delisted</button></div>';
   }).join("") + qMore;
 }
@@ -1866,14 +2451,14 @@ function renderInventory(){
 
   // Stale break-even drawer (always shown when inventory has active items so threshold can be adjusted)
   var activeItems = state.inv.filter(function(it){ return !isItemSoldOut(it); });
-  var stale = activeItems.filter(function(it){ return daysSince(it.listed) > staleDays; });
+  var stale = activeItems.filter(function(it){ return ageOf(it) > staleDays; });
   var sc = document.getElementById("staleCard");
   if (activeItems.length) {
     sc.style.display = "block";
     document.getElementById("staleCountTag").textContent = stale.length + " stale (>" + staleDays + "d)";
     document.getElementById("staleList").innerHTML = stale.length
       ? stale.slice(0, 20).map(function(it){ /* v30: first 20 here; the Stale filter below shows the rest */
-          var d = daysSince(it.listed);
+          var d = ageOf(it);
           var floors = (it.platforms || []).map(function(pl){
             return esc(pl) + ": " + fmt$(breakEvenPrice(pl, it.cost || 0));
           }).join(" · ");
@@ -1893,7 +2478,8 @@ function renderInventory(){
   if (markSoldIdx >= state.inv.length) markSoldIdx = -1;
   if (editInvIdx >= state.inv.length) editInvIdx = -1;
   if (!state.inv.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">No items yet — add your first item above or tap Try sample.</p>';
+    invCountSet(0);
+    box.innerHTML = '<p class="cap" style="margin:0">No items yet. Tap Add an item at the top of this page to add your first one.</p>';
     return;
   }
 
@@ -1901,7 +2487,7 @@ function renderInventory(){
   var list = state.inv.map(function(it, idx){ return { it: it, idx: idx }; }).filter(function(entry){
     var it = entry.it;
     var soldOut = isItemSoldOut(it);
-    var isStale = !soldOut && daysSince(it.listed) > staleDays;
+    var isStale = !soldOut && ageOf(it) > staleDays;
     if (invFilter === "active" && soldOut) return false;
     if (invFilter === "sold" && !soldOut) return false;
     if (invFilter === "stale" && !isStale) return false;
@@ -1920,6 +2506,7 @@ function renderInventory(){
 
   var canReorder = invSort === "custom" && invFilter === "all" && !q && !invPlatFilter && state.inv.length > 1;
   if (!list.length) {
+    invCountSet(0);
     box.innerHTML = '<p class="cap" style="margin:0">No items match your search or filter. Clear the filter to see all ' + state.inv.length + ' items.</p>';
     return;
   }
@@ -1929,18 +2516,22 @@ function renderInventory(){
   var keepIdx = editInvIdx >= 0 ? editInvIdx : markSoldIdx;
   var shownList = list.slice(0, invShown);
   if (keepIdx >= 0 && !shownList.some(function(e){ return e.idx === keepIdx; })) { var ke = list.filter(function(e){ return e.idx === keepIdx; })[0]; if (ke) shownList.push(ke); }
-  var moreHtml = totalMatch > shownList.length ? '<div class="inv30-more"><p class="cap" style="margin:0">Showing ' + shownList.length + ' of ' + totalMatch + ' items. Search above to find one fast.</p><button type="button" class="btn sec sm" id="invMoreBtn">Show ' + Math.min(50, totalMatch - shownList.length) + ' more</button></div>' : '';
+  var moreHtml = totalMatch > shownList.length ? '<div class="inv30-more"><p class="cap" style="margin:0">' + (totalMatch - shownList.length) + ' more match. Search above to find one fast.</p><button type="button" class="btn sec sm" id="invMoreBtn">Show ' + Math.min(50, totalMatch - shownList.length) + ' more</button></div>' : '';
+  invCountSet(shownList.length); /* v31 */
+  var openBySku = {}; state.queue.forEach(function(q){ if (!q.done) { var k = String(q.sku || "").toLowerCase(); openBySku[k] = (openBySku[k] || 0) + 1; } });
   box.innerHTML = shownList.map(function(entry){
     var it = entry.it, idx = entry.idx;
     var qty = itemQty(it);
     var sold = activeSalesForSku(it.sku);
     var soldOut = sold.length >= qty;
     var left = Math.max(0, qty - sold.length);
+    var liveN = 0;
     var chips = (it.platforms || []).map(function(pl){
       var isSold = sold.some(function(s){ return String(s.platform || "").toLowerCase() === pl.toLowerCase(); });
       var done = state.queue.some(function(q){ return String(q.sku || "").toLowerCase() === String(it.sku || "").toLowerCase() && String(q.platform || "").toLowerCase() === pl.toLowerCase() && q.done; });
       var cls = (isSold && soldOut) ? "alert" : (done ? "" : "good");
       var lbl = (isSold && soldOut) ? "Sold here" : (done ? "Delisted" : "Live");
+      if (lbl === "Live") liveN++;
       return '<span class="tag ' + cls + '" style="margin:3px 4px 0 0">' + esc(pl) + " · " + lbl + '</span>';
     }).join("");
     sold.forEach(function(s){
@@ -1948,7 +2539,6 @@ function renderInventory(){
       if (!inPlats) chips += '<span class="tag alert" style="margin:3px 4px 0 0">' + esc(s.platform) + ' · Sold here</span>';
     });
     var meta = [];
-    if (it.cost) meta.push("Cost " + fmt$(it.cost));
     if (qty > 1) meta.push("Qty " + qty + " (" + sold.length + " sold · " + left + " left)");
     if (it.bin) meta.push(it.bin);
     if (it.consignor) meta.push("Consignor: " + it.consignor + " (" + (it.consignPct || 0) + "%)");
@@ -2009,11 +2599,18 @@ function renderInventory(){
         '<button type="button" class="btn danger-sec sm" data-inv-del="' + idx + '">Delete</button>' +
         '</div>';
     }
-    return '<div class="inv-row" data-inv-sku="' + esc(it.sku) + '"><div><b>' + esc(it.sku) + '</b> · ' + esc(it.title) +
-      (qty > 1 ? ' <span class="tag">Qty ' + qty + '</span>' : '') +
-      (it.sample ? ' <span class="tag warn">SAMPLE</span>' : '') + '</div>' +
-      (meta.length ? '<div class="cap" style="margin-top:2px">' + esc(meta.join(" · ")) + '</div>' : '') +
-      '<div style="margin-top:4px">' + chips + '</div>' + rowAct + '</div>';
+    /* v31: each item is a hang tag: name, a sticker for its state (always a word), three numbers, then where it is live */
+    var dAge = ageOf(it), isStaleRow = !soldOut && !!it.listed && dAge > staleDays, openQ = openBySku[String(it.sku || "").toLowerCase()] || 0;
+    var soldSum = 0, soldNet = 0; sold.forEach(function(s){ soldSum += (Number(s.price) || 0) - (s.returned ? (s.refundAmt != null ? Number(s.refundAmt) || 0 : Number(s.price) || 0) : 0); soldNet += saleNet(s); });
+    var stk = (openQ ? '<span class="fa31-stk red">Sold · delist ' + openQ + '</span>' : (soldOut ? '<span class="fa31-stk ink">Sold</span>' : (isStaleRow ? '<span class="fa31-stk yel">Listed ' + dAge + ' days</span>' : ''))) + (it.sample ? '<span class="fa31-stk kraft">Sample</span>' : '');
+    var three = soldOut
+      ? '<div><span>Paid</span><b>' + fmt$((Number(it.cost) || 0) * qty) + '</b></div><div><span>Sold for</span><b>' + fmt$(soldSum) + '</b></div><div><span>Profit</span><b class="' + (soldNet < 0 ? 'fa31-neg' : 'fa31-pos') + '">' + fmt$(soldNet) + '</b></div>'
+      : '<div><span>Paid' + (qty > 1 ? ' each' : '') + '</span><b>' + fmt$(it.cost || 0) + '</b></div><div><span>Listed</span><b>' + (it.listed ? dAge + '<small>' + (dAge === 1 ? ' day' : ' days') + '</small>' : 'No date') + '</b></div><div><span>Live on</span><b>' + liveN + '<small>' + (liveN === 1 ? ' site' : ' sites') + '</small></b></div>';
+    return '<div class="inv-row fa31-tagc' + (openQ ? ' is-delist' : '') + ((editInvIdx === idx || markSoldIdx === idx) ? ' is-edit' : '') + '" data-inv-sku="' + esc(it.sku) + '"><div class="fa31-tagb"><div class="in">' +
+      '<div class="fa31-tag-hd"><div class="t"><span class="fa31-sku">' + esc(it.sku) + (qty > 1 ? ' · Qty ' + qty : '') + '</span><b class="fa31-title">' + esc(it.title) + '</b></div>' + (stk ? '<div class="s">' + stk + '</div>' : '') + '</div>' +
+      '<div class="fa31-three">' + three + '</div>' +
+      (meta.length ? '<div class="fa31-status">' + esc(meta.join(" · ")) + '</div>' : '') +
+      '<div class="fa31-sites">' + chips + '</div>' + rowAct + '</div></div></div>';
   }).join("") + moreHtml;
 }
 
@@ -2024,21 +2621,25 @@ function renderSalesLog(){
   if (editSaleIdx >= state.sales.length) editSaleIdx = -1;
   if (returnSaleIdx >= state.sales.length) returnSaleIdx = -1;
   tag.textContent = state.sales.length + (state.sales.length === 1 ? " sale" : " sales");
+  salesChipsDraw(); /* v31 */
   if (!state.sales.length) {
+    salesCountSet(0);
     box.innerHTML = '<p class="cap" style="margin:0">No confirmed sales yet. Tap Mark sold on Inventory or import a sales report on Delist.</p>';
     return;
   }
-  var orderAll = state.sales.map(function(s, i){ return { s: s, idx: i }; }).reverse();
+  var orderAll = state.sales.map(function(s, i){ return { s: s, idx: i }; }).reverse().filter(function(e){ return salesFilter === "all" || (salesFilter === "returned" ? !!e.s.returned : e.s.platform === salesFilter); }); /* v31: chips */
   var order = orderAll.slice(0, salesShown); /* v30: newest 50 first, more on request */
-  var salesMore = orderAll.length > order.length ? '<div class="inv30-more"><p class="cap" style="margin:0">Showing the newest ' + order.length + ' of ' + orderAll.length + ' sales.</p><button type="button" class="btn sec sm" id="salesMoreBtn">Show ' + Math.min(50, orderAll.length - order.length) + ' more</button></div>' : '';
+  salesCountSet(order.length);
+  if (!orderAll.length) { box.innerHTML = '<p class="cap" style="margin:0">No sales match this filter. Tap All to see every sale.</p>'; return; }
+  var salesMore = orderAll.length > order.length ? '<div class="inv30-more"><p class="cap" style="margin:0">' + (orderAll.length - order.length) + ' more, newest first.</p><button type="button" class="btn sec sm" id="salesMoreBtn">Show ' + Math.min(50, orderAll.length - order.length) + ' more</button></div>' : '';
   box.innerHTML = order.map(function(entry){
     var s = entry.s, idx = entry.idx;
     var net = saleNet(s);
     var ship = Number(s.shipCost) || 0;
     var ad = Number(s.adFee) || 0;
     var ref = s.returned ? (s.refundAmt != null ? (Number(s.refundAmt) || 0) : (Number(s.price) || 0)) : 0;
-    var bits = [s.date || "—", "Sold " + fmt$(s.price), "Fee " + fmt$(s.fee)];
-    if (ad > 0) bits.push("Ad " + fmt$(ad));
+    var bits = ["Sold on " + (s.platform || "a site not recorded"), s.date || "No date"]; /* v31: the three numbers moved into the three-up row */
+    if (ad > 0) bits.push("Fee " + fmt$(s.fee) + " + ad " + fmt$(ad));
     if (ship > 0) bits.push("Label " + fmt$(ship));
     if (s.returned && s.restoredToInv) bits.push("Back in stock");
     else bits.push("Cost " + fmt$(s.cost || 0));
@@ -2087,14 +2688,14 @@ function renderSalesLog(){
         '</div>';
     }
 
-    return '<div class="inv-row">' +
-      '<div><b>' + esc(s.sku || "No SKU") + '</b> · ' + esc(s.title) +
-      ' <span class="tag">' + esc(s.platform) + '</span>' +
-      (s.returned ? ' <span class="tag alert">Returned</span>' : '') +
-      (s.sample ? ' <span class="tag warn">SAMPLE</span>' : '') + '</div>' +
-      '<div class="cap num" style="margin-top:3px">' + esc(bits.join(" · ")) + ' · <b style="color:' + (net < 0 ? 'var(--alert-ink)' : 'var(--good-ink)') + '">Net ' + fmt$(net) + '</b></div>' +
-      (s.notes ? '<div class="cap" style="margin-top:2px">Note: ' + esc(s.notes) + '</div>' : '') +
-      actHtml + '</div>';
+    /* v31: a sale is a tag with three numbers (sold for, fees, net) and a status line */
+    return '<div class="inv-row fa31-tagc fa31-sale' + ((editSaleIdx === idx || returnSaleIdx === idx) ? ' is-edit' : '') + '"><div class="fa31-tagb"><div class="in">' +
+      '<div class="fa31-tag-hd"><div class="t"><span class="fa31-sku">' + esc(s.sku || "No SKU") + '</span><b class="fa31-title">' + esc(s.title) + '</b></div>' +
+      ((s.returned || s.sample) ? '<div class="s">' + (s.returned ? '<span class="fa31-stk red">Returned</span>' : '') + (s.sample ? '<span class="fa31-stk kraft">Sample</span>' : '') + '</div>' : '') + '</div>' +
+      '<div class="fa31-three"><div><span>Sold for</span><b>' + fmt$(s.price) + '</b></div><div><span>Fees</span><b>' + fmt$((Number(s.fee) || 0) + ad) + '</b></div><div><span>Net</span><b class="' + (net < 0 ? 'fa31-neg' : 'fa31-pos') + '">' + fmt$(net) + '</b></div></div>' +
+      '<div class="fa31-status num">' + esc(bits.join(" · ")) + '</div>' +
+      (s.notes ? '<div class="fa31-status">Note: ' + esc(s.notes) + '</div>' : '') +
+      actHtml + '</div></div></div>';
   }).join("") + salesMore;
 }
 
@@ -2372,6 +2973,7 @@ function renderExport(){
   renderSalesLog();
   renderExpensesMileage(tot);
   renderTaxYear(); /* v30 */
+  renderK1099(); /* v31 */
   renderSrcProfit();
 
   // Consignment roll-up (excludes returned sales)
@@ -2433,7 +3035,7 @@ function renderAll(){ salesIdx = null; renderBanner(); renderSource(); renderQue
 /* v30: last-used "Live on" sites are remembered; eBay category list for the add form */
 (function(){ try { var lp = state.prefs && state.prefs.lastPlats; if (Array.isArray(lp) && lp.length) selectedPlats = lp.filter(function(p){ return PLATS.indexOf(p) >= 0; }); if (!selectedPlats.length) selectedPlats = ["eBay","Poshmark"]; } catch(e){}
   var ec = document.getElementById("iEbayCat"); if (ec) ec.innerHTML = EBAY_CATS.map(function(c){ return '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'; }).join("");
-  renderFeeSources(); })();
+  renderFeeSources(); wnInit(); /* v31 */ })();
 function rememberPlats(){ state.prefs = state.prefs || {}; state.prefs.lastPlats = selectedPlats.slice(); }
 function updateSkuHint(){ var h = document.getElementById("iSkuHint"), i = document.getElementById("iSku"); if (!h || !i) return; var n = nextSku(); h.textContent = "(blank = " + n + ")"; i.placeholder = n; }
 
@@ -2447,7 +3049,7 @@ function switchTab(t){
 /* v26: the price check's $40 / $10 are sample numbers: set with the sample, emptied when it is cleared */
 function setSrc26(pr, tg){ var a = document.getElementById("sPrice"), b = document.getElementById("sTarget"); if (a) a.value = pr; if (b) b.value = tg; try { renderSource(); } catch(e){} }
 setTimeout(function(){ if (state.sample && !document.getElementById("sPrice").value) setSrc26("40", "10"); }, 0);
-["sPrice","sTarget","sShip","sLabel","sTax","sSite","sEbayCat","sWnQual","sWnRate"].forEach(function(id){
+["sPrice","sTarget","sShip","sLabel","sTax","sSite","sEbayCat","sWnCat","sWnTier","sWnRate","sWnHV"].forEach(function(id){
   var el = document.getElementById(id);
   el.addEventListener("input", renderSource);
   el.addEventListener("change", renderSource);
@@ -2477,7 +3079,7 @@ var invSortEl = document.getElementById("invSort");
 if (invSortEl) invSortEl.addEventListener("change", function(){ invSort = this.value; invShown = 50; renderInventory(); });
 ["ofPrice","ofCost","ofMin","ofSite"].forEach(function(id){ var e = document.getElementById(id); if (e) { e.addEventListener("input", renderOffer); e.addEventListener("change", renderOffer); } }); /* v30 */
 var tySelEl = document.getElementById("tyYear");
-if (tySelEl) tySelEl.addEventListener("change", function(){ tyYear = this.value; renderTaxYear(); });
+if (tySelEl) tySelEl.addEventListener("change", function(){ tyYear = this.value; renderTaxYear(); renderK1099(); /* v31 */ });
 var staleSelEl = document.getElementById("staleDaysSel");
 if (staleSelEl) staleSelEl.addEventListener("change", function(){
   state.staleDays = Number(this.value) || 90;
@@ -2676,7 +3278,7 @@ function printMktWorksheet(){
 
 function printThriftSheet(){
   if (window.FA6) {
-    var body = '<p>Take this blank sheet to thrift stores, estate sales, or garage sales. Use the Source tab on your phone to check Max Buy Price before paying.</p>' +
+    var body = '<p>Take this blank sheet to thrift stores, estate sales, or garage sales. Use Check an item on your phone to see the most to pay before you buy.</p>' +
       window.FA6.table(["Date", "Store / Source", "Item", "Paid $", "Est. sell $", "Max buy OK?", "Bin"], [], 14);
     window.FA6.printSheet("Thrift Run & Sourcing Log Sheet", body);
   } else {
@@ -2749,7 +3351,7 @@ document.addEventListener("click", function(e){
       if (src.platforms && src.platforms.length) { selectedPlats = src.platforms.filter(function(p){ return PLATS.indexOf(p) >= 0; }); if (!selectedPlats.length) selectedPlats = ["eBay"]; }
       renderPlatChips();
       var ti = document.getElementById("iTitle"); try { ti.scrollIntoView({ block: "center" }); } catch(e2){} ti.focus(); ti.select();
-      showToast("Copied into Quick add with the next SKU. Change what differs, then tap Add item.");
+      showToast("Copied into the add form with the next SKU. Change what differs, then tap Add item.");
     }
   } else if (t.id === "invExportBtn") {
     if (!state.inv.length) { showToast("No items to download yet."); return; }
@@ -2989,7 +3591,7 @@ document.addEventListener("click", function(e){
     var userQueue = state.queue.filter(function(x){ return !x.sample; });
     var userExp = (state.expenses || []).filter(function(x){ return !x.sample; });
     var userMil = (state.mileage || []).filter(function(x){ return !x.sample; });
-    state = { sample: true, staleDays: getStaleDays(), prefs: state.prefs, inv: s.inv.concat(userInv), sales: s.sales.concat(userSales), queue: s.queue.concat(userQueue), expenses: s.expenses.concat(userExp), mileage: s.mileage.concat(userMil) };
+    state = { sample: true, sampleAsOf: todayISO(), k1099: state.k1099, staleDays: getStaleDays(), prefs: state.prefs, inv: s.inv.concat(userInv), sales: s.sales.concat(userSales), queue: s.queue.concat(userQueue), expenses: s.expenses.concat(userExp), mileage: s.mileage.concat(userMil) };
     persist(); renderAll(); setSrc26("40", "10");
   } else if (t.id === "clearSampleBtn") {
     resetEditModes();
@@ -3465,6 +4067,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 document.addEventListener("focusin", function(e){ var el = e.target; if (el && el.matches && el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select')) document.documentElement.classList.add("dl30-typing"); });
 document.addEventListener("focusout", function(){ setTimeout(function(){ var a = document.activeElement; if (!(a && a.matches && a.matches('input, textarea, select'))) document.documentElement.classList.remove("dl30-typing"); }, 0); });
 window.__DL = { delist: function(qi, done){ var q = state.queue && state.queue[qi]; if (!q) return null; q.done = !!done; persist(); renderAll(); return q; }, feeFor: feeFor, maxBuyPrice: maxBuyPrice, breakEvenPrice: breakEvenPrice, fuzzyMatch: fuzzyMatch, parseCSV: parseCSV, parseNum: parseNum, csvText: csvText, buildDelistICS: buildDelistICS, findCol: findCol, detectPlatformFromHeaders: detectPlatformFromHeaders,
+  /* v31 */ waiting: fa31Waiting, rack: fa31Rack, ageOf: ageOf, k1099Rows: k1099Rows, wn: { tiers: WN_TIERS, rates: WN_RATES }, setState: function(o){ state = normalizeState(o); resetEditModes(); renderAll(); },
   /* v30 */ yearSummary: yearSummary, offerResult: offerResult, srcProfitRows: srcProfitRows, mileRate: mileRate, normDate: normDate, parseTable: parseTable, nextSku: nextSku, FEE_SRC: FEE_SRC, getState: function(){ return state; } };
 renderAll();
 })();
@@ -3850,7 +4453,10 @@ FAA_P['delist-alert-reseller-tracker'] = function(){ return {
   isEmpty: function(q){ return !q.v('#sPrice'); },
   stats: [['Listings to delist', function(q){ return q.t('#qBadge') || '0'; }, 'queue'], ['Highest-net site', function(q){ return q.t('#outBestSite').split('(')[0].trim(); }], ['Items in inventory', function(q){ return q.t('#invCountTag').replace(/\s*items?/, ''); }]],
   actions: [WIZ('Check an item (3 questions)'), IMP('Import my sales report', 'eBay, Poshmark, Mercari, Depop, Whatnot, Vinted, Etsy or Facebook CSV')],
-  more: [{ label: 'See what to delist', tab: 'queue', icon: '☑' }, { label: 'Add an item to inventory', tab: 'inv', icon: '＋' }, { label: 'Charts, sales log, expenses & mileage', tab: 'export', icon: '🧾', note: 'Monthly profit charts, returns, supplies & trips' }],
+  /* v31: the Add sheet is "Add an item" and holds only ways to add items */
+  addTitle: 'Add an item', addIntro: 'Type one in, or bring in a whole list. Nothing is saved until you say so.', addLean: true,
+  more: [{ label: 'Type in one item', note: 'Title, what you paid and the sites it is listed on', run: function(q, api){ api.show('details', 'inv'); if (window.FA31) window.FA31.openAdd(); } },
+    { label: 'Bring in my inventory spreadsheet', note: 'A CSV file, or rows copied from Excel or Google Sheets', run: function(q, api){ api.show('details', 'inv'); if (window.FA31) window.FA31.openAdd(false); var d = document.getElementById('invCsvDrawer'); if (d) { d.open = true; try { d.scrollIntoView({ block: 'start' }); } catch (e) {} } } }],
   detailsGo: 'source', moreLabel: 'See the fees on every site', emptySub: 'Answer 3 quick questions about an item, or import a sales report to see what to delist.',
   wizard: { tab: 'source', finish: 'Show my max price', remember: true, fields: [
     { sel: '#sPrice', q: 'What will it sell for?', help: 'Your guess at the selling price.', kind: 'money', ph: '40' },
@@ -3915,10 +4521,10 @@ function build(){
       '<p class="faa-trust">' + (window.FAA2 && !(window.FAA2_CFG || {}).nodata ? '🔒 Saved only on this device.<br><span class="a2-tls"><button type="button" class="a2-tl" data-a="a2save">Save a backup file</button> · <button type="button" class="a2-tl" data-a="a2data">Restore a backup</button></span>' : '🔒 ' + esc(P.trust || 'Works offline. Your numbers stay on this device. No account.')) + '</p>' +
     '</div>' +
     '<nav class="faa-nav" aria-label="App"><div class="in">' +
-      '<button type="button" data-a="home" data-nav="home">' + ICON.home + '<span>Home</span></button>' +
-      '<button type="button" data-a="details" data-nav="details">' + ICON.list + '<span>' + esc(P.detailsTab || 'All features') + '</span></button>' +
-      '<button type="button" data-a="add" class="plus" aria-label="More ways to add or import"><span class="o">' + ICON.plus + '</span><span>Add</span></button>' +
-      '<button type="button" data-a="help">' + ICON.help + '<span>Help</span></button>' +
+      /* v31: three shelf labels here (Check an item, Fees, Help); Delist, Inventory and Sales are the tool's own tab buttons, moved beside them by the fa31 layer. No bottom bar, no round + button. */
+      '<button type="button" data-a="home"><span>Check an item</span></button>' +
+      '<button type="button" data-a="details"><span>Fees</span></button>' +
+      '<button type="button" data-a="help"><span>Help</span></button>' +
     '</div></nav>' +
     '<div class="faa-sh" hidden></div>';
   D.body.insertBefore(root, D.body.firstChild);
@@ -4038,11 +4644,11 @@ function openSheet(html, label){ sheet.innerHTML = '<div class="faa-pan" role="d
 function closeSheet(){ sheet.hidden = true; sheet.innerHTML = ''; }
 function addSheet(){
   var items = [];
-  (P.actions || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-act="' + i + '" data-kind="' + (ac.wizard ? 'wizard' : (ac.imp != null ? 'imp' : 'other')) + '"><span class="ic">' + (ac.icon || '＋') + '</span><span>' + esc(call(ac.label, '')) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
+  (P.addLean ? [] : (P.actions || [])).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-act="' + i + '" data-kind="' + (ac.wizard ? 'wizard' : (ac.imp != null ? 'imp' : 'other')) + '"><span class="ic">' + (ac.icon || '＋') + '</span><span>' + esc(call(ac.label, '')) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
-  if (X.sample || P.sampleSel || P.loadSample) items.push(isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic">🧹</span><span>Clear sample data<small>Removes the made-up numbers.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic">👀</span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>');
-  if (window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic">💾</span><span>Save a backup file<small>Your data lives only on this device. Keep a copy.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic">↩️</span><span>Restore from backup<small>Shows what is in the file before anything changes.</small></span></button>');
-  openSheet('<h2>Add your info</h2><p>Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add or import');
+  if (!P.addLean && (X.sample || P.sampleSel || P.loadSample)) items.push(isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic">🧹</span><span>Clear sample data<small>Removes the made-up numbers.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic">👀</span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>');
+  if (!P.addLean && window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic">💾</span><span>Save a backup file<small>Your data lives only on this device. Keep a copy.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic">↩️</span><span>Restore from backup<small>Shows what is in the file before anything changes.</small></span></button>');
+  openSheet('<h2>' + esc(P.addTitle || 'Add your info') + '</h2><p>' + esc(P.addIntro || 'Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.') + '</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', P.addTitle || 'Add or import'); /* v31 */
 }
 function helpSheet(){
   var steps = (X.steps || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
@@ -4052,7 +4658,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device. Need help or a CSV won’t read? Email <b>filedawayco@gmail.com</b>.</p>' +
-    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>All features<small>Every section, setting, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
+    '<div class="faa-list">' + /* v31: the old All features row is gone; every section is a shelf label at the top */ (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -4189,7 +4795,7 @@ function mixedOf(p){ if (!isS(p) || snap(p)) return null; var o = readPart(p); i
 function realOf(p){ if (isS(p)) { var x = snap(p); return x ? x.data : null; } var o = readPart(p); return hasData(p, o) ? o : null; }
 function stash(slug){ PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; if (isS(p) || snap(p)) return; var o = readPart(p); if (hasData(p, o)) s(K.real + p.slug, JSON.stringify({ at: Date.now(), data: o })); }); }
 function anySnap(){ return PARTS.some(function(p){ return !!snap(p); }); }
-function reload(msg){ if (msg) s(K.msg, msg); lock = true; setTimeout(function(){ try { (C.top ? W.top : W).location.reload(); } catch(e){ W.location.reload(); } }, 40); }
+function reload(msg){ if (msg) s(K.msg, msg); lock = true; var go = function(){ setTimeout(function(){ try { (C.top ? W.top : W).location.reload(); } catch(e){ W.location.reload(); } }, 40); }; if (W.FA31Store && W.FA31Store.pending()) W.FA31Store.whenIdle(go); else go(); /* v31: a large inventory is written to the browser's bigger store first */ }
 function backToReal(resume, slug){ var hit = false; PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; var x = snap(p); if (!x) return; writePart(p, x.data); r(K.real + p.slug); hit = true; });
   if (!hit) return false; if (resume) s(K.res, JSON.stringify(resume)); reload('real'); return true; }
 /* ---------- backup ---------- */
@@ -4402,7 +5008,7 @@ var BLOCK = {
 };
 
 var KEY = { 'clear-wedding-planner': 'fac_clear_wedding_v1', 'freelancer-money-system': 'fac_freelancer_v2', 'delist-alert-reseller-tracker': 'fac_delist_v1', 'timer-suite': 'fac_timer_suite_v2' };
-function st(){ try { return JSON.parse(localStorage.getItem(KEY[slug]) || '{}') || {}; } catch(e){ return {}; } }
+function st(){ try { if (slug === 'delist-alert-reseller-tracker' && window.__DL && window.__DL.getState) return window.__DL.getState(); /* v31: read the live state, so a large inventory is not parsed again on every Home refresh */ return JSON.parse(localStorage.getItem(KEY[slug]) || '{}') || {}; } catch(e){ return {}; } }
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fdate(d){ var m = String(d || '').match(/(\d{4})-(\d\d)-(\d\d)/); return m ? MON[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : ''; }
 function months(title, rows){ // rows: [label, in, out]
@@ -5069,6 +5675,33 @@ var FAQ_APP = {
  ['Can I track renewals and permits?', 'Yes. Add them under Upcoming renewals & filings.']]
 };
 var FAQ_OWN = {
+ /* v31: this product's own Help list. The answers name the shelf labels at the top (Check an item, Delist, Inventory, Sales, Fees, Help). */
+ 'delist-alert-reseller-tracker': [
+ ['How does the delist alert work?', 'When you mark an item sold on one site, Delist lists every other site where it is still posted, so you can take it down before it sells twice. The number on the Delist label is how many are waiting, and the first card on Check an item shows the same number.'],
+ ['Does it delist for me?', 'No. It does not log in to your marketplaces. It tells you which listings to remove, and you take them down yourself.'],
+ ['Can any app delist automatically?', 'Yes, but only paid cross-listing apps that connect to your shop accounts. A file on your device cannot sign in to eBay or Poshmark, so this tool does the remembering instead: Delist shows every site where a sold item is still up.'],
+ ['Are the fees current?', 'Fees use each marketplace’s published rules, with switches for eBay category, Depop Boost and your Whatnot category and tier. On Fees, every row ends with the date it was checked and a link to the official page. Marketplaces change fees, so your payout is always the real number.'],
+ ['How do Whatnot tiers work here?', 'Whatnot’s commission depends on the category and on your tier, which comes from your total sales in your last four-week period. On Fees, open Category & fee switches, pick the Whatnot category, then tap your tier in the list. The Standard tier is 8% (4% for Coins). If Whatnot gave you a promotional or custom rate, pick My own rate and type it. The high-value switch takes commission off the part of a price over $1,500, which Whatnot offers in certain categories as a limited-time promotion. Checked on Whatnot’s own pages on November 30, 2026.'],
+ ['What if my payout shows a different fee?', 'Your payout is the real number. When you mark an item sold, type the fee the site charged in Fee the site charged. You can also change the fee on any sale in the sales log on Sales, and a sales report with a fee column uses the report’s fee.'],
+ ['Can I import my sales?', 'Yes. On Delist, use Import a sales report CSV, or paste rows copied from a spreadsheet. You see every row first, can change how the columns were matched, and repeats are skipped before anything is saved.'],
+ ['Can I bring in my inventory spreadsheet?', 'Yes. On Inventory, tap Add an item, then open Import inventory CSV. Choose a file or paste rows straight from Excel or Google Sheets, check the column matching and the preview, then tap Import. SKUs you already have, and rows repeated in the file, are skipped.'],
+ ['How do I add items faster?', 'On Inventory, tap Add an item. Leave SKU blank and the next number is filled in. Your Live on sites are remembered from the last item. On any item, Add another like this copies it into the add form.'],
+ ['How do I split the cost of a haul?', 'On Inventory, tap Add an item and open Split a haul / lot cost into cost per item. It divides the total over the items so each one shows its real profit.'],
+ ['Can I track sourcing miles?', 'Yes, on Sales under Expenses & sourcing mileage. Each trip is priced at the IRS business standard mileage rate for its date: 70¢ in 2025, 72.5¢ from January to June 2026 and 76¢ from July 1, 2026.'],
+ ['What is the year-end summary?', 'On Sales, Year-end summary adds up your records in Schedule C line order for the year you pick. Cost of goods sold is beginning inventory plus purchases minus ending inventory, using each item’s cost and date bought (or date listed). It is a record-keeping tool, not tax advice.'],
+ ['What is the 1099-K check?', 'On Sales, under the year-end summary. For each marketplace, type the Box 1a amount from the Form 1099-K it sent you. The check shows it beside the sale prices you logged on that site for the year, and the gap. The IRS says Box 1a is a gross amount: it is not reduced for fees, refunds or shipping. So type the shipping your buyers paid (from the site’s sales report) and see whether the rest matches. A gap that is left points to a sale missing from your log, or logged twice. It is a record-keeping check, not tax advice.'],
+ ['How many items can it hold?', 'There is no fixed cap. In our test on a desktop computer, 100,000 items opened in about a second and each change saved in about a second; 200,000 items took about two seconds for each. With the processor slowed to a quarter of its speed to stand in for a phone, 25,000 items opened and saved in about a second, and 50,000 in about two seconds. It has not been timed on a real phone. Lists show 50 at a time, and search looks through every item. Room depends on the free space on your device, so save a backup file often.'],
+ ['Where is a very large inventory kept?', 'Still only on this device, in this browser. A small inventory sits in the browser’s ordinary storage. Past roughly 8,000 items it moves into the same browser’s larger store (IndexedDB), which has far more room. Before this, the ordinary storage filled at about 21,000 items, or fewer when other FiledAwayCo apps shared it. Nothing is uploaded either way, backups work the same, and a backup made by an older copy of this app still restores.'],
+ ['Should I take this offer?', 'On Fees, use Got an offer? Type the offer, what you paid and the site. It shows the fee, what you keep and your profit, and whether it clears the lowest profit you set.'],
+ ['Which stores make me the most money?', 'Add Where you bought it under More details when you add an item. On Sales, Profit by where you bought adds up the profit from every sale by store or sale.'],
+ ['Can I get my inventory out again?', 'Yes. On Inventory, tap Download inventory (CSV). The file opens in Excel or Google Sheets and imports back in here.'],
+ ['Why does the workbook show different sample numbers?', 'The app’s sample rack is five made-up items, so you can see a delist alert on a phone screen. The workbook’s sample shop is a separate, larger made-up example. Neither is your data, and clearing one does not touch the other.'],
+ ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser’s site data deletes it, so save a backup file now and then.'],
+ ['How do I move my data to a new phone or computer?', 'Tap Save a backup file at the bottom of Check an item, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
+ ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (the steps are further down this Help page) so it opens like an app.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample on the Sample rack label at the top. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I print or export?', 'Open Sales. Under Confirmed sales summary you can download the sales file, print the one-page summary and print the worksheets; the year-end summary and the 1099-K check have their own Print and Download buttons. Inventory has Print bin pick-list, Print SKU labels and Download inventory. A backup file (Save a backup file, at the bottom of Check an item) is a copy of all your data.']],
+
  'seller-dashboard': [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Export a backup now and then.'],
  ['Does it connect to my shop?', 'No. It does not log in to Etsy, Shopify or any marketplace. Import your sales CSV or type orders in.'],
@@ -5105,7 +5738,7 @@ function suiteUI(){ var home = $('#home'), first = home && $('.sc', home), c = Q
 /* ---------- v13 breadth tools: small list/calculator tools that close named competitor gaps (own storage, CSV out, Undo) ---------- */
 function m2(n){ n = +n || 0; return (n < -0.004 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function tday(){ return iso(new Date()); }
-/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c IR-2025-128; Jul-Dec 76c IR-2026-29; 2025 70c) */
+/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c IR-2025-128; Jul-Dec 76c Announcement 2026-11, Internal Revenue Bulletin 2026-29; 2025 70c) */
 function irsRate(d){ d = String(d || tday()); if (d >= '2026-07-01') return 0.76; if (d >= '2026-01-01') return 0.725; if (d >= '2025-01-01') return 0.70; return 0.67; }
 function addDays(d, n){ var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
 function nextDay(dom){ var t = new Date(), x = new Date(t.getFullYear(), t.getMonth(), Math.min(+dom || 1, 28), 12); if (x < t) x.setMonth(x.getMonth() + 1); return iso(x); }
@@ -5416,5 +6049,142 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   function co(){ Array.prototype.forEach.call(document.querySelectorAll('b, strong, span'), function(b){ if (b.textContent !== 'Co' || b.children.length || !/FiledAway\s*$/.test((b.previousSibling && b.previousSibling.textContent) || '')) return; var dk = bgL(b.parentElement) < .2; b.classList.add('fa26-co'); b.classList.toggle('fa26-co-dk', dk); }); }
   co(); setTimeout(co, 400); setInterval(co, 1500); })();
 </script>
-<script id="fa28-dl-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28dl]"); if (!b || !window.__DL || !window.__DL.delist) return; e.preventDefault(); var qi = +b.getAttribute("data-fa28dl"), q = window.__DL.delist(qi, true); if (!q) return; var msg = "Marked delisted on " + q.platform + ": " + q.title + ".", un = function(){ window.__DL.delist(qi, false); }; if (window.FAA2 && window.FAA2.toast) window.FAA2.toast(msg, un); });</script></body>
+<script id="fa28-dl-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28dl]"); if (!b || !window.__DL || !window.__DL.delist) return; e.preventDefault(); var qi = +b.getAttribute("data-fa28dl"), q = window.__DL.delist(qi, true); if (!q) return; var msg = "Marked delisted on " + q.platform + ": " + q.title + ".", un = function(){ window.__DL.delist(qi, false); }; if (window.FAA2 && window.FAA2.toast) window.FAA2.toast(msg, un); });</script>
+<script id="fa31-delist-alert-reseller-tracker-js">/* v31 Delist Alert Reseller Tracker: the thrift-aisle front end. Builds the rail (aisle sign, sample label, shelf-label
+   navigation), the Home rack (alert first, the price-check hang tag, the rack summary), the hint lines and the Add button.
+   Reads the tool's own state through window.__DL and the shell through window.FAA. It calculates nothing of its own. */
+(function(){
+'use strict';
+var D = document, H = D.documentElement, W = window;
+if (W.__FA_APP_TEST) return;
+function $(s, r){ try { return (r || D).querySelector(s); } catch (e) { return null; } }
+function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n){ n = Number(n) || 0; return (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function num(x){ var m = String(x == null ? '' : x).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : 0; }
+var root, rail, shelf, sampEl, alertEl, tagW, rackEl, lastHome = '';
+var STRING = '<svg class="str" viewBox="0 0 64 54" aria-hidden="true"><path d="M32 49 C 20 36, 14 20, 26 2" fill="none" stroke="#2A1F3D" stroke-width="1.6" stroke-linecap="round"/><path d="M32 49 C 44 36, 50 20, 38 2" fill="none" stroke="#2A1F3D" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+/* ---------- navigation ---------- */
+function activeTab(){ var p = $('.shell .pane.active'); return p ? p.id.replace('pane-', '') : ''; }
+function sync(){
+  if (!shelf) return;
+  var det = H.classList.contains('faa-det'), at = det ? activeTab() : '';
+  $$('button', shelf).forEach(function(b){
+    var a = b.getAttribute('data-a'), t = b.getAttribute('data-tab');
+    var on = a === 'home' ? !det : (a === 'details' ? at === 'source' : (t ? at === t : false));
+    b.classList.toggle('is-on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  var s = W.FAA && W.FAA.isSample && W.FAA.isSample(); if (sampEl) sampEl.hidden = !s;
+}
+function go(tab){ if (W.FAA) W.FAA.show('details', tab); sync(); }
+function openAdd(focus){
+  var box = D.getElementById('fa31AddBox'), btn = D.getElementById('fa31InvAdd'); if (!box) return;
+  box.hidden = false; if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (focus !== false) { var t = D.getElementById('iTitle'); if (t) { try { box.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } catch (e) { t.focus(); } } }
+}
+function closeAdd(){ var box = D.getElementById('fa31AddBox'), btn = D.getElementById('fa31InvAdd'); if (box) box.hidden = true; if (btn) btn.setAttribute('aria-expanded', 'false'); }
+
+/* ---------- Home ---------- */
+function renderHome(){
+  if (!alertEl || !W.__DL || !W.FAA) return;
+  var S = W.__DL.getState(), n = W.__DL.waiting(), rk = W.__DL.rack();
+  var open = []; for (var i = 0; i < S.queue.length && open.length < 4; i++) if (!S.queue[i].done) open.push([S.queue[i], i]);
+  var aH;
+  if (n > 0) {
+    aH = '<div class="hd"><span class="fa31-stk red">Sold · delist</span><div class="n">' + n + (n === 1 ? ' listing' : ' listings') + ' to delist now</div></div>' +
+      '<p>Sold on one site and still live on another. Take each one down on that site, then mark it here.</p><ul>' +
+      open.map(function(x){ var q = x[0]; return '<li><div class="w"><b>' + esc(q.title) + '</b><small>Still live on <b>' + esc(q.platform) + '</b> · sold on ' + esc(q.soldOn) + '</small></div>' +
+        '<button type="button" class="fa28-dl" data-fa28dl="' + x[1] + '" aria-label="Mark ' + esc(q.title) + ' delisted on ' + esc(q.platform) + '">Mark delisted</button></li>'; }).join('') + '</ul>' +
+      (n > open.length ? '<div class="all"><button type="button" data-st-tab="queue">See all ' + n + ' on Delist</button></div>' : '');
+  } else {
+    aH = '<div class="hd"><span class="fa31-stk ok">All clear</span><div class="n">0 listings to delist</div></div>' +
+      '<p>' + (S.sales.length ? 'Nothing you sold is still live on another site.' : 'When an item sells, every other site it is still listed on shows up here.') + '</p>';
+  }
+  var a = W.FAA.answer(), tH;
+  if (a.empty) {
+    tH = '<div class="k">Price check</div><span class="big sm">What is the most to pay for it?</span>' +
+      '<p class="sub">Answer three questions about the item in your hand: what it will sell for, the profit you want, and the site.</p>' +
+      '<button type="button" class="more" data-a="details">See the fees on every site</button>';
+  } else {
+    var pr = num((D.getElementById('sPrice') || {}).value), tg = num((D.getElementById('sTarget') || {}).value);
+    var km = String((D.getElementById('outMaxBuySub') || {}).textContent || '').match(/Keep \$([\d,.]+)/), keep = km ? num(km[1]) : 0;
+    tH = '<div class="k">' + esc(a.k) + '</div><span class="big">' + esc(a.big) + '</span><p class="sub">' + esc(a.sub) + '</p>' +
+      '<div class="stub"><div><span>Sale price</span><b>' + money(pr) + '</b></div><div><span>Fees and shipping</span><b>' + money(Math.max(0, pr - keep)) + '</b></div><div><span>Your profit goal</span><b>' + money(tg) + '</b></div></div>' +
+      '<button type="button" class="more" data-a="details">See the fees on every site</button>';
+  }
+  var rH = '<div class="hd"><h2>Your rack</h2><button type="button" data-a="add">Add an item</button></div>';
+  if (!rk.total) {
+    rH += '<p class="fa31-empty">Nothing on the rack yet. Add your first item, or look around with made-up sample items first.<br><button type="button" data-a="a2try">See it with sample items</button></p>';
+  } else {
+    rH += '<div class="fa31-three"><button type="button" data-st-tab="inv"><span>For sale</span><b>' + rk.forSale + '</b></button>' +
+      '<button type="button" data-st-tab="inv"><span>Listed over ' + rk.staleDays + ' days</span><b>' + rk.stale + '</b></button>' +
+      '<button type="button" data-st-tab="export"><span>Sold</span><b>' + rk.sold + '</b></button></div>' +
+      (rk.bySite.length ? '<div class="bins" aria-label="Unsold items on each site">' + rk.bySite.map(function(x){ return '<i>' + esc(x[0]) + ' <b>' + x[1] + '</b></i>'; }).join('') + '</div><p class="note">Unsold items listed on each site.</p>' : '');
+  }
+  var sig = aH + '\u0001' + tH + '\u0001' + rH;
+  if (sig === lastHome) return; lastHome = sig;
+  alertEl.className = 'fa31-alert' + (n > 0 ? ' is-tinted' : '');
+  alertEl.innerHTML = aH;
+  tagW.innerHTML = STRING + '<div class="fa31-tag"><div class="in">' + tH + '</div></div>';
+  rackEl.innerHTML = rH;
+}
+var rT = 0;
+function later(){ clearTimeout(rT); rT = setTimeout(function(){ renderHome(); sync(); hints(); }, 40); }
+
+/* ---------- hint lines under the search boxes that other layers build ---------- */
+function hints(){
+  var f = D.getElementById('fa26FQ');
+  if (f && !(f.nextElementSibling && f.nextElementSibling.classList.contains('fa31-hint'))) { var p = D.createElement('p'); p.className = 'fa31-hint'; p.textContent = 'Searches the questions and answers on this page.'; f.parentNode.insertBefore(p, f.nextSibling); }
+  var qt = $('#fa11QaBtn .fa16-qt'); if (qt && qt.getAttribute('data-v31') !== '1') { qt.setAttribute('data-v31', '1'); qt.innerHTML = '<b>Or type it in one line</b>, e.g. $40 price, profit $10, Poshmark'; }
+  var q = D.getElementById('fa20Q'), row = q && q.closest('.fa20-row');
+  if (row && !(row.nextElementSibling && row.nextElementSibling.classList.contains('fa31-hint'))) { var p2 = D.createElement('p'); p2.className = 'fa31-hint'; p2.textContent = 'Searches every button, section and question in this app.'; row.parentNode.insertBefore(p2, row.nextSibling); }
+}
+
+/* ---------- mount ---------- */
+function mount(){
+  root = D.getElementById('faa'); var hv = $('#faa .faa-homev'), main = $('#faa .fa4-main'), nav = $('#faa nav.faa-nav'), tb = $('nav.tabbar');
+  if (!root || !hv || !main || !nav || !tb || !W.FAA || !W.__DL) return false;
+  if ($('#faa .fa31-rail')) return true;
+  var mk = $('#faa .faa-bar .faa-mk');
+  rail = D.createElement('div'); rail.className = 'fa31-rail';
+  rail.innerHTML = '<header class="fa31-sign">' + (mk ? mk.outerHTML : '') + '<div><h1>Delist Alert <span>Reseller Tracker</span></h1><small>by FiledAway<b>Co</b></small></div></header>' +
+    '<div class="fa31-samp" hidden><div class="t"><b>Sample rack</b><span>Five made-up items, not your inventory.</span></div><button type="button" data-a="mine">Clear sample</button></div>' +
+    '<div class="fa31-shelf"></div>';
+  root.insertBefore(rail, hv);
+  shelf = $('.fa31-shelf', rail); sampEl = $('.fa31-samp', rail);
+  shelf.appendChild(nav); shelf.appendChild(tb);
+  alertEl = D.createElement('section'); alertEl.className = 'fa31-alert'; alertEl.setAttribute('aria-label', 'Listings to delist'); alertEl.setAttribute('aria-live', 'polite');
+  tagW = D.createElement('section'); tagW.className = 'fa31-tagw'; tagW.setAttribute('aria-label', 'Price check');
+  rackEl = D.createElement('section'); rackEl.className = 'fa31-rack'; rackEl.setAttribute('aria-label', 'Your rack');
+  main.insertBefore(tagW, main.firstChild); main.insertBefore(alertEl, tagW);
+  var cta = $('#faa .faa-cta'); if (cta && cta.parentNode === main) main.insertBefore(rackEl, cta.nextSibling); else main.appendChild(rackEl);
+  var qa = D.getElementById('fa11QaRow'); if (qa) main.insertBefore(qa, tagW.nextSibling);
+  renderHome(); sync(); hints();
+  /* keep Home, the labels and the hint lines current */
+  new MutationObserver(later).observe(H, { attributes: true, attributeFilter: ['class'] });
+  var hw = $('#faa .faa-heroW'); if (hw) new MutationObserver(later).observe(hw, { childList: true, subtree: true, characterData: true });
+  var sh = $('#faa .faa-sh'); if (sh) new MutationObserver(later).observe(sh, { childList: true, subtree: true });
+  var side = $('#faa .fa4-side'); if (side) new MutationObserver(later).observe(side, { childList: true });
+  $$('.shell .pane').forEach(function(p){ new MutationObserver(sync).observe(p, { attributes: true, attributeFilter: ['class'] }); });
+  var qb = D.getElementById('qBadge'); if (qb) new MutationObserver(later).observe(qb, { childList: true, characterData: true, subtree: true });
+  /* How do I... > Show me can point at a control inside the folded add form: unfold it so the control can be seen */
+  var ab = D.getElementById('fa31AddBox'); if (ab) new MutationObserver(function(ms){ if (!ab.hidden) return; for (var i = 0; i < ms.length; i++) { var x = ms[i].target; if (x.classList && x.classList.contains('fa20-pulse')) { openAdd(false); try { x.scrollIntoView({ block: 'center' }); } catch (e) {} return; } } }).observe(ab, { attributes: true, attributeFilter: ['class'], subtree: true });
+  W.addEventListener('storage', later);
+  D.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+    if (t.closest('.fa31-shelf') && t.getAttribute('data-tab')) { if (!H.classList.contains('faa-det')) W.FAA.show('details'); else { try { W.scrollTo(0, 0); } catch (x) {} } sync(); }
+    else if (t.id === 'fa31InvAdd') { var box = D.getElementById('fa31AddBox'); if (box && box.hidden) openAdd(); else closeAdd(); }
+    else if (t.getAttribute('data-fa31-jump')) { var op = t.getAttribute('data-fa31-open') && $(t.getAttribute('data-fa31-open')); if (op) op.open = true; var el = $(t.getAttribute('data-fa31-jump')); if (el) { try { el.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (x) { el.scrollIntoView(); } } }
+    else if (t.getAttribute('data-inv-clone') != null) openAdd(false);
+    later();
+  });
+  if (W.FA31Store) W.FA31Store.onError(function(msg){ try { if (W.FAA2 && W.FAA2.toast) W.FAA2.toast(msg); else alert(msg); } catch (x) {} });
+  return true;
+}
+var tries = 0; (function tryMount(){ if (!mount() && ++tries < 200) setTimeout(tryMount, 50); })();
+W.FA31 = { go: go, openAdd: openAdd, closeAdd: closeAdd, sync: sync, render: renderHome };
+})();
+</script></body>
 </html>
