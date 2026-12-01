@@ -962,17 +962,19 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     <button type="button" id="clearSampleBtn">Clear sample</button>
   </div>
 
-  <nav class="tabbar no-print" aria-label="Main navigation">
-    <button type="button" data-tab="plan" aria-current="page"><span>Compare &amp; Plan</span></button>
-    <button type="button" data-tab="payments"><span>Payments</span></button>
-    <button type="button" data-tab="budget"><span>Budget Finder</span></button>
-    <button type="button" data-tab="schedule"><span>Schedule</span></button>
-    <button type="button" data-tab="export"><span>Chart &amp; Export</span></button>
+  <!-- v31: these page tabs are moved into the top navigation row by the shell (Plan, Debts and Help are the shell's own buttons) -->
+  <nav class="tabbar no-print" aria-label="More sections">
+    <button type="button" data-tab="debts" data-sec="debts" hidden tabindex="-1" aria-hidden="true"><span>Debts</span></button>
+    <button type="button" data-tab="payments" data-sec="payments"><span>Payments</span></button>
+    <button type="button" data-tab="plan" data-sec="plan" aria-current="page"><span>Compare</span></button>
+    <button type="button" data-tab="schedule" data-sec="schedule"><span>Schedule</span></button>
+    <button type="button" data-tab="budget" data-sec="budget"><span>Budget</span></button>
+    <button type="button" data-tab="export" data-sec="export"><span>Print</span></button>
   </nav>
 
   <!-- TAB 1: COMPARE & PLAN -->
-  <section class="pane active" id="pane-plan" aria-label="Compare and Plan">
-    <h1>Debt Payoff Planner</h1>
+  <section class="pane active" id="pane-plan" aria-label="Compare payoff methods">
+    <h1>Compare payoff methods</h1>
     <p class="cap" style="margin:0 0 12px">Same monthly budget — compare Snowball, Avalanche, Custom Order, and Minimums Only on your real balances. Payoff dates are illustrative, not a prediction.</p>
 
     <div class="empty-cta" id="emptyHeroCta" style="display:none">
@@ -1087,8 +1089,22 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <div class="brief-box" id="stratBrief"></div>
     </div>
 
-    <div class="card">
+  </section>
+
+  <!-- v31: DEBTS has its own page (the list with search, chips and count; the form below it) -->
+  <section class="pane" id="pane-debts" aria-label="Debts">
+    <div class="fa31-ph"><h1>Debts</h1><button type="button" class="btn" data-a="add" id="fa31AddDebt">Add a debt</button></div>
+    <p class="cap" style="margin:0 0 12px">One ledger line for each debt: what is left, what you have paid down and how far it is cleared. A line is struck through and stamped PAID when its balance reaches $0.</p>
+    <div class="card fa31-listcard" data-fa31-list="debts">
       <h2>Your debts (<span class="h-num" id="debtCount">0</span>)</h2>
+      <div class="fa31-search"><input type="search" id="fa31DebtQ" class="fa31-q" autocomplete="off" aria-label="Search your debts" placeholder="Search your debts"></div>
+      <p class="fa31-hint">Searches debt names and types, like Visa or auto loan.</p>
+      <div class="fa31-chips" role="group" aria-label="Which debts to show" id="fa31DebtChips"></div>
+      <p class="fa31-count" id="fa31DebtCount" aria-live="polite">Showing 0 of 0 debts</p>
+      <div id="debtList"></div>
+    </div>
+    <div class="card" id="fa31DebtFormCard">
+      <h2 id="fa31DebtFormH">Add a debt by hand</h2>
       <form id="debtForm">
         <div class="grid2">
           <label class="field"><span class="l">Debt name</span><span class="inp-wrap"><input id="dName" placeholder="e.g. Store Card" required></span></label>
@@ -1122,14 +1138,15 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
           <button type="button" class="btn sec" id="debtCancelBtn" style="display:none;min-height:44px;white-space:nowrap;flex:none">Cancel</button>
         </div>
       </form>
-      <div id="debtList" style="margin-top:12px"></div>
     </div>
   </section>
 
   <!-- TAB 2: PAYMENT LOG & BALANCE CHECK-IN -->
   <section class="pane" id="pane-payments" aria-label="Payment Log and Balance Check-In">
-    <h1>Payment Log &amp; Check-In</h1>
-    <p class="cap" style="margin:0 0 12px">Record each payment you make. We lower that debt's balance, track your real progress toward $0, and save your log in your backup file.</p>
+    <h1>Payments</h1>
+    <p class="cap" style="margin:0 0 12px">Check off each payment as you make it. Marking a payment adds it to your log and lowers that debt's balance, so the plan re-figures from the new balance. It does not move any money. Your log is saved in your backup file.</p>
+    <!-- v31: month check-off (drawn by the fa31 layer) -->
+    <div class="card fa31-monthcard" id="fa31Month"></div>
 
     <div class="pay-kpis">
       <div class="pay-kpi"><div class="kl">Paid down so far</div><div class="kv num" id="pKpiPaid">$0</div><div class="cap num" id="pKpiPct">0% of starting debt</div></div>
@@ -1138,7 +1155,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
     </div>
 
     <div class="card">
-      <h2>Log a payment</h2>
+      <h2>Log a payment by hand</h2>
       <div id="payEmptyNote" class="cap" style="display:none;margin:0"></div>
       <form id="payForm">
         <div class="grid2">
@@ -1161,7 +1178,9 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <h2 style="margin:0">Payment history (<span class="h-num" id="payHistCount">0</span>)</h2>
         <button type="button" class="btn sec" id="exportPayCsvBtn" style="min-height:44px;padding:0 12px;font-size:13.5px">Download log (CSV)</button>
       </div>
-      <div id="payList"></div>
+      <div data-fa31-list="payments"><div class="fa31-chips" role="group" aria-label="Which payments to show" id="fa31PayChips"></div>
+      <p class="fa31-count" id="fa31PayCount" aria-live="polite">Showing 0 of 0 payments</p>
+      <div id="payList"></div></div>
     </div>
   </section>
 
@@ -1695,6 +1714,7 @@ function sanitizePayment(p, idx){
     appliedAmt: appAmt,
     note: String((p && p.note) || "").slice(0, 80),
     applied: applied,
+    forYM: (p && typeof p.forYM === "string" && /^\d{4}-\d{2}$/.test(p.forYM)) ? p.forYM : dt.slice(0, 7), // v31: the month this payment counts for in the check-off (older data: the month it was paid)
     sample: Boolean(p && p.sample)
   };
 }
@@ -2021,7 +2041,7 @@ function renderPayments(){
     note.style.display = "block";
     note.innerHTML = state.debts.length
       ? 'All of your debts are at <b>$0</b>. Nice work! You can still review or download your payment log below.'
-      : 'Add a debt on the <b>Compare &amp; Plan</b> tab first, then come back here to log each payment you make.';
+      : 'Add a debt on the <b>Debts</b> page first, then come back here to log each payment you make.';
   } else {
     form.style.display = "block";
     note.style.display = "none";
@@ -2191,7 +2211,7 @@ function renderDueCalendar(){
   if (!box) return;
   var activeDebts = state.debts.filter(function(d){ return d.bal > 0.005; });
   if (!activeDebts.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">Add debts on Compare &amp; Plan to see which minimum payments fall due in each week of the month.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0">Add debts on the Debts page to see which minimum payments fall due in each week of the month.</p>';
     return;
   }
   var withDue = activeDebts.filter(function(d){ return d.dueDay >= 1 && d.dueDay <= 31; }).sort(function(a, b){ return a.dueDay - b.dueDay; });
@@ -2274,7 +2294,7 @@ function renderUtilization(active, activeName){
   if (!box) return;
   var limDebts = state.debts.filter(function(d){ return Number(d.limit) > 0; });
   if (!limDebts.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">Track credit card utilization by adding an optional <b>Credit limit ($)</b> when adding or editing any credit card under <b>Compare &amp; Plan</b>. Informational math only — not a credit score prediction.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0">Track credit card utilization by adding an optional <b>Credit limit ($)</b> when adding or editing any credit card on the <b>Debts</b> page. Informational math only — not a credit score prediction.</p>';
     return;
   }
   var totLim = round2(limDebts.reduce(function(a, d){ return a + Number(d.limit); }, 0));
@@ -2494,7 +2514,7 @@ function renderAll(){
     : (esc(activeName) + ' · <span class="h-num">' + active.months + '</span> months');
   var sl = document.getElementById("schedList");
   if (active.empty || active.unpaid) {
-    sl.innerHTML = '<p class="cap" style="margin:0">Enter your debts and a valid budget under Compare &amp; Plan to view the month-by-month payoff schedule.</p>';
+    sl.innerHTML = '<p class="cap" style="margin:0">Add your debts on the Debts page and set a monthly budget on Compare to view the month-by-month payoff schedule.</p>';
   } else {
     var rows = schedView === "12" ? active.schedule.slice(0, 12) : active.schedule;
     sl.innerHTML = rows.map(function(r){
@@ -2525,6 +2545,7 @@ function renderAll(){
       }).join("") +
       '<p style="margin-top:12px;font-size:9pt">Illustrative arithmetic based on your entered balances, APRs, and budget — not a prediction or financial advice.</p>';
   }
+  if (window.FA31D && window.FA31D.after) { try { window.FA31D.after(); } catch(e31){ if (window.console) console.error(e31); } } // v31: ledger page, debt lines, month check-off
 }
 
 function syncInputs(){
@@ -2886,6 +2907,7 @@ document.getElementById("payForm").addEventListener("submit", function(ev){
         d.bal = round2(Math.max(0, d.bal - newAppAmt));
         if (d.bal <= 0.005) { d.bal = 0; d.paidOff = true; }
       }
+      if (!existingP.forYM || existingP.forYM === String(existingP.date).slice(0, 7)) existingP.forYM = dt.slice(0, 7); // v31: the check-off month follows the date unless it was set apart
       existingP.date = dt; existingP.debtId = d.id; existingP.debtName = d.name;
       existingP.amount = rAmt; existingP.appliedAmt = newAppAmt; existingP.note = note; existingP.applied = apply; existingP.sample = Boolean(d.sample);
       resetPayEdit(); persist(); renderAll();
@@ -2906,7 +2928,7 @@ document.getElementById("payForm").addEventListener("submit", function(ev){
   if (!Array.isArray(state.payments)) state.payments = [];
   state.payments.unshift({
     id:"p-" + Date.now(), date:dt, debtId:d.id, debtName:d.name,
-    amount:rAmt, appliedAmt:appAmt, note:note, applied:apply, sample:Boolean(d.sample)
+    amount:rAmt, appliedAmt:appAmt, note:note, applied:apply, sample:Boolean(d.sample), forYM:dt.slice(0, 7) // v31
   });
   resetPayEdit();
   persist(); renderAll();
@@ -3263,12 +3285,56 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
   rd.readAsText(f); ev.target.value = "";
 });
 
-window.__DEBT = { payFreq:function(){ var k = PAY_FREQS[state.payFreq] ? state.payFreq : "monthly"; return { key:k, label:PAY_FREQS[k].label, base:PAY_FREQS[k].base, days:PAY_FREQS[k].days, anchor:state.payAnchor || "", payAmt:state.payAmt || 0 }; }, simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
+/* v31: month check-off. Same steps as the Log a payment form (lower the balance, keep a log line), plus the month the payment counts for. */
+var v31Seq = 0;
+function v31LogPayment(o){
+  o = o || {};
+  var d = state.debts.filter(function(x){ return x.id === o.debtId; })[0];
+  if (!d) return { ok:false, msg:"Pick a debt first." };
+  var amt = parseNumStrict(o.amount);
+  if (amt == null || amt <= 0) return { ok:false, msg:"Enter a payment amount above $0." };
+  var dt = /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || "")) ? o.date : todayISO();
+  var ym = /^\d{4}-\d{2}$/.test(String(o.forYM || "")) ? o.forYM : dt.slice(0, 7);
+  var snap = clone(state), rAmt = round2(amt), appAmt = 0, paidOff = false, apply = o.apply !== false;
+  if (apply) {
+    appAmt = round2(Math.min(d.bal, rAmt));
+    d.origBal = round2(Math.max(Number(d.origBal) || 0, d.bal));
+    d.bal = round2(Math.max(0, d.bal - appAmt));
+    if (d.bal <= 0.005) { d.bal = 0; d.paidOff = true; paidOff = true; }
+  }
+  if (!Array.isArray(state.payments)) state.payments = [];
+  state.payments.unshift({ id:"p-" + Date.now() + "-" + (++v31Seq), date:dt, debtId:d.id, debtName:d.name, amount:rAmt, appliedAmt:appAmt, note:String(o.note || "").slice(0, 80), applied:apply, sample:Boolean(d.sample), forYM:ym });
+  persist(); renderAll();
+  return { ok:true, paidOff:paidOff, name:d.name, bal:d.bal, applied:apply, undo:function(){ state = snap; persist(); syncInputs(); renderAll(); } };
+}
+function v31RemovePayment(id){
+  var pi = (state.payments || []).findIndex(function(x){ return x.id === id; });
+  if (pi < 0) return { ok:false };
+  var snap = clone(state), rem = state.payments.splice(pi, 1)[0], back = false;
+  if (rem && rem.applied) {
+    var td = state.debts.filter(function(x){ return x.id === rem.debtId; })[0];
+    if (td) { td.bal = round2(td.bal + (rem.appliedAmt != null ? rem.appliedAmt : rem.amount)); if (td.bal > 0.005) td.paidOff = false; back = true; }
+  }
+  persist(); renderAll();
+  return { ok:true, addedBack:back, name:rem.debtName, undo:function(){ state = snap; persist(); syncInputs(); renderAll(); } };
+}
+function v31SetStart(ym){
+  if (!/^\d{4}-\d{2}$/.test(String(ym || ""))) return { ok:false };
+  var snap = clone(state); state.startYM = ym; persist(); syncInputs(); renderAll();
+  return { ok:true, undo:function(){ state = snap; persist(); syncInputs(); renderAll(); } };
+}
+function v31Plans(){
+  return {
+    active: simulatePlan(state.debts, state.budget, state.strategy, state.extra, state.windAmt, state.windMo, state.startYM, state.windfalls),
+    mins: simulatePlan(state.debts, state.budget, "minimums", 0, 0, 1, state.startYM, [])
+  };
+}
+window.__DEBT = { getState:function(){ return state; }, plans:v31Plans, logPayment:v31LogPayment, removePayment:v31RemovePayment, setStart:v31SetStart, fmt:fmt$, fmt0:fmt$0, toast:showToast, stratLabel:stratLabel, freqText:freqText, addMonthsYM:addMonthsYM, addMonthsLabel:addMonthsLabel, todayISO:todayISO, TYPES:DEBT_TYPES, /* v31: the lines above */ payFreq:function(){ var k = PAY_FREQS[state.payFreq] ? state.payFreq : "monthly"; return { key:k, label:PAY_FREQS[k].label, base:PAY_FREQS[k].base, days:PAY_FREQS[k].days, anchor:state.payAnchor || "", payAmt:state.payAmt || 0 }; }, simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
 syncInputs();
 renderAll();
 })();
 </script>
-<script id="faux-cfg">window.FAUX_CFG={"slug": "debt-payoff-planner", "name": "Debt Payoff Planner", "key": "fac_debt_payoff_v2", "blank": {"sample": false, "prevSettings": null, "strategy": "avalanche", "budget": 0, "extra": 0, "windAmt": 0, "windMo": 1, "targetYM": "", "payFreq": "monthly", "payAmt": 0, "payAnchor": "", "currency": {"sym": "$", "pos": "before"}, "debts": [], "payments": [], "windfalls": [], "budgetFinder": {"income": 0, "items": []}}, "oneLine": "See your debt-free date and compare snowball, avalanche or your own payoff order.", "steps": ["List each <b>debt<\/b>: balance, APR and minimum (or paste them).", "Set what you can <b>pay each month<\/b>.", "Compare plans and follow the <b>month-by-month schedule<\/b>."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Debt list", "kind": "adapter", "adapter": "debts", "tab": "plan", "drop": true, "formats": "Rows of Name, Balance, APR, Minimum payment from any spreadsheet, or this app’s own debt list (CSV) download.", "pastePlaceholder": "Name, Balance, APR, Minimum\nVisa, 4200, 24.99, 120\nCar loan, 9800, 6.9, 310"}], "cannot": "balances from your lenders or credit report; they don’t offer a file this tool can read. Type or paste them once and they are remembered here.", "publish": {"click": "#bridgeOutBtn", "source": "debt-payoff-planner"}};</script>
+<script id="faux-cfg">window.FAUX_CFG={"slug": "debt-payoff-planner", "name": "Debt Payoff Planner", "key": "fac_debt_payoff_v2", "blank": {"sample": false, "prevSettings": null, "strategy": "avalanche", "budget": 0, "extra": 0, "windAmt": 0, "windMo": 1, "targetYM": "", "payFreq": "monthly", "payAmt": 0, "payAnchor": "", "currency": {"sym": "$", "pos": "before"}, "debts": [], "payments": [], "windfalls": [], "budgetFinder": {"income": 0, "items": []}}, "oneLine": "See your debt-free date and compare snowball, avalanche or your own payoff order.", "steps": ["List each <b>debt<\/b>: balance, APR and minimum (or paste them).", "Set what you can <b>pay each month<\/b>.", "Compare plans and follow the <b>month-by-month schedule<\/b>."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Debt list", "kind": "adapter", "adapter": "debts", "tab": "debts", "drop": true, "formats": "Rows of Name, Balance, APR, Minimum payment from any spreadsheet, or this app’s own debt list (CSV) download.", "pastePlaceholder": "Name, Balance, APR, Minimum\nVisa, 4200, 24.99, 120\nCar loan, 9800, 6.9, 310"}], "cannot": "balances from your lenders or credit report; they don’t offer a file this tool can read. Type or paste them once and they are remembered here.", "publish": {"click": "#bridgeOutBtn", "source": "debt-payoff-planner"}};</script>
 <script id="faux-js">/* FiledAwayCo UX layer v1 (2026-11-27). Runs on top of the product app; it never edits the app's calculations.
    Adds: first-open welcome (one line, 3 steps, sample / import / blank), a help button, an "Import or paste" sheet,
    drag-and-drop, platform pre-formatters (PayPal, Stripe, Wells Fargo), list importers, and on-device auto-fill
@@ -3569,7 +3635,7 @@ function commit(){
   pend.A.commit(st, keep);
   var autoB = st._autoBudget || 0; delete st._autoBudget;
   if (!lsSet(C.key, JSON.stringify(st))) return errSheet('This browser\u2019s storage is full or blocked, so nothing was saved.');
-  var doneMsg = pend.A.summary ? 'Guest count updated from your list.' : ('Added ' + keep.length + ' ' + pend.A.what + (autoB > 0 ? (' — budget set to $' + Math.round(autoB).toLocaleString('en-US') + '/mo. Raise it in Compare & Plan to pay off faster.') : '.'));
+  var doneMsg = pend.A.summary ? 'Guest count updated from your list.' : ('Added ' + keep.length + ' ' + pend.A.what + (autoB > 0 ? (' — budget set to $' + Math.round(autoB).toLocaleString('en-US') + '/mo. Raise it on Compare to pay off faster.') : '.'));
   try { sessionStorage.setItem('faux_done_' + SLUG, JSON.stringify({ before: before, msg: doneMsg, tab: pend.o.tab || '' })); } catch(e){}
   location.reload();
 }
@@ -3683,6 +3749,7 @@ var IMP = function(label, note, i){ return { label: label, imp: i || 0, icon: '�
 var WIZ = function(label){ return { label: label, wizard: true, icon: '✎' }; };
 FAA_P['debt-payoff-planner'] = function(){ return {
   one: 'See your debt-free date and compare snowball, avalanche or your own payoff order.',
+  sampleText: 'Sample plan, made up. Set on Nov 30, 2026.', addTitle: 'Add a debt', addIntro: 'Answer five short questions, or bring in a list you already have. You see a preview before a list is saved.', helpAll: ['Compare payoff methods', 'Method, budget, paydays and money symbol'], /* v31 */
   kicker: function(q){
     var hd = q.t('#heroDate');
     if (/Not paying down/i.test(hd)) return 'Budget check needed';
@@ -3697,21 +3764,21 @@ FAA_P['debt-payoff-planner'] = function(){ return {
   },
   sub: function(q){
     var hd = q.t('#heroDate');
-    if (/Not paying down/i.test(hd)) return q.t('#heroSub') + ' Raise your monthly budget in Compare & Plan.';
+    if (/Not paying down/i.test(hd)) return q.t('#heroSub') + ' Raise your monthly budget on Compare.';
     if (/debt-free!/i.test(hd)) return q.t('#heroSub');
     var m = hd.match(/\((\d+) mo\)/);
     var bud = q.t('#heroSub').split('·')[0].replace(/^Budget:\s*/, '').trim();
     var ks0 = q.t('#kSave'), kn = parseFloat(ks0.replace(/[^\d.]/g, '')), ks = /\d/.test(ks0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : ks0.replace(/\.\d\d$/, ''); /* v30b: any money symbol (shown with it by FA30C) */ /* v27: nearest dollar, like the panel */
     var prefix = (m ? m[1] + ' months at ' : 'At ') + bud + '. ';
     if (!/^\$/.test(ks)) return prefix + 'Paying only minimums would not pay this off. Illustrative, not a prediction.';
-    return prefix + 'Saves ' + ks + ' in interest vs paying minimums. Illustrative, not a prediction.';
+    return prefix + 'Saves ' + ks + ' in interest vs paying minimums (rounded). Illustrative, not a prediction.'; /* v31: says it is rounded; the exact figure is on the same page */
   },
   isEmpty: function(q){ return /Add your debts/i.test(q.t('#heroDate')) || Number(q.t('#debtCount')) === 0; },
   stats: [['Total debt', function(q){ return q.t('#kDebt'); }], ['Interest you’ll pay', function(q){ var k0 = q.t('#kInt'), kn = parseFloat(k0.replace(/[^\d.]/g, '')); return /\d/.test(k0) && isFinite(kn) ? '$' + Math.round(kn).toLocaleString('en-US') : k0; /* v30: nearest dollar (was cut off), so it matches the total card below */ }], ['Debts', function(q){ return q.t('#debtCount'); }]],
-  actions: [WIZ('Add a debt (5 questions)'), IMP('Paste or import my debt list', 'Name, balance, APR, minimum from a spreadsheet or CSV')],
-  more: [{ label: 'Log a payment', tab: 'payments', icon: '✓', note: 'Record a payment and lower your balance' }, { label: 'Month-by-month schedule', tab: 'schedule', icon: '📅' }, { label: 'Print the fridge chart', tab: 'export', icon: '🖨' }],
+  actions: [WIZ('Add a debt (5 questions)'), IMP('Paste or import my debt list', 'Name, balance, APR, minimum from a spreadsheet or CSV'), { label: 'Quick add: type it on one line', note: 'Like: Visa $4,200 24.99% min $120', icon: '✎', run: function(q){ var b = q.el('#fa11QaBtn'); if (b) b.click(); } } /* v31: the quick-add pill moved into this sheet */],
+  more: [], /* v31: Payments, Schedule and Print are sections in the navigation now, so the Add sheet only adds */
   detailsGo: 'plan', moreLabel: 'Compare snowball and avalanche',
-  wizard: { tab: 'plan', submit: '#dName', finish: 'Save and show my date', again: true, againLabel: 'Add another debt',
+  wizard: { tab: 'debts' /* v31: the form lives on the Debts page */, submit: '#dName', finish: 'Save and show my date', again: true, againLabel: 'Add another debt',
     before: function(q){ var c = q.el('#debtCancelBtn'); if (c && c.style.display !== 'none') c.click(); var n = q.el('#dName'); if (n) n.value = ''; },
     fields: [
     { sel: '#dName', q: 'What is this debt called?', help: 'Start with one debt, like Credit card or Car loan. You can add the rest next.', kind: 'text', ph: 'Credit card', keep: false },
@@ -3768,23 +3835,25 @@ function build(){
   root = D.createElement('div'); root.id = 'faa'; root.className = 'no-print';
   root.innerHTML =
     '<div class="faa-bar"><div class="in"><button type="button" data-a="home" aria-label="Back to my answer">‹ My answer</button>' + logo('dark') + '<b>' + esc(X.name) + '</b></div></div>' +
+    /* v31: one header and one section navigation for every screen (top of the page on a phone, index tabs down the left on a desktop). The sample slip sits under it on every screen. */
+    '<div class="fa31-rail"><header class="fa31-brand">' + logo('light') + '<div class="t"><b class="n">' + esc(X.name) + '</b><small>by FiledAway<b>Co</b></small></div></header>' +
+    '<div class="fa31-tabs"><nav class="faa-nav" aria-label="Sections"><div class="in">' +
+      '<button type="button" data-a="home" data-sec="home"><span>Plan</span></button>' +
+      '<button type="button" data-a="details" data-go="debts" data-sec="debts"><span>Debts</span></button>' +
+      '<button type="button" data-a="help" data-sec="help"><span>Help</span></button>' +
+    '</div></nav></div></div>' +
+    '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
     '<div class="faa-homev" role="main">' +
       '<header class="faa-hd">' + logo('light') + '<div class="t"><h1>' + esc(X.name) + '</h1><small>by FiledAway<b>Co</b></small></div></header>' +
       '<p class="faa-one">' + esc(P.one || X.oneLine) + '</p>' +
-      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
       '<div class="faa-heroW"></div>' +
       '<div class="faa-auto" hidden></div>' +
       '<div class="faa-cta"></div>' +
       '<p class="faa-trust">' + (window.FAA2 && !(window.FAA2_CFG || {}).nodata ? '🔒 Saved only on this device.<br><span class="a2-tls"><button type="button" class="a2-tl" data-a="a2save">Save a backup file</button> · <button type="button" class="a2-tl" data-a="a2data">Restore a backup</button></span>' : '🔒 ' + esc(P.trust || 'Works offline. Your numbers stay on this device. No account.')) + '</p>' +
     '</div>' +
-    '<nav class="faa-nav" aria-label="App"><div class="in">' +
-      '<button type="button" data-a="home" data-nav="home">' + ICON.home + '<span>Home</span></button>' +
-      '<button type="button" data-a="details" data-nav="details">' + ICON.list + '<span>' + esc(P.detailsTab || 'All features') + '</span></button>' +
-      '<button type="button" data-a="add" class="plus" aria-label="More ways to add or import"><span class="o">' + ICON.plus + '</span><span>Add</span></button>' +
-      '<button type="button" data-a="help">' + ICON.help + '<span>Help</span></button>' +
-    '</div></nav>' +
     '<div class="faa-sh" hidden></div>';
   D.body.insertBefore(root, D.body.firstChild);
+  var tb31 = D.querySelector('.shell .tabbar'), slot31 = $('.fa31-tabs', root); if (tb31 && slot31) slot31.appendChild(tb31); /* v31: the tool's own page tabs join the same navigation row */
   if (window.FAA2) { var tl = $('.a2-tl', root); if (tl) window.FAA2.nudge(tl); }
   homeV = $('.faa-homev', root); heroEl = $('.faa-heroW', root); sampEl = $('.faa-samp', root); autoEl = $('.faa-auto', root); ctaEl = $('.faa-cta', root); sheet = $('.faa-sh', root);
   root.addEventListener('click', onClick);
@@ -3869,7 +3938,7 @@ function watchFeeds(){
     var t = e.target; if (!t || t.type !== 'file') return;
     if (targets.some(function(s){ try { return t.matches(s); } catch(x){ return false; } })) {
       var o = imports().filter(function(o){ return o.target && t.matches(o.target); })[0];
-      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on Home.'); }, 60);
+      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on the Plan page.'); }, 60);
     }
   }, true);
 }
@@ -3877,7 +3946,7 @@ function onClick(e){
   var b = e.target.closest('button'); if (!b || !root.contains(b)) return;
   var a = b.getAttribute('data-a');
   if (a === 'home') { closeSheet(); show('home'); }
-  else if (a === 'details') { closeSheet(); show('details', P.detailsGo); }
+  else if (a === 'details') { closeSheet(); show('details', b.getAttribute('data-go') || P.detailsGo); } /* v31: a section button names its page */
   else if (a === 'add') addSheet();
   else if (a === 'help') helpSheet();
   else if (a === 'a2save') { closeSheet(); if (window.FAA2) window.FAA2.save(); }
@@ -3904,7 +3973,7 @@ function addSheet(){
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   if (X.sample || P.sampleSel || P.loadSample) items.push(isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic">🧹</span><span>Clear sample data<small>Removes the made-up numbers.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic">👀</span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>');
   if (window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic">💾</span><span>Save a backup file<small>Your data lives only on this device. Keep a copy.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic">↩️</span><span>Restore from backup<small>Shows what is in the file before anything changes.</small></span></button>');
-  openSheet('<h2>Add your info</h2><p>Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add or import');
+  openSheet('<h2>' + esc(P.addTitle || 'Add your info') + '</h2><p>' + esc(P.addIntro || 'Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.') + '</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add or import');
 }
 function helpSheet(){
   var steps = (X.steps || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
@@ -3914,7 +3983,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
-    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>All features<small>Every view, setting, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
+    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>' + esc((P.helpAll || ['All features'])[0]) + '<small>' + esc((P.helpAll || [0, 'Every view, setting, print and export'])[1]) + '</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -4006,7 +4075,7 @@ function boot(){
   var t = null; new MutationObserver(function(m){ if (view !== 'home') return; if (m.every(function(r){ return root.contains(r.target); })) return; clearTimeout(t); t = setTimeout(function(){ refresh(false); }, 120); }).observe(D.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'value'] });
   if (P.tick) setInterval(function(){ if (view === 'home') refresh(false); }, P.tick);
   window.addEventListener('storage', function(){ refresh(true); });
-  window.FAA = { show: show, refresh: refresh, answer: answer, isSample: isSample, wizard: wizard, api: api };
+  window.FAA = { show: show, refresh: refresh, answer: answer, isSample: isSample, wizard: wizard, api: api, addSheet: addSheet, helpSheet: helpSheet, openSheet: openSheet, closeSheet: closeSheet, view: function(){ return view; } }; /* v31: + sheets and view */
 }
 if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 0); }); else setTimeout(boot, 0);
 })();
@@ -4741,7 +4810,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>How do I\u2026<\/h2><label class="fa11-lbl" for="fa20Q">Ask how to do something<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. export a CSV, make a backup"><button type="button" class="faa-btn" id="fa20Go">Find steps<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>How do I\u2026<\/h2><label class="fa11-lbl" for="fa20Q">Ask how to do something<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. export a CSV, make a backup"><button type="button" class="faa-btn" id="fa20Go">Find steps<\/button><\/div><p class="fa31-hint">Searches this app\u2019s buttons, section titles and help answers.<\/p><div id="fa20Res" aria-live="polite"><\/div>';
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -4818,12 +4887,12 @@ var FAQ_ALL = [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser\u2019s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file here, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample data on the sample note near the top of any page. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'PX']];
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
 function pxEl(){ var t = PX[SLUG]; if (!t) return null; var L = $$('h2, h3, summary, button').filter(function(e){ return !e.closest('.no-help, .fa11-sh, #faa .faa-sh') && hLabel(e).indexOf(t) === 0; }); return L[0] || null; }
-function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
+function pxAns(){ if (SLUG === 'debt-payoff-planner') return 'Open Print in the navigation. It has the 1-page payoff sheets, the CSV downloads and the calendar files. A backup file (Save a backup file, at the foot of the Plan page) is a copy of all your data.'; /* v31 */ var t = PX[SLUG]; return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
 var FAQ_APP = {
  'timer-suite': [
  ['How do I put the timer on a stage monitor (DSM)?', 'Tap Show on stage monitor (DSM) at the top of Home. Pick Laptop + HDMI, Cast to a smart TV, or Mirror your phone, follow the numbered steps, then tap Show test screen to check it before the show.'],
@@ -4850,13 +4919,18 @@ var FAQ_APP = {
  ['Which is better, snowball or avalanche?', 'Open Compare all 6 payoff methods. It shows your debt-free date and total interest for each one with your own debts, so you can pick.'],
  ['How do I set a debt-free date goal?', 'Use the Target debt-free date solver. Pick a date and it shows the monthly payment you need.'],
  ['What about a 0% promo APR?', 'Open Optional: 0% intro / promo APR end date on a debt and enter when it ends. The plan uses the new rate from that month.'],
- ['How do I log a payment?', 'Use Log a payment. The balance and plan update, and the payment shows in Payment history.'],
+ ['How do I log a payment?', 'Open Payments and tap Mark paid beside the debt, or tap Mark paid on a debt line on the Plan page. Type the amount and the date you paid. The balance and plan update, and the payment shows in Payment history. Log a payment by hand is still there for anything else.'],
+ ['How do I check off this month\u2019s payments?', 'Payments shows one line per debt for the month you pick. Tap Mark paid, check the amount and the date, and save. The line then says Paid, and the month\u2019s total and count update. Tap Unmark to take a payment back.'],
+ ['What does marking a payment change?', 'It adds a line to your payment log and lowers that debt\u2019s balance by the amount, so your plan re-figures from the new balance and the debt-free date can move. It does not move any money, and it does not change your budget, rates or minimums. Untick Lower the balance to keep a note only. Interest your lender adds is not counted: when a statement arrives, edit the debt\u2019s balance to match it.'],
+ ['Why does it say Payment not marked?', 'A debt with a due day has passed that day this month and has no payment marked. If you paid it, mark it. If not, it is a reminder, nothing more. Reminders start after you mark your first payment, and debts with no due day never show one.'],
+ ['When should I move the plan start month?', 'The plan runs from your balances today, starting in the plan start month. Once a month\u2019s payments are all marked, Payments offers to start the plan in the next month so that month is not counted twice. You can undo it.'],
+ ['Can I filter my list of debts?', 'Yes. On Debts, type in the search box or tap a chip: All, Still owed, Cleared, Cards, Loans and other. The line under the chips says how many are showing.'],
  ['Can I add a one-time extra payment?', 'Yes, under More one-time extra payments. Enter the amount and month, and the plan moves the debt-free date.'],
  ['Is my bank connected?', 'No. Nothing connects to your bank. You type in balances, and it all stays on this device.'],
  ['I get paid every 2 weeks. Can I plan by payday?', 'Yes. In Strategy & budget controls, set How often you pay to Every 2 weeks, Every week or Twice a month, type the amount each payday and pick any one payday. Months with an extra payday send that money to your focus debt. Interest is still figured once a month.'],
  ['Is there a plan that lowers my card balances first?', 'Yes. Card utilization pays the card that uses the biggest share of its credit limit first. Add a credit limit to each card for it to work. It is simple math, not a credit score promise.'],
  ['How many debts can I add?', 'As many as you need. Fifty or more is fine, and the plan still updates as you type.'],
- ['Where do I see how far I have come?', 'Home shows How far you’ve come: the share paid off, dollars paid down, debts cleared and the next one to clear. Log payments to watch it move.'],
+ ['Where do I see how far I have come?', 'The Plan page shows it at the first stop of your route: the share paid off, dollars paid down, debts cleared and the next one to clear. Each debt on the Debts page shows its own balance, amount paid down and percent cleared. Mark payments to watch it move.'],
  ['Can I use pounds, euros or no money symbol?', 'Yes. In Strategy & budget controls, pick a Money symbol ($, \u00a3, \u20ac, \u00a5, \u20b9, no symbol, or your own) and whether it goes before or after the number. Only the symbol changes. Nothing is converted, and numbers keep the 1,234.56 style.'],
  ['What if I type something wrong in a box?', 'Nothing breaks. The box tells you it wants a number, and the plan keeps the last number that worked until you fix it.']],
  'delist-alert-reseller-tracker': [
@@ -4954,7 +5028,7 @@ var FAQ_OWN = {
 };
 
 function faqList(){ return (FAQ_OWN[SLUG] || (FAQ_APP[SLUG] || []).concat(FAQ_ALL)).map(function(q){ return q[1] === 'PX' ? [q[0], pxAns()] : q; }); }
-function faqHtml(){ return '<section id="fa23Faq" class="fa23-faq no-help"><h3>Common questions<\/h3><label class="fa26-fql" for="fa26FQ">Type a question<\/label><input id="fa26FQ" class="fa11-in fa26-fq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Type to search, e.g. backup, print, delete"><p class="fa26-fqn" hidden aria-live="polite"><\/p><p class="fa26-fqe" hidden>Didn\u2019t find it? <a href="mailto:filedawayco@gmail.com?subject=' + encodeURIComponent('Question about ' + (D.title || 'the app').split(/[\u2014|\u2013-]/)[0].trim()) + '">Email us<\/a> and we\u2019ll answer.<\/p>' + faqList().map(function(q){ return '<details><summary>' + esc(q[0]) + '<\/summary><p>' + esc(q[1]) + '<\/p><\/details>'; }).join('') + '<\/section>'; }
+function faqHtml(){ return '<section id="fa23Faq" class="fa23-faq no-help"><h3>Common questions<\/h3><label class="fa26-fql" for="fa26FQ">Type a question<\/label><input id="fa26FQ" class="fa11-in fa26-fq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Type to search, e.g. backup, print, delete"><p class="fa31-hint">Searches the questions and answers below. Try backup, print or payday.<\/p><p class="fa26-fqn" hidden aria-live="polite"><\/p><p class="fa26-fqe" hidden>Didn\u2019t find it? <a href="mailto:filedawayco@gmail.com?subject=' + encodeURIComponent('Question about ' + (D.title || 'the app').split(/[\u2014|\u2013-]/)[0].trim()) + '">Email us<\/a> and we\u2019ll answer.<\/p>' + faqList().map(function(q){ return '<details><summary>' + esc(q[0]) + '<\/summary><p>' + esc(q[1]) + '<\/p><\/details>'; }).join('') + '<\/section>'; }
 function faqBoot(){ if (PART) return;
   if (SLUG === 'seller-dashboard') { var hp = $('.sd-help'); if (hp && !$('#fa23Faq')) { var bx = D.createElement('div'); bx.innerHTML = faqHtml(); hp.parentNode.insertBefore(bx.firstChild, hp.nextSibling); } return; }
   if (SLUG === 'self-employed-money-system') return;
@@ -5328,6 +5402,620 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
   document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; var sh = document.querySelector('.fa11-sh'); if (!sh || sh.contains(document.activeElement)) return; var x = sh.querySelector('[data-x]'); if (x) x.click(); });
   // Forms clear their fields after saving: drop any hint left behind.
   document.addEventListener('submit', function(){ setTimeout(function(){ document.querySelectorAll('.fa30-hint').forEach(function(h){ var el = document.getElementById(h.getAttribute('data-for')); if (!el || ok(el)) { if (el) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); } h.remove(); } }); }, 0); }, true);
+})();
+</script>
+<style id="fa31-debt-payoff-planner">
+/* v31 Debt Payoff Planner: "the payoff ledger". A ledger page with the payoff route down its margin; each debt is a ruled
+   ledger line, struck through and stamped PAID when it clears; the debt-free date is the last stop; this month's payments are a
+   check-off. Replaces the shared header, hero card, yellow banner, quick-add pill, tile grid and bottom bar for this product.
+   Palette (measured, see the design-evidence note): paper #F7F4EC, sheet #FFFDF7, ink navy #1B2A40, slate #4A5563,
+   rule #B8C4D6 (decoration), amber #E79A28 (fill, navy text on it), cleared green #1E6B4A, brick #A63A2B. */
+:root{--l-paper:#F7F4EC;--l-sheet:#FFFDF7;--l-ink:#1B2A40;--l-slate:#4A5563;--l-rule:#B8C4D6;--l-hair:#DDD6C6;--l-amber:#E79A28;--l-green:#1E6B4A;--l-greentint:#E3F0E8;--l-brick:#A63A2B;--l-bricktint:#F8E7E1;--l-mint:#7FB89E;--l-slip:#FFFBEF;
+ --l-display:"FA DM Serif Display",Georgia,"Times New Roman",serif;--l-body:"FA Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ /* older layers read these: point them at the ledger */
+ --th-bg:#F7F4EC;--th-surface:#FFFDF7;--th-ink:#1B2A40;--th-muted:#4A5563;--th-primary:#1B2A40;--th-onprimary:#FFFDF7;--th-c1:#1B2A40;--th-c2:#E79A28;--th-c3:#7FB89E;--th-r:4px;
+ --faa-navy:#1B2A40;--faa-slate:#4A5563;--faa-green:#1B2A40;--faa-paper:#F7F4EC;--faa-line:#C9CFD9;--faa-nav:0px;--faa-r:4px;--fa4-r:3px;--fa4-acc:#1B2A40;--fa4-acc2:#7FB89E;--fa4-acc3:#E79A28;--fa4-line:#C9CFD9;
+ --brand:#1B2A40;--accent:#1B2A40;--paper:#F7F4EC;--card:#FFFDF7;--cream:#ECE7DA;--ink:#1B2A40;--muted:#4A5563;--line:#C9CFD9;--hairline:#DDD6C6;--radius:3px;--radius-sm:3px;--good-ink:#1E6B4A;--good-bg:#E3F0E8;--alert-ink:#A63A2B;--alert-bg:#F8E7E1;
+ --font-display:var(--l-display);--font-body:var(--l-body)}
+html.faa-on,html.faa-on body,html.faa-on.faa-home,html.faa-on.faa-home body{background:var(--l-paper)!important}
+html.faa-on body{font-family:var(--l-body);color:var(--l-ink)}
+html.faa-on.faa-det body{padding-bottom:28px!important}
+#faa{padding-bottom:0!important}
+/* ---- chassis parts this product no longer shows ---- */
+#faa .faa-bar,#faa .faa-hd,#faa .faa-one,#faa .faa-heroW,#faa .faa-cta,#faa #fa11QaRow,#faa .fa4-ph,#faa .fa4-photo,#faa #fa30Prog,#faa .fa4-card[aria-label="Shortcuts"],#faa .fa4-card[aria-label="What you will pay in total"],#faa .fa4-card[aria-label="What you will see"]{display:none!important}
+html.faa-on .shell .topbar,html.faa-on #sampleBanner{display:none!important}
+/* ---- header + section navigation (phone: at the top of the page, in the flow) ---- */
+#faa .fa31-rail{background:var(--l-paper);padding:12px 16px 0}
+#faa .fa31-brand{display:flex;align-items:center;gap:10px;padding:0 0 11px}
+#faa .fa31-brand .faa-mk{width:36px;height:36px}
+#faa .fa31-brand .t{min-width:0}
+#faa .fa31-brand .n{display:block;font:400 22px/1.1 var(--l-display);color:var(--l-ink);letter-spacing:.1px}
+#faa .fa31-brand small{display:block;margin-top:2px;font:700 12px/1.2 var(--l-body);color:var(--l-slate)}
+#faa .fa31-tabs{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -16px;border-top:2px solid var(--l-ink);border-bottom:2px solid var(--l-ink);background:var(--l-sheet)}
+#faa .fa31-tabs .faa-nav,#faa .fa31-tabs .faa-nav .in,#faa .fa31-tabs .tabbar{display:contents;background:transparent!important}
+#faa .fa31-tabs button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:46px;min-width:0;margin:0;padding:4px 6px;border:0;border-right:1px solid var(--l-rule);border-bottom:1px solid var(--l-rule);border-radius:0;background:transparent;color:var(--l-ink);font:800 14.5px/1.15 var(--l-body);letter-spacing:.1px;text-align:center;cursor:pointer;grid-column:auto}
+#faa .fa31-tabs button[hidden]{display:none!important}
+#faa .fa31-tabs button[data-sec="home"]{order:1}#faa .fa31-tabs button[data-sec="debts"]{order:2}#faa .fa31-tabs button[data-sec="payments"]{order:3}#faa .fa31-tabs button[data-sec="plan"]{order:4;border-right:0}
+#faa .fa31-tabs button[data-sec="schedule"]{order:5;border-bottom:0}#faa .fa31-tabs button[data-sec="budget"]{order:6;border-bottom:0}#faa .fa31-tabs button[data-sec="export"]{order:7;border-bottom:0}#faa .fa31-tabs button[data-sec="help"]{order:8;border-right:0;border-bottom:0}
+#faa .fa31-tabs button[aria-current="page"]{background:var(--l-ink);color:#FFFDF7}
+#faa .fa31-tabs button[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--l-amber)}
+#faa .fa31-tabs button:focus-visible{outline:3px solid var(--l-amber);outline-offset:-3px}
+#faa .fa31-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--l-brick);color:#fff;font:800 12px/1 var(--l-body)}
+/* ---- sample marker: a pinned paper slip ---- */
+#faa .faa-samp{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 16px 0;padding:6px 6px 6px 30px;background:var(--l-slip);border:1.5px dashed #7A6A3A;border-radius:2px;color:var(--l-ink);font:700 13.5px/1.3 var(--l-body);transform:rotate(-.5deg);box-shadow:0 2px 0 rgba(27,42,64,.08)}
+#faa .faa-samp::before{content:"";position:absolute;left:9px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--l-amber);border:2px solid var(--l-ink)}
+#faa .faa-samp button{min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--l-ink);font:800 14px var(--l-body);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+/* ---- Plan page ---- */
+#faa .faa-homev{max-width:520px;padding:12px 16px 28px;gap:12px;min-height:0}
+#faa .fa4-grid{gap:12px}
+#fa31Plan{order:0;display:flex;flex-direction:column;gap:12px;color:var(--l-ink);font-family:var(--l-body)}
+#fa31Plan *{box-sizing:border-box}
+.fa31-alert{background:var(--l-sheet);border:1px solid var(--l-rule);border-left:5px solid var(--l-ink);padding:11px 12px 10px 14px}
+.fa31-alert .k{font:800 12px/1.2 var(--l-body);letter-spacing:1.1px;text-transform:uppercase;color:var(--l-slate)}
+.fa31-alert .row{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:3px 0 2px}
+.fa31-alert .n{font:400 30px/1.05 var(--l-display);color:var(--l-ink);font-variant-numeric:lining-nums tabular-nums}
+.fa31-alert .w{font:800 15.5px/1.2 var(--l-body);color:var(--l-ink)}
+.fa31-alert .s{margin:2px 0 0;font:600 14px/1.4 var(--l-body);color:var(--l-slate)}
+.fa31-alert.is-tinted{background:var(--l-bricktint);border-color:#D9A99E;border-left-color:var(--l-brick)}
+.fa31-alert.is-tinted .n,.fa31-alert.is-tinted .w{color:var(--l-brick)}
+.fa31-alert.is-tinted .s{color:var(--l-ink)}
+.fa31-alert .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.fa31-alert .acts .fa31-btn{margin-top:8px}
+.fa31-link{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--l-ink);font:800 14.5px var(--l-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fa31-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--l-ink);border-radius:3px;background:var(--l-ink);color:#FFFDF7;font:800 14.5px var(--l-body);cursor:pointer;white-space:nowrap}
+.fa31-btn.q{background:transparent;color:var(--l-ink)}
+.fa31-notice{margin:8px 0 0;padding:9px 11px;background:var(--l-slip);border:1px dashed #7A6A3A;font:600 13.5px/1.4 var(--l-body);color:var(--l-ink)}
+.fa31-notice .fa31-btn{margin-top:7px}
+/* the ledger page and its route */
+.fa31-page{background:var(--l-sheet);border:1px solid var(--l-rule);border-top:3px double var(--l-ink)}
+.fa31-pagehd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px 9px 14px;border-bottom:1px solid var(--l-ink)}
+.fa31-pagehd h2{margin:0;font:400 28px/1.1 var(--l-display);color:var(--l-ink);font-variant-numeric:lining-nums}
+.fa31-pagehd h2 small{display:block;margin-bottom:3px;font:800 11.5px/1.25 var(--l-body);color:var(--l-slate);letter-spacing:.9px;text-transform:uppercase}
+.fa31-pagehd h2 span{font:700 13.5px/1.2 var(--l-body);color:var(--l-slate);white-space:nowrap}
+.fa31-pagehd h2.md{font-size:21px}
+.fa31-stops{list-style:none;margin:0;padding:0}
+.fa31-stops>li{display:grid;grid-template-columns:54px 24px minmax(0,1fr);position:relative}
+.fa31-stops .when{padding:13px 6px 10px 0;text-align:right;font:800 11.5px/1.2 var(--l-body);letter-spacing:.5px;text-transform:uppercase;color:var(--l-ink);border-right:1px solid #D9A99E}
+.fa31-stops .when i{display:block;font-style:normal;font-weight:700;letter-spacing:0;color:var(--l-slate)}
+.fa31-stops .node{position:relative}
+.fa31-stops .node::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--l-ink)}
+.fa31-stops li:first-child .node::before{top:18px}
+.fa31-stops li.end .node::before{bottom:auto;height:22px}
+.fa31-stops .node::after{content:"";position:absolute;left:50%;top:14px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--l-sheet);border:2px solid var(--l-ink)}
+.fa31-stops li.start .node::after{background:var(--l-ink)}
+.fa31-stops li.cleared .node::after{background:var(--l-green);border-color:var(--l-green)}
+.fa31-stops li.end .node::after{display:none}
+.fa31-stops .flag{position:absolute;left:50%;top:6px;margin-left:-1px;width:22px;height:34px}
+.fa31-stops .what{padding:10px 12px 11px 6px;border-bottom:1px solid var(--l-rule);min-width:0}
+.fa31-stops li.end .what{border-bottom:0;padding:10px 10px 12px 6px}
+.fa31-stops .nm{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:800 16px/1.25 var(--l-body);color:var(--l-ink)}
+.fa31-stops li.cleared .nm b,.fa31-line.is-cleared .nm{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--l-green)}
+.fa31-stops .fig{margin-top:1px;font:600 13.5px/1.4 var(--l-body);color:var(--l-slate);font-variant-numeric:tabular-nums}
+.fa31-stops .fig b{color:var(--l-ink);font-weight:800}
+.fa31-more{display:block;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--l-rule);background:var(--l-paper);color:var(--l-ink);font:800 14px var(--l-body);text-decoration:underline;cursor:pointer}
+.fa31-progrow{display:flex;align-items:center;gap:8px;margin:6px 0 3px}
+.fa31-rule{flex:1;height:8px;border:1px solid var(--l-ink);background:var(--l-paper);position:relative;overflow:hidden}
+.fa31-rule i{position:absolute;left:0;top:0;bottom:0;background:var(--l-green);min-width:0}
+.fa31-progrow b{font:800 13.5px var(--l-body);color:var(--l-green);white-space:nowrap}
+.fa31-small{margin:0;font:600 13px/1.4 var(--l-body);color:var(--l-slate)}
+/* check-off controls (route lines, debt lines, month card) */
+.fa31-mk{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:6px;min-height:44px}
+.fa31-paid{font:700 14px/1.3 var(--l-body);color:var(--l-green);font-variant-numeric:tabular-nums}
+.fa31-paid .tick{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:2px;border:2px solid var(--l-green);font-weight:900;font-size:13px;line-height:1;vertical-align:-3px}
+.fa31-due{font:700 13.5px/1.3 var(--l-body);color:var(--l-slate)}
+.fa31-late{font:700 13.5px/1.3 var(--l-body);color:var(--l-brick)}
+.fa31-mkbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 9px;border:1.5px solid var(--l-ink);border-radius:3px;background:var(--l-sheet);color:var(--l-ink);font:800 14px var(--l-body);cursor:pointer;white-space:nowrap}
+.fa31-mkbtn::before{content:"";width:18px;height:18px;border:2px solid var(--l-ink);background:#fff;flex:none}
+.fa31-un{min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--l-slate);font:700 13.5px var(--l-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fa31-stamp{display:inline-block;padding:2px 8px 1px;border:2px solid var(--l-green);border-radius:3px;color:var(--l-green);font:400 15px/1.1 var(--l-display);letter-spacing:2px;text-transform:uppercase;transform:rotate(-5deg);text-decoration:none!important;white-space:nowrap}
+.fa31-stamp small{display:block;font:800 9.5px/1.2 var(--l-body);letter-spacing:1px;text-align:center}
+/* the destination ticket */
+.fa31-ticket{position:relative;background:var(--l-paper);border:1.5px solid var(--l-ink);padding:10px 12px 4px 16px}
+.fa31-ticket::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;border-left:2px dotted var(--l-ink)}
+.fa31-ticket .k{font:800 12px/1.2 var(--l-body);letter-spacing:1.1px;text-transform:uppercase;color:var(--l-slate)}
+.fa31-ticket .big{display:block;margin:2px 0 3px;font:400 44px/1 var(--l-display);color:var(--l-ink);font-variant-numeric:lining-nums}
+.fa31-ticket .big.md{font-size:30px;line-height:1.1}
+.fa31-ticket .sub{margin:0 0 9px;font:600 14.5px/1.4 var(--l-body);color:var(--l-ink)}
+.fa31-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--l-ink);border-bottom:1px solid var(--l-rule)}
+.fa31-three>div{padding:7px 8px 7px 0;min-width:0}
+.fa31-three>div+div{border-left:1px solid var(--l-rule);padding-left:9px}
+.fa31-three b{display:block;font:800 16px/1.2 var(--l-body);color:var(--l-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fa31-ticket .fa31-three{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.55fr)}
+.fa31-three span{display:block;margin-top:1px;font:700 12px/1.25 var(--l-body);color:var(--l-slate)}
+.fa31-slow{margin:8px 0 0;padding-left:22px;position:relative;font:600 13.5px/1.4 var(--l-body);color:var(--l-slate)}
+.fa31-slow::before{content:"";position:absolute;left:0;top:9px;width:16px;border-top:2px dashed var(--l-slate)}
+.fa31-slow b{color:var(--l-ink)}
+/* the kept tools under the page read as ledger notes, not template cards */
+#faa .fa4-side{gap:12px}
+#faa .fa4-card{background:var(--l-sheet);border:1px solid var(--l-rule);border-top:1px solid var(--l-ink);border-radius:0;box-shadow:none;padding:12px 14px}
+#faa .fa4-card h2{font:400 18px/1.2 var(--l-display);letter-spacing:0;text-transform:none;color:var(--l-ink);margin:0 0 8px}
+#faa .fa4-strip,#faa .faa-trust{color:var(--l-slate)}
+#faa .faa-trust{margin-top:4px}
+#faa .faa-btn{border-radius:3px;background:var(--l-ink);color:#FFFDF7}
+#faa .faa-btn.sec,#faa .faa-btn.ghost{background:transparent;color:var(--l-ink);border:1.5px solid var(--l-ink)}
+#faa .faa-pan{border-radius:6px 6px 0 0;border-top:3px double var(--l-ink);background:var(--l-paper)}
+#faa .faa-pan h2{font:400 24px/1.15 var(--l-display);letter-spacing:0}
+#faa .faa-item{border-radius:3px;border:1px solid var(--l-rule);background:var(--l-sheet)}
+#faa .faa-item .ic{display:none}#faa .faa-item{position:relative;padding-right:34px;border-left:4px solid var(--l-ink)}#faa .faa-item::after{content:"\203A";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:22px;line-height:1;color:var(--l-slate)}
+#pane-debts details:not([open])>:not(summary){display:none}
+#faa .faa-toast{bottom:16px}
+html.faa-on #toast{bottom:16px}
+/* mark-a-payment sheet */
+#faa .fa31-f{display:block;margin:0 0 10px;font:800 14px/1.3 var(--l-body);color:var(--l-ink)}
+#faa .fa31-f input{display:block;width:100%;min-height:50px;margin-top:4px;padding:8px 12px;border:1.5px solid #D9C79A;border-radius:3px;background:#FFF4D6;color:#1A1A1A;font:800 20px var(--l-body);font-variant-numeric:tabular-nums}
+#faa .fa31-f input:focus{outline:3px solid var(--l-ink);outline-offset:1px}
+#faa .fa31-sug{margin:-4px 0 10px;font:600 13.5px/1.4 var(--l-body);color:var(--l-slate)}
+#faa .fa31-chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 8px;font:700 14.5px/1.3 var(--l-body);color:var(--l-ink);cursor:pointer}
+#faa .fa31-chk input{width:22px;height:22px;flex:none;accent-color:var(--l-ink)}
+.fa31-does{margin:0 0 12px;padding:9px 11px;background:var(--l-sheet);border:1px solid var(--l-rule);border-left:4px solid var(--l-ink)}
+.fa31-does p{margin:0!important;font:600 13.5px/1.45 var(--l-body)!important;color:var(--l-ink)!important}
+.fa31-does p+p{margin-top:4px!important}
+#faa .fa31-err{margin:0 0 10px;font:800 14px/1.35 var(--l-body);color:var(--l-brick)}
+#faa .fa31-nav2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+/* ---- the tool's pages (Debts, Payments, Compare, Schedule, Budget, Print) ---- */
+html.faa-on .shell{max-width:880px;margin:0 auto;padding:14px 16px 36px;background:transparent;border:0;border-radius:0;box-shadow:none;min-height:0}
+html.faa-on .shell h1{font:400 28px/1.15 var(--l-display);color:var(--l-ink);margin:0 0 6px}
+html.faa-on .shell h2{font:400 19px/1.25 var(--l-display);color:var(--l-ink)}
+html.faa-on .shell .cap{color:var(--l-slate);font-size:13.5px}
+html.faa-on .shell .card{background:var(--l-sheet);border:1px solid var(--l-rule);border-top:1px solid var(--l-ink);border-radius:0}
+html.faa-on .shell .card.hero{background:var(--l-sheet);color:var(--l-ink);border-top:3px double var(--l-ink)}
+html.faa-on .shell .hero .lbl{color:var(--l-slate);font-weight:800;letter-spacing:.3px}
+html.faa-on .shell .hero .big{font:400 36px/1.1 var(--l-display);color:var(--l-ink)}
+html.faa-on .shell .hero .sub{color:var(--l-green);font-weight:700}
+html.faa-on .shell .hkpi{background:transparent;border:0;border-left:2px solid var(--l-rule);border-radius:0;padding:4px 10px}
+html.faa-on .shell .hkpi .kl{color:var(--l-slate);font-weight:700}
+html.faa-on .shell .hkpi .kv{color:var(--l-ink)}
+html.faa-on .shell .btn{border-radius:3px}
+html.faa-on .shell .btn.sec{border-color:#7C8798;background:var(--l-sheet)}
+html.faa-on .shell .tag{border-radius:2px}
+html.faa-on .shell .cmp-card,html.faa-on .shell .det-box,html.faa-on .shell .chart-box,html.faa-on .shell .due-wk,html.faa-on .shell .solver-out{border-radius:3px}
+html.faa-on .shell .ms-pill{border-radius:3px}
+html.faa-on .shell .tag.warn{background:var(--l-slip);color:#5C4A12;border:1px dashed #7A6A3A}
+html.faa-on .shell .prog-fill{background:var(--l-green)}
+html.faa-on .shell .pay-kpi{border-radius:0;background:var(--l-sheet);border-color:var(--l-rule)}
+html.faa-on .shell .chip-btn{border-radius:3px;border-color:#7C8798}
+html.faa-on .shell .chip-btn[aria-pressed="true"]{border-color:var(--l-ink)}
+html.faa-on .shell .row-card[hidden]{display:none!important}
+.fa31-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
+.fa31-ph h1{margin:0!important}
+.fa31-search{margin:0 0 4px}
+.fa31-q{display:block;width:100%;min-height:46px;padding:8px 12px;border:1.5px solid #7C8798;border-radius:3px;background:#fff;color:var(--l-ink);font:600 16px var(--l-body)}
+.fa31-q:focus{outline:3px solid var(--l-ink);outline-offset:1px}
+.fa31-hint{margin:4px 0 10px!important;font:600 13px/1.4 var(--l-body)!important;color:var(--l-slate)!important}
+.fa31-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.fa31-count{margin:0 0 4px!important;padding:6px 0;border-bottom:1px solid var(--l-ink);font:800 13.5px/1.3 var(--l-body)!important;color:var(--l-ink)!important}
+/* a debt as a ledger line */
+#debtList .fa31-line{display:block;padding:12px 0 12px;border-bottom:1px solid var(--l-rule)}
+#debtList .fa31-line:last-child{border-bottom:0}
+.fa31-line .hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.fa31-line .nm{margin:0;font:800 17px/1.25 var(--l-body);color:var(--l-ink)}
+.fa31-line .meta{margin:3px 0 8px;font:600 13.5px/1.4 var(--l-body);color:var(--l-slate)}
+.fa31-line .meta b{color:var(--l-ink)}
+.fa31-line .fa31-three{border-top:1px solid var(--l-rule)}
+.fa31-line .fa31-progrow{margin:8px 0 2px}
+.fa31-line .clr{margin:2px 0 6px;font:600 13.5px/1.4 var(--l-body);color:var(--l-slate)}
+.fa31-line .act-grp{margin-top:6px}
+.fa31-empty{margin:10px 0 4px;font:600 14.5px/1.45 var(--l-body);color:var(--l-slate)}
+/* month check-off card */
+.fa31-monthcard{padding:0!important}
+.fa31-mh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--l-ink)}
+.fa31-mh h2{margin:0!important;text-align:center;font:400 21px/1.15 var(--l-display)!important}
+.fa31-mh h2 small{display:block;font:700 12px/1.2 var(--l-body);color:var(--l-slate)}
+.fa31-mh button{min-height:44px;min-width:64px;padding:0 10px;border:1.5px solid #7C8798;border-radius:3px;background:var(--l-sheet);color:var(--l-ink);font:800 14px var(--l-body);cursor:pointer;white-space:nowrap}
+.fa31-msum{margin:0;padding:10px 14px;border-bottom:1px solid var(--l-rule);font:600 14.5px/1.45 var(--l-body);color:var(--l-ink)}
+.fa31-msum.is-tinted{background:var(--l-bricktint)}
+.fa31-msum b{font-weight:800;font-variant-numeric:tabular-nums}
+.fa31-msum .late{color:var(--l-brick);font-weight:800}
+.fa31-mrows{list-style:none;margin:0;padding:0 14px}
+.fa31-mrows li{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:9px 0 7px;border-bottom:1px solid var(--l-rule)}
+.fa31-mrows .nm{font:800 16px/1.25 var(--l-body);color:var(--l-ink)}
+.fa31-mrows .nm small{display:block;font:600 13px/1.35 var(--l-body);color:var(--l-slate)}
+.fa31-mrows .fa31-mk{margin-top:2px}
+.fa31-mfoot{padding:10px 14px 12px}
+.fa31-year h3{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:10px 0 6px;font:400 17px/1.2 var(--l-display);color:var(--l-ink)}
+.fa31-year h3 span{font:700 13px/1.2 var(--l-body);color:var(--l-slate)}
+.fa31-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--l-ink);border-left:1px solid var(--l-rule)}
+.fa31-cells button{min-height:48px;padding:4px 2px;border:0;border-right:1px solid var(--l-rule);border-bottom:1px solid var(--l-rule);border-radius:0;background:var(--l-sheet);color:var(--l-ink);font:800 13px/1.2 var(--l-body);cursor:pointer}
+.fa31-cells button span{display:block;font:700 11.5px/1.2 var(--l-body);color:var(--l-slate);font-variant-numeric:tabular-nums}
+.fa31-cells button.full span{color:var(--l-green)}
+.fa31-cells button.sel{background:var(--l-ink);color:#FFFDF7}
+.fa31-cells button.sel span{color:#FFFDF7}
+.fa31-cells button.cur{box-shadow:inset 0 -4px 0 var(--l-amber)}
+@media (min-width:700px){.fa31-cells{grid-template-columns:repeat(12,minmax(0,1fr))}.fa31-mrows li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}}
+/* ---- desktop: index tabs down the left edge of the ledger ---- */
+@media screen and (min-width:900px){
+ html.faa-on body,html.faa-on.faa-home body,html.faa-on.faa-det body{padding-left:232px!important}
+ #faa .fa31-rail{position:fixed;left:0;top:0;bottom:0;width:232px;z-index:20;overflow:auto;background:var(--l-ink);padding:24px 0 20px 0}
+ #faa .fa31-brand{padding:0 14px 0 18px;align-items:flex-start}
+ #faa .fa31-brand .n{color:#FFFDF7;font-size:21px}
+ #faa .fa31-brand small{color:#C8D1DC}
+ #faa .fa31-tabs{display:flex;flex-direction:column;gap:5px;margin:26px 0 0;padding:0 0 0 18px;border:0;background:transparent}
+ #faa .fa31-tabs button{justify-content:flex-start;min-height:46px;padding:0 14px 0 16px;border:0;border-radius:6px 0 0 6px;background:rgba(255,255,255,.09);color:#FFFDF7;font-size:15px;text-align:left}
+ #faa .fa31-tabs button[aria-current="page"]{background:var(--l-paper);color:var(--l-ink);margin-left:-8px;padding-left:24px}
+ #faa .fa31-tabs button[aria-current="page"]::after{left:0;right:auto;top:0;bottom:0;width:5px;height:auto}
+ #faa .fa31-tabs button[data-sec="help"]{margin-top:14px}
+ #faa .fa31-tabs button:focus-visible{outline-offset:-3px}
+ #faa .faa-samp{max-width:1040px;margin:22px auto 0;width:calc(100% - 48px)}
+ #faa .faa-homev{max-width:1088px;padding:18px 24px 40px}
+ #faa .fa4-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+ #faa .fa4-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+ #faa .fa4-side{order:0;min-width:0}
+ .fa31-stops>li{grid-template-columns:64px 28px minmax(0,1fr)}
+ .fa31-ticket .big{font-size:52px}
+ html.faa-on .shell{max-width:1040px;padding:22px 24px 48px;margin:0 auto}
+ .fa31-alert .n{font-size:34px}
+}
+@media print{html.faa-on body{padding-left:0!important}}
+</style>
+<script id="fa31-debt-payoff-planner-js">
+/* v31 Debt Payoff Planner: the payoff ledger (Plan page), debt ledger lines with search, chips and a count (Debts page),
+   and the month check-off (Payments page). Reads and writes only through window.__DEBT (the planner's own state and engine).
+   One function, attention(), feeds the Plan page's first card, the month card and the badge on the Payments tab. */
+(function(){
+'use strict';
+var D = document, W = window;
+var SAMPLE_ASOF = '2026-11-30';   // the sample plan is pinned to this date, so its check-off never depends on today's date
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var F = { debts: 'all', q: '', pays: 'all', all: false };
+var selYM = null, lastSample = null, PL = null;
+function A(){ return W.__DEBT; }
+function S(){ return A().getState(); }
+function $(s, r){ return (r || D).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function r2(n){ return Math.round((Number(n) + 1e-12) * 100) / 100; }
+function money(n){ return A().fmt(n); }
+function moneyW(n){ var t = money(n); return /\.00$/.test(t) ? t.slice(0, -3) : t; }   // whole dollars shown without ".00"; never rounded
+function asOf(){ return S().sample ? SAMPLE_ASOF : A().todayISO(); }
+function ymOf(iso){ return String(iso).slice(0, 7); }
+function ymLong(ym){ var p = ym.split('-'); return MONL[+p[1] - 1] + ' ' + p[0]; }
+function ymShort(ym){ var p = ym.split('-'); return MON[+p[1] - 1] + ' ' + p[0]; }
+function monName(ym){ return MONL[+ym.split('-')[1] - 1]; }
+function monAbbr(ym){ return MON[+ym.split('-')[1] - 1]; }
+function dShort(iso){ var p = String(iso).split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]); }
+function dLong(iso){ var p = String(iso).split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0]; }
+function daysIn(ym){ var p = ym.split('-'); return new Date(+p[0], +p[1], 0).getDate(); }
+function payYM(p){ return p.forYM || ymOf(p.date); }
+function plural(n, one, many){ return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+function say(msg, undo){ if (W.FAA && W.FAA.api && W.FAA.api.toast) W.FAA.api.toast(msg, undo || null); else if (A().toast) A().toast(msg, undo || null); }
+
+/* ---------- the month check-off: one row per debt for a month ---------- */
+function monthRows(ym){
+  var st = S(), today = asOf(), cur = ymOf(today), day = +today.slice(8, 10);
+  var pays = (st.payments || []).filter(function(p){ return payYM(p) === ym; });
+  var remind = (st.payments || []).length > 0;   // reminders start once a first payment has been marked
+  var rows = [], last = daysIn(ym);
+  st.debts.forEach(function(d, idx){
+    var mine = pays.filter(function(p){ return p.debtId === d.id; }).sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.id < b.id ? 1 : -1)); });
+    var owed = Number(d.bal) > 0.005;
+    if (!owed && !mine.length) return;
+    var paid = r2(mine.reduce(function(a, p){ return a + (Number(p.amount) || 0); }, 0));
+    var due = d.dueDay ? Math.min(d.dueDay, last) : 0;
+    var late = owed && !mine.length && due > 0 && remind && ym === cur && day > due;
+    rows.push({ d: d, idx: idx, name: d.name, pays: mine, paid: paid, owed: owed, due: due, late: late });
+  });
+  pays.filter(function(p){ return !st.debts.some(function(d){ return d.id === p.debtId; }); }).forEach(function(p){
+    rows.push({ d: null, idx: -1, name: p.debtName, pays: [p], paid: r2(p.amount), owed: false, due: 0, late: false });
+  });
+  return rows;
+}
+/* The one attention count: debts whose due day has passed this month with no payment marked. */
+function attention(){ return monthRows(ymOf(asOf())).filter(function(r){ return r.late; }); }
+function monthTarget(ym, rows){
+  var pl = PL && PL.active;
+  if (pl && !pl.empty && !pl.unpaid) { for (var i = 0; i < pl.schedule.length; i++) if (pl.schedule[i].ym === ym) return { kind: 'plan', amt: pl.schedule[i].paid, focus: pl.schedule[i].focus }; }
+  var mins = r2(rows.reduce(function(a, r){ return a + (r.d ? (Number(r.d.min) || 0) : 0); }, 0));
+  return { kind: 'min', amt: mins, focus: '' };
+}
+function monthSum(ym){
+  var rows = monthRows(ym), marked = rows.filter(function(r){ return r.pays.length; }), paid = r2(rows.reduce(function(a, r){ return a + r.paid; }, 0));
+  return { rows: rows, n: rows.length, marked: marked.length, paid: paid, late: rows.filter(function(r){ return r.late; }), target: monthTarget(ym, rows), count: rows.reduce(function(a, r){ return a + r.pays.length; }, 0) };
+}
+function versusLine(ym, m){
+  if (!m.n) return '';
+  var cur = ymOf(asOf()), t = m.target, diff = r2(m.paid - t.amt), what = t.kind === 'plan' ? 'the plan for the month (' + money(t.amt) + ')' : 'the minimums (' + money(t.amt) + ')';
+  if (t.amt <= 0) return '';
+  if (Math.abs(diff) < 0.005) return t.kind === 'plan' ? 'On plan: equal to ' + what + '.' : 'Covers ' + what + '.';
+  if (diff > 0) return money(diff) + ' more than ' + what + '.';
+  return ym < cur ? money(-diff) + ' under ' + what + '.' : money(-diff) + ' still to mark to reach ' + what + '.';
+}
+function suggest(row, ym, m){
+  var d = row.d, base = r2(Math.min(Number(d.min) || 0, d.bal)), t = m.target;
+  if (t.kind === 'plan' && t.focus && t.focus === d.name) {
+    var others = r2(m.rows.reduce(function(a, r){ return a + (r.d && r.d !== d && r.owed ? Math.min(Number(r.d.min) || 0, r.d.bal) : 0); }, 0));
+    var amt = r2(Math.min(d.bal, Math.max(base, t.amt - others)));
+    if (amt > base + 0.005) return { amt: amt, why: 'Suggested: ' + money(amt) + '. That is your ' + money(t.amt) + ' plan for the month, less ' + money(others) + ' in minimums on your other debts. This is your focus debt.' };
+  }
+  return { amt: base, why: base > 0 ? 'Suggested: the ' + money(base) + ' minimum. Change it to what you paid.' : 'Type what you paid.' };
+}
+function markCtl(row, ym){
+  var mon = monAbbr(ym);
+  if (row.pays.length) {
+    var p = row.pays[0];
+    return '<div class="fa31-mk"><span class="fa31-paid"><span class="tick" aria-hidden="true">✓</span> <b>Paid</b> ' + money(row.paid) + ' · ' + esc(dShort(p.date)) + (row.pays.length > 1 ? ' (' + row.pays.length + ' payments)' : '') + '</span>' +
+      '<button type="button" class="fa31-un" data-fa31-unmark="' + esc(p.id) + '" aria-label="Unmark the ' + esc(monName(ym)) + ' payment for ' + esc(row.name) + '">Unmark</button></div>';
+  }
+  if (!row.owed || !row.d) return '';
+  var lead = row.late ? '<span class="fa31-late"><b>Payment not marked</b> · was due ' + mon + ' ' + row.due + '</span>' : '<span class="fa31-due">' + (row.due ? 'Due ' + mon + ' ' + row.due : 'Not marked yet') + '</span>';
+  return '<div class="fa31-mk">' + lead + '<button type="button" class="fa31-mkbtn" data-fa31-mark="' + esc(row.d.id) + '" data-ym="' + ym + '" aria-label="Mark the ' + esc(monName(ym)) + ' payment for ' + esc(row.name) + ' as paid">Mark ' + mon + ' paid</button></div>';
+}
+function startNotice(id){
+  var st = S(); if (!st.debts.length) return '';
+  var cur = ymOf(asOf()), s = st.startYM, m = monthSum(cur), owedRows = m.rows.filter(function(r){ return r.owed; });
+  var full = owedRows.length > 0 && owedRows.every(function(r){ return r.pays.length; });
+  var to = '';
+  if (s < cur) to = full ? A().addMonthsYM(cur, 1) : cur;
+  else if (s === cur && full) to = A().addMonthsYM(cur, 1);
+  if (!to) return '';
+  var why = s < cur ? 'Your plan start month is ' + ymLong(s) + ', which has passed. The plan always runs from your balances today.' : monName(cur) + ' is fully marked, but your plan still starts in ' + ymLong(s) + ', so it counts ' + monName(cur) + ' twice.';
+  return '<div class="fa31-notice" id="' + (id || 'fa31StartNote') + '">' + esc(why) + '<br><button type="button" class="fa31-btn q" data-fa31-start="' + to + '">Start the plan in ' + esc(ymLong(to)) + '</button></div>';
+}
+
+/* ---------- Plan page ---------- */
+function progress(){
+  var st = S(), orig = 0, curr = 0, cleared = 0;
+  st.debts.forEach(function(d){ orig = r2(orig + Math.max(Number(d.origBal) || 0, Number(d.bal) || 0)); curr = r2(curr + (Number(d.bal) || 0)); if (d.bal <= 0.005) cleared++; });
+  var down = r2(Math.max(0, orig - curr));
+  return { orig: orig, curr: curr, down: down, pct: orig > 0 ? Math.min(100, Math.round(down / orig * 100)) : 0, cleared: cleared, n: st.debts.length };
+}
+function debtProg(d){ var o = Math.max(Number(d.origBal) || 0, Number(d.bal) || 0), down = r2(Math.max(0, o - d.bal)); return { orig: o, down: down, pct: o > 0 ? Math.min(100, Math.round(down / o * 100)) : 0 }; }
+function clearedWhen(d){ var st = S(), ps = (st.payments || []).filter(function(p){ return p.debtId === d.id; }).map(function(p){ return p.date; }).sort(); return ps.length ? ymShort(ymOf(ps[ps.length - 1])) : ''; }
+function routeStops(){
+  // each debt still owed, in the order the active plan clears it
+  var st = S(), pl = PL.active, owed = st.debts.filter(function(d){ return Number(d.bal) > 0; }), used = {}, out = [];
+  if (pl && !pl.empty && !pl.unpaid) {
+    pl.milestones.forEach(function(ms){
+      for (var i = 0; i < owed.length; i++) { var d = owed[i]; if (used[i]) continue; if (String(d.name || '') === ms.name && Math.abs(r2(d.bal) - ms.bal) < 0.005) { used[i] = 1; out.push({ d: d, label: ms.label, mo: ms.paidMo }); return; } }
+    });
+  }
+  owed.forEach(function(d, i){ if (!used[i]) out.push({ d: d, label: '', mo: 0 }); });
+  return out;
+}
+var FLAG = '<svg class="flag" viewBox="0 0 22 34" aria-hidden="true"><path d="M1 1v33" stroke="#1B2A40" stroke-width="2" fill="none"/><path d="M2 2h17l-5 6 5 6H2z" fill="#E79A28" stroke="#1B2A40" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+function planHtml(){
+  var st = S(), today = asOf(), cur = ymOf(today), m = monthSum(cur), late = m.late, h = '';
+  var strat = A().stratLabel(st.strategy), pl = PL.active, mi = PL.mins;
+  /* 1. first card: the one number that needs attention (tinted only when a payment is past its due day and not marked) */
+  if (!st.debts.length) {
+    h += '<section class="fa31-alert" id="fa31Alert" aria-label="Start your ledger"><div class="k">Your ledger is empty</div><div class="row"><b class="n">0</b><span class="w">debts listed</span></div>' +
+      '<p class="s">List each debt once. You get a debt-free date, a route to it, and a check-off for each month’s payments. Nothing leaves this device.</p>' +
+      '<div class="acts"><button type="button" class="fa31-btn" data-a="add">Add a debt</button><button type="button" class="fa31-btn q" data-act="1">Paste or import my debt list</button><button type="button" class="fa31-btn q" data-a="a2try">See the sample plan</button></div></section>';
+    return h;
+  }
+  if (late.length) {
+    var names = late.map(function(r){ return esc(r.name) + ' (due ' + monAbbr(cur) + ' ' + r.due + ')'; });
+    h += '<section class="fa31-alert is-tinted" id="fa31Alert" aria-label="This month’s payments"><div class="k">' + esc(ymLong(cur)) + ' · payments</div>' +
+      '<div class="row"><b class="n">' + late.length + '</b><span class="w">' + (late.length === 1 ? 'Payment not marked' : 'Payments not marked') + '</span></div>' +
+      '<p class="s">' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + '. If you paid, mark it on the line below. If not, this is your reminder.</p>' +
+      '<div class="acts"><button type="button" class="fa31-link" data-fa31-go="payments">Open ' + esc(monName(cur)) + '’s check-off ›</button></div></section>';
+  } else {
+    var next = m.rows.filter(function(r){ return r.owed && !r.pays.length && r.due; }).sort(function(a, b){ return a.due - b.due; })[0];
+    var line = m.n === 0 ? 'Every debt is at ' + money(0).replace(/\.00$/, '') + '. Nothing is due.' : (m.marked === m.n ? money(m.paid) + ' paid in ' + monName(cur) + '. Every payment for the month is marked.' : (m.paid > 0 ? money(m.paid) + ' paid so far. ' : '') + (next ? 'Next due: ' + esc(next.name) + ' on ' + monAbbr(cur) + ' ' + next.due + '.' : 'Mark each payment on its line below as you make it.'));
+    h += '<section class="fa31-alert" id="fa31Alert" aria-label="This month’s payments"><div class="k">' + esc(ymLong(cur)) + ' · payments</div>' +
+      '<div class="row"><b class="n">' + m.marked + ' of ' + m.n + '</b><span class="w">marked as paid</span></div><p class="s">' + line + '</p>' +
+      '<div class="acts"><button type="button" class="fa31-link" data-fa31-go="payments">Open ' + esc(monName(cur)) + '’s check-off ›</button></div></section>';
+  }
+  /* 2. the ledger page: the route */
+  var allPaid = st.debts.every(function(d){ return d.bal <= 0.005; }), planOk = !!(pl && !pl.empty && !pl.unpaid);
+  var pr = progress(), stops = routeStops(), clearedDebts = st.debts.filter(function(d){ return !(Number(d.bal) > 0); });
+  var nextStop = stops[0] && stops[0].label ? stops[0] : null;
+  h += '<section class="fa31-page" id="fa31Route" aria-label="Your payoff route"><div class="fa31-pagehd">' + (allPaid ? '<h2 class="md"><small>Your route to debt-free</small>Every debt is cleared</h2>' : (planOk ? '<h2><small>Your route to debt-free · ' + esc(strat) + '</small><b id="fa31HeadDate" style="font-weight:400">' + esc(pl.endLabel) + '</b> <span>' + pl.months + ' months at ' + esc(A().freqText()) + '</span></h2>' : '<h2 class="md"><small>Your route to debt-free · ' + esc(strat) + '</small>No date yet</h2>')) + '<button type="button" class="fa31-btn" data-a="add">Add a debt</button></div><ol class="fa31-stops">';
+  h += '<li class="stop start"><div class="when">' + (st.sample ? 'Sample' : 'Today') + '<i>' + esc(dShort(today)) + '</i><i>' + today.slice(0, 4) + '</i></div><div class="node"></div><div class="what">' +
+    '<div class="nm"><span id="fa31Owed">' + moneyW(pr.curr) + ' owed</span></div><div class="fig">across ' + plural(st.debts.length - pr.cleared, 'debt') + (pr.cleared ? ' · ' + pr.cleared + ' cleared' : '') + '</div>' +
+    '<div class="fa31-progrow" id="fa31Prog"><div class="fa31-rule" role="img" aria-label="' + pr.pct + ' percent paid down"><i style="width:' + pr.pct + '%"></i></div><b>' + pr.pct + '% of the way</b></div>' +
+    '<p class="fa31-small" id="fa31ProgLine">' + moneyW(pr.down) + ' paid down of ' + moneyW(pr.orig) + ' you started with · ' + pr.cleared + ' of ' + pr.n + ' debt' + (pr.n === 1 ? '' : 's') + ' cleared' + (nextStop ? ' · Next to clear: ' + esc(nextStop.d.name) + ', ' + esc(nextStop.label) : '') + '</p></div></li>';
+  clearedDebts.forEach(function(d){
+    var w = clearedWhen(d);
+    h += '<li class="stop cleared"><div class="when">Done' + (w ? '<i>' + esc(w) + '</i>' : '') + '</div><div class="node"></div><div class="what"><div class="nm"><b>' + esc(d.name) + '</b><span class="fa31-stamp">Paid' + (w ? '<small>' + esc(w) + '</small>' : '') + '</span></div><div class="fig">Balance ' + money(0) + ' · cleared</div></div></li>';
+  });
+  var MAXS = 6, showN = (F.all || stops.length <= MAXS) ? stops.length : MAXS - 1;
+  stops.slice(0, showN).forEach(function(s){
+    var row = m.rows.filter(function(r){ return r.d === s.d; })[0] || { d: s.d, name: s.d.name, pays: [], paid: 0, owed: true, due: 0, late: false };
+    var wl = s.label ? s.label.split(' ') : null;
+    h += '<li class="stop debt' + (row.late ? ' late' : '') + '"><div class="when">' + (wl ? esc(wl[0]) + '<i>' + esc(wl[1] || '') + '</i>' : 'Later') + '</div><div class="node"></div><div class="what"><div class="nm"><b>' + esc(s.d.name) + '</b>' + (s.d.sample ? ' <span class="tag warn">Sample</span>' : '') + '</div>' +
+      '<div class="fig"><b>' + money(s.d.bal) + '</b> left · ' + Number(s.d.apr).toFixed(2) + '% APR' + (s.label ? '' : ' · no clear date yet') + '</div>' + markCtl(row, cur) + '</div></li>';
+  });
+  if (showN < stops.length) h += '<li class="stop"><div class="when"></div><div class="node"></div><div class="what" style="padding:0"><button type="button" class="fa31-more" data-fa31-all="1">Show ' + (stops.length - showN) + ' more debts on the route</button></div></li>';
+  /* the destination */
+  var ans = (W.FAA && W.FAA.answer) ? W.FAA.answer() : { sub: '' };
+  h += '<li class="stop end"><div class="when">' + (pl && !pl.empty && !pl.unpaid ? 'Month<i>' + pl.months + '</i>' : '') + '</div><div class="node">' + FLAG + '</div><div class="what"><div class="fa31-ticket" id="fa31Ticket">';
+  if (st.debts.length && st.debts.every(function(d){ return d.bal <= 0.005; })) {
+    h += '<div class="k">Paid off</div><span class="big md" id="fa31Date">You’re debt-free</span><p class="sub">All ' + plural(st.debts.length, 'debt') + ' are at ' + moneyW(0) + '. Every line is stamped PAID.</p>';
+  } else if (!pl || pl.empty || pl.unpaid) {
+    h += '<div class="k">Budget check needed</div><span class="big md" id="fa31Date">Needs a bigger budget</span><p class="sub">' + esc(ans.sub || 'Raise your monthly budget above your minimums to see a debt-free date.') + '</p><button type="button" class="fa31-btn" data-a="details" data-go="plan">Set my monthly budget</button><p class="fa31-small" style="margin:8px 0 8px">If the minimums are more than you can pay, a free nonprofit credit counselor can help (nfcc.org).</p>';
+  } else {
+    var saved = mi.unpaid ? null : r2(Math.max(0, mi.totalInterest - pl.totalInterest));
+    h += '<div class="k">Debt-free by · ' + esc(strat) + ' plan</div><span class="big" id="fa31Date">' + esc(pl.endLabel) + '</span><p class="sub" id="fa31Sub">' + esc(ans.sub || '') + '</p>' +
+      '<div class="fa31-three"><div><b id="fa31Debt">' + moneyW(pl.totalDebt) + '</b><span>Total debt</span></div><div><b id="fa31Int">' + money(pl.totalInterest) + '</b><span>Interest you’ll pay</span></div><div><b id="fa31N">' + st.debts.length + '</b><span>Debt' + (st.debts.length === 1 ? '' : 's') + '</span></div></div>' +
+      (mi.unpaid ? '<p class="fa31-slow">Paying only the minimums would not clear these debts.</p>' : '<p class="fa31-slow" id="fa31Slow">Paying only the minimums: <b>' + esc(mi.endLabel) + '</b> (' + mi.months + ' months) and <b>' + money(mi.totalInterest) + '</b> in interest. This plan saves <b>' + money(saved) + '</b> of that.</p>') +
+      '<button type="button" class="fa31-link" data-a="details" data-go="plan">Compare all 6 payoff methods ›</button>';
+  }
+  h += '</div></div></li></ol></section>';
+  h += startNotice();
+  return h;
+}
+function ensureHost(){
+  var el = $('#fa31Plan'); if (el) return el;
+  var host = $('#faa .fa4-main') || $('#faa .faa-homev'); if (!host) return null;
+  el = D.createElement('div'); el.id = 'fa31Plan'; host.insertBefore(el, host.firstChild); return el;
+}
+var lastPlan = '';
+function renderPlan(){
+  var el = ensureHost(); if (!el) return;
+  if (el.parentNode && el.parentNode.classList.contains('faa-homev')) { var m = $('#faa .fa4-main'); if (m) m.insertBefore(el, m.firstChild); }
+  var h = planHtml(); if (h === lastPlan && el.firstChild) return; lastPlan = h; el.innerHTML = h;
+}
+
+/* ---------- Debts page ---------- */
+var CHIPS = [['all', 'All'], ['owed', 'Still owed'], ['cleared', 'Cleared'], ['cards', 'Cards'], ['loans', 'Loans and other']];
+function debtMatch(d){
+  var owed = Number(d.bal) > 0.005, f = F.debts;
+  if (f === 'owed' && !owed) return false; if (f === 'cleared' && owed) return false;
+  if (f === 'cards' && d.debtType !== 'card') return false; if (f === 'loans' && d.debtType === 'card') return false;
+  var q = F.q.trim().toLowerCase(); if (!q) return true;
+  var hay = (String(d.name || '') + ' ' + (A().TYPES[d.debtType] || '') + (d.sample ? ' sample' : '')).toLowerCase();
+  return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+}
+function renderDebts(){
+  var st = S(), host = $('#debtList'), chips = $('#fa31DebtChips'), cnt = $('#fa31DebtCount'); if (!host) return;
+  var cur = ymOf(asOf()), m = monthSum(cur), stops = routeStops();
+  if (chips) chips.innerHTML = CHIPS.map(function(c){ return '<button type="button" class="chip-btn" data-fa31-df="' + c[0] + '" aria-pressed="' + (F.debts === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>'; }).join('');
+  var shown = 0, html = st.debts.map(function(d, idx){
+    if (!debtMatch(d)) return ''; shown++;
+    var owed = Number(d.bal) > 0.005, p = debtProg(d), row = m.rows.filter(function(r){ return r.d === d; })[0], stop = stops.filter(function(s){ return s.d === d; })[0];
+    var tags = (d.sample ? ' <span class="tag warn">Sample</span>' : '') + (d.debtType && A().TYPES[d.debtType] ? ' <span class="tag">' + esc(A().TYPES[d.debtType]) + '</span>' : '') +
+      (d.limit > 0 ? ' <span class="tag ' + (Math.round(d.bal / d.limit * 100) <= 10 ? 'util-ok' : (Math.round(d.bal / d.limit * 100) <= 30 ? 'util' : 'util-hi')) + ' num">' + Math.round(d.bal / d.limit * 100) + '% of ' + A().fmt0(d.limit) + ' limit</span>' : '') +
+      (d.promoEndYM ? ' <span class="tag promo">Promo ends ' + esc(d.promoEndYM) + ' → ' + Number(d.promoAfterApr || 0).toFixed(2) + '%</span>' : '');
+    var w = owed ? '' : clearedWhen(d);
+    return '<article class="row-card fa31-line' + (owed ? '' : ' is-cleared') + '" data-debt="' + esc(d.id) + '"><div class="hd"><h3 class="nm">' + esc(d.name) + '</h3>' + (owed ? '' : '<span class="fa31-stamp">Paid' + (w ? '<small>' + esc(w) + '</small>' : '') + '</span>') + tags + '</div>' +
+      '<p class="meta num">APR <b>' + Number(d.apr).toFixed(2) + '%</b> · Minimum <b>' + money(d.min) + '/mo</b>' + (d.dueDay ? ' · Due day <b>' + d.dueDay + '</b>' : '') + (p.orig > d.bal + 0.005 ? ' · Started ' + money(p.orig) : '') + '</p>' +
+      '<div class="fa31-three num"><div><b>' + money(d.bal) + '</b><span>Balance</span></div><div><b>' + money(p.down) + '</b><span>Paid down</span></div><div><b>' + p.pct + '%</b><span>Cleared</span></div></div>' +
+      '<div class="fa31-progrow"><div class="fa31-rule" role="img" aria-label="' + p.pct + ' percent cleared"><i style="width:' + p.pct + '%"></i></div></div>' +
+      (row ? markCtl(row, cur) : '') +
+      (owed ? '<p class="clr">' + (stop && stop.label ? 'On this plan it clears in <b>' + esc(stop.label) + '</b>.' : 'No clear date yet: the plan needs a bigger budget.') + '</p>' : '<p class="clr">Cleared. This line stays in your ledger.</p>') +
+      '<div class="act-grp">' +
+      '<button type="button" class="icon-btn" data-up="' + idx + '" aria-label="Move ' + esc(d.name) + ' up"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button type="button" class="icon-btn" data-dn="' + idx + '" aria-label="Move ' + esc(d.name) + ' down"' + (idx === st.debts.length - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button type="button" class="btn sec" data-editd="' + idx + '" aria-label="Edit ' + esc(d.name) + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Edit</button>' +
+      '<button type="button" class="btn sec" data-deld="' + idx + '" aria-label="Delete ' + esc(d.name) + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Delete</button></div></article>';
+  }).join('');
+  if (!st.debts.length) html = '<p class="fa31-empty">No debts yet. Tap <b>Add a debt</b> above, or fill in the form below.</p>';
+  else if (!shown) html = '<p class="fa31-empty">No debt matches. Clear the search box or tap <b>All</b>.</p>';
+  host.innerHTML = html;
+  if (cnt) cnt.textContent = 'Showing ' + shown + ' of ' + st.debts.length + ' debt' + (st.debts.length === 1 ? '' : 's');
+}
+
+/* ---------- Payments page: the month check-off ---------- */
+function renderMonth(){
+  var el = $('#fa31Month'); if (!el) return;
+  var st = S(), cur = ymOf(asOf());
+  if (lastSample !== !!st.sample) { lastSample = !!st.sample; selYM = cur; }
+  if (!selYM) selYM = cur;
+  var ym = selYM, m = monthSum(ym), prev = A().addMonthsYM(ym, -1), next = A().addMonthsYM(ym, 1), h = '';
+  h += '<div class="fa31-mh"><button type="button" data-fa31-ym="' + prev + '" aria-label="Previous month, ' + esc(ymLong(prev)) + '">‹ ' + monAbbr(prev) + '</button><h2 id="fa31MonthH">' + esc(ymLong(ym)) + '<small>' + (ym === cur ? (st.sample ? 'Sample month, set on ' + esc(dLong(asOf())) : 'This month') : (ym < cur ? 'A past month' : 'A month ahead')) + '</small></h2><button type="button" data-fa31-ym="' + next + '" aria-label="Next month, ' + esc(ymLong(next)) + '">' + monAbbr(next) + ' ›</button></div>';
+  if (!st.debts.length) { el.innerHTML = h + '<p class="fa31-msum">No debts yet. Add a debt on the <b>Debts</b> page, then come back to check off each month’s payments.</p>'; return; }
+  var vs = versusLine(ym, m);
+  h += '<p class="fa31-msum' + (m.late.length ? ' is-tinted' : '') + '" id="fa31MonthSum"><b>' + m.marked + ' of ' + m.n + '</b> payments marked · <b>' + money(m.paid) + '</b> paid' + (m.late.length ? ' · <span class="late">' + m.late.length + ' not marked past ' + (m.late.length === 1 ? 'its' : 'their') + ' due day</span>' : '') + (vs ? '<br>' + esc(vs) : '') + '</p>';
+  if (!m.n) h += '<p class="fa31-msum">Nothing to mark: every debt is at ' + moneyW(0) + '.</p>';
+  h += '<ul class="fa31-mrows">' + m.rows.map(function(r){
+    var sub = r.d ? ('Minimum ' + money(r.d.min) + (r.due ? ' · due day ' + r.d.dueDay : '') + (m.target.kind === 'plan' && m.target.focus === r.name && r.owed ? ' · focus debt this month' : '')) : 'This debt is no longer in your list';
+    return '<li' + (r.late ? ' class="late"' : '') + '><div class="nm">' + esc(r.name) + (r.d && r.d.sample ? ' <span class="tag warn">Sample</span>' : '') + '<small>' + sub + '</small></div>' + markCtl(r, ym) + '</li>';
+  }).join('') + '</ul><div class="fa31-mfoot">';
+  if (ym !== cur) h += '<button type="button" class="fa31-btn q" data-fa31-ym="' + cur + '">Back to ' + esc(ymLong(cur)) + '</button>';
+  h += startNotice('fa31StartNote2');
+  /* the year at a glance */
+  var y = ym.slice(0, 4), ytot = 0, ycnt = 0, cells = '';
+  for (var i = 1; i <= 12; i++) {
+    var k = y + '-' + (i < 10 ? '0' : '') + i, s = monthSum(k); ytot = r2(ytot + s.paid); ycnt += s.count;
+    var word = !s.marked ? 'none' : s.marked + ' of ' + s.n;
+    cells += '<button type="button" class="' + (k === ym ? 'sel ' : '') + (k === cur ? 'cur ' : '') + (s.marked && s.marked === s.n ? 'full' : '') + '" data-fa31-ym="' + k + '" aria-label="' + MONL[i - 1] + ' ' + y + ': ' + (s.marked ? s.marked + ' of ' + s.n + ' payments marked, ' + money(s.paid) : 'none marked') + '"' + (k === ym ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + MON[i - 1] + '<span>' + word + '</span></button>';
+  }
+  h += '<div class="fa31-year"><h3>' + y + ' at a glance<span id="fa31YearSum">' + money(ytot) + ' marked in ' + plural(ycnt, 'payment') + '</span></h3><div class="fa31-cells">' + cells + '</div></div>';
+  h += '<div class="fa31-does" style="margin:12px 0 0"><p><b>What marking does:</b> adds the payment to your log and lowers that debt’s balance, so your plan re-figures from the new balance and the debt-free date can move.</p><p><b>What it does not do:</b> move any money, or change your budget, rates or minimums. Interest your lender adds is not counted, so when a statement arrives, edit the debt’s balance to match it.</p></div></div>';
+  el.innerHTML = h;
+}
+var PCHIPS = [['all', 'All'], ['month', 'This month'], ['applied', 'Balance lowered'], ['log', 'Log only']];
+function renderPayFilter(){
+  var st = S(), chips = $('#fa31PayChips'), cnt = $('#fa31PayCount'), list = $('#payList'); if (!list) return;
+  var cur = ymOf(asOf()), byId = {}; (st.payments || []).forEach(function(p){ byId[p.id] = p; });
+  if (chips) chips.innerHTML = PCHIPS.map(function(c){ return '<button type="button" class="chip-btn" data-fa31-pf="' + c[0] + '" aria-pressed="' + (F.pays === c[0] ? 'true' : 'false') + '">' + (c[0] === 'month' ? esc(ymShort(cur)) : c[1]) + '</button>'; }).join('');
+  var shown = 0, total = (st.payments || []).length;
+  $$('.row-card', list).forEach(function(row){
+    var b = $('[data-editp]', row), p = b ? byId[b.getAttribute('data-editp')] : null, ok = true;
+    if (p) { if (F.pays === 'month') ok = payYM(p) === cur; else if (F.pays === 'applied') ok = !!p.applied; else if (F.pays === 'log') ok = !p.applied; }
+    row.hidden = !ok; if (ok) shown++;
+  });
+  var note = $('#fa31PayNone', list.parentNode);
+  if (total && !shown) { if (!note) { note = D.createElement('p'); note.id = 'fa31PayNone'; note.className = 'fa31-empty'; note.textContent = 'No payment matches. Tap All.'; list.parentNode.appendChild(note); } }
+  else if (note) note.remove();
+  if (cnt) cnt.textContent = 'Showing ' + shown + ' of ' + total + ' payment' + (total === 1 ? '' : 's');
+}
+
+/* ---------- navigation state and the badge ---------- */
+function section(){
+  var v = (W.FAA && W.FAA.view) ? W.FAA.view() : (D.documentElement.classList.contains('faa-det') ? 'details' : 'home');
+  if (v === 'home') return 'home';
+  var p = $('.pane.active'); return p ? p.id.replace(/^pane-/, '') : 'plan';
+}
+function syncNav(){
+  var sec = section();
+  $$('#faa .fa31-tabs button[data-sec]').forEach(function(b){ if (b.getAttribute('data-sec') === sec && !b.hidden) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  var pb = $('#faa .fa31-tabs button[data-sec="payments"]'); if (!pb) return;
+  var n = W.__DEBT ? attention().length : 0, bd = $('.fa31-badge', pb);
+  if (n > 0) { if (!bd) { bd = D.createElement('span'); bd.className = 'fa31-badge'; pb.appendChild(bd); } bd.textContent = String(n); bd.setAttribute('aria-label', n + (n === 1 ? ' payment not marked' : ' payments not marked')); }
+  else if (bd) bd.remove();
+}
+function syncSlip(){ var sl = $('#faa .faa-samp'); if (sl && W.__DEBT) sl.hidden = !S().sample; }
+
+/* ---------- the mark-a-payment sheet ---------- */
+function openMark(debtId, ym){
+  var st = S(), d = st.debts.filter(function(x){ return x.id === debtId; })[0]; if (!d || !W.FAA) return;
+  $$('.faa-toast').forEach(function(t){ if (t.parentNode) t.parentNode.removeChild(t); });   // an earlier message must not sit over the sheet's buttons
+  var m = monthSum(ym), row = m.rows.filter(function(r){ return r.d === d; })[0] || { d: d, name: d.name, owed: true, pays: [] }, sg = suggest(row, ym, m), today = asOf();
+  var dt = ymOf(today) === ym ? today : (ym < ymOf(today) ? ym + '-' + (daysIn(ym) < 10 ? '0' : '') + daysIn(ym) : today);
+  W.FAA.openSheet('<h2>Mark a payment</h2><p><b>' + esc(d.name) + '</b> · counts for ' + esc(ymLong(ym)) + '</p>' +
+    '<label class="fa31-f" for="fa31MkAmt">Amount you paid<input id="fa31MkAmt" inputmode="decimal" autocomplete="off" value="' + (sg.amt > 0 ? sg.amt.toFixed(2) : '') + '"></label>' +
+    '<p class="fa31-sug">' + esc(sg.why) + '</p>' +
+    '<label class="fa31-f" for="fa31MkDate">Date you paid<input id="fa31MkDate" type="date" value="' + dt + '"></label>' +
+    '<label class="fa31-chk"><input type="checkbox" id="fa31MkApply" checked><span>Lower the balance of ' + esc(d.name) + ' by this amount</span></label>' +
+    '<div class="fa31-does"><p><b>What this does:</b> adds the payment to your log and lowers the balance, so your plan re-figures from the new balance.</p><p><b>What it does not do:</b> move any money, or change your budget, rates or minimums.</p></div>' +
+    '<p class="fa31-err" id="fa31MkErr" role="alert" hidden></p>' +
+    '<div class="fa31-nav2"><button type="button" class="faa-btn ghost" data-a="close">Cancel</button><button type="button" class="faa-btn" id="fa31MkSave" data-debt="' + esc(d.id) + '" data-ym="' + ym + '">Mark as paid</button></div>', 'Mark a payment');
+  var a = $('#fa31MkAmt'); if (a) { try { a.focus(); a.select(); } catch(e){} a.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); saveMark(); } }); }
+}
+function saveMark(){
+  var b = $('#fa31MkSave'), err = $('#fa31MkErr'); if (!b) return;
+  var raw = String(($('#fa31MkAmt') || {}).value || '').trim().replace(/^[^\dA-Za-z.]+/, '').replace(/[^\dA-Za-z.]+$/, '').replace(/,(?=\d{3}(\D|$))/g, '');
+  var fail = function(t){ if (err) { err.textContent = t; err.hidden = false; } };
+  if (!/^(\d+(\.\d{1,2})?|\.\d{1,2})$/.test(raw) || !(parseFloat(raw) > 0)) return fail('Type the amount as a number above 0, like 25 or 25.50.');
+  var dt = ($('#fa31MkDate') || {}).value || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return fail('Pick the date you paid.');
+  var apply = !!($('#fa31MkApply') || {}).checked, ym = b.getAttribute('data-ym');
+  var r = A().logPayment({ debtId: b.getAttribute('data-debt'), amount: raw, date: dt, forYM: ym, apply: apply, note: monName(ym) + ' payment' });
+  if (!r.ok) return fail(r.msg || 'That did not save. Check the amount.');
+  W.FAA.closeSheet();
+  say(r.paidOff ? 'Paid off ' + r.name + '. Its line is stamped PAID.' : (apply ? 'Marked. ' + r.name + ' is now ' + money(r.bal) + ', and your plan re-figured.' : 'Marked in your log. The balance did not change.'), function(){ r.undo(); say('Payment unmarked.'); });
+}
+
+/* ---------- events ---------- */
+function onClick(e){
+  var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+  var root = $('#faa'), v;
+  if (b.hasAttribute('data-fa31-mark')) { openMark(b.getAttribute('data-fa31-mark'), b.getAttribute('data-ym')); return; }
+  if (b.id === 'fa31MkSave') { saveMark(); return; }
+  if (b.hasAttribute('data-fa31-unmark')) {
+    var r = A().removePayment(b.getAttribute('data-fa31-unmark'));
+    if (r.ok) say('Payment unmarked' + (r.addedBack ? ' and added back to the balance of ' + r.name + '.' : '.'), function(){ r.undo(); say('Payment marked again.'); });
+    return;
+  }
+  if (b.hasAttribute('data-fa31-start')) { v = b.getAttribute('data-fa31-start'); var rs = A().setStart(v); if (rs.ok) say('Your plan now starts in ' + ymLong(v) + '.', function(){ rs.undo(); say('Plan start month put back.'); }); return; }
+  if (b.hasAttribute('data-fa31-ym')) { selYM = b.getAttribute('data-fa31-ym'); renderMonth(); var hh = $('#fa31MonthH'); if (hh && b.closest('.fa31-cells, .fa31-mfoot')) { try { hh.scrollIntoView({ block: 'nearest' }); } catch(x){} } return; }
+  if (b.hasAttribute('data-fa31-df')) { F.debts = b.getAttribute('data-fa31-df'); renderDebts(); return; }
+  if (b.hasAttribute('data-fa31-pf')) { F.pays = b.getAttribute('data-fa31-pf'); renderPayFilter(); return; }
+  if (b.hasAttribute('data-fa31-all')) { F.all = true; lastPlan = ''; renderPlan(); return; }
+  if (b.hasAttribute('data-fa31-go')) { if (W.FAA) W.FAA.show('details', b.getAttribute('data-fa31-go')); setTimeout(syncNav, 0); return; }
+  if (b.getAttribute('data-a') === 'add' && root && !root.contains(b)) { if (W.FAA) W.FAA.addSheet(); return; }
+  if (b.hasAttribute('data-tab') && b.closest('.fa31-tabs')) { if (W.FAA && W.FAA.view() !== 'details') W.FAA.show('details'); try { W.scrollTo(0, 0); } catch(x){} }
+  setTimeout(syncNav, 0);
+}
+function after(){
+  if (!W.__DEBT) return;
+  PL = A().plans();
+  renderPlan(); renderDebts(); renderMonth(); renderPayFilter(); syncSlip(); syncNav();
+}
+W.FA31D = { after: after, attention: function(){ return attention().length; }, monthSum: monthSum, asOf: asOf, section: section, SAMPLE_ASOF: SAMPLE_ASOF };
+D.addEventListener('click', onClick);
+D.addEventListener('input', function(e){ if (e.target && e.target.id === 'fa31DebtQ') { F.q = e.target.value; renderDebts(); } });
+function boot(tries){
+  if (!$('#faa') || !W.FAA || !W.__DEBT) { if (tries < 200) setTimeout(function(){ boot(tries + 1); }, 25); return; }
+  after();
+  new MutationObserver(function(){ syncNav(); }).observe(D.documentElement, { attributes: true, attributeFilter: ['class'] });
+  // the shell re-reads the answer after a change; keep the ledger in step with it (the "(rounded)" sentence comes from there)
+  setTimeout(function(){ lastPlan = ''; after(); }, 400);
+  setTimeout(function(){ lastPlan = ''; after(); }, 1400);
+}
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ boot(0); }, 0); }); else setTimeout(function(){ boot(0); }, 0);
 })();
 </script>
 </body>
