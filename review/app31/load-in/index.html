@@ -952,14 +952,16 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         </div>
       </div>
       <div class="ics-row no-print" id="icsRow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper)">
-        <label class="field" style="margin:0"><span class="l">Call date</span><span class="inp-wrap"><input type="date" id="icsDate"></span></label>
-        <label class="field" style="margin:0"><span class="l">Call time</span><span class="inp-wrap"><input type="time" id="icsTime" value="06:00"></span></label>
         <label class="field" style="margin:0"><span class="l">Alarm before call</span><span class="inp-wrap"><select id="icsAlarm"><option value="30">30 min</option><option value="60" selected>1 hour</option><option value="90">90 min</option><option value="120">2 hours</option></select></span></label>
         <button type="button" class="btn" id="icsBtn" style="align-self:end;min-height:44px;grid-column:1/-1">Add to my calendar (.ics)</button>
-        <p class="cap" style="grid-column:1/-1;margin:0">Makes a calendar file for the call shown below (venue, lead, phone, parking, radio, dress code) with an alarm. Open it to add the call to your phone calendar.</p>
+        <p class="cap" style="grid-column:1/-1;margin:0">Makes a calendar file for the call shown below (date, time, venue, lead, phone, parking, radio, dress code) with an alarm. Set the call date and time first. Open the file to add the call to your phone calendar.</p>
       </div>
       <p class="cap" style="margin:0 0 10px">Keep multiple gigs on this phone. Switch between venues or copy a repeat venue for a new date.</p>
-      <div id="callsList"></div>
+      <div data-fa31-list="calls"><!-- v31 -->
+        <div class="chips fa31-chips" role="group" aria-label="Show saved calls"><button type="button" class="chip-btn" data-fa31callf="All" aria-pressed="true">All</button><button type="button" class="chip-btn" data-fa31callf="Upcoming" aria-pressed="false">Upcoming</button><button type="button" class="chip-btn" data-fa31callf="Past" aria-pressed="false">Past</button></div>
+        <p class="fa31-count" id="fa31CallsCount" aria-live="polite"></p>
+        <div id="callsList"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -967,7 +969,11 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
       <div class="grid2">
         <label class="field"><span class="l">Venue / hotel &amp; room</span><span class="inp-wrap"><input id="cVenue" placeholder="e.g. Grand Ballroom B"></span></label>
         <label class="field"><span class="l">Venue address</span><span class="inp-wrap"><input id="cAddress" autocomplete="street-address" placeholder="e.g. 100 Harbor Way, Baltimore MD"></span></label><!-- v30: address for maps and the calendar file -->
-        <label class="field"><span class="l">Call time &amp; date</span><span class="inp-wrap"><input id="cTime" placeholder="e.g. 6:00 AM · Tue"></span></label>
+        <!-- v31: one date and one time. The weekday is worked out from the date; the old free-text field is kept only as the worked-out text. -->
+        <label class="field"><span class="l">Call date</span><span class="inp-wrap"><input type="date" id="icsDate"></span></label>
+        <label class="field"><span class="l">Call time</span><span class="inp-wrap"><input type="time" id="icsTime"></span></label>
+        <input type="hidden" id="cTime">
+        <p class="fa31-when" id="fa31WhenLine" aria-live="polite"></p>
         <label class="field"><span class="l">Doors / show time</span><span class="inp-wrap"><input id="cDoors" placeholder="e.g. Doors 8:30 AM · Show 9:00 AM"></span></label>
         <label class="field"><span class="l">Lead / PM name</span><span class="inp-wrap"><input id="cLead" placeholder="Learn &amp; use their name"></span></label>
         <label class="field"><span class="l">Lead phone</span><span class="inp-wrap"><input id="cPhone" type="tel" inputmode="tel" placeholder="e.g. 555-0148"></span></label>
@@ -1015,7 +1021,12 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <h2 style="margin:0">Show phases (<span class="h-num" id="chkProg">0/16</span>)</h2>
         <button type="button" class="btn sec" id="resetChkBtn" style="min-height:44px;padding:0 12px;font-size:13.5px">Reset checks</button>
       </div>
-      <div id="checklistBox"></div>
+      <div data-fa31-list="check"><!-- v31 -->
+        <p class="fa31-attn" id="fa31ChkAttn" aria-live="polite"></p>
+        <div class="fa31-chips fa31-phases" role="tablist" aria-label="Show one part of the day"><button type="button" role="tab" class="chip-btn" data-fa31phase="All" aria-selected="true">All steps</button><button type="button" role="tab" class="chip-btn" data-fa31phase="Night Before" aria-selected="false">Night before</button><button type="button" role="tab" class="chip-btn" data-fa31phase="Arrival" aria-selected="false">Arrival</button><button type="button" role="tab" class="chip-btn" data-fa31phase="During" aria-selected="false">During</button><button type="button" role="tab" class="chip-btn" data-fa31phase="Strike &amp; Load-Out" aria-selected="false">Strike</button></div>
+        <p class="fa31-count" id="fa31ChkCount" aria-live="polite"></p>
+        <div id="checklistBox"></div>
+      </div>
       <form id="customChkForm" class="mini-form">
         <div id="customChkTitle" style="font-size:13.5px;font-weight:700;color:var(--brand)">Add your own checklist step</div>
         <div class="mini-grid">
@@ -1060,12 +1071,17 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <button type="button" class="btn xs" id="logCurrentCallBtn">Log current call</button>
         <button type="button" class="btn sec xs" id="exportGigCsvBtn">Export CSV</button>
         <button type="button" class="btn sec xs" id="printGigLogBtn">Print gig log</button>
-        <button type="button" class="btn sec xs" id="fa30TsBtn">Timesheet: print or share</button><!-- v30 -->
+        <button type="button" class="btn sec xs" id="fa30TsBtn">Timesheet: PDF, print or share</button><!-- v30 -->
         <button type="button" class="btn sec xs" id="fa30GiBtn">Import gigs (CSV or paste)</button><!-- v30 -->
       </div>
       <div id="fa30GigSum" class="fa30-sum" aria-live="polite"></div><!-- v30: year totals and what is still owed -->
       <div class="chart-wrap" id="gigChartsBox" aria-label="Gig log and schedule charts"></div>
-      <div id="gigList"></div>
+      <div data-fa31-list="gigs"><!-- v31 -->
+        <p class="fa31-attn" id="fa31OweLine" aria-live="polite"></p>
+        <div class="chips fa31-chips" role="group" aria-label="Show gigs"><button type="button" class="chip-btn" data-fa31gigf="All" aria-pressed="true">All</button><button type="button" class="chip-btn" data-fa31gigf="Not paid yet" aria-pressed="false">Not paid yet</button><button type="button" class="chip-btn" data-fa31gigf="Paid" aria-pressed="false">Paid</button></div>
+        <p class="fa31-count" id="fa31GigCount" aria-live="polite"></p>
+        <div id="gigList"></div>
+      </div>
       <form id="gigForm" class="mini-form">
         <div id="gigFormTitle" style="font-size:13.5px;font-weight:700;color:var(--brand)">Log a completed call</div>
         <div class="mini-grid">
@@ -1224,7 +1240,8 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <h2 style="margin:0">Crew glossary (<span class="h-num" id="glossCount">66</span> terms)</h2>
         <button type="button" class="btn sec xs" id="printGlossBtn">Print glossary</button>
       </div>
-      <div class="chips" id="glossCats" role="group" aria-label="Filter glossary by department">
+      <div data-fa31-list="gloss"><!-- v31 -->
+      <div class="chips fa31-chips" id="glossCats" role="group" aria-label="Filter glossary by department">
         <button type="button" class="chip-btn" data-gcat="All" aria-pressed="true">All</button>
         <button type="button" class="chip-btn" data-gcat="Audio" aria-pressed="false">Audio</button>
         <button type="button" class="chip-btn" data-gcat="Video" aria-pressed="false">Video</button>
@@ -1232,8 +1249,11 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <button type="button" class="chip-btn" data-gcat="Stage" aria-pressed="false">Stage</button>
         <button type="button" class="chip-btn" data-gcat="Show Call" aria-pressed="false">Show Call</button>
       </div>
-      <label class="field"><span class="l">Filter terms</span><span class="inp-wrap"><input id="gSearch" placeholder="Type e.g. DMX, FOH, DI box, lav, throw..."></span></label>
+      <label class="field"><span class="l">Search the glossary</span><span class="inp-wrap"><input id="gSearch" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search the glossary" placeholder="e.g. DMX, FOH, DI box, lav, throw"></span></label>
+      <p class="fa31-hint">Searches the word, its meaning and its department. 73 crew words in all.</p>
+      <p class="fa31-count" id="fa31GlossCount" aria-live="polite"></p>
       <div id="glossList" style="margin-top:8px"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -1493,6 +1513,34 @@ function allChecks(){
   return CHECKS.concat(Array.isArray(state.customChecks) ? state.customChecks : []);
 }
 
+/* ===== v31 (fa31-load-in), part A: the call's date and time are the one source of truth. The weekday is always worked out from the date, never typed. ===== */
+var FA31_ASOF = "2026-12-01"; /* v31: the made-up sample call day is pinned to this date and says so on screen */
+var FA31_SAMPLE = { "sc-1": ["2026-12-02", "06:00"], "sc-2": ["2026-12-04", "07:00"] };
+var FA31_DL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var FA31_MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fa31D(d){ var s = String(d || "").slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null; var x = new Date(s + "T12:00:00"); return isNaN(x) ? null : x; }
+function fa31Dow(d, long){ var x = fa31D(d); return x ? (long ? FA31_DL[x.getDay()] : FA31_DL[x.getDay()].slice(0, 3)) : ""; }
+/* "Wed Dec 2", or "Wed Dec 2, 2026" with the year */
+function fa31DateText(d, year){ var x = fa31D(d); if (!x) return ""; return fa31Dow(d) + " " + FA31_MN[x.getMonth()] + " " + x.getDate() + (year ? ", " + x.getFullYear() : ""); }
+function fa31Days(d, ref){ var a = fa31D(d), b = fa31D(ref || todayIso()); return (a && b) ? Math.round((a - b) / 864e5) : null; }
+/* "Today, Tue Dec 1" / "Tomorrow, Wed Dec 2" / "Sat Dec 5" (a sample call always shows its full pinned date) */
+function fa31DayLine(d, sample){ if (!fa31D(d)) return ""; if (sample) return fa31DateText(d, true); var n = fa31Days(d), yr = String(d).slice(0, 4) !== todayIso().slice(0, 4); return (n === 0 ? "Today, " : (n === 1 ? "Tomorrow, " : "")) + fa31DateText(d, yr); }
+/* the text kept in call.time: "6:00 AM · Wed Dec 2" */
+function fa31WhenText(c){ c = c || {}; var a = []; if (c.callClock) a.push(fa30T12(c.callClock)); if (fa31D(c.callDate)) a.push(fa31DateText(c.callDate, String(c.callDate).slice(0, 4) !== todayIso().slice(0, 4))); return a.join(" · "); }
+/* "Wednesday, Dec 2, 2026 at 6:00 AM" for cards, summaries and the calendar file. With no date it is the time alone. */
+function fa31Long(c){ c = c || {}; var x = fa31D(c.callDate); if (!x) return c.callClock ? fa30T12(c.callClock) + " (date not set)" : (c.time ? c.time + " (date not set)" : ""); return FA31_DL[x.getDay()] + ", " + FA31_MN[x.getMonth()] + " " + x.getDate() + ", " + x.getFullYear() + (c.callClock ? " at " + fa30T12(c.callClock) : ""); }
+/* keeps call.time in step with the date and time. Returns true when something changed. */
+function fa31Norm(c){ if (!c) return false; var was = String(c.time || "") + "|" + String(c.callClock || "") + "|" + String(c.callDate || "");
+  if (c.callDate && !fa31D(c.callDate)) c.callDate = "";
+  if (c.callClock && !/^\d{2}:\d{2}$/.test(c.callClock)) c.callClock = "";
+  if (c.callDate) c.time = fa31WhenText(c);
+  return was !== String(c.time || "") + "|" + String(c.callClock || "") + "|" + String(c.callDate || ""); }
+/* one-time step for calls saved before v31: the typed text was what Home showed, so its clock time wins over the old default; the sample gets its pinned dates */
+function fa31Migrate(st){ var fix = function(c, sid){ if (!c) return; if (sid && FA31_SAMPLE[sid] && !c.callDate) { c.callDate = FA31_SAMPLE[sid][0]; c.callClock = FA31_SAMPLE[sid][1]; }
+    if (!c.v31) { if (!sid && c.time) { var g = fa30Time(c.time); if (g) c.callClock = g; } if (callHasData(c) || c.callDate) c.v31 = 1; } fa31Norm(c); };
+  var act = null; (st.calls || []).forEach(function(it){ if (it.id === st.activeCallId) act = it; fix(it.call, it.sample ? it.id : ""); });
+  fix(st.call, act && act.sample ? act.id : ""); }
+
 function defaultState(){
   return {
     sample:false,
@@ -1513,7 +1561,7 @@ function defaultState(){
 function sampleState(){
   var call1 = {
     venue:"Harbor Hotel — Ballroom B (Sample)",
-    time:"6:00 AM · Wed",
+    time:"6:00 AM · Wed Dec 2", callDate:"2026-12-02", callClock:"06:00", /* v31: the sample has a real date, so its weekday is worked out, not typed */
     doors:"Doors 8:30 AM · Show 9:00 AM",
     lead:"Jordan (L1 / Lead)",
     phone:"555-0148",
@@ -1524,7 +1572,7 @@ function sampleState(){
   };
   var call2 = {
     venue:"Civic Center — Hall A (Sample)",
-    time:"7:00 AM · Fri",
+    time:"7:00 AM · Fri Dec 4", callDate:"2026-12-04", callClock:"07:00",
     doors:"Doors 9:30 AM · Show 10:00 AM",
     lead:"Sam (A1 / Lead)",
     phone:"555-0192",
@@ -1547,11 +1595,12 @@ function sampleState(){
     { id:"ss2d", name:"Audio strike", mins:60, note:"Count all mics & packs before closing case", sample:true }
   ];
   var gigSample = [
-    { id:"sg1", date:"2026-11-18", venue:"Harbor Hotel — Ballroom B (Sample)", dept:"Lighting", role:"L2 Assist", hours:9, lead:"Jordan", note:"North dock ID check; 5-pin DMX washes", sample:true },
-    { id:"sg2", date:"2026-10-24", venue:"Civic Center — Hall A (Sample)", dept:"Audio", role:"A2 Assist", hours:10, lead:"Sam", note:"6 wireless lavs + 2 handheld spares", sample:true },
-    { id:"sg3", date:"2026-10-08", venue:"Metro Conference Center (Sample)", dept:"Breakout GAV", role:"Breakout Tech", hours:8, lead:"Dana", note:"3 breakout rooms, USB-C laptop adapters", sample:true },
-    { id:"sg4", date:"2026-09-19", venue:"Riverfront Pavilion (Sample)", dept:"Stagehand", role:"Load-In / Strike", hours:6.5, lead:"Chris", note:"2-truck push, over-under feeder/signal wrap", sample:true }
+    { id:"sg1", date:"2026-11-18", venue:"Harbor Hotel — Ballroom B (Sample)", dept:"Lighting", role:"L2 Assist", hours:9, pay:315, company:"Harbor AV Staffing (Sample)", miles:34, paid:false, lead:"Jordan", note:"North dock ID check; 5-pin DMX washes", sample:true },
+    { id:"sg2", date:"2026-10-24", venue:"Civic Center — Hall A (Sample)", dept:"Audio", role:"A2 Assist", hours:10, pay:350, company:"Civic Crew Co (Sample)", paid:false, lead:"Sam", note:"6 wireless lavs + 2 handheld spares", sample:true },
+    { id:"sg3", date:"2026-10-08", venue:"Metro Conference Center (Sample)", dept:"Breakout GAV", role:"Breakout Tech", hours:8, pay:280, company:"Harbor AV Staffing (Sample)", paid:true, lead:"Dana", note:"3 breakout rooms, USB-C laptop adapters", sample:true },
+    { id:"sg4", date:"2026-09-19", venue:"Riverfront Pavilion (Sample)", dept:"Stagehand", role:"Load-In / Strike", hours:6.5, pay:195, company:"Riverfront Events (Sample)", miles:22, paid:true, lead:"Chris", note:"2-truck push, over-under feeder/signal wrap", sample:true }
   ];
+  fa31Norm(call1); fa31Norm(call2); /* v31 */
   return {
     sample:true,
     prevCall:null, prevChecks:null, prevLoopDone:null,
@@ -1621,6 +1670,7 @@ function loadState(){
         if (!st.checks || typeof st.checks !== "object") st.checks = {};
         if (!st.loopDone || typeof st.loopDone !== "object") st.loopDone = {};
         if (typeof st.scheduleStart !== "string" || !/^\d{2}:\d{2}$/.test(st.scheduleStart)) st.scheduleStart = "06:00";
+        try { fa31Migrate(st); } catch(e31){} /* v31 */
         return st;
       }
     }
@@ -1652,8 +1702,11 @@ window.__LI28 = { pick: fa28Pick, yieldHero: function(){ var act = state.activeC
 function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e){} }
 
 /* v25: the call's date and time (from the calendar row) are saved with the call, so backups and restores keep them (Muse load-in #2) */
-function v25CallDate(){ var d = document.getElementById("icsDate"), t = document.getElementById("icsTime"); if (state && state.call) { if (d && d.value && d.dataset.auto !== "1") state.call.callDate = d.value; /* v30: a date the app filled in by itself is not saved as the call's date */ if (t && t.value) state.call.callClock = t.value; } }
-document.addEventListener("change", function(e){ if (e.target && (e.target.id === "icsDate" || e.target.id === "icsTime")) { if (e.target.id === "icsDate") e.target.dataset.auto = ""; v25CallDate(); syncActiveCallToList(); persist(); } });
+function v25CallDate(){ if (state && state.call) fa31Norm(state.call); } /* v31: was reading the two inputs on every save, so a call could pick up another call's date or the 06:00 default */
+document.addEventListener("change", function(e){ var el = e.target; if (!el || (el.id !== "icsDate" && el.id !== "icsTime")) return; /* v31: one source of truth */
+  if (el.id === "icsDate") state.call.callDate = el.value || ""; else state.call.callClock = el.value || "";
+  if (!state.call.callDate) state.call.time = state.call.callClock ? fa30T12(state.call.callClock) : "";
+  fa31Norm(state.call); syncActiveCallToList(); persist(); syncCallInputs(); fa31WhenLine(); renderBanner(); renderCallsList(); renderPrintCard(); });
 function syncActiveCallToList(){
   v25CallDate(); if (!state.activeCallId) return;
   for (var i = 0; i < state.calls.length; i++) {
@@ -1704,7 +1757,7 @@ function buildCallSummaryText(){
   var lines = ["LOAD-IN CALL SUMMARY"];
   if (c.venue) lines.push("Venue: " + c.venue);
   if (c.address) lines.push("Address: " + c.address); /* v30 */
-  if (c.time) lines.push("Call time: " + c.time);
+  if (fa31Long(c)) lines.push("Call: " + fa31Long(c)); /* v31 */
   if (c.doors) lines.push("Doors / show: " + c.doors);
   if (c.lead) lines.push("Lead: " + c.lead + (c.phone ? " (" + c.phone + ")" : ""));
   else if (c.phone) lines.push("Lead phone: " + c.phone);
@@ -1789,26 +1842,28 @@ function renderCallsList(){
   document.getElementById("callsCount").textContent = String(state.calls.length);
   var box = document.getElementById("callsList");
   if (!state.calls.length) {
+    fa31ListCount("fa31CallsCount", 0, 0, "saved calls");
     box.innerHTML = '<p class="cap" style="margin:0">No saved calls yet. Fill in today’s call below and tap <b>Save call</b> to keep a list of your venues and gigs.</p>';
     return;
   }
   var totalChk = allChecks().length;
   /* v30: soonest call first. Upcoming calls by date and time, then calls with no date, then past calls (newest first). The first upcoming call is marked Next up. */
   var today30 = todayIso(), nextId30 = null;
-  var list30 = state.calls.map(function(item, i){ var c0 = (item.id === state.activeCallId ? state.call : item.call) || {}; var d = c0.callDate || ""; return { item: item, i: i, d: d, k: d ? d + "T" + (c0.callClock || "00:00") : "", grp: !d ? 1 : (d >= today30 ? 0 : 2) }; });
+  var list30 = state.calls.map(function(item, i){ var c0 = (item.id === state.activeCallId ? state.call : item.call) || {}; var d = c0.callDate || ""; return { item: item, i: i, d: d, k: d ? d + "T" + (c0.callClock || "00:00") : "", grp: !d ? 1 : (d >= (item.sample ? FA31_ASOF : today30) ? 0 : 2) }; });
   list30.sort(function(a, b){ if (a.grp !== b.grp) return a.grp - b.grp; if (a.grp === 0) return a.k.localeCompare(b.k); if (a.grp === 2) return b.k.localeCompare(a.k); return a.i - b.i; });
   for (var n30 = 0; n30 < list30.length; n30++) { if (list30[n30].grp === 0 && !list30[n30].item.sample) { nextId30 = list30[n30].item.id; break; } }
+  var shown31 = 0;
   box.innerHTML = list30.map(function(o30){
     var item = o30.item;
+    if (fa31CallF === "Upcoming" && o30.grp === 2) return ""; if (fa31CallF === "Past" && o30.grp !== 2) return ""; shown31++; /* v31 */
     var isAct = item.id === state.activeCallId;
     var c = (isAct ? state.call : item.call) || emptyCall();
-    var dl30 = o30.d ? fa30DayLabel(o30.d) : "";
+    var dl30 = o30.d ? fa31DayLine(o30.d, item.sample) : ""; /* v31 */
     var chkObj = isAct ? state.checks : (item.checks || {});
     var doneCnt = allChecks().filter(function(ch){ return !!chkObj[ch.id]; }).length;
     var schCnt = (isAct ? state.scheduleSteps : (item.scheduleSteps || [])).length;
     var meta = [];
-    if (dl30) meta.push(dl30 + (c.callClock ? " " + fmtClock(parseTimeMins(c.callClock)) : "")); /* v30 */
-    if (c.time) meta.push(c.time);
+    if (dl30) meta.push(dl30 + (c.callClock ? " · " + fa30T12(c.callClock) : " · time not set")); else meta.push((c.time || (c.callClock ? fa30T12(c.callClock) : "")) + (c.time || c.callClock ? " · " : "") + "date not set"); /* v31: one line, worked out from the date */
     if (c.role) meta.push(c.role);
     if (c.lead) meta.push("Lead: " + c.lead);
     meta.push(doneCnt + "/" + totalChk + " checks");
@@ -1830,6 +1885,7 @@ function renderCallsList(){
       '</div>' +
     '</div>';
   }).join("");
+  fa31ListCount("fa31CallsCount", shown31, state.calls.length, state.calls.length === 1 ? "saved call" : "saved calls"); /* v31 */
 }
 
 function renderSchedule(){
@@ -1877,10 +1933,14 @@ function renderChecklist(){
   var doneCnt = all.filter(function(c){ return !!state.checks[c.id]; }).length;
   document.getElementById("chkProg").textContent = doneCnt + "/" + all.length;
   var groups = ["Night Before","Arrival","During","Strike & Load-Out"];
+  var n31 = function(g){ return all.filter(function(c){ return c.grp === g; }).length; }, d31 = function(g){ return all.filter(function(c){ return c.grp === g && !!state.checks[c.id]; }).length; };
+  fa31ListCount("fa31ChkCount", fa31Phase === "All" ? all.length : n31(fa31Phase), all.length, "steps"); /* v31 */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fa31phase]"), function(b){ var on = b.getAttribute("data-fa31phase") === fa31Phase; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
   document.getElementById("checklistBox").innerHTML = groups.map(function(g){
+    if (fa31Phase !== "All" && g !== fa31Phase) return "";
     var builtIn = CHECKS.filter(function(c){ return c.grp === g; });
     var custom = (state.customChecks || []).filter(function(c){ return c.grp === g; });
-    return '<div style="margin-bottom:10px"><div class="tag" style="margin-bottom:4px">' + esc(g) + '</div>' +
+    return '<div class="fa31-phase"><div class="fa31-stencil"><span>' + esc(g) + '</span><span class="h-num">' + d31(g) + ' of ' + n31(g) + ' ticked</span></div>' +
       builtIn.map(function(c){
         var ck = !!state.checks[c.id];
         return '<label class="chk-item' + (ck ? ' done' : '') + '"><input type="checkbox" data-chk="' + esc(c.id) + '"' + (ck ? ' checked' : '') + '><span>' + esc(c.text) + '</span></label>';
@@ -2004,43 +2064,40 @@ function renderGigLog(){
   var box = document.getElementById("gigList");
   if (!box) return;
   if (!logs.length) {
+    fa31ListCount("fa31GigCount", 0, 0, "gigs"); fa31OweLine();
     box.innerHTML = '<p class="cap" style="margin:0">No logged gigs yet. Tap <b>Log current call</b> or add a completed call below to track your venues and hours.</p>';
     return;
   }
+  var shown31 = 0; /* v31: gig line = name, a status line (status · who pays · date), three numbers when pay was entered */
   box.innerHTML = logs.map(function(g, idx){
+    var due31 = fa30Due(g), owe30 = due31 > 0, hrs = (Math.round((+g.hours || 0) * 10) / 10) + "h";
+    if (fa31GigF === "Not paid yet" && !(owe30 && !g.paid)) return ""; if (fa31GigF === "Paid" && !(owe30 && g.paid)) return ""; shown31++;
     var bits = [];
     if (g.role) bits.push(g.role);
     if (g.lead) bits.push("Lead: " + g.lead);
-    if (g.note) bits.push(g.note);
-    if (g.company) bits.unshift("Paid by " + g.company); /* v30 */
+    if (+g.pay && (+g.perDiem || +g.travelPay)) bits.push("pay " + fa30Money(g.pay));
+    if (+g.perDiem) bits.push("per diem " + fa30Money(g.perDiem));
+    if (+g.travelH || +g.travelPay) bits.push("travel " + fa30Num(g.travelH) + "h" + (+g.travelPay ? " " + fa30Money(g.travelPay) : ""));
     if (+g.miles) bits.push(fa30Num(g.miles) + " mi");
-    var owe30 = fa30Due(g) > 0;
-    return '<div class="gig-item">' +
-      '<div class="gig-top">' +
-        '<div style="min-width:0;flex:1">' +
-          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px">' +
-            '<span class="sch-time h-num">' + esc(g.date || "") + '</span>' +
-            '<span class="tag good h-num">' + esc((Math.round((+g.hours || 0) * 10) / 10) + "h") + '</span>' + (+g.pay ? '<span class="tag good h-num">' + esc("$" + (+g.pay).toFixed(2)) + '</span>' : '') +
-            (+g.perDiem ? '<span class="tag good h-num">' + esc("+$" + (+g.perDiem).toFixed(2) + " per diem") + '</span>' : '') +
-            (+g.travelH || +g.travelPay ? '<span class="tag good h-num">' + esc("+" + fa30Num(g.travelH) + "h travel" + (+g.travelPay ? " $" + (+g.travelPay).toFixed(2) : "")) + '</span>' : '') + /* v30b */
-            (owe30 ? (g.paid ? '<span class="tag good">PAID</span>' : '<span class="tag warn">NOT PAID YET</span>') : '') + /* v30 */
-            '<span class="tag">' + esc(g.dept || "Other") + '</span>' +
-            (g.sample ? '<span class="tag warn">SAMPLE</span>' : '') +
-            (editingGigIdx === idx ? '<span class="tag good">Editing</span>' : '') +
-          '</div>' +
-          '<div><b>' + esc(g.venue || "Untitled venue") + '</b></div>' +
-          (bits.length ? '<div class="gig-meta">' + esc(bits.join(" · ")) + '</div>' : '') +
-        '</div>' +
-      '</div>' +
+    if (g.note) bits.push(g.note);
+    var st31 = owe30 ? (g.paid ? "PAID" : "NOT PAID YET") : "NO PAY ENTERED";
+    return '<div class="gig-item fa31-gig' + (owe30 && !g.paid ? ' is-owed' : '') + '">' +
+      '<div class="fa31-gh"><b>' + esc(g.venue || "Untitled venue") + '</b>' +
+        '<span class="fa31-st"><span class="tag ' + (owe30 ? (g.paid ? 'good' : 'warn') : '') + '">' + st31 + '</span> <span>' + esc(g.company ? "Paid by " + g.company : (g.dept || "Other")) + '</span> <span class="h-num">' + esc(fa31DateText(g.date, true) || g.date || "") + '</span>' +
+        (g.company && g.dept ? ' <span>' + esc(g.dept) + '</span>' : '') + (g.sample ? ' <span class="tag warn">SAMPLE</span>' : '') + (editingGigIdx === idx ? ' <span class="tag good">Editing</span>' : '') + '</span></div>' +
+      (owe30 ? '<div class="fa31-three"><div><b class="h-num">' + esc(hrs) + '</b><span>Hours</span></div><div><b class="h-num">' + esc(fa30Money(due31)) + '</b><span>' + (+g.perDiem || +g.travelPay ? "Pay + extras" : "Pay") + '</span></div><div><b class="h-num">' + esc(g.paid ? fa30Money(0) : fa30Money(due31)) + '</b><span>Still owed</span></div></div>'
+        : '<div class="fa31-one"><b class="h-num">' + esc(hrs) + '</b> worked</div>') +
+      (bits.length ? '<div class="gig-meta">' + esc(bits.join(" · ")) + '</div>' : '') +
       '<div class="gig-acts">' +
         '<button type="button" class="btn sec xs" data-editgig="' + idx + '" aria-label="Edit gig ' + esc(g.venue) + '">Edit</button>' +
-        (owe30 ? '<button type="button" class="btn sec xs" data-fa30paid="' + idx + '">' + (g.paid ? 'Mark not paid' : 'Mark paid') + '</button>' : '') + /* v30 */
+        (owe30 ? '<button type="button" class="btn sec xs" data-fa30paid="' + idx + '">' + (g.paid ? 'Mark not paid' : 'Mark paid') + '</button>' : '') +
         (idx > 0 ? '<button type="button" class="btn sec xs" data-gigup="' + idx + '" aria-label="Move gig up">↑ Up</button>' : '') +
         (idx < logs.length - 1 ? '<button type="button" class="btn sec xs" data-gigdown="' + idx + '" aria-label="Move gig down">↓ Down</button>' : '') +
         '<button type="button" class="btn sec xs" data-delgig="' + idx + '">Delete</button>' +
       '</div>' +
     '</div>';
   }).join("");
+  fa31ListCount("fa31GigCount", shown31, logs.length, logs.length === 1 ? "gig" : "gigs"); fa31OweLine();
 }
 
 function buildChainSvg(nodes, title){
@@ -2217,6 +2274,7 @@ function renderGlossary(){
         return '<div class="row-card"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>' + esc(g[0]) + '</b>' + (g[2] ? '<span class="tag">' + esc(g[2]) + '</span>' : '') + '</div><div class="cap" style="margin-top:2px">' + esc(g[1]) + '</div></div></div>';
       }).join("")
     : '<p class="cap" style="margin:0">No glossary terms match that filter.</p>';
+  fa31ListCount("fa31GlossCount", list.length, GLOSSARY.length, "terms"); /* v31 */
 }
 
 function renderPrintCard(){
@@ -2238,7 +2296,7 @@ function renderPrintCard(){
   }
   document.getElementById("pocketPrintSheet").innerHTML =
     '<h1>Call-Day Pocket Card</h1>' +
-    '<p><b>Venue:</b> ' + esc(call.venue || "________________________") + ' &nbsp;|&nbsp; <b>Call:</b> ' + esc(call.time || "____________") + '<br>' +
+    '<p><b>Venue:</b> ' + esc(call.venue || "________________________") + ' &nbsp;|&nbsp; <b>Call:</b> ' + esc(fa31Long(call) || "____________") + '<br>' +
     (call.address ? '<b>Address:</b> ' + esc(call.address) + '<br>' : '') + /* v30b: the venue address prints when one is saved */
     '<b>Doors / Show:</b> ' + esc(call.doors || "__________________") + ' &nbsp;|&nbsp; <b>Role:</b> ' + esc(call.role || "__________________") + '<br>' +
     '<b>Lead:</b> ' + esc(call.lead || "__________________") + ' &nbsp;|&nbsp; <b>Phone:</b> ' + esc(call.phone || "______________") + '<br>' +
@@ -2306,7 +2364,7 @@ function guessDeptFromRole(role){
   return "Stagehand";
 }
 
-function renderAll(){ try { if (fa28Pick(false)) persist(); } catch(e){} try { var d0 = document.getElementById("icsDate"), t0 = document.getElementById("icsTime"); if (d0) { d0.value = (state.call && state.call.callDate) || ""; d0.dataset.auto = ""; } if (state.call && state.call.callClock && t0) t0.value = state.call.callClock; } catch(e){} /* v30: a call with no date shows an empty date (it no longer keeps the last call's date) */ renderBanner(); syncCallInputs(); renderPhoneActions(); renderCallsList(); renderSchedule(); renderChecklist(); renderGigLog(); renderChain(); renderAvCalcs(); renderConnectors(); renderLoop(); renderGlossary(); renderPrintCard(); }
+function renderAll(){ try { if (fa28Pick(false)) persist(); } catch(e){} try { if (fa31NormAll()) persist(); var d0 = document.getElementById("icsDate"), t0 = document.getElementById("icsTime"); if (d0) { d0.value = (state.call && state.call.callDate) || ""; d0.dataset.auto = ""; } if (t0) t0.value = (state.call && state.call.callClock) || ""; } catch(e){} /* v31: the time field is empty until you set it */ /* v30: a call with no date shows an empty date (it no longer keeps the last call's date) */ renderBanner(); syncCallInputs(); fa31WhenLine(); renderPhoneActions(); renderCallsList(); renderSchedule(); renderChecklist(); renderGigLog(); renderChain(); renderAvCalcs(); renderConnectors(); renderLoop(); renderGlossary(); renderPrintCard(); fa31ChkAttn(); fa31OweLine(); }
 /* v26: Import shifts from a calendar .ics (Lasso / Google / Apple). Same parser and rules as Crew Kit (crew2): file or link, CORS fallback, UID de-dupe, update on re-import, preview first. Confirmed shifts are ticked; pending (tentative) ones start unticked; cancelled ones are skipped. No server, no live sync. */
 function icsDate26(v){ if (!v) return null; var m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/); if (!m) return null; var d; if (!m[4]) return { date: m[1] + '-' + m[2] + '-' + m[3], time: '', allDay: true };
   if (m[7]) d = new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])); else d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
@@ -2480,7 +2538,7 @@ document.getElementById("gigForm").addEventListener("submit", function(ev){
 
 document.addEventListener("change", function(e){
   var el = e.target;
-  if (el.dataset && el.dataset.chk) { state.checks[el.dataset.chk] = el.checked; syncActiveCallToList(); persist(); renderBanner(); renderCallsList(); renderChecklist(); }
+  if (el.dataset && el.dataset.chk) { state.checks[el.dataset.chk] = el.checked; syncActiveCallToList(); persist(); renderBanner(); renderCallsList(); renderChecklist(); fa31ChkAttn(); }
   else if (el.dataset && el.dataset.lchk) { state.loopDone[el.dataset.lchk] = el.checked; persist(); renderLoop(); }
 });
 
@@ -2563,8 +2621,8 @@ document.addEventListener("click", function(e){
     state.scheduleSteps = clone(dupSteps);
     resetSchForm();
     persist(); renderAll();
-    var tEl = document.getElementById("cTime"); if (tEl) { try { tEl.focus(); } catch(x){} }
-    showToast("Copied venue for a new date. Enter the new call time.");
+    var tEl = document.getElementById("icsDate"); if (tEl) { try { tEl.focus(); } catch(x){} }
+    showToast("Copied for a new date. Pick the new call date."); /* v31 */
   } else if (t.dataset.delcall) {
     var delId = t.dataset.delcall;
     var snapDel = clone(state);
@@ -2841,6 +2899,7 @@ document.addEventListener("click", function(e){
     persist(); renderAll();
   } else if (t.id === "clearSampleBtn") {
     var snap = clone(state);
+    var keep31 = (function(){ var a = state.activeCallId ? state.calls.filter(function(x){ return x.id === state.activeCallId && !x.sample; })[0] : null; return a ? { call: clone(state.call), id: a.id, checks: clone(state.checks), ss: state.scheduleStart, steps: clone(state.scheduleSteps) } : null; })(); /* v31: your own open call stays open */
     state.sample = false;
     state.tools = state.tools.filter(function(x){ return !x.sample; });
     state.calls = state.calls.filter(function(x){ return !x.sample; });
@@ -2856,6 +2915,8 @@ document.addEventListener("click", function(e){
     state.loopDone = state.prevLoopDone ? state.prevLoopDone : {};
     state.prevChecks = null; state.prevLoopDone = null;
     state.prevCalls = null; state.prevActiveCallId = null; state.prevScheduleSteps = null; state.prevScheduleStart = null; state.prevCustomChecks = null; state.prevGigLog = null;
+    if (keep31) { state.call = keep31.call; state.activeCallId = keep31.id; state.checks = keep31.checks; state.scheduleStart = keep31.ss; state.scheduleSteps = keep31.steps; }
+    else { if (state.activeCallId && !fa31Act()) state.activeCallId = null; fa31OpenNearest(); } /* v31 must-fix: with the sample gone, your nearest real call leads Home (it used to fall back to the set-up prompt) */
     resetSchForm(); resetChkForm(); resetToolForm(); resetGigForm();
     persist(); renderAll();
     showToast("Sample call day cleared.", function(){ state = snap; persist(); renderAll(); showToast("Sample restored."); });
@@ -2971,7 +3032,7 @@ function fa30Parse(text, todayS){
 }
 function fa30T12(t){ if (!t) return ""; var h = +t.slice(0, 2); return ((h % 12) || 12) + ":" + t.slice(3, 5) + " " + (h < 12 ? "AM" : "PM"); }
 /* the call sheet's "Call time & date" text, in the same form as an imported shift: "6:00 AM · Sat 12/5" */
-function fa30TimeText(d, t){ var a = []; if (t) a.push(fa30T12(t)); if (d) { var x = new Date(d + "T12:00:00"); a.push(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()] + " " + (x.getMonth() + 1) + "/" + x.getDate()); } return a.join(" · "); }
+function fa30TimeText(d, t){ return fa31WhenText({ callDate: d, callClock: t }); } /* v31: one form everywhere: "6:00 AM · Sat Dec 5" */
 var FA30_FIELDS = [["venue","Venue / hotel & room","text"],["address","Venue address","text"],["callDate","Call date","date"],["callClock","Call time","time"],["doors","Doors / show time","text"],["lead","Lead / PM name","text"],["phone","Lead phone","tel"],["role","Your role / department","text"],["radio","Radio channel","text"],["parking","Parking / load-in dock","text"],["dress","Dress / PPE note","text"]];
 function fa30PasteDialog(){
   var hasOpen = !!(state.activeCallId && callHasData(state.call) && !state.sample);
@@ -3044,20 +3105,116 @@ function fa30GigSummary(logs){
 function fa30NextNo(last){ last = String(last || "").trim(); if (!last) return "INV-001"; var m = last.match(/^(.*?)(\d+)(\D*)$/); if (!m) return last + "-2"; var n = String(+m[2] + 1); while (n.length < m[2].length) n = "0" + n; return m[1] + n + m[3]; }
 function fa30TsDoc(o){ /* the timesheet as a page of its own (for the file you share or save) */
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(o.title) + '</title><style>body{font:14px/1.45 system-ui,"Segoe UI",sans-serif;color:#1B2A40;margin:28px}h1{font-size:22px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #CFC6B6;padding:7px 8px;text-align:left;vertical-align:top}th{background:#F3EEE4}@page{margin:14mm}</style></head><body><h1>' + esc(o.title) + '</h1>' + o.body + '</body></html>'; }
+/* ===== v31 (fa31-load-in), part B: list filters and counts, what needs attention, the nearest real call, the timesheet as a PDF with tax lines ===== */
+var fa31Phase = "All", fa31GigF = "All", fa31CallF = "All";
+function fa31ListCount(id, shown, total, noun){ var e = document.getElementById(id); if (!e) return; e.textContent = "Showing " + shown + " of " + total + " " + noun; var w = e.closest("[data-fa31-list]"); if (w) w.classList.toggle("fa31-none", !total); }
+function fa31WhenLine(){ var e = document.getElementById("fa31WhenLine"); if (!e) return; var c = state.call || {};
+  e.textContent = c.callDate ? "That is " + fa31Long(c) + "." : (c.time && !c.callClock ? "No date yet. You typed: " + c.time + ". Pick the date and the day of the week is worked out for you." : "Pick the date. The day of the week is worked out from it, so it can never disagree with the date."); }
+function fa31Act(){ return state.activeCallId ? (state.calls.filter(function(x){ return x.id === state.activeCallId; })[0] || null) : null; }
+/* What needs attention before the open call. Counted only when the call is today or tomorrow: tomorrow = the Night Before steps not ticked yet; today = Night Before + Arrival. The sample is read as of its pinned date. One function feeds Home, the Checklist screen and the Checklist badge. */
+function fa31Attn(){ var act = fa31Act(), sample = !!(act && act.sample), c = state.call || {}, has = callHasData(c) && !(window.__LI28 && window.__LI28.yieldHero());
+  var days = has && c.callDate ? fa31Days(c.callDate, sample ? FA31_ASOF : todayIso()) : null, soon = days === 0 || days === 1;
+  var grp = days === 0 ? ["Night Before", "Arrival"] : ["Night Before"];
+  var due = allChecks().filter(function(k){ return grp.indexOf(k.grp) >= 0; }), left = due.filter(function(k){ return !state.checks[k.id]; });
+  return { has: has, sample: sample, days: days, soon: soon, n: soon ? left.length : 0, left: left, total: due.length, when: days === 0 ? "today" : (days === 1 ? "tomorrow" : "") }; }
+/* calls with money due that are not marked paid, across every date: feeds the Gigs & pay screen line and its badge */
+function fa31Owed(){ var n = 0, amt = 0, logs = state.gigLog || [], real = logs.some(function(g){ return !g.sample; }), mixed = real && logs.some(function(g){ return g.sample; }); /* once you have a gig of your own, the made-up sample gigs stop counting */
+  logs.forEach(function(g){ if (real && g.sample) return; var a = fa30Due(g); if (a > 0 && !g.paid) { n++; amt += a; } }); return { n: n, amount: Math.round(amt * 100) / 100, mixed: mixed, sample: !real && logs.length > 0 }; }
+function fa31OweLine(){ var e = document.getElementById("fa31OweLine"); if (!e) return; var o = fa31Owed(); e.setAttribute("data-n", String(o.n)); e.classList.toggle("is-on", o.n > 0);
+  e.textContent = o.n ? (o.n + (o.n === 1 ? " call is" : " calls are") + " not paid yet: " + fa30Money(o.amount) + " still owed, all dates." + (o.mixed ? " Sample gigs are not counted." : (o.sample ? " These are the made-up sample gigs." : ""))) : ((state.gigLog || []).length ? "Nothing is waiting to be paid." + (o.mixed ? " Sample gigs are not counted." : "") : ""); }
+function fa31ChkAttn(){ var e = document.getElementById("fa31ChkAttn"); if (!e) return; var a = fa31Attn(); e.setAttribute("data-n", String(a.n)); e.classList.toggle("is-on", a.n > 0);
+  e.textContent = a.n ? (a.n + (a.n === 1 ? " step" : " steps") + " left to tick before the call " + a.when + (a.sample ? " (sample, as of " + fa31DateText(FA31_ASOF, true) + ")" : "") + ".") : (a.soon ? "Every step for the call " + a.when + " is ticked." : ""); }
+/* The user's nearest real call: the earliest saved call dated today or later, else the one changed most recently. Opens it only when no call is open. */
+function fa31OpenNearest(){ var R = fa28Real(); if (!R.length) return false; if (fa31Act()) return false; if (callHasData(state.call) && !state.sample) return false;
+  var today = todayIso(), up = R.filter(function(c){ var w = fa28When(c); return w && w.slice(0, 10) >= today; }).sort(function(a, b){ return fa28When(a).localeCompare(fa28When(b)); })[0];
+  var pick = up || R.slice().sort(function(a, b){ return String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")); })[0]; if (!pick) return false;
+  state.activeCallId = pick.id; state.call = Object.assign(emptyCall(), clone(pick.call || {})); state.checks = clone(pick.checks || {}); state.scheduleStart = pick.scheduleStart || "06:00"; state.scheduleSteps = clone(pick.scheduleSteps || []);
+  fa28N = fa28Real().length; return true; }
+function fa31NormAll(){ var ch = false; if (fa31Norm(state.call)) ch = true; (state.calls || []).forEach(function(it){ if (it && fa31Norm(it.call)) ch = true; }); return ch; }
+
+/* --- IRS business standard mileage rates, read on the official page on Dec 1, 2026 (https://www.irs.gov/tax-professionals/standard-mileage-rates, last reviewed Jul 28, 2026; the July 1 rate is Announcement 2026-11 in Internal Revenue Bulletin 2026-29, https://www.irs.gov/irb/2026-29_irb). No rate is stored for any other date: those miles get a blank line to fill in. --- */
+var FA31_MILE = [["2025-01-01", "2025-12-31", 0.70, "70¢ a mile in 2025"], ["2026-01-01", "2026-06-30", 0.725, "72.5¢ a mile, Jan 1 to Jun 30, 2026"], ["2026-07-01", "2026-12-31", 0.76, "76¢ a mile, Jul 1 to Dec 31, 2026 (Announcement 2026-11, Internal Revenue Bulletin 2026-29)"]];
+var FA31_MILE_SRC = "irs.gov/tax-professionals/standard-mileage-rates", FA31_MILE_CHK = "Dec 1, 2026";
+function fa31Rate(d){ d = String(d || "").slice(0, 10); for (var i = 0; i < FA31_MILE.length; i++) if (d >= FA31_MILE[i][0] && d <= FA31_MILE[i][1]) return FA31_MILE[i]; return null; }
+var FA31_NOTADVICE = "This sheet is a record of the hours, pay and miles you entered. It is not tax advice and it is not a tax form. Whether a tax applies to you, and whether miles can be deducted, depends on your situation: ask a tax professional or see irs.gov.";
+/* the tax lines for a set of gigs. taxAmt and taxLbl are the user's own entries; nothing here applies a tax rate or a tax rule. */
+function fa31TaxLines(rows, due, taxAmt, taxLbl){ var L = [], used = {}, mi = 0, val = 0, odd = 0, oddY = {};
+  if (taxAmt > 0) { L.push({ t: (taxLbl || "Tax") + " (amount you entered)", v: fa30Money(taxAmt) }); L.push({ t: "Total due with tax", v: fa30Money(due + taxAmt), b: 1 }); }
+  else L.push({ t: "Sales tax or other tax to add, if any (you fill this in)", v: "rate ______   $ __________" });
+  L.push({ t: "Tax withheld by the payer, if any (from your pay stub)", v: "$ __________" });
+  rows.forEach(function(g){ var m = +g.miles || 0; if (!m) return; var r = fa31Rate(g.date); if (r) { mi += m; val += m * r[2]; used[r[3]] = 1; } else { odd += m; oddY[String(g.date).slice(0, 4)] = 1; } });
+  if (mi) { L.push({ t: "Business miles at the IRS standard mileage rate, for your own records: " + fa30Num(mi) + " mi", v: fa30Money(Math.round(val * 100) / 100) });
+    L.push({ n: "Rates used: " + Object.keys(used).join("; ") + ". Read on " + FA31_MILE_SRC + " on " + FA31_MILE_CHK + "." }); }
+  if (odd) L.push({ t: "Miles dated " + Object.keys(oddY).sort().join(", ") + " (" + fa30Num(odd) + " mi): the app holds no IRS rate for that date", v: "rate ______   $ __________" });
+  return L; }
+
+/* --- a small PDF writer (no library): landscape Letter, Helvetica, text and rules only. Built on this device; nothing is sent. --- */
+var FA31_HW = "278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584".split(",");
+var FA31_HBW = "278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584".split(",");
+var FA31_ANSI = { 8364: 128, 8230: 133, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151, 8722: 45, 8201: 32, 160: 32 };
+var FA31_KEEP = { 128: 1, 133: 1, 145: 1, 146: 1, 147: 1, 148: 1, 149: 1, 150: 1, 151: 1 };
+function fa31Ansi(s){ var out = ""; s = String(s == null ? "" : s); for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (FA31_ANSI[c]) c = FA31_ANSI[c]; else if (c > 255 || c < 32 || (c >= 127 && c < 160 && !FA31_KEEP[c])) c = 63; /* KEEP: text already converted passes through unchanged */ out += String.fromCharCode(c); } return out; }
+function fa31W(s, size, bold){ var w = 0, T = bold ? FA31_HBW : FA31_HW; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); w += (c >= 32 && c <= 126) ? +T[c - 32] : (c === 151 ? 1000 : ((c === 183 || c === 145 || c === 146) ? 278 : 556)); } return w * size / 1000; }
+function fa31Esc(s){ return s.replace(/[\\()]/g, "\\$&").replace(/[\x80-\xff]/g, function(ch){ return "\\" + ch.charCodeAt(0).toString(8); }); }
+function fa31Wrap(s, width, size, bold){ s = fa31Ansi(s); var words = s.split(/\s+/).filter(Boolean), lines = [], cur = "";
+  words.forEach(function(w){ while (fa31W(w, size, bold) > width && w.length > 1) { var k = w.length - 1; while (k > 1 && fa31W(w.slice(0, k), size, bold) > width) k--; if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, k)); w = w.slice(k); }
+    var t = cur ? cur + " " + w : w; if (fa31W(t, size, bold) <= width) cur = t; else { if (cur) lines.push(cur); cur = w; } });
+  if (cur) lines.push(cur); return lines.length ? lines : [""]; }
+function fa31Pdf(o){
+  var PW = 792, PH = 612, M = 40, pages = [], cur = [], y = 0, CW = [96, 178, 110, 44, 64, 60, 60, 40, 60], RIGHT = { 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 };
+  function T(x, yy, s, size, bold, right){ s = fa31Ansi(s); if (right) x -= fa31W(s, size, bold); cur.push("BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + x.toFixed(2) + " " + yy.toFixed(2) + " Td (" + fa31Esc(s) + ") Tj ET"); }
+  function Ln(yy, w, g){ cur.push((g == null ? 0 : g) + " G " + (w || 0.6) + " w " + M + " " + yy.toFixed(2) + " m " + (PW - M) + " " + yy.toFixed(2) + " l S 0 G"); }
+  function colX(i){ var x = M; for (var k = 0; k < i; k++) x += CW[k]; return x; }
+  function tableHead(){ o.head.forEach(function(h, i){ if (RIGHT[i]) T(colX(i) + CW[i] - 6, y - 10, h, 9, true, true); else T(colX(i) + 2, y - 10, h, 9, true); }); y -= 15; Ln(y, 1); y -= 2; }
+  function start(cont){ cur = []; y = PH - M; T(M, y - 14, o.title + (cont ? " (continued)" : ""), cont ? 12 : 17, true); y -= cont ? 24 : 30;
+    if (!cont) { fa31Wrap(o.meta, PW - 2 * M, 10, false).forEach(function(l){ T(M, y - 8, l, 10, false); y -= 14; }); y -= 4; } tableHead(); }
+  function need(h){ if (y - h < M + 24) { pages.push(cur); start(true); } }
+  function row(r, bold){ var cells = r.map(function(c, i){ return RIGHT[i] ? [fa31Ansi(c)] : fa31Wrap(c, CW[i] - 6, 9, bold); }), n = Math.max.apply(null, cells.map(function(c){ return c.length; })), h = n * 11 + 7; need(h);
+    cells.forEach(function(c, i){ c.forEach(function(l, k){ if (RIGHT[i]) T(colX(i) + CW[i] - 6, y - 11 - k * 11, l, 9, bold, true); else T(colX(i) + 2, y - 11 - k * 11, l, 9, bold); }); }); y -= h; Ln(y, bold ? 1 : 0.4, bold ? 0 : 0.7); }
+  start(false);
+  o.rows.forEach(function(r){ row(r, false); }); row(o.total, true);
+  need(30); y -= 8; T(PW - M, y - 12, o.dueLabel + ": " + o.due, 13, true, true); y -= 24;
+  if (o.tax && o.tax.length) { need(40); T(M, y - 11, "Tax lines", 11, true); y -= 18;
+    o.tax.forEach(function(l){ if (l.n) { var nl = fa31Wrap(l.n, PW - 2 * M, 8.5, false); need(nl.length * 11 + 4); cur.push("0.25 g"); nl.forEach(function(x){ T(M, y - 9, x, 8.5, false); y -= 11; }); cur.push("0 g"); y -= 4; return; }
+      var tl = fa31Wrap(l.t, PW - 2 * M - 190, 10, !!l.b), h = tl.length * 13 + 5; need(h); tl.forEach(function(x, k){ T(M, y - 10 - k * 13, x, 10, !!l.b); }); T(PW - M, y - 10, l.v, 10, !!l.b, true); y -= h; Ln(y, 0.4, 0.7); }); }
+  var ft = fa31Wrap(o.foot, PW - 2 * M, 8.5, false); need(ft.length * 11 + 12); y -= 8; cur.push("0.25 g"); ft.forEach(function(x){ T(M, y - 9, x, 8.5, false); y -= 11; }); cur.push("0 g");
+  pages.push(cur);
+  pages.forEach(function(p, i){ p.push("0.25 g"); cur = p; T(M, M - 18, "Made with LOAD-IN Field Companion. A record, not tax advice.", 8, false); T(PW - M, M - 18, "Page " + (i + 1) + " of " + pages.length, 8, false, true); p.push("0 g"); });
+  var objs = [], n = pages.length, d = new Date(), z = function(v){ return ("0" + v).slice(-2); };
+  objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objs.push("<< /Type /Pages /Kids [" + pages.map(function(_, i){ return (5 + i * 2) + " 0 R"; }).join(" ") + "] /Count " + n + " >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  pages.forEach(function(p, i){ var body = p.join("\n"); objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + i * 2) + " 0 R >>"); objs.push("<< /Length " + body.length + " >>\nstream\n" + body + "\nendstream"); });
+  objs.push("<< /Title (" + fa31Esc(fa31Ansi(o.title)) + ") /Producer (LOAD-IN Field Companion) /CreationDate (D:" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + ") >>");
+  var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", off = [];
+  objs.forEach(function(b, i){ off.push(out.length); out += (i + 1) + " 0 obj\n" + b + "\nendobj\n"; });
+  var xr = out.length; out += "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + off.map(function(v){ return ("0000000000" + v).slice(-10) + " 00000 n \n"; }).join("") + "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R /Info " + objs.length + " 0 R >>\nstartxref\n" + xr + "\n%%EOF\n";
+  var bytes = new Uint8Array(out.length); for (var i = 0; i < out.length; i++) bytes[i] = out.charCodeAt(i) & 255; return bytes; }
+
+/* v30b timesheet, v31: a real PDF file, optional tax lines, and the day of the week worked out from each date */
 function fa30Timesheet(){
   var cos = {}; state.gigLog.forEach(function(g){ if (g.company) cos[g.company] = 1; }); var list = Object.keys(cos).sort();
-  sh26("Print or share a timesheet", '<p>Lists your logged calls with hours, pay, travel, per diem and miles, and the total, for the company that pays you. The figures are the ones you entered.</p>' +
+  sh26("Timesheet: PDF, print or share", '<p>Lists your logged calls with hours, pay, travel, per diem and miles, and the total, for the company that pays you. The figures are the ones you entered.</p>' +
     '<label class="field" style="margin:0"><span class="l">Calls from</span><span class="inp-wrap"><select id="fa30TsCo"><option value="">All my calls</option>' + list.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select></span></label>' +
     '<label class="fa30-chk"><input type="checkbox" id="fa30TsOwed" checked> <span>Only calls not paid yet</span></label>' +
     '<label class="field" style="margin:0"><span class="l">Who it is for (printed at the top)</span><span class="inp-wrap"><input id="fa30TsFor" placeholder="e.g. Harbor AV Staffing, Accounts"></span></label>' +
     '<label class="field" style="margin:0"><span class="l">Invoice or reference number</span><span class="inp-wrap"><input id="fa30TsNo" value="' + esc(fa30NextNo(state.fa30LastInv)) + '"></span></label>' +
     '<label class="field" style="margin:0"><span class="l">Your name (printed at the top)</span><span class="inp-wrap"><input id="fa30TsName" autocomplete="name" value="' + esc(state.fa30Name || "") + '" placeholder="e.g. Alex Rivera"></span></label>' +
     '<label class="field" style="margin:0"><span class="l">From date (optional)</span><span class="inp-wrap"><input id="fa30TsFrom" type="date"></span></label>' +
+    '<label class="fa30-chk"><input type="checkbox" id="fa31TsTax"' + (state.fa31TsTax ? ' checked' : '') + '> <span>Add tax lines to the sheet</span></label>' +
+    '<div id="fa31TsTaxBox" class="fa31-taxbox"' + (state.fa31TsTax ? '' : ' hidden') + '>' +
+      '<p class="fa30-note" style="margin:0 0 8px">Tax lines are for your records. A tax you type here is added to the total. Lines the app cannot know are printed as blanks for you to fill in. The app applies no tax rate and no tax rule of its own, and this is not tax advice.</p>' +
+      '<label class="field" style="margin:0"><span class="l">Tax to add to the total ($, optional)</span><span class="inp-wrap"><input id="fa31TsTaxAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 27.15"></span></label>' +
+      '<label class="field" style="margin:8px 0 0"><span class="l">What that tax is, in your words</span><span class="inp-wrap"><input id="fa31TsTaxLbl" value="' + esc(state.fa31TaxLbl || "") + '" placeholder="e.g. Sales tax 6%"></span></label>' +
+    '</div>' +
     '<p class="fa30-found" id="fa30TsCount" aria-live="polite"></p>' +
-    '<button type="button" class="btn full" id="fa30TsShare">Share or save the timesheet file</button>' +
-    '<button type="button" class="btn sec full" id="fa30TsGo">Print or save as PDF</button>' +
-    '<p class="fa30-note">Nothing is sent by the app itself. Share opens your phone’s share menu and you choose where it goes; where there is no share menu, the file is saved to your downloads.</p>');
+    '<button type="button" class="btn full" id="fa31TsPdf">Save the timesheet as a PDF</button>' +
+    '<button type="button" class="btn sec full" id="fa30TsGo">Print it</button>' +
+    '<button type="button" class="btn sec full" id="fa30TsShare">Share or save it as a web page file</button>' +
+    '<p class="fa30-note">Nothing is sent by the app itself. The PDF is made on this device. On a phone it opens your share menu and you choose where it goes; where there is no share menu, the file is saved to your downloads.</p>');
   var forEl = document.getElementById("fa30TsFor"), forTyped = false; forEl.addEventListener("input", function(){ forTyped = true; });
+  var taxOn = document.getElementById("fa31TsTax"); taxOn.addEventListener("change", function(){ document.getElementById("fa31TsTaxBox").hidden = !taxOn.checked; });
   function rows(){ var co = document.getElementById("fa30TsCo").value, ow = document.getElementById("fa30TsOwed").checked, fr = document.getElementById("fa30TsFrom").value;
     return state.gigLog.filter(function(g){ return (!co || g.company === co) && (!ow || (!g.paid && fa30Due(g) > 0)) && (!fr || String(g.date) >= fr); }).slice().sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); }); }
   function count(){ var co = document.getElementById("fa30TsCo").value; if (!forTyped) forEl.value = co; var r = rows(), t = r.reduce(function(s, g){ return s + fa30Due(g); }, 0); document.getElementById("fa30TsCount").textContent = r.length ? (r.length + " call" + (r.length === 1 ? "" : "s") + " · total " + fa30Money(t)) : "No calls match. Add pay to a logged call, or untick Only calls not paid yet."; }
@@ -3065,31 +3222,55 @@ function fa30Timesheet(){
   function build(){ var r = rows(); if (!r.length) { showToast("No calls match those choices."); return null; }
     var nm = document.getElementById("fa30TsName").value.trim(), no = document.getElementById("fa30TsNo").value.trim(), who = forEl.value.trim();
     var H = 0, P = 0, PD = 0, TR = 0, MI = 0;
-    var tr = r.map(function(g){ H += +g.hours || 0; P += +g.pay || 0; PD += +g.perDiem || 0; TR += +g.travelPay || 0; MI += +g.miles || 0; return [g.date, g.venue, g.role || g.dept || "", fa30Num(g.hours) + "h", fa30Money(g.pay), fa30Money(g.travelPay), fa30Money(g.perDiem), +g.miles ? fa30Num(g.miles) : "", g.paid ? "Paid" : "Not paid yet"]; });
-    tr.push(["Total", "", "", fa30Num(H) + "h", fa30Money(P), fa30Money(TR), fa30Money(PD), MI ? fa30Num(MI) : "", ""]);
-    var allOwed = r.every(function(g){ return !g.paid; });
-    var hd = "<p>" + (no ? "<b>No.</b> " + esc(no) + " &nbsp;|&nbsp; " : "") + (nm ? "<b>From:</b> " + esc(nm) + " &nbsp;|&nbsp; " : "") + (who ? "<b>For:</b> " + esc(who) + " &nbsp;|&nbsp; " : "") + "<b>Date:</b> " + esc(todayIso()) + "</p>";
-    var tbl = '<table><thead><tr>' + ["Date","Venue","Role","Hours","Pay","Travel","Per diem","Miles","Status"].map(function(x){ return '<th>' + x + '</th>'; }).join("") + '</tr></thead><tbody>' + tr.map(function(row){ return '<tr>' + row.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
-    var body = hd + tbl + "<p><b>" + (allOwed ? "Total due" : "Total, pay + travel + per diem") + ": " + fa30Money(P + TR + PD) + "</b></p>";
-    if (nm !== (state.fa30Name || "")) state.fa30Name = nm; if (no) state.fa30LastInv = no; persist();
-    return { title: "Timesheet" + (no ? " " + no : "") + (who ? " for " + who : ""), body: body, file: "timesheet-" + (no || todayIso()).replace(/[^A-Za-z0-9._-]+/g, "-") + ".html" }; }
+    var tr = r.map(function(g){ H += +g.hours || 0; P += +g.pay || 0; PD += +g.perDiem || 0; TR += +g.travelPay || 0; MI += +g.miles || 0; return [fa31DateText(g.date, true) || g.date, g.venue, g.role || g.dept || "", fa30Num(g.hours) + "h", fa30Money(g.pay), fa30Money(g.travelPay), fa30Money(g.perDiem), +g.miles ? fa30Num(g.miles) : "", g.paid ? "Paid" : "Not paid yet"]; });
+    var totRow = ["Total", "", "", fa30Num(H) + "h", fa30Money(P), fa30Money(TR), fa30Money(PD), MI ? fa30Num(MI) : "", ""];
+    var allOwed = r.every(function(g){ return !g.paid; }), due = Math.round((P + TR + PD) * 100) / 100, dueLabel = allOwed ? "Total due" : "Total, pay + travel + per diem";
+    var useTax = taxOn.checked, taxAmt = useTax ? Math.max(0, Math.round((parseFloat(document.getElementById("fa31TsTaxAmt").value) || 0) * 100) / 100) : 0, taxLbl = document.getElementById("fa31TsTaxLbl").value.trim();
+    var tax = useTax ? fa31TaxLines(r, due, taxAmt, taxLbl) : [];
+    var head = ["Date","Venue","Role","Hours","Pay","Travel","Per diem","Miles","Status"];
+    var metaTxt = (no ? "No. " + no + "   |   " : "") + (nm ? "From: " + nm + "   |   " : "") + (who ? "For: " + who + "   |   " : "") + "Date: " + fa31DateText(todayIso(), true);
+    var hd = "<p>" + (no ? "<b>No.</b> " + esc(no) + " &nbsp;|&nbsp; " : "") + (nm ? "<b>From:</b> " + esc(nm) + " &nbsp;|&nbsp; " : "") + (who ? "<b>For:</b> " + esc(who) + " &nbsp;|&nbsp; " : "") + "<b>Date:</b> " + esc(fa31DateText(todayIso(), true)) + "</p>";
+    var tbl = '<table><thead><tr>' + head.map(function(x){ return '<th>' + x + '</th>'; }).join("") + '</tr></thead><tbody>' + tr.concat([totRow]).map(function(row){ return '<tr>' + row.map(function(c){ return '<td>' + esc(c) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>';
+    var taxHtml = tax.length ? '<h2 style="font-size:16px;margin:14px 0 4px">Tax lines</h2><table><tbody>' + tax.map(function(l){ return l.n ? '<tr><td colspan="2" style="font-size:12px">' + esc(l.n) + '</td></tr>' : '<tr><td>' + (l.b ? '<b>' : '') + esc(l.t) + (l.b ? '</b>' : '') + '</td><td style="white-space:nowrap;text-align:right">' + (l.b ? '<b>' : '') + esc(l.v) + (l.b ? '</b>' : '') + '</td></tr>'; }).join("") + '</tbody></table>' : '';
+    var body = hd + tbl + "<p><b>" + dueLabel + ": " + fa30Money(due) + "</b></p>" + taxHtml + '<p style="font-size:12px">' + esc(FA31_NOTADVICE) + '</p>';
+    if (nm !== (state.fa30Name || "")) state.fa30Name = nm; if (no) state.fa30LastInv = no; state.fa31TsTax = !!useTax; if (useTax) state.fa31TaxLbl = taxLbl; persist();
+    var stem = "timesheet-" + (no || todayIso()).replace(/[^A-Za-z0-9._-]+/g, "-");
+    return { title: "Timesheet" + (no ? " " + no : "") + (who ? " for " + who : ""), body: body, file: stem + ".html", pdfName: stem + ".pdf", meta: metaTxt, head: head, rows: tr, total: totRow, dueLabel: dueLabel, due: fa30Money(due), tax: tax, foot: FA31_NOTADVICE }; }
+  function send(btn, blob, name, type, title, linkId, okMsg){ var file = null; try { file = new File([blob], name, { type: type }); } catch(e){}
+    function dl(){ var l = document.getElementById(linkId); if (!l) { l = document.createElement("a"); l.id = linkId; l.className = "fa27-ics"; btn.insertAdjacentElement("afterend", l); } try { if (l.href && /^blob:/.test(l.href)) URL.revokeObjectURL(l.href); } catch(e){} l.href = URL.createObjectURL(blob); l.download = name; l.textContent = "Nothing happened? Tap here to save " + name; try { l.click(); } catch(e){} showToast(okMsg + name + "."); }
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: title }).then(function(){ showToast("Pick where to send the timesheet."); }, function(err){ if (err && err.name === "AbortError") return; dl(); }); }
+    else dl(); }
   document.getElementById("fa30TsGo").addEventListener("click", function(){ var b = build(); if (!b) return;
     if (window.FA6) { sh26Close(); window.FA6.printSheet(b.title, b.body); } else showToast("Printing needs the full app file."); });
-  document.getElementById("fa30TsShare").addEventListener("click", function(){ var b = build(); if (!b) return; var btn = this;
-    var blob = new Blob([fa30TsDoc(b)], { type: "text/html" }), file = null; try { file = new File([blob], b.file, { type: "text/html" }); } catch(e){}
-    function dl(){ var l = document.getElementById("fa30TsLink"); if (!l) { l = document.createElement("a"); l.id = "fa30TsLink"; l.className = "fa27-ics"; btn.insertAdjacentElement("afterend", l); } try { if (l.href && /^blob:/.test(l.href)) URL.revokeObjectURL(l.href); } catch(e){} l.href = URL.createObjectURL(blob); l.download = b.file; l.textContent = "Nothing happened? Tap here to save " + b.file; try { l.click(); } catch(e){} showToast("Timesheet saved: " + b.file + ". Open it to print or attach it."); }
-    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: b.title }).then(function(){ showToast("Pick where to send the timesheet."); }, function(err){ if (err && err.name === "AbortError") return; dl(); }); }
-    else dl(); });
+  document.getElementById("fa30TsShare").addEventListener("click", function(){ var b = build(); if (!b) return;
+    send(this, new Blob([fa30TsDoc(b)], { type: "text/html" }), b.file, "text/html", b.title, "fa30TsLink", "Timesheet saved: "); });
+  document.getElementById("fa31TsPdf").addEventListener("click", function(){ var b = build(); if (!b) return; var bytes; try { bytes = fa31Pdf(b); } catch(e31){ showToast("The PDF could not be made. Use Print it instead."); return; }
+    window.__fa31LastPdf = bytes; send(this, new Blob([bytes], { type: "application/pdf" }), b.pdfName, "application/pdf", b.title, "fa31TsPdfLink", "PDF saved: "); });
 }
+window.__LI31 = { asOf: FA31_ASOF, state: function(){ return state; }, act: fa31Act, attn: fa31Attn, owed: fa31Owed, long: fa31Long, dayLine: fa31DayLine, dateText: fa31DateText, dow: fa31Dow, days: fa31Days, t12: fa30T12, money: fa30Money, num: fa30Num, checks: allChecks, hasData: callHasData, due: fa30Due, rate: fa31Rate, pdf: fa31Pdf, taxLines: fa31TaxLines, width: fa31W,
+  yieldHero: function(){ return !!(window.__LI28 && window.__LI28.yieldHero()); },
+  hasCall: function(){ return callHasData(state.call) && !state.sample; },
+  ensure: function(){ if (fa31OpenNearest()) { persist(); renderAll(); return true; } return false; },
+  fresh: function(){ if ((callHasData(state.call) || state.scheduleSteps.length) && !state.sample) saveCurrentCallToList(true); state.call = emptyCall(); state.activeCallId = null; state.checks = {}; state.scheduleStart = "06:00"; state.scheduleSteps = []; persist(); renderAll(); },
+  saveCall: function(){ var ok = saveCurrentCallToList(true); renderAll(); return ok; },
+  toast: function(m){ showToast(m); },
+  phase: function(){ return fa31Phase; }, setPhase: function(p){ fa31Phase = p || "All"; renderChecklist(); },
+  gigF: function(){ return fa31GigF; }, setGigF: function(f){ fa31GigF = f || "All"; renderGigLog(); },
+  callF: function(){ return fa31CallF; }, setCallF: function(f){ fa31CallF = f || "All"; renderCallsList(); } };
+/* ===== end v31 part B ===== */
+
 document.addEventListener("click", function(e){
   var t = e.target.closest && e.target.closest("button"); if (!t) return;
   if (t.id === "fa30PasteBtn") fa30PasteDialog();
   else if (t.id === "fa30GiBtn") fa30GigImport();
   else if (t.id === "fa30TsBtn") { if (!state.gigLog.length) { showToast("Log a call first."); return; } fa30Timesheet(); }
   else if (t.id === "fa30CopyAdr") copyTextSafe(state.call.address || "", function(ok){ showToast(ok ? "Address copied." : "Could not copy automatically."); });
+  else if (t.dataset.fa31gigf) { fa31GigF = t.dataset.fa31gigf; Array.prototype.forEach.call(document.querySelectorAll("[data-fa31gigf]"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.fa31gigf === fa31GigF)); }); renderGigLog(); }
+  else if (t.dataset.fa31callf) { fa31CallF = t.dataset.fa31callf; Array.prototype.forEach.call(document.querySelectorAll("[data-fa31callf]"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.fa31callf === fa31CallF)); }); renderCallsList(); }
+  else if (t.dataset.fa31phase) { fa31Phase = t.dataset.fa31phase; renderChecklist(); }
   else if (t.dataset.fa30per) { state.fa30Per = t.dataset.fa30per; persist(); renderGigLog(); }
-  else if (t.dataset.fa30paid != null) { var i = +t.dataset.fa30paid, g = state.gigLog[i]; if (!g) return; var was = !!g.paid; g.paid = !was; persist(); renderGigLog();
-    showToast(g.paid ? "Marked paid: " + g.venue + "." : "Marked not paid yet: " + g.venue + ".", function(){ var g2 = state.gigLog[i]; if (g2) { g2.paid = was; persist(); renderGigLog(); } }); }
+  else if (t.dataset.fa30paid != null) { var i = +t.dataset.fa30paid, g = state.gigLog[i]; if (!g) return; var was = !!g.paid; g.paid = !was; persist(); renderGigLog(); fa31OweLine();
+    showToast(g.paid ? "Marked paid: " + g.venue + "." : "Marked not paid yet: " + g.venue + ".", function(){ var g2 = state.gigLog[i]; if (g2) { g2.paid = was; persist(); renderGigLog(); fa31OweLine(); } }); }
 });
 window.__LI30 = { call: function(){ return state.call || {}; }, day: fa30DayLabel, parse: fa30Parse, date: fa30Date, time: fa30Time };
 /* v30: import past gigs from a spreadsheet or CSV (the gig log's own CSV export reads back in). Preview first, duplicates skipped, Undo. */
@@ -3444,20 +3625,28 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); el
 var FAA_P = window.FAA_P = {};
 var IMP = function(label, note, i){ return { label: label, imp: i || 0, icon: '⬆︎', note: note }; };
 var WIZ = function(label){ return { label: label, wizard: true, icon: '✎' }; };
-FAA_P['load-in'] = function(){ return {
+FAA_P['load-in'] = function(){ var L = function(){ return window.__LI31; }, tap = function(id, sec){ return function(){ if (window.__FA31 && sec) window.__FA31.go(sec); setTimeout(function(){ var b = document.getElementById(id); if (b) b.click(); }, 90); }; }; return { /* v31: the pass replaces the shared hero card; these lines still feed the shell's own refresh */
   sampleText: 'This is a made-up sample call.', trust: 'Works offline. Your info stays on this device. No account.',
   one: 'Your pocket guide for an event call: what to bring, who to ask, what to say on the radio, and the words you will hear.',
   kicker: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Your next call'; return q.v('#cVenue') ? 'Your call: ' + q.v('#cVenue') : 'Your next call'; },
   big: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Ready in 3 questions'; var m = q.t('#chkProg').match(/(\d+)\s*\/\s*(\d+)/); return m ? m[1] + ' of ' + m[2] + ' ready' : q.t('#chkProg'); },
-  sub: function(q){ if (window.__LI28 && window.__LI28.yieldHero()) return 'Add your next real call (venue, call time, your lead) and it leads here. The sample call steps aside now that you have your own entries.'; var a = []; try { var L30 = window.__LI30, d30 = L30 && L30.call().callDate; if (d30) a.push(L30.day(d30)); } catch(e30){} /* v30: Today / Tomorrow / Wed Dec 2 */ if (q.v('#cTime')) a.push('Call ' + q.v('#cTime')); if (q.v('#cLead')) a.push('ask for ' + q.v('#cLead')); if (q.v('#cRole')) a.push('you are ' + q.v('#cRole')); return (a.length ? a.join(' · ') + '. ' : '') + 'Tick the checklist as you pack and work.'; },
+  sub: function(q){ var a = []; try { var c = window.__LI30.call(), w = L().long(c); if (w) a.push(w); } catch(e31){} if (q.v('#cLead')) a.push('ask for ' + q.v('#cLead')); if (q.v('#cRole')) a.push('you are ' + q.v('#cRole')); return a.join(' · '); },
   isEmpty: function(q){ return !q.v('#cVenue') && !/[1-9]/.test(q.t('#chkProg').split('/')[0]); },
-  stats: [['Checklist', function(q){ return q.t('#chkProg'); }], ['Radio phrases', function(){ return '8 cards'; }], ['Crew terms', function(q){ var n = q.t('#glossIntroCount'); return (n || '73') + ' words'; }] /* v30: was a fixed "27 words"; the glossary holds more */],
-  actions: [WIZ('Set up my call (3 questions)'), { label: 'What to say on the radio', tab: 'comms', icon: '📻' }],
-  more: [{ label: 'Signal-chain quick checks', tab: 'chain', icon: '⚡' }, { label: 'Look up a word I just heard', tab: 'gloss', icon: '🔎' }],
-  detailsGo: 'call', moreLabel: 'Open the checklist', emptyKicker: 'Your next call', emptyBig: 'Ready in 3 questions', emptySub: 'Venue, call time and your lead. Then tick the checklist as you go.',
-  wizard: { tab: 'call', finish: 'Show my call card', fields: [
+  stats: [['Checklist', function(q){ return q.t('#chkProg'); }], ['Radio phrases', function(){ return '8 cards'; }], ['Crew terms', function(q){ var n = q.t('#glossIntroCount'); return (n || '73') + ' words'; }]],
+  actions: [WIZ('Add a call (3 questions)'),
+    { label: 'Paste a call sheet', note: 'From an email, a text or a PDF. You check every detail before it is saved.', run: tap('fa30PasteBtn', 'sheet') },
+    { label: 'Import shifts from my calendar', note: 'A calendar file or link from Lasso, Google or Apple.', run: tap('fa26ShiftBtn', 'sheet') },
+    { label: 'Log a finished gig in one line', note: 'For example: 10h $350 Grand Hyatt yesterday', run: tap('fa11QaBtn', '') }],
+  more: [],
+  detailsGo: 'call', moreLabel: 'Open the checklist', emptyKicker: 'Your next call', emptyBig: 'Ready in 3 questions', emptySub: 'Venue, call date and time, and your lead. Then tick the checklist as you go.',
+  onView: function(v){ if (v === 'home' && L()) L().ensure(); if (window.__FA31) window.__FA31.view(v); },
+  clearedMsg: function(){ return L() && L().hasCall() ? 'Sample call cleared. Your own call is on the pass.' : 'Sample call cleared. Tap Add a call or gig to put yours on the pass.'; },
+  wizard: { tab: 'call', finish: 'Put it on my pass', blank: function(){ return true; },
+    before: function(){ if (L()) L().fresh(); },
+    after: function(){ if (L()) L().saveCall(); },
+    fields: [
     { sel: '#cVenue', q: 'Where is the call?', help: 'Venue or hotel and room.', kind: 'text', ph: 'Grand Hyatt, Ballroom B' },
-    { sel: '#cTime', q: 'When is the call?', kind: 'text', ph: 'Sat 6:00 AM' },
+    { sel: '#icsDate', sel2: '#icsTime', q: 'When is the call?', help: 'Pick the date and the call time.', kind: 'when' },
     { sel: '#cLead', q: 'Who is your lead?', help: 'The person to find first.', kind: 'text', ph: 'Dana (A1)', req: false } ] }
 }; };
 })();
@@ -3624,7 +3813,7 @@ function onClick(e){
   else if (a === 'a2data') { closeSheet(); if (window.FAA2) window.FAA2.open(); }
   else if (a === 'a2try') { closeSheet(); if (window.FAA2) window.FAA2.trySample(); }
   else if (a === 'mine' && window.FAA2 && window.FAA2.needsReal()) { closeSheet(); window.FAA2.backToReal(null); }
-  else if (a === 'mine') { closeSheet(); clearSample(); lsSet(LS, '1'); refresh(true); toast('Sample call cleared. Tap Set up my call to add yours.', function(){ loadSample(); refresh(true); }); }
+  else if (a === 'mine') { closeSheet(); clearSample(); lsSet(LS, '1'); refresh(true); toast(P.clearedMsg ? call(P.clearedMsg, '') : 'Sample call cleared.', function(){ loadSample(); refresh(true); }); /* v31 */ }
   else if (a === 'close') closeSheet();
   else if (a === 'install') { if (deferred) { deferred.prompt(); deferred = null; } closeSheet(); }
   else if (b.hasAttribute('data-act')) { closeSheet(); act((P.actions || [])[+b.getAttribute('data-act')], { act: +b.getAttribute('data-act') }); }
@@ -3644,7 +3833,7 @@ function addSheet(){
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   if (X.sample || P.sampleSel || P.loadSample) items.push(isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic">🧹</span><span>Clear sample data<small>Removes the sample call.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic">👀</span><span>Try with sample data<small>A made-up sample call, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>');
   if (window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic">💾</span><span>Save a backup file<small>Your data lives only on this device. Keep a copy.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic">↩️</span><span>Restore from backup<small>Shows what is in the file before anything changes.</small></span></button>');
-  openSheet('<h2>Quick actions</h2><p>Set up today’s call, jump to radio words, or back up your saved list.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Quick actions');
+  openSheet('<h2>Add a call or a gig</h2><p>Put your next call on the pass by hand, by pasting the call sheet, or from your calendar. Or log a gig you have finished.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add a call or a gig');
 }
 function helpSheet(){
   var steps = (X.steps || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
@@ -3654,8 +3843,8 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your call details and checklist stay in this browser on this device.</p>' +
-    '<p><b>Checked Nov 2026:</b> Call-day checklist, radio words, signal steps, and crew terms. Venue rules can vary — always follow your lead and site safety rules.</p>' +
-    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>All features<small>Every section, checklist, and printable card</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
+    '<p><b>Checked Dec 2026:</b> Call-day checklist, radio words, signal steps, and crew terms. Venue rules can vary — always follow your lead and site safety rules.</p>' +
+    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>Open the checklist<small>Every step for the night before, arrival, the show and strike</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -3673,11 +3862,13 @@ function setField(f, v){
 function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function wizard(round){
   var W = P.wizard; if (!W) return; var fs = W.fields.filter(function(f){ return !(round && f.once); });
-  var wasS = isSample(), vals = {}, i = 0;
-  fs.forEach(function(f){ var el = $(f.sel); vals[f.sel] = (!wasS && el && f.keep !== false) ? el.value : (f.def != null ? String(f.def) : ''); if (f.kind === 'select' && !vals[f.sel] && el) vals[f.sel] = el.value; });
+  var wasS = isSample() || !!(W.blank && W.blank(Q)), vals = {}, i = 0; /* v31: a wizard can start blank (a new call, not an edit of the open one) */
+  fs.forEach(function(f){ if (f.sel2) { var e2 = $(f.sel2); vals[f.sel2] = (!wasS && e2) ? e2.value : ''; } var el = $(f.sel); vals[f.sel] = (!wasS && el && f.keep !== false) ? el.value : (f.def != null ? String(f.def) : ''); if (f.kind === 'select' && !vals[f.sel] && el) vals[f.sel] = el.value; });
   function step(){
     var f = fs[i], el = $(f.sel), dots = fs.map(function(_, j){ return '<i class="' + (j <= i ? 'on' : '') + '"></i>'; }).join(''), inner;
-    if (f.kind === 'select') {
+    if (f.kind === 'when') { /* v31: a date and a time, so the weekday is never typed */
+      inner = '<label class="fa31-wl" for="faaWzIn">Call date</label><div class="fld"><input id="faaWzIn" type="date" value="' + esc(vals[f.sel] || '') + '"></div><label class="fa31-wl" for="faaWzIn2">Call time</label><div class="fld"><input id="faaWzIn2" type="time" value="' + esc(vals[f.sel2] || '') + '"></div><p class="faa-wzh" id="fa31WzDay" aria-live="polite" style="margin:8px 0 0;font-size:14px"></p>';
+    } else if (f.kind === 'select') {
       var opts = f.options || (el ? Array.prototype.map.call(el.options, function(o){ return [o.value, o.textContent]; }) : []);
       inner = '<div class="opts" role="radiogroup">' + opts.map(function(o){ return '<button type="button" role="radio" data-v="' + esc(o[0]) + '" aria-pressed="' + (String(vals[f.sel]) === String(o[0]) ? 'true' : 'false') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>';
     } else {
@@ -3687,12 +3878,13 @@ function wizard(round){
     }
     openSheet('<div class="faa-wz"><div class="dots">' + dots + '</div><div class="qn">Question ' + (i + 1) + ' of ' + fs.length + '</div><label class="q" id="faaWzQ" for="faaWzIn">' + esc(f.q) + '</label>' + (f.help ? '<p class="help">' + esc(f.help) + '</p>' : '') + inner +
       '<div class="nav2"><button type="button" class="faa-btn ghost" id="faaWzBack">' + (i ? 'Back' : 'Cancel') + '</button><button type="button" class="faa-btn" id="faaWzNext">' + (i === fs.length - 1 ? esc(W.finish || 'Show my answer') : 'Next') + '</button></div></div>', 'Question ' + (i + 1));
-    var inp = $('#faaWzIn', sheet); if (inp) { try { inp.focus(); inp.select(); } catch(e){} inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); next(); } }); }
+    var inp = $('#faaWzIn', sheet); if (f.kind === 'when' && inp) { var day31 = function(){ var o = $('#fa31WzDay', sheet), L = window.__LI31; if (o && L) o.textContent = inp.value ? 'That is ' + L.long({ callDate: inp.value, callClock: ($('#faaWzIn2', sheet) || {}).value || '' }) + '.' : 'The day of the week is worked out from the date.'; }; ['input', 'change'].forEach(function(ev){ inp.addEventListener(ev, day31); var i2 = $('#faaWzIn2', sheet); if (i2) i2.addEventListener(ev, day31); }); day31(); }
+    if (inp) { try { inp.focus(); if (f.kind !== 'when') inp.select(); } catch(e){} inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); next(); } }); }
     $$('.opts button', sheet).forEach(function(b){ b.addEventListener('click', function(){ vals[f.sel] = b.getAttribute('data-v'); $$('.opts button', sheet).forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); setTimeout(next, 140); }); });
     $('#faaWzBack', sheet).addEventListener('click', function(){ if (!i) closeSheet(); else { save(); i--; step(); } });
     $('#faaWzNext', sheet).addEventListener('click', next);
   }
-  function save(){ var inp = $('#faaWzIn', sheet); if (inp) vals[fs[i].sel] = inp.value.replace(/^\s*\$\s*/, '').replace(/,(?=\d{3}\b)/g, '').trim(); }
+  function save(){ var inp = $('#faaWzIn', sheet); if (inp) vals[fs[i].sel] = inp.value.replace(/^\s*\$\s*/, '').replace(/,(?=\d{3}\b)/g, '').trim(); var in2 = $('#faaWzIn2', sheet); if (in2 && fs[i].sel2) vals[fs[i].sel2] = in2.value; /* v31 */ }
   function next(){
     save(); var f = fs[i];
     if (f.req !== false && f.kind !== 'select' && !String(vals[f.sel] || '').trim()) { var fl = $('.fld', sheet); if (fl) { fl.style.borderColor = '#B23A2E'; } return; }
@@ -3704,7 +3896,7 @@ function wizard(round){
     if (W.before) W.before(Q, vals);
     if (W.tab) goTab(W.tab);
     Object.keys(W.pre || {}).forEach(function(sel){ var el = $(sel); if (el && !String(el.value || '').trim()) setField({sel: sel}, typeof W.pre[sel] === 'function' ? W.pre[sel](Q, today()) : W.pre[sel]); });
-    fs.forEach(function(f){ setField(f, vals[f.sel]); });
+    fs.forEach(function(f){ setField(f, vals[f.sel]); if (f.sel2) setField({ sel: f.sel2 }, vals[f.sel2]); });
     if (W.submit) { var s = $(W.submit); var form = s && (s.tagName === 'FORM' ? s : s.closest('form')); if (form) { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true})); } else if (s) s.click(); }
     if (W.after) W.after(Q, vals);
     if (W.remember) lsSet('faa_wz_' + SLUG, JSON.stringify(vals));
@@ -3950,15 +4142,16 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(
   }
   function mk(){ var b = document.createElement("button"); b.type = "button"; b.className = "dark-btn no-print"; return b; }
   function place(){
-    var spots = [document.querySelector(".topbar"), document.querySelector("#faa .faa-hd"), document.querySelector("#faa .faa-bar .in")];
+    var spots = []; /* v31: no light/dark switch on any screen. Daylight mode is one labelled setting in Help. */
     spots.forEach(function(sp){ if (sp && !sp.querySelector(".dark-btn")) { var b = mk(); var ref = sp.querySelector("#topSampleBtn"); if (ref && ref.parentNode === sp) sp.insertBefore(b, ref); else sp.appendChild(b); } });
     apply();
   }
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest(".dark-btn"); if (!b) return; try { localStorage.setItem(K, on() ? "0" : "1"); } catch(x){} apply(); });
   apply();
+  window.__LI31Theme = { dark: on, set: function(d){ try { localStorage.setItem(K, d ? "1" : "0"); } catch(x){} apply(); } }; /* v31 */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place); else place();
   setTimeout(place, 400); setTimeout(place, 1500);
-  new MutationObserver(function(){ if (document.querySelector("#faa .faa-hd") && !document.querySelector("#faa .faa-hd .dark-btn")) place(); }).observe(document.documentElement, { childList: true, subtree: true });
+  /* v31: the watcher that put the switch back after each redraw is gone with the switch (it also re-ran the theme on every change to the page) */
 })();
 </script>
 <script>
@@ -3975,12 +4168,11 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(
   document.addEventListener("input", function(e){ if (e.target && e.target.id === "icsTime") e.target.dataset.touched = "1"; });
   document.addEventListener("click", function(e){
     var b = e.target.closest && e.target.closest("#icsBtn"); if (!b) return;
-    prefill();
-    var c = (window.__LI30 && window.__LI30.call()) || {}, d = document.getElementById("icsDate").value /* v30: the call details now reach the calendar file (this script cannot see the app state directly) */, t = document.getElementById("icsTime").value || "06:00", al = +document.getElementById("icsAlarm").value || 60;
-    if (!d) { document.getElementById("icsDate").focus(); return; }
+    var c = (window.__LI30 && window.__LI30.call()) || {}, d = document.getElementById("icsDate").value /* v30: the call details now reach the calendar file (this script cannot see the app state directly) */, t = document.getElementById("icsTime").value, al = +document.getElementById("icsAlarm").value || 60;
+    if (!d || !t) { var nd31 = document.getElementById(!d ? "icsDate" : "icsTime"); try { nd31.focus(); } catch(e31){} if (window.__LI31) window.__LI31.toast(!d ? "Pick the call date first. The calendar file needs it." : "Pick the call time first."); return; } /* v31: no made-up date or time goes into the calendar */
     var st = d.replace(/-/g, "") + "T" + t.replace(":", "") + "00", end = new Date(d + "T" + t + ":00"); end.setHours(end.getHours() + 10);
     var en = end.getFullYear() + pad(end.getMonth() + 1) + pad(end.getDate()) + "T" + pad(end.getHours()) + pad(end.getMinutes()) + "00";
-    var desc = ["Call: " + (c.time || t), c.doors && ("Doors/show: " + c.doors), c.role && ("My role: " + c.role), c.lead && ("Lead: " + c.lead), c.phone && ("Phone: " + c.phone), c.radio && ("Radio: " + c.radio), c.parking && ("Dock/parking: " + c.parking), c.dress && ("Dress/PPE: " + c.dress)].filter(Boolean).join("\n");
+    var desc = ["Call: " + ((window.__LI31 && window.__LI31.long({ callDate: d, callClock: t })) || t), c.doors && ("Doors/show: " + c.doors), c.role && ("My role: " + c.role), c.lead && ("Lead: " + c.lead), c.phone && ("Phone: " + c.phone), c.radio && ("Radio: " + c.radio), c.parking && ("Dock/parking: " + c.parking), c.dress && ("Dress/PPE: " + c.dress)].filter(Boolean).join("\n");
     var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + "T" + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + "00Z";
     var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//FiledAwayCo//LOAD-IN//EN","BEGIN:VEVENT","UID:loadin-" + st + "-" + Math.random().toString(36).slice(2, 8) + "@filedawayco","DTSTAMP:" + stamp,"DTSTART:" + st,"DTEND:" + en,"SUMMARY:" + esc("Call: " + (c.venue || "Load-in")),"LOCATION:" + esc([c.venue, c.address].filter(Boolean).join(", ")),"DESCRIPTION:" + esc(desc),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:" + esc("Call at " + (c.venue || "load-in")),"TRIGGER:-PT" + al + "M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
     var fname = "load-in-call-" + d + ".ics", blob = new Blob([ics], { type: "text/calendar" }), file = null; try { file = new File([blob], fname, { type: "text/calendar" }); } catch(e27){}
@@ -3992,10 +4184,10 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(
       link27(); navigator.share({ files: [file], title: "Call: " + (c.venue || "Load-in") }).then(function(){ toast27("Pick your calendar app to add the call with a " + al + "-minute alarm."); }, function(err){ if (err && err.name === "AbortError") return; dl27(); });
     } else dl27(); /* v27: share sheet on phones, download elsewhere, link kept as a fallback */
   });
-  setTimeout(function(){ try { var c0 = (window.__LI30 && window.__LI30.call()) || {}, g = guessTime(c0.time), t = document.getElementById("icsTime"); if (g && t && !t.dataset.touched && !c0.callClock) t.value = g; } catch(e){} }, 600); /* v30: on open only the time is guessed; the date stays empty until you pick it, so a call is never given a date by accident */
+  /* v31: the time is no longer guessed from typed text on open; calls saved before v31 are converted once when they load */
 })();
 </script>
-<script id="fa4-cfg">window.FA4_CFG={"slug": "load-in", "acc": "#1B2230", "acc2": "#3CC6E0", "acc3": "#FF7A7A", "photo": "photo.webp", "photoAlt": "Stage with road cases, cable and work lights before load-in", "photoLine": "Tonight\u2019s call, ready backstage."};</script>
+<script id="fa4-cfg">window.FA4_CFG={"slug": "load-in", "acc": "#1B2230", "acc2": "#3CC6E0", "acc3": "#FF7A7A", "photo": "", "photoAlt": "Stage with road cases, cable and work lights before load-in", "photoLine": "Tonight\u2019s call, ready backstage."};</script>
 <script id="fa4-js">/* FiledAwayCo design layer v-app5 (v-app4 + Wedding payments/guests, Freelancer cash-flow/categories, Delist inventory, Timer run-of-show, QR code panel, Suite dashboard): home dashboard side panel (breakdown chart, next-up list, shortcuts). Reads the tool's own numbers; changes nothing. */
 (function(){
 var D = document, C = window.FA4_CFG || {}, P0 = window.FAA_P || {}, slug = (window.FAA2_CFG || {}).slug || C.slug || '';
@@ -4670,18 +4862,24 @@ var FAQ_APP = {
  ['How do I see my real hourly rate?', 'Effective hourly rate ($/hr) divides what you earned by the hours you logged.']],
  'load-in': [
  ['Can it pull in my shifts from Lasso or my calendar?', 'Yes, by import (no live sync). In My saved calls, tap Import shifts and choose a .ics file or paste a calendar link from Lasso (tap your photo, then Setup your Calendar Feed), Google or Apple. You see every shift first; confirmed ones are ticked. Re-import any time: shifts you already have are skipped and changed ones are updated.'],
- ['How do I save a call?', 'Fill in My call sheet details and the show-day schedule, then save it. It appears in My saved calls.'],
+ ['How do I save a call?', 'Tap Add a call or gig on the Call screen and answer 3 questions, or open Call sheet and fill in My call sheet details, then tap Save call. It appears in My saved calls and on your pass.'],
+ ['Why does the app ask for the call date instead of the day of the week?', 'So the day can never be wrong. You pick the date and the call time. The app works out the day of the week from the date and shows it on your pass, in the saved calls list, on the pocket card, in the calendar file and on the timesheet. A call with no date says \u201cdate not set\u201d until you pick one.'],
+ ['Why is the sample call dated Dec 2, 2026?', 'The sample is a made-up call day. Its dates are fixed: it is shown as of Tuesday, Dec 1, 2026, with the call on Wednesday, Dec 2, 2026. That way the sample always reads the same. Tap Clear sample and your own calls use today\u2019s real date.'],
+ ['What happens to my own call when I clear the sample?', 'It stays. If your own call was open, it stays open. If the sample was open, your nearest call takes its place on the pass: the earliest one dated today or later.'],
+ ['What do the numbers on Checklist and Gigs & pay mean?', 'They count what needs you. Checklist: steps still to tick before a call that is today or tomorrow (the night-before steps the day before, plus the arrival steps on the day). Gigs & pay: calls with pay entered that are not marked paid. The same count is written at the top of each screen. No number means nothing is waiting.'],
+ ['Where did the Light switch go? Can I make the screen easier to read outdoors?', 'Open Help and look under Settings. Daylight mode (for outdoor load-ins) turns the dark backstage screen into a bright one, and back. It is one setting for the whole app, saved on this device.'],
+ ['Can I save the timesheet as a PDF, and what are the tax lines?', 'Yes. In Gigs & pay, tap Timesheet: PDF, print or share, then Save the timesheet as a PDF. The file is made on your device. Tick Add tax lines to the sheet if you want them: a tax amount you type yourself is added to the total; a line for tax withheld is left blank for you to fill in; and your miles are shown at the IRS business standard mileage rate for each call\u2019s date (read on irs.gov on Dec 1, 2026) for your own records. The app applies no tax rate or rule of its own. The sheet is a record, not tax advice.'],
  ['Does it work at a venue with no signal?', 'Yes. After the first open, the calculators, cable cheat sheet and glossary all work offline.'],
  ['What are the pocket tools?', 'My pocket tools is your own list of the tools you carry, with 1-tap starter kits by role, printed on your pocket call card. The AV calculators and the connector & cable cheat sheet are on the Signal tab. Always follow the venue\u2019s and manufacturer\u2019s rules for power and rigging.'],
  ['How do I log my gigs?', 'Use My gig log to keep dates, venues and roles in one list.'],
  ['Can I print a call card?', 'Yes. Open Printable sheets & pocket call card.'],
- ['What do the crew roles mean?', 'See The 12 crew roles and the Crew glossary on the Glossary tab.'],
+ ['What do the crew roles mean?', 'See The 12 crew roles and the Crew glossary under Words.'],
  ['Can I paste a call sheet from an email or text?', 'Yes. In My saved calls, tap Paste a call sheet and paste the text (from an email, a text, or text copied out of a PDF). The app picks out the date, call time, venue, address, contact, phone and more, and shows every field before anything is saved. Fix anything it got wrong, then save it as a new call. It only reads the text you paste. It does not open your email.'],
- ['How do I find my next call?', 'My saved calls lists the soonest call first and marks it Next up, with Today or Tomorrow when it is close. The call you have open shows its date on Home. Set the date in Call date so the call sorts in the right place.'],
+ ['How do I find my next call?', 'Your pass on the Call screen shows the call you have open, with its day and time. Under Call sheet, My saved calls lists the soonest call first and marks it Next up, with Today or Tomorrow when it is close. Set the Call date so the call sorts in the right place.'],
  ['Can I get directions to the venue?', 'Add the Venue address on the call sheet. Then tap Directions to open it in your maps app, or Copy address. The address also goes into the calendar file.'],
  ['Can I track per diem, miles and who still owes me?', 'Yes. When you log a call, add who pays you, per diem and miles, and tick when you have been paid. Add travel time and travel pay too. The gig log shows the totals for this week, month, quarter or year (tap one to switch), with what is still owed for that period, and the chart follows your choice. Tap Mark paid when the money arrives. These are your own numbers.'],
  ['Can I bring in gigs I tracked in a spreadsheet?', 'Yes. In My gig log, tap Import gigs (CSV or paste). Paste rows from Excel or Google Sheets, or pick a CSV file, with column names in the first row (Date and Venue are needed; Hours, Pay, Per diem, Miles and the rest are read when present). You see a preview first, gigs already in your log are skipped, and Undo takes the import back. A CSV exported from this gig log reads straight back in.'],
- ['Can I send a timesheet to the company that pays me?', 'Yes. In My gig log, tap Timesheet: print or share. Pick the company, whether to include only unpaid calls, who it is for, and an invoice or reference number (the app suggests the next one). Then share or save the file, or print it or save it as a PDF. Nothing is sent by the app itself: you choose where it goes.'],
+ ['Can I send a timesheet to the company that pays me?', 'Yes. In Gigs & pay, tap Timesheet: PDF, print or share. Pick the company, whether to include only unpaid calls, who it is for, and an invoice or reference number (the app suggests the next one). Then save it as a PDF, print it, or save it as a web page file. Nothing is sent by the app itself: you choose where it goes.'],
  ['Can the call hours tool do double time?', 'Yes. In Call hours, minimums & OT, pick the overtime multiplier (1.5 to 3 times your hourly rate) and when double time starts, if your deal has it. Add per diem if you get one. Use the numbers in your own deal; the app does not know your contract or local rules.'],
  ['What if I am paid a day rate or a half day?', 'In Call hours, minimums & OT, set How you are paid to Flat day rate or Half day. Type your day rate, and if your deal pays overtime on it, pick $ per hour or a multiplier and when it starts. For a half day, type the half-day rate, how many hours it covers, and what happens past it: the full day rate or your hourly rate. The result lists every line of the sum so you can check it.'],
  ['Can I add travel time?', 'Yes. In Call hours, type your travel hours. Travel is paid at your hourly rate unless you type a different travel rate. It shows as its own line and goes to your gig log with the call.']],
@@ -4765,7 +4963,7 @@ function suiteUI(){ var home = $('#home'), first = home && $('.sc', home), c = Q
 /* ---------- v13 breadth tools: small list/calculator tools that close named competitor gaps (own storage, CSV out, Undo) ---------- */
 function m2(n){ n = +n || 0; return (n < -0.004 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function tday(){ return iso(new Date()); }
-/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c IR-2025-128; Jul-Dec 76c IR-2026-29; 2025 70c) */
+/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c, news release IR-2025-128; Jul-Dec 76c, Announcement 2026-11, Internal Revenue Bulletin 2026-29; 2025 70c). v31: citation corrected, read on irs.gov 2026-12-01 */
 function irsRate(d){ d = String(d || tday()); if (d >= '2026-07-01') return 0.76; if (d >= '2026-01-01') return 0.725; if (d >= '2025-01-01') return 0.70; return 0.67; }
 function addDays(d, n){ var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
 function nextDay(dom){ var t = new Date(), x = new Date(t.getFullYear(), t.getMonth(), Math.min(+dom || 1, 28), 12); if (x < t) x.setMonth(x.getMonth() + 1); return iso(x); }
@@ -5128,6 +5326,389 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
     var lines = '<ul class="fa30-lines" aria-label="How this is worked out">' + L.map(function(x){ return '<li><span>' + x[0] + '<\/span><b>' + m2(x[1]) + '<\/b><\/li>'; }).join('') + '<li class="fa30-tot"><span>Total for the call' + (trH ? ' (work + travel)' : '') + '<\/span><b>' + m2(total) + '<\/b><\/li>' + (pd ? '<li><span>Per diem (kept apart from pay)<\/span><b>' + m2(pd) + '<\/b><\/li>' : '') + '<\/ul><p class="fa30-own">These are the numbers from your own deal. The app does not know any contract, union or local pay rule.<\/p>';
     return '<div class="fa13-out"><div><b>' + h.toFixed(2) + ' h<\/b><span>worked<\/span><\/div><div>' + box2 + '<\/div><div>' + box3 + '<\/div><div><b>' + m2(total) + '<\/b><span>gross for the call' + (pd ? ' + ' + m2(pd) + ' per diem' : '') + '<\/span><\/div><\/div>' + lines + (v.meal === 'No' && h > 6 ? '<p class="fa13-warn">No meal break by hour 6: check your contract for a meal penalty.<\/p>' : '');
   };
+})();
+</script>
+<style id="fa31-load-in">/* v31 layer: LOAD-IN Field Companion, "board tape and the laminate pass" (FiledAwayCo app31, 2026-12-01).
+   Replaces the shared chassis: the bottom bar becomes strips of console tape at the top (a rack down the left on a computer), the dark hero card becomes
+   a laminate crew pass with a lanyard slot, the sample banner becomes a strip of amber tape, section heads are tape labels, the checklist is a road-case
+   stencil list, a gig is a line with a status line and three numbers. Backstage dark stays the look. Daylight mode is one setting in Help.
+   Amber #F5B83D is a fill with black text only. Motifs are CSS only: no images. */
+html{--s-bg:#F5F3EE;--s-panel:#FFFFFF;--s-panel2:#FBFAF6;--s-line:#CFC9BC;--s-ink:#151922;--s-muted:#4A5260;--tape:#1B2230;--tape-ink:#F2EFE6;--amber:#F5B83D;--amber-ink:#111111;--link:#0B5F73;--lam:#FFFFFF;--lam-ink:#151922;--lam-muted:#4A5260;--lam-line:#151922;--rack:#E9E5DA;--bad:#B3261E;--faa-nav:0px;
+  --brand:#1B2230;--brand-ink:#FFFFFF;--accent:#F5B83D;--accent-ink:#111111;--paper:#FBFAF6;--card:#FFFFFF;--cream:#ECE8DE;--ink:#151922;--muted:#4A5260;--line:#CFC9BC;--hairline:#E4DFD3;--mint-on-dark:#F5B83D;
+  --th-kicker:#6B4300;--faa-green:#1B2230}
+html.backstage-dark{--s-bg:#0E1117;--s-panel:#171C26;--s-panel2:#1B2230;--s-line:#2E3748;--s-ink:#ECEFF4;--s-muted:#A8B0BF;--tape:#F2EFE6;--tape-ink:#151922;--link:#3CC6E0;--lam:#F2EFE6;--lam-line:#F2EFE6;--rack:#0A0D12;
+  --brand:#F2EFE6;--brand-ink:#151922;--accent:#F5B83D;--accent-ink:#111111;--paper:#131821;--card:#171C26;--cream:#0E1117;--ink:#ECEFF4;--muted:#A8B0BF;--line:#2E3748;--hairline:#252D3B;--input-bg:#0B0F16;--input-border:#55627A;--input-ink:#F8FAFC;--auto-bg:#222A38;--auto-ink:#E2E8F0;--good-ink:#9CE0BE;--good-bg:#12301F;--warn-ink:#FDE68A;--warn-bg:#3A2A0A;--alert-ink:#FCA5A5;--alert-bg:#3D1519;
+  --th-kicker:#F5B83D;--faa-green:#F5B83D}
+#faa{--faa-nav:0px;padding-bottom:0!important}
+html.faa-on,html.faa-on body,html.faa-on.faa-home,html.faa-on.faa-home body{background:var(--s-bg)!important;color:var(--s-ink)!important}
+html.faa-on.faa-det body{padding-bottom:0!important}
+.fa31-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+
+/* ---------- the board: brand label and tape tabs ---------- */
+#faa > nav.faa-nav{display:none}
+#faa .faa-bar,html.faa-det #faa .faa-bar{display:none}
+#faa .fa31-top{max-width:520px;margin:0 auto;padding:12px 16px 4px}
+#faa .fa31-brand{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#faa .fa31-case{width:38px;height:38px;flex:none;border-radius:4px;background:var(--s-panel2);border:2px solid var(--s-muted);position:relative;box-shadow:inset 0 0 0 3px var(--s-panel2),inset 0 0 0 4px var(--s-line)}
+#faa .fa31-case::before,#faa .fa31-case::after{content:"";position:absolute;left:5px;right:5px;height:3px;background:var(--amber);border-radius:1px}
+#faa .fa31-case::before{top:11px}
+#faa .fa31-case::after{bottom:11px}
+#faa .fa31-brand .t{min-width:0}
+#faa .fa31-name{margin:0;font:800 26px/1 var(--th-display);letter-spacing:.08em;color:var(--s-ink)}
+#faa .fa31-brand small{display:block;margin-top:3px;font:600 12.5px/1.2 var(--th-body);color:var(--s-muted);letter-spacing:.02em}
+#faa .fa31-brand small b,html:not(.backstage-dark) #faa .fa31-brand small b.fa26-co{font-weight:700;color:#74501F!important}
+html.backstage-dark #faa .fa31-brand small b,html.backstage-dark #faa .fa31-brand small b.fa26-co{color:#E2BE8C!important}
+#faa .fa31-top nav.faa-nav{display:block;position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;z-index:auto}
+#faa .fa31-top nav.faa-nav .in{max-width:none;height:auto;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.42fr) minmax(0,1.1fr) minmax(0,.8fr);gap:7px 6px;margin:0}
+#faa .fa31-top nav.faa-nav button.fa31-tape{position:relative;min-height:46px;padding:4px 6px;border:0;border-radius:1px;background:var(--tape);color:var(--tape-ink);font:700 15.5px/1.05 var(--th-display);letter-spacing:.06em;text-transform:uppercase;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  clip-path:polygon(0 0,3% 8%,0 18%,3% 30%,0 44%,3% 58%,0 72%,3% 86%,0 100%,100% 100%,97% 90%,100% 78%,97% 64%,100% 50%,97% 36%,100% 22%,97% 10%,100% 0);box-shadow:none}
+#faa .fa31-top nav.faa-nav button.fa31-tape:nth-child(odd){transform:rotate(-.7deg)}
+#faa .fa31-top nav.faa-nav button.fa31-tape:nth-child(even){transform:rotate(.5deg)}
+#faa .fa31-top nav.faa-nav button.fa31-tape[aria-current="page"]{background:var(--amber);color:var(--amber-ink)}
+#faa .fa31-top nav.faa-nav button.fa31-tape:focus-visible{outline:3px solid var(--link);outline-offset:2px;clip-path:none}
+#faa .fa31-top nav.faa-nav button.fa31-tape .lb{font-size:inherit}
+#faa .fa31-badge{min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#FFFFFF;font:800 12.5px/20px var(--th-body);letter-spacing:0;text-align:center}
+#faa .fa31-badge[hidden]{display:none}
+#faa .fa31-samp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:6px 8px 6px 12px;background:var(--amber);color:var(--amber-ink);font:600 13.5px/1.3 var(--th-body);transform:rotate(-.35deg);
+  clip-path:polygon(0 0,1.2% 12%,0 26%,1.2% 42%,0 58%,1.2% 74%,0 88%,1% 100%,99% 100%,100% 86%,98.8% 70%,100% 54%,98.8% 38%,100% 22%,98.8% 8%,100% 0)}
+#faa .fa31-samp[hidden]{display:none}
+#faa .fa31-samp b{font:800 15px/1 var(--th-display);letter-spacing:.1em;margin-right:6px}
+#faa .fa31-samp button{flex:none;min-height:44px;padding:0 12px;border:2px solid #111;border-radius:2px;background:transparent;color:#111;font:700 13.5px/1 var(--th-body);cursor:pointer;white-space:nowrap}
+#faa .faa-samp,.shell #sampleBanner,.shell .topbar,.shell nav.tabbar{display:none!important}
+#faa .fa31-rackfoot{display:none}
+
+/* ---------- Home: the pass ---------- */
+#faa .faa-homev{max-width:520px;padding:8px 16px 28px;gap:14px;min-height:0}
+#faa .faa-hd,#faa .faa-one,#faa .faa-heroW,#faa .faa-cta,#faa #fa11QaRow,#faa .fa4-strip,#faa .fa4-ph,#faa .fa4-side > .fa4-card:not(.fa12-x){display:none!important}
+#faa .fa31-c1,#faa .fa31-c2{display:flex;flex-direction:column;gap:14px;min-width:0}
+#faa .fa4-grid{display:block}
+#faa .fa4-main{display:block}
+#faa .fa4-side{display:flex;flex-direction:column;gap:14px;margin:0}
+#faa .fa31-pass{position:relative;margin:26px 0 0;background:var(--lam);color:var(--lam-ink);border-radius:14px;border:2px solid var(--lam-line);box-shadow:0 10px 26px rgba(0,0,0,.35);font-family:var(--th-body)}
+#faa .fa31-pass::before{content:"";position:absolute;left:50%;top:-28px;width:34px;height:40px;margin-left:-17px;background:linear-gradient(90deg,transparent 0 6px,var(--amber) 6px 28px,transparent 28px);border-radius:0 0 3px 3px;z-index:0}
+#faa .fa31-pass .slot{position:relative;z-index:1;width:64px;height:13px;margin:9px auto 0;border-radius:8px;background:var(--s-bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+#faa .fa31-pass .band{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 0;padding:6px 16px;background:#151922;color:#F2EFE6;font:800 15px/1.1 var(--th-display);letter-spacing:.16em;text-transform:uppercase}
+#faa .fa31-pass .band .st{padding:2px 7px;border:2px solid #F5B83D;color:#F5B83D;letter-spacing:.12em;font-size:13px;transform:rotate(-2deg)}
+#faa .fa31-pass .body{padding:14px 16px 4px}
+#faa .fa31-pass .k{margin:0;font:700 13px/1.2 var(--th-display);letter-spacing:.14em;text-transform:uppercase;color:var(--lam-muted)}
+#faa .fa31-pass h2.v{margin:2px 0 0;font:700 27px/1.08 var(--th-display);letter-spacing:.01em;color:var(--lam-ink);overflow-wrap:anywhere}
+#faa .fa31-pass .sub{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--lam-muted)}
+#faa .fa31-pass .when{display:flex;align-items:stretch;gap:12px;margin:12px 0 0;padding:10px 0;border-top:2px solid #151922;border-bottom:2px solid #151922}
+#faa .fa31-pass .when .t{flex:1;min-width:0}
+#faa .fa31-pass .lab{display:block;font:700 12.5px/1 var(--th-display);letter-spacing:.14em;text-transform:uppercase;color:var(--lam-muted)}
+#faa .fa31-pass .when .t b{font:700 62px/.95 var(--th-display);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;color:#151922}
+#faa .fa31-pass .when .t i{font:700 24px/1 var(--th-display);font-style:normal;margin-left:6px;color:#151922}
+#faa .fa31-pass .when .t.none b{font-size:30px;line-height:1.1;letter-spacing:.02em}
+#faa .fa31-pass .when .d{flex:none;min-width:104px;text-align:center;border:2px solid #151922;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF}
+#faa .fa31-pass .when .d .rel{background:#151922;color:#F2EFE6;font:700 12.5px/1 var(--th-display);letter-spacing:.12em;text-transform:uppercase;padding:5px 4px}
+#faa .fa31-pass .when .d b{font:700 30px/1 var(--th-display);letter-spacing:.06em;text-transform:uppercase;padding:6px 6px 0;color:#151922}
+#faa .fa31-pass .when .d span:last-child{font:600 13px/1.2 var(--th-body);padding:2px 6px 6px;color:#151922}
+#faa .fa31-pass dl.rows{margin:10px 0 0;display:grid;grid-template-columns:1fr;gap:0}
+#faa .fa31-pass dl.rows > div{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed #9A9486}
+#faa .fa31-pass dl.rows > div:last-child{border-bottom:0}
+#faa .fa31-pass dt{flex:none;width:74px;font:700 12.5px/1.2 var(--th-display);letter-spacing:.12em;text-transform:uppercase;color:var(--lam-muted)}
+#faa .fa31-pass dd{margin:0;min-width:0;font:600 15.5px/1.3 var(--th-body);color:#151922;overflow-wrap:anywhere}
+#faa .fa31-pass .attn{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:9px 16px;background:#E6E1D4;color:#151922;font:600 14.5px/1.3 var(--th-body)}
+#faa .fa31-pass .attn b{font:700 26px/1 var(--th-display);font-variant-numeric:lining-nums tabular-nums;flex:none}
+#faa .fa31-pass .attn small{display:block;font-size:12.5px;font-weight:600;color:#3A4250}
+#faa .fa31-pass.is-tinted .attn{background:#F5B83D;color:#111111;border-top:5px solid transparent;border-bottom:5px solid transparent;border-image:repeating-linear-gradient(135deg,#111 0 9px,#F5B83D 9px 18px) 5}
+#faa .fa31-pass.is-tinted .attn small{color:#111111}
+#faa .fa31-pass .prog{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:12px 16px 0}
+#faa .fa31-pass .prog i{height:12px;border:1.5px solid #151922;border-radius:1px;background:transparent}
+#faa .fa31-pass .prog i.on{background:#151922}
+#faa .fa31-pass .pl{margin:6px 16px 0;font:700 17px/1.2 var(--th-display);letter-spacing:.04em;color:#151922}
+#faa .fa31-pass .pl small{font:600 13px/1.3 var(--th-body);letter-spacing:0;color:var(--lam-muted);margin-left:6px}
+#faa .fa31-pass .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 16px}
+#faa .fa31-pass .acts .wide{grid-column:1/-1}
+#faa .fa31-pass .acts > :nth-child(3):last-child{grid-column:1/-1}
+#faa .fa31-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border-radius:4px;border:2px solid #151922;background:#F5B83D;color:#111111;font:700 15.5px/1.15 var(--th-body);text-decoration:none;text-align:center;cursor:pointer}
+#faa .fa31-btn.quiet{background:transparent;color:#151922}
+#faa .fa31-btn:focus-visible,#faa .fa31-card button:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#faa .fa31-addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#faa .fa31-addrow .fa31-btn{border-color:var(--s-ink);background:transparent;color:var(--s-ink)}
+#faa .fa31-addrow .fa31-btn.quiet{color:var(--s-ink)}
+/* cards under the pass: road-case panels with a tape label */
+#faa .fa31-card,#faa .fa4-side > .fa4-card.fa12-x{position:relative;background:var(--s-panel);border:1px solid var(--s-line);border-radius:6px;padding:26px 14px 14px;color:var(--s-ink);box-shadow:none}
+#faa .fa31-card[hidden]{display:none}
+#faa .fa31-card > h2,#faa .fa4-side > .fa4-card.fa12-x > h2{position:absolute;left:10px;top:-9px;margin:0;padding:4px 10px;background:var(--tape);color:var(--tape-ink);font:700 14px/1.1 var(--th-display);letter-spacing:.1em;text-transform:uppercase;transform:rotate(-.8deg);border-radius:1px}
+#faa .fa31-card p,#faa .fa4-side > .fa4-card.fa12-x p{margin:0 0 10px;font-size:14.5px;line-height:1.45;color:var(--s-muted)}
+#faa .fa31-next ul{list-style:none;margin:0;padding:0}
+#faa .fa31-next li label{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 0;border-bottom:1px solid var(--s-line);font-size:15px;line-height:1.35;color:var(--s-ink);cursor:pointer}
+#faa .fa31-next li:last-child label{border-bottom:0}
+#faa .fa31-next input{width:44px;height:44px;min-width:44px;margin:0;accent-color:#F5B83D;flex:none}
+html.backstage-dark #faa .faa-pan input,html.backstage-dark #faa .faa-pan select,html.backstage-dark #faa .fa31-next input,html.backstage-dark .shell input[type="checkbox"],html.backstage-dark #faa .fa31-sw input{color-scheme:dark}
+#faa .fa31-next .ph{display:block;font:700 12px/1.1 var(--th-display);letter-spacing:.12em;text-transform:uppercase;color:var(--s-muted)}
+#faa .fa31-card .big{display:block;font:700 34px/1 var(--th-display);font-variant-numeric:lining-nums tabular-nums;color:var(--s-ink);margin:0 0 4px}
+#faa .fa31-card .go,#faa .fa4-side .faa-btn.ghost.fa13-open{display:inline-flex;align-items:center;justify-content:center;min-height:46px;width:100%;padding:8px 14px;border-radius:4px;border:2px solid var(--s-ink);background:transparent;color:var(--s-ink);font:700 15px/1.15 var(--th-body);cursor:pointer}
+#faa .fa20-how .fa11-lbl{color:var(--s-muted)}
+#faa .faa-pan .faa-btn:not(.ghost):not(.sec){background:#F5B83D;color:#111111;border:2px solid #151922;border-radius:4px}
+#faa .fa20-how .fa20-row .faa-btn,html.backstage-dark #faa .fa20-how .fa20-row .faa-btn{background:transparent;color:var(--s-ink);border:2px solid var(--s-ink);border-radius:4px}
+.shell #logCurrentCallBtn,html.backstage-dark .shell #logCurrentCallBtn{background:transparent;color:var(--s-ink);border-color:var(--s-ink)}
+#faa .fa31-hint,.shell .fa31-hint,#faa .faa-pan .fa31-hint{margin:6px 0 10px;font-size:13.5px;line-height:1.4;color:var(--s-muted)}
+#faa .faa-trust{margin:4px 0 0;font-size:13.5px;color:var(--s-muted);text-align:left}
+#faa .faa-trust .a2-tl,html.backstage-dark #faa .faa-trust .a2-tl,html.backstage-dark .a2-tl{color:var(--link)}
+
+/* ---------- section screens (the tool itself) ---------- */
+.shell{max-width:560px;margin:0 auto!important;min-height:0;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 16px 40px!important;color:var(--s-ink);font-family:var(--th-body)}
+html[data-fa31sec] .shell .pane,html[data-fa31sec] .shell .pane.active{display:none}
+html[data-fa31sec="check"] .shell #pane-call,html[data-fa31sec="sheet"] .shell #pane-call,html[data-fa31sec="gigs"] .shell #pane-call,html[data-fa31sec="radio"] .shell #pane-comms,html[data-fa31sec="signal"] .shell #pane-chain,html[data-fa31sec="signal"] .shell #pane-loop,html[data-fa31sec="words"] .shell #pane-gloss{display:block}
+html[data-fa31sec="signal"] .shell #pane-loop{margin-top:26px}
+#pane-call > .fa31-g{display:none}
+html[data-fa31sec="check"] #fa31g-check,html[data-fa31sec="sheet"] #fa31g-sheet,html[data-fa31sec="gigs"] #fa31g-gigs{display:block}
+.shell .pane > h1{display:inline-block;margin:6px 0 10px;padding:7px 14px 6px;background:var(--tape);color:var(--tape-ink);font:700 24px/1.05 var(--th-display);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-.6deg);border-radius:1px}
+.shell .pane > h1 .h-num{font-family:inherit}
+.shell .pane > p.cap{font-size:14.5px;color:var(--s-muted)}
+.shell .card{background:var(--s-panel);border:1px solid var(--s-line);border-radius:6px;color:var(--s-ink)}
+.shell h2{font:700 20px/1.15 var(--th-display);letter-spacing:.04em;text-transform:uppercase;color:var(--s-ink)}
+.shell h2 .h-num{font-family:inherit}
+.shell .btn,html.backstage-dark .shell .btn,.fa26-pn .btn,html.backstage-dark .fa26-pn .btn{background:#F5B83D;border-color:#151922;color:#111111;border-radius:4px;border-width:2px}
+.shell .btn.sec,html.backstage-dark .shell .btn.sec,.fa26-pn .btn.sec,html.backstage-dark .fa26-pn .btn.sec{background:transparent;color:var(--s-ink);border-color:var(--s-ink)}
+.fa26-pn .btn.sec,html.backstage-dark .fa26-pn .btn.sec{color:inherit;border-color:currentColor}
+.shell .btn:disabled,html.backstage-dark .shell .btn:disabled{background:var(--s-line);border-color:var(--s-line);color:var(--s-ink)}
+.shell .chip-btn,html.backstage-dark .shell .chip-btn,.shell .dip-sw,html.backstage-dark .shell .dip-sw{background:transparent;color:var(--s-ink);border:1.5px solid var(--s-muted);border-radius:3px;font-family:var(--th-body)}
+.shell .chip-btn[aria-pressed="true"],html.backstage-dark .shell .chip-btn[aria-pressed="true"],.shell .chip-btn[aria-selected="true"],html.backstage-dark .shell .chip-btn[aria-selected="true"],.shell .dip-sw[aria-pressed="true"],html.backstage-dark .shell .dip-sw[aria-pressed="true"]{background:#F5B83D;border-color:#151922;color:#111111}
+.shell .dip-sw[aria-pressed="true"] .sw-n,.shell .dip-sw[aria-pressed="true"] .sw-st{color:#111111;background:transparent}
+.shell .chip-btn.danger[aria-pressed="true"],html.backstage-dark .shell .chip-btn.danger[aria-pressed="true"]{background:#B3261E;border-color:#B3261E;color:#FFFFFF}
+.shell .fa31-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.shell .fa31-count{margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--s-muted)}
+.shell [data-fa31-list].fa31-none .fa31-chips,.shell [data-fa31-list].fa31-none .fa31-count{display:none}
+.shell .fa31-attn{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--s-muted)}
+.shell .fa31-attn:empty{display:none}
+.shell .fa31-attn.is-on{padding:8px 12px;background:#F5B83D;color:#111111;border-left:8px solid #111111}
+.shell label.field:has(#cVenue),.shell label.field:has(#cAddress),.shell label.field:has(#cDoors),.shell label.field:has(#cParking){grid-column:1/-1}
+.shell .fa31-when{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:var(--s-muted)}
+/* checklist: road-case stencil list */
+.shell .fa31-phase{margin:0 0 14px}
+.shell .fa31-stencil{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:0 0 2px;background:#151922;color:#F2EFE6;border:1px solid #55627A;font:700 16px/1.1 var(--th-display);letter-spacing:.16em;text-transform:uppercase;
+  background-image:radial-gradient(circle at 5px 5px,#8C96A8 0 1.6px,transparent 2px),radial-gradient(circle at calc(100% - 5px) 5px,#8C96A8 0 1.6px,transparent 2px);background-repeat:no-repeat}
+.shell .fa31-stencil .h-num{font:600 12.5px/1 var(--th-body);letter-spacing:.02em;text-transform:none;color:#C9D0DC}
+.shell .chk-item input{accent-color:#F5B83D}
+.shell .chk-item.done span{color:var(--s-muted)}
+/* gig line */
+.shell .gig-item.fa31-gig{background:var(--s-panel2);border:1px solid var(--s-line);border-left:6px solid var(--s-line);border-radius:4px}
+.shell .gig-item.fa31-gig.is-owed{border-left-color:#F5B83D}
+.shell .fa31-gh b{display:block;font:700 19px/1.15 var(--th-display);letter-spacing:.02em;color:var(--s-ink);overflow-wrap:anywhere}
+.shell .fa31-st{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:13.5px;color:var(--s-muted)}
+.shell .fa31-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0 0;border:1px solid var(--s-line);border-radius:3px}
+.shell .fa31-three > div{padding:7px 8px;min-width:0;border-left:1px solid var(--s-line)}
+.shell .fa31-three > div:first-child{border-left:0}
+.shell .fa31-three b{display:block;font:700 19px/1.1 var(--th-display);font-variant-numeric:lining-nums tabular-nums;color:var(--s-ink);overflow-wrap:anywhere}
+.shell .fa31-three span{display:block;margin-top:2px;font-size:12px;color:var(--s-muted)}
+.shell .fa31-one{margin-top:8px;font-size:14px;color:var(--s-muted)}
+.shell .fa31-one b{font:700 18px/1 var(--th-display);color:var(--s-ink)}
+.shell .call-item{background:var(--s-panel2);border-color:var(--s-line);border-radius:4px}
+.shell .call-item.active-call{border-color:#F5B83D;border-width:2px;background:var(--s-panel2)}
+.shell .comms-card,html.backstage-dark .shell .comms-card{background:var(--s-panel);border:1px solid var(--s-line);border-left:8px solid #F5B83D;border-radius:4px;color:var(--s-ink)}
+.shell .comms-card b{font:700 24px/1.15 var(--th-display);letter-spacing:.03em;color:var(--s-ink)}
+.shell .comms-card span{font-size:15px;color:var(--s-muted)}
+.shell .tag{border-radius:2px;font-family:var(--th-body);letter-spacing:.02em}
+.shell .conn-ic,html.backstage-dark .shell .conn-ic{background:#FFFFFF;border-color:var(--s-line)}
+.shell .calc-out .big-val,html.backstage-dark .shell .calc-out .big-val{color:var(--good-ink)}
+.shell .shell-foot{color:var(--s-muted);border-top-color:var(--s-line)}
+.shell .fa31-up{margin:22px 0 0;text-align:center}
+.shell .fa31-up button{min-height:46px;padding:0 16px;border:2px solid var(--s-ink);border-radius:4px;background:transparent;color:var(--s-ink);font:700 14.5px/1 var(--th-body);cursor:pointer}
+.shell .mini-form > div[id$="Title"]{color:var(--s-ink)!important}
+.shell div[style*="color:var(--brand)"]{color:var(--s-ink)!important}
+.toast,html.backstage-dark .toast{background:#F2EFE6;border:2px solid #151922;color:#151922;border-radius:4px}
+.toast button,html.backstage-dark .toast button{background:#F5B83D;color:#111111;border:2px solid #151922;border-radius:3px}
+#faa .faa-toast{background:#F2EFE6;color:#151922;border:2px solid #151922;border-radius:4px;bottom:calc(16px + env(safe-area-inset-bottom))}
+#faa .faa-toast button{background:#F5B83D;color:#111111;border:2px solid #151922;border-radius:3px}
+
+/* ---------- sheets: Help, Add, the 3 questions ---------- */
+#faa .faa-pan{border-radius:8px 8px 0 0;border-top:6px solid #F5B83D}
+#faa .faa-pan h2{font-family:var(--th-display);font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+#faa .faa-item .ic{display:none}
+#faa .faa-item{border-radius:4px}
+#faa .faa-pan .faa-btn.ghost,html.backstage-dark #faa .faa-pan .faa-btn.ghost{border-radius:4px;background:transparent;color:var(--s-ink);border:2px solid var(--s-muted)}
+#faa .faa-pan .qn,html.backstage-dark #faa .faa-pan .qn{color:var(--s-muted)}
+html.backstage-dark #faa .faa-pan li,html.backstage-dark #faa .faa-pan li b,html.backstage-dark #faa .faa-pan p b{color:var(--s-ink)}
+/* placeholders: readable in both modes (the browser default grey measured 3.5 to 4.4:1) */
+#faa input::placeholder,#faa textarea::placeholder,.shell input::placeholder,.shell textarea::placeholder,.fa26-pn input::placeholder,.fa26-pn textarea::placeholder,#faa2 input::placeholder{color:#59606E;opacity:1}
+html.backstage-dark #faa input::placeholder,html.backstage-dark #faa textarea::placeholder,html.backstage-dark .shell input::placeholder,html.backstage-dark .shell textarea::placeholder,html.backstage-dark .fa26-pn input::placeholder,html.backstage-dark .fa26-pn textarea::placeholder,html.backstage-dark #faa2 input::placeholder{color:#A8B0BF;opacity:1}
+#faa .fa31-wl{display:block;margin:10px 0 4px;font-size:14px;font-weight:700}
+#faa .fa31-set{margin:6px 0 16px;padding:12px;border:1px solid var(--s-line);border-radius:6px;background:var(--s-panel2)}
+#faa .fa31-set h3{margin:0 0 8px;font:700 16px/1.1 var(--th-display);letter-spacing:.12em;text-transform:uppercase;color:var(--s-ink)}
+#faa .fa31-sw{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+#faa .fa31-sw input{width:44px;height:44px;min-width:44px;margin:0;accent-color:#F5B83D;flex:none}
+#faa .fa31-sw b{display:block;font-size:15.5px;color:var(--s-ink)}
+#faa .fa31-sw small{display:block;font-size:13.5px;line-height:1.4;color:var(--s-muted)}
+#faa .fa31-set p{margin:8px 0 0!important;font-size:13.5px!important;font-weight:600;color:var(--s-ink)!important}
+.fa26-pn{border-top:6px solid #F5B83D;border-radius:8px 8px 0 0}
+.fa26-pn h2,html.backstage-dark .fa26-pn h2{font-family:var(--th-display);font-weight:700;font-size:22px;letter-spacing:.05em;text-transform:uppercase;color:inherit}
+.fa26-pn input[type="checkbox"],.shell input[type="checkbox"]{accent-color:#F5B83D}
+.fa31-taxbox{margin:6px 0 8px;padding:10px;border:1px dashed currentColor;border-radius:4px}
+.fa31-taxbox[hidden]{display:none}
+
+/* ---------- daylight mode (the class backstage-dark is off): dark text on light, amber only as a fill ---------- */
+html:not(.backstage-dark) #faa .faa-pan,html:not(.backstage-dark) #faa2 .a2-pan{background:#FFFFFF;color:#151922}
+html:not(.backstage-dark) .shell .fa31-stencil{border-color:#151922}
+html:not(.backstage-dark) #faa .fa31-pass{box-shadow:0 6px 18px rgba(21,25,34,.18)}
+html:not(.backstage-dark) #faa .fa31-pass .slot{background:#D9D4C7}
+
+/* ---------- a computer: the rack down the left ---------- */
+@media (min-width:900px){
+  #faa .fa31-top{position:fixed;left:0;top:0;bottom:0;width:248px;max-width:none;margin:0;padding:22px 26px 18px;background:var(--rack);border-right:1px solid var(--s-line);overflow:auto;display:flex;flex-direction:column;
+    background-image:radial-gradient(circle at 9px 14px,var(--s-muted) 0 2.2px,transparent 2.8px),radial-gradient(circle at calc(100% - 9px) 14px,var(--s-muted) 0 2.2px,transparent 2.8px);background-size:100% 46px;background-repeat:repeat-y}
+  #faa .fa31-top nav.faa-nav .in{grid-template-columns:1fr;gap:9px}
+  #faa .fa31-top nav.faa-nav button.fa31-tape{justify-content:flex-start;padding:4px 14px;font-size:17px;min-height:46px}
+  #faa .fa31-samp{flex-direction:column;align-items:flex-start;transform:rotate(-.6deg);padding:10px 12px;margin-top:18px}
+  #faa .fa31-rackfoot{display:block;margin:auto 0 0;padding-top:18px;font-size:12.5px;line-height:1.4;color:var(--s-muted)}
+  #faa .faa-homev{max-width:none;margin:0 0 0 248px;padding:26px 34px 40px;display:grid!important;grid-template-columns:minmax(360px,460px) minmax(320px,520px);gap:26px 34px;align-items:start;align-content:start}
+  html.faa-det #faa .faa-homev{display:none!important}
+  #faa .fa31-pass h2.v{font-size:30px}
+  .shell{max-width:none!important;margin:0 0 0 248px!important;padding:22px 34px 48px!important}
+  .shell .pane,.shell .shell-foot,.shell .fa31-up{max-width:880px}
+  html[data-fa31sec="check"] #fa31g-check,html[data-fa31sec="sheet"] #fa31g-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+  html[data-fa31sec="sheet"] #fa31g-sheet > .empty-cta{grid-column:1/-1}
+  #faa .faa-pan{border-radius:8px}
+}
+@media (max-width:359px){#faa .fa31-top nav.faa-nav button.fa31-tape{font-size:14px;letter-spacing:.03em}#faa .fa31-pass .when .t b{font-size:52px}}
+@media print{#faa .fa31-top{display:none!important}.shell{margin:0!important;padding:0!important}}
+</style>
+<script id="fa31-load-in-js">/* v31 layer: LOAD-IN Field Companion, "board tape and the laminate pass" (FiledAwayCo app31, 2026-12-01).
+   Chrome: the shell nav (nav.faa-nav) becomes strips of board tape at the top of the phone screen and a rack down the left on a computer.
+   No bottom bar, no round + button, no Light switch on a screen. Home is the Call screen: your laminate pass (the call time large, the day worked out
+   from the date), tinted only when a call is today or tomorrow and steps are still to tick. Every figure comes from the app's own state through
+   window.__LI31; this layer only draws. Offline: no network, no libraries. */
+(function(){
+"use strict";
+var D = document, W = window, HT = D.documentElement;
+function $(s, r){ return (r || D).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+var L, A, sec = "call";
+var SECS = [["call", "Call"], ["check", "Checklist"], ["sheet", "Call sheet"], ["radio", "Radio"], ["signal", "Signal"], ["gigs", "Gigs & pay"], ["words", "Words"]];
+var TAB = { check: "call", sheet: "call", gigs: "call", radio: "comms", signal: "chain", words: "gloss" };
+var PANES = { call: [], check: ["call"], sheet: ["call"], gigs: ["call"], radio: ["comms"], signal: ["chain", "loop"], words: ["gloss"] };
+var FROMTAB = { call: "check", comms: "radio", chain: "signal", loop: "signal", gloss: "words" };
+var HEAD = { check: ["Checklist", "Tick each step as you pack and work. Your ticks are saved with the call on your pass. Works with no signal."],
+  sheet: ["Call sheet", "The details behind your pass, your saved calls and the show-day schedule. Works with no signal."],
+  gigs: ["Gigs & pay", "A dated record of the calls you worked: hours, pay, and what is still owed."] };
+
+/* ---------- 1. the board: brand label, tape tabs, sample strip ---------- */
+function buildTop(){
+  var root = $("#faa"), nav = root && $("nav.faa-nav", root); if (!root || !nav || $(".fa31-top", root)) return !!$(".fa31-top");
+  var top = D.createElement("div"); top.className = "fa31-top no-print";
+  top.innerHTML = '<div class="fa31-brand"><span class="fa31-case" aria-hidden="true"></span><div class="t"><p class="fa31-name">LOAD-IN</p><small>Field Companion · by FiledAway<b>Co</b></small></div></div>';
+  root.insertBefore(top, root.firstChild); top.appendChild(nav);
+  nav.setAttribute("aria-label", "Sections");
+  $(".in", nav).innerHTML = SECS.map(function(s){
+    return '<button type="button" class="fa31-tape" data-fa31="' + s[0] + '" ' + (s[0] === "call" ? 'data-a="home"' : 'data-a="details" data-tab="' + TAB[s[0]] + '"' + (PANES[s[0]][0] === "call" ? ' aria-controls="fa31g-' + s[0] + '"' : '')) + '><span class="lb">' + esc(s[1]) + '</span>' + (s[0] === "check" || s[0] === "gigs" ? '<span class="fa31-badge" hidden></span>' : '') + '</button>';
+  }).join("") + '<button type="button" class="fa31-tape" data-fa31="help" data-a="help"><span class="lb">Help</span></button>';
+  var samp = D.createElement("div"); samp.className = "fa31-samp"; samp.id = "fa31Samp"; samp.hidden = true; top.appendChild(samp);
+  var foot = D.createElement("p"); foot.className = "fa31-rackfoot"; foot.textContent = "Saved only on this device. Works offline. No account."; top.appendChild(foot);
+  return true;
+}
+function setSec(s){ if (!PANES[s]) return; sec = s; HT.setAttribute("data-fa31sec", s);
+  $$("nav.faa-nav button[data-fa31]").forEach(function(b){ if (b.getAttribute("data-fa31") === s) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  var h = HEAD[s], h1 = $("#pane-call > h1"), cap = $("#pane-call > p.cap"); if (h && h1) { if (h1.textContent !== h[0]) h1.textContent = h[0]; if (cap && cap.textContent !== h[1]) cap.textContent = h[1]; } }
+function go(s){ if (s === "call") { setSec("call"); if (A) A.show("home"); return; } if (!PANES[s]) return; setSec(s); if (A) A.show("details", TAB[s]); }
+/* runs before the shell's own click handler, so the section is set by the time the shell switches the view */
+D.addEventListener("click", function(e){ var t = e.target; if (!t || !t.closest) return;
+  var tb = t.closest(".tabbar button[data-tab]"); if (tb) { var tab = tb.getAttribute("data-tab"); if (PANES[sec].indexOf(tab) < 0 && FROMTAB[tab]) setSec(FROMTAB[tab]); return; }
+  var b = t.closest("button[data-a]"); if (!b || !$("#faa") || !$("#faa").contains(b)) return; var a = b.getAttribute("data-a");
+  if (a === "home") setSec("call"); else if (a === "details") setSec(b.getAttribute("data-fa31") || b.getAttribute("data-fa31go") || "check");
+}, true);
+
+/* ---------- 2. the section screens: groups inside the old one long Call Day page ---------- */
+function buildShell(){
+  var pane = $("#pane-call"), shell = $(".shell"); if (!pane || !shell || $("#fa31g-check")) return;
+  var G = { sheet: null, check: null, gigs: null }, mark = { callsList: "sheet", cVenue: "sheet", schList: "sheet", checklistBox: "check", toolList: "check", gigList: "gigs" };
+  Object.keys(G).forEach(function(k){ var d = D.createElement("div"); d.id = "fa31g-" + k; d.className = "fa31-g"; G[k] = d; });
+  var kids = $$("#pane-call > .card, #pane-call > .empty-cta"); pane.appendChild(G.check); pane.appendChild(G.sheet); pane.appendChild(G.gigs);
+  kids.forEach(function(c){ var g = c.classList.contains("empty-cta") ? "sheet" : ""; Object.keys(mark).forEach(function(id){ if (!g && c.querySelector("#" + id)) g = mark[id]; }); G[g || "sheet"].appendChild(c); });
+  var acts = $("#gigLogCard .act-row"); if (acts && !$("#fa31Qa")) { var x = D.createElement("span"); x.innerHTML = '<button type="button" class="btn sec xs" id="fa31Qa">Log a gig in one line</button><button type="button" class="btn sec xs" id="fa31Hours">Call hours calculator</button>'; while (x.firstChild) acts.appendChild(x.firstChild);
+    $("#fa31Qa").addEventListener("click", function(){ var q = $("#fa11QaBtn"); if (q) q.click(); }); $("#fa31Hours").addEventListener("click", function(){ var q = $('.fa13-open[data-tool="hours"]'); if (q) q.click(); }); }
+  var up = D.createElement("p"); up.className = "fa31-up no-print"; up.innerHTML = '<button type="button" id="fa31Up">Back up to the board tape ↑</button>'; var ft = $(".shell-foot", shell); shell.insertBefore(up, ft || null);
+  up.firstChild.addEventListener("click", function(){ W.scrollTo(0, 0); var c = $('nav.faa-nav [aria-current="page"]'); if (c) try { c.focus({ preventScroll: true }); } catch(x){} });
+}
+
+/* ---------- 3. Home: the pass ---------- */
+function buildHome(){
+  var hv = $("#faa .faa-homev"), grid = $("#faa .fa4-grid"); if (!hv || !grid || $("#fa31Pass")) return !!$("#fa31Pass");
+  var h1 = D.createElement("h1"); h1.className = "fa31-vh"; h1.textContent = "LOAD-IN Field Companion: your call";
+  var c1 = D.createElement("div"); c1.className = "fa31-c1"; c1.innerHTML = '<section id="fa31Pass" class="fa31-pass fa31-alert" aria-label="Your call"></section><div class="fa31-addrow" id="fa31Add"><button type="button" class="fa31-btn" data-a="add">Add a call or gig</button><button type="button" class="fa31-btn quiet" data-act="1">Paste a call sheet</button></div>';
+  var c2 = D.createElement("div"); c2.className = "fa31-c2"; c2.innerHTML = '<section id="fa31Next" class="fa31-card fa31-next" aria-label="Next on your checklist" hidden></section><section id="fa31Owe" class="fa31-card" aria-label="Still owed" hidden></section>';
+  hv.insertBefore(h1, hv.firstChild); hv.insertBefore(c1, grid); hv.insertBefore(c2, grid); c2.appendChild(grid);
+  return true;
+}
+function put(el, h){ if (el && el.__h !== h) { el.innerHTML = h; el.__h = h; } }
+function drawPass(){
+  var box = $("#fa31Pass"); if (!box || !L) return; var st = L.state(), c = st.call || {}, act = L.act(), sample = !!(act && act.sample), has = L.hasData(c) && !L.yieldHero(), a = L.attn();
+  var all = L.checks(), done = all.filter(function(k){ return !!st.checks[k.id]; }).length, h;
+  if (!has) {
+    h = '<div class="slot" aria-hidden="true"></div><div class="band"><span>Crew pass</span></div><div class="body"><p class="k">Your next call</p><h2 class="v">Ready in 3 questions</h2><p class="sub">Venue, call date and time, and your lead. Then tick the checklist as you go.</p></div>' +
+      '<div class="acts"><button type="button" class="fa31-btn wide" data-act="0">Add a call (3 questions)</button><button type="button" class="fa31-btn quiet" data-a="details" data-fa31go="check">Open the checklist</button><button type="button" class="fa31-btn quiet" data-a="details" data-fa31go="sheet" aria-controls="fa31g-sheet">Call sheet</button></div>';
+    box.classList.remove("is-tinted"); box.setAttribute("data-attn", "0"); box.setAttribute("data-mode", "empty"); put(box, h); return;
+  }
+  var clock = c.callClock ? L.t12(c.callClock) : "", cp = clock.split(" "), rel = "", dow = "", dt = "";
+  if (c.callDate) { var n = L.days(c.callDate, sample ? L.asOf : undefined); rel = sample ? "Sample date" : (n === 0 ? "Today" : (n === 1 ? "Tomorrow" : (n < 0 ? "Past" : "In " + n + " days"))); dow = L.dow(c.callDate); dt = L.dateText(c.callDate, true).replace(/^\w+ /, ""); }
+  var rows = [["Ask for", c.lead], ["You are", c.role], ["Dock", c.parking], ["Radio", c.radio], ["Doors", c.doors], ["Wear", c.dress]].filter(function(r){ return String(r[1] || "").trim(); }).slice(0, 5);
+  var tel = String(c.phone || "").replace(/[^\d+]/g, ""), adr = String(c.address || "").trim();
+  h = '<div class="slot" aria-hidden="true"></div><div class="band"><span>Crew pass</span>' + (sample ? '<span class="st">Sample</span>' : '') + '</div><div class="body">' +
+    '<p class="k">Your call:</p><h2 class="v">' + esc(c.venue || "Untitled call") + '</h2>' +
+    '<div class="when">' + (clock ? '<div class="t"><span class="lab">Call time</span><b>' + esc(cp[0]) + '</b><i>' + esc(cp[1] || "") + '</i></div>' : '<div class="t none"><span class="lab">Call time</span><b>Not set</b></div>') +
+      (c.callDate ? '<div class="d"><span class="rel">' + esc(rel) + '</span><b>' + esc(dow) + '</b><span>' + esc(dt) + '</span></div>' : '<div class="d"><span class="rel">Date</span><b>?</b><span>not set</span></div>') + '</div>' +
+    (c.callDate ? '' : '<p class="sub">' + (c.time && !c.callClock ? 'You typed: ' + esc(c.time) + '. ' : '') + 'Pick the call date on the call sheet and the day of the week is worked out for you.</p>') +
+    (rows.length ? '<dl class="rows">' + rows.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join("") + '</dl>' : '') + '</div>' +
+    (a.n ? '<div class="attn" role="status"><b>' + a.n + '</b><span>' + (a.n === 1 ? "step" : "steps") + ' left to tick before the call ' + a.when + '<small>' + (sample ? "Sample, read as of " + esc(L.dateText(L.asOf, true)) + "." : (a.when === "tomorrow" ? "The night-before steps." : "The night-before and arrival steps.")) + '</small></span></div>'
+      : '<div class="attn calm"><span>' + (a.soon ? "Every step for the call " + a.when + " is ticked." : (c.callDate ? "Nothing is due yet. The count starts the day before the call." : "No date yet, so nothing is counted as due.")) + '</span></div>') +
+    '<div class="prog" role="img" aria-label="' + done + ' of ' + all.length + ' checklist steps ticked">' + all.map(function(k, i){ return '<i' + (i < done ? ' class="on"' : '') + '></i>'; }).join("") + '</div>' +
+    '<p class="pl">' + done + ' of ' + all.length + ' ready<small>checklist steps ticked</small></p>' +
+    '<div class="acts"><button type="button" class="fa31-btn" data-a="details" data-fa31go="check">Open the checklist</button><button type="button" class="fa31-btn quiet" data-a="details" data-fa31go="sheet" aria-controls="fa31g-sheet">' + (c.callDate ? "Call sheet" : "Set the date") + '</button>' +
+      (tel.length >= 3 ? '<a class="fa31-btn quiet" href="tel:' + esc(tel) + '">Call lead</a>' : '') + (adr ? '<a class="fa31-btn quiet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=' + esc(encodeURIComponent(adr)) + '">Directions (opens maps)</a>' : '') + '</div>';
+  box.classList.toggle("is-tinted", a.n > 0); box.setAttribute("data-attn", String(a.n)); box.setAttribute("data-mode", sample ? "sample" : "real"); put(box, h);
+}
+function drawSide(){
+  if (!L) return; var st = L.state(), c = st.call || {}, has = L.hasData(c) && !L.yieldHero(), nx = $("#fa31Next"), ow = $("#fa31Owe");
+  if (nx) { var left = L.checks().filter(function(k){ return !st.checks[k.id]; }), tot = L.checks().length;
+    if (!has) { nx.hidden = true; } else { nx.hidden = false;
+      put(nx, '<h2>Next on your checklist</h2>' + (left.length ? '<ul>' + left.slice(0, 3).map(function(k){ return '<li><label><input type="checkbox" data-chk="' + esc(k.id) + '"><span><span class="ph">' + esc(k.grp) + '</span>' + esc(k.text) + '</span></label></li>'; }).join("") + '</ul><p style="margin:10px 0">' + left.length + ' of ' + tot + ' steps still to tick.</p>' : '<p>Every step is ticked. Good call.</p>') + '<button type="button" class="go" data-a="details" data-fa31go="check">Open the full checklist</button>'); } }
+  if (ow) { var o = L.owed(); ow.hidden = !o.n; ow.setAttribute("data-n", String(o.n));
+    put(ow, '<h2>Still owed</h2><span class="big">' + esc(L.money(o.amount)) + '</span><p>From ' + o.n + (o.n === 1 ? " call" : " calls") + ' not marked paid yet, all dates.' + (o.mixed ? ' Sample gigs are not counted.' : (o.sample ? ' These are the made-up sample gigs.' : '')) + '</p><button type="button" class="go" data-a="details" data-fa31go="gigs" aria-controls="fa31g-gigs">Open Gigs &amp; pay</button>'); }
+}
+function drawTop(){
+  if (!L) return; var st = L.state(), sp = $("#fa31Samp"), a = L.attn(), o = L.owed();
+  if (sp) { var on = !!st.sample; sp.hidden = !on; put(sp, on ? '<span><b>Sample</b>A made-up call day, shown as of ' + esc(L.dateText(L.asOf, true)) + '.</span><button type="button" data-a="mine">Clear sample</button>' : ''); }
+  [["check", a.n, " step", " steps", " left before the call"], ["gigs", o.n, " call", " calls", " not paid yet"]].forEach(function(x){ var b = $('nav.faa-nav button[data-fa31="' + x[0] + '"] .fa31-badge'); if (!b) return; b.hidden = !(x[1] > 0); b.textContent = x[1] > 0 ? String(x[1]) : ""; b.setAttribute("aria-label", x[1] + (x[1] === 1 ? x[2] : x[3]) + x[4]); });
+}
+function draw(){ try { drawPass(); drawSide(); drawTop(); } catch(e){} }
+
+/* ---------- 4. hint lines, Help settings ---------- */
+function hints(){
+  var row = $("#fa20How .fa20-row"); if (row && !$("#fa20How .fa31-hint")) { var p = D.createElement("p"); p.className = "fa31-hint"; p.textContent = "Searches the app’s buttons, tools and the Help answers. Type what you want to do, like “print a timesheet”."; row.parentNode.insertBefore(p, row.nextSibling); }
+  var q = $("#fa20Q"); if (q && !q.__f31) { q.__f31 = 1; q.setAttribute("placeholder", "e.g. print a timesheet, make a backup"); }
+}
+function helpSheet(){
+  var p = $('#faa .faa-sh .faa-pan[aria-label="Help"]'); if (!p) return;
+  var fq = $("#fa26FQ", p); if (fq && !$(".fa31-hint", p)) { var h = D.createElement("p"); h.className = "fa31-hint"; h.textContent = "Searches every question and answer below. Try a word like backup, print, timesheet or radio."; fq.parentNode.insertBefore(h, fq.nextSibling); }
+  if (!$("#fa31Set", p)) { var s = D.createElement("section"); s.id = "fa31Set"; s.className = "fa31-set"; s.setAttribute("data-settings", "1"); s.setAttribute("aria-label", "Settings");
+    s.innerHTML = '<h3>Settings</h3><label class="fa31-sw"><input type="checkbox" id="fa31Day"><span><b>Daylight mode (for outdoor load-ins)</b><small>A bright screen you can read in the sun. Leave it off for the dark backstage screen.</small></span></label><p id="fa31DayState" aria-live="polite"></p>';
+    var first = $("p", p); if (first && first.nextSibling) p.insertBefore(s, first.nextSibling); else p.appendChild(s);
+    var cb = $("#fa31Day", s), say = function(){ var dark = !W.__LI31Theme || W.__LI31Theme.dark(); cb.checked = !dark; $("#fa31DayState", s).textContent = dark ? "Daylight mode is off: dark backstage screen." : "Daylight mode is on: bright screen."; };
+    cb.addEventListener("change", function(){ if (W.__LI31Theme) W.__LI31Theme.set(!cb.checked); say(); }); say(); }
+}
+
+/* ---------- boot ---------- */
+var tries = 0;
+function boot(){
+  L = W.__LI31; A = W.FAA && W.FAA.api;
+  if (!L || !A || !buildTop()) { if (++tries < 200) setTimeout(boot, 40); return; }
+  buildShell(); setSec(HT.classList.contains("faa-det") ? "check" : "call");
+  var tm = 0, later = function(){ clearTimeout(tm); tm = setTimeout(function(){ buildHome(); hints(); draw(); }, 80); };
+  (function waitHome(k){ if (!buildHome() && k < 100) setTimeout(function(){ waitHome(k + 1); }, 50); else { hints(); draw(); } })(0);
+  var sh = $(".shell"); if (sh) new MutationObserver(later).observe(sh, { childList: true, subtree: true, characterData: true });
+  var side = $("#faa .faa-homev"); if (side) new MutationObserver(function(m){ if (m.some(function(r){ return r.target && r.target.closest && !r.target.closest("#fa31Pass, #fa31Next, #fa31Owe"); })) later(); }).observe(side, { childList: true, subtree: true });
+  var fsh = $("#faa .faa-sh"); if (fsh) new MutationObserver(helpSheet).observe(fsh, { childList: true, subtree: true });
+  /* "Show me" from How do I or Help points at a control: bring up the screen that holds it */
+  var secOf = function(el){ if (!el || !el.closest) return null; if (el.closest("#fa31g-check")) return "check"; if (el.closest("#fa31g-sheet")) return "sheet"; if (el.closest("#fa31g-gigs")) return "gigs"; if (el.closest("#pane-comms")) return "radio"; if (el.closest("#pane-chain, #pane-loop")) return "signal"; if (el.closest("#pane-gloss")) return "words"; return null; };
+  if (sh) new MutationObserver(function(ms){ ms.forEach(function(r){ var t = r.target; if (!t || !t.classList) return;
+    if (t.classList.contains("fa20-pulse")) { var s = secOf(t); if (s && s !== sec) { setSec(s); setTimeout(function(){ try { t.scrollIntoView({ block: "center" }); } catch(x){} }, 60); } }
+    else if (t.classList.contains("pane") && t.classList.contains("active") && HT.classList.contains("faa-det")) { var tab = (t.id || "").replace("pane-", ""); if (PANES[sec] && PANES[sec].indexOf(tab) < 0 && FROMTAB[tab]) setSec(FROMTAB[tab]); } }); }).observe(sh, { attributes: true, attributeFilter: ["class"], subtree: true });
+  W.addEventListener("storage", later);
+  W.__FA31 = { go: go, sec: function(){ return sec; }, draw: draw, view: function(v){ if (v === "home") setSec("call"); else if (sec === "call") setSec("check"); later(); } };
+}
+if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", function(){ setTimeout(boot, 0); }); else setTimeout(boot, 0);
 })();
 </script>
 </body>
