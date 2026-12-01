@@ -1077,13 +1077,19 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         </form>
       </div>
       <!-- v30b: find and group bookings, so hundreds of stays stay usable on a phone -->
+      <!-- v31: the bookings list with its hint line, platform chips and Showing X of Y -->
+      <div data-fa31-list="bookings">
       <div class="bk-tools" id="bkTools">
         <label class="field" style="margin:0"><span class="l">Find a booking</span><span class="inp-wrap"><input id="bkFind" type="search" autocomplete="off" placeholder="Guest, date, platform, property or code" aria-describedby="bkFindInfo"></span></label>
+        <p class="fa31-hint" id="fa31BkHint">Searches guest names, dates (like 2026-03), platforms, property names and reservation codes.</p>
+        <div class="fa31-chips" id="fa31BkChips" role="group" aria-label="Show bookings from one platform"></div>
         <div class="bk-view" role="group" aria-label="How to list bookings"><button type="button" class="chip-btn" data-bkview="list" aria-pressed="true">Newest first</button><button type="button" class="chip-btn" data-bkview="group" aria-pressed="false">Group by property</button></div>
         <p class="cap" id="bkFindInfo" aria-live="polite" style="margin:0"></p>
+        <p class="fa31-count" id="fa31BkCount" aria-live="polite"></p>
       </div>
       <div id="bkList"></div>
       <div id="bkMore"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -1119,7 +1125,7 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <label class="btn sec full" for="restoreFile" style="cursor:pointer">Load raw data copy (.json)</label>
         <input type="file" id="restoreFile" accept="application/json,.json" style="display:none">
       </div>
-      <p class="cap" style="margin:8px 0 0">For regular backups and moving to a new phone, use Save a backup file and Restore at the bottom of the Home screen.</p>
+      <p class="cap" style="margin:8px 0 0">For regular backups and moving to a new phone, use Save a backup file and Restore a backup at the bottom of the Front desk screen.</p>
       <p class="cap" style="margin:10px 0 0">Airbnb fee rates re-checked November 29, 2026 on Airbnb's help page; Vrbo rates last checked November 24, 2026 (Vrbo's help pages would not load for us on November 29). Fees apply to stay total + cleaning fee charged; taxes are left out. See <b>How the fees are worked out</b> near the top of this tab. Planning tool — not legal, tax, or accounting advice.</p>
     </div>
   </section>
@@ -1133,7 +1139,12 @@ html.fa26-kbon .fa26-kbhide{visibility:hidden!important;pointer-events:none!impo
         <button type="button" class="btn sec" id="allIcsBtn" style="min-height:44px;padding:0 12px;font-size:13.5px">Add all to calendar</button>
       </div>
       <p class="cap" style="margin:0 0 10px">Dates you enter, reminders you own — calendar downloads include 30-day and 7-day alerts. This tool does not file or renew permits.</p>
+      <!-- v31: due-date chips and Showing X of Y -->
+      <div data-fa31-list="permits">
+      <div class="fa31-chips" id="fa31DlChips" role="group" aria-label="Show dates by how soon they are due"></div>
+      <p class="fa31-count" id="fa31DlCount" aria-live="polite"></p>
       <div id="dlList"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -3884,6 +3895,7 @@ var occSelectedMonth = "";
 var activeProp = "all";
 var calMonth = "";
 var calSelectedDay = "";
+var bkPlat31 = "", dlF31 = "all"; /* v31: platform chip on the bookings list, due-date chip on the permits list */
 var expShowN = 30; var BK_PAGE = 50, bkShowN = 50, bkFindQ = "", bkView = "list"; /* v30b: booking list paging, search and grouping */
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -4000,7 +4012,19 @@ function itemPropId(item){
   var pid = item && item.propId ? String(item.propId) : PRIMARY_PROP_ID;
   return propIdSet()[pid] ? pid : PRIMARY_PROP_ID;
 }
+/* v31: several currencies in one file. Extra currencies live in state.currencies; a booking, bill or payout saved in one carries cur = its symbol
+   (no cur = the main currency). Money is shown one currency at a time (state.curView), so no total ever adds two currencies together.
+   curView() is null until a second currency is added, and then nothing below changes. */
+function curView(){ var ex = state.currencies; if (!Array.isArray(ex) || !ex.length) return null; var v = String(state.curView || ""); return ex.some(function(c){ return c && c.sym === v; }) ? v : ""; }
+function curMatch(item){ var v = curView(); return v == null || String((item && item.cur) || "") === v; }
+var CUR_CODES = { "$":"USD", "€":"EUR", "£":"GBP", "C$":"CAD", "A$":"AUD", "NZ$":"NZD", "CHF":"CHF", "₹":"INR", "R":"ZAR" }; /* the symbols that stand for one currency code */
+function curList(){ var m = state.currency || {}; return [{ key:"", sym:m.sym || "$", after:!!m.after }].concat((Array.isArray(state.currencies) ? state.currencies : []).map(function(c){ return { key:c.sym, sym:c.sym, after:!!c.after }; })); }
+function curResolve(raw){ /* text from a file's Currency column -> "" (main), a symbol (one of the extra currencies), null (not one of yours), undefined (nothing to decide) */
+  var t = String(raw || "").trim().toUpperCase(); if (!t || curView() == null) return undefined;
+  var hit = curList().filter(function(c){ return c.sym.toUpperCase() === t || CUR_CODES[c.sym] === t; })[0]; return hit ? hit.key : null; }
+function curStamp(rec, old){ var v = curView(); if (old && old.cur) rec.cur = old.cur; else if (!old && v) rec.cur = v; return rec; } /* a new item is saved in the currency being shown; an edited one keeps its own */
 function matchesActiveProp(item){
+  if (item && (item.gross != null || item.amount != null) && !curMatch(item)) return false; /* v31 */
   return activeProp === "all" || itemPropId(item) === activeProp;
 }
 function propNameById(pid){
@@ -4029,6 +4053,7 @@ function getBlockedDaysForProp(pid){
   return (p.blockedDays && typeof p.blockedDays === "object" && !Array.isArray(p.blockedDays)) ? p.blockedDays : {};
 }
 function getPropMonthlyCosts(pid){
+  if (curView()) return {}; /* v31: lump-sum monthly costs are kept in the main currency only */
   if (!pid || pid === PRIMARY_PROP_ID) return getMonthlyCosts();
   var p = getPropObj(pid);
   if (!p) return {};
@@ -4214,12 +4239,15 @@ function parseHostCSV0(text){
   ci.listing = findCol(head, ["listing","property"]);
   ci.svc = findCol(head, ["service fee","host fee"]);
   ci.otax = findCol(head, ["occupancy taxes","occupancy tax","pass through tot","lodging tax"]);
+  /* v31: a payout ID column and a currency column, found by name (not checked against a real platform export). A payout row's ID becomes the payout's reference;
+     a stay row that carries the same ID is tied to that payout. No file-order guessing. */
+  var iPid = findCol(head, ["payout id","payout reference","payout ref"]), iCur = head.indexOf("currency");
   /* v30: payout check. Airbnb's file lists each reservation's Amount and each bank transfer's Paid out; when both are there, add them up so a missing or doubled file shows */
   var payoutCheck = null, iAmt = head.indexOf("amount"), iPaid = findCol(head, ["paid out"]), iTx = head.indexOf("date"), payoutsOut = []; /* v30b: payouts go to the ledger */
   if (ci.type >= 0 && iAmt >= 0 && iPaid >= 0) {
     var pc = { res:0, paid:0, nPay:0, seenRef:{} };
     rows.slice(1).forEach(function(r){ var ty = String(r[ci.type] || "").toLowerCase(), refK = ci.ref >= 0 ? String(r[ci.ref] || "") : "";
-      if (/payout/.test(ty) && !/resolution/.test(ty)) { var p = parseMoneyStrict(r[iPaid]); if (p != null) { pc.paid += p; pc.nPay++; if (iTx >= 0) payoutsOut.push({ date:toISODate(r[iTx]), amount:Math.round(p * 100) / 100, ref:"" }); } }
+      if (/payout/.test(ty) && !/resolution/.test(ty)) { var p = parseMoneyStrict(r[iPaid]); if (p != null) { pc.paid += p; pc.nPay++; if (iTx >= 0) payoutsOut.push({ date:toISODate(r[iTx]), amount:Math.round(p * 100) / 100, ref:(iPid >= 0 ? String(r[iPid] || "").trim() : ""), curRaw:(iCur >= 0 ? String(r[iCur] || "").trim() : "") }); } } /* v31: ref and currency text */
       else if (/reservation/.test(ty)) { if (refK && pc.seenRef[refK]) return; if (refK) pc.seenRef[refK] = 1; var a = parseMoneyStrict(r[iAmt]); if (a != null) pc.res += a; } });
     if (pc.nPay) payoutCheck = { res:Math.round(pc.res * 100) / 100, paid:Math.round(pc.paid * 100) / 100, n:pc.nPay };
   }
@@ -4254,6 +4282,7 @@ function parseHostCSV0(text){
     var dup = state.bookings.some(function(b){ return b.name.toLowerCase() === nm.toLowerCase() && Math.abs(b.gross - nightly) < 0.01 && b.date === dtStr; });
     var row = { name:nm, date:dtStr, nights:nights, gross:nightly, cleanIn:cleanIn, model:model, ref:ref, listing:listing, feeGuess:feeGuess, src:isAirbnb ? "airbnb" : "", rowType:rType || "Reservation", isSummary:isSummary, dup:dup, checked:(!isSummary && !dup && g > 0) };
     if (payoutCheck && iTx >= 0 && /reservation/i.test(rType)) { var pa = parseMoneyStrict(r[iAmt]); row.paidOn = toISODate(r[iTx]); if (pa != null) row.payAmt = pa; } /* v30b: which payout this stay is part of */
+    if (iPid >= 0 && !isSummary && String(r[iPid] || "").trim()) row.payRef = String(r[iPid]).trim(); if (iCur >= 0) row.curRaw = String(r[iCur] || "").trim(); /* v31 */
     out.push(row);
   });
   payoutsOut.forEach(function(p){ p.src = isAirbnb ? "airbnb" : ""; });
@@ -4581,8 +4610,8 @@ function renderMonthlyTotals(calcList){
     var props = getProperties();
     if (activeProp === "all" && props.length > 1) {
       var gB = {}, gE = {}; /* v30b: grouped once instead of once per property */
-      state.bookings.forEach(function(b){ var k = itemPropId(b); (gB[k] = gB[k] || []).push(b); });
-      allExps.forEach(function(e){ var k = itemPropId(e); (gE[k] = gE[k] || []).push(e); });
+      state.bookings.forEach(function(b){ if (!curMatch(b)) return; var k = itemPropId(b); (gB[k] = gB[k] || []).push(b); }); /* v31: one currency at a time */
+      allExps.forEach(function(e){ if (!curMatch(e)) return; var k = itemPropId(e); (gE[k] = gE[k] || []).push(e); });
       var pRows = props.map(function(pr){
         var pb = gB[pr.id] || [];
         var pe = gE[pr.id] || [];
@@ -4972,8 +5001,8 @@ function renderMoneyCharts(calcList, overlaps, totF, totC, activeBookings){
       var pGross = [], pNet = [];
       props.forEach(function(pr){
         var g = 0, bn = 0, bl = 0;
-        state.bookings.forEach(function(b){ if (itemPropId(b) === pr.id) { var c = calcBooking(b); g += c.totalGross; bn += c.net; } });
-        getExpenses().forEach(function(e){ if (itemPropId(e) === pr.id) bl += Math.max(0, Number(e.amount) || 0); });
+        state.bookings.forEach(function(b){ if (itemPropId(b) === pr.id && curMatch(b)) { var c = calcBooking(b); g += c.totalGross; bn += c.net; } }); /* v31: one currency at a time */
+        getExpenses().forEach(function(e){ if (itemPropId(e) === pr.id && curMatch(e)) bl += Math.max(0, Number(e.amount) || 0); });
         var pmc = getPropMonthlyCosts(pr.id);
         Object.keys(pmc).forEach(function(ym){ if (/^\d{4}-\d{2}$/.test(ym)) bl += Math.max(0, Number(pmc[ym]) || 0); });
         pGross.push(Math.round(g * 100) / 100);
@@ -5140,12 +5169,14 @@ function renderMoney(){
 
   var showPropTag = activeProp === "all" && hasMultiProps();
   var box = document.getElementById("bkList");
+  var bk31 = { shown:0, total:calcList.length, plats:{} }; calcList.forEach(function(x){ bk31.plats[x.c.platform] = (bk31.plats[x.c.platform] || 0) + 1; }); if (bkPlat31 && !bk31.plats[bkPlat31]) bkPlat31 = ""; /* v31 */
   function bkRowHtml(x, i){
       var b = x.b, c = x.c;
-      return '<div class="row-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' +
+      return '<div class="row-card fa31-gb"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' + /* v31: guest-book line */
         '<div><b>' + esc(b.name) + '</b>' + (showPropTag ? ' <span class="tag">' + esc(propNameById(itemPropId(b))) + '</span>' : '') + (overlaps.idxSet[i] ? ' <span class="tag alert">OVERLAP</span>' : '') + (b.sample ? ' <span class="tag warn">SAMPLE</span>' : '') +
         '<div class="cap">' + esc(b.date || "") + ' · ' + esc(c.modelLabel) + ' · ' + c.nights + ' night(s)' + (b.ref ? ' · ' + esc(b.ref) : '') + '</div>' +
-        '<div class="cap num">Gross ' + fmt$(c.totalGross) + ' (stay ' + fmt$(c.nightly) + ' + clean ' + fmt$(c.cleanIn) + ') − Fee ' + fmt$(c.fee) + ' − Costs ' + fmt$(c.costs) + ' = <b style="color:var(--good-ink)">' + fmt$(c.net) + '</b> (' + fmt$(c.netPerNight) + '/nt)</div></div>' +
+        '<div class="fa31-three" role="group" aria-label="This stay in three numbers"><div><b>' + c.nights + '</b><span>' + (c.nights === 1 ? 'Night' : 'Nights') + '</span></div><div><b class="num">' + fmt$(c.totalGross) + '</b><span>Booked</span></div><div><b class="num">' + fmt$(c.net) + '</b><span>Kept</span></div></div>' + /* v31: three-up */
+        '<div class="cap num fa31-math">Gross ' + fmt$(c.totalGross) + ' (stay ' + fmt$(c.nightly) + ' + clean ' + fmt$(c.cleanIn) + ') − Fee ' + fmt$(c.fee) + ' − Costs ' + fmt$(c.costs) + ' = <b style="color:var(--good-ink)">' + fmt$(c.net) + '</b> (' + fmt$(c.netPerNight) + '/nt)</div></div>' +
         '<div style="display:flex;gap:6px"><button type="button" class="btn sec" data-editbk="' + x.rawIdx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Edit</button>' +
         '<button type="button" class="btn sec" data-rmbk="' + x.rawIdx + '" style="min-height:44px;padding:0 12px;font-size:13.5px">Delete</button></div></div></div>';
   }
@@ -5155,9 +5186,11 @@ function renderMoney(){
     /* v30b: search, newest-first or grouped by property, and 50 rows at a time */
     var q = String(bkFindQ || "").trim().toLowerCase(), info = document.getElementById("bkFindInfo"), more = document.getElementById("bkMore");
     var rowsAll = calcList.map(function(x, i){ return { x:x, i:i }; });
+    if (bkPlat31) rowsAll = rowsAll.filter(function(r){ return r.x.c.platform === bkPlat31; }); /* v31: platform chip */
     if (q) rowsAll = rowsAll.filter(function(r){ var b = r.x.b; return [b.name, b.date, r.x.c.modelLabel, r.x.c.platform, b.ref, propNameById(itemPropId(b))].join(" ").toLowerCase().indexOf(q) >= 0; });
     rowsAll.sort(function(a, b){ var da = String(a.x.b.date || ""), db = String(b.x.b.date || ""); return da < db ? 1 : (da > db ? -1 : a.i - b.i); });
     var rowHtml = function(r){ return bkRowHtml(r.x, r.i); };
+    bk31.shown = bkView === "group" ? rowsAll.length : Math.min(rowsAll.length, bkShowN); /* v31 */
     if (info) info.textContent = q ? (rowsAll.length + " of " + calcList.length + " bookings match “" + bkFindQ.trim() + "”.") : (calcList.length > BK_PAGE ? calcList.length + " bookings." : "");
     if (!rowsAll.length) { box.innerHTML = '<p class="cap" style="margin:0">No bookings match. Try a guest name, a date like 2026-03, or a platform.</p>'; if (more) more.innerHTML = ""; }
     else if (bkView === "group") {
@@ -5174,6 +5207,11 @@ function renderMoney(){
     }
   }
 
+  /* v31: platform chips and the "Showing X of Y" line, counted from the rows the list above shows */
+  (function(){ var ch = document.getElementById("fa31BkChips"), ct = document.getElementById("fa31BkCount"); if (!ch || !ct) return;
+    var names = Object.keys(bk31.plats).sort(); ch.hidden = ct.hidden = !bk31.total;
+    ch.innerHTML = [["", "All platforms", bk31.total]].concat(names.map(function(n){ return [n, n, bk31.plats[n]]; })).map(function(c){ return '<button type="button" class="chip-btn" data-fa31plat="' + esc(c[0]) + '" aria-pressed="' + String(bkPlat31 === c[0]) + '">' + esc(c[1]) + ' <span class="n">' + c[2] + '</span></button>'; }).join("");
+    ct.textContent = "Showing " + bk31.shown.toLocaleString("en-US") + " of " + bk31.total.toLocaleString("en-US") + (bk31.total === 1 ? " booking" : " bookings") + (bkView === "group" ? ", grouped by property" : ""); })();
   var expsAll = getExpenses().filter(matchesActiveProp);
   var printRows = calcList.filter(function(x){ return !x.b.sample; });
   var realExps = expsAll.filter(function(e){ return !e.sample; });
@@ -5220,7 +5258,7 @@ function renderMoney(){
 
 function renderPermits(){
   var now = new Date(); now.setHours(0,0,0,0);
-  var urgent = 0, od28 = 0;
+  var urgent = 0, od28 = 0, dl31 = { all:0, od:0, soon:0, later:0 }; /* v31 */
   var box = document.getElementById("dlList");
   var showProp = activeProp === "all" && hasMultiProps();
   var list = state.deadlines.map(function(d, idx){ return { d:d, rawIdx:idx }; }).filter(function(x){ return matchesActiveProp(x.d); });
@@ -5235,7 +5273,8 @@ function renderPermits(){
       var cls = days < 0 ? "alert" : (days <= 45 ? "warn" : "good");
       var lbl = days < 0 ? ("Overdue " + Math.abs(days) + "d") : (days === 0 ? "Due today" : ("Due in " + days + "d"));
       if (days < 0) od28++;
-      return '<div class="row-card' + (days < 0 ? ' fa28-od' : '') + '"><div class="dl-row-wrap">' +
+      var grp31 = days < 0 ? "od" : (days <= 45 ? "soon" : "later"); dl31.all++; dl31[grp31]++; /* v31: a chip hides rows it does not match; the row stays in the page so every count above is unchanged */
+      return '<div class="row-card fa31-dh' + (days < 0 ? ' fa28-od' : '') + '"' + (dlF31 !== "all" && dlF31 !== grp31 ? ' hidden' : '') + '><div class="dl-row-wrap">' +
         '<div><b>' + esc(d.name) + '</b>' +
         (days < 0 ? '<div class="fa28-odl">Past due by ' + Math.abs(days) + (Math.abs(days) === 1 ? ' day' : ' days') + '. Renew or file now, then edit the date.</div>' : '') + '<div class="cap num">Due ' + esc(d.date) + (showProp ? (' · ' + esc(propNameById(itemPropId(d)))) : '') + '</div></div>' +
         '<div class="dl-badges"><span class="tag ' + cls + '">' + esc(lbl) + '</span>' + (d.sample ? '<span class="tag warn">SAMPLE</span>' : '') + '</div>' +
@@ -5249,6 +5288,10 @@ function renderPermits(){
   b.style.display = urgent ? "inline-flex" : "none";
   b.textContent = String(urgent);
   b.setAttribute("data-od", String(od28)); b.classList.toggle("fa28-odb", od28 > 0); /* v28: overdue dates count in the header and turn the badge red */
+  /* v31: due-date chips and the "Showing X of Y" line */
+  (function(){ var ch = document.getElementById("fa31DlChips"), ct = document.getElementById("fa31DlCount"); if (!ch || !ct) return; ch.hidden = ct.hidden = !dl31.all;
+    ch.innerHTML = [["all", "All", dl31.all], ["od", "Overdue", dl31.od], ["soon", "Due in 45 days", dl31.soon], ["later", "Later", dl31.later]].map(function(c){ return '<button type="button" class="chip-btn" data-fa31dlf="' + c[0] + '" aria-pressed="' + String(dlF31 === c[0]) + '">' + c[1] + ' <span class="n">' + c[2] + '</span></button>'; }).join("");
+    var sh = dlF31 === "all" ? dl31.all : dl31[dlF31]; ct.textContent = "Showing " + sh + " of " + dl31.all + (dl31.all === 1 ? " date" : " dates") + (sh ? "" : ". None in this group."); })();
 }
 
 function renderGaps(){
@@ -5586,7 +5629,7 @@ function loadSample(){
   var prevSups = state.suppliesList;
   var prevScripts = state.msgScripts;
   var prevProps = Array.isArray(state.properties) ? clone(state.properties) : [];
-  var prevV30 = { currency:state.currency, taxDays:state.taxDays, mileage:Array.isArray(state.mileage) ? state.mileage : [], payouts:getPayouts() };
+  var prevV30 = { currencies:state.currencies, curView:state.curView, /* v31 */ currency:state.currency, taxDays:state.taxDays, mileage:Array.isArray(state.mileage) ? state.mileage : [], payouts:getPayouts() };
   state = {
     sample: true,
     bookings: s.bookings.concat(ub),
@@ -5607,6 +5650,7 @@ function loadSample(){
   if (prevSnippets) state.snippets = prevSnippets;
   /* v30: keep your currency choice, tax-day entries and your own trips; add the sample trip */
   if (prevV30.currency) state.currency = prevV30.currency;
+  if (prevV30.currencies) { state.currencies = prevV30.currencies; state.curView = prevV30.curView || ""; } /* v31 */
   if (prevV30.taxDays) state.taxDays = prevV30.taxDays;
   state.mileage = (s.mileage || []).concat(prevV30.mileage.filter(function(x){ return !x.sample; }));
   state.payouts = (s.payouts || []).concat(prevV30.payouts.filter(function(x){ return !x.sample; })); /* v30b */
@@ -5931,13 +5975,14 @@ document.addEventListener("click", function(e){
       if (d.model === "booking-com") { bkNew.feePct = d.feePct || 0; if (d.feeAmt != null) bkNew.feeAmt = d.feeAmt; }
       if (d.model === "other") { if (d.feeAmt != null) bkNew.feeAmt = d.feeAmt; if (d.feePct != null) bkNew.feePct = d.feePct; if (d.plat) bkNew.plat = d.plat; } /* v30b */
       if (d.paidOn) bkNew.paidOn = d.paidOn; if (d.payAmt != null) bkNew.payAmt = d.payAmt;
+      if (d.payRef) bkNew.payRef = d.payRef; if (d.cur != null) { if (d.cur) bkNew.cur = d.cur; } else curStamp(bkNew, null); /* v31: payout ID from the file; currency from the file's column or the one being shown */
       if (d.propId && d.propId !== PRIMARY_PROP_ID) bkNew.propId = d.propId;
       else if (!d.propId && activeProp !== "all" && activeProp !== PRIMARY_PROP_ID) bkNew.propId = activeProp;
       state.bookings.push(bkNew);
       added++;
     });
     var paysAdded = 0, snapP = clone(getPayouts()); if (!Array.isArray(state.payouts)) state.payouts = [];
-    document.querySelectorAll("[data-csvpay]").forEach(function(ch){ if (!ch.checked) return; var p = payDraft[+ch.dataset.csvpay]; if (!p) return; state.payouts.push({ id:"po-" + Date.now() + "-" + paysAdded, date:p.date, amount:p.amount, src:p.src || "", ref:p.ref || "", plat:p.plat || "", sample:false }); paysAdded++; });
+    document.querySelectorAll("[data-csvpay]").forEach(function(ch){ if (!ch.checked) return; var p = payDraft[+ch.dataset.csvpay]; if (!p) return; var pNew = { id:"po-" + Date.now() + "-" + paysAdded, date:p.date, amount:p.amount, src:p.src || "", ref:p.ref || "", plat:p.plat || "", sample:false }; if (p.cur != null) { if (p.cur) pNew.cur = p.cur; } else curStamp(pNew, null); /* v31 */ state.payouts.push(pNew); paysAdded++; });
     if (!added && !paysAdded) { showToast("No checked rows selected to import."); return; }
     csvDraft = []; document.getElementById("csvReviewBox").style.display = "none";
     persist(); renderAll();
@@ -5947,8 +5992,10 @@ document.addEventListener("click", function(e){
     var realBk = state.bookings.filter(function(b){ return !b.sample; });
     if (!realBk.length) { showToast("Add or import your own bookings first — sample rows are excluded from exports."); return; }
     var head = ["Booking","Platform","Check-in","Nights","Stay gross ($)","Cleaning fee charged ($)","Fee model","Platform fee ($)","Cleaning cost ($)","Supplies ($)","True net ($)","Net per night ($)"];
+    var multiCur = curView() != null; if (multiCur) { head = head.map(function(h){ return h.replace(" ($)", ""); }); head.push("Currency"); } /* v31: each row says its currency; amounts are not converted */
     var lines = [head.join(",")].concat(realBk.map(function(b){
       var c = calcBooking(b);
+      if (multiCur) return [csvText(b.name), csvText(c.platform), csvText(b.date||""), c.nights, c.nightly.toFixed(2), c.cleanIn.toFixed(2), csvText(c.modelLabel), c.fee.toFixed(2), Number(b.cleanCost||0).toFixed(2), Number(b.supplies||0).toFixed(2), c.net.toFixed(2), c.nights ? c.netPerNight.toFixed(2) : "", csvText(b.cur || (state.currency && state.currency.sym) || "$")].join(",");
       return [csvText(b.name), csvText(c.platform), csvText(b.date||""), c.nights, c.nightly.toFixed(2), c.cleanIn.toFixed(2), csvText(c.modelLabel), c.fee.toFixed(2), Number(b.cleanCost||0).toFixed(2), Number(b.supplies||0).toFixed(2), c.net.toFixed(2), c.nights ? c.netPerNight.toFixed(2) : ""].join(",");
     }));
     download("host-money-export-" + todayISO() + ".csv", lines.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
@@ -5962,7 +6009,7 @@ document.addEventListener("click", function(e){
     document.body.className = "print-card";
     window.print();
   } else if (t.id === "bridgeBtn") {
-    var realBr = state.bookings.filter(function(b){ return !b.sample; });
+    var realBr = state.bookings.filter(function(b){ return !b.sample && !b.cur; }); /* v31: the tax apps read one currency, so only main-currency bookings go in this file */
     if (!realBr.length) { showToast("Add or import your own bookings first — sample rows are not included."); return; }
     var g = 0, f = 0, co = 0, n = 0;
     realBr.forEach(function(b){ var c = calcBooking(b); g += c.totalGross; f += c.fee; co += c.costs; n += c.net; });
@@ -5972,7 +6019,7 @@ document.addEventListener("click", function(e){
       bookingCount:realBr.length, disclaimer:"Planning summary from Well Kept Host Kit — verify totals before filing. Not tax or accounting advice."
     }, null, 2);
     download("fac-bridge-host-" + todayISO() + ".json", payload, "application/json");
-    showToast("Summary for FiledAwayCo tax apps (.json) downloaded.");
+    showToast("Summary for FiledAwayCo tax apps (.json) downloaded." + (curView() != null ? " It holds your main-currency bookings only." : ""));
   } else if (t.id === "backupBtn") {
     download("well-kept-host-backup-" + todayISO() + ".json", JSON.stringify({ app:"fac-well-kept-host", exported:todayISO(), state:state }, null, 2), "application/json");
     showToast("Raw data copy (.json) saved.");
@@ -6389,6 +6436,7 @@ document.getElementById("expForm").addEventListener("submit", function(ev){
     sample: false
   };
   if (expPid && expPid !== PRIMARY_PROP_ID) rec.propId = expPid;
+  curStamp(rec, idx >= 0 ? exps[idx] : null); /* v31 */
   if (!Array.isArray(state.expenses)) state.expenses = [];
   if (idx >= 0 && state.expenses[idx]) state.expenses[idx] = rec;
   else state.expenses.unshift(rec);
@@ -6492,6 +6540,8 @@ document.getElementById("bkForm").addEventListener("submit", function(ev){
   if (oldB && oldB.payAmt != null) rec.payAmt = oldB.payAmt;
   if (oldB && oldB.ref) rec.ref = oldB.ref;
   if (oldB && oldB.src) rec.src = oldB.src;
+  if (oldB && oldB.payRef) rec.payRef = oldB.payRef; /* v31: the payout this stay is tied to */
+  curStamp(rec, oldB); /* v31 */
   if (bkPid && bkPid !== PRIMARY_PROP_ID) rec.propId = bkPid;
   if (idx >= 0 && state.bookings[idx]) state.bookings[idx] = rec;
   else state.bookings.unshift(rec);
@@ -6599,6 +6649,10 @@ function showDraftRes(res, already){
     var nSplit = csvDraft.filter(function(r){ return r.feeGuess === "split"; }).length;
     var nNoPct = csvDraft.filter(function(r){ return r.model === "booking-com" && r.noPct; }).length;
     csvDraft.forEach(function(d){ d.propId = listingProp(d.listing); });
+    /* v31: with several currencies set up, a row whose Currency column names one of them is saved in it; every other row is saved in the currency being shown */
+    var curNote31 = ""; if (curView() != null) { var cHit = {}, cMiss = {}, shownC = curList().filter(function(c){ return c.key === curView(); })[0];
+      csvDraft.concat(payDraft).forEach(function(d){ var r = curResolve(d.curRaw); if (r === undefined) return; if (r === null) { cMiss[d.curRaw] = (cMiss[d.curRaw] || 0) + 1; return; } d.cur = r; cHit[d.curRaw] = (cHit[d.curRaw] || 0) + 1; });
+      curNote31 = "Currency: rows are saved in " + shownC.sym + ", the currency being shown" + (Object.keys(cHit).length ? ", except rows the file marks " + Object.keys(cHit).map(function(k){ return k + " (" + cHit[k] + ")"; }).join(", ") + ", which go to that currency" : "") + "." + (Object.keys(cMiss).length ? " " + Object.keys(cMiss).map(function(k){ return cMiss[k] + " row(s) marked " + k; }).join(", ") + " in the file: that is not one of your currencies, so add it in Currency first if they should be kept apart." : "") + " Nothing is converted."; }
     var nProp = csvDraft.filter(function(r){ return r.propId; }).length;
     var notes = [];
     if (res.source) notes.push("Read as " + (/^[AEIOU]/.test(res.source) ? "an " : "a ") + res.source + " file.");
@@ -6616,6 +6670,7 @@ function showDraftRes(res, already){
     if (res.source === "Booking.com") notes.push("Commission comes from the file's own Commission columns." + (nNoPct ? " " + nNoPct + " row(s) had none: tap Edit after saving to type your %." : "") + " Check that Price has no city or tourist tax in it.");
     if (nProp) notes.push(nProp + " row(s) matched to a property by the listing name.");
     if (res.skipped) notes.push(res.skipped + " row(s) skipped due to unreadable amount.");
+    if (curNote31) notes.push(curNote31); /* v31 */
     notes.push("After importing, tap Edit on any booking to add cleaner pay or switch Vrbo fees to 8% or 3%.");
     document.getElementById("csvNotes").textContent = notes.join(" ");
     document.getElementById("csvDraftTbl").innerHTML = '<thead><tr><th>Keep</th><th>Booking / Type</th><th class="r">Stay total</th><th class="r">Clean</th><th>Status</th></tr></thead><tbody>' +
@@ -6658,7 +6713,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
       if (!Array.isArray(state.properties)) state.properties = [];
       activeProp = "all";
       persist(); renderAll(); showToast("Raw data copy loaded.");
-    } catch(e){ showToast("That file is not a valid raw data copy. For regular backups, use Restore on the Home screen."); }
+    } catch(e){ showToast("That file is not a valid raw data copy. For regular backups, use Restore a backup on the Front desk screen."); }
   };
   rd.readAsText(f); ev.target.value = "";
 });
@@ -6666,11 +6721,11 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 window.__HOST = { calcBooking:calcBooking, parseMoneyStrict:parseMoneyStrict, parseHostCSV:parseHostCSV, mineGuestMessages:mineGuestMessages, buildDeadlinesICS:buildDeadlinesICS, buildGuestCardHTML:buildGuestCardHTML, buildGuestSignHTML:buildGuestSignHTML, buildWelcomeGuideHTML:buildWelcomeGuideHTML, findBookingOverlaps:findBookingOverlaps, bookedNightsByMonth:bookedNightsByMonth, csvText:csvText,
   /* v30: read access for the fa30 block (fees panel, insights, tax summary, mileage, currency) */
   st:function(){ return state; }, persist:persist, renderAll:renderAll, MODELS:MODELS, MAX_PROPS:MAX_PROPS, fmt$:fmt$, showToast:showToast, todayISO:todayISO, toISODate:toISODate, parseMoneyStrict:parseMoneyStrict,
-  getProperties:getProperties, propNameById:propNameById, itemPropId:itemPropId, getPropMonthlyCosts:getPropMonthlyCosts, getExpenses:getExpenses, activeProp:function(){ return activeProp; }, PRIMARY:PRIMARY_PROP_ID, showCsvDraft:showCsvDraft, showDraftRes:showDraftRes, getPayouts:getPayouts, lastCsv:function(){ return window.__hostLastCsv || ""; }, parseCSV:parseCSV, download:download, csvCell:csvCell };
+  getProperties:getProperties, propNameById:propNameById, itemPropId:itemPropId, getPropMonthlyCosts:getPropMonthlyCosts, getExpenses:getExpenses, activeProp:function(){ return activeProp; }, PRIMARY:PRIMARY_PROP_ID, showCsvDraft:showCsvDraft, showDraftRes:showDraftRes, getPayouts:getPayouts, curList:curList, curResolve:curResolve, CUR_CODES:CUR_CODES, curView:curView, curMatch:curMatch, curStamp:curStamp, setBkPlat:function(p){ bkPlat31 = p || ""; bkShowN = BK_PAGE; renderMoney(); }, setDlF:function(f){ dlF31 = f || "all"; renderPermits(); }, matchesActiveProp:matchesActiveProp, /* v31 */ lastCsv:function(){ return window.__hostLastCsv || ""; }, parseCSV:parseCSV, download:download, csvCell:csvCell };
 renderAll();
 })();
 </script>
-<script id="faux-cfg">window.FAUX_CFG={"slug": "well-kept-host-kit", "name": "Well Kept Host Kit", "key": "fac_wellkept_host_v1", "oneLine": "See what each booking really earned after fees and cleaning, and keep permits and guest answers in one place.", "steps": ["<b>Import your Airbnb or Vrbo earnings file<\/b>, or add a booking.", "See <b>what you really kept<\/b> for each booking and across all stays.", "Check <b>permit dates<\/b>, scan repeat <b>guest questions<\/b>, and print the <b>Wi-Fi card<\/b> in All features."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Airbnb or Vrbo earnings file", "kind": "feed", "target": "#csvFile", "tab": "money", "drop": true, "formats": "Where to get your file: in Airbnb, open Menu → Earnings → View all paid → Export CSV. In Vrbo, open Financial reporting → Payout summary → Download CSV. Or use our free CSV template with Check-in, Guest, Nights, Gross earnings (before fees, including cleaning), Cleaning fee, and Platform. You pick which rows to save."}], "cannot": "bookings straight from Airbnb or Vrbo (they have no live feed for an offline tool). Download the earnings CSV once a month and drop it here.", "publish": {"click": "#bridgeBtn", "source": "well-kept-host-kit"}};</script>
+<script id="faux-cfg">window.FAUX_CFG={"slug": "well-kept-host-kit", "name": "Well Kept Host Kit", "key": "fac_wellkept_host_v1", "oneLine": "See what each booking really earned after fees and cleaning, and keep permits and guest answers in one place.", "steps": ["<b>Import your Airbnb or Vrbo earnings file<\/b>, or add a booking.", "See <b>what you really kept<\/b> for each booking and across all stays.", "Check <b>permit dates<\/b>, scan repeat <b>guest questions<\/b>, and print the <b>Wi-Fi card<\/b> in Guest Print."], "sample": "#primarySampleBtn", "helpIn": ".topbar", "imports": [{"label": "Airbnb or Vrbo earnings file", "kind": "feed", "target": "#csvFile", "tab": "money", "drop": true, "formats": "Where to get your file: in Airbnb, open Menu → Earnings → View all paid → Export CSV. In Vrbo, open Financial reporting → Payout summary → Download CSV. Or use our free CSV template with Check-in, Guest, Nights, Gross earnings (before fees, including cleaning), Cleaning fee, and Platform. You pick which rows to save."}], "cannot": "bookings straight from Airbnb or Vrbo (they have no live feed for an offline tool). Download the earnings CSV once a month and drop it here.", "publish": {"click": "#bridgeBtn", "source": "well-kept-host-kit"}};</script>
 <script id="faux-js">/* FiledAwayCo UX layer v1 (2026-11-27). Runs on top of the product app; it never edits the app's calculations.
    Adds: first-open welcome (one line, 3 steps, sample / import / blank), a help button, an "Import or paste" sheet,
    drag-and-drop, platform pre-formatters (PayPal, Stripe, Wells Fargo), list importers, and on-device auto-fill
@@ -7051,7 +7106,7 @@ FAA_P['well-kept-host-kit'] = function(){ return {
   stats: [['Kept per night', function(q){ return q.t('#dNight'); }], ['Nights', function(q){ return q.t('#dNights'); }], ['Permit or tax dates due', function(q){ var b = document.getElementById('dlBadge'), o = b ? +(b.getAttribute('data-od') || 0) : 0; return (q.t('#dlBadge') || '0') + (o ? ' (' + o + ' overdue)' : ''); }]],
   actions: [IMP('Import my Airbnb or Vrbo file', 'Earnings or transaction CSV'), WIZ('Add a booking (3 questions)')],
   more: [{ label: 'Permits and deadlines', tab: 'permits', icon: '📅' }, { label: 'Print the Wi-Fi card for guests', tab: 'wifi', icon: '📶' }],
-  detailsGo: 'money', moreLabel: 'See every booking',
+  detailsGo: 'money', moreLabel: 'See every booking', detailsTab: 'Money', reviewMsg: 'Check the rows, then tap Save. Your totals update on the Front desk.', /* v31 */
   wizard: { tab: 'money', submit: '#bkName', finish: 'Show what I kept', again: true, againLabel: 'Add another',
     pre: { '#bkName': function(q){ return 'Booking ' + (q.all('#pane-money tbody tr').length + 1); }, '#bkDate': function(q, d){ return d; } },
     fields: [
@@ -7253,7 +7308,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
-    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>All features<small>Every section, setting, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
+    '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>' + esc(P.detailsTab || 'All features') + '<small>Every section, setting, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic">💾</span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -8076,7 +8131,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>How do I\u2026<\/h2><label class="fa11-lbl" for="fa20Q">Ask how to do something<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. export a CSV, make a backup"><button type="button" class="faa-btn" id="fa20Go">Find steps<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>How do I\u2026<\/h2><label class="fa11-lbl" for="fa20Q">Ask how to do something<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. export a CSV, make a backup"><button type="button" class="faa-btn" id="fa20Go">Find steps<\/button><\/div><p class="fa31-hint">Searches every button, section and common question in this app. Try export, backup or print.<\/p><div id="fa20Res" aria-live="polite"><\/div>'; /* v31: hint line */
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -8158,7 +8213,7 @@ var FAQ_ALL = [
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
 function pxEl(){ var t = PX[SLUG]; if (!t) return null; var L = $$('h2, h3, summary, button').filter(function(e){ return !e.closest('.no-help, .fa11-sh, #faa .faa-sh') && hLabel(e).indexOf(t) === 0; }); return L[0] || null; }
-function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
+function pxAns(){ var t = PX[SLUG]; if (SLUG === 'well-kept-host-kit') return 'Open Money and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on the Front desk and tap Show me to jump straight to it. A backup file (Save a backup file, at the bottom of the Front desk) is a copy of all your data.'; /* v31: the old answer named the bottom bar */ return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
 var FAQ_APP = {
  'timer-suite': [
  ['How do I put the timer on a stage monitor (DSM)?', 'Tap Show on stage monitor (DSM) at the top of Home. Pick Laptop + HDMI, Cast to a smart TV, or Mirror your phone, follow the numbered steps, then tap Show test screen to check it before the show.'],
@@ -8270,7 +8325,12 @@ var FAQ_APP = {
  ['Can I make an owner statement as a co-host?', 'Yes. Use Owner statement on the Money tab. Pick the property and month, type your management fee, and print one page for the owner with the amount due.'],
  ['How do I check my payouts?', 'Open Payouts check on the Money tab. Each payout shows the stays it pays for and the difference to the cent: Matches, Short by, Over by, or No reservations found. Tap Only the ones that don’t match to see the problems.'],
  ['My platform is not Airbnb or Booking.com. Can I import it?', 'Yes. Paste the rows or pick the file, then tap Map the columns myself. Pick which column is the date, guest, nights, amount, fee and payout. The app remembers your choices for that file layout next time.'],
- ['Can I compare platforms or years?', 'Yes. Insights on the Money tab shows each platform’s real fee rate, whether cleaning fees cover your cleaner, and year-by-year and property-by-property totals.']]
+ ['Can I compare platforms or years?', 'Yes. Insights on the Money tab shows each platform’s real fee rate, whether cleaning fees cover your cleaner, and year-by-year and property-by-property totals.'],
+ /* v31 */
+ ['Can I match a payout to its stays by the payout ID?', 'Yes. In Payouts check, a payout that has an ID or reference is matched to the stays that carry the same ID, whatever their dates. An ID comes from a Payout ID column in your file, from Map the columns myself, or you type it when you add a payout by hand. You can also tie a stay to a payout yourself and untie it. Payouts with no ID are still matched by date and platform.'],
+ ['I get paid in more than one currency. Can one file hold both?', 'Yes. In Currency in the Money section, add each extra currency. Every booking, bill and payout keeps the currency it was saved in. Use Money shown in to look at one currency at a time, and Totals by currency to see them side by side. Nothing is converted and two currencies are never added together, because the app uses no exchange rate.'],
+ ['Where did the bottom bar and the Add button go?', 'The sections are now key tags at the top of the screen (down the left side on a computer): Front desk, Money, Permits, Questions, Guest Print and Help. To add a booking, use New booking on the Front desk or Add booking in the Money section.'],
+ ['What do the chips over the bookings and dates lists do?', 'They filter the list: bookings by platform, permit and tax dates by how soon they are due. The line under them says how many are showing, like Showing 2 of 5 bookings. Tap All to see everything again.']]
 };
 var FAQ_OWN = {
  'seller-dashboard': [
@@ -8294,8 +8354,8 @@ var FAQ_OWN = {
  ['How do I print or export?', 'Open Bookkeeping, Invoices or Tax from Home. Each part has its own Print and Export buttons under All features (Bookkeeping: Downloads & printable summary). Save a backup file on Home saves all three parts in one file.']]
 };
 
-function faqList(){ return (FAQ_OWN[SLUG] || (FAQ_APP[SLUG] || []).concat(FAQ_ALL)).map(function(q){ return q[1] === 'PX' ? [q[0], pxAns()] : q; }); }
-function faqHtml(){ return '<section id="fa23Faq" class="fa23-faq no-help"><h3>Common questions<\/h3><label class="fa26-fql" for="fa26FQ">Type a question<\/label><input id="fa26FQ" class="fa11-in fa26-fq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Type to search, e.g. backup, print, delete"><p class="fa26-fqn" hidden aria-live="polite"><\/p><p class="fa26-fqe" hidden>Didn\u2019t find it? <a href="mailto:filedawayco@gmail.com?subject=' + encodeURIComponent('Question about ' + (D.title || 'the app').split(/[\u2014|\u2013-]/)[0].trim()) + '">Email us<\/a> and we\u2019ll answer.<\/p>' + faqList().map(function(q){ return '<details><summary>' + esc(q[0]) + '<\/summary><p>' + esc(q[1]) + '<\/p><\/details>'; }).join('') + '<\/section>'; }
+function faqList(){ return (FAQ_OWN[SLUG] || (FAQ_APP[SLUG] || []).concat(FAQ_ALL)).map(function(q){ return q[1] === 'PX' ? [q[0], pxAns()] : (SLUG === 'well-kept-host-kit' ? [q[0], q[1].replace(/ on Home\b/g, ' on the Front desk')] : q); }); } /* v31: Home is the Front desk here */
+function faqHtml(){ return '<section id="fa23Faq" class="fa23-faq no-help"><h3>Common questions<\/h3><label class="fa26-fql" for="fa26FQ">Type a question<\/label><input id="fa26FQ" class="fa11-in fa26-fq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Type to search, e.g. backup, print, delete"><p class="fa31-hint">Searches the questions and answers below. Try backup, payout, fee or print.<\/p><p class="fa26-fqn" hidden aria-live="polite"><\/p><p class="fa26-fqe" hidden>Didn\u2019t find it? <a href="mailto:filedawayco@gmail.com?subject=' + encodeURIComponent('Question about ' + (D.title || 'the app').split(/[\u2014|\u2013-]/)[0].trim()) + '">Email us<\/a> and we\u2019ll answer.<\/p>' + faqList().map(function(q){ return '<details><summary>' + esc(q[0]) + '<\/summary><p>' + esc(q[1]) + '<\/p><\/details>'; }).join('') + '<\/section>'; }
 function faqBoot(){ if (PART) return;
   if (SLUG === 'seller-dashboard') { var hp = $('.sd-help'); if (hp && !$('#fa23Faq')) { var bx = D.createElement('div'); bx.innerHTML = faqHtml(); hp.parentNode.insertBefore(bx.firstChild, hp.nextSibling); } return; }
   if (SLUG === 'self-employed-money-system') return;
@@ -8309,7 +8369,7 @@ function suiteUI(){ var home = $('#home'), first = home && $('.sc', home), c = Q
 /* ---------- v13 breadth tools: small list/calculator tools that close named competitor gaps (own storage, CSV out, Undo) ---------- */
 function m2(n){ n = +n || 0; return (n < -0.004 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function tday(){ return iso(new Date()); }
-/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c IR-2025-128; Jul-Dec 76c IR-2026-29; 2025 70c) */
+/* IRS business standard mileage rate by date: https://www.irs.gov/tax-professionals/standard-mileage-rates (2026 Jan-Jun 72.5c: Notice 2026-10; news release IR-2025-128. Jul-Dec 76c: Announcement 2026-11, Internal Revenue Bulletin 2026-29. 2025 70c: news release IR-2024-312.) v31: citation form corrected; both pages read 2026-12-01 */
 function irsRate(d){ d = String(d || tday()); if (d >= '2026-07-01') return 0.76; if (d >= '2026-01-01') return 0.725; if (d >= '2025-01-01') return 0.70; return 0.67; }
 function addDays(d, n){ var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return iso(x); }
 function nextDay(dom){ var t = new Date(), x = new Date(t.getFullYear(), t.getMonth(), Math.min(+dom || 1, 28), 12); if (x < t) x.setMonth(x.getMonth() + 1); return iso(x); }
@@ -8699,8 +8759,9 @@ function S(){ return H.st(); }
 var pane = $("#pane-money"); if (!pane) return;
 
 /* ---------- IRS business standard mileage rate by trip date ----------
-   Source: https://www.irs.gov/tax-professionals/standard-mileage-rates (checked 2026-11-29):
-   2025: 70 cents (IR-2024-312); 2026 Jan 1 - Jun 30: 72.5 cents (IR-2025-128); 2026 Jul 1 - Dec 31: 76 cents (IR-2026-29).
+   Source: https://www.irs.gov/tax-professionals/standard-mileage-rates and https://www.irs.gov/irb/2026-29_irb#ANN-2026-11 (v31: both read 2026-12-01):
+   2025: 70 cents (news release IR-2024-312); 2026 Jan 1 - Jun 30: 72.5 cents (Notice 2026-10; news release IR-2025-128);
+   2026 Jul 1 - Dec 31: 76 cents (Announcement 2026-11, Internal Revenue Bulletin 2026-29).
    Any other date has no built-in rate: the host types one. */
 function irsRate(d){ d = String(d || ""); if (d >= "2026-07-01" && d <= "2026-12-31") return 0.76; if (d >= "2026-01-01" && d <= "2026-06-30") return 0.725; if (d >= "2025-01-01" && d <= "2025-12-31") return 0.70; return null; }
 function tripRate(t){ return (t.rate != null && +t.rate > 0) ? +t.rate : irsRate(t.date); }
@@ -8712,9 +8773,10 @@ var CATLINE = { "Utilities":17, "Insurance":9, "Repairs & upkeep":14, "Supplies"
 
 function props(){ var all = H.getProperties(), ap = H.activeProp(); return ap === "all" ? all : all.filter(function(p){ return p.id === ap; }); }
 function yr(d){ return String(d || "").slice(0, 4); }
-function bookingsAll(){ return (S().bookings || []); }
-function expensesAll(){ return H.getExpenses(); }
-function tripsAll(){ var m = S().mileage; return Array.isArray(m) ? m : []; }
+/* v31: with several currencies in the file, every card in this layer reads the items of the currency being shown (H.curMatch is always true with one currency) */
+function bookingsAll(){ return (S().bookings || []).filter(H.curMatch); }
+function expensesAll(){ return H.getExpenses().filter(H.curMatch); }
+function tripsAll(){ var m = S().mileage; if (H.curView()) return []; return Array.isArray(m) ? m : []; } /* v31: car trips are valued with IRS rates, in the main currency only */
 function pidOf(x){ return H.itemPropId(x); }
 
 /* Totals for one property and one year. Every booking figure comes from the app's calcBooking. */
@@ -8874,7 +8936,7 @@ tax.innerHTML = '<h2>Tax summary by property</h2><p class="cap" style="margin:0 
   '<label class="field" id="fa30MiRateW" hidden><span class="l">Rate per mile for this date ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30MiRate" inputmode="decimal" placeholder="e.g. 0.70"></span><span class="h">The app has no IRS rate for this date, so type the one you use.</span></label>' +
   '<div style="display:flex;align-items:flex-end"><button type="submit" class="btn full" id="fa30MiAdd">Add trip</button></div></form>' +
   '<p class="cap" id="fa30MiPrev" aria-live="polite" style="margin:6px 0 0"></p><ul class="fa30-mi" id="fa30MiList"></ul>' +
-  '<p class="fa30-src">Sources read November 29, 2026: Schedule E (Form 1040) 2025 line names, irs.gov/pub/irs-pdf/f1040se.pdf (the 2026 form may renumber lines; check it when it is out). Day rules: Publication 527 (2025), chapter 5, and Publication 925 (2025), irs.gov/publications. Mileage: 70¢ a mile in 2025, 72.5¢ for January to June 2026 and 76¢ from July 1, 2026, irs.gov/tax-professionals/standard-mileage-rates.</p>';
+  '<p class="fa30-src">Sources read November 29, 2026: Schedule E (Form 1040) 2025 line names, irs.gov/pub/irs-pdf/f1040se.pdf (the 2026 form may renumber lines; check it when it is out). Day rules: Publication 527 (2025), chapter 5, and Publication 925 (2025), irs.gov/publications. Mileage, read December 1, 2026: 70¢ a mile in 2025 (news release IR-2024-312), 72.5¢ for January to June 2026 (Notice 2026-10; news release IR-2025-128) and 76¢ from July 1, 2026 (Announcement 2026-11, Internal Revenue Bulletin 2026-29), irs.gov/tax-professionals/standard-mileage-rates and irs.gov/irb/2026-29_irb.</p>'; /* v31: citation form */
 var insAnchor = $("#fa30Ins") || pnlCard;
 if (insAnchor) insAnchor.parentNode.insertBefore(tax, insAnchor.nextSibling);
 var view = lsG(VK) === "plain" ? "plain" : "us";
@@ -9004,37 +9066,62 @@ $("#fa30OwPrint").addEventListener("click", function(){ var o = ownerCalc(); if 
 /* ---------- 5c. Payouts check: every payout, the reservations that make it up, the difference to the cent (v30b) ---------- */
 var payC = D.createElement("div"); payC.className = "card no-print"; payC.id = "fa30Pay";
 var PFK = "fa30_host_payfilter";
-payC.innerHTML = '<h2>Payouts check</h2><p class="cap" style="margin:0 0 10px">Each payout you imported or typed, with the stays it pays for and the difference to the cent. Stays are matched to a payout by their paid-on date (and platform). Imports add to the same list month after month, and a row already here is never counted twice.</p>' +
-  '<div class="bk-view" role="group" aria-label="Which payouts to show" style="margin:0 0 10px"><button type="button" class="chip-btn" data-fa30pf="all" aria-pressed="true">All payouts</button><button type="button" class="chip-btn" data-fa30pf="bad" aria-pressed="false">Only the ones that don’t match</button></div>' +
-  '<div id="fa30PayOut" aria-live="polite"></div>' +
+payC.innerHTML = '<h2>Payouts check</h2><p class="cap" style="margin:0 0 10px">Each payout you imported or typed, with the stays it pays for and the difference to the cent. A payout that has an ID or reference is matched to the stays that carry the same ID. Every other payout is matched by its paid-on date (and platform). Imports add to the same list month after month, and a row already here is never counted twice.</p>' + /* v31: payout ID wording */
+  '<div data-fa31-list="payouts"><div class="bk-view fa31-chips" role="group" aria-label="Which payouts to show" style="margin:0 0 6px"><button type="button" class="chip-btn" data-fa30pf="all" aria-pressed="true">All payouts</button><button type="button" class="chip-btn" data-fa30pf="bad" aria-pressed="false">Only the ones that don’t match</button></div>' +
+  '<p class="fa31-count" id="fa31PayCount" aria-live="polite"></p><div id="fa30PayOut" aria-live="polite"></div></div>' + /* v31: Showing X of Y */
   '<details class="bk-grp" id="fa30PayAddW" style="margin-top:10px"><summary><b>Add a payout by hand</b><span class="cap">a bank deposit or a direct payment</span></summary>' +
   '<form id="fa30PayForm" class="grid2" novalidate><label class="field"><span class="l">Payout date</span><span class="inp-wrap"><input type="date" id="fa30PayDate"></span></label>' +
   '<label class="field"><span class="l">Amount received ($)</span><span class="inp-wrap"><span class="pre">$</span><input id="fa30PayAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"></span></label>' +
   '<label class="field"><span class="l">Platform (as on your bookings)</span><span class="inp-wrap"><input id="fa30PayPlat" placeholder="e.g. Vrbo or Direct" autocomplete="off"></span><span class="h">Matches stays with that platform and the same paid-on date. Leave blank to match any platform.</span></label>' +
+  '<label class="field"><span class="l">Payout ID or reference (optional)</span><span class="inp-wrap"><input id="fa31PayRef" placeholder="e.g. the ID printed on the payout" autocomplete="off"></span><span class="h">Stays that carry the same ID are matched to this payout, whatever their dates.</span></label>' + /* v31 */
   '<div style="display:flex;align-items:flex-end"><button type="submit" class="btn full" id="fa30PayAdd">Add payout</button></div></form></details>';
 var impCard2 = $("#csvFile") && $("#csvFile").closest(".card"); if (impCard2) impCard2.parentNode.insertBefore(payC, impCard2.nextSibling);
 var payFilter = lsG(PFK) === "bad" ? "bad" : "all";
-function payoutsAll(){ return H.getPayouts(); }
+function payoutsAll(){ return H.getPayouts().filter(H.curMatch); } /* v31 */
 function expectedOf(b){ var c = H.calcBooking(b); return (b.payAmt != null && isFinite(+b.payAmt)) ? r2(+b.payAmt) : r2(c.totalGross - c.fee); }
-function payRows(){ var bs = bookingsAll(), byDate = {};
-  bs.forEach(function(b){ if (b.paidOn) (byDate[b.paidOn] = byDate[b.paidOn] || []).push(b); });
+/* v31: payout matching by payout ID. A payout's ID is its reference (read from a file or typed). A stay tied to a payout carries the same text in payRef;
+   a stay tied by hand to a payout that has no reference carries "#" + that payout's own id. A stay that names a payout is only ever matched by that name.
+   Payouts and stays with no ID are matched exactly as before: same paid-on date and same platform. */
+function payKeys(p){ var k = ["#" + String(p.id).toLowerCase()], r = String(p.ref || "").trim().toLowerCase(); if (r) k.push(r); return k; }
+function tieKey(b){ return String(b.payRef || "").trim().toLowerCase(); }
+function payOrphans(){ var keys = {}; payoutsAll().forEach(function(p){ payKeys(p).forEach(function(k){ keys[k] = 1; }); }); return bookingsAll().filter(function(b){ var k = tieKey(b); return k && !keys[k]; }); }
+function payRows(){ var bs = bookingsAll(), byDate = {}, byKey = {};
+  bs.forEach(function(b){ var k = tieKey(b); if (k) (byKey[k] = byKey[k] || []).push(b); else if (b.paidOn) (byDate[b.paidOn] = byDate[b.paidOn] || []).push(b); });
   return payoutsAll().slice().sort(function(a, b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).map(function(p){
-    var cand = (byDate[p.date] || []).filter(function(b){ if (p.src) return (b.src || "") === p.src; if (p.plat) return H.calcBooking(b).platform.toLowerCase() === String(p.plat).toLowerCase(); return true; });
+    var tied = []; payKeys(p).forEach(function(k){ if (byKey[k]) tied = tied.concat(byKey[k]); });
+    var cand = tied.length ? tied : (byDate[p.date] || []).filter(function(b){ if (p.src) return (b.src || "") === p.src; if (p.plat) return H.calcBooking(b).platform.toLowerCase() === String(p.plat).toLowerCase(); return true; });
     var sum = r2(cand.reduce(function(a, b){ return a + expectedOf(b); }, 0)), diff = r2(p.amount - sum), st;
     if (!cand.length) st = { k:"none", t:"No reservations found" }; else if (Math.abs(diff) < 0.005) st = { k:"ok", t:"Matches" }; else if (diff < 0) st = { k:"short", t:"Short by " + fm(-diff) }; else st = { k:"over", t:"Over by " + fm(diff) };
-    return { p:p, list:cand, sum:sum, diff:diff, st:st }; }); }
+    return { p:p, list:cand, sum:sum, diff:diff, st:st, how:tied.length ? "id" : (cand.length ? "date" : "") }; }); }
 function renderPay(){ var out = $("#fa30PayOut"); if (!out) return;
   $$("[data-fa30pf]", payC).forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-fa30pf") === payFilter)); });
   var R = payRows(), bad = R.filter(function(r){ return r.st.k !== "ok"; }), show = payFilter === "bad" ? bad : R;
+  var ct31 = $("#fa31PayCount"), orph = payOrphans(), nId = R.filter(function(r){ return r.how === "id"; }).length; /* v31 */
+  if (ct31) { ct31.hidden = !R.length; ct31.textContent = "Showing " + Math.min(show.length, 60) + " of " + R.length + (R.length === 1 ? " payout" : " payouts"); }
   if (!R.length) { out.innerHTML = '<p class="cap" style="margin:0">No payouts yet. Import a transaction file that has payout rows, map a payouts file with Map the columns myself, or add one by hand below.</p>'; return; }
-  out.innerHTML = '<p class="cap" style="margin:0 0 8px" id="fa30PaySum"><b>' + (R.length - bad.length) + ' of ' + R.length + ' payouts match.</b>' + (bad.length ? ' ' + bad.length + (bad.length === 1 ? ' needs' : ' need') + ' a look.' : '') + ' Short means you were paid less than the stays add up to; over means more.</p>' +
+  out.innerHTML = '<p class="cap" style="margin:0 0 8px" id="fa30PaySum"><b>' + (R.length - bad.length) + ' of ' + R.length + ' payouts match.</b>' + (bad.length ? ' ' + bad.length + (bad.length === 1 ? ' needs' : ' need') + ' a look.' : '') + ' Short means you were paid less than the stays add up to; over means more.' + (nId ? ' <span id="fa31PayHow">' + nId + (nId === 1 ? ' payout is' : ' payouts are') + ' matched by payout ID, the rest by date and platform.</span>' : '') + '</p>' +
+    (orph.length ? '<p class="fa30-flag" id="fa31PayOrph">' + orph.length + (orph.length === 1 ? ' stay names' : ' stays name') + ' a payout ID that is not in this list yet (' + esc(orph.slice(0, 3).map(function(b){ return b.name + ": " + b.payRef; }).join("; ")) + (orph.length > 3 ? "; and more" : "") + '). Import or add that payout, or open the stay\u2019s payout and untie it.</p>' : '') + /* v31 */
     (show.length ? show.slice(0, 60).map(function(r){ var p = r.p, cls = r.st.k === "ok" ? "good" : (r.st.k === "none" ? "warn" : "alert");
-      return '<details class="bk-grp" data-fa30po="' + esc(p.id) + '"><summary><b>' + esc(p.date) + ' · ' + fm(p.amount) + '</b><span class="tag ' + cls + '">' + esc(r.st.t) + '</span><span class="cap">' + (p.plat || (p.src === "airbnb" ? "Airbnb" : "")) + (p.ref ? ' · ' + esc(p.ref) : '') + ' · ' + r.list.length + ' stay' + (r.list.length === 1 ? '' : 's') + (p.sample ? ' · sample' : '') + '</span></summary>' +
-        (r.list.length ? r.list.map(function(b){ return '<div class="fa30-ln"><span>' + esc(b.name) + ' <small class="cap">check-in ' + esc(b.date) + '</small></span><span>' + fm(expectedOf(b)) + '</span></div>'; }).join("") : '<p class="cap" style="margin:4px 0">No stays have a paid-on date of ' + esc(p.date) + (p.plat ? ' for ' + esc(p.plat) : '') + '. The file with those stays may not be imported yet.</p>') +
+      return '<details class="bk-grp" data-fa30po="' + esc(p.id) + '"><summary><b>' + esc(p.date) + ' · ' + fm(p.amount) + '</b><span class="tag ' + cls + '">' + esc(r.st.t) + '</span><span class="cap">' + (p.plat || (p.src === "airbnb" ? "Airbnb" : "")) + (p.ref ? ' · ' + esc(p.ref) : '') + ' · ' + r.list.length + ' stay' + (r.list.length === 1 ? '' : 's') + (p.sample ? ' · sample' : '') + (r.how === "id" ? ' · matched by payout ID' : (r.how === "date" ? ' · matched by date' : '')) + '</span></summary>' + /* v31: how it was matched, in words */
+        (r.list.length ? r.list.map(function(b){ return '<div class="fa30-ln"><span>' + esc(b.name) + ' <small class="cap">check-in ' + esc(b.date) + '</small>' + (tieKey(b) ? ' <button type="button" class="fa31-mini" data-fa31untie="' + esc(b.id) + '">Untie</button>' : '') + '</span><span>' + fm(expectedOf(b)) + '</span></div>'; }).join("") : '<p class="cap" style="margin:4px 0">No stays have a paid-on date of ' + esc(p.date) + (p.plat ? ' for ' + esc(p.plat) : '') + '. The file with those stays may not be imported yet.</p>') +
         '<div class="fa30-ln tot"><span>Stays add up to</span><span>' + fm(r.sum) + '</span></div><div class="fa30-ln"><span>Payout received</span><span>' + fm(p.amount) + '</span></div><div class="fa30-ln tot"><span>Difference</span><span>' + (r.diff < 0 ? '−' : (r.diff > 0 ? '+' : '')) + fm(Math.abs(r.diff)) + '</span></div>' +
+        '<div class="fa31-tie" data-fa31tiebox="' + esc(p.id) + '"><button type="button" class="btn sec" data-fa31tieopen="' + esc(p.id) + '" style="min-height:44px;margin-top:6px">Tie a stay to this payout</button></div>' + /* v31 */
         '<button type="button" class="btn sec" data-fa30rmpay="' + esc(p.id) + '" style="min-height:44px;margin-top:6px">Delete this payout</button></details>'; }).join("") + (show.length > 60 ? '<p class="cap">Showing the newest 60.</p>' : '')
     : '<p class="cap" style="margin:0">Every payout matches.</p>'); }
+/* v31: tie a stay to a payout by hand, or untie it. Both can be undone. */
+function tieOpen(pid){ var box = $('[data-fa31tiebox="' + pid + '"]', payC), p = payoutsAll().filter(function(x){ return x.id === pid; })[0]; if (!box || !p) return;
+  var free = bookingsAll().filter(function(b){ return !tieKey(b) && b.id; }), near = free.filter(function(b){ return Math.abs(Date.parse(b.paidOn || b.date) - Date.parse(p.date)) <= 92 * 864e5; });
+  var L = (free.length > 150 ? near : free).slice().sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); }).slice(0, 150);
+  if (!L.length) { box.innerHTML = '<p class="cap" style="margin:6px 0">No stay is free to tie: every stay near this date already names a payout.</p>'; return; }
+  box.innerHTML = '<label class="field" style="margin:8px 0 6px"><span class="l">Stay to tie to this payout</span><span class="inp-wrap"><select data-fa31tiesel="' + esc(pid) + '"><option value="">Pick a stay</option>' + L.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.date + " · " + b.name + " · " + fm(expectedOf(b))) + '</option>'; }).join("") + '</select></span><span class="h">' + (free.length > 150 ? 'Showing stays within about three months of the payout date.' : 'Stays that do not name a payout yet.') + '</span></label><button type="button" class="btn" data-fa31tie="' + esc(pid) + '" style="min-height:44px">Tie this stay</button>'; }
+function keepOpen(pid){ var d = $('[data-fa30po="' + pid + '"]', payC); if (d) d.open = true; }
 payC.addEventListener("click", function(e){ var f = e.target.closest("[data-fa30pf]"); if (f) { payFilter = f.getAttribute("data-fa30pf"); lsS(PFK, payFilter); renderPay(); return; }
+  var to = e.target.closest("[data-fa31tieopen]"); if (to) { tieOpen(to.getAttribute("data-fa31tieopen")); return; }
+  var ti = e.target.closest("[data-fa31tie]"); if (ti) { var pid = ti.getAttribute("data-fa31tie"), sel = $('[data-fa31tiesel="' + pid + '"]', payC), p0 = payoutsAll().filter(function(x){ return x.id === pid; })[0], b0 = sel && (S().bookings || []).filter(function(x){ return x.id === sel.value; })[0];
+    if (!b0 || !p0) { H.showToast("Pick the stay first."); return; } b0.payRef = String(p0.ref || "").trim() || ("#" + p0.id); H.persist(); renderPay(); keepOpen(pid);
+    H.showToast("Tied: " + b0.name + " is now part of the " + p0.date + " payout.", function(){ delete b0.payRef; H.persist(); renderPay(); keepOpen(pid); }); return; }
+  var un = e.target.closest("[data-fa31untie]"); if (un) { var bid = un.getAttribute("data-fa31untie"), b1 = (S().bookings || []).filter(function(x){ return x.id === bid; })[0], dp = un.closest("[data-fa30po]"), pid1 = dp && dp.getAttribute("data-fa30po"); if (!b1) return; var was = b1.payRef; delete b1.payRef; H.persist(); renderPay(); if (pid1) keepOpen(pid1);
+    H.showToast("Untied. " + b1.name + " is matched by date again.", function(){ b1.payRef = was; H.persist(); renderPay(); if (pid1) keepOpen(pid1); }); return; }
   var rm = e.target.closest("[data-fa30rmpay]"); if (rm) { var st = S(), id = rm.getAttribute("data-fa30rmpay"), old = (st.payouts || []).slice(); st.payouts = old.filter(function(x){ return x.id !== id; }); H.persist(); renderPay(); H.showToast("Payout deleted.", function(){ S().payouts = old; H.persist(); renderPay(); }); } });
 $("#fa30PayDate").value = H.todayISO();
 $("#fa30PayForm").addEventListener("submit", function(e){ e.preventDefault(); var d = H.toISODate($("#fa30PayDate").value), a = H.parseMoneyStrict($("#fa30PayAmt").value);
@@ -9042,7 +9129,7 @@ $("#fa30PayForm").addEventListener("submit", function(e){ e.preventDefault(); va
   if (a == null || a <= 0) { H.showToast("Type the amount received, like 519.67."); $("#fa30PayAmt").focus(); return; }
   var st = S(); if (!Array.isArray(st.payouts)) st.payouts = []; var plat = $("#fa30PayPlat").value.trim();
   if (st.payouts.some(function(q){ return q.date === d && Math.abs(q.amount - a) < 0.005 && String(q.plat || "").toLowerCase() === plat.toLowerCase(); })) { H.showToast("That payout is already here."); return; }
-  var p = { id:"po-" + Date.now(), date:d, amount:r2(a), src:"", ref:"", plat:plat, sample:false }; st.payouts.push(p); H.persist(); $("#fa30PayAmt").value = ""; renderPay();
+  var p = { id:"po-" + Date.now(), date:d, amount:r2(a), src:"", ref:String(($("#fa31PayRef") || {}).value || "").trim().slice(0, 60), plat:plat, sample:false }; H.curStamp(p, null); /* v31: its ID, and the currency being shown */ st.payouts.push(p); H.persist(); $("#fa30PayAmt").value = ""; if ($("#fa31PayRef")) $("#fa31PayRef").value = ""; renderPay();
   H.showToast("Payout added: " + fm(p.amount) + " on " + d + ".", function(){ var s2 = S(); s2.payouts = (s2.payouts || []).filter(function(x){ return x.id !== p.id; }); H.persist(); renderPay(); }); });
 
 /* ---------- 5d. Map the columns myself: any platform's CSV, mapping remembered per file layout (v30b). No platform's column names are built in here. ---------- */
@@ -9050,8 +9137,8 @@ var MAPK = "fa30_host_maps";
 var mapC = D.createElement("div"); mapC.id = "fa30Map"; mapC.className = "fa30-map";
 mapC.innerHTML = '<button type="button" class="btn sec full" id="fa30MapOpen" style="margin-top:10px">Map the columns myself (any platform)</button><div id="fa30MapBox" hidden></div>';
 var pasteGo = $("#csvPasteGo"); if (pasteGo) pasteGo.parentNode.insertBefore(mapC, pasteGo.nextSibling);
-var BF = [["date", "Check-in date", 1], ["name", "Guest or booking name", 0], ["ref", "Reservation code", 0], ["nights", "Nights", 0], ["gross", "Amount guest paid for the stay (with cleaning fee)", 1], ["clean", "Cleaning fee charged (if a separate column)", 0], ["fee", "Platform fee (amount)", 0], ["pay", "Payout for this stay", 0], ["paidOn", "Paid-on date (the payout it was part of)", 0]];
-var PF = [["date", "Payout date", 1], ["amount", "Amount paid out", 1], ["ref", "Payout reference", 0]];
+var BF = [["date", "Check-in date", 1], ["name", "Guest or booking name", 0], ["ref", "Reservation code", 0], ["nights", "Nights", 0], ["gross", "Amount guest paid for the stay (with cleaning fee)", 1], ["clean", "Cleaning fee charged (if a separate column)", 0], ["fee", "Platform fee (amount)", 0], ["pay", "Payout for this stay", 0], ["paidOn", "Paid-on date (the payout it was part of)", 0], ["payRef", "Payout ID or reference (the payout it was part of)", 0], ["cur", "Currency (if the file names it)", 0]]; /* v31: last two */
+var PF = [["date", "Payout date", 1], ["amount", "Amount paid out", 1], ["ref", "Payout ID or reference", 0], ["cur", "Currency (if the file names it)", 0]]; /* v31: ID wording, currency */
 function mapText(){ var ta = $("#csvPaste"), t = ta && ta.value.trim() ? ta.value : H.lastCsv(); if (t && t.indexOf("\t") >= 0) t = t.split(/\r?\n/).map(function(l){ return l.split("\t").map(H.csvCell).join(","); }).join("\n"); return t || ""; }
 function layoutKey(head){ return head.map(function(h){ return String(h).trim().toLowerCase(); }).join("|"); }
 function readMaps(){ try { return JSON.parse(lsG(MAPK) || "{}") || {}; } catch(e){ return {}; } }
@@ -9074,12 +9161,13 @@ function runMapper(){ var box = $("#fa30MapBox"), rows = box.__rows, kind = box.
   var M = readMaps(); M[box.__key] = { kind:kind, cols:c, plat:($("#fa30MapPlat") || {}).value || "", pct:($("#fa30MapPct") || {}).value || "", pplat:($("#fa30MapPPlat") || {}).value || "" }; lsS(MAPK, JSON.stringify(M));
   var get = function(r, k){ return c[k] == null ? "" : r[c[k]]; }, money = function(v){ var s2 = String(v == null ? "" : v).replace(/[^\d.,()\-]/g, "").replace(/,/g, ""); return H.parseMoneyStrict(s2); }, bad = 0, res = { rows:[], payouts:[], skipped:0, source:"", error:null };
   if (kind === "payouts") { var pp = M[box.__key].pplat.trim();
-    rows.slice(1).forEach(function(r){ var d = H.toISODate(get(r, "date")), a = money(get(r, "amount")); if (!/^\d{4}-\d\d-\d\d$/.test(d) || a == null) { bad++; return; } res.payouts.push({ date:d, amount:r2(Math.abs(a)), ref:String(get(r, "ref") || "").trim(), src:"", plat:pp }); });
+    rows.slice(1).forEach(function(r){ var d = H.toISODate(get(r, "date")), a = money(get(r, "amount")); if (!/^\d{4}-\d\d-\d\d$/.test(d) || a == null) { bad++; return; } var po31 = { date:d, amount:r2(Math.abs(a)), ref:String(get(r, "ref") || "").trim(), src:"", plat:pp }; if (c.cur != null) po31.curRaw = String(get(r, "cur") || "").trim(); /* v31 */ res.payouts.push(po31); });
   } else { var plat = M[box.__key].plat.trim() || "Other", pct = H.parseMoneyStrict(M[box.__key].pct), known = { "airbnb":1, "booking.com":1 };
     rows.slice(1).forEach(function(r){ var d = H.toISODate(get(r, "date")), g = money(get(r, "gross")); if (!/^\d{4}-\d\d-\d\d$/.test(d) || g == null) { bad++; return; }
       var cl = c.clean != null ? (money(get(r, "clean")) || 0) : 0, fee = c.fee != null ? money(get(r, "fee")) : null, pay = c.pay != null ? money(get(r, "pay")) : null, nt = Math.max(1, Math.floor(+String(get(r, "nights")).replace(/[^\d.]/g, "") || 1)), ref = String(get(r, "ref") || "").trim(), nm = String(get(r, "name") || "").trim() || (plat + " " + (ref || d));
       var row = { name:nm, date:d, nights:nt, gross:r2(Math.max(0, Math.abs(g) - Math.abs(cl))), cleanIn:r2(Math.abs(cl)), model:"other", plat:plat, ref:ref, src:"map:" + plat.toLowerCase(), rowType:"Stay", isSummary:false };
       if (fee != null) row.feeAmt = r2(Math.abs(fee)); else if (pct != null) row.feePct = pct;
+      if (c.payRef != null && String(get(r, "payRef") || "").trim()) row.payRef = String(get(r, "payRef")).trim(); if (c.cur != null) row.curRaw = String(get(r, "cur") || "").trim(); /* v31 */
       if (pay != null) row.payAmt = r2(pay); if (c.paidOn != null) { var po = H.toISODate(get(r, "paidOn")); if (/^\d{4}-\d\d-\d\d$/.test(po)) row.paidOn = po; }
       res.rows.push(row); });
     res.source = plat; }
@@ -9132,7 +9220,9 @@ window.__FA30HOST = { taxFor:taxFor, irsRate:irsRate, flagsFor:flagsFor, refresh
 (function(){
   "use strict";
   var KEY = "fac_wellkept_host_v1", sym = "$", after = false;
-  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && o.currency && o.currency.sym) { sym = String(o.currency.sym).replace(/[\d<>&"'\s.,]/g, "").slice(0, 4) || "$"; after = !!o.currency.after; } } catch(e){}
+  try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); if (o && o.currency && o.currency.sym) { sym = String(o.currency.sym).replace(/[\d<>&"'\s.,]/g, "").slice(0, 4) || "$"; after = !!o.currency.after; }
+    /* v31: several currencies in one file. The screens show one at a time; when the one being shown is an extra currency, its symbol is the one drawn. */
+    if (o && Array.isArray(o.currencies) && o.curView) { var xc = o.currencies.filter(function(c){ return c && c.sym === o.curView; })[0]; if (xc) { sym = String(xc.sym).replace(/[\d<>&"'\s.,]/g, "").slice(0, 4) || sym; after = !!xc.after; } } } catch(e){}
   var on = !(sym === "$" && !after), changes = 0;
   var MONEY = /([−+\-]?)\$(\d[\d,]*(?:\.\d+)?)([kKM](?![A-Za-z]))?/g;
   function tx(s){
@@ -9145,8 +9235,8 @@ window.__FA30HOST = { taxFor:taxFor, irsRate:irsRate, flagsFor:flagsFor, refresh
     return out;
   }
   function toDollar(s){ s = String(s == null ? "" : s); return on ? s.split(sym).join("") : s; }
-  function fixText(n){ var v = n.nodeValue; if (!v || v.indexOf("$") < 0) return; var p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)) return; var w = tx(v); if (w !== v) { n.nodeValue = w; changes++; } }
-  function fixAttr(el){ ["aria-label", "title", "placeholder"].forEach(function(a){ var v = el.getAttribute && el.getAttribute(a); if (v && v.indexOf("$") >= 0) { var w = tx(v); if (w !== v) { el.setAttribute(a, w); changes++; } } }); }
+  function fixText(n){ var v = n.nodeValue; if (!v || v.indexOf("$") < 0) return; var p = n.parentNode; if (p && /^(SCRIPT|STYLE|TEXTAREA|TITLE)$/.test(p.nodeName)) return; if (p && p.closest && p.closest("[data-fa31-cur]")) return; /* v31: a part that names several currencies writes its own symbols */ var w = tx(v); if (w !== v) { n.nodeValue = w; changes++; } }
+  function fixAttr(el){ if (el.closest && el.closest("[data-fa31-cur]")) return; /* v31 */ ["aria-label", "title", "placeholder"].forEach(function(a){ var v = el.getAttribute && el.getAttribute(a); if (v && v.indexOf("$") >= 0) { var w = tx(v); if (w !== v) { el.setAttribute(a, w); changes++; } } }); }
   function sweep(root){
     if (!on || !root) return;
     if (root.nodeType === 3) { fixText(root); return; }
@@ -9169,5 +9259,410 @@ window.__FA30HOST = { taxFor:taxFor, irsRate:irsRate, flagsFor:flagsFor, refresh
   } catch(e){}
 })();
 </script>
-<script id="fa28-host-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28od]"); if (!b) return; e.preventDefault(); var A = window.FAA && window.FAA.api; if (A && A.show) A.show("details", "permits"); else if (A && A.goTab) A.goTab("permits"); });</script></body>
+<script id="fa28-host-js">document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-fa28od]"); if (!b) return; e.preventDefault(); var A = window.FAA && window.FAA.api; if (A && A.show) A.show("details", "permits"); else if (A && A.goTab) A.goTab("permits"); });</script><style id="fa31-well-kept-host-kit">/* v31 layer: Well Kept Host Kit, "the front desk and the key rack" (FiledAwayCo app31, 2026-12-01).
+   Palette kept: forest #23413D / #2F5E58, terracotta #C0643F (text shade #8F4526), cream #F7F1E8, brass #B8914A, ink #2B2622. Marcellus + Manrope.
+   The shell's dark hero card, sample banner, jump tiles, bottom bar and round + button are replaced by: a key rack (navigation), a door-hanger
+   sample tag, an attention card that is tinted only when a date is overdue or due this week, a guest-book page, brass key tags for properties. */
+:root{--faa-nav:0px;--f31-forest:#23413D;--f31-green:#2F5E58;--f31-terra:#C0643F;--f31-terra-ink:#8F4526;--f31-paper:#FFFDF8;--f31-brass:#B8914A;--f31-brass-hi:#E9D29A;--f31-ink:#2B2622;--f31-muted:#675C52;--f31-rule:#E6DAC6;--f31-red:#B3261E;--f31-red-ink:#96201A;--f31-redbg:#FBEDE8}
+
+/* ---- no bottom chrome ---- */
+#faa .faa-bar,html.faa-det #faa .faa-bar{display:none!important}
+#faa .faa-hd{display:none}
+#faa{padding-bottom:0!important}
+.shell>.topbar,.shell>.tabbar{display:none!important}
+html.faa-on.faa-det body{padding-bottom:20px!important}
+#faa .faa-toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+#faa2 .a2-toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+html:not(.fa26-kbon) body:has(nav.faa-nav) #toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+
+/* ---- the key rack (phone: a board at the top, two rows of three tags) ---- */
+#faa .fa31-top{position:relative;background:var(--f31-forest);color:#fff;padding:12px 14px 14px;font-family:var(--th-body)}
+#faa .fa31-top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#A9843C,#E9D29A 30%,#B8914A 60%,#E9D29A 85%,#A9843C)}
+#faa .fa31-brand{display:flex;align-items:center;gap:10px}
+#faa .fa31-brand .faa-mk{width:32px;height:32px}
+#faa .fa31-name{margin:0;font:400 21px/1.1 var(--th-display);color:#FFF8EC;letter-spacing:.2px}
+#faa .fa31-brand small{display:block;font-size:12px;font-weight:600;color:#E6DCCB}
+#faa .fa31-brand small b{color:#E2BE8C}
+#faa .fa31-rackfoot{display:none}
+#faa .faa-nav{position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;z-index:auto;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;margin:14px 0 0}
+#faa .faa-nav .in{max-width:none;height:auto;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;border-top:3px solid var(--f31-brass);padding-top:11px}
+#faa .faa-nav button.fa31-tag{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:46px;min-width:44px;padding:15px 6px 8px;border-radius:9px 9px 14px 14px;border:1px solid #CDB98F;background:#F4EAD7;color:var(--f31-ink);font:700 13.5px/1.1 var(--th-body);box-shadow:0 2px 0 rgba(0,0,0,.28)}
+#faa .faa-nav button.fa31-tag::before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:17px;margin-left:-1px;background:var(--f31-brass-hi);border-radius:1px}
+#faa .faa-nav button.fa31-tag::after{content:"";position:absolute;left:50%;top:4px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--f31-forest);box-shadow:0 0 0 1.5px #A9843C}
+#faa .faa-nav button.fa31-tag[aria-current="page"]{background:linear-gradient(#EFD9A2,#D8B669);border-color:#8A6A28;color:#231C12;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.28),inset 0 -4px 0 var(--f31-terra-ink)}
+#faa .faa-nav button.fa31-tag:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#faa .fa31-badge{display:inline-block;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--f31-terra-ink);color:#fff;font:800 12px/20px var(--th-body);text-align:center}
+#faa .fa31-badge.is-od{background:var(--f31-red)}
+#faa .fa31-badge[hidden]{display:none}
+
+/* ---- the Front desk ---- */
+#faa .faa-homev{gap:12px;padding-top:14px;padding-bottom:28px;min-height:0}
+#faa .fa31-desk{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#faa .fa31-desk h1{margin:0 0 4px;font:400 30px/1.05 var(--th-display);color:var(--f31-forest)}
+#faa .fa31-desk .faa-one{margin:0;font-size:14px;line-height:1.4;color:var(--f31-muted)}
+#faa .fa31-cal{flex:none;width:58px;border-radius:8px;overflow:hidden;background:#fff;border:1px solid var(--f31-rule);text-align:center;box-shadow:0 2px 0 rgba(43,38,34,.1)}
+#faa .fa31-cal span{display:block}
+#faa .fa31-cal .m{background:var(--f31-terra-ink);color:#fff;font:800 11px/19px var(--th-body);letter-spacing:.1em;text-transform:uppercase}
+#faa .fa31-cal .n{font:800 23px/27px var(--th-body);color:var(--f31-ink)}
+#faa .fa31-cal .w{font:800 10.5px/15px var(--th-body);letter-spacing:.06em;text-transform:uppercase;color:var(--f31-muted);padding-bottom:3px}
+/* sample marker: a door hanger */
+#faa .faa-samp,.shell .banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF6DF;border:1.5px solid #D9C79A;border-radius:30px 12px 12px 30px;padding:8px 10px 8px 54px;font-size:14px;line-height:1.3;color:#5A4300;margin:0}
+.shell .banner{margin-bottom:12px}
+#faa .faa-samp::before,.shell .banner::before{content:"";position:absolute;left:12px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--th-bg,#F7F1E8);border:1.5px solid #D9C79A;box-shadow:inset 0 2px 3px rgba(90,67,0,.18)}
+#faa .faa-samp .fa31-smk{display:block;font:800 11px/1.3 var(--th-body);letter-spacing:.1em;text-transform:uppercase;color:#7A4700}
+#faa .faa-samp button,.shell .banner button{min-height:44px;flex:none;padding:0 12px;border-radius:10px;border:1.5px solid #B08A3C;background:#fff;color:#5A4300;font-weight:800;font-size:13.5px}
+/* what needs attention: a door-hanger card, tinted only while something is overdue or due this week */
+#faa .fa31-alert{position:relative;background:var(--f31-paper);border:1px solid var(--f31-rule);border-left:8px solid var(--f31-green);border-radius:6px 14px 14px 6px;padding:14px 56px 14px 14px;color:var(--f31-ink)}
+#faa .fa31-alert::after{content:"";position:absolute;right:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--th-bg,#F7F1E8);border:1.5px solid var(--f31-rule);box-shadow:inset 0 2px 3px rgba(43,38,34,.14)}
+#faa .fa31-alert.is-tinted{background:var(--f31-redbg);border-color:var(--f31-red);border-left-color:var(--f31-red)}
+#faa .fa31-alert.is-tinted::after{border-color:var(--f31-red)}
+#faa .fa31-alert .k{margin:0;font:800 12px/1.3 var(--th-body);letter-spacing:.1em;text-transform:uppercase;color:var(--f31-muted)}
+#faa .fa31-alert.is-tinted .k{color:var(--f31-red-ink)}
+#faa .fa31-alert h2{margin:2px 0 6px;font:400 21px/1.2 var(--th-display);color:var(--f31-ink)}
+#faa .fa31-alert h2 .n{font:800 30px/1 var(--th-body);color:var(--f31-red-ink);margin-right:3px}
+#faa .fa31-alert .cap{margin:6px 0 0;font-size:13.5px;line-height:1.4;color:var(--f31-muted)}
+#faa .fa31-alert.is-tinted .cap{color:#5C4038}
+#faa .fa31-dl{list-style:none;margin:0 -42px 0 0;padding:0}
+#faa .fa31-dl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #D9C8B0}
+#faa .fa31-dl .q{flex:none;width:46px;border-radius:8px;background:#fff;border:1px solid var(--f31-rule);text-align:center;font:800 10.5px/17px var(--th-body);letter-spacing:.08em;text-transform:uppercase;color:var(--f31-terra-ink)}
+#faa .fa31-dl .q i{display:block;font:800 17px/21px var(--th-body);font-style:normal;letter-spacing:0;color:var(--f31-ink);padding-bottom:2px}
+#faa .fa31-dl .nm{min-width:0;font-weight:700;font-size:15px;line-height:1.25}
+#faa .fa31-dl .nm small{display:block;font-size:13px;font-weight:700;color:var(--f31-muted)}
+#faa .fa31-alert.is-tinted .fa31-dl .nm small{color:var(--f31-red-ink)}
+#faa .fa31-go{display:block;width:calc(100% + 42px);min-height:46px;margin:10px -42px 0 0;border-radius:12px;border:0;background:var(--f31-red);color:#fff;font:800 15px/1.2 var(--th-body)}
+#faa .fa31-go.quiet{background:#fff;color:var(--f31-forest);border:1.5px solid var(--f31-forest)}
+#faa .fa28-odc{display:none}
+/* keys on the rack: one brass tag per property */
+#faa .fa31-keys .lbl,#faa .fa31-curview .lbl,.shell .fa31-curview .lbl{display:block;font:800 11.5px/1.3 var(--th-body);letter-spacing:.1em;text-transform:uppercase;color:var(--f31-muted);margin:0 0 6px}
+#faa .fa31-keys .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#faa .fa31-key{position:relative;min-height:44px;max-width:100%;padding:0 16px 0 36px;border-radius:22px;border:1.5px solid #8A6A28;background:linear-gradient(#EFD9A2,#D8B669);color:#231C12;font:800 14px/1.15 var(--th-body);text-align:left;box-shadow:0 2px 0 rgba(120,90,30,.35)}
+#faa .fa31-key::before{content:"";position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--th-bg,#F7F1E8);border:1.5px solid #8A6A28}
+#faa .fa31-key span{display:block;overflow-wrap:anywhere}
+#faa .fa31-key[aria-pressed="false"]{background:#fff;border-color:#CDB98F;color:var(--f31-ink);font-weight:700;box-shadow:none}
+#faa .fa31-keymore{min-height:44px;padding:0 6px;border:0;background:none;color:var(--f31-forest);font:700 13.5px/1.2 var(--th-body);text-decoration:underline;text-underline-offset:3px}
+/* the guest-book page (what you kept) */
+#faa .faa-hero{background-color:var(--f31-paper);background-image:linear-gradient(transparent 31px,#F3EADB 31px);background-size:100% 32px;color:var(--f31-ink);border:1px solid var(--f31-rule);border-left:14px solid var(--f31-forest);border-radius:5px 16px 16px 5px;box-shadow:0 8px 22px rgba(43,38,34,.08);padding:16px 16px 0 16px;overflow:visible}
+#faa .faa-hero::before{content:"";position:absolute;left:-8px;right:auto;top:12px;bottom:12px;width:0;height:auto;border:0;border-left:2px dashed var(--f31-brass-hi);border-radius:0;background:none;opacity:1;transform:none}
+#faa .faa-hero::after{right:12px;top:10px;bottom:auto;width:46px;height:46px;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23B8914A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='15' cy='15' r='9'/%3E%3Ccircle cx='15' cy='15' r='3'/%3E%3Cpath d='M21.5 21.5L42 42M35 35l-4.5 4.5M40 40l-4 4'/%3E%3C/svg%3E") center/contain no-repeat}
+#faa .faa-hero .k{color:var(--f31-terra-ink);padding-right:52px}
+#faa .faa-hero .big{color:var(--f31-forest);letter-spacing:0;margin:6px 0 6px}
+#faa .faa-hero .sub{color:var(--f31-ink);margin:0 0 12px}
+#faa .faa-hero .st{grid-template-columns:1fr 1fr;margin:0 -16px;border-top:2px solid var(--f31-forest);background:var(--f31-paper)}
+#faa .faa-hero .st div,#faa .faa-hero .st div+div{padding:9px 12px 10px 16px;border-left:0;border-bottom:1px solid var(--f31-rule);min-width:0}
+#faa .faa-hero .st div:nth-child(2){border-left:1px solid var(--f31-rule)}
+#faa .faa-hero .st div:nth-child(3){grid-column:1/-1}
+#faa .faa-hero .st b{color:var(--f31-forest);font-size:19px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#faa .faa-hero .st span{color:var(--f31-muted);font-size:12.5px;font-weight:600}
+#faa .faa-hero .more{margin:0 -16px;width:calc(100% + 32px);border-top:0;color:var(--f31-forest);text-decoration:underline;text-underline-offset:3px;font-weight:800;background:var(--f31-paper);border-radius:0 0 16px 0}
+/* cards on the desk */
+#faa .fa31-card{background:#fff;border:1px solid var(--f31-rule);border-radius:14px;padding:14px 16px;color:var(--f31-ink);font-family:var(--th-body)}
+#faa .fa31-card h2,#faa .fa31-curtot h2,.shell .fa31-curtot h2{margin:0 0 4px;font:400 20px/1.2 var(--th-display);color:var(--f31-forest)}
+#faa .fa31-card h2 span{font:700 12px/1 var(--th-body);letter-spacing:.08em;text-transform:uppercase;color:var(--f31-muted);margin-left:6px}
+#faa .fa31-card .cap{margin:0 0 10px;font-size:13.5px;line-height:1.4;color:var(--f31-muted)}
+#faa .fa31-new .slot{display:grid;gap:8px}
+#faa .fa31-new .fa11-qarow{margin:0}
+#faa .fa11-qa{border:0;border-bottom:1.5px dashed #B9A88C;border-radius:0;background:transparent;padding:8px 2px;min-height:48px;color:var(--f31-muted)}
+#faa .fa11-qa>span[aria-hidden]{width:auto;height:auto;border-radius:0;background:none;color:var(--f31-terra-ink);font-size:20px;font-weight:800}
+#faa .fa31-more{display:block;width:100%;min-height:44px;margin-top:6px;padding:0;border:0;background:none;color:var(--f31-forest);font:800 14.5px/1.2 var(--th-body);text-decoration:underline;text-underline-offset:3px;text-align:center}
+#faa .fa31-gbl{list-style:none;margin:6px 0 0;padding:0}
+#faa .fa31-gbl li{padding:10px 0 4px;border-top:1px solid var(--f31-rule)}
+#faa .fa31-gbl .gh b{display:block;font-weight:800;font-size:15px;line-height:1.25}
+#faa .fa31-gbl .gh .st{display:block;font-size:13px;font-weight:600;color:var(--f31-muted)}
+.fa31-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 6px;border-top:1px solid var(--f31-rule);border-bottom:1px solid var(--f31-rule)}
+.fa31-three>div{padding:6px 8px 6px 0;min-width:0}
+.fa31-three>div+div{border-left:1px solid var(--f31-rule);padding-left:10px}
+.fa31-three b{display:block;font:800 16px/1.25 var(--th-body,inherit);color:var(--f31-forest);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fa31-three span{display:block;font:700 11px/1.3 var(--th-body,inherit);letter-spacing:.07em;text-transform:uppercase;color:var(--f31-muted)}
+#faa .fa31-count,.shell .fa31-count{margin:6px 0 0;font:700 13px/1.4 var(--th-body,inherit);color:var(--f31-muted)}
+.fa31-hint{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--f31-muted)}
+#faa .fa4-side .fa4-card[aria-label="Shortcuts"]{display:none}
+#faa .fa4-main #fa31CurTotH{order:2}
+#faa .fa4-main #fa31New,#faa .fa4-main #fa31Book{order:3}
+#faa .fa4-card h2{color:var(--f31-forest)}
+#faa .fa4-strip{margin-top:6px}
+
+/* ---- inside the sections (the tool) ---- */
+.shell{background:var(--th-bg,#F7F1E8)}
+.shell .pane>h1{font:400 28px/1.1 var(--th-display,Georgia,serif);color:var(--f31-forest);margin:2px 0 6px}
+.shell .card h2{font-family:var(--th-display,Georgia,serif);font-weight:400;font-size:20px;color:var(--f31-forest)}
+.shell .fa31-attn{margin:0 0 12px;padding:9px 12px;border-radius:10px;border:1px solid var(--f31-rule);background:#fff;font-size:14px;line-height:1.4;color:var(--f31-ink)}
+.shell .fa31-attn.is-od{background:var(--f31-redbg);border-color:var(--f31-red);color:#5C1A15}
+.shell .fa31-chips{display:flex;flex-wrap:wrap;gap:6px}
+.shell .fa31-chips .chip-btn .n,#faa .fa31-chips .chip-btn .n{font-weight:800;opacity:.85;margin-left:2px}
+.shell .fa31-chips[hidden],.shell .fa31-count[hidden]{display:none}
+/* a booking is a guest-book line */
+.shell .row-card.fa31-gb{padding:12px 0 12px 12px;border-left:4px solid var(--f31-green);border-bottom:1px solid var(--f31-rule);margin-bottom:8px;background:linear-gradient(90deg,rgba(47,94,88,.05),transparent 40%)}
+.shell .fa31-math{font-size:12.5px;margin-top:2px}
+/* a permit or tax date is a door hanger */
+.shell .row-card.fa31-dh{position:relative;padding:12px 12px 12px 48px;margin-bottom:8px;border:1px solid var(--f31-rule);border-radius:26px 12px 12px 26px;background:#fff}
+.shell .row-card.fa31-dh::before{content:"";position:absolute;left:12px;top:14px;width:22px;height:22px;border-radius:50%;background:var(--th-bg,#F7F1E8);border:1.5px solid var(--f31-rule);box-shadow:inset 0 2px 3px rgba(43,38,34,.14)}
+.shell .row-card.fa31-dh.fa28-od{border:1.5px solid var(--f31-red);border-left:1.5px solid var(--f31-red);background:var(--f31-redbg)}
+.shell .row-card.fa31-dh.fa28-od::before{border-color:var(--f31-red)}
+.shell .row-card[hidden]{display:none!important}
+.shell .fa31-mini{min-height:44px;padding:0 10px;margin-left:6px;border-radius:9px;border:1px solid var(--line,#DFD5C7);background:#fff;color:var(--brand,#7C3F27);font:700 13px/1 inherit;cursor:pointer}
+.shell .fa31-up{display:block;margin:18px 0 0;text-align:center}
+.shell .fa31-up button{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--f31-forest);background:#fff;color:var(--f31-forest);font:800 14px/1 inherit;cursor:pointer}
+/* several currencies */
+.fa31-curview{margin:0 0 12px}
+#faa .fa31-curview{margin:0}
+.fa31-curview .fa31-chips{display:flex;flex-wrap:wrap;gap:6px}
+.fa31-curview .cap{margin:6px 0 0;font-size:13px;color:var(--f31-muted)}
+#faa .fa31-curview .chip-btn{min-height:44px;padding:0 12px;border-radius:999px;border:1px solid #CDB98F;background:#fff;color:var(--f31-ink);font:700 13.5px/1 var(--th-body)}
+#faa .fa31-curview .chip-btn[aria-pressed="true"]{background:var(--f31-green);border-color:var(--f31-green);color:#fff}
+.fa31-ct .r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;padding:10px 0;border-top:1px solid var(--f31-rule)}
+.fa31-ct .r .nm{grid-column:1/-1}
+.fa31-ct .r .nm b{display:block;font-weight:800;font-size:15px;color:var(--f31-ink)}
+.fa31-ct .r span{display:block;font:700 11px/1.3 inherit;letter-spacing:.07em;text-transform:uppercase;color:var(--f31-muted)}
+.fa31-ct .r .nm span{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.fa31-ct .r div>b{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;color:var(--f31-forest);overflow-wrap:anywhere}
+.fa31-ct .r .kept>b{font-size:17px}
+.fa31-curtot .cap{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--f31-muted)}
+.fa31-curmore{margin-top:16px;padding-top:14px;border-top:1px solid var(--hairline,#F0E9DE)}
+.fa31-curl{list-style:none;margin:0 0 10px;padding:0}
+.fa31-curl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--hairline,#F0E9DE)}
+.fa31-curl li small{display:block;font-size:13px;color:var(--muted,#5D4E46)}
+.fa31-curl li .btn{width:auto;flex:none}
+html.fa31-xcur #mcForm{display:none}
+
+/* ---- computer: the rack runs down the left side ---- */
+@media (min-width:900px){
+  html.faa-on.faa-home body,html.faa-on.faa-det body{padding-left:236px!important}
+  #faa .fa31-top{position:fixed;left:0;top:0;bottom:0;width:236px;padding:24px 18px 18px;overflow-y:auto;z-index:60;display:flex;flex-direction:column}
+  #faa .fa31-top::after{left:auto;right:0;top:0;bottom:0;width:4px;height:auto;background:linear-gradient(180deg,#A9843C,#E9D29A 30%,#B8914A 60%,#E9D29A 85%,#A9843C)}
+  #faa .fa31-brand{align-items:flex-start}
+  #faa .fa31-name{font-size:23px;line-height:1.12}
+  #faa .faa-nav{margin-top:26px}
+  #faa .faa-nav .in{grid-template-columns:1fr;gap:10px;border-top:0;border-left:3px solid var(--f31-brass);padding:4px 0 4px 18px}
+  #faa .faa-nav button.fa31-tag{justify-content:flex-start;min-height:48px;padding:8px 12px 8px 30px;border-radius:14px 9px 9px 14px;font-size:15px}
+  #faa .faa-nav button.fa31-tag::before{left:-18px;top:50%;width:22px;height:2px;margin:-1px 0 0}
+  #faa .faa-nav button.fa31-tag::after{left:11px;top:50%;margin:-3.5px 0 0}
+  #faa .faa-nav button.fa31-tag[aria-current="page"]{box-shadow:0 2px 0 rgba(0,0,0,.28),inset -5px 0 0 var(--f31-terra-ink)}
+  #faa .fa31-badge{margin-left:auto}
+  #faa .fa31-rackfoot{display:block;margin:auto 0 0;padding-top:18px;font-size:12.5px;line-height:1.4;color:#D8CDBB}
+  #faa .faa-homev{max-width:1080px;padding:26px 30px 40px;gap:14px}
+  #faa .fa31-desk h1{font-size:38px}
+  #faa .fa31-desk .faa-one{font-size:15.5px;max-width:640px}
+  #faa .fa31-cal{width:66px}
+  #faa .fa31-alert{padding:16px 64px 16px 18px}
+  #faa .fa31-alert h2{font-size:24px}
+  #faa .fa31-dl li{max-width:560px}
+  #faa .fa31-go{width:auto;min-width:320px;margin-right:0;padding:0 22px}
+  #faa .faa-hero{padding:22px 22px 0}
+  #faa .faa-hero .st{grid-template-columns:repeat(3,1fr);margin:0 -22px}
+  #faa .faa-hero .st div,#faa .faa-hero .st div+div{padding-left:22px}
+  #faa .faa-hero .st div:nth-child(3){grid-column:auto;border-left:1px solid var(--f31-rule)}
+  #faa .faa-hero .more{margin:0 -22px;width:calc(100% + 44px)}
+  #faa .faa-hero .big{font-size:60px}
+  .shell{max-width:920px}
+  .shell .fa31-up{display:none}
+  .fa31-ct .r{grid-template-columns:1.3fr repeat(5,minmax(0,1fr));align-items:end}
+  .fa31-ct .r .nm{grid-column:auto}
+  #faa .fa31-ct .r{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #faa .fa31-ct .r .nm{grid-column:1/-1}
+}
+@media print{#faa .fa31-top{display:none!important}}</style>
+<script id="fa31-well-kept-host-kit-js">/* v31 layer: Well Kept Host Kit, "the front desk and the key rack" (FiledAwayCo app31, 2026-12-01).
+   Chrome: the shell nav (nav.faa-nav) becomes a key rack at the top of the phone screen and a rack down the left side on a computer.
+   No bottom bar, no round + button. Home is the Front desk: what needs attention first (tinted only when something is overdue or due this week),
+   then the guest-book page with what you kept, the keys (properties), a New booking card and the latest guest-book lines.
+   Also here: the Permits badge (read from the Permits screen's own count), and the screens for several currencies in one file.
+   All money comes from the app's own calcBooking through window.__HOST. Offline: no network, no libraries. */
+(function(){
+"use strict";
+var D = document, W = window, HT = D.documentElement;
+function $(s, r){ return (r || D).querySelector(s); }
+function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; }); }
+function r2(n){ return Math.round((+n || 0) * 100) / 100; }
+var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var H, A;
+
+var SECS = [["desk", "Front desk"], ["money", "Money"], ["permits", "Permits"], ["gaps", "Questions"], ["wifi", "Guest Print"]];
+var KEY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4.2"/><path d="M11 11l8.5 8.5M16 16l-2 2M18.6 18.6l-2 2"/></svg>';
+
+/* ---------- 1. the key rack ---------- */
+function buildTop(){
+  var root = $("#faa"), nav = $("nav.faa-nav", root), hv = $(".faa-homev", root); if (!root || !nav || !hv || $(".fa31-top", root)) return;
+  var top = D.createElement("div"); top.className = "fa31-top no-print";
+  var logo = $(".faa-hd .faa-mk", root);
+  top.innerHTML = '<div class="fa31-brand">' + (logo ? logo.outerHTML : "") + '<div class="t"><p class="fa31-name">Well Kept Host Kit</p><small>by FiledAway<b>Co</b></small></div></div>';
+  root.insertBefore(top, root.firstChild); top.appendChild(nav);
+  nav.setAttribute("aria-label", "Sections");
+  $(".in", nav).innerHTML = SECS.map(function(s){
+    var home = s[0] === "desk";
+    return '<button type="button" class="fa31-tag" data-fa31="' + s[0] + '" ' + (home ? 'data-a="home"' : 'data-a="details" data-tab="' + s[0] + '"') + '><span class="lb">' + s[1] + '</span>' + (s[0] === "permits" ? '<span class="fa31-badge" hidden></span>' : '') + '</button>';
+  }).join("") + '<button type="button" class="fa31-tag" data-fa31="help" data-a="help"><span class="lb">Help</span></button>';
+  var foot = D.createElement("p"); foot.className = "fa31-rackfoot"; foot.textContent = "Saved only on this device. Works offline."; top.appendChild(foot);
+  /* a section tag opens that section: the shell opens the tool on Money, then the tool's own tab is switched */
+  nav.addEventListener("click", function(e){ var b = e.target.closest("button[data-tab]"); if (!b) return; var t = b.getAttribute("data-tab"); setTimeout(function(){ if (A && A.goTab) A.goTab(t); sync(); try { W.scrollTo(0, 0); } catch(x){} }, 0); });
+  /* phones: a way back up to the rack from the foot of a long section */
+  var shell = $(".shell"); if (shell && !$("#fa31Up")) { var up = D.createElement("p"); up.className = "fa31-up no-print"; up.innerHTML = '<button type="button" id="fa31Up">Back up to the key rack ↑</button>'; shell.appendChild(up);
+    up.firstChild.addEventListener("click", function(){ W.scrollTo(0, 0); var c = $('nav.faa-nav [aria-current="page"]'); if (c) try { c.focus({ preventScroll:true }); } catch(x){} }); }
+}
+function section(){ if (HT.classList.contains("faa-home")) return "desk"; var b = $('.tabbar button[aria-current="page"]'); return (b && b.getAttribute("data-tab")) || "money"; }
+function attn(){ /* the Permits screen's own count: every date overdue or due within 45 days, for the property being shown */
+  var b = $("#dlBadge"), n = b && b.style.display !== "none" ? (parseInt(b.textContent, 10) || 0) : 0; return { n:n, od:b ? (parseInt(b.getAttribute("data-od"), 10) || 0) : 0 }; }
+function dates(){ /* the same dates, named, for the Front desk card */
+  var now = new Date(); now.setHours(0, 0, 0, 0);
+  return (H.st().deadlines || []).filter(H.matchesActiveProp).map(function(d){ var days = Math.round((new Date(d.date + "T00:00:00") - now) / 86400000); return { d:d, days:days }; }).filter(function(x){ return isFinite(x.days); }).sort(function(a, b){ return a.days - b.days; });
+}
+function sync(){
+  var sec = section(), a = attn();
+  $$("nav.faa-nav button[data-fa31]").forEach(function(b){ if (b.getAttribute("data-fa31") === sec) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  var bd = $("nav.faa-nav .fa31-badge"); if (bd) { bd.hidden = !(a.n > 0); bd.textContent = a.n > 0 ? String(a.n) : ""; bd.setAttribute("aria-label", a.n + (a.n === 1 ? " date needs" : " dates need") + " attention"); bd.classList.toggle("is-od", a.od > 0); }
+  var ln = $("#fa31DlAttn"); if (ln) { ln.hidden = false; ln.setAttribute("data-n", String(a.n)); ln.innerHTML = a.n ? "<b>" + a.n + (a.n === 1 ? " date needs" : " dates need") + " attention</b>: overdue or due in the next 45 days" + (a.od ? " (" + a.od + " overdue)" : "") + "." : "Nothing is overdue or due in the next 45 days."; ln.classList.toggle("is-od", a.od > 0); }
+  HT.setAttribute("data-fa31sec", sec);
+}
+
+/* ---------- 2. the Front desk ---------- */
+function deskHead(){
+  var hv = $("#faa .faa-homev"), one = $("#faa .faa-one"); if (!hv || $("#fa31Desk")) return;
+  var d = new Date(), h = D.createElement("div"); h.id = "fa31Desk"; h.className = "fa31-desk";
+  h.innerHTML = '<div class="tt"><h1>Front desk</h1></div><div class="fa31-cal" role="img" aria-label="Today is ' + DOW[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate() + '"><span class="m">' + MON[d.getMonth()] + '</span><span class="n">' + d.getDate() + '</span><span class="w">' + DOW[d.getDay()].slice(0, 3) + '</span></div>';
+  hv.insertBefore(h, hv.firstChild); if (one) $(".tt", h).appendChild(one);
+  var smp = $("#faa .faa-samp"); if (smp && !$(".fa31-smk", smp)) { var k = D.createElement("b"); k.className = "fa31-smk"; k.textContent = "Sample property"; var sp = $("span", smp); if (sp) sp.insertBefore(k, sp.firstChild); }
+  var al = D.createElement("section"); al.id = "fa31Alert"; al.className = "fa31-alert"; al.setAttribute("aria-label", "What needs attention");
+  var keys = D.createElement("div"); keys.id = "fa31Keys"; keys.className = "fa31-keys";
+  var cv = D.createElement("div"); cv.id = "fa31CurViewH"; cv.className = "fa31-curview"; cv.setAttribute("data-fa31-cur", "1"); cv.hidden = true;
+  var grid = $("#faa .fa4-grid") || $("#faa .faa-heroW"); hv.insertBefore(al, grid); hv.insertBefore(keys, grid); hv.insertBefore(cv, grid);
+}
+function deskCards(){
+  var main = $("#faa .fa4-main"), cta = $("#faa .faa-cta"); if (!main || !cta) return false;
+  if (!$("#fa31New")) { var nb = D.createElement("section"); nb.id = "fa31New"; nb.className = "fa31-card fa31-new"; nb.setAttribute("aria-label", "New booking");
+    nb.innerHTML = '<h2>New booking</h2><p class="cap">Sign a stay into the guest book. You see what it kept after fees and cleaning.</p><div class="slot"></div><button type="button" class="fa31-more" data-a="add">All ways to add or import</button>';
+    cta.parentNode.insertBefore(nb, cta); $(".slot", nb).appendChild(cta);
+    var bk = D.createElement("section"); bk.id = "fa31Book"; bk.className = "fa31-card fa31-book"; bk.setAttribute("aria-label", "Guest book, latest stays"); nb.parentNode.insertBefore(bk, nb.nextSibling);
+    var ct = D.createElement("section"); ct.id = "fa31CurTotH"; ct.className = "fa31-card fa31-curtot"; ct.setAttribute("data-fa31-cur", "1"); ct.hidden = true; bk.parentNode.insertBefore(ct, bk.nextSibling); }
+  var qa = $("#fa11QaRow"), slot = $("#fa31New .slot"); if (slot && cta.parentNode !== slot) slot.insertBefore(cta, slot.firstChild); if (qa && slot && qa.parentNode !== slot) slot.appendChild(qa);
+  return true;
+}
+function drawAlert(){
+  var al = $("#fa31Alert"); if (!al) return; var L = dates(), a = attn();
+  var od = L.filter(function(x){ return x.days < 0; }), wk = L.filter(function(x){ return x.days >= 0 && x.days <= 7; }), later = L.filter(function(x){ return x.days > 7; });
+  var hot = od.length ? od : wk, tinted = hot.length > 0, h;
+  function row(x){ var m = String(x.d.date).match(/(\d{4})-(\d\d)-(\d\d)/); var when = x.days < 0 ? "Past due by " + (-x.days) + (x.days === -1 ? " day" : " days") : (x.days === 0 ? "Due today" : "Due in " + x.days + (x.days === 1 ? " day" : " days"));
+    return '<li><span class="q">' + (m ? MON[+m[2] - 1] + '<i>' + (+m[3]) + '</i>' : "") + '</span><span class="nm">' + esc(x.d.name) + '<small>' + when + (x.d.sample ? " · sample" : "") + '</small></span></li>'; }
+  if (tinted) {
+    var word = od.length ? "Overdue" : "Due this week", rest = a.n - hot.length;
+    h = '<p class="k">' + word + '</p><h2><span class="n">' + hot.length + '</span> ' + (hot.length === 1 ? "permit or tax date" : "permit or tax dates") + (od.length ? " past due" : " due in the next 7 days") + '</h2><ul class="fa31-dl">' + hot.slice(0, 4).map(row).join("") + '</ul>' +
+      (hot.length > 4 ? '<p class="cap">And ' + (hot.length - 4) + ' more in Permits.</p>' : '') + (rest > 0 ? '<p class="cap">' + rest + (rest === 1 ? " more is" : " more are") + ' due in the next 45 days.</p>' : '') +
+      '<button type="button" class="fa31-go" data-fa28od="1">Open Permits to renew or update</button>';
+  } else if (L.length) {
+    var nx = later[0] || L[0];
+    h = '<p class="k">Permits and tax dates</p><h2>Nothing is overdue</h2><ul class="fa31-dl">' + row(nx) + '</ul>' + (a.n ? '<p class="cap">' + a.n + (a.n === 1 ? " date is" : " dates are") + ' due in the next 45 days.</p>' : '') + '<button type="button" class="fa31-go quiet" data-fa28od="1">Open Permits</button>';
+  } else {
+    h = '<p class="k">Permits and tax dates</p><h2>No dates on file yet</h2><p class="cap">Add your rental permit, lodging tax and insurance dates. The Front desk then tells you when one is due or past due.</p><button type="button" class="fa31-go quiet" data-fa28od="1">Add a date in Permits</button>';
+  }
+  al.classList.toggle("is-tinted", tinted); al.setAttribute("data-attn", String(hot.length)); al.setAttribute("data-kind", od.length ? "overdue" : (wk.length ? "week" : "calm"));
+  if (al.__h !== h) { al.innerHTML = h; al.__h = h; }
+}
+function drawKeys(){
+  var box = $("#fa31Keys"); if (!box) return; var P = H.getProperties(), ap = H.activeProp(), multi = P.length > 1, MAXK = 6;
+  var h = '<span class="lbl">' + (multi ? "Keys on the rack" : "Key on the rack") + '</span><div class="row">' +
+    (multi ? '<button type="button" class="fa31-key" data-fa31prop="all" aria-pressed="' + String(ap === "all") + '"><span>All ' + P.length + ' properties</span></button>' : '') +
+    P.slice(0, MAXK).map(function(p){ return '<button type="button" class="fa31-key" data-fa31prop="' + esc(p.id) + '" aria-pressed="' + String(multi ? ap === p.id : true) + '"><span>' + esc(p.name) + '</span></button>'; }).join("") +
+    (P.length > MAXK ? '<button type="button" class="fa31-keymore" data-fa31props="1">' + (P.length - MAXK) + ' more in Properties</button>' : '<button type="button" class="fa31-keymore" data-fa31props="1">' + (multi ? "Properties" : "Add a property") + '</button>') + '</div>';
+  if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
+}
+function scopeBookings(){ return (H.st().bookings || []).filter(H.matchesActiveProp); }
+function drawBook(){
+  var box = $("#fa31Book"); if (!box) return; var all = scopeBookings(), L = all.slice().sort(function(a, b){ return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 3), multi = H.getProperties().length > 1 && H.activeProp() === "all";
+  var h = '<h2>Guest book <span>latest stays</span></h2>';
+  if (!L.length) h += '<p class="cap">No stays signed in yet. Add a booking above, or import your earnings file.</p>';
+  else h += '<ol class="fa31-gbl">' + L.map(function(b){ var c = H.calcBooking(b), m = String(b.date || "").match(/(\d{4})-(\d\d)-(\d\d)/);
+      return '<li><div class="gh"><b>' + esc(b.name) + '</b><span class="st">' + (m ? MON[+m[2] - 1] + " " + (+m[3]) + ", " + m[1] : "No date") + " · " + esc(c.platform) + (multi ? " · " + esc(H.propNameById(H.itemPropId(b))) : "") + (b.sample ? " · sample" : "") + '</span></div>' +
+        '<div class="fa31-three"><div><b>' + c.nights + '</b><span>' + (c.nights === 1 ? "Night" : "Nights") + '</span></div><div><b>' + H.fmt$(c.totalGross) + '</b><span>Booked</span></div><div><b>' + H.fmt$(c.net) + '</b><span>Kept</span></div></div></li>'; }).join("") + '</ol>' +
+    '<p class="fa31-count">Showing ' + L.length + ' of ' + all.length.toLocaleString("en-US") + (all.length === 1 ? " booking" : " bookings") + '</p><button type="button" class="fa31-more" data-a="details">Open the full guest book in Money</button>';
+  if (box.__h !== h) { box.innerHTML = h; box.__h = h; }
+}
+
+/* ---------- 3. several currencies in one file ---------- */
+var CUR = [["$", "US dollar ($)"], ["€", "Euro (€)"], ["£", "Pound (£)"], ["C$", "Canadian dollar (C$)"], ["A$", "Australian dollar (A$)"], ["NZ$", "New Zealand dollar (NZ$)"], ["CHF", "Swiss franc (CHF)"], ["¥", "Yen or yuan (¥)"], ["₹", "Rupee (₹)"], ["R", "Rand (R)"], ["kr", "Krona or krone (kr)"]];
+function curName(sym){ var p = CUR.filter(function(c){ return c[0] === sym; })[0]; return p ? p[1] : sym; }
+function fmtC(n, c){ var v = Number(n) || 0, t = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 }); return (v < 0 ? "−" : "") + (c.after ? t + " " + c.sym : c.sym + t); }
+function curUse(key){ var st = H.st(), f = function(x){ return String((x && x.cur) || "") === key; }; return { b:(st.bookings || []).filter(f).length, e:H.getExpenses().filter(f).length, p:H.getPayouts().filter(f).length }; }
+function reloadWith(msg){ try { sessionStorage.setItem("fa30_cur_msg", msg); } catch(e){} W.__fa30Reloading = true; setTimeout(function(){ location.reload(); }, 60); }
+function setView(key){ var st = H.st(); st.curView = key; H.persist(); var c = H.curList().filter(function(x){ return x.key === key; })[0]; reloadWith("Money is now shown in " + curName(c ? c.sym : "$") + ". Nothing was converted."); }
+function totalsByCur(){ var ap = H.activeProp(), inProp = function(x){ return ap === "all" || H.itemPropId(x) === ap; }, st = H.st();
+  return H.curList().map(function(c){ var o = { c:c, stays:0, nights:0, gross:0, fees:0, costs:0, net:0, bills:0 };
+    (st.bookings || []).forEach(function(b){ if (String(b.cur || "") !== c.key || !inProp(b)) return; var k = H.calcBooking(b); o.stays++; o.nights += k.nights; o.gross += k.totalGross; o.fees += k.fee; o.costs += k.costs; o.net += k.net; });
+    H.getExpenses().forEach(function(e){ if (String(e.cur || "") !== c.key || !inProp(e)) return; o.bills += Math.max(0, +e.amount || 0); });
+    ["gross", "fees", "costs", "net", "bills"].forEach(function(k){ o[k] = r2(o[k]); }); return o; }); }
+function curViewHtml(id){ var v = H.curView(); return '<span class="lbl" id="' + id + 'L">Money shown in</span><div class="fa31-chips" role="group" aria-labelledby="' + id + 'L">' + H.curList().map(function(c){ return '<button type="button" class="chip-btn" data-fa31cv="' + esc(c.key) + '" aria-pressed="' + String(c.key === v) + '">' + esc(curName(c.sym)) + '</button>'; }).join("") + '</div><p class="cap">One currency at a time. Nothing is converted or added together.</p>'; }
+function curTotHtml(){ var T = totalsByCur();
+  return '<h2>Totals by currency</h2><div class="fa31-ct" role="table" aria-label="Totals by currency">' + T.map(function(o){ return '<div class="r" role="row" data-cur="' + esc(o.c.key) + '"><div class="nm" role="rowheader"><b>' + esc(curName(o.c.sym)) + '</b><span>' + o.stays + (o.stays === 1 ? " stay" : " stays") + " · " + o.nights + (o.nights === 1 ? " night" : " nights") + '</span></div>' +
+      '<div role="cell"><span>Booked</span><b>' + esc(fmtC(o.gross, o.c)) + '</b></div><div role="cell"><span>Fees</span><b>' + esc(fmtC(o.fees, o.c)) + '</b></div><div role="cell"><span>Cleaning and supplies</span><b>' + esc(fmtC(o.costs, o.c)) + '</b></div><div role="cell" class="kept"><span>Kept</span><b>' + esc(fmtC(o.net, o.c)) + '</b></div><div role="cell"><span>Bills</span><b>' + esc(fmtC(o.bills, o.c)) + '</b></div></div>'; }).join("") +
+    '</div><p class="cap">Each line is its own currency, as you saved it. The app has no exchange rate, so the lines are never added together.</p>'; }
+function curMgrHtml(){ var st = H.st(), ex = Array.isArray(st.currencies) ? st.currencies : [], used = {}; H.curList().forEach(function(c){ used[c.sym] = 1; });
+  var free = CUR.filter(function(c){ return !used[c[0]]; });
+  return '<h3>More than one currency in this file</h3><p class="cap">Paid in two currencies, like dollars from one site and euros for direct stays? Add each extra currency here. Every booking, bill and payout keeps the currency it was saved in. Totals are shown one currency at a time and are never added together, because the app uses no exchange rate.</p>' +
+    (ex.length ? '<ul class="fa31-curl">' + ex.map(function(c){ var u = curUse(c.sym); return '<li><span><b>' + esc(curName(c.sym)) + '</b><small>' + u.b + (u.b === 1 ? " booking" : " bookings") + ", " + u.e + (u.e === 1 ? " bill" : " bills") + ", " + u.p + (u.p === 1 ? " payout" : " payouts") + '</small></span><button type="button" class="btn sec" data-fa31currm="' + esc(c.sym) + '">Remove</button></li>'; }).join("") + '</ul>' : '') +
+    '<div class="fa30-cur"><label class="field"><span class="l">Currency to add</span><span class="inp-wrap"><select id="fa31CurAddSel">' + free.map(function(c){ return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join("") + '<option value="other">Other: type your own</option></select></span></label>' +
+    '<label class="field"><span class="l">Where its symbol goes</span><span class="inp-wrap"><select id="fa31CurAddPos"><option value="b">Before the number</option><option value="a">After the number</option></select></span></label>' +
+    '<label class="field" id="fa31CurAddOwnW"' + (free.length ? ' hidden' : '') + '><span class="l">Its symbol or short code (up to 4 letters)</span><span class="inp-wrap"><input id="fa31CurAddOwn" maxlength="4" placeholder="e.g. PLN" autocomplete="off"></span></label></div>' +
+    '<button type="button" class="btn sec full" id="fa31CurAdd" style="margin-top:6px">Add this currency</button>' +
+    (ex.length ? '<p class="cap" style="margin:8px 0 0">New bookings, bills, payouts and imports are saved in the currency picked under Money shown in, at the top of Money.</p>' : ''); }
+function drawCur(){
+  var on = H.curView() != null, v = H.curView() || "", st = H.st();
+  HT.classList.toggle("fa31-multicur", on); HT.classList.toggle("fa31-xcur", !!v);
+  var mgr = $("#fa31CurMore"); if (!mgr) { var card = $("#fa30Cur"); if (card) { mgr = D.createElement("div"); mgr.id = "fa31CurMore"; mgr.className = "fa31-curmore"; mgr.setAttribute("data-fa31-cur", "1"); card.appendChild(mgr); } }
+  if (mgr) { var sig = JSON.stringify([st.currencies || [], st.currency || {}, (st.bookings || []).length, H.getExpenses().length, H.getPayouts().length]); if (mgr.__s !== sig) { mgr.innerHTML = curMgrHtml(); mgr.__s = sig; } }
+  var pane = $("#pane-money"), vm = $("#fa31CurViewM"), tm = $("#fa31CurTotM");
+  if (pane && !vm) { vm = D.createElement("div"); vm.id = "fa31CurViewM"; vm.className = "fa31-curview no-print"; vm.setAttribute("data-fa31-cur", "1"); var kc = $(".kpi-grid", pane); kc = kc && kc.closest(".card"); pane.insertBefore(vm, kc);
+    tm = D.createElement("div"); tm.id = "fa31CurTotM"; tm.className = "card fa31-curtot no-print"; tm.setAttribute("data-fa31-cur", "1"); if (kc) pane.insertBefore(tm, kc.nextSibling);
+    var xn = D.createElement("p"); xn.id = "fa31XNote"; xn.className = "fa30-flag no-print"; xn.setAttribute("data-fa31-cur", "1"); xn.hidden = true; pane.insertBefore(xn, kc);
+    var xo = D.createElement("div"); xo.id = "fa31XOv"; var ob = $("#overlapAlertBox"); if (ob) ob.parentNode.insertBefore(xo, ob.nextSibling); }
+  var vh = $("#fa31CurViewH"), th = $("#fa31CurTotH");
+  [vm, vh].forEach(function(el, i){ if (!el) return; el.hidden = !on; var h = on ? curViewHtml(i ? "fa31CvH" : "fa31CvM") : ""; if (el.__h !== h) { el.innerHTML = h; el.__h = h; } });
+  var th2 = on ? curTotHtml() : ""; [tm, th].forEach(function(el){ if (!el) return; el.hidden = !on; if (el.__h !== th2) { el.innerHTML = th2; el.__h = th2; } });
+  var xn2 = $("#fa31XNote"); if (xn2) { xn2.hidden = !v; if (v) { var main = H.curList()[0]; xn2.textContent = "You are looking at " + curName(v) + ". Lump-sum monthly costs, car trips and the summary file for the tax apps are kept in your main currency, " + curName(main.sym) + ". The Schedule E lines further down are in " + curName(v) + " and are not converted: the form itself is filed in US dollars."; } }
+  /* a double booking between two currencies still has to show: check every stay of the property, whatever its currency */
+  var xo2 = $("#fa31XOv"); if (xo2) { var h2 = ""; if (on) { var ap = H.activeProp(), allB = (st.bookings || []).filter(function(b){ return ap === "all" || H.itemPropId(b) === ap; }), cf = H.findBookingOverlaps(allB).conflicts.filter(function(c){ return String(c.a.cur || "") !== String(c.b.cur || ""); });
+      if (cf.length) h2 = '<div class="overlap-alert" role="alert"><b>Double-booking alert across currencies: ' + cf.length + (cf.length === 1 ? " overlap" : " overlaps") + '</b><ul>' + cf.slice(0, 6).map(function(c){ return '<li>[' + esc(c.propName) + '] <b>' + esc(c.a.name) + '</b> (' + esc(c.aRange) + ') overlaps <b>' + esc(c.b.name) + '</b> (' + esc(c.bRange) + '). They are saved in different currencies, so they are on different views.</li>'; }).join("") + '</ul></div>';
+      else h2 = '<p class="cap" style="margin:0 0 8px">Booked %, the calendar and the overlap check above count the stays saved in ' + esc(curName(v || H.curList()[0].sym)) + '. Stays in your other currencies are also checked against them for double bookings: none found.</p>'; }
+    if (xo2.__h !== h2) { xo2.innerHTML = h2; xo2.__h = h2; } }
+}
+function onCurClick(e){
+  var t = e.target, cv = t.closest && t.closest("[data-fa31cv]");
+  if (cv) { var key = cv.getAttribute("data-fa31cv"); if (key !== (H.curView() || "")) setView(key); return true; }
+  if (t.closest && t.closest("#fa31CurAdd")) { var st = H.st(), sel = $("#fa31CurAddSel").value, sym = sel === "other" ? String($("#fa31CurAddOwn").value || "").replace(/[\d<>&"'\s.,]/g, "").slice(0, 4) : sel, after = $("#fa31CurAddPos").value === "a";
+    if (!sym) { H.showToast("Type a symbol or short code, like PLN."); var o = $("#fa31CurAddOwn"); if (o) o.focus(); return true; }
+    if (H.curList().some(function(c){ return c.sym.toUpperCase() === sym.toUpperCase(); })) { H.showToast(curName(sym) + " is already in this file."); return true; }
+    if (!Array.isArray(st.currencies)) st.currencies = []; st.currencies.push({ sym:sym, after:after }); if (st.curView == null) st.curView = ""; H.persist(); H.renderAll(); drawAll();
+    H.showToast(curName(sym) + " added. Pick it under Money shown in to add or see its bookings.", function(){ var s2 = H.st(); s2.currencies = (s2.currencies || []).filter(function(c){ return c.sym !== sym; }); H.persist(); H.renderAll(); drawAll(); }); return true; }
+  var rm = t.closest && t.closest("[data-fa31currm]");
+  if (rm) { var s3 = rm.getAttribute("data-fa31currm"), u = curUse(s3), n = u.b + u.e + u.p;
+    if (n) { H.showToast(n + (n === 1 ? " item is" : " items are") + " saved in " + curName(s3) + ". Delete or re-enter them first: the app does not convert amounts."); return true; }
+    var st3 = H.st(), old = (st3.currencies || []).slice(), wasView = st3.curView; st3.currencies = old.filter(function(c){ return c.sym !== s3; });
+    if (wasView === s3) { st3.curView = ""; H.persist(); reloadWith(curName(s3) + " removed. Money is shown in your main currency."); return true; }
+    H.persist(); H.renderAll(); drawAll(); H.showToast(curName(s3) + " removed.", function(){ var s4 = H.st(); s4.currencies = old; H.persist(); H.renderAll(); drawAll(); }); return true; }
+  return false;
+}
+
+/* ---------- 4. redraw ---------- */
+var dt = null;
+function drawAll(){ try { deskCards(); sync(); drawAlert(); drawKeys(); drawBook(); drawCur(); } catch(e){ if (W.console) console.warn("fa31", e); } }
+function later(){ clearTimeout(dt); dt = setTimeout(drawAll, 60); }
+function boot(){
+  H = W.__HOST; A = W.FAA && W.FAA.api;
+  buildTop(); deskHead();
+  var ph = $("#pane-permits h1"); if (ph && !$("#fa31DlAttn")) { var p = D.createElement("p"); p.id = "fa31DlAttn"; p.className = "fa31-attn"; p.setAttribute("aria-live", "polite"); ph.parentNode.insertBefore(p, ph.nextSibling); }
+  D.addEventListener("click", function(e){ var t = e.target; if (!t.closest) return;
+    var pl = t.closest("[data-fa31plat]"); if (pl) { H.setBkPlat(pl.getAttribute("data-fa31plat")); return; }
+    var df = t.closest("[data-fa31dlf]"); if (df) { H.setDlF(df.getAttribute("data-fa31dlf")); return; }
+    var kp = t.closest("[data-fa31prop]"); if (kp) { var sel = $("#propSelect"), v = kp.getAttribute("data-fa31prop"); if (sel && sel.value !== v && $$("option", sel).some(function(o){ return o.value === v; })) { sel.value = v; sel.dispatchEvent(new Event("change", { bubbles:true })); } later(); return; }
+    if (t.closest("[data-fa31props]")) { if (A && A.show) A.show("details", "money"); setTimeout(function(){ var b = $("#managePropsBtn"); if (b) b.click(); var c = $("#propManagerCard"); if (c) c.scrollIntoView({ block:"start" }); sync(); }, 80); return; }
+    if (onCurClick(e)) return;
+    later(); });
+  D.addEventListener("change", function(e){ if (e.target && e.target.id === "fa31CurAddSel") { var w = $("#fa31CurAddOwnW"); if (w) w.hidden = e.target.value !== "other"; } later(); });
+  ["#dlBadge", "#dlList", "#dNet", "#bkList", "#propSelect"].forEach(function(s){ var n = $(s); if (n) try { new MutationObserver(later).observe(n, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["style", "data-od"] }); } catch(e){} });
+  try { new MutationObserver(later).observe(HT, { attributes:true, attributeFilter:["class"] }); var tb = $(".tabbar"); if (tb) new MutationObserver(later).observe(tb, { attributes:true, subtree:true, attributeFilter:["aria-current"] });
+    var fm = $("#faa .fa4-main") || $("#faa .faa-homev"); if (fm) new MutationObserver(function(){ if (!$("#fa31New") || ($("#fa11QaRow") && !$("#fa31New #fa11QaRow"))) later(); }).observe(fm, { childList:true, subtree:true }); } catch(e){}
+  W.addEventListener("storage", later);
+  drawAll(); var k = 0; (function again(){ if (!deskCards() && ++k < 80) setTimeout(again, 60); else drawAll(); })();
+  W.__FA31HOST = { attn:attn, dates:dates, section:section, totalsByCur:totalsByCur, draw:drawAll };
+}
+(function wait(n){ if ($("#faa nav.faa-nav") && W.__HOST && W.__HOST.curView && W.FAA && W.FAA.api) boot(); else if (n < 240) setTimeout(function(){ wait(n + 1); }, 25); })(0);
+})();</script>
+</body>
 </html>
