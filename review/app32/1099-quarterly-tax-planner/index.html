@@ -4719,7 +4719,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Worksheet lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a tax line, form or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. voucher, backup"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Worksheet lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a tax line, form or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. voucher"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -6317,7 +6317,21 @@ else setTimeout(boot, 60);
   margin: 12px 0;
   display: grid;
   gap: 12px;
+  order: 99 !important;
 }
+.ar-dot {
+  position: relative !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #16233F;
+  background: #FFFDF7;
+}
+/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
+#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+.fa31-ring svg text, svg text { min-height: 0; }
+.fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
   background: #FFFDF7 !important;
   border: 2px solid #16233F !important;
@@ -6870,5 +6884,70 @@ else boot();
 })();
 </script>
 <!--/fa32-patterns-->
+
+<style id="fa32-fix-r2">
+:root { --brand: #16233F !important; }
+html, body, html.in-suite, html.in-suite body, html.faa-on, html.faa-on body, html.faa-on.faa-home, html.faa-on.faa-home body, html.faa-on.faa-det, html.faa-on.faa-det body, html.in-suite.faa-on.faa-home body {
+  background: #FAF7F0 !important;
+  background-color: #FAF7F0 !important;
+}
+html.faa-on #faa .ar-band { padding: 5px 12px !important; margin: 0 0 6px !important; }
+html.faa-on #faa .ar-band .ar-brand { display: none !important; }
+@media (max-width: 899px) {
+  html.faa-on #faa .ar-band { display: none !important; }
+  html.faa-on #faa #fa31Mast { padding: 5px 10px !important; }
+  html.faa-on #faa #fa31Side,
+  html.faa-on #faa #fa31Side nav,
+  html.faa-on #faa nav.faa-nav {
+    padding: 3px 4px !important;
+    height: auto !important;
+    max-height: 58px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  html.faa-on #faa #fa31Side nav .in,
+  html.faa-on #faa nav.faa-nav .in,
+  html.faa-on #faa .fa31-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    overflow-x: auto !important;
+    width: auto !important;
+  }
+  html.faa-on #faa #fa31Side nav button,
+  html.faa-on #faa nav.faa-nav button,
+  html.faa-on #faa .fa31-tabs button {
+    flex: 0 0 auto !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    max-height: 46px !important;
+    padding: 2px 7px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+  html.faa-on #faa .fa4-main { padding-top: 4px !important; gap: 5px !important; }
+  html.faa-on #faa .faa-samp { padding: 4px 8px !important; margin: 0 0 4px !important; font-size: 11.5px !important; }
+  html.faa-on #faa .faa-samp button { min-height: 36px !important; padding: 3px 8px !important; font-size: 11px !important; }
+  html.faa-on #faa .faa-hero { padding: 8px 10px !important; margin: 0 0 6px !important; }
+  html.faa-on #faa .faa-hero .q-strip { margin: 0 0 6px !important; padding: 4px 0 !important; }
+  html.faa-on #faa .faa-hero .big { font-size: 30px !important; line-height: 1.05 !important; margin: 2px 0 !important; }
+  html.faa-on #faa .faa-hero p, html.faa-on #faa .faa-hero .sub { margin: 2px 0 !important; font-size: 12px !important; line-height: 1.25 !important; }
+  html.faa-on #faa .faa-hero .safe-box, html.faa-on #faa .faa-hero .est-box { padding: 5px 8px !important; margin: 4px 0 !important; font-size: 11.5px !important; }
+}
+@media (min-width: 900px) {
+  html.faa-on #faa .faa-samp { padding: 6px 10px !important; margin: 0 0 8px !important; }
+  html.faa-on #faa .faa-hero { padding: 12px 16px !important; margin: 0 0 10px !important; }
+  html.faa-on #faa .faa-hero .big { font-size: 40px !important; line-height: 1.05 !important; }
+  html.faa-on #faa .fa4-main { padding-top: 8px !important; gap: 8px !important; }
+}
+
+html.in-suite.faa-on #faa .ar-band { display: none !important; }
+html.in-suite.faa-on #faa .faa-samp { padding: 4px 8px !important; margin: 0 0 5px !important; }
+html.in-suite.faa-on #faa .faa-hero { padding: 8px 12px !important; margin: 0 0 6px !important; }
+html.in-suite.faa-on #faa .faa-hero .big { font-size: 32px !important; line-height: 1.05 !important; }
+html.in-suite.faa-on #faa .faa-hero p, html.in-suite.faa-on #faa .faa-hero .sub { margin: 2px 0 !important; }
+html.in-suite.faa-on #faa .fa4-main { padding-top: 4px !important; gap: 5px !important; }
+
+</style>
 </body>
 </html>

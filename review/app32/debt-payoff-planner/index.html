@@ -4839,7 +4839,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Payoff ledger lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a payoff tool, schedule or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. snowball, backup"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><p class="fa31-hint">Searches this app\u2019s buttons, section titles and help answers.<\/p><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Payoff ledger lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a payoff tool, schedule or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. snowball"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><p class="fa31-hint">Searches this app\u2019s buttons, section titles and help answers.<\/p><div id="fa20Res" aria-live="polite"><\/div>';
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -6602,7 +6602,21 @@ else setTimeout(boot, 60);
   margin: 12px 0;
   display: grid;
   gap: 12px;
+  order: 99 !important;
 }
+.ar-dot {
+  position: relative !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #16233F;
+  background: #FFFDF7;
+}
+/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
+#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+.fa31-ring svg text, svg text { min-height: 0; }
+.fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
   background: #FFFDF7 !important;
   border: 2px solid #16233F !important;

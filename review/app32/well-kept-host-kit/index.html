@@ -8142,7 +8142,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Front desk index<\/h2><label class="fa11-lbl" for="fa20Q">Find a booking, permit or guest card<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. Wi-Fi, backup"><button type="button" class="faa-btn" id="fa20Go">Check desk<\/button><\/div><p class="fa31-hint">Searches every button, section and common question in this app. Try export, backup or print.<\/p><div id="fa20Res" aria-live="polite"><\/div>'; /* v31: hint line */
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Front desk index<\/h2><label class="fa11-lbl" for="fa20Q">Find a booking, permit or guest card<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. Wi-Fi"><button type="button" class="faa-btn" id="fa20Go">Check desk<\/button><\/div><p class="fa31-hint">Searches every button, section and common question in this app. Try export, backup or print.<\/p><div id="fa20Res" aria-live="polite"><\/div>'; /* v31: hint line */
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -10201,7 +10201,21 @@ else setTimeout(boot, 60);
   margin: 12px 0;
   display: grid;
   gap: 12px;
+  order: 99 !important;
 }
+.ar-dot {
+  position: relative !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #16233F;
+  background: #FFFDF7;
+}
+/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
+#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+.fa31-ring svg text, svg text { min-height: 0; }
+.fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
   background: #FFFDF7 !important;
   border: 2px solid #16233F !important;
@@ -10754,5 +10768,50 @@ else boot();
 })();
 </script>
 <!--/fa32-patterns-->
+
+<!--fa32-leftover-host-->
+<script>(function(){
+function fix(){
+  var inp = document.querySelector('input[placeholder*="Guest, date, platform"]');
+  if(inp && !document.getElementById('arHostBkHint')){
+    var p = document.createElement('p'); p.id = 'arHostBkHint'; p.className = 'fa31-hint';
+    p.textContent = 'Searches guest names, dates, platforms, property names and payout codes.';
+    p.style.cssText = 'margin:4px 0 6px;font-size:12px;color:#4A463E;';
+    var wrap = inp.parentElement;
+    if(wrap && wrap.parentElement) wrap.parentElement.insertBefore(p, wrap.nextSibling);
+  }
+  var al = document.getElementById('fa31Alert');
+  if(al && !al.querySelector('#arHostNewBk')){
+    var b = document.createElement('button'); b.id = 'arHostNewBk'; b.type = 'button';
+    b.textContent = 'New booking';
+    b.style.cssText = 'margin:8px 0 0 8px;min-height:44px;padding:6px 12px;background:#FFFDF7;color:#16233F;border:2px solid #16233F;font-weight:700;cursor:pointer;';
+    b.onclick = function(){ var t = document.getElementById('fa31New'); if(t) t.scrollIntoView({behavior:'smooth'}); };
+    var go = al.querySelector('.fa31-go');
+    if(go && go.parentNode) go.parentNode.appendChild(b);
+  }
+}
+setTimeout(fix, 350); setTimeout(fix, 1200);
+document.addEventListener('click', function(){ setTimeout(fix, 150); });
+})();</script>
+<!--/fa32-leftover-host-->
+
+<style id="fa32-fix-r2">
+html.fa26-kb #toast,
+body:has(#fa30MapB input:focus, #fa30MapB select:focus, #fa30MapB button:focus) #toast {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+</style>
+<!--fa32-fix-r2-js-->
+<script>(function(){
+  document.addEventListener('focusin', function(e){
+    if (e.target && e.target.closest && e.target.closest('#fa30MapB, .a2-pan, .faa-sh')) {
+      var t = document.getElementById('toast');
+      if (t) { t.classList.remove('on'); t.style.display = 'none'; }
+    }
+  }, true);
+})();</script>
+<!--/fa32-fix-r2-js-->
 </body>
 </html>

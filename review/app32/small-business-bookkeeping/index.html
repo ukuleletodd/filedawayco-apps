@@ -5736,7 +5736,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Cash book index<\/h2><label class="fa11-lbl" for="fa20Q">Find a ledger, receipt or report step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. receipt, backup"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Cash book index<\/h2><label class="fa11-lbl" for="fa20Q">Find a ledger, receipt or report step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. receipt"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -6164,7 +6164,7 @@ function hostPush(t){ var v = W.__fa14pay; if (!v || !(+v.total)) { toast('Enter
 function toastFn(msg, undo){ var t = D.createElement('div'); t.className = 'fa11-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<span>' + esc(msg) + '<\/span><button type="button">Undo<\/button>'; (host() || D.body).appendChild(t); t.querySelector('button').addEventListener('click', function(){ undo(); t.remove(); }); setTimeout(function(){ t.remove(); }, 5000); }
 var OPENL = {"1099 forms from clients": "Open 1099 forms", "Brand contacts & follow-ups": "Open brand contacts", "Call hours, minimums & OT": "Open call hours", "Clients & retainers": "Open clients", "Due-day calendar": "Open the calendar", "Find shifts": "Find shifts", "Hybrid plan: quick wins, then the highest rate": "Open the hybrid plan", "Place cards & table cards": "Make place cards", "Price for the profit margin you want": "Open margin pricing", "Recurring bills & subscriptions": "Open recurring bills", "Same item, every platform": "Compare platforms", "Savings buckets": "Open savings buckets", "Shipping, supplies & mileage": "Open shipping costs", "Top 10 products & money-losing orders": "Open top products", "What will this booking pay out?": "Check a booking payout"};
 function openLbl(t){ return OPENL[t.title] || 'Open'; }
-function paintCard(t){ var c = $('#fa13c-' + t.id); if (!c) return; var s = $('.fa13-s', c); if (s) s.textContent = t.calc ? t.intro.split('.')[0] + '.' : (toolRows(t).length ? t.sum(toolRows(t)).replace(/<[^>]+>/g, '') : 'No entries in this cash book yet. Open below to record the first one.'); }
+function paintCard(t){ var c = $('#fa13c-' + t.id); if (!c) return; var s = $('.fa13-s', c); if (s) s.textContent = t.calc ? t.intro.split('.')[0] + '.' : (toolRows(t).length ? t.sum(toolRows(t)).replace(/<[^>]+>/g, '') : 'No recurring bills logged yet. Open below to add your first recurring bill or subscription.'); }
 /* v18: Wedding printable place cards and table-number cards (fold-in-half tent cards, from the guest list and tables) */
 function wedData(){ try { return JSON.parse(lsG('fac_clear_wedding_v1') || '{}') || {}; } catch(e){ return {}; } }
 function wedCards(v){ var d = wedData(), L = ((d.guests || {}).list || []).filter(function(g){ return g && g.n && (v.who !== 'Guests who said yes' || g.rsvp === 'yes' || g.r === 'yes'); }), T = (d.tables || []).filter(function(t){ return t && t.name; }), out = [];
@@ -6992,7 +6992,21 @@ else setTimeout(boot, 60);
   margin: 12px 0;
   display: grid;
   gap: 12px;
+  order: 99 !important;
 }
+.ar-dot {
+  position: relative !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #16233F;
+  background: #FFFDF7;
+}
+/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
+#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+.fa31-ring svg text, svg text { min-height: 0; }
+.fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
   background: #FFFDF7 !important;
   border: 2px solid #16233F !important;
@@ -7545,5 +7559,66 @@ else boot();
 })();
 </script>
 <!--/fa32-patterns-->
+
+<style id="fa32-fix-r2">
+html.faa-on #faa .ar-band { padding: 3px 10px !important; margin: 0 0 4px !important; } html.faa-on #faa .ar-band .ar-title { font-size: 13px !important; } html.faa-on #faa .faa-hd small { display: none !important; }
+html.faa-on #faa .ar-band .ar-brand { display: none !important; }
+html.faa-on #faa .faa-hd { padding: 2px 0 !important; margin: 0 0 4px !important; }
+html.faa-on #faa .faa-hd h1 { font-size: 18px !important; line-height: 1.15 !important; }
+html.faa-on #faa .faa-samp { padding: 4px 8px !important; margin: 0 0 5px !important; font-size: 12px !important; }
+html.faa-on #faa #fa31Alert { padding: 6px 10px !important; margin: 0 0 6px !important; }
+html.faa-on #faa #fa31Alert .big { font-size: 18px !important; }
+html.faa-on #faa .fa4-page, html.faa-on #faa .faa-hero { padding: 8px 10px !important; margin: 0 0 6px !important; }
+html.faa-on #faa table.fa4-tbl td, html.faa-on #faa table.fa4-tbl th { padding: 2px 4px !important; font-size: 11px !important; line-height: 1.15 !important; } html.faa-on #faa .fa4-page .big, html.faa-on #faa [data-faa="big"] { font-size: 22px !important; line-height: 1.08 !important; padding: 3px 0 !important; } html.faa-on #faa .fa4-page .tot-row, html.faa-on #faa .fa4-page .close-row { padding: 2px 0 !important; font-size: 12px !important; } html.faa-on #faa .faa-hd { display: flex !important; align-items: center !important; gap: 6px !important; min-height: 0 !important; } html.faa-on #faa .faa-samp { padding: 3px 8px !important; margin: 0 0 4px !important; } html.faa-on #faa #fa31Alert { padding: 5px 8px !important; margin: 0 0 4px !important; } html.faa-on #faa #fa31Alert p { margin: 2px 0 !important; font-size: 12px !important; }
+html.faa-on #faa .faa-chips { margin: 0 0 4px !important; gap: 4px !important; }
+html.faa-on #faa .faa-chips button { min-height: 36px !important; padding: 3px 8px !important; font-size: 11.5px !important; }
+@media (max-width: 899px) {
+  html.faa-on #faa .ar-band { display: none !important; }
+  html.faa-on #faa nav.faa-nav {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important;
+    padding: 4px !important;
+    height: auto !important;
+    max-height: 58px !important;
+  }
+  html.faa-on #faa nav.faa-nav .in {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+  html.faa-on #faa nav.faa-nav button {
+    flex: 1 1 0 !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    max-height: 48px !important;
+    padding: 2px 2px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  html.faa-on #faa .faa-homev { padding-top: 58px !important; gap: 4px !important; }
+  html.faa-on #faa .fa4-grid, html.faa-on #faa .fa4-main { gap: 4px !important; }
+}
+@media (min-width: 900px) {
+  html.faa-on #faa .faa-homev { padding-top: 8px !important; gap: 6px !important; }
+  html.faa-on #faa .fa4-grid, html.faa-on #faa .fa4-main { gap: 6px !important; }
+}
+
+html.faa-on #faa .fa4-page h2, html.faa-on #faa .fa4-page .pg-hd { margin: 0 0 3px !important; padding: 0 !important; font-size: 14px !important; }
+html.faa-on #faa .fa4-page .fa31-rule, html.faa-on #faa .fa4-page .fa31-close, html.faa-on #faa .fa4-page .fa31-line { padding: 2px 0 !important; margin: 1px 0 !important; line-height: 1.2 !important; }
+html.faa-on #faa .fa4-page table { margin: 2px 0 !important; }
+html.faa-on #faa .fa4-page table td, html.faa-on #faa .fa4-page table th { padding: 2px 4px !important; font-size: 11px !important; line-height: 1.15 !important; }
+html.faa-on #faa .faa-samp { padding: 2px 8px !important; margin: 0 0 3px !important; font-size: 11px !important; }
+html.faa-on #faa .faa-samp button { min-height: 32px !important; padding: 2px 8px !important; font-size: 11px !important; }
+html.faa-on #faa .faa-hd { margin: 0 0 2px !important; padding: 0 !important; }
+html.faa-on #faa .faa-hd h1 { font-size: 16px !important; margin: 0 !important; }
+html.faa-on #faa #fa31Alert { padding: 4px 8px !important; margin: 0 0 4px !important; }
+html.faa-on #faa #fa31Alert .fa31-go { min-height: 36px !important; padding: 3px 10px !important; }
+html.faa-on #faa .ar-band { display: none !important; }
+
+
+html.in-suite.faa-on #faa .faa-hd, html.in-suite #faa .faa-hd { display: none !important; }
+</style>
 </body>
 </html>

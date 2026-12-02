@@ -4739,7 +4739,7 @@ function hReveal(el){ if (hVisible(el)) return;
     a = a.parentElement; } }
 function hShow(el){ hReveal(el); setTimeout(function(){ if (!el.isConnected) return; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch(e){ el.scrollIntoView(); } el.classList.remove('fa20-pulse'); void el.offsetWidth; el.classList.add('fa20-pulse'); try { el.focus({ preventScroll: true }); } catch(e){} setTimeout(function(){ el.classList.remove('fa20-pulse'); }, 2600); }, 350); }
 function howBox(host, before, cls){ if (!host || $('#fa20How')) return; var b = D.createElement('section'); b.id = 'fa20How'; b.className = (cls || 'fa4-card fa12-x fa13-c') + ' fa20-how no-help'; b.setAttribute('aria-label', 'How do I');
-  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Call board lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a call tool, timesheet or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. print timesheet"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
+  b.innerHTML = '<h2' + (cls && /card/.test(cls) && SLUG === 'seller-dashboard' ? ' class="card-eye"' : '') + '>Call board lookup<\/h2><label class="fa11-lbl" for="fa20Q">Find a call tool, timesheet or step<\/label><div class="fa20-row"><input id="fa20Q" class="fa11-in" type="search" autocomplete="off" placeholder="e.g. timesheet"><button type="button" class="faa-btn" id="fa20Go">Look up<\/button><\/div><div id="fa20Res" aria-live="polite"><\/div>';
   if (before && before.parentNode === host) host.insertBefore(b, before); else host.appendChild(b);
   var q = $('#fa20Q', b), res = $('#fa20Res', b), last = [];
   function run(){ last = hSearch(q.value); res.innerHTML = q.value.trim() ? (last.length ? '<ul class="fa20-list">' + last.map(function(r, i){ var ans = r.ans ? (r.faq ? r.ans : r.ans.slice(0, 220)) : ''; return '<li' + (r.faq ? ' class="fa24-faq"' : '') + '><p><b>' + esc(r.t) + '<\/b>' + (r.ctx && r.ctx !== r.t ? '<small> in ' + esc(r.ctx) + '<\/small>' : '') + '<\/p>' + (ans ? '<p class="fa20-a">' + esc(ans) + '<\/p>' : '') + (r.faq && !r.el ? '' : '<button type="button" class="faa-btn ghost fa20-show" data-i="' + i + '">Show me<\/button>') + '<\/li>'; }).join('') + '<\/ul>' : '<p class="fa11-p">No match. Try other words, like "add", "export", "print" or "backup".<\/p>') : ''; }
@@ -5689,7 +5689,7 @@ function draw(){ try { drawPass(); drawSide(); drawTop(); } catch(e){} }
 /* ---------- 4. hint lines, Help settings ---------- */
 function hints(){
   var row = $("#fa20How .fa20-row"); if (row && !$("#fa20How .fa31-hint")) { var p = D.createElement("p"); p.className = "fa31-hint"; p.textContent = "Searches the app’s buttons, tools and the Help answers. Type what you want to do, like “print a timesheet”."; row.parentNode.insertBefore(p, row.nextSibling); }
-  var q = $("#fa20Q"); if (q && !q.__f31) { q.__f31 = 1; q.setAttribute("placeholder", "e.g. print timesheet"); }
+  var q = $("#fa20Q"); if (q && !q.__f31) { q.__f31 = 1; q.setAttribute("placeholder", "e.g. timesheet"); }
 }
 function helpSheet(){
   var p = $('#faa .faa-sh .faa-pan[aria-label="Help"]'); if (!p) return;
@@ -6252,7 +6252,21 @@ else setTimeout(boot, 60);
   margin: 12px 0;
   display: grid;
   gap: 12px;
+  order: 99 !important;
 }
+.ar-dot {
+  position: relative !important;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #16233F;
+  background: #FFFDF7;
+}
+/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
+#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+.fa31-ring svg text, svg text { min-height: 0; }
+.fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
   background: #FFFDF7 !important;
   border: 2px solid #16233F !important;
@@ -6805,5 +6819,299 @@ else boot();
 })();
 </script>
 <!--/fa32-patterns-->
+
+<!--fa32-leftover-loadin-->
+<script>(function(){
+function fix(){
+  var sh = document.querySelector('.faa-sh:not([hidden])');
+  if(sh){
+    document.querySelectorAll('.faa-toast, #toast, .toast').forEach(function(t){ t.style.display = 'none'; });
+  }
+  document.querySelectorAll('.fa31-wiz-btn, button').forEach(function(b){
+    if(/Add a call \(3 questions\)/.test(b.textContent) && b.hidden){
+      b.hidden = false; b.style.display = '';
+    }
+  });
+}
+setTimeout(fix, 350);
+document.addEventListener('click', function(){ setTimeout(fix, 80); }, true);
+})();</script>
+<!--/fa32-leftover-loadin-->
+
+<style id="fa32-fix-r2">
+/* Wordmark Co on dark navy masthead/brand/band must be Arrival light gold #E2BE8C (9.45:1) */
+html.faa-on #faa .fa31-mast .fa31-name small i,
+html.faa-on #faa .fa31-brand .fa31-name small i,
+html.faa-on #faa .fa31-bar i,
+html.faa-on #faa .fa31-hd small i,
+html.faa-on #faa .fa31-mast small i,
+html.faa-on #faa .fa31-mast i,
+html.faa-on #faa header i {
+  color: #E2BE8C !important;
+}
+
+/* Daylight mode: Next on your checklist card stays light sheet with dark ink (never dark ink on #1B2230) */
+html:not(.backstage-dark).faa-on #faa #fa31Next,
+html:not(.backstage-dark).faa-on #faa .fa31-next {
+  background: #FFFDF7 !important;
+  color: #1A1814 !important;
+  border: 2px solid #16233F !important;
+}
+html:not(.backstage-dark).faa-on #faa #fa31Next *:not(button),
+html:not(.backstage-dark).faa-on #faa .fa31-next *:not(button) {
+  color: #1A1814 !important;
+}
+html:not(.backstage-dark).faa-on #faa #fa31Next button,
+html:not(.backstage-dark).faa-on #faa .fa31-next button {
+  background: #16233F !important;
+  color: #FAF7F0 !important;
+  border: 2px solid #16233F !important;
+}
+
+/* Backstage dark mode: restore high-contrast dark surfaces behind #ECEFF4 / #B8C7D9 text */
+html.backstage-dark,
+html.backstage-dark body {
+  background: #0E1117 !important;
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa,
+html.backstage-dark.faa-on #faa .faa-homev,
+html.backstage-dark.faa-on #faa .fa4-main,
+html.backstage-dark.faa-on #faa .shell {
+  background: #0E1117 !important;
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa .card,
+html.backstage-dark.faa-on #faa .fa31-card,
+html.backstage-dark.faa-on #faa .fa4-card,
+html.backstage-dark.faa-on #faa .fa31-pass,
+html.backstage-dark.faa-on #faa #fa31Owe,
+html.backstage-dark.faa-on #faa #fa31Next,
+html.backstage-dark.faa-on #faa .ar-pat-card,
+html.backstage-dark.faa-on #faa #arPatDeck,
+html.backstage-dark.faa-on #faa .faa-pan,
+html.backstage-dark.faa-on #faa2 .a2-pan {
+  background: #171C26 !important;
+  color: #ECEFF4 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa .fa31-card p,
+html.backstage-dark.faa-on #faa .fa31-card small,
+html.backstage-dark.faa-on #faa .fa31-card .cap,
+html.backstage-dark.faa-on #faa .faa-trust,
+html.backstage-dark.faa-on #faa .fa31-hint,
+html.backstage-dark.faa-on #faa #arPatDeck p,
+html.backstage-dark.faa-on #faa #arPatDeck small,
+html.backstage-dark.faa-on #faa .ar-q-sub,
+html.backstage-dark.faa-on #faa .ar-pat-sub {
+  color: #C3CBD6 !important;
+}
+html.backstage-dark.faa-on #faa .fa31-card b,
+html.backstage-dark.faa-on #faa .fa31-card strong,
+html.backstage-dark.faa-on #faa .fa31-card h2,
+html.backstage-dark.faa-on #faa .fa31-card h3,
+html.backstage-dark.faa-on #faa #fa31Owe *,
+html.backstage-dark.faa-on #faa #arPatDeck h3,
+html.backstage-dark.faa-on #faa #arPatDeck b,
+html.backstage-dark.faa-on #faa .ar-q-title {
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa .fa31-card button,
+html.backstage-dark.faa-on #faa #fa31Owe button,
+html.backstage-dark.faa-on #faa .ar-q-btn,
+html.backstage-dark.faa-on #faa .ar-btn-pri {
+  background: #16233F !important;
+  color: #FAF7F0 !important;
+  border: 2px solid #E8A317 !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust a,
+html.backstage-dark.faa-on #faa .faa-trust button {
+  color: #F5C04A !important;
+}
+html.backstage-dark.faa-on #faa nav.faa-nav {
+  background: #121720 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa nav.faa-nav button {
+  background: #171C26 !important;
+  color: #ECEFF4 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa nav.faa-nav button span {
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa nav.faa-nav button[aria-current="page"] {
+  background: #E8A317 !important;
+  color: #16233F !important;
+}
+html.backstage-dark.faa-on #faa nav.faa-nav button[aria-current="page"] span {
+  color: #16233F !important;
+}
+html.backstage-dark.faa-on #faa .faa-samp,
+html.backstage-dark.faa-on #faa .fa31-samp {
+  background: #232B3A !important;
+  color: #ECEFF4 !important;
+  border-color: #E8A317 !important;
+}
+html.backstage-dark.faa-on #faa .faa-samp button,
+html.backstage-dark.faa-on #faa .fa31-samp button {
+  background: #E8A317 !important;
+  color: #16233F !important;
+}
+
+html:not(.backstage-dark) #faa .fa31-brand small b.fa26-co,
+html.faa-on #faa .fa31-brand small b.fa26-co {
+  color: #E2BE8C !important;
+}
+html:not(.backstage-dark).faa-on #faa #fa31Next,
+html:not(.backstage-dark).faa-on #faa #fa31Next > *,
+html:not(.backstage-dark).faa-on #faa #fa31Next h2,
+html:not(.backstage-dark).faa-on #faa #fa31Next h3,
+html:not(.backstage-dark).faa-on #faa #fa31Next .hd,
+html:not(.backstage-dark).faa-on #faa #fa31Next .k {
+  background: #FFFDF7 !important;
+  color: #1A1814 !important;
+}
+html.backstage-dark.faa-on #faa .fa31-pass,
+html.backstage-dark.faa-on #faa .fa31-pass *,
+html.backstage-dark.faa-on #faa .fa31-pass .k,
+html.backstage-dark.faa-on #faa .fa31-pass .v,
+html.backstage-dark.faa-on #faa .fa31-pass small,
+html.backstage-dark.faa-on #faa .fa31-pass label,
+html.backstage-dark.faa-on #faa .fa31-pass span,
+html.backstage-dark.faa-on #faa .fa31-pass strong,
+html.backstage-dark.faa-on #faa .fa31-pass b,
+html.backstage-dark.faa-on #faa .fa31-pass h2,
+html.backstage-dark.faa-on #faa .fa31-pass h3 {
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa .fa31-pass .fa31-badge,
+html.backstage-dark.faa-on #faa .fa31-pass .samp-stamp {
+  background: #16233F !important;
+  color: #F5C04A !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust {
+  background: #171C26 !important;
+  color: #C3CBD6 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust * {
+  color: #C3CBD6 !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust a,
+html.backstage-dark.faa-on #faa .faa-trust button {
+  color: #F5C04A !important;
+}
+
+
+html.backstage-dark.faa-on #faa .fa31-pass *:not(button):not(.samp-stamp):not(.fa31-badge),
+html.backstage-dark.faa-on #faa #fa31Next *:not(button),
+html.backstage-dark.faa-on #faa .fa31-card *:not(button) {
+  background-color: transparent !important;
+  background-image: none !important;
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust,
+html.backstage-dark.faa-on #faa .faa-homev .faa-trust,
+html.backstage-dark.faa-on #faa .fa4-main .faa-trust {
+  background: #171C26 !important;
+  background-color: #171C26 !important;
+  color: #C3CBD6 !important;
+}
+html.backstage-dark.faa-on #faa .faa-trust * {
+  background-color: transparent !important;
+}
+html.backstage-dark.faa-on #faa .fa31-pass button,
+html.backstage-dark.faa-on #faa #fa31Next button {
+  background: #16233F !important;
+  background-color: #16233F !important;
+  color: #FAF7F0 !important;
+  border: 2px solid #E8A317 !important;
+}
+
+
+html.backstage-dark.faa-on #faa .fa31-side,
+html.backstage-dark.faa-on #faa .fa31-foot,
+html.backstage-dark.faa-on #faa .fa31-trust,
+html.backstage-dark.faa-on #faa .fa20-box,
+html.backstage-dark.faa-on #faa #fa20Box,
+html.backstage-dark.faa-on #faa #arPatDeck,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-pat-card,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-slice,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-hist-tile,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-q-row,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-step,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-legend {
+  background: #171C26 !important;
+  background-color: #171C26 !important;
+  color: #ECEFF4 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa #arPatDeck *:not(button):not(.ar-swatch),
+html.backstage-dark.faa-on #faa #fa20Box *:not(button):not(input),
+html.backstage-dark.faa-on #faa .fa20-box *:not(button):not(input),
+html.backstage-dark.faa-on #faa .fa31-side *:not(button),
+html.backstage-dark.faa-on #faa .fa31-trust *:not(button) {
+  color: #ECEFF4 !important;
+  background-color: transparent !important;
+}
+html.backstage-dark.faa-on #faa #arPatDeck .ar-kicker,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-step-num,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-hist-k,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-slice-k,
+html.backstage-dark.faa-on #faa #arPatDeck .ar-chip {
+  color: #F5C04A !important;
+  background: #16233F !important;
+}
+html.backstage-dark.faa-on #faa #arPatDeck button,
+html.backstage-dark.faa-on #faa #fa20Box button {
+  background: #16233F !important;
+  color: #FAF7F0 !important;
+  border: 2px solid #E8A317 !important;
+}
+html.backstage-dark.faa-on #faa input,
+html.backstage-dark.faa-on #faa select,
+html.backstage-dark.faa-on #faa textarea {
+  background: #0E1117 !important;
+  color: #ECEFF4 !important;
+  border-color: #3A4A6B !important;
+}
+html.backstage-dark.faa-on #faa #arPatDeck svg text { fill: #ECEFF4 !important; }
+html.backstage-dark.faa-on #faa #arPatDeck svg path,
+html.backstage-dark.faa-on #faa #arPatDeck svg line { stroke: #F5C04A !important; }
+
+
+html.backstage-dark.faa-on #faa label,
+html.backstage-dark.faa-on #faa label.fa11-lbl {
+  color: #ECEFF4 !important;
+}
+html.backstage-dark.faa-on #faa input::placeholder,
+html.backstage-dark.faa-on #faa textarea::placeholder {
+  color: #B8C7D9 !important;
+  opacity: 1 !important;
+}
+html.backstage-dark.faa-on #faa .fa31-top,
+html.backstage-dark.faa-on #faa .fa31-rack,
+html.backstage-dark.faa-on #faa .fa31-rackfoot {
+  background: #121720 !important;
+  background-color: #121720 !important;
+  color: #C3CBD6 !important;
+  border-color: #3A4A6B !important;
+}
+
+
+html.backstage-dark #faa2 .a2-pan .a2-btn.sec,
+html.backstage-dark #faa2 .a2-pan .a2-btn.ghost {
+  background: transparent !important;
+  color: #ECEFF4 !important;
+  border-color: #C3CBD6 !important;
+}
+html.backstage-dark #faa2 .a2-pan .a2-btn.ghost.a2-red {
+  background: transparent !important;
+  color: #FFB4A8 !important;
+  border-color: #FFB4A8 !important;
+}
+
+</style>
 </body>
 </html>
