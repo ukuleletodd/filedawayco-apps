@@ -1371,6 +1371,8 @@ html.faa-on #faa .fa31-badge,
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
+/* Hide duplicate tab buttons in composite mobile strips */
+.ar-dup-tab { display: none !important; }
 html.faa-on #faa .fa31-badge:not([hidden]):not(:empty),
 .fa31-badge:not([hidden]):not(:empty) { display: inline-flex; }
 html.faa-on #faa .fa31-badge:empty,
@@ -1419,9 +1421,15 @@ html.faa-on #faa button[data-a="add"] *, html.faa-on #faa .fa31-add * { color: v
 }
 
 /* ---------- EXAMPLE Sample Banner (compact, terracotta terra-deep #8F3E1D per Brief §5) ---------- */
-html.faa-on #faa .faa-samp,
-#sampleBanner,
-#suiteSamp,
+html.faa-on #faa .faa-samp[hidden],
+#sampleBanner[hidden],
+#suiteSamp[hidden],
+.faa-samp[hidden] {
+  display: none !important;
+}
+html.faa-on #faa .faa-samp:not([hidden]),
+#sampleBanner:not([hidden]),
+#suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
   color: var(--ar-sheet) !important;
@@ -1435,6 +1443,27 @@ html.faa-on #faa .faa-samp,
   gap: 6px 10px !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
+}
+/* Inside Hub iframe (html.in-suite), keep the child masthead & product header hidden so Hub owns the header */
+html.faa-on.in-suite body #faa header.fa31-mast,
+html.faa-on.in-suite body #faa #fa31Mast,
+html.faa-on.in-suite body #faa .fa31-brand,
+html.faa-on.in-suite body #faa .fa31-top > .faa-hd,
+html.faa-on.in-suite body #faa .faa-hd,
+html.in-suite #faa header.fa31-mast,
+html.in-suite #faa #fa31Mast,
+html.in-suite #faa .fa31-brand,
+html.in-suite #faa .faa-hd,
+html.in-suite header.fa31-mast {
+  display: none !important;
+}
+html.in-suite #faa #fa31Side {
+  padding-top: 6px !important;
+}
+html.in-suite #faa nav.faa-nav,
+html.in-suite #faa .fa31-trays {
+  margin-top: 4px !important;
+  top: 0 !important;
 }
 html.faa-on #faa .faa-samp::before,
 html.faa-on #faa .faa-samp::after,
@@ -1450,7 +1479,7 @@ html.faa-on #faa .faa-samp button, html.faa-on #faa .faa-samp .clr,
   font-weight: 700 !important;
   font-size: 11.5px !important;
   padding: 5px 10px !important;
-  min-height: 36px !important;
+  min-height: 44px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
@@ -1576,6 +1605,9 @@ html.faa-on #faa .fa31-df-flag, html.faa-on #faa .fa31-mflag, html.faa-on #faa .
 @media (max-width: 959px) {
   html.faa-on #faa .fa31-rail { border-right: none !important; border-bottom: none !important; padding: 0 !important; }
   html.faa-on #faa .fa31-rail .fa31-brand { margin: 0 !important; }
+  /* Avoid duplicate "Debts" button on mobile tabs (Plan, Debts, Payments, Compare, Schedule, Budget, Print, Help = 8) */
+  html.faa-on #faa .fa31-tabs > nav.tabbar button:first-child,
+  html.faa-on #faa .fa31-rack > nav.tabbar button:first-child { display: none !important; }
   html.faa-on #faa .faa-samp { margin: 4px 10px 6px !important; }
   html.faa-on #faa .faa-homev { padding-top: 4px !important; }
 }
@@ -1665,10 +1697,11 @@ html.faa-on #faa .fa31-df-flag, html.faa-on #faa .fa31-mflag, html.faa-on #faa .
   color: #8F3E1D !important;
 }
 @media (max-width: 959px) {
-  .ar-obj-hero { max-height: 118px; margin: 4px 8px 6px; }
-  .ar-obj-body { padding: 6px 9px; }
-  .ar-obj-val { font-size: 21px !important; }
-  .ar-obj-sub { font-size: 11px !important; }
+  .ar-obj-hero { max-height: none; overflow: visible; margin: 4px 8px 6px; }
+  .ar-obj-body { padding: 5px 9px; gap: 1px; }
+  .ar-obj-kicker { font-size: 10px !important; line-height: 1.15 !important; }
+  .ar-obj-val { font-size: 19px !important; line-height: 1.1 !important; }
+  .ar-obj-sub { font-size: 10.5px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 960px) {
   .ar-obj-hero { margin: 0 0 12px; min-height: 102px; }
@@ -1677,6 +1710,8 @@ html.faa-on #faa .fa31-df-flag, html.faa-on #faa .fa31-mflag, html.faa-on #faa .
 @media print {
   .ar-obj-hero { break-inside: avoid; page-break-inside: avoid; background: #FFFFFF !important; }
 }
+/* Inside Hub child iframes, Hub Home owns the Cabinet identity object so child drawers fit on screen 1 */
+html.in-suite .ar-obj-hero { display: none !important; }
 
 
 .ar-obj-coupon { border: 2px solid #2F5D8A !important; }
@@ -7385,11 +7420,19 @@ else boot();
 /* Arrival Round 2 Frame & Slim Scrollable Phone Tabs runtime (app33) */
 (function(){
 'use strict';
+function syncOneBadge(b){
+  var t = (b.textContent || '').trim();
+  var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
+  b.classList.toggle('ar-badge-zero', isZero);
+}
 function cleanZeroBadges(){
   document.querySelectorAll('#faa nav.faa-nav .fa31-badge, #faa nav.faa-nav .b, #faa nav.faa-nav .badge, #faa nav.faa-nav .cnt, #faa .fa31-tabs .fa31-badge, #faa .fa31-trays .fa31-badge, nav#tabs .fa31-badge').forEach(function(b){
-    var t = (b.textContent || '').trim();
-    var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
-    b.classList.toggle('ar-badge-zero', isZero);
+    syncOneBadge(b);
+    if (!b.dataset.arBadgeObs && typeof MutationObserver !== 'undefined'){
+      b.dataset.arBadgeObs = '1';
+      var obs = new MutationObserver(function(){ syncOneBadge(b); });
+      obs.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden', 'data-n'] });
+    }
   });
   // Hide duplicate tab buttons in composite strips
   document.querySelectorAll('#faa .fa31-tabs, #faa .fa31-trays, #faa .fa31-rack, #faa .fa31-shelf, #faa nav.faa-nav').forEach(function(strip){
@@ -7425,8 +7468,14 @@ function syncTabs(){
     var visBtns = Array.prototype.slice.call(nav.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('ar-dup-tab') && b.offsetParent !== null; });
     var active = visBtns.find(function(b){ return b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') || b.classList.contains('active') || b.classList.contains('is-on'); });
     if (active && scrollable && window.innerWidth <= 959){
+      // Horizontal scroll ONLY — NEVER call scrollIntoView() which yanks vertical window scroll!
       if (visBtns.indexOf(active) === 0) nav.scrollLeft = 0;
-      else { try { active.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){} }
+      else {
+        var left = active.offsetLeft - 12;
+        if (left < nav.scrollLeft || (active.offsetLeft + active.offsetWidth) > (nav.scrollLeft + nav.clientWidth)) {
+          nav.scrollLeft = Math.max(0, left);
+        }
+      }
     }
   }
 }
@@ -7547,5 +7596,83 @@ else setTimeout(boot, 80);
 })();
 </script>
 <!--/fa33-identity-->
+
+<!--fa33-muse-debt-->
+<script>
+(function(){
+'use strict';
+function syncCurrencyLabels(){
+  var symEl = document.getElementById('inpCurSym') || document.querySelector('#inpCur, select[id*="Cur" i]:not(#inpCurPos)');
+  var posEl = document.getElementById('inpCurPos');
+  if (!posEl) return;
+  var sym = '$';
+  if (symEl){
+    var v = (symEl.value || '').trim();
+    if (v && v !== 'custom') sym = v.replace(/\s.*/, '');
+    else {
+      var cust = document.getElementById('inpCurCustom');
+      if (cust && cust.value.trim()) sym = cust.value.trim();
+    }
+  }
+  var o0 = posEl.querySelector('option[value="before"]');
+  var o1 = posEl.querySelector('option[value="after"]');
+  if (o0) o0.textContent = 'Before the number (' + sym + '12)';
+  if (o1) o1.textContent = 'After the number (12 ' + sym + ')';
+}
+
+function dismissAgainToast(){
+  document.querySelectorAll('.faa-toast').forEach(function(t){
+    if (/Add another/i.test(t.textContent)) t.remove();
+  });
+}
+
+function enhanceAgainToast(){
+  document.querySelectorAll('.faa-toast').forEach(function(t){
+    if (/Add another/i.test(t.textContent) && !t.querySelector('.ar-toast-x')){
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'ar-toast-x'; x.setAttribute('aria-label', 'Dismiss notice');
+      x.textContent = '\u00d7';
+      x.style.cssText = 'margin-left:8px;min-width:34px;min-height:34px;background:transparent;color:#FAF7F0;border:1px solid #FAF7F0;font-weight:700;cursor:pointer;';
+      x.onclick = function(){ t.remove(); };
+      t.appendChild(x);
+    }
+  });
+}
+
+// 4.7 Sample-data house rule: tell the user plainly inside the wizard when sample data is loaded (Keep vs Replace)
+function annotateWizardSample(){
+  var samp = document.querySelector('#faa .faa-samp');
+  var sampActive = !!(samp && samp.offsetParent !== null);
+  if (!sampActive) return;
+  var sh = document.querySelector('.faa-sh:not([hidden]) .faa-pan, .faa-wz');
+  if (!sh || sh.querySelector('#arDebtSampNote')) return;
+  if (/Start with one debt|Add a debt/i.test(sh.textContent)){
+    var box = document.createElement('div');
+    box.id = 'arDebtSampNote';
+    box.style.cssText = 'margin:0 0 10px;padding:8px 10px;background:#FDF0E8;border:1.5px solid #C05A2E;font-size:12px;color:#1A1814;';
+    box.innerHTML = '<b>Sample plan is currently loaded.</b> Saving your first real debt replaces the sample plan (or tap Clear sample first to start from $0).';
+    var h = sh.querySelector('h2, h3');
+    if (h && h.nextSibling) h.parentNode.insertBefore(box, h.nextSibling);
+    else sh.insertBefore(box, sh.firstChild);
+  }
+}
+
+document.addEventListener('click', function(e){
+  var navBtn = e.target && e.target.closest ? e.target.closest('#faa nav button, #faa .fa31-tabs button') : null;
+  if (navBtn) dismissAgainToast();
+  setTimeout(function(){ syncCurrencyLabels(); enhanceAgainToast(); annotateWizardSample(); }, 160);
+}, true);
+document.addEventListener('change', function(){ setTimeout(syncCurrencyLabels, 60); }, true);
+document.addEventListener('input', function(){ setTimeout(syncCurrencyLabels, 60); }, true);
+
+function boot(){
+  syncCurrencyLabels();
+  setTimeout(syncCurrencyLabels, 500);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+<!--/fa33-muse-debt-->
 </body>
 </html>

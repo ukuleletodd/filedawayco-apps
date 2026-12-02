@@ -1586,6 +1586,8 @@ html.faa-on #faa .fa31-badge,
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
+/* Hide duplicate tab buttons in composite mobile strips */
+.ar-dup-tab { display: none !important; }
 html.faa-on #faa .fa31-badge:not([hidden]):not(:empty),
 .fa31-badge:not([hidden]):not(:empty) { display: inline-flex; }
 html.faa-on #faa .fa31-badge:empty,
@@ -1634,9 +1636,15 @@ html.faa-on #faa button[data-a="add"] *, html.faa-on #faa .fa31-add * { color: v
 }
 
 /* ---------- EXAMPLE Sample Banner (compact, terracotta terra-deep #8F3E1D per Brief §5) ---------- */
-html.faa-on #faa .faa-samp,
-#sampleBanner,
-#suiteSamp,
+html.faa-on #faa .faa-samp[hidden],
+#sampleBanner[hidden],
+#suiteSamp[hidden],
+.faa-samp[hidden] {
+  display: none !important;
+}
+html.faa-on #faa .faa-samp:not([hidden]),
+#sampleBanner:not([hidden]),
+#suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
   color: var(--ar-sheet) !important;
@@ -1650,6 +1658,27 @@ html.faa-on #faa .faa-samp,
   gap: 6px 10px !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
+}
+/* Inside Hub iframe (html.in-suite), keep the child masthead & product header hidden so Hub owns the header */
+html.faa-on.in-suite body #faa header.fa31-mast,
+html.faa-on.in-suite body #faa #fa31Mast,
+html.faa-on.in-suite body #faa .fa31-brand,
+html.faa-on.in-suite body #faa .fa31-top > .faa-hd,
+html.faa-on.in-suite body #faa .faa-hd,
+html.in-suite #faa header.fa31-mast,
+html.in-suite #faa #fa31Mast,
+html.in-suite #faa .fa31-brand,
+html.in-suite #faa .faa-hd,
+html.in-suite header.fa31-mast {
+  display: none !important;
+}
+html.in-suite #faa #fa31Side {
+  padding-top: 6px !important;
+}
+html.in-suite #faa nav.faa-nav,
+html.in-suite #faa .fa31-trays {
+  margin-top: 4px !important;
+  top: 0 !important;
 }
 html.faa-on #faa .faa-samp::before,
 html.faa-on #faa .faa-samp::after,
@@ -1665,7 +1694,7 @@ html.faa-on #faa .faa-samp button, html.faa-on #faa .faa-samp .clr,
   font-weight: 700 !important;
   font-size: 11.5px !important;
   padding: 5px 10px !important;
-  min-height: 36px !important;
+  min-height: 44px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
@@ -1787,6 +1816,10 @@ html body #faa2 .a2-pan .a2-btn.ghost.a2-red { background: transparent !importan
 
 
 html.faa-on #faa .fa31-top { background: #FFFDF7 !important; color: #16233F !important; }
+/* Brief §5 wordmark Co tan on light paper ground (#8A5F2E, 5.57:1 — never #E2BE8C on light!) */
+html.faa-on body #faa .fa26-co,
+html.backstage-dark body #faa .fa26-co,
+html.faa-on body #faa .fa31-co { color: #8A5F2E !important; }
 html.faa-on #faa .fa31-pb { border: 1.5px solid #CFC8B4 !important; border-top: 3px solid #16233F !important; padding: 6px 8px !important; background: #FFFDF7 !important; }
 html.faa-on #faa .fa31-pb li { grid-template-columns: 78px minmax(0, 1fr) auto 74px !important; gap: 8px !important; padding: 7px 4px !important; }
 /* Keep milestone rung labels nicely inset from phone card edge (Brief 4.7) */
@@ -1888,10 +1921,11 @@ html.faa-on #faa .fa31-lad .rg { padding-right: 6px !important; font-size: 11px 
   color: #8F3E1D !important;
 }
 @media (max-width: 959px) {
-  .ar-obj-hero { max-height: 118px; margin: 4px 8px 6px; }
-  .ar-obj-body { padding: 6px 9px; }
-  .ar-obj-val { font-size: 21px !important; }
-  .ar-obj-sub { font-size: 11px !important; }
+  .ar-obj-hero { max-height: none; overflow: visible; margin: 4px 8px 6px; }
+  .ar-obj-body { padding: 5px 9px; gap: 1px; }
+  .ar-obj-kicker { font-size: 10px !important; line-height: 1.15 !important; }
+  .ar-obj-val { font-size: 19px !important; line-height: 1.1 !important; }
+  .ar-obj-sub { font-size: 10.5px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 960px) {
   .ar-obj-hero { margin: 0 0 12px; min-height: 102px; }
@@ -1900,6 +1934,8 @@ html.faa-on #faa .fa31-lad .rg { padding-right: 6px !important; font-size: 11px 
 @media print {
   .ar-obj-hero { break-inside: avoid; page-break-inside: avoid; background: #FFFFFF !important; }
 }
+/* Inside Hub child iframes, Hub Home owns the Cabinet identity object so child drawers fit on screen 1 */
+html.in-suite .ar-obj-hero { display: none !important; }
 
 
 .ar-obj-passbook { border: 2px solid #4E1525 !important; border-left: none !important; }
@@ -7309,11 +7345,19 @@ setTimeout(lbl, 300); setTimeout(lbl, 1100);
 /* Arrival Round 2 Frame & Slim Scrollable Phone Tabs runtime (app33) */
 (function(){
 'use strict';
+function syncOneBadge(b){
+  var t = (b.textContent || '').trim();
+  var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
+  b.classList.toggle('ar-badge-zero', isZero);
+}
 function cleanZeroBadges(){
   document.querySelectorAll('#faa nav.faa-nav .fa31-badge, #faa nav.faa-nav .b, #faa nav.faa-nav .badge, #faa nav.faa-nav .cnt, #faa .fa31-tabs .fa31-badge, #faa .fa31-trays .fa31-badge, nav#tabs .fa31-badge').forEach(function(b){
-    var t = (b.textContent || '').trim();
-    var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
-    b.classList.toggle('ar-badge-zero', isZero);
+    syncOneBadge(b);
+    if (!b.dataset.arBadgeObs && typeof MutationObserver !== 'undefined'){
+      b.dataset.arBadgeObs = '1';
+      var obs = new MutationObserver(function(){ syncOneBadge(b); });
+      obs.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden', 'data-n'] });
+    }
   });
   // Hide duplicate tab buttons in composite strips
   document.querySelectorAll('#faa .fa31-tabs, #faa .fa31-trays, #faa .fa31-rack, #faa .fa31-shelf, #faa nav.faa-nav').forEach(function(strip){
@@ -7349,8 +7393,14 @@ function syncTabs(){
     var visBtns = Array.prototype.slice.call(nav.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('ar-dup-tab') && b.offsetParent !== null; });
     var active = visBtns.find(function(b){ return b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') || b.classList.contains('active') || b.classList.contains('is-on'); });
     if (active && scrollable && window.innerWidth <= 959){
+      // Horizontal scroll ONLY — NEVER call scrollIntoView() which yanks vertical window scroll!
       if (visBtns.indexOf(active) === 0) nav.scrollLeft = 0;
-      else { try { active.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){} }
+      else {
+        var left = active.offsetLeft - 12;
+        if (left < nav.scrollLeft || (active.offsetLeft + active.offsetWidth) > (nav.scrollLeft + nav.clientWidth)) {
+          nav.scrollLeft = Math.max(0, left);
+        }
+      }
     }
   }
 }
@@ -7470,5 +7520,40 @@ else setTimeout(boot, 80);
 })();
 </script>
 <!--/fa33-identity-->
+
+<!--fa33-muse-100k-->
+<script>
+(function(){
+'use strict';
+function mountSampleChoice(){
+  var samp = document.querySelector('#faa .faa-samp');
+  var sampActive = !!(samp && samp.offsetParent !== null);
+  var existing = document.getElementById('ar100kSampChoice');
+  if (!sampActive){ if (existing) existing.remove(); return; }
+  // Find the deposit entry form on the Deposits section
+  var form = document.querySelector('#depForm, form[id*="dep" i], #pane-pace form, #faa form');
+  if (!form || existing) return;
+  var box = document.createElement('div');
+  box.id = 'ar100kSampChoice';
+  box.style.cssText = 'margin:0 0 10px;padding:8px 10px;background:#FDF0E8;border:1.5px solid #C05A2E;font-size:12px;color:#1A1814;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;';
+  box.innerHTML =
+    '<b style="width:100%">Sample data (Maya) is loaded \u2014 choose what happens when you save:</b>' +
+    '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="ar100kMode" value="keep" checked> Keep sample for now</label>' +
+    '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="ar100kMode" value="replace"> Replace sample with my deposit</label>';
+  form.insertBefore(box, form.firstChild);
+  form.addEventListener('submit', function(){
+    var rep = form.querySelector('input[name="ar100kMode"][value="replace"]');
+    if (rep && rep.checked){
+      var clr = document.querySelector('#faa .faa-samp button, #clearSampleBtn');
+      if (clr) clr.click();
+    }
+  }, true);
+}
+document.addEventListener('click', function(){ setTimeout(mountSampleChoice, 150); }, true);
+setTimeout(mountSampleChoice, 500);
+setTimeout(mountSampleChoice, 1200);
+})();
+</script>
+<!--/fa33-muse-100k-->
 </body>
 </html>

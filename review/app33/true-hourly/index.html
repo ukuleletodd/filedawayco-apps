@@ -1479,6 +1479,8 @@ html.faa-on #faa .fa31-badge,
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
+/* Hide duplicate tab buttons in composite mobile strips */
+.ar-dup-tab { display: none !important; }
 html.faa-on #faa .fa31-badge:not([hidden]):not(:empty),
 .fa31-badge:not([hidden]):not(:empty) { display: inline-flex; }
 html.faa-on #faa .fa31-badge:empty,
@@ -1527,9 +1529,15 @@ html.faa-on #faa button[data-a="add"] *, html.faa-on #faa .fa31-add * { color: v
 }
 
 /* ---------- EXAMPLE Sample Banner (compact, terracotta terra-deep #8F3E1D per Brief §5) ---------- */
-html.faa-on #faa .faa-samp,
-#sampleBanner,
-#suiteSamp,
+html.faa-on #faa .faa-samp[hidden],
+#sampleBanner[hidden],
+#suiteSamp[hidden],
+.faa-samp[hidden] {
+  display: none !important;
+}
+html.faa-on #faa .faa-samp:not([hidden]),
+#sampleBanner:not([hidden]),
+#suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
   color: var(--ar-sheet) !important;
@@ -1543,6 +1551,27 @@ html.faa-on #faa .faa-samp,
   gap: 6px 10px !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
+}
+/* Inside Hub iframe (html.in-suite), keep the child masthead & product header hidden so Hub owns the header */
+html.faa-on.in-suite body #faa header.fa31-mast,
+html.faa-on.in-suite body #faa #fa31Mast,
+html.faa-on.in-suite body #faa .fa31-brand,
+html.faa-on.in-suite body #faa .fa31-top > .faa-hd,
+html.faa-on.in-suite body #faa .faa-hd,
+html.in-suite #faa header.fa31-mast,
+html.in-suite #faa #fa31Mast,
+html.in-suite #faa .fa31-brand,
+html.in-suite #faa .faa-hd,
+html.in-suite header.fa31-mast {
+  display: none !important;
+}
+html.in-suite #faa #fa31Side {
+  padding-top: 6px !important;
+}
+html.in-suite #faa nav.faa-nav,
+html.in-suite #faa .fa31-trays {
+  margin-top: 4px !important;
+  top: 0 !important;
 }
 html.faa-on #faa .faa-samp::before,
 html.faa-on #faa .faa-samp::after,
@@ -1558,7 +1587,7 @@ html.faa-on #faa .faa-samp button, html.faa-on #faa .faa-samp .clr,
   font-weight: 700 !important;
   font-size: 11.5px !important;
   padding: 5px 10px !important;
-  min-height: 36px !important;
+  min-height: 44px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
@@ -1778,10 +1807,11 @@ html.faa-on #faa .fa31-rack { background: #FFFDF7 !important; border-bottom: non
   color: #8F3E1D !important;
 }
 @media (max-width: 959px) {
-  .ar-obj-hero { max-height: 118px; margin: 4px 8px 6px; }
-  .ar-obj-body { padding: 6px 9px; }
-  .ar-obj-val { font-size: 21px !important; }
-  .ar-obj-sub { font-size: 11px !important; }
+  .ar-obj-hero { max-height: none; overflow: visible; margin: 4px 8px 6px; }
+  .ar-obj-body { padding: 5px 9px; gap: 1px; }
+  .ar-obj-kicker { font-size: 10px !important; line-height: 1.15 !important; }
+  .ar-obj-val { font-size: 19px !important; line-height: 1.1 !important; }
+  .ar-obj-sub { font-size: 10.5px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 960px) {
   .ar-obj-hero { margin: 0 0 12px; min-height: 102px; }
@@ -1790,6 +1820,8 @@ html.faa-on #faa .fa31-rack { background: #FFFDF7 !important; border-bottom: non
 @media print {
   .ar-obj-hero { break-inside: avoid; page-break-inside: avoid; background: #FFFFFF !important; }
 }
+/* Inside Hub child iframes, Hub Home owns the Cabinet identity object so child drawers fit on screen 1 */
+html.in-suite .ar-obj-hero { display: none !important; }
 
 
 .ar-obj-timecard { border: 2px solid #2E3B7A !important; }
@@ -6769,11 +6801,19 @@ setTimeout(fix, 300); setTimeout(fix, 1100);
 /* Arrival Round 2 Frame & Slim Scrollable Phone Tabs runtime (app33) */
 (function(){
 'use strict';
+function syncOneBadge(b){
+  var t = (b.textContent || '').trim();
+  var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
+  b.classList.toggle('ar-badge-zero', isZero);
+}
 function cleanZeroBadges(){
   document.querySelectorAll('#faa nav.faa-nav .fa31-badge, #faa nav.faa-nav .b, #faa nav.faa-nav .badge, #faa nav.faa-nav .cnt, #faa .fa31-tabs .fa31-badge, #faa .fa31-trays .fa31-badge, nav#tabs .fa31-badge').forEach(function(b){
-    var t = (b.textContent || '').trim();
-    var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
-    b.classList.toggle('ar-badge-zero', isZero);
+    syncOneBadge(b);
+    if (!b.dataset.arBadgeObs && typeof MutationObserver !== 'undefined'){
+      b.dataset.arBadgeObs = '1';
+      var obs = new MutationObserver(function(){ syncOneBadge(b); });
+      obs.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden', 'data-n'] });
+    }
   });
   // Hide duplicate tab buttons in composite strips
   document.querySelectorAll('#faa .fa31-tabs, #faa .fa31-trays, #faa .fa31-rack, #faa .fa31-shelf, #faa nav.faa-nav').forEach(function(strip){
@@ -6809,8 +6849,14 @@ function syncTabs(){
     var visBtns = Array.prototype.slice.call(nav.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('ar-dup-tab') && b.offsetParent !== null; });
     var active = visBtns.find(function(b){ return b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') || b.classList.contains('active') || b.classList.contains('is-on'); });
     if (active && scrollable && window.innerWidth <= 959){
+      // Horizontal scroll ONLY — NEVER call scrollIntoView() which yanks vertical window scroll!
       if (visBtns.indexOf(active) === 0) nav.scrollLeft = 0;
-      else { try { active.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){} }
+      else {
+        var left = active.offsetLeft - 12;
+        if (left < nav.scrollLeft || (active.offsetLeft + active.offsetWidth) > (nav.scrollLeft + nav.clientWidth)) {
+          nav.scrollLeft = Math.max(0, left);
+        }
+      }
     }
   }
 }
@@ -6852,8 +6898,9 @@ function readLive(){
   }
   if (val && !/\/hr/i.test(val) && /\$/.test(val)) val += '/hr';
   var mt2 = (document.querySelector('#faa .fa4-main') || {}).innerText || '';
-  var unp = mt2.match(/[\d.]+\s*(?:h|hrs|min)\s*unpaid/i) || mt2.match(/unpaid[^.\n]{0,24}/i);
-  var pill = unp ? unp[0].trim() : 'Includes unpaid time';
+  var unpA = mt2.match(/UNPAID TIME\s+([\d.]+\s*(?:h|hrs|min))/i);
+  var unpB = mt2.match(/Counting\s+([\d.]+\s*unpaid\s*hours?)/i);
+  var pill = unpA ? (unpA[1].trim() + ' unpaid') : (unpB ? unpB[1].trim() : 'Includes unpaid time');
   return { val: val || 'Punch a shift', pill: pill, sub: 'True hourly rate across paid + unpaid side work', attn: false };
 
 }
@@ -6934,5 +6981,109 @@ else setTimeout(boot, 80);
 })();
 </script>
 <!--/fa33-identity-->
+
+<!--fa33-muse-truehourly-->
+<script>
+(function(){
+'use strict';
+function syncTrueHourly(){
+  var deck = document.getElementById('arPatDeck');
+  if (!deck) return;
+  var main = document.querySelector('#faa .fa4-main');
+  var mt = main ? main.innerText.replace(/\s+/g,' ').trim() : '';
+  var heroBig = document.querySelector('#faa .fa4-main .big, #faa .faa-hero .big, #faa .fa31-big');
+  var rateStr = heroBig ? heroBig.textContent.trim() : '';
+  if (rateStr && !/\/hr/i.test(rateStr) && /\$/.test(rateStr)) rateStr += '/hr';
+
+  // Read live take-home net, per paid hour, unpaid time from True Hourly's own rendered hero/tape
+  var takeM = mt.match(/take-home\s+(\$[\d,]+(?:\.\d{2})?)/i) || mt.match(/Take-home[^$]*(\$[\d,]+(?:\.\d{2})?)/i);
+  var paidHrM = mt.match(/PER PAID HOUR\s+(\$[\d,]+(?:\.\d{2})?)/i) || mt.match(/(\$[\d,]+(?:\.\d{2})?)\s*per paid hour/i);
+  var unpaidM = mt.match(/UNPAID TIME\s+([\d.]+\s*(?:h|hr|hrs|min))/i) || mt.match(/Counting\s+([\d.]+\s*unpaid\s*hours?)/i);
+  var shiftHeadM = mt.match(/(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+[A-Z][a-z]{2}\s+\d{1,2}[^$\n]{0,40}/);
+
+  // Check real shifts stored in localStorage
+  var shifts = [];
+  var isEmpty = /No shifts yet|Punch your first shift/i.test(mt) || (!rateStr && !takeM);
+  try {
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (/true.?hourly|th_|fac_th/i.test(k)){
+        var raw = JSON.parse(localStorage.getItem(k) || 'null');
+        if (raw && Array.isArray(raw.shifts)) shifts = raw.shifts;
+        else if (raw && Array.isArray(raw.log)) shifts = raw.log;
+      }
+    }
+  } catch(e){}
+
+  // 1. Update Rate Verdict card (first card in #arPatDeck) AND drawn Time-Card hero (#arObjVal)
+  var cards = deck.querySelectorAll('.ar-pat-card');
+  var objVal = document.getElementById('arObjVal');
+  var objPill = document.getElementById('arObjPill');
+  if (cards[0]){
+    var vt = cards[0].querySelector('.ar-vlbl') || cards[0].querySelector('.ar-pat-title');
+    var vb = cards[0].querySelector('.ar-vbig');
+    var vc = cards[0].querySelector('.ar-vchip');
+    var vs = cards[0].querySelector('.ar-status-chip');
+    var vn = cards[0].querySelector('.ar-pat-note');
+    if (isEmpty){
+      if (vt) vt.textContent = 'No shift punched yet \u2014 enter your shift above';
+      if (vb) vb.textContent = '$0.00/hr';
+      if (vc){ vc.textContent = 'READY'; vc.classList.remove('is-attn'); }
+      if (vs){ vs.textContent = 'READY'; vs.classList.add('is-ok'); }
+      if (vn) vn.textContent = 'Enter hours, wage, tips, and unpaid minutes above to see your real hourly rate.';
+      if (objVal && objVal.textContent !== '$0.00/hr') objVal.textContent = '$0.00/hr';
+      if (objPill && objPill.textContent !== 'No shifts yet') objPill.textContent = 'No shifts yet';
+    } else {
+      var netStr = takeM ? takeM[1] : '';
+      var unpStr = unpaidM ? unpaidM[1].toUpperCase() : '0H UNPAID';
+      var paidStr = paidHrM ? (paidHrM[1] + '/hr paid') : '';
+      var newTitle = 'True rate ' + rateStr + (unpaidM ? (' after ' + unpaidM[1] + ' unpaid') : '') + (paidStr ? (' (vs ' + paidStr + ')') : '');
+      var newBig = rateStr + (netStr ? (' \u00b7 ' + netStr + ' net') : '');
+      if (vt && vt.textContent !== newTitle) vt.textContent = newTitle;
+      if (vb && vb.textContent !== newBig) vb.textContent = newBig;
+      if (vc && vc.textContent !== unpStr) vc.textContent = unpStr;
+      if (vs && vs.textContent !== unpStr) vs.textContent = unpStr;
+      if (objVal && rateStr && objVal.textContent !== rateStr) objVal.textContent = rateStr;
+    }
+  }
+
+  // 2. Update SHIFT STUBS wall (second card in #arPatDeck) — NEVER show cleared sample Sat Nov 28!
+  if (cards[1]){
+    var wall = cards[1].querySelector('.ar-wall, .ar-hist-grid, .ar-specs, div:last-child');
+    if (wall && /SHIFT STUBS|Punched Time-Card Wall/i.test(cards[1].innerText)){
+      if (isEmpty){
+        wall.innerHTML = '<div class="ar-spec-row"><span class="ar-sk">No shift stubs yet</span><span class="ar-sv">Punch a shift above to stamp your first card</span></div>';
+      } else {
+        var hdr = shiftHeadM ? shiftHeadM[0].trim() : 'Latest logged shift';
+        var netVal = takeM ? takeM[1] : '\u2014';
+        var unpVal = unpaidM ? unpaidM[1] : '0 min';
+        var sig = hdr + '|' + rateStr + '|' + netVal + '|' + unpVal;
+        if (wall.dataset.thSig !== sig){
+          wall.dataset.thSig = sig;
+          wall.innerHTML =
+            '<div class="ar-spec-row"><span class="ar-sk">' + hdr + '</span><span class="ar-sv">' + rateStr + '</span></div>' +
+            '<div class="ar-spec-row"><span class="ar-sk">Take-home net</span><span class="ar-sv">' + netVal + '</span></div>' +
+            '<div class="ar-spec-row"><span class="ar-sk">Unpaid time</span><span class="ar-sv">' + unpVal + '</span></div>';
+        }
+      }
+    }
+  }
+}
+
+function boot(){
+  syncTrueHourly();
+  var t = null, sched = function(){ if (t) clearTimeout(t); t = setTimeout(syncTrueHourly, 120); };
+  document.addEventListener('click', sched, true);
+  document.addEventListener('change', sched, true);
+  document.addEventListener('input', sched, true);
+  document.addEventListener('submit', sched, true);
+  setTimeout(syncTrueHourly, 450);
+  setTimeout(syncTrueHourly, 1200);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 100); });
+else setTimeout(boot, 100);
+})();
+</script>
+<!--/fa33-muse-truehourly-->
 </body>
 </html>

@@ -1284,6 +1284,8 @@ html.faa-on #faa .fa31-badge,
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
+/* Hide duplicate tab buttons in composite mobile strips */
+.ar-dup-tab { display: none !important; }
 html.faa-on #faa .fa31-badge:not([hidden]):not(:empty),
 .fa31-badge:not([hidden]):not(:empty) { display: inline-flex; }
 html.faa-on #faa .fa31-badge:empty,
@@ -1332,9 +1334,15 @@ html.faa-on #faa button[data-a="add"] *, html.faa-on #faa .fa31-add * { color: v
 }
 
 /* ---------- EXAMPLE Sample Banner (compact, terracotta terra-deep #8F3E1D per Brief §5) ---------- */
-html.faa-on #faa .faa-samp,
-#sampleBanner,
-#suiteSamp,
+html.faa-on #faa .faa-samp[hidden],
+#sampleBanner[hidden],
+#suiteSamp[hidden],
+.faa-samp[hidden] {
+  display: none !important;
+}
+html.faa-on #faa .faa-samp:not([hidden]),
+#sampleBanner:not([hidden]),
+#suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
   color: var(--ar-sheet) !important;
@@ -1348,6 +1356,27 @@ html.faa-on #faa .faa-samp,
   gap: 6px 10px !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
+}
+/* Inside Hub iframe (html.in-suite), keep the child masthead & product header hidden so Hub owns the header */
+html.faa-on.in-suite body #faa header.fa31-mast,
+html.faa-on.in-suite body #faa #fa31Mast,
+html.faa-on.in-suite body #faa .fa31-brand,
+html.faa-on.in-suite body #faa .fa31-top > .faa-hd,
+html.faa-on.in-suite body #faa .faa-hd,
+html.in-suite #faa header.fa31-mast,
+html.in-suite #faa #fa31Mast,
+html.in-suite #faa .fa31-brand,
+html.in-suite #faa .faa-hd,
+html.in-suite header.fa31-mast {
+  display: none !important;
+}
+html.in-suite #faa #fa31Side {
+  padding-top: 6px !important;
+}
+html.in-suite #faa nav.faa-nav,
+html.in-suite #faa .fa31-trays {
+  margin-top: 4px !important;
+  top: 0 !important;
 }
 html.faa-on #faa .faa-samp::before,
 html.faa-on #faa .faa-samp::after,
@@ -1363,7 +1392,7 @@ html.faa-on #faa .faa-samp button, html.faa-on #faa .faa-samp .clr,
   font-weight: 700 !important;
   font-size: 11.5px !important;
   padding: 5px 10px !important;
-  min-height: 36px !important;
+  min-height: 44px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
@@ -1485,6 +1514,10 @@ html body #faa2 .a2-pan .a2-btn.ghost.a2-red { background: transparent !importan
 
 
 html.faa-on #faa .fa31-top { background: #FFFDF7 !important; color: #16233F !important; }
+/* Brief §5 wordmark Co tan on light paper ground (#8A5F2E, 5.57:1 — never #E2BE8C on light!) */
+html.faa-on body #faa .fa26-co,
+html.backstage-dark body #faa .fa26-co,
+html.faa-on body #faa .fa31-co { color: #8A5F2E !important; }
 html.faa-on #faa #fa31Keys .fa31-key { border: 1.5px solid #2F241E !important; border-left: 5px solid #2F241E !important; background: #FFFDF7 !important; color: #1A1814 !important; }
 html.faa-on #faa #fa31Keys .fa31-key span { color: #1A1814 !important; }
 html.faa-on #faa #fa31Keys .fa31-key::before, html.faa-on #faa .fa31-hole { display: none !important; }
@@ -1579,10 +1612,11 @@ html.faa-on #faa .tabbar, html.faa-on #faa .subtabs, html.faa-on #faa .fa31-subp
   color: #8F3E1D !important;
 }
 @media (max-width: 959px) {
-  .ar-obj-hero { max-height: 118px; margin: 4px 8px 6px; }
-  .ar-obj-body { padding: 6px 9px; }
-  .ar-obj-val { font-size: 21px !important; }
-  .ar-obj-sub { font-size: 11px !important; }
+  .ar-obj-hero { max-height: none; overflow: visible; margin: 4px 8px 6px; }
+  .ar-obj-body { padding: 5px 9px; gap: 1px; }
+  .ar-obj-kicker { font-size: 10px !important; line-height: 1.15 !important; }
+  .ar-obj-val { font-size: 19px !important; line-height: 1.1 !important; }
+  .ar-obj-sub { font-size: 10.5px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 960px) {
   .ar-obj-hero { margin: 0 0 12px; min-height: 102px; }
@@ -1591,6 +1625,8 @@ html.faa-on #faa .tabbar, html.faa-on #faa .subtabs, html.faa-on #faa .fa31-subp
 @media print {
   .ar-obj-hero { break-inside: avoid; page-break-inside: avoid; background: #FFFFFF !important; }
 }
+/* Inside Hub child iframes, Hub Home owns the Cabinet identity object so child drawers fit on screen 1 */
+html.in-suite .ar-obj-hero { display: none !important; }
 
 
 .ar-obj-host { border: 2px solid #2F241E !important; }
@@ -11033,11 +11069,19 @@ body:has(#fa30MapB input:focus, #fa30MapB select:focus, #fa30MapB button:focus) 
 /* Arrival Round 2 Frame & Slim Scrollable Phone Tabs runtime (app33) */
 (function(){
 'use strict';
+function syncOneBadge(b){
+  var t = (b.textContent || '').trim();
+  var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
+  b.classList.toggle('ar-badge-zero', isZero);
+}
 function cleanZeroBadges(){
   document.querySelectorAll('#faa nav.faa-nav .fa31-badge, #faa nav.faa-nav .b, #faa nav.faa-nav .badge, #faa nav.faa-nav .cnt, #faa .fa31-tabs .fa31-badge, #faa .fa31-trays .fa31-badge, nav#tabs .fa31-badge').forEach(function(b){
-    var t = (b.textContent || '').trim();
-    var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
-    b.classList.toggle('ar-badge-zero', isZero);
+    syncOneBadge(b);
+    if (!b.dataset.arBadgeObs && typeof MutationObserver !== 'undefined'){
+      b.dataset.arBadgeObs = '1';
+      var obs = new MutationObserver(function(){ syncOneBadge(b); });
+      obs.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden', 'data-n'] });
+    }
   });
   // Hide duplicate tab buttons in composite strips
   document.querySelectorAll('#faa .fa31-tabs, #faa .fa31-trays, #faa .fa31-rack, #faa .fa31-shelf, #faa nav.faa-nav').forEach(function(strip){
@@ -11073,8 +11117,14 @@ function syncTabs(){
     var visBtns = Array.prototype.slice.call(nav.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('ar-dup-tab') && b.offsetParent !== null; });
     var active = visBtns.find(function(b){ return b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') || b.classList.contains('active') || b.classList.contains('is-on'); });
     if (active && scrollable && window.innerWidth <= 959){
+      // Horizontal scroll ONLY — NEVER call scrollIntoView() which yanks vertical window scroll!
       if (visBtns.indexOf(active) === 0) nav.scrollLeft = 0;
-      else { try { active.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){} }
+      else {
+        var left = active.offsetLeft - 12;
+        if (left < nav.scrollLeft || (active.offsetLeft + active.offsetWidth) > (nav.scrollLeft + nav.clientWidth)) {
+          nav.scrollLeft = Math.max(0, left);
+        }
+      }
     }
   }
 }
@@ -11194,5 +11244,28 @@ else setTimeout(boot, 80);
 })();
 </script>
 <!--/fa33-identity-->
+
+<!--fa33-muse-host-->
+<script>
+(function(){
+'use strict';
+function addSchedENote(){
+  document.querySelectorAll('#faa a[href*="f1040se"], #faa a[href*="schedule-e" i]').forEach(function(a){
+    var box = a.closest('section, .card, .fa4-card, p, div');
+    if (box && !box.querySelector('.ar-schede-note')){
+      var p = document.createElement('p');
+      p.className = 'ar-schede-note';
+      p.style.cssText = 'margin:6px 0 0;font-size:12px;color:#4A463E;border-top:1px dashed #CFC8B4;padding-top:5px;';
+      p.textContent = 'Scope note: This kit tracks your bookings, fees, and expenses by category and links to IRS Schedule E \u2014 it does not auto-fill a Schedule E form.';
+      box.appendChild(p);
+    }
+  });
+}
+document.addEventListener('click', function(){ setTimeout(addSchedENote, 150); }, true);
+setTimeout(addSchedENote, 450);
+setTimeout(addSchedENote, 1200);
+})();
+</script>
+<!--/fa33-muse-host-->
 </body>
 </html>

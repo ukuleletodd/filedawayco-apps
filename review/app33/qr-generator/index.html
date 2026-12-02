@@ -1587,6 +1587,8 @@ html.faa-on #faa .fa31-badge,
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
+/* Hide duplicate tab buttons in composite mobile strips */
+.ar-dup-tab { display: none !important; }
 html.faa-on #faa .fa31-badge:not([hidden]):not(:empty),
 .fa31-badge:not([hidden]):not(:empty) { display: inline-flex; }
 html.faa-on #faa .fa31-badge:empty,
@@ -1635,9 +1637,15 @@ html.faa-on #faa button[data-a="add"] *, html.faa-on #faa .fa31-add * { color: v
 }
 
 /* ---------- EXAMPLE Sample Banner (compact, terracotta terra-deep #8F3E1D per Brief §5) ---------- */
-html.faa-on #faa .faa-samp,
-#sampleBanner,
-#suiteSamp,
+html.faa-on #faa .faa-samp[hidden],
+#sampleBanner[hidden],
+#suiteSamp[hidden],
+.faa-samp[hidden] {
+  display: none !important;
+}
+html.faa-on #faa .faa-samp:not([hidden]),
+#sampleBanner:not([hidden]),
+#suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
   color: var(--ar-sheet) !important;
@@ -1651,6 +1659,27 @@ html.faa-on #faa .faa-samp,
   gap: 6px 10px !important;
   font-size: 12px !important;
   line-height: 1.3 !important;
+}
+/* Inside Hub iframe (html.in-suite), keep the child masthead & product header hidden so Hub owns the header */
+html.faa-on.in-suite body #faa header.fa31-mast,
+html.faa-on.in-suite body #faa #fa31Mast,
+html.faa-on.in-suite body #faa .fa31-brand,
+html.faa-on.in-suite body #faa .fa31-top > .faa-hd,
+html.faa-on.in-suite body #faa .faa-hd,
+html.in-suite #faa header.fa31-mast,
+html.in-suite #faa #fa31Mast,
+html.in-suite #faa .fa31-brand,
+html.in-suite #faa .faa-hd,
+html.in-suite header.fa31-mast {
+  display: none !important;
+}
+html.in-suite #faa #fa31Side {
+  padding-top: 6px !important;
+}
+html.in-suite #faa nav.faa-nav,
+html.in-suite #faa .fa31-trays {
+  margin-top: 4px !important;
+  top: 0 !important;
 }
 html.faa-on #faa .faa-samp::before,
 html.faa-on #faa .faa-samp::after,
@@ -1666,7 +1695,7 @@ html.faa-on #faa .faa-samp button, html.faa-on #faa .faa-samp .clr,
   font-weight: 700 !important;
   font-size: 11.5px !important;
   padding: 5px 10px !important;
-  min-height: 36px !important;
+  min-height: 44px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
 }
@@ -1801,12 +1830,29 @@ header.fa31-mast .fa31-name b, header.fa31-mast b, header.fa31-mast strong, head
 header.fa31-mast .fa31-name small, header.fa31-mast small {
   color: #4A463E !important;
 }
-header.fa31-mast .fa31-name small b, header.fa31-mast small b {
+html.faa-on body header.fa31-mast .fa31-name small b, html.faa-on body header.fa31-mast small b,
+html.faa-on body header.fa31-mast .fa31-name small i, html.faa-on body header.fa31-mast small i,
+html.faa-on body #faa .fa31-brand .fa31-name small i, html.faa-on body #faa .fa31-mast .fa31-name small i,
+body header.fa31-mast small i, #faa .fa31-mast small i, #faa .fa31-brand small i {
   color: #8A5F2E !important;
 }
 @media (min-width: 960px) {
   html.faa-on #faa { background: #FFFDF7 !important; border-right: 1.5px solid #CFC8B4 !important; }
   html.faa-on #faa header.fa31-mast { background: #FFFDF7 !important; color: #141210 !important; }
+}
+@media (max-width: 959px) {
+  /* Hide duplicate brand header on phone so content field, live code, and Download PNG all fit screen 1 */
+  #faa .fa31-brand,
+  html.faa-on #faa .fa31-side header.fa31-mast,
+  html.faa-on #faa .fa31-side .fa31-mast,
+  #faa .fa31-side > header,
+  aside header.fa31-mast { display: none !important; }
+  #fa31Alert { padding: 3px 8px !important; margin: 2px 0 !important; font-size: 11px !important; line-height: 1.2 !important; }
+  .shell, main { padding-top: 2px !important; padding-bottom: 4px !important; }
+  .qr-card, #previewCard, .card { padding: 6px 8px !important; margin-bottom: 4px !important; }
+  #qUrlKind, [data-fa30k="qUrlKind"] { margin: 2px 0 4px !important; gap: 4px !important; }
+  #qUrlKind button, [data-fa30k="qUrlKind"] button { min-height: 44px !important; padding: 3px 8px !important; }
+  #previewBox, .preview-wrap { padding: 4px !important; margin: 2px 0 !important; }
 }
 .qr-card, .ticket-card, #previewCard { border-left: 5px solid #1E5B70 !important; }
 </style>
@@ -1895,10 +1941,11 @@ header.fa31-mast .fa31-name small b, header.fa31-mast small b {
   color: #8F3E1D !important;
 }
 @media (max-width: 959px) {
-  .ar-obj-hero { max-height: 118px; margin: 4px 8px 6px; }
-  .ar-obj-body { padding: 6px 9px; }
-  .ar-obj-val { font-size: 21px !important; }
-  .ar-obj-sub { font-size: 11px !important; }
+  .ar-obj-hero { max-height: none; overflow: visible; margin: 4px 8px 6px; }
+  .ar-obj-body { padding: 5px 9px; gap: 1px; }
+  .ar-obj-kicker { font-size: 10px !important; line-height: 1.15 !important; }
+  .ar-obj-val { font-size: 19px !important; line-height: 1.1 !important; }
+  .ar-obj-sub { font-size: 10.5px !important; line-height: 1.25 !important; }
 }
 @media (min-width: 960px) {
   .ar-obj-hero { margin: 0 0 12px; min-height: 102px; }
@@ -1907,12 +1954,24 @@ header.fa31-mast .fa31-name small b, header.fa31-mast small b {
 @media print {
   .ar-obj-hero { break-inside: avoid; page-break-inside: avoid; background: #FFFFFF !important; }
 }
+/* Inside Hub child iframes, Hub Home owns the Cabinet identity object so child drawers fit on screen 1 */
+html.in-suite .ar-obj-hero { display: none !important; }
 
 
 .ar-obj-qr { border: 2px solid #1E5B70 !important; flex: 0 0 auto !important; min-height: 92px !important; margin: 6px 10px 8px !important; }
 .ar-obj-qr .ar-obj-art { width: 92px; background: #FAF7F0; border-right: 2px dashed #1E5B70; padding: 5px 4px; }
 @media (min-width: 960px) { .ar-obj-qr { margin: 8px 0 12px !important; } .ar-obj-qr .ar-obj-art { width: 122px; } }
 .ar-obj-qr .ar-obj-kicker { color: #1E5B70 !important; }
+@media (max-width: 959px) {
+  .ar-obj-qr { margin: 2px 0 3px !important; min-height: 0 !important; height: 44px !important; }
+  .ar-obj-qr .ar-obj-art { width: 42px !important; padding: 2px !important; }
+  .ar-obj-qr .ar-obj-art svg { width: 34px !important; height: 34px !important; }
+  .ar-obj-qr .ar-obj-body { padding: 2px 6px !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; }
+  .ar-obj-qr .ar-obj-kicker { display: none !important; }
+  .ar-obj-qr .ar-obj-val { font-size: 13.5px !important; white-space: nowrap !important; }
+  .ar-obj-qr .ar-obj-pill { font-size: 10px !important; padding: 1px 4px !important; }
+  .ar-obj-qr .ar-obj-sub { display: none !important; }
+}
 </style>
 <!--/fa33-identity-->
 </head>
@@ -9236,11 +9295,19 @@ html.faa-on #faa .shell-foot {
 /* Arrival Round 2 Frame & Slim Scrollable Phone Tabs runtime (app33) */
 (function(){
 'use strict';
+function syncOneBadge(b){
+  var t = (b.textContent || '').trim();
+  var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
+  b.classList.toggle('ar-badge-zero', isZero);
+}
 function cleanZeroBadges(){
   document.querySelectorAll('#faa nav.faa-nav .fa31-badge, #faa nav.faa-nav .b, #faa nav.faa-nav .badge, #faa nav.faa-nav .cnt, #faa .fa31-tabs .fa31-badge, #faa .fa31-trays .fa31-badge, nav#tabs .fa31-badge').forEach(function(b){
-    var t = (b.textContent || '').trim();
-    var isZero = (!t || t === '0' || b.hidden || b.getAttribute('aria-hidden') === 'true');
-    b.classList.toggle('ar-badge-zero', isZero);
+    syncOneBadge(b);
+    if (!b.dataset.arBadgeObs && typeof MutationObserver !== 'undefined'){
+      b.dataset.arBadgeObs = '1';
+      var obs = new MutationObserver(function(){ syncOneBadge(b); });
+      obs.observe(b, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-hidden', 'data-n'] });
+    }
   });
   // Hide duplicate tab buttons in composite strips
   document.querySelectorAll('#faa .fa31-tabs, #faa .fa31-trays, #faa .fa31-rack, #faa .fa31-shelf, #faa nav.faa-nav').forEach(function(strip){
@@ -9276,8 +9343,14 @@ function syncTabs(){
     var visBtns = Array.prototype.slice.call(nav.querySelectorAll('button')).filter(function(b){ return !b.classList.contains('ar-dup-tab') && b.offsetParent !== null; });
     var active = visBtns.find(function(b){ return b.getAttribute('aria-current') === 'page' || b.getAttribute('aria-selected') === 'true' || b.classList.contains('on') || b.classList.contains('active') || b.classList.contains('is-on'); });
     if (active && scrollable && window.innerWidth <= 959){
+      // Horizontal scroll ONLY — NEVER call scrollIntoView() which yanks vertical window scroll!
       if (visBtns.indexOf(active) === 0) nav.scrollLeft = 0;
-      else { try { active.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch(e){} }
+      else {
+        var left = active.offsetLeft - 12;
+        if (left < nav.scrollLeft || (active.offsetLeft + active.offsetWidth) > (nav.scrollLeft + nav.clientWidth)) {
+          nav.scrollLeft = Math.max(0, left);
+        }
+      }
     }
   }
 }
