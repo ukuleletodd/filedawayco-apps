@@ -10606,5 +10606,45 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 <style id="fa43-hidden-fix">
 [hidden]{display:none!important}
 </style>
+
+<script id="fa44-chip-counts">
+/* app44: every filter chip row shows how many items it would show, e.g. "Overdue (2)". Counts are read from the same "Showing X of Y" line the list already prints, by trying each chip for an instant and putting the original one back (no repaint in between). */
+(function(){
+  var PAIRS = [[".chips:has([data-fltemp])", "#fa31RecCount"]];
+  var busy = false, timer = 0, cache = {};
+  function q(s){ try { return document.querySelector(s); } catch(e){ return null; } }
+  function vis(e){ return !!(e && e.getClientRects().length); }
+  function isOn(b){ return b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; }
+  function shown(c){ var m = /Showing\s+(\d+)\s+of/i.exec(c.textContent || ''); return m ? +m[1] : null; }
+  function keyOf(b){ var a = b.attributes, k = ''; for (var i = 0; i < a.length; i++) if (/^data-/.test(a[i].name)) { k = a[i].name + '=' + a[i].value; break; } return k || ('t:' + base(b)); }
+  function base(b){ var c = b.cloneNode(true), n = c.querySelector('.fa44-n'); if (n) n.remove(); return (c.textContent || '').trim(); }
+  function decorate(g, id){ var m = cache[id] || {}; [].forEach.call(g.children, function(b){ if (b.tagName !== 'BUTTON') return; var k = keyOf(b), v = m[k], n = b.querySelector('.fa44-n'); if (v == null) return; if (n) { if (n.textContent !== ' (' + v + ')') n.textContent = ' (' + v + ')'; } else { n = document.createElement('span'); n.className = 'fa44-n'; n.textContent = ' (' + v + ')'; b.appendChild(n); } }); }
+  function run(){
+    if (busy) return; busy = true; var act = document.activeElement, st = window.scrollY;
+    try {
+      PAIRS.forEach(function(p){
+        var g = q(p[0]), c = q(p[1]), id = p[0]; if (!g || !c || !vis(g)) return;
+        var btns = [].filter.call(g.children, function(b){ return b.tagName === 'BUTTON'; }); if (btns.length < 2) return;
+        var on = btns.filter(isOn)[0]; if (!on) return; var onKey = keyOf(on), keys = btns.map(keyOf), res = {}, ok = true;
+        keys.forEach(function(k, i){ if (!ok) return; var cur = q(p[0]); if (!cur) { ok = false; return; } var tgt = [].filter.call(cur.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === k; })[0]; if (!tgt) { ok = false; return; } tgt.click(); var v = shown(q(p[1]) || c); if (v == null) ok = false; else res[k] = v; });
+        var cur2 = q(p[0]); if (cur2) { var back = [].filter.call(cur2.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === onKey; })[0]; if (back && !isOn(back)) back.click(); }
+        if (ok) { cache[id] = res; var gg = q(p[0]); if (gg) decorate(gg, id); }
+      });
+    } catch(e) {}
+    try { if (act && act.focus && document.contains(act)) act.focus({ preventScroll: true }); window.scrollTo(0, st); } catch(e) {}
+    busy = false;
+  }
+  function soon(){ if (busy) return; clearTimeout(timer); timer = setTimeout(run, 320); }
+  function redecorate(){ if (busy) return; PAIRS.forEach(function(p){ var g = q(p[0]); if (g && cache[p[0]]) decorate(g, p[0]); }); }
+  var mo = new MutationObserver(function(){ if (busy) return; redecorate(); soon(); });
+  function wire(){ PAIRS.forEach(function(p){ [q(p[0]), q(p[1])].forEach(function(e){ if (e && !e.__fa44mo) { e.__fa44mo = 1; mo.observe(e, { childList: true, subtree: true, characterData: true }); } }); }); }
+  function tick(){ wire(); soon(); }
+  document.addEventListener('click', function(){ setTimeout(tick, 60); }, true);
+  document.addEventListener('input', function(){ setTimeout(tick, 60); }, true);
+  window.addEventListener('hashchange', tick);
+  setTimeout(tick, 600); setTimeout(tick, 1600);
+})();
+</script>
+<style id="fa44-chip-counts-css">.fa31-chips button .fa44-n,.chips button .fa44-n,.pill-row button .fa44-n,.inv-pills button .fa44-n{font-weight:inherit;opacity:.85;white-space:nowrap}</style>
 </body>
 </html>
