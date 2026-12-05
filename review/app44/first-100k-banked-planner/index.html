@@ -6876,7 +6876,7 @@ function paces(p, fmt, deps){
   var h1 = tooEarly ? 'too early to estimate a finish date' : (p.monthsLeft != null ? fmtHorizon36(p.monthsLeft) : '');
   var h2 = tooEarly ? 'needs 2+ weeks of deposits to estimate' : (p.monthsLeft3 != null ? fmtHorizon36(p.monthsLeft3) : '');
   var c1 = '<div class="pace" data-pace="28" data-v="' + p.perMonth.toFixed(2) + '"><span class="k">Last 28 days</span><b class="v">' + esc(fmt(p.perMonth)) + '<small>/month</small></b><span class="d">' + (p.perMonth > 0 ? esc(fmt(p.recent28)) + ' banked' + (h1 ? ' · ' + h1 : '') : 'Nothing banked in the last 28 days') + '</span></div>';
-  var c2 = '<div class="pace" data-pace="91" data-v="' + p.perMonth3.toFixed(2) + '"><span class="k">3-month average</span><b class="v">' + esc(fmt(p.perMonth3)) + '<small>/month</small></b><span class="d">' + esc(fmt(p.recent91)) + ' banked in 91 days' + (h2 ? ' · ' + h2 : '') + '</span></div>';
+  var c2 = '<div class="pace" data-pace="91" data-v="' + p.perMonth3.toFixed(2) + '"><span class="k">3-month average</span><b class="v">' + esc(fmt(p.perMonth3)) + '<small>/month</small></b><span class="d">' + ((p.banked != null && Math.abs(p.recent91 - p.banked) < 0.5) ? 'Everything so far was banked in 91 days' : esc(fmt(p.recent91)) + ' banked in 91 days') + (h2 ? ' · ' + h2 : '') + '</span></div>';
   var note = '';
   if (tooEarly) note = 'Only ' + posN + ' deposit' + (posN === 1 ? '' : 's') + ' logged so far' + (p.span3 > 0 ? (' (spanning ' + p.span3 + ' day' + (p.span3 === 1 ? '' : 's') + ')') : '') + ', so it is too early to project a finish date. Add a couple of weeks of deposits for a realistic timeline.';
   else if (p.span3 > 0 && p.span3 < 91) note = 'Your log goes back ' + p.span3 + ' days, so the 3-month average will settle as you add more.';
@@ -7319,7 +7319,7 @@ function boot(){
 /* app32 UI Pattern Wins (L1/L2, L3, L4/L5, L6, L10, L11) in Arrival Grammar — niche-specific per app */
 (function(){
 'use strict';
-var CFG = {"spot": "#4E1525", "verdict": {"kicker": "PASSBOOK PACE VERDICT", "title": "Next rung ($15,000) \u2014 $2,600 to go", "big": "$12,400 \u00b7 12.4%", "band": "ON PACE (3-MO AVG)", "attn": false, "why": "3-month smoothed average is $4,133/mo (about 21.2 months to $100K); last 28 days is $1,300/mo (67.4 mo). Estimates, not a promise."}, "pace": {"title": "3-Month Smoothed Passbook Pace Line", "yTop": "$100K", "yBot": "$0", "xLabels": ["Oct", "Nov", "+6m", "+12m", "+21m"], "targetPts": [[45, 118], [110, 108], [185, 82], [265, 52], [340, 20]], "actualPts": [[45, 112], [110, 104]], "todayX": 110, "todayY": 104, "todayLbl": "$12.4K", "foot": "Dashed = 3-month smoothed trajectory \u00b7 Solid = banked to date. At your current pace; estimate, not a promise."}, "history": {"title": "Passbook Stamped Deposit Weeks", "kicker": "PASSBOOK HISTORY", "cells": [{"k": "Nov 29 \u00b7 Cost cut", "v": "+$280", "st": "STAMPED"}, {"k": "Nov 20 \u00b7 Payday", "v": "+$320", "st": "STAMPED"}, {"k": "Nov 13 \u00b7 Extra work", "v": "+$280", "st": "STAMPED"}, {"k": "Nov 06 \u00b7 Payday", "v": "+$320", "st": "STAMPED"}, {"k": "Oct 26 \u00b7 Rung 2", "v": "+$2,000", "st": "RUNG 2"}]}, "start": {"title": "Start Here \u2014 Open Your Passbook (3 steps)", "steps": ["Clear Maya\u2019s sample passbook lines to start with your own balance.", "Log your current savings total or import a bank CSV.", "Record each week\u2019s deposit to stamp rungs up the $100K ladder."]}, "empty": "Your passbook has no deposit lines yet. Tap \"Add a deposit\" to stamp your opening balance."};
+var CFG = {"spot": "#4E1525", "verdict": {"kicker": "PASSBOOK PACE VERDICT", "title": "Next rung ($15,000) \u2014 $2,600 to go", "big": "12.4% banked", "band": "ON PACE (3-MO AVG)", "attn": false, "why": "3-month smoothed average is $4,133/mo (about 21.2 months to $100K); last 28 days is $1,300/mo (67.4 mo). Estimates, not a promise."}, "pace": {"title": "3-Month Smoothed Passbook Pace Line", "yTop": "$100K", "yBot": "$0", "xLabels": ["Oct", "Nov", "+6m", "+12m", "+21m"], "targetPts": [[45, 118], [110, 108], [185, 82], [265, 52], [340, 20]], "actualPts": [[45, 112], [110, 104]], "todayX": 110, "todayY": 104, "todayLbl": "$12.4K", "foot": "Dashed = 3-month smoothed trajectory \u00b7 Solid = banked to date. At your current pace; estimate, not a promise."}, "history": {"title": "Passbook Stamped Deposit Weeks", "kicker": "PASSBOOK HISTORY", "cells": [{"k": "Nov 29 \u00b7 Cost cut", "v": "+$280", "st": "STAMPED"}, {"k": "Nov 20 \u00b7 Payday", "v": "+$320", "st": "STAMPED"}, {"k": "Nov 13 \u00b7 Extra work", "v": "Same as Nov 29", "st": "STAMPED"}, {"k": "Nov 06 \u00b7 Payday", "v": "+$320", "st": "STAMPED"}, {"k": "Oct 26 \u00b7 Rung 2", "v": "+$2,000", "st": "RUNG 2"}]}, "start": {"title": "Start Here \u2014 Open Your Passbook (3 steps)", "steps": ["Clear Maya\u2019s sample passbook lines to start with your own balance.", "Log your current savings total or import a bank CSV.", "Record each week\u2019s deposit to stamp rungs up the $100K ladder."]}, "empty": "Your passbook has no deposit lines yet. Tap \"Add a deposit\" to stamp your opening balance."};
 var SLUG = "first-100k-banked-planner";
 var KEY_START = 'fa32_start_' + SLUG;
 var KEY_QUEUE = 'fa32_queue_' + SLUG;
@@ -7962,10 +7962,10 @@ function sync100K(){
 
   var pctStr = Number(p.pct||0).toFixed(1) + '%';
   var toNext = Math.max(0, (p.nextBox||5000) - (p.banked||0));
-  fa34SetObj({
-    val: fa34Fmt0(p.banked),
-    pill: pctStr + ' of ' + fa34Fmt0(p.target||100000),
-    sub: 'Next milestone ' + fa34Fmt0(p.nextBox||5000) + ': ' + fa34Fmt0(toNext) + ' to go',
+  fa34SetObj({ /* app44: the hero names the next rung; the banked total, % and to-go figures are printed once each by the page itself */
+    val: fa34Fmt0(p.nextBox||5000),
+    pill: 'next rung',
+    sub: 'Goal ' + fa34Fmt0(p.target||100000) + ' in rungs of ' + fa34Fmt0(p.step||5000),
     attn: false
   });
   var posDeps = deps.filter(function(d){ return (Number(d && d.amount) || 0) > 0; });
@@ -7978,16 +7978,18 @@ function sync100K(){
   fa34SetVerdict({
     kicker: 'PASSBOOK PACE VERDICT',
     title: 'Next rung (' + fa34Fmt0(p.nextBox||5000) + ') \u2014 ' + fa34Fmt0(toNext) + ' to go',
-    big: fa34Fmt0(p.banked) + ' \u00b7 ' + pctStr,
+    big: pctStr + ' banked', /* app44: the dollar figure is shown once in the object hero */
     band: paceBand,
     attn: false,
     why: whyV
   });
 
   var recent = deps.slice().sort(function(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }).slice(0, 3);
+  var seenAmt = {}; /* app44: a repeated amount reads like a ditto mark instead of printing the same figure again */
   fa34SetHistory('PASSBOOK HISTORY', 'Passbook Stamped Deposit Weeks', recent.map(function(d){
-    var a = Number(d.amount)||0;
-    return { k: fa34DateShort(d.date) + ' \u00b7 ' + (d.note || (a >= 0 ? 'Deposit' : 'Withdrawal')), v: (a >= 0 ? '+' : '-') + fa34Fmt0(Math.abs(a)), st: 'STAMPED' };
+    var a = Number(d.amount)||0, key = String(a), v = (a >= 0 ? '+' : '-') + fa34Fmt0(Math.abs(a));
+    if (seenAmt[key]) v = 'Same as ' + seenAmt[key]; else seenAmt[key] = fa34DateShort(d.date);
+    return { k: fa34DateShort(d.date) + ' \u00b7 ' + (d.note || (a >= 0 ? 'Deposit' : 'Withdrawal')), v: v, st: 'STAMPED' };
   }));
 }
 fa34WireLifecycle(sync100K);

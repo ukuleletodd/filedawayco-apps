@@ -6579,7 +6579,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); el
       ['Standard deduction', 'Single ' + d$(R.std.Single) + ' · Married filing jointly ' + d$(R.std['Married filing jointly']) + ' · Head of household ' + d$(R.std['Head of household']) + ' · Married filing separately ' + d$(R.std['Married filing separately']), 'IRS Rev. Proc. ' + (yr === 2026 ? '2025-32' : '2026-35'), yr === 2026 ? U.rp25 : U.rp26, 1],
       ['20% small-business deduction (QBI) income limits', 'Starts to shrink above ' + d$(R.qbiThr.Single) + ' (' + d$(R.qbiThr['Married filing jointly']) + ' joint, ' + d$(R.qbiThr['Married filing separately']) + ' separate), fully limited at ' + d$(R.qbiEnd.Single) + ' (' + d$(R.qbiEnd['Married filing jointly']) + ' joint)', 'IRS Rev. Proc. ' + (yr === 2026 ? '2025-32' : '2026-35'), yr === 2026 ? U.rp25 : U.rp26, 1],
       ['QBI minimum deduction', d$(R.qbiMinDed) + ' when your business income is at least ' + d$(R.qbiMinQBI), 'IRS Rev. Proc. ' + (yr === 2026 ? '2025-32' : '2026-35'), yr === 2026 ? U.rp25 : U.rp26, 1],
-      ['Social Security wage base', d$(R.ssBase) + ' (12.4% Social Security stops above this)', 'SSA contribution and benefit base', U.ssa, 1],
+      ['Social Security wage base', d$(R.ssBase) + ' (Social Security tax stops above this)', 'SSA contribution and benefit base', U.ssa, 1],
       ['Self-employment tax', (R.seFactor * 100).toFixed(2) + '% of profit × (12.4% + 2.9%)', yr === 2026 ? 'IRS 2026 Form 1040-ES worksheet' : 'SSA (12.4% and 2.9% for 2027); the 92.35% factor is set by law', yr === 2026 ? U.es : U.ssa, yr === 2026 ? 1 : 2],
       ['Extra Medicare tax', '0.9% over ' + d$(R.addlThr.Single) + ' (' + d$(R.addlThr['Married filing jointly']) + ' joint, ' + d$(R.addlThr['Married filing separately']) + ' separate)', 'Set by law, not indexed (Form 8959)', U.p505, 2],
       ['Safe minimum rules', '90% of this year, or 100% of last year (110% if last year’s AGI was over $150,000, $75,000 if married filing separately); no payments needed under $1,000 owed', yr === 2026 ? 'IRS 2026 Form 1040-ES' : 'Same rules in the 2026 Form 1040-ES; the 2027 form is not out yet', U.es, yr === 2026 ? 1 : 2],
@@ -6889,7 +6889,7 @@ html.fa31-empty #faa .faa-cta{order:-4}
   }
   /* the sums behind the two per-payment figures, from compute()'s own fields */
   function recon(r){ if (!r || !(r.totalTax > 0.5)) return null;
-    var T = m0(r.totalTax), w = r.withholding > 0.5, full = T + (w ? ' − ' + m0(r.withholding) + ' withheld = ' + m0(r.estNeeded) : '') + ' ÷ 4 = ' + m0(r.fullQ);
+    var T = m0(r.totalTax), w = r.withholding > 0.5, full = (w ? T + ' − ' + m0(r.withholding) + ' withheld = ' + m0(r.estNeeded) : 'whole-year tax') + ' ÷ 4 = ' + m0(r.fullQ);
     if (r.underMin) return { safe: 'Safe minimum: $0. Under $1,000 is owed for the year' + (w ? ' after withholding' : '') + ', so quarterly payments are generally optional.', full: 'Full estimate: ' + full };
     var prior = r.safePriorAmt != null && r.safePriorAmt <= r.safeCurrent;
     var safe = (prior ? Math.round(r.priorMult * 100) + '% of last year’s tax = ' + m0(r.safePriorAmt) : '90% of ' + T + ' = ' + m0(r.safeCurrent)) + (w ? ' − ' + m0(r.withholding) + ' withheld = ' + m0(r.requiredPlan) : '') + ' ÷ 4 = ' + m0(r.safeQ);
@@ -7386,7 +7386,7 @@ html.fa31-empty #faa .faa-cta{order:-4}
 /* app32 UI Pattern Wins (L1/L2, L3, L4/L5, L6, L10, L11) in Arrival Grammar — niche-specific per app */
 (function(){
 'use strict';
-var CFG = {"spot": "#1D5A42", "verdict": {"kicker": "NEXT VOUCHER VERDICT", "title": "Q4 due Jan 15, 2027 \u00b7 Safe minimum $2,661", "big": "$2,661 \u00b7 Due in 45d", "band": "COVERED +$454.85", "attn": false, "why": "Unassigned tax reserve: $0 left to assign ($3,500 set aside covers $2,545.15 still needed). Estimate, not tax advice."}, "l8": "Like-for-like: Q4 income logged so far tracks on pace with Q3 at the same point in the quarter.", "slices": {"title": "IRS 1040-ES Voucher Schedule", "cols": [{"h": "Due next", "items": [["Q4 Voucher 4 of 4", "Jan 15 \u00b7 45d", true]]}, {"h": "Set-aside check", "items": [["Reserve cushion", "$454.85 spare", false], ["Unassigned income", "$0 unassigned", false]]}, {"h": "Paid earlier", "items": [["Q1\u2013Q3 vouchers", "Paid / Covered", false]]}]}, "start": {"title": "Start Here \u2014 Your 1040-ES Binder (3 steps)", "steps": ["Enter your estimated 2026 profit and filing status in \"Your numbers\".", "Check your safe minimum vs full estimate on Voucher 4.", "Record each IRS Direct Pay confirmation number under Payments."]}, "empty": "No 1099 income or write-off lines logged yet. Open \"Your numbers\" to set your estimate."};
+var CFG = {"spot": "#1D5A42", "verdict": {"kicker": "NEXT VOUCHER VERDICT", "title": "Q4 due Jan 15, 2027 \u00b7 IRS Direct Pay voucher", "big": "Due in 45d \u00b7 reserve covers it", "band": "COVERED +$454.85", "attn": false, "why": "Unassigned tax reserve: $0 left to assign (your set-aside covers what is still needed). Estimate, not tax advice."}, "l8": "Like-for-like: Q4 income logged so far tracks on pace with Q3 at the same point in the quarter.", "slices": {"title": "IRS 1040-ES Voucher Schedule", "cols": [{"h": "Due next", "items": [["Q4 Voucher 4 of 4", "Jan 15 \u00b7 45d", true]]}, {"h": "Set-aside check", "items": [["Reserve cushion", "$454.85 spare", false], ["Unassigned income", "$0 unassigned", false]]}, {"h": "Paid earlier", "items": [["Q1\u2013Q3 vouchers", "Paid / Covered", false]]}]}, "start": {"title": "Start Here \u2014 Your 1040-ES Binder (3 steps)", "steps": ["Enter your estimated 2026 profit and filing status in \"Your numbers\".", "Check your safe minimum vs full estimate on Voucher 4.", "Record each IRS Direct Pay confirmation number under Payments."]}, "empty": "No 1099 income or write-off lines logged yet. Open \"Your numbers\" to set your estimate."};
 var SLUG = "1099-quarterly-tax-planner";
 var KEY_START = 'fa32_start_' + SLUG;
 var KEY_QUEUE = 'fa32_queue_' + SLUG;
@@ -8084,9 +8084,9 @@ function sync1099SingleTruth(){
   } else if (covered){
     band = inSuite ? ('COVERED +' + fa34Fmt2(gap)) : 'RESERVE COVERS IT';
     attn = false;
-    why = 'Your ' + fa34Fmt2(bal) + ' tax savings cover the ' + fa34Fmt2(need) + ' still to be paid to the IRS by ' + dueDate +
+    why = 'Your ' + fa34Fmt2(bal) + ' tax savings cover what is still to be paid to the IRS by ' + dueDate +
       (gap > 0.005 ? (' (' + fa34Fmt2(gap) + ' to spare above your ' + fa34Fmt2(buf) + ' cushion)') : '') +
-      (ahead > 0.01 ? ('; equal safe minimum is ' + fa34Fmt0(share) + ' minus ' + fa34Fmt2(ahead) + ' paid ahead') : '') +
+      (ahead > 0.01 ? ('; ' + fa34Fmt2(ahead) + ' is already paid ahead') : '') +
       '. Estimate, not tax advice.';
   } else if (bal >= need - 0.005){
     band = 'COVERED (CUSHION LOW)';
@@ -8099,14 +8099,14 @@ function sync1099SingleTruth(){
     why = 'Still needed for IRS by ' + dueDate + ': ' + fa34Fmt2(need) + ' (equal share ' + fa34Fmt0(share) + '). You have ' + fa34Fmt2(bal) + ' set aside \u2014 ' + fa34Fmt2(shortAmt) + ' more needed before the deadline. Estimate, not tax advice.';
   }
 
-  var title = 'Q' + (nx.q||4) + ' due ' + dueDate + ' \u00b7 Still needed ' + fa34Fmt2(need) + ' (equal share ' + fa34Fmt0(share) + ')';
+  var title = 'Q' + (nx.q||4) + ' due ' + dueDate + ' \u00b7 IRS Direct Pay voucher'; /* app44: the amounts live in the big line, not repeated here */
   var big = fa34Fmt0(share) + ' \u00b7 ' + dayLabel;
   if (Math.abs(need - share) > 1 && need > 0){
     big = fa34Fmt2(need) + ' to pay \u00b7 ' + dayLabel;
   }
 
   fa34SetObj({
-    val: fa34Fmt0(share),
+    val: 'Q' + (nx.q||4) + ' voucher', /* app44: the voucher on the page prints the amount */
     pill: dayLabel,
     sub: (covered ? ('Covered: ' + fa34Fmt2(bal) + ' saved vs ' + fa34Fmt2(need) + ' still to pay IRS') : ('Still to pay IRS: ' + fa34Fmt2(need) + ' \u00b7 ' + fa34Fmt2(bal) + ' set aside')),
     attn: attn
@@ -8138,7 +8138,7 @@ function sync1099SingleTruth(){
     ] },
     { h: 'Set-aside check', items: [
       ['Tax savings (' + fa34Fmt2(bal) + ')', spareChip, !covered && need > 0],
-      ['2026 federal estimate', fa34Fmt0(comp.totalTax), false]
+      ['Full estimate per quarter', fa34Fmt0(comp.totalTax / 4), false]
     ] }
   ]);
 }

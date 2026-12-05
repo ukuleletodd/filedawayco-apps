@@ -6842,7 +6842,7 @@ if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', function(
 /* app32 UI Pattern Wins (L1/L2, L3, L4/L5, L6, L10, L11) in Arrival Grammar — niche-specific per app */
 (function(){
 'use strict';
-var CFG = {"spot": "#2E3B7A", "verdict": {"kicker": "TIME-CARD RATE VERDICT", "title": "True rate $24.00/hr after 2.00h unpaid time (vs $30.00 paid hr)", "big": "$24.00/hr \u00b7 $240 net", "band": "2.00H UNPAID = -$6/HR", "attn": false, "why": "Three-up check: $30.00/paid hr \u00b7 2.00h unpaid \u00b7 $240.00 take-home. Taxes deferred to Tips & Overtime sibling."}, "history": {"title": "Punched Time-Card Wall", "kicker": "SHIFT STUBS", "cells": [{"k": "Sat Nov 28 \u00b7 Dinner", "v": "$24.00/hr", "st": "8H+2H UNPAID"}, {"k": "Take-home net", "v": "$240.00", "st": "AFTER TIP-OUT"}, {"k": "Per paid hour", "v": "$30.00/hr", "st": "GROSS RATE"}]}, "start": {"title": "Start Here \u2014 Punch Your Time Card (3 steps)", "steps": ["Set your tip-out percentages once (busser, bar, expo).", "Punch in tonight\u2019s hours, tips and unpaid side-work/commute.", "Check your Shift log to compare which nights actually pay best."]}, "empty": "No shifts punched on your time card yet. Tap \"Punch in a shift\" to see your real hourly rate."};
+var CFG = {"spot": "#2E3B7A", "verdict": {"kicker": "TIME-CARD RATE VERDICT", "title": "True rate $24.00/hr after 2.00h unpaid time (vs $30.00 paid hr)", "big": "$24.00/hr true rate", "band": "2.00H UNPAID = -$6/HR", "attn": false, "why": "Three-up check: $30.00/paid hr \u00b7 2.00h unpaid, after tip-out. Taxes deferred to Tips & Overtime sibling."}, "history": {"title": "Punched Time-Card Wall", "kicker": "SHIFT STUBS", "cells": [{"k": "Sat Nov 28 \u00b7 Dinner", "v": "$24.00/hr", "st": "8H+2H UNPAID"}, {"k": "Hours on the clock", "v": "10.00h", "st": "8.0H PAID + 2.00H UNPAID"}, {"k": "Per paid hour", "v": "$30.00/hr", "st": "GROSS RATE"}]}, "start": {"title": "Start Here \u2014 Punch Your Time Card (3 steps)", "steps": ["Set your tip-out percentages once (busser, bar, expo).", "Punch in tonight\u2019s hours, tips and unpaid side-work/commute.", "Check your Shift log to compare which nights actually pay best."]}, "empty": "No shifts punched on your time card yet. Tap \"Punch in a shift\" to see your real hourly rate."};
 var SLUG = "true-hourly";
 var KEY_START = 'fa32_start_' + SLUG;
 var KEY_QUEUE = 'fa32_queue_' + SLUG;
@@ -7448,18 +7448,18 @@ function syncTrueHourlyV34(){
   var unH = ((Number(info.un)||0) / 60).toFixed(2);
   var diffHr = Math.max(0, (Number(info.ph)||0) - (Number(info.th)||0));
   var band = Number(info.un) > 0 ? (unH + 'H UNPAID = -' + fa34Fmt2(diffHr) + '/HR') : 'NO UNPAID TIME';
-  fa34SetObj({ val: th, pill: unH + 'h unpaid', sub: 'Take-home ' + fa34Fmt2(info.take) + ' across ' + Number(info.all||info.hrs).toFixed(2) + ' total hrs', attn: false });
+  fa34SetObj({ val: th, pill: unH + 'h unpaid', sub: 'Across ' + Number(info.all||info.hrs).toFixed(2) + ' total hrs, after tip-out', attn: false });
   fa34SetVerdict({
     kicker: 'TIME-CARD RATE VERDICT',
     title: 'True rate ' + th + ' after ' + unH + 'h unpaid time (vs ' + ph + ' paid hr)',
-    big: th + ' \u00b7 ' + fa34Fmt2(info.take) + ' net',
+    big: th + ' true rate', /* app44: take-home is shown once in the shift summary */
     band: band,
     attn: false,
-    why: 'Three-up check: ' + ph + ' paid hr \u2192 ' + th + ' true hr across ' + Number(info.hrs||0).toFixed(2) + 'h paid + ' + unH + 'h unpaid (' + fa34Fmt2(info.take) + ' take-home).'
+    why: 'Three-up check: ' + ph + ' paid hr \u2192 ' + th + ' true hr across ' + Number(info.hrs||0).toFixed(2) + 'h paid + ' + unH + 'h unpaid, after tip-out.'
   });
   fa34SetHistory('SHIFT STUBS', 'Punched Time-Card Wall', [
     { k: (info.date ? fa34DateShort(info.date) : 'Latest') + (info.type ? (' \u00b7 ' + info.type) : ''), v: th, st: Number(info.hrs||0).toFixed(1) + 'H+' + unH + 'H' },
-    { k: 'Take-home net', v: fa34Fmt2(info.take), st: 'AFTER TIP-OUT' },
+    { k: 'Hours on the clock', v: Number(info.all||info.hrs).toFixed(2) + 'h', st: Number(info.hrs||0).toFixed(1) + 'H PAID + ' + unH + 'H UNPAID' },
     { k: 'Per paid hour', v: ph, st: 'BEFORE UNPAID' }
   ]);
 }

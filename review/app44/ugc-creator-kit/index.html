@@ -7520,7 +7520,7 @@ var k = 0; (function wait(){ if (!boot() && ++k < 400) setTimeout(wait, 15); })(
 /* app32 UI Pattern Wins (L1/L2, L3, L4/L5, L6, L10, L11) in Arrival Grammar — niche-specific per app */
 (function(){
 'use strict';
-var CFG = {"spot": "#8C2D59", "verdict": {"kicker": "STUDIO SLATE VERDICT", "title": "2 brand items need action \u2014 Usage ends in 10d \u00b7 Invoice 3d late", "big": "$1,953 quote", "band": "2 NEED ACTION", "attn": true, "why": "Glow Theory Skincare paid-usage window ends in 10 days ($780 renewal value) and INV-101 is 3 days past due."}, "queue": {"title": "Inbound Inquiry & Renewal Triage", "kicker": "CALL SHEET QUEUE", "verbs": ["Send quote", "Later"], "doneMsg": "All caught up \u2014 every brand inquiry and rights window handled.", "items": [{"id": "ug1", "name": "Glow Theory Skincare \u2014 Usage Renewal ($780)", "meta": "Paid ads window ends in 10 days"}, {"id": "ug2", "name": "Glow Theory Skincare \u2014 INV-101 ($1,953)", "meta": "Invoice 3 days past due \u00b7 Follow up"}]}, "slices": {"title": "Usage-Rights & Deliverable Windows", "cols": [{"h": "Ending soon", "items": [["Glow Theory ads", "Ends in 10d", true]]}, {"h": "Overdue pay", "items": [["INV-101 balance", "3d late", true]]}, {"h": "Later windows", "items": [["Northwind Coffee", "Active", false]]}]}, "start": {"title": "Start Here \u2014 Your Creator Slate (3 steps)", "steps": ["Set your base deliverable rates in \"Rate card\".", "Price your next brand inquiry in Quote with deposit and tax set-aside.", "Log usage end dates so renewal offers surface before rights expire."]}, "empty": "Nothing on this call sheet yet. Open Quote or Deals to price your first brand deal."};
+var CFG = {"spot": "#8C2D59", "verdict": {"kicker": "STUDIO SLATE VERDICT", "title": "2 brand items need action \u2014 Usage ends in 10d \u00b7 Invoice 3d late", "big": "Act on 2 items", "band": "2 NEED ACTION", "attn": true, "why": "Glow Theory Skincare paid-usage window ends in 10 days and INV-101 is 3 days past due."}, "queue": {"title": "Inbound Inquiry & Renewal Triage", "kicker": "CALL SHEET QUEUE", "verbs": ["Send quote", "Later"], "doneMsg": "All caught up \u2014 every brand inquiry and rights window handled.", "items": [{"id": "ug1", "name": "Glow Theory Skincare \u2014 Usage Renewal ($780)", "meta": "Paid ads window ends in 10 days"}, {"id": "ug2", "name": "Glow Theory Skincare \u2014 INV-101 ($1,953)", "meta": "Invoice 3 days past due \u00b7 Follow up"}]}, "slices": {"title": "Usage-Rights & Deliverable Windows", "cols": [{"h": "Ending soon", "items": [["Glow Theory ads", "Ends in 10d", true]]}, {"h": "Overdue pay", "items": [["INV-101 balance", "3d late", true]]}, {"h": "Later windows", "items": [["Northwind Coffee", "Active", false]]}]}, "start": {"title": "Start Here \u2014 Your Creator Slate (3 steps)", "steps": ["Set your base deliverable rates in \"Rate card\".", "Price your next brand inquiry in Quote with deposit and tax set-aside.", "Log usage end dates so renewal offers surface before rights expire."]}, "empty": "Nothing on this call sheet yet. Open Quote or Deals to price your first brand deal."};
 var SLUG = "ugc-creator-kit";
 var KEY_START = 'fa32_start_' + SLUG;
 var KEY_QUEUE = 'fa32_queue_' + SLUG;
@@ -8121,7 +8121,10 @@ function getDef(){ try { return JSON.parse(localStorage.getItem(DEF_KEY) || '{}'
 function setDef(o){ try { localStorage.setItem(DEF_KEY, JSON.stringify(o)); } catch(e){} }
 function itemKey(ln){ return (ln.kind||'') + '|' + (ln.brand||'') + '|' + (ln.more||''); }
 
+/* app44: the amounts already sit in the alert list and the cards; the verdict and queue do not print them a third time */
+function fa44StripAmt(s){ return String(s == null ? '' : s).replace(/\s*\u00b7?\s*(?:renewal\s+)?\$[\d,]+(?:\.\d+)?/gi, '').replace(/^\s*[\u00b7,]\s*/, '').trim(); }
 function syncUGC(){
+  try { document.querySelectorAll('#fa31Alert li .m').forEach(function(m){ var t = fa44StripAmt(m.textContent); if (t !== m.textContent) m.textContent = t; }); } catch(e){}
   if (!window.__UGC31 || !window.__UGC31.attnLines) return;
   var st = {}; try { st = JSON.parse(localStorage.getItem('fac_ugc_kit_2026_v1') || '{}') || {}; } catch(e){}
   var deals = st.deals || [];
@@ -8179,11 +8182,11 @@ function syncUGC(){
     fa34SetVerdict({
       kicker: 'STUDIO SLATE VERDICT',
       title: cnt > 0 ? (cnt + ' brand item' + (cnt===1?' needs':'s need') + ' action \u2014 ' + summary) : ('All caught up \u00b7 ' + deals.length + ' deal' + (deals.length===1?'':'s') + ' tracked'),
-      big: quoteBig + ' quote',
+      big: cnt > 0 ? ('Act on ' + cnt + (cnt===1?' item':' items')) : 'All clear',
       band: cnt > 0 ? (cnt + ' NEED ACTION') : 'ALL CLEAR',
       attn: cnt > 0,
       why: cnt > 0
-        ? (active.map(function(ln){ return ln.brand + ': ' + ln.what + ' (' + ln.more + ')'; }).join('; ') + '.')
+        ? (active.map(function(ln){ var mo = fa44StripAmt(ln.more); return ln.brand + ': ' + ln.what + (mo ? ' (' + mo + ')' : ''); }).join('; ') + '.')
         : (deferred.length ? (deferred.length + ' item' + (deferred.length===1?'':'s') + ' deferred to later (tap Undo in Call Sheet Queue to restore).') : 'No expiring usage windows or overdue invoices right now.')
     });
   }
@@ -8208,7 +8211,7 @@ function syncUGC(){
           html += '<div class="ar-q-list">' + allLines.map(function(ln){
             var k = itemKey(ln), isDone = !!def[k];
             return '<div class="ar-q-item' + (isDone ? ' is-done' : '') + '">' +
-              '<div class="ar-q-meta"><b>' + fa34Esc(ln.brand + ' \u2014 ' + ln.what) + '</b><small>' + fa34Esc(ln.more) + '</small></div>' +
+              '<div class="ar-q-meta"><b>' + fa34Esc(ln.brand + ' \u2014 ' + ln.what) + '</b><small>' + fa34Esc(fa44StripAmt(ln.more)) + '</small></div>' +
               '<div class="ar-q-acts">' + (isDone
                 ? '<button type="button" class="ar-q-btn" data-fa34-ugcundo="' + fa34Esc(k) + '">Undo</button>'
                 : '<button type="button" class="ar-q-btn is-primary" data-fa34-ugcdone="' + fa34Esc(k) + '">Send quote</button><button type="button" class="ar-q-btn" data-fa34-ugcdone="' + fa34Esc(k) + '">Later</button>') +
