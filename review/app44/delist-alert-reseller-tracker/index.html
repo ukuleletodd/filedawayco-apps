@@ -2812,6 +2812,14 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
 @media (prefers-reduced-motion:reduce){html body :is(button,.btn,[role="button"]):active{scale:1;transition:none}}
 @media (forced-colors:active){html#fa-dp2#fa-dp2#fa-dp2 body header#v35DelBar{background-image:none!important}}
 @supports (padding:max(0px)){html body{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}}
+</style><style id="fa44-delist-css">
+details.fa44-sites{margin-top:4px}
+details.fa44-sites>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:#16233F;-webkit-user-select:none;user-select:none}
+details.fa44-sites>summary::-webkit-details-marker{display:none}
+details.fa44-sites>summary::after{content:"\25BE";margin-left:auto;font-size:14px}
+details.fa44-sites[open]>summary::after{content:"\25B4"}
+details.fa44-sites>.fa31-sites{margin-top:0;padding-bottom:4px}
+@media (min-width:701px){details.fa44-sites>summary{display:none}}
 </style>
 </head>
 <body>
@@ -4218,10 +4226,23 @@ function renderInventory(){
       '<div class="fa31-tag-hd"><div class="t"><span class="fa31-sku">' + esc(it.sku) + (qty > 1 ? ' · Qty ' + qty : '') + '</span><b class="fa31-title">' + esc(it.title) + '</b></div>' + (stk ? '<div class="s">' + stk + '</div>' : '') + '</div>' +
       '<div class="fa31-three">' + three + '</div>' +
       (meta.length ? '<div class="fa31-status">' + esc(meta.join(" · ")) + '</div>' : '') +
-      '<div class="fa31-sites">' + chips + '</div>' + rowAct + '</div></div></div>';
+      (chips ? fa44Sites(it.sku, chips) : '') + rowAct + '</div></div></div>';
   }).join("") + moreHtml;
 }
 
+/* app44: on phones each rack card keeps its per-site list closed behind a count; desktop leaves it open. Open cards stay open across redraws. */
+var fa44OpenSites = {};
+document.addEventListener('toggle', function(e){
+  var d = e.target; if (!d || !d.classList || !d.classList.contains('fa44-sites')) return;
+  var k = d.getAttribute('data-fa44sku'); if (!k) return;
+  if (d.open) fa44OpenSites[k] = 1; else delete fa44OpenSites[k];
+}, true);
+function fa44Sites(sku, chips){
+  var n = (chips.match(/<span class="tag/g) || []).length;
+  var phone = !!(window.matchMedia && window.matchMedia('(max-width:700px)').matches);
+  var key = String(sku || '');
+  return '<details class="fa44-sites" data-fa44sku="' + esc(key) + '"' + ((!phone || fa44OpenSites[key]) ? ' open' : '') + '><summary>Listed on ' + n + (n === 1 ? ' site' : ' sites') + '</summary><div class="fa31-sites">' + chips + '</div></details>';
+}
 function renderSalesLog(){
   var tag = document.getElementById("salesCountTag");
   var box = document.getElementById("salesBox");
