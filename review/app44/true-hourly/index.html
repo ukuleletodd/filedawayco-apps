@@ -2368,6 +2368,12 @@ function syncSaveShiftUi(){
     else hb.removeAttribute("data-saved");
   }
 }
+function fa44OutPct(out, cash, card){ /* app44: tip-out as a share of the tips you took in (cash + card) */
+  var t = (Number(cash) || 0) + (Number(card) || 0), o = Number(out) || 0;
+  if (!(t > 0) || !(o > 0)) return "";
+  var p = Math.round(o / t * 1000) / 10;
+  return (p % 1 === 0 ? String(p) : p.toFixed(1)) + "%";
+}
 function appendCurrentShift(meta){
   var res = meta.res, shDate = meta.shDate;
   var actPr = (state.presets || []).filter(function(p){ return p.id === state.activePresetId; })[0];
@@ -2381,7 +2387,8 @@ function appendCurrentShift(meta){
   state.shifts.push(rec);
   editingShiftIdx = -1;
   persist(); renderAll();
-  showToast("Shift saved for " + shDate + " (" + fmt$(res.trueHourly) + "/hr).", function(){
+  var fa44p = fa44OutPct(res.totalTipOut, res.cash, res.card);
+  showToast("Shift saved for " + shDate + " (" + fmt$(res.trueHourly) + "/hr)." + (res.totalTipOut > 0 ? " Tip-out " + fmt$(res.totalTipOut) + (fa44p ? " = " + fa44p + " of tips." : ".") : ""), function(){
     state.shifts = state.shifts.filter(function(s){ return s.id !== rec.id; }); persist(); renderAll(); showToast("Shift removed from log.");
   });
   return rec;
@@ -3076,7 +3083,7 @@ function renderLog(){
         '<div class="fa31-three num"><div><span class="k">Paid hours</span><b>' + fa31H2(s.hours) + '</b></div>' +
         '<div class="un"><span class="k">Unpaid time</span><b>' + (kn ? fa31H2(um / 60) + ' h' : 'Not entered') + '</b></div>' +
         '<div class="th"><span class="k">' + (kn ? 'True hourly' : 'Per paid hour') + '</span><b>' + fmt$(hr) + '</b></div></div>' +
-        '<div class="cap num">' + (kn && um > 0 ? 'Per paid hour ' + fmt$(paidHr) + ' · ' : '') + 'Net tips ' + fmt$(s.netTips) + ' (tip-out ' + fmt$(s.tipOut) + (extraCosts.length ? ', ' + extraCosts.join(', ') : '') + ') · Take-home <b>' + fmt$(s.total) + '</b></div>' +
+        '<div class="cap num">' + (kn && um > 0 ? 'Per paid hour ' + fmt$(paidHr) + ' · ' : '') + 'Net tips ' + fmt$(s.netTips) + ' (tip-out ' + fmt$(s.tipOut) + (fa44OutPct(s.tipOut, s.cash, s.card) ? ' = ' + fa44OutPct(s.tipOut, s.cash, s.card) + ' of tips' : '') + (extraCosts.length ? ', ' + extraCosts.join(', ') : '') + ') · Take-home <b>' + fmt$(s.total) + '</b></div>' +
         (s.note ? '<div class="cap" style="margin-top:2px">' + esc(s.note) + '</div>' : '') +
         (s.sample ? '' : '<div class="fa30-thumbs" data-fa30thumbs="' + esc(s.id) + '"></div>') + '</div>' + /* v30b: photo thumbnails */
         '<div class="row-actions">' +
