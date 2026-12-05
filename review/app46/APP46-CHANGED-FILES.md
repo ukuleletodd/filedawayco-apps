@@ -5,6 +5,11 @@ Nothing under `review/app45` or older, Fruit Forward v4/v3, or Fruit Atlas v3/v2
 
 ## What Changed in `review/app46/**`
 
+0. **P0 — Touch-Scroll Lock Fix (Todd `t340u`, ~10:05 AM ET Addendum)**
+   - Replaced every `html`/`body` `overflow-x:hidden` rule (`html.faa-on.faa-home,html.faa-on.faa-home body{background:var(--faa-paper)!important;overflow-x:hidden}` across all 16 app `index.html` files, Hub `index.html`, `parts/{books,owe,tax}.html`, `parts/{books,owe,tax}.js`, and `Self-Employed-Money-System-one-file.html`, plus Seller `#phone`/`#main`) with `overflow-x:clip` so `body` never becomes a scroll container blocking touch scroll chaining.
+   - Removed `html body{overscroll-behavior-y:none}` as hardening while keeping `html{overscroll-behavior:none}` intact (pull-to-refresh guard preserved).
+   - Verified with strict grep gate (`0` `html`/`body` `overflow-x:hidden` violations across `review/app46/**`) and `D:\FiledAwayCo\app46-work\touch-scroll-test.mjs` real CDP touch swipes (`PASS: every tested state scrolls by touch`).
+
 1. **A1 — Suite-Wide Full-Width Button Row (Todd `t338u`)**
    - Unified `#fa38HomeBar` (`#fa38SampleBtn` + `#fa38ImportBtn`) across all 16 apps + Hub into a permanent `100%` full-width `2-column` equal grid (`grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)`) inside one stable container per app across every state (`sample_init`, `own_empty`, `sample_reloaded`, and Seller `Back to my data`).
    - Stripped/updated legacy strip-mover scripts (`fa40-sd-s1-js`, `fa40-li-s1-js`, `fa40-timer-js`, `fa40-v35-s1-js` on Delist, and `fa40-s1-js` button-yank) so buttons never shrink, split, right-align, or jump horizontally (`<= 0.2px` drift across all 16 apps at 390px and 1366px).
@@ -38,8 +43,11 @@ Nothing under `review/app45` or older, Fruit Forward v4/v3, or Fruit Atlas v3/v2
 - `review/app46/qr-generator/index.html`
 - `review/app46/self-employed-money-system/index.html`
 - `review/app46/self-employed-money-system/Self-Employed-Money-System-one-file.html`
+- `review/app46/self-employed-money-system/parts/books.html`
 - `review/app46/self-employed-money-system/parts/books.js`
+- `review/app46/self-employed-money-system/parts/owe.html`
 - `review/app46/self-employed-money-system/parts/owe.js`
+- `review/app46/self-employed-money-system/parts/tax.html`
 - `review/app46/self-employed-money-system/parts/tax.js`
 - `review/app46/seller-dashboard/index.html`
 - `review/app46/small-business-bookkeeping/index.html`
