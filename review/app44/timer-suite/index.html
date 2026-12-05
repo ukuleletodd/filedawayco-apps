@@ -3710,12 +3710,13 @@ window.__TS = {
     var snap = clone(state), snapActive = activeCueIdx, snapMin = document.getElementById("stMin").value, t = Date.now();
     var add = rows.map(function(d, i){ var c = { id:"c-imp-" + t + "-" + i, label:String(d.label || "Cue").slice(0, 80), min:+d.min, note:d.note ? String(d.note).slice(0, 120) : "", sample:false }; if (d.check) c.check = true; return c; }).filter(function(c){ return isFinite(c.min) && c.min > 0; });
     if (!add.length) return 0;
+    var fa44Skip = rows.length - add.length; /* app44: landed-rows summary */
     var keep = replace ? [] : state.cues.filter(function(c){ return !c.sample; });
     state.cues = keep.concat(add); state.presets = (state.presets || []).filter(function(p){ return !p.sample; }); state.sample = false; editingCueIdx = -1;
     if (running && mode === "stage" && !replace && state.cues[activeCueIdx]) { persist(); renderBannerAndCues(); renderDisplay(); }
     else if (mode !== "stage") { activeCueIdx = 0; document.getElementById("stMin").value = String(state.cues[0].min); if (!state.settings) state.settings = defaultSettings(); state.settings.stMin = state.cues[0].min; persist(); renderBannerAndCues(); }
     else selectCue(0);
-    showToast("Imported " + add.length + (add.length === 1 ? " cue." : " cues."), function(){ state = snap; activeCueIdx = snapActive; applySettingsToInputs(); document.getElementById("stMin").value = snapMin; persist(); renderBannerAndCues(); if (mode === "stage" && !running) loadTimerFromInputs(); else renderDisplay(); showToast("Import undone."); });
+    showToast(add.length + (add.length === 1 ? " cue" : " cues") + " imported" + (fa44Skip ? ", " + fa44Skip + " skipped because their length was missing or zero" : ". Nothing skipped") + ".", function(){ state = snap; activeCueIdx = snapActive; applySettingsToInputs(); document.getElementById("stMin").value = snapMin; persist(); renderBannerAndCues(); if (mode === "stage" && !running) loadTimerFromInputs(); else renderDisplay(); showToast("Import undone."); });
     return add.length;
   }
 };
@@ -8902,7 +8903,7 @@ function commitImportedRows(rows, mode, replaceSample){
     localStorage.setItem(mk, JSON.stringify(st));
   }
   try { localStorage.setItem('faa_started_' + SLUG, '1'); } catch(e){}
-  try { localStorage.setItem('fa38_imp_msg_' + SLUG, JSON.stringify({ n: rows.length, rep: !!replaceSample })); } catch(e){}
+  try { localStorage.setItem('fa38_imp_msg_' + SLUG, JSON.stringify({ n: rows.length, rep: !!replaceSample, dup: (window.__fa44ImpMeta && window.__fa44ImpMeta.dup) || 0, skip: (window.__fa44ImpMeta && window.__fa44ImpMeta.skip) || [] })); } catch(e){}
   location.reload();
 }
 
@@ -9167,6 +9168,7 @@ function openImportSheet(){
           return;
         }
         W.FA38.closeModal();
+        window.__fa44ImpMeta = { dup: dupCount, skip: (res.skipped || []).slice(0, 200) };
         commitImportedRows(ready, stateUI.mode, rep);
       });
     }
@@ -9180,8 +9182,22 @@ function checkImportToast(){
   if (!raw) return;
   var info = null; try { info = JSON.parse(raw); } catch(e){}
   if (!info) return;
-  var msg = 'Imported ' + info.n + (info.n === 1 ? ' row' : ' rows') + (info.rep ? ' (sample replaced).' : '.');
+  /* app44: landed-rows summary: how many rows came in, how many were skipped and why */
+  var dupN = Number(info.dup) || 0, skipL = info.skip || [], skipN = dupN + skipL.length;
+  var why = [], grp = {}, order = [];
+  if (dupN) why.push(dupN + (dupN === 1 ? ' was already imported' : ' were already imported'));
+  skipL.forEach(function(s){ var r = String(s).replace(/^Row \d+:\s*/, '').replace(/\s*\(.*$/, '').trim() || 'could not be read'; if (!grp[r]) { grp[r] = 0; order.push(r); } grp[r]++; });
+  order.slice(0, 3).forEach(function(r){ why.push(grp[r] + ' ' + r); });
+  if (order.length > 3) why.push(order.slice(3).reduce(function(a, r){ return a + grp[r]; }, 0) + ' other');
+  var msg = info.n + (info.n === 1 ? ' row' : ' rows') + ' imported' + (info.rep ? ' (sample replaced)' : '') + (skipN ? ', ' + skipN + ' skipped because ' + why.join(', ') : '. Nothing skipped') + '.';
   setTimeout(function(){
+    if (W.FA38 && W.FA38.openModal) {
+      W.FA38.openModal('<h2>Import done</h2><p><b>' + esc(msg) + '</b></p><p class="fa38-note">Imported rows are labelled so you can find them. You can undo this import now.</p><div class="fa38-act-row"><button type="button" class="fa38-btn-sec" id="fa44ImpOk">Close</button><button type="button" class="fa38-btn-pri" id="fa44ImpUndo">Undo this import</button></div>', 'Import done');
+      var ok = D.getElementById('fa44ImpOk'), un = D.getElementById('fa44ImpUndo');
+      if (ok) ok.addEventListener('click', function(){ W.FA38.closeModal(); });
+      if (un) un.addEventListener('click', function(){ W.FA38.closeModal(); undoLastImport(); });
+      return;
+    }
     if (W.FAA2 && W.FAA2.toast) W.FAA2.toast(msg, undoLastImport);
     else if (W.FAA && W.FAA.api && W.FAA.api.toast) W.FAA.api.toast(msg, undoLastImport);
   }, 350);

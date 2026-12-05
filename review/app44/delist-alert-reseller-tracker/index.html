@@ -5043,6 +5043,7 @@ document.addEventListener("click", function(e){
     parseInventoryCsvText(document.getElementById("invCsvPaste").value || "");
   } else if (t.id === "confirmInvCsvBtn") {
     var addableInv = invCsvDraft.filter(function(d){ return !d.dup; });
+    var skipInv = invCsvDraft.length - addableInv.length; /* app44: landed-rows summary */
     if (!addableInv.length) { showToast("No new items to import."); return; }
     var snapIc = JSON.parse(JSON.stringify(state));
     addableInv.forEach(function(d){
@@ -5054,7 +5055,7 @@ document.addEventListener("click", function(e){
     document.getElementById("invCsvPreview").style.display = "none";
     document.getElementById("invCsvPaste").value = "";
     persist(); renderAll();
-    showToast("Imported " + addableInv.length + " inventory item" + (addableInv.length === 1 ? "" : "s") + ".", function(){ state = snapIc; persist(); renderAll(); });
+    showToast(addableInv.length + (addableInv.length === 1 ? " row" : " rows") + " imported" + (skipInv ? ", " + skipInv + " skipped because the SKU is already in your rack" : ". Nothing skipped") + ".", function(){ state = snapIc; persist(); renderAll(); });
   } else if (t.id === "discardInvCsvBtn") {
     invCsvDraft = [];
     document.getElementById("invCsvPreview").style.display = "none";
@@ -5248,6 +5249,7 @@ document.addEventListener("click", function(e){
     var includeOver = document.getElementById("capOk").checked;
     var useRep = document.getElementById("useRepFee").checked && document.getElementById("useRepRow").style.display !== "none";
     var addable = draft.filter(function(d){ return !d.dup && !d.missingPlat && (includeOver || !d.overCap); });
+    var skDup = draft.filter(function(d){ return d.dup; }).length, skPlat = draft.filter(function(d){ return !d.dup && d.missingPlat; }).length, skCap = draft.filter(function(d){ return !d.dup && !d.missingPlat && !includeOver && d.overCap; }).length; /* app44: landed-rows summary */
     if (!addable.length) { showToast("No rows ready to import (pick a marketplace above if Platform is blank)."); return; }
     var snap = JSON.parse(JSON.stringify(state));
     addable.forEach(function(d){
@@ -5264,7 +5266,7 @@ document.addEventListener("click", function(e){
     });
     draft = []; document.getElementById("reviewCard").style.display = "none";
     persist(); renderAll();
-    showToast("Imported " + addable.length + " sale(s) & updated delist list.", function(){ state = snap; persist(); renderAll(); });
+    showToast(addable.length + (addable.length === 1 ? " row" : " rows") + " imported and the delist list updated" + ((skDup + skPlat + skCap) ? ", " + (skDup + skPlat + skCap) + " skipped because " + [skDup ? skDup + " already imported" : "", skPlat ? skPlat + " had no marketplace" : "", skCap ? skCap + " were over $100,000 and not included" : ""].filter(Boolean).join(", ") : ". Nothing skipped") + ".", function(){ state = snap; persist(); renderAll(); });
   } else if (t.id === "exportCsvBtn") {
     if (!state.sales.length) { showToast("No confirmed sales to export yet."); return; }
     var head = ["Date","SKU","Title","Sold on","Price","Fee (2026 table)","Item cost","True net","Label cost","Ad fee","Returned","Refund","Notes"];
@@ -10534,7 +10536,7 @@ function commitImportedRows(rows, mode, replaceSample){
     localStorage.setItem(mk, JSON.stringify(st));
   }
   try { localStorage.setItem('faa_started_' + SLUG, '1'); } catch(e){}
-  try { localStorage.setItem('fa38_imp_msg_' + SLUG, JSON.stringify({ n: rows.length, rep: !!replaceSample })); } catch(e){}
+  try { localStorage.setItem('fa38_imp_msg_' + SLUG, JSON.stringify({ n: rows.length, rep: !!replaceSample, dup: (window.__fa44ImpMeta && window.__fa44ImpMeta.dup) || 0, skip: (window.__fa44ImpMeta && window.__fa44ImpMeta.skip) || [] })); } catch(e){}
   location.reload();
 }
 
@@ -10799,6 +10801,7 @@ function openImportSheet(){
           return;
         }
         W.FA38.closeModal();
+        window.__fa44ImpMeta = { dup: dupCount, skip: (res.skipped || []).slice(0, 200) };
         commitImportedRows(ready, stateUI.mode, rep);
       });
     }
@@ -10812,8 +10815,22 @@ function checkImportToast(){
   if (!raw) return;
   var info = null; try { info = JSON.parse(raw); } catch(e){}
   if (!info) return;
-  var msg = 'Imported ' + info.n + (info.n === 1 ? ' row' : ' rows') + (info.rep ? ' (sample replaced).' : '.');
+  /* app44: landed-rows summary: how many rows came in, how many were skipped and why */
+  var dupN = Number(info.dup) || 0, skipL = info.skip || [], skipN = dupN + skipL.length;
+  var why = [], grp = {}, order = [];
+  if (dupN) why.push(dupN + (dupN === 1 ? ' was already imported' : ' were already imported'));
+  skipL.forEach(function(s){ var r = String(s).replace(/^Row \d+:\s*/, '').replace(/\s*\(.*$/, '').trim() || 'could not be read'; if (!grp[r]) { grp[r] = 0; order.push(r); } grp[r]++; });
+  order.slice(0, 3).forEach(function(r){ why.push(grp[r] + ' ' + r); });
+  if (order.length > 3) why.push(order.slice(3).reduce(function(a, r){ return a + grp[r]; }, 0) + ' other');
+  var msg = info.n + (info.n === 1 ? ' row' : ' rows') + ' imported' + (info.rep ? ' (sample replaced)' : '') + (skipN ? ', ' + skipN + ' skipped because ' + why.join(', ') : '. Nothing skipped') + '.';
   setTimeout(function(){
+    if (W.FA38 && W.FA38.openModal) {
+      W.FA38.openModal('<h2>Import done</h2><p><b>' + esc(msg) + '</b></p><p class="fa38-note">Imported rows are labelled so you can find them. You can undo this import now.</p><div class="fa38-act-row"><button type="button" class="fa38-btn-sec" id="fa44ImpOk">Close</button><button type="button" class="fa38-btn-pri" id="fa44ImpUndo">Undo this import</button></div>', 'Import done');
+      var ok = D.getElementById('fa44ImpOk'), un = D.getElementById('fa44ImpUndo');
+      if (ok) ok.addEventListener('click', function(){ W.FA38.closeModal(); });
+      if (un) un.addEventListener('click', function(){ W.FA38.closeModal(); undoLastImport(); });
+      return;
+    }
     if (W.FAA2 && W.FAA2.toast) W.FAA2.toast(msg, undoLastImport);
     else if (W.FAA && W.FAA.api && W.FAA.api.toast) W.FAA.api.toast(msg, undoLastImport);
   }, 350);
