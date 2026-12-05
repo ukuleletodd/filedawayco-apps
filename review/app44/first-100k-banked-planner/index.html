@@ -6910,7 +6910,7 @@ function side(){
   var bal = A.runBal(), rows = deps.map(function(d, i){ return { d: d, i: i }; }).sort(function(a, b){ return String(b.d.date).localeCompare(String(a.d.date)) || (b.i - a.i); }).slice(0, 5);
   return '<section class="fa4-card fa31-recent" aria-label="Latest passbook lines"><h2>Latest lines<span>' + deps.length + (deps.length === 1 ? ' entry' : ' entries') + '</span></h2><ul class="fa31-pb">' +
     '<li class="hd" aria-hidden="true"><span>Date</span><span>Entry</span><span>Amount</span><span>Balance</span></li>' +
-    var fa44Seen = {}; /* app44: a repeated deposit amount reads "same" (full amount stays in the tooltip) instead of printing the same figure again */ rows.map(function(x){ var d = x.d, neg = (Number(d.amount) || 0) < 0, ak = String(Number(d.amount) || 0), dup = !neg && fa44Seen[ak]; fa44Seen[ak] = 1; return '<li><span class="dt">' + esc(dTiny(d.date)) + '</span><span class="nt">' + esc(d.note || 'Other') + (neg ? ' <em>withdrawal</em>' : '') + '</span><span class="am' + (neg ? ' neg' : '') + '" title="' + esc(A.fmt(d.amount)) + '">' + (dup ? 'same' : esc(A.fmt(d.amount))) + '</span><span class="bl">' + esc(A.fmt(bal[d.id] || 0)) + '</span></li>'; }).join('') +
+    /* app44: a repeated deposit amount reads "same" (full amount stays in the tooltip) instead of printing the same figure again */ (rows.fa44Seen = {}, rows).map(function(x){ var d = x.d, neg = (Number(d.amount) || 0) < 0, ak = String(Number(d.amount) || 0), dup = !neg && rows.fa44Seen[ak]; rows.fa44Seen[ak] = 1; return '<li><span class="dt">' + esc(dTiny(d.date)) + '</span><span class="nt">' + esc(d.note || 'Other') + (neg ? ' <em>withdrawal</em>' : '') + '</span><span class="am' + (neg ? ' neg' : '') + '" title="' + esc(A.fmt(d.amount)) + '">' + (dup ? 'same' : esc(A.fmt(d.amount))) + '</span><span class="bl">' + esc(A.fmt(bal[d.id] || 0)) + '</span></li>'; }).join('') +
     '</ul><button type="button" class="faa-btn ghost" data-a="details" data-fa31="deposits">Open the full passbook</button></section>';
 }
 
@@ -10823,5 +10823,6 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 <style id="fa43-hidden-fix">
 [hidden]{display:none!important}
 </style>
+<style id="fa44-ph-css">/* app44: placeholder hints now clear 4.5:1 on the field backgrounds */html.faa-on body input::placeholder,html.faa-on body textarea::placeholder{color:#5A554B!important;opacity:1!important}</style>
 </body>
 </html>
