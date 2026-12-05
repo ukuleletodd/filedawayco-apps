@@ -2269,7 +2269,7 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
 @media (forced-colors:active){html#fa-dp2#fa-dp2#fa-dp2 body header#v35HubBar{background-image:none!important}}
 @supports (padding:max(0px)){html body{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}}
 </style>
-<!-- fa47-single-source: parts={books:ffe0f292,owe:36af6cbb,tax:aa88fc1f} -->
+<!-- fa48-single-source: parts={books:3a831e3c,owe:673def8d,tax:2a8d5b76} -->
 </head><body>
 <main id="home">
 <header class="hd fa31-top"><span class="mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/><g transform="translate(63,40) scale(1.14)"><rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/><rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/><rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/></g><rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/><path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h1>Self-Employed Money System</h1><small>by FiledAway<b>Co</b></small></div></header>
@@ -6256,9 +6256,9 @@ function mount(){
       '</div>' +
       '<nav class="v35-tabs" aria-label="Sections">' +
         '<button type="button" class="on" aria-current="page" data-v35="today"><span class="l">Today</span></button>' +
-        '<button type="button" data-v35open="books"><span class="l">Books</span><span class="fa31-badge" id="v35HubBBooks" hidden></span></button>' +
-        '<button type="button" data-v35open="owe"><span class="l">Invoices</span><span class="fa31-badge" id="v35HubBOwe" hidden></span></button>' +
-        '<button type="button" data-v35open="tax"><span class="l">Tax</span><span class="fa31-badge" id="v35HubBTax" hidden></span></button>' +
+        '<button type="button" data-v35open="books" aria-label="Open Books drawer"><span class="l">Books</span><span class="fa31-badge" id="v35HubBBooks" hidden></span></button>' +
+        '<button type="button" data-v35open="owe" aria-label="Open Invoices drawer"><span class="l">Invoices</span><span class="fa31-badge" id="v35HubBOwe" hidden></span></button>' +
+        '<button type="button" data-v35open="tax" aria-label="Open Tax drawer"><span class="l">Tax</span><span class="fa31-badge" id="v35HubBTax" hidden></span></button>' +
       '</nav>' +
       '<button type="button" class="v35-help v35-dk" data-v35="help">Help</button>' +
     '</header>' +
@@ -8730,26 +8730,82 @@ button.v35-qa::after{content:'+ Add';position:absolute;right:10px;top:50%;transf
 button.v35-qa:hover::after{background:#E79A28;color:#16283C}}
 </style>
 <script id="fa42-contract">
-/* app42: the sample contract, said once where the buyer is standing (Muse app40 rescore fix #3) */
+/* app48: the sample contract, visible on Home in EVERY sample state (fresh, restored, Back to my data) and hidden when cleared */
 (function(){
-  var D = document, TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
-  function on(){ try { var F = window.FA38; if (F && F.isSampleNow) return F.isSampleNow() && !(F.needsRealNow && F.needsRealNow()); var H = window.FAA2_HOOKS; return !!(H && H.isSample && H.isSample()); } catch(e){ return false; } }
+  var D = document, W = window;
+  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+  function on(){
+    try {
+      var F = W.FA38;
+      if (F && F.isSampleNow) return !!F.isSampleNow();
+      var H = W.FAA2_HOOKS;
+      return !!(H && H.isSample && H.isSample());
+    } catch(e){ return false; }
+  }
+  function getBtnLabel(){
+    var sb = D.getElementById('fa38SampleBtn');
+    if (sb && sb.offsetParent !== null) {
+      var sx = (sb.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^Back to my data$/i.test(sx)) return 'Back to my data';
+      if (/^Clear (all )?sample/i.test(sx)) return sx;
+    }
+    try {
+      var F = W.FA38;
+      if (F && F.needsRealNow && F.needsRealNow()) return 'Back to my data';
+    } catch(e){}
+    try {
+      var bs = D.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) {
+        var x = (bs[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) return x;
+      }
+    } catch(e){}
+    return 'Clear sample';
+  }
   function sync(){
     var bar = D.getElementById('fa38HomeBar'), p = D.getElementById('fa42Contract');
     var show = !!(bar && !bar.hidden && bar.offsetParent !== null && on());
     if (!show) { if (p) p.remove(); return; }
-    var lbl = 'Clear sample'; try { var bs = D.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) { var x = (bs[i].textContent || '').trim(); if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) { lbl = x; break; } } } catch(e){}
+    var lbl = getBtnLabel();
     var txt = TXT.replace('Clear sample', lbl);
     if (!p) { p = D.createElement('p'); p.id = 'fa42Contract'; p.className = 'no-print'; p.setAttribute('role', 'note'); }
+    p.hidden = false;
+    if (p.style && p.style.display === 'none') p.style.removeProperty('display');
     if (p.textContent !== txt) p.textContent = txt;
     var sb = D.getElementById('fa38SampleBtn');
-    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) { var host = sb.parentNode; if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling); return; }
-    var wrap = (bar.parentNode && bar.parentNode.id === 'fa40StripWrap') ? bar.parentNode : null;
+    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) {
+      var host = sb.parentNode;
+      if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling);
+      return;
+    }
+    var wrap = (bar.parentNode && (bar.parentNode.id === 'fa40StripWrap' || bar.parentNode.id === 'fa46SdStrip' || bar.parentNode.id === 'fa46LiStrip' || bar.parentNode.id === 'fa46QrStrip' || bar.parentNode.id === 'fa40TimerStrip' || bar.parentNode.id === 'v35HubStrip' || bar.parentNode.id === 'v35WedStrip' || bar.parentNode.id === 'v35DelStrip')) ? bar.parentNode : null;
     if (wrap) { if (p.parentNode !== wrap || p.nextSibling) wrap.appendChild(p); }
     else if (p.previousSibling !== bar) bar.parentNode.insertBefore(p, bar.nextSibling);
   }
-  var t = null; function later(){ clearTimeout(t); t = setTimeout(sync, 150); }
-  function boot(){ sync(); setTimeout(sync, 600); setTimeout(sync, 1800); try { new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n && n.id === 'fa42Contract') return; } later(); }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); } catch(e){} window.addEventListener('storage', later); }
+  W.__FA48_SYNC_CONTRACT = sync;
+  var t = null;
+  function later(){ clearTimeout(t); t = setTimeout(sync, 90); }
+  function boot(){
+    sync();
+    setTimeout(sync, 250);
+    setTimeout(sync, 700);
+    setTimeout(sync, 1600);
+    D.addEventListener('click', function(){
+      setTimeout(sync, 80);
+      setTimeout(sync, 320);
+      setTimeout(sync, 750);
+    }, true);
+    try {
+      new MutationObserver(function(ms){
+        for (var i = 0; i < ms.length; i++) {
+          var n = ms[i].target;
+          if (n && n.id === 'fa42Contract') return;
+        }
+        later();
+      }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    } catch(e){}
+    W.addEventListener('storage', later);
+  }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
@@ -8879,7 +8935,7 @@ html body #v35HubMain > .v35-fol { order: 0 !important; }
   padding: 4px 10px 8px;
   border-top: 1px dashed #D9CEB8;
 }
-/* app47 Muse #1: #fa42Contract kept visible directly on Hub Today/Home */
+/* app48 (from app47) Muse #1: #fa42Contract kept visible directly on Hub Today/Home */
 @media (max-width: 700px) {
   #v35HubHome { padding-top: 6px !important; }
   #v35HubMain > .v35-alertc { padding: 9px 12px !important; margin-bottom: 7px !important; }
@@ -8962,7 +9018,7 @@ html body #v35HubMain > .v35-fol { order: 0 !important; }
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app47 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app48 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -9846,6 +9902,11 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 @media (min-width: 960px) {
   button.fa46-more-btn, #fa46MoreMenu { display: none !important; }
 }
+
+/* app48: keep top-right .v35-help visible at desktop too (single Help control) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.v35-mounted:not(.in-suite) body :is(#v35HubBar, #v35WedBar, #v35DelBar) > .v35-bar-top > button.v35-help {
+  display: inline-flex !important;
+}
 </style>
 
 <style id="fa46-motif-css">:root{--fa46-motif-shadow:inset 0 -2px 0 #9C5F0E;}
@@ -10157,26 +10218,30 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
       }
       if (strip && strip.firstChild !== bar) strip.insertBefore(bar, strip.firstChild);
       if (SLUG === 'self-employed-money-system' && strip && strip.id === 'v35HubStrip') {
+        strip.classList.toggle('is-real', !smpOn);
         syncHubSampleChip(strip, smpOn);
       }
     } else {
       /* All 10 FAA apps + Timer Suite: #fa40StripWrap or #fa40TimerStrip */
       var wrap = D.getElementById('fa40StripWrap') || D.getElementById('fa40TimerStrip');
       if (wrap) {
+        wrap.classList.toggle('is-real', !smpOn);
         if (bar.parentNode !== wrap || wrap.firstChild !== bar) {
           wrap.insertBefore(bar, wrap.firstChild);
         }
-        /* Hide any stray non-fa38 button inside .faa-samp */
+        /* Keep .faa-samp banner visible in every sample state (fresh, restored, Back to my data) and hidden when cleared */
         var samp = wrap.querySelector('.faa-samp');
         if (samp) {
           var dup = samp.querySelectorAll('button:not(#fa38SampleBtn):not(#fa38ImportBtn)');
           for (var j = 0; j < dup.length; j++) dup[j].style.display = 'none';
-          if (!smpOn) samp.hidden = true;
+          samp.hidden = !smpOn;
+          if (smpOn && samp.style && samp.style.display === 'none') samp.style.removeProperty('display');
         }
         var ct2 = D.getElementById('fa42Contract');
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
   /* 3. app47 Muse #1: Full sample-contract sentence visible directly on Today/Home (calm compact layout) */
@@ -10281,7 +10346,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 
 
 <style id="fa47-hub-contract-css">
-/* app47 Muse #1: Full sample-contract sentence ALWAYS visibly rendered on Hub Today/Home (not hidden in collapsed <details>),
+/* app48 (from app47) Muse #1: Full sample-contract sentence ALWAYS visibly rendered on Hub Today/Home (not hidden in collapsed <details>),
    while preserving the calm, alert-first first screen with WHAT FOLLOWS FROM IT cleanly above the fold. */
 html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #v35HubStrip {
   padding: 6px 10px !important;
@@ -10341,7 +10406,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa46HubChip {
 </style>
 
 <style id="fa47-tab-gate-css">
-/* app47 P1-1 + TAB GATE:
+/* app48 P1-1 + TAB GATE:
    1) At desktop (>=960px), EVERY visible tab button (including .fa46-hide-mob) keeps normal auto width (never 100%/929px).
    2) Scrollable tab strips at phone width display a high-contrast sticky right-edge fade + chevron cue (.fa47-swipe-cue)
       whenever off-screen tabs exist to the right (no unmarked swipes). */
@@ -10540,4 +10605,83 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa46HubChip {
   else boot();
 })();
 </script>
+
+<style id="fa48-hub-pills-css">
+/* app48 A6: Hub drawer pills hit-target & stacking hardening (390 & 1366) */
+html.v35-mounted #v35HubBar {
+  position: relative !important;
+  z-index: 30 !important;
+  overflow: visible !important;
+}
+html.v35-mounted #v35HubBar > .v35-bar-top {
+  position: relative !important;
+  z-index: 1 !important;
+}
+html.v35-mounted #v35HubBar > nav.v35-tabs {
+  position: relative !important;
+  z-index: 5 !important;
+  overflow: visible !important;
+}
+html.v35-mounted #v35HubBar > nav.v35-tabs > button {
+  position: relative !important;
+  z-index: 6 !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+html.v35-mounted #v35HubBar > nav.v35-tabs > button > span {
+  pointer-events: none !important;
+}
+/* Remove hover X-shift on cabinet drawer cards so pointer/locator stability never flakes */
+html.v35-mounted #v35HubHome .v35-dr {
+  transition: border-color .13s ease, background-color .13s ease !important;
+  touch-action: manipulation !important;
+}
+html.v35-mounted #v35HubHome .v35-dr:hover {
+  transform: none !important;
+}
+/* Drawer modal (#mod): ensure top bar, ‹ Home, and switcher pills sit cleanly above iframes at >=44px hit height */
+#mod {
+  z-index: 2147482000 !important;
+}
+#mod > .bar {
+  position: relative !important;
+  z-index: 20 !important;
+  min-height: 54px !important;
+  padding: 5px 8px !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+}
+#mod > .bar #back {
+  position: relative !important;
+  z-index: 22 !important;
+  min-height: 44px !important;
+  min-width: 74px !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+#mod > .bar .fa30-sw {
+  position: relative !important;
+  z-index: 22 !important;
+}
+#mod > .bar .fa30-sw button {
+  position: relative !important;
+  z-index: 23 !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  touch-action: manipulation !important;
+  pointer-events: auto !important;
+}
+#mod > .bar .fa30-sw button > * {
+  pointer-events: none !important;
+}
+#mod > .frames {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+</style>
 </body></html>

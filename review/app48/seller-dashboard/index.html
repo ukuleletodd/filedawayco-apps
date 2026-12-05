@@ -1880,7 +1880,7 @@ function solveMarginPrice(p,inp,S,marginPct){
   return Math.max(0,hi-ship);
 }
 
-function homeView(){var L=plist(),ms=monthSales(ui.month),h=homeBrand()+sampleBanner()+homeStrip()+(data.sales.length?'<div class="fa31-mrow">'+monthBar()+addBtn31()+"</div>":"");/* v31: month and the labelled Add button share the page header */var pe=data.settings.planEvery||{},everyPlan=ui.month<=todayStr().slice(0,7)&&Object.keys(pe).some(function(id){var p=E.byId(L,id);return p&&p.plan>0&&pe[id]<=ui.month&&data.settings.platforms.indexOf(id)>=0});if(!ms.length&&!(everyPlan&&data.sales.length)){var first=!data.sales.length;return h+'<div class="empty">'+EMPTY_SVG+"<h3>"+(first?"Nothing here yet":"No sales in "+esc(MON[+ui.month.split("-")[1]-1]))+"</h3><p>"+(first?"Add your first sale or import a CSV export from Etsy, Whop, Gumroad, Payhip or Shopify.":"Pick another month, add a sale, or import a CSV for this one.")+"</p>"+'<button class="btn" data-act="gotoadd" data-a="add">Add a sale</button><button class="btn sec" data-act="openimport">Import sales (CSV)</button>'+'<button class="btn ghost" data-act="trysample">See a sample shop</button>'+"</div>"+(data.goals&&data.goals.length?homeGoalsHTML():"")}var sm=E.summarize(L,ms,costOf,data.settings,ui.month),mv=E.monthView(sm),t=sm.total,sp=mv.split,mname=MON[+ui.month.split("-")[1]-1];var refRows36=ms.filter(function(s){return !!s.refunded}),refBack36=0,refFee36=0;refRows36.forEach(function(s){var r=E.saleResult(L,s,costOf(s.product),data.settings);if(r){var so=E.splitOrder(r);refBack36+=E.cents(r.gross)-so.gross;refFee36+=so.fees;}});var extra="";if(mv.hasPlan)extra+='<span class="ln">Includes <span class="num">'+money(t.plan)+"</span> in plan fees</span>";if(mv.hasCosts)extra+='<span class="ln">After your costs: <span class="num">'+money(mv.afterCosts)+"</span></span>";if(refRows36.length){extra+='<span class="ln fa36-ref-rec" data-v31="1">'+refRows36.length+(refRows36.length===1?" refunded order":" refunded orders")+' ('+cm(refBack36)+' back to buyers, outside sales total'+(refFee36>0?'; '+cm(refFee36)+' unrefunded fees in Fees paid':'')+')</span>';}var al31=alert31();/* v31: alert-first. A tinted card leads only while a refund has not been looked at; otherwise the kept figure leads, untinted. */var col=al31+'<section class="card hero fa31-board'+(al31?"":" fa31-alert")+'" aria-label="Month summary"><div class="fa46-sd-hero-hd"><span class="fa46-till-art" aria-hidden="true"><svg viewBox="0 0 74 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="62" height="12" fill="#16233F"/><rect x="14" y="10" width="46" height="4" fill="#8C3110"/><path d="M17 13 L57 13 L57 70 L52 66 L47 70 L42 66 L37 70 L32 66 L27 70 L22 66 L17 70 Z" fill="#FFFDF7" stroke="#16233F" stroke-width="1.3"/><text x="37" y="26" text-anchor="middle" fill="#8C3110" font-family="Verdana,sans-serif" font-size="6.2" font-weight="700">TILL TAPE</text><line x1="22" y1="33" x2="52" y2="33" stroke="#CFC8B4" stroke-width="1"/><line x1="22" y1="40" x2="52" y2="40" stroke="#CFC8B4" stroke-width="1"/><line x1="22" y1="47" x2="52" y2="47" stroke="#16233F" stroke-width="1.3" stroke-dasharray="2 2"/><text x="37" y="59" text-anchor="middle" fill="#141210" font-family="Verdana,sans-serif" font-size="7.5" font-weight="700">KEPT</text></svg></span><div class="eyebrow">Register tape · You kept in '+esc(mname)+"</div></div>"+'<span class="big num fit'+(sp.kept<0?" neg":"")+'" data-fit>'+cm(sp.kept)+"</span>"+'<p class="lede"><span class="ln">of <span class="num">'+cm(sp.gross)+"</span> in sales</span>"+extra+"</p>"+split31(mv.pctKept)+'<div class="stats"><div class="stat"><b class="num">'+cm(sp.fees)+"</b><span>Fees paid</span></div>"+'<div class="stat"><b class="num">'+t.sales+"</b><span>"+(t.sales===1?"Sale":"Sales")+"</span></div>"+'<div class="stat"><b class="num">'+pct(mv.pctKept)+"</b><span>Kept</span></div></div>"+(ui.where?'<div class="where" id="where">'+whereMonth(mv,t)+"</div>":"")+'<button class="more" data-act="where" aria-expanded="'+ui.where+'">See where it went '+ICON.chev+"</button></section>";var max=0;mv.rows.forEach(function(r){if(r.kept>max)max=r.kept});var collapsePlats=!WIDE.matches&&mv.rows.length>3&&!ui.homePlats;var shownRows=collapsePlats?mv.rows.slice(0,2):mv.rows;col+='<section class="card home-bars" aria-label="By platform"><span class="card-eye">By platform</span><div class="bars">'+shownRows.map(function(r){var w=max>0&&r.kept>0?Math.max(3,r.kept/max*100):0,sal=r.sales+(r.sales===1?" sale":" sales");var meta=r.plan>0?'<div class="meta"><span>'+sal+' · kept <span class="num">'+cm(r.salesC)+'</span></span><span class="num">of '+money(r.gross)+"</span></div>"+'<div class="meta plan"><span>Plan <span class="num">'+plus(r.planC)+'</span> → <span class="num">'+cm(r.keptC)+'</span></span><span class="num">'+pct(r.pctKept)+" kept</span></div>":'<div class="meta"><span>'+sal+" · "+pct(r.pctKept)+' kept</span><span class="num">of '+money(r.gross)+"</span></div>";return'<div class="bar-row"><div class="top"><span class="nm">'+esc(r.name)+'</span><b class="num'+(r.kept<0?" neg":"")+'">'+money(r.kept)+"</b></div>"+'<div class="track"><div class="fill" style="width:'+w.toFixed(1)+'%"></div></div>'+meta+"</div>"}).join("")+"</div>"+(!WIDE.matches&&mv.rows.length>3?'<button class="card-more" data-act="homeplats" aria-expanded="'+!!ui.homePlats+'">'+(ui.homePlats?"Show fewer platforms":"Show all "+mv.rows.length+" platforms")+" "+ICON.chev+"</button>":"")+"</section>";var bp=sm.products.slice().sort(function(x,y){return y.netC-x.netC})[0];if(bp&&prod(bp.product)){var pc=costOf(bp.product)>0&&bp.net!==bp.profit;col+='<section class="card top-prod" aria-label="Top product"><span class="top-prod-eye">Top product</span><div class="line"><span><span class="top-prod-name">'+pn(prod(bp.product).name)+'</span><span class="cap">'+bp.sales+(bp.sales===1?" sale":" sales")+(pc?' · <span class="num">'+money(bp.profit)+"</span> after cost":"")+'</span></span><span class="num pos" style="font-size:19px;font-weight:700">'+cm(bp.netC)+"</span></div></section>"}if(!WIDE.matches)return h+col;col+=insightsHTML(ms,L);return h+'<div class="home-cols"><div class="col-a">'+col+'</div><div class="col-b"><h2 style="margin-top:0">Sales in '+esc(mname)+'</h2><div class="card flat">'+salesList(ms,L,false)+"</div></div></div>"}function whereMonth(mv,t){var sp=mv.split,p=sp.parts,h=line("Sales, after refunds",cm(sp.gross))+line("Platform fees",plus(p[0]),"sub-l")+line("Payment processing",plus(p[1]),"sub-l");if(t.listing>0)h+=line("Listing fees",plus(p[2]),"sub-l");if(t.ads>0)h+=line("Offsite ads",plus(p[3]),"sub-l");if(t.plan>0)h+=line("Monthly plan fees",plus(p[4]),"sub-l");h+=line("You kept",cm(sp.kept),"tot pos");if(t.costs>0)h+=line("Your costs",plus(E.cents(t.costs)),"sub-l")+line("After your costs",cm(sp.kept-E.cents(t.costs)),"tot");return h}function saleWhere(r,sp,p,ship,sv){var h="",pr=E.cents(r.gross),refund=pr-sp.gross,q=sp.parts;h+=line(ship>0?"Price and shipping":"Price",cm(pr));if(refund>0)h+=line("Refunded to buyer",plus(refund),"sub-l");var plat=p&&p.id==="ETSY"?"Transaction fee":p&&p.id==="GUMROAD_DISCOVER"?"Platform fee (includes processing)":"Platform fee";/* v30: every fee line shows the sum behind it, and Etsy's regulatory and conversion fees get lines of their own */var hw=(p&&r&&sv)?how30(p,sv,r):null;hw=hw||{};var rofC=r.rof?Math.min(q[0],Math.round(r.rof*100)):0,fxC=r.fx?Math.min(q[1],Math.round(r.fx*100)):0;if(r.plat)h+=line(hl30(plat,hw.plat),plus(q[0]-rofC),"sub-l");if(rofC)h+=line(hl30("Regulatory operating fee",hw.rof),plus(rofC),"sub-l");if(r.proc)h+=line(hl30("Payment processing",hw.proc),plus(q[1]-fxC),"sub-l");if(fxC)h+=line(hl30("Currency conversion",hw.fx),plus(fxC),"sub-l");if(r.listing)h+=line(hl30("Listing fee",hw.listing),plus(q[2]),"sub-l");if(r.ads)h+=line(hl30("Offsite ads fee",hw.ads),plus(q[3]),"sub-l");return h+line("Fees in total",plus(sp.fees),"tot")+(hw.plat||hw.proc?'<p class="cap fa30-round">Each fee line is rounded to the cent, as on a statement, and the lines add up to the total. Rates: Fee table, checked 29 Nov 2026.</p>':"")}function addView(){var a=ui.add||(ui.add=newAdd()),pls=myPlatforms().slice();if(a.pid&&!pls.some(function(p){return p.id===a.pid})){var ex=E.byId(plist(),a.pid);if(ex)pls.push(ex)}var p=E.byId(plist(),a.pid),mine=pls.map(function(x){return x.id});var others=livePlatforms().filter(function(x){return mine.indexOf(x.id)<0});var h='<div class="add-head"><h1>'+(a.id?"Edit sale":"Add a sale")+"</h1>"+(a.id?'<button class="btn ghost" style="width:auto;min-height:44px;padding:0 8px" data-act="canceledit">Cancel</button>':"")+"</div>";h+='<div class="field"><span class="l" id="l-prod">Product</span><div class="prodrow" role="group" aria-labelledby="l-prod"><button class="chip new" data-act="newprod">'+(data.products.length?"+ New":"+ Add your first product")+'</button><div class="chips scroll">'+data.products.map(function(x){return'<button class="chip" data-act="pickprod" data-id="'+esc(x.id)+'" aria-pressed="'+(a.product===x.id)+'" title="'+esc(x.name)+'"><span class="cl">'+pn(x.name)+"</span></button>"}).join("")+"</div></div></div>";h+='<label class="field"><span class="l">Price (each)</span><span class="inp big"><span class="pre">'+esc(cur())+'</span><input id="f-price" data-bind="price" data-money inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(a.price)+'"></span></label>';h+='<div class="field"><span class="l" id="l-pl">Where it sold</span><div class="platrow" role="group" aria-labelledby="l-pl"><div class="chips scroll">'+pls.map(function(x){return'<button class="chip" data-act="pickpl" data-id="'+x.id+'" aria-pressed="'+(a.pid===x.id)+'">'+esc(x.short)+"</button>"}).join("")+"</div>"+(ui.allpl?'<button class="chip new" data-act="fewerpl" aria-expanded="true">Fewer</button>':others.length?'<button class="chip new" data-act="morepl" aria-expanded="false">+ Other</button>':"")+"</div>";if(ui.allpl&&others.length)h+='<div class="others" id="others"><span class="cap">Other platforms, for this sale only</span>'+'<button class="switch" role="switch" data-act="alsoadd" aria-checked="'+ui.alsoAdd+'"><span>Also add to my platforms</span><i class="knob"></i></button>'+'<div class="chips" role="group" aria-label="Other platforms">'+others.map(function(x){return'<button class="chip" data-act="pickpl" data-id="'+x.id+'" data-other="1" aria-pressed="false">'+esc(planLabel(x))+"</button>"}).join("")+"</div></div>";h+="</div>";if(p&&p.ads>0)h+='<div class="field"><button class="switch" role="switch" data-act="ad" aria-checked="'+a.ad+'"><span>Etsy Offsite Ad ('+Math.round(p.ads*1e3)/10+'%)</span><i class="knob"></i></button></div>';h+='<div class="row2 qd"><div class="field"><span class="l" id="l-q">Quantity</span><div class="stepper" role="group" aria-labelledby="l-q"><button data-act="qminus" aria-label="One fewer">−</button><span class="v num" id="qv">'+a.qty+'</span><button data-act="qplus" aria-label="One more">+</button></div></div>'+'<label class="field"><span class="l">Sold on</span><span class="inp"><input type="date" data-bind="date" value="'+esc(a.date)+'"></span></label></div>';var moreTags=[];if(P(a.ship)>0)moreTags.push("Ship");if(P(a.shipCost)>0)moreTags.push("Label");if(p&&p.tb&&P(a.tax)>0)moreTags.push("Tax");if(a.refunded)moreTags.push(a.refundMode==="partial"?"Part refund":"Refund");if(a.note&&a.note.trim())moreTags.push("Note");h+='<button class="add-more-btn" data-act="addmore" aria-expanded="'+a.more+'"><span>More details</span>'+(moreTags.length?'<span class="dm">'+esc(moreTags.join(" · "))+"</span>":"")+ICON.chev+"</button>";if(a.more){h+='<div class="mt"><label class="field"><span class="l">Shipping charged to the buyer</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="ship" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.ship)+'"></span></label><label class="field"><span class="l">Shipping label cost (what you paid)</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input id="f-shipcost" data-bind="shipCost" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.shipCost||"")+'"></span></label>';if(p&&p.tb)h+='<label class="field"><span class="l">Sales tax collected (Etsy counts it in the processing fee)</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="tax" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.tax)+'"></span></label>';h+='<div class="field"><span class="l" id="l-rf">Refunded?</span><div class="seg" role="group" aria-labelledby="l-rf"><button data-act="rf" data-v="no" aria-pressed="'+!a.refunded+'">No</button><button data-act="rf" data-v="full" aria-pressed="'+(a.refunded&&a.refundMode==="full")+'">Full</button><button data-act="rf" data-v="partial" aria-pressed="'+(a.refunded&&a.refundMode==="partial")+'">Part</button></div>'+(p&&p.ads>0&&a.ad?'<p class="cap" id="adrefund" style="margin:8px 0 0">Etsy returns the Offsite Ads fee on refunds you issue in Shop Manager. Check the order\'s Earnings to confirm.</p>':"")+"</div>";if(a.refunded&&a.refundMode==="partial")h+='<label class="field"><span class="l">Amount refunded</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="refundAmt" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.refundAmt)+'"></span></label>';h+='<label class="field"><span class="l">Note (optional)</span><span class="inp"><input data-bind="note" maxlength="80" placeholder="Order number, buyer, anything" value="'+esc(a.note)+'"></span></label></div>'}var hint=saveHint();h+='<div class="dock dock-add"><p class="hint" id="savehint"'+(hint?"":" hidden")+">"+esc(hint)+'</p><div class="dock-bar"><div id="prev">'+previewHTML()+'</div><button class="btn" id="save" data-act="savesale" aria-describedby="savehint"'+(canSave()?"":" disabled")+">"+(a.id?"Save changes":"Save sale")+"</button></div></div>";return h}function saveHint(){var a=ui.add;if(!a||canSave())return"";if(!a.product)return data.products.length?"Pick a product above to save":"Add a product above to save";if(!(P(a.price)>0))return"Enter a price to save";if(!a.pid)return"Pick where it sold to save";return"Pick the date it sold to save"}function canSave(){var a=ui.add;return!!(a&&a.product&&a.pid&&P(a.price)>0&&/^\d{4}-\d{2}-\d{2}$/.test(a.date))}function fa45FeeLinesInline(r,sp,p){try{var q=sp.parts||[0,0,0,0],out=[];var plat=p&&p.id==="ETSY"?"Transaction":p&&p.id==="GUMROAD_DISCOVER"?"Platform":"Platform";var rofC=r.rof?Math.min(q[0],Math.round(r.rof*100)):0;var fxC=r.fx?Math.min(q[1],Math.round(r.fx*100)):0;if(r.plat&&q[0]-rofC>0)out.push(plat+" "+cm(q[0]-rofC));if(rofC>0)out.push("Reg. "+cm(rofC));if(r.proc&&q[1]-fxC>0)out.push("Payment "+cm(q[1]-fxC));if(fxC>0)out.push("FX "+cm(fxC));if(r.listing&&q[2]>0)out.push("Listing "+cm(q[2]));if(r.ads&&q[3]>0)out.push("Ads "+cm(q[3]));if(!out.length)return"";return '<div class="fa45-feeline" role="note"><span>'+out.join(" · ")+'</span><small>Each fee line is rounded half-up to the nearest cent and then added (statement can differ by 1¢).</small></div>';}catch(e){return"";}}function previewHTML(){var a=ui.add,L=plist(),p=E.byId(L,a.pid);if(!p||!(P(a.price)>0))return'<div class="keeprow off"><span class="k-top"><span class="k">You keep</span><span class="d">'+(!(P(a.price)>0)&&!p?"Add details":!p?"Pick where it sold":"Enter price")+'</span></span><span class="v num">&mdash;</span></div>';var r=E.saleResult(L,addToSale(a),a.product?costOf(a.product):0,data.settings),sp=E.splitOrder(r);return'<button class="keeprow" data-act="addwhere" aria-label="You keep '+cm(sp.kept)+'. Show the fee details"><span class="k-top"><span class="k">You keep</span><span class="d">after '+cm(sp.fees)+' fees · Details '+ICON.right+'</span></span><span class="v num'+(sp.kept<0?" neg":"")+'">'+cm(sp.kept)+"</span></button>"+fa45FeeLinesInline(r,sp,p)}function addSheet(){var a=ui.add,L=plist(),p=E.byId(L,a.pid);if(!p||!(P(a.price)>0))return;var r=E.saleResult(L,addToSale(a),costOf(a.product),data.settings),sp=E.splitOrder(r),g=P(a.price)*a.qty+P(a.ship);openSheet('<h3>Where it goes</h3><p class="cap" style="margin:0 0 10px">'+esc(p.name)+" · "+(a.qty>1?a.qty+" × ":"")+money(P(a.price))+"</p>"+'<div class="keep-line"><span class="k">You keep</span><span class="v num'+(sp.kept<0?" neg":"")+'">'+cm(sp.kept)+"</span></div>"+'<p class="cap" style="margin:2px 0 6px">'+(sp.gross>0?pct(sp.kept/sp.gross)+" of "+cm(sp.gross)+" kept"+(sp.gross!==E.cents(g)?" (after the refund)":""):"Fully refunded")+'</p><div class="where">'+saleWhere(r,sp,p,P(a.ship),{tax:a.tax,qty:a.qty,refunded:a.refunded})+"</div>"+'<button class="btn ghost" data-act="closesheet" style="margin-top:6px">Close</button>')}function salesView(){var h=salesHead31();/* v31: Sales holds Sales, Products and Payouts; Expenses and Tax are sections of their own in the nav */if(ui.salesMode==="tax")return h+taxView();if(ui.salesMode==="payouts")return h+payView30();/* v30b */if(ui.salesMode==="expenses")return h+expensesView();h+=(ui.salesMode==="sales"&&data.sales.length?sqBox30():"")/* v30 */+monthBar();var L=plist(),ms=monthSales(ui.month),sm=E.summarize(L,ms,costOf,data.settings,ui.month),mv=E.monthView(sm);if(ui.salesMode==="sales"){if(!ms.length)return h+'<div class="empty">'+EMPTY_SVG+"<h3>No sales in "+esc(MON[+ui.month.split("-")[1]-1])+'</h3><p>Sales you add or import show up here, newest first.</p><button class="btn" data-act="gotoadd" data-a="add">Add a sale</button><button class="btn sec" data-act="openimport">Import sales (CSV)</button></div>';var f31=salesFilter31(ms),fl=f31.rows;/* v31: filter chips and a Showing X of Y line */var lim=5,clipped=!ui.salesAll&&fl.length>lim;var shown=clipped?fl.slice(0,lim):fl;var refCnt=ms.length-sm.total.sales;var cntLbl=plural(sm.total.sales,"sale")+(refCnt>0?" · "+refCnt+" refunded":"")+(mv.hasPlan?" (after plan)":"");var refRowsS36=ms.filter(function(s){return !!s.refunded}),refBackS36=0,refFeeS36=0;refRowsS36.forEach(function(s){var r=E.saleResult(L,s,costOf(s.product),data.settings);if(r){var so=E.splitOrder(r);refBackS36+=E.cents(r.gross)-so.gross;refFeeS36+=so.fees;}});var sumLine='<div class="list-sum"><span class="ls-l">'+cntLbl+'</span><span class="ls-r num '+(mv.split.kept<0?"neg":"pos")+'">Kept '+cm(mv.split.kept)+"</span></div>"+(refRowsS36.length?'<div class="fa36-sales-rec" data-v31="1">'+plural(sm.total.sales,"completed sale")+' ('+cm(mv.split.gross)+' gross) &middot; '+refRowsS36.length+' refunded ('+cm(refBackS36)+' returned'+(refFeeS36>0?'; '+cm(refFeeS36)+' unrefunded fees deducted from Kept':'')+')</div>':"");return h+'<div data-fa31-list>'+need31()+f31.chips+'<p class="fa31-count" data-v31 role="status">Showing '+shown.length+" of "+ms.length+" "+(ms.length===1?"sale":"sales")+" in "+esc(monthName(ui.month))+(f31.label?" · "+esc(f31.label):refCnt>0?", refunded ones included":"")+'</p><div class="card flat'+(ui.salesAll?"":" compact-list")+'">'+sumLine+(fl.length?salesList(shown,L,!ui.salesAll):'<p class="cap" style="padding:12px 0">No sales match this filter.</p>')+(fl.length>lim?'<button class="card-more" data-act="salesall" aria-expanded="'+!!ui.salesAll+'">'+(ui.salesAll?"Show recent "+lim:"Show all "+fl.length+" "+(refCnt>0&&ui.sf31==="all"?"entries":"sales"))+" "+ICON.chev+"</button>":"")+"</div></div>"}var byIdB={};sm.products.forEach(function(b){byIdB[b.product]=b});
+function homeView(){var L=plist(),ms=monthSales(ui.month),h=homeBrand()+sampleBanner()+homeStrip()+(data.sales.length?'<div class="fa31-mrow">'+monthBar()+addBtn31()+"</div>":"");/* v31: month and the labelled Add button share the page header */var pe=data.settings.planEvery||{},everyPlan=ui.month<=todayStr().slice(0,7)&&Object.keys(pe).some(function(id){var p=E.byId(L,id);return p&&p.plan>0&&pe[id]<=ui.month&&data.settings.platforms.indexOf(id)>=0});if(!ms.length&&!(everyPlan&&data.sales.length)){var first=!data.sales.length;return h+'<div class="empty">'+EMPTY_SVG+"<h3>"+(first?"Nothing here yet":"No sales in "+esc(MON[+ui.month.split("-")[1]-1]))+"</h3><p>"+(first?"Add your first sale or import a CSV export from Etsy, Whop, Gumroad, Payhip or Shopify.":"Pick another month, add a sale, or import a CSV for this one.")+"</p>"+'<button class="btn" data-act="gotoadd" data-a="add">Add a sale</button>'+"</div>"+(data.goals&&data.goals.length?homeGoalsHTML():"")}var sm=E.summarize(L,ms,costOf,data.settings,ui.month),mv=E.monthView(sm),t=sm.total,sp=mv.split,mname=MON[+ui.month.split("-")[1]-1];var refRows36=ms.filter(function(s){return !!s.refunded}),refBack36=0,refFee36=0;refRows36.forEach(function(s){var r=E.saleResult(L,s,costOf(s.product),data.settings);if(r){var so=E.splitOrder(r);refBack36+=E.cents(r.gross)-so.gross;refFee36+=so.fees;}});var extra="";if(mv.hasPlan)extra+='<span class="ln">Includes <span class="num">'+money(t.plan)+"</span> in plan fees</span>";if(mv.hasCosts)extra+='<span class="ln">After your costs: <span class="num">'+money(mv.afterCosts)+"</span></span>";if(refRows36.length){extra+='<span class="ln fa36-ref-rec" data-v31="1">'+refRows36.length+(refRows36.length===1?" refunded order":" refunded orders")+' ('+cm(refBack36)+' back to buyers, outside sales total'+(refFee36>0?'; '+cm(refFee36)+' unrefunded fees in Fees paid':'')+')</span>';}var al31=alert31();/* v31: alert-first. A tinted card leads only while a refund has not been looked at; otherwise the kept figure leads, untinted. */var col=al31+'<section class="card hero fa31-board'+(al31?"":" fa31-alert")+'" aria-label="Month summary"><div class="fa46-sd-hero-hd"><span class="fa46-till-art" aria-hidden="true"><svg viewBox="0 0 74 80" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="62" height="12" fill="#16233F"/><rect x="14" y="10" width="46" height="4" fill="#8C3110"/><path d="M17 13 L57 13 L57 70 L52 66 L47 70 L42 66 L37 70 L32 66 L27 70 L22 66 L17 70 Z" fill="#FFFDF7" stroke="#16233F" stroke-width="1.3"/><text x="37" y="26" text-anchor="middle" fill="#8C3110" font-family="Verdana,sans-serif" font-size="6.2" font-weight="700">TILL TAPE</text><line x1="22" y1="33" x2="52" y2="33" stroke="#CFC8B4" stroke-width="1"/><line x1="22" y1="40" x2="52" y2="40" stroke="#CFC8B4" stroke-width="1"/><line x1="22" y1="47" x2="52" y2="47" stroke="#16233F" stroke-width="1.3" stroke-dasharray="2 2"/><text x="37" y="59" text-anchor="middle" fill="#141210" font-family="Verdana,sans-serif" font-size="7.5" font-weight="700">KEPT</text></svg></span><div class="eyebrow">Register tape · You kept in '+esc(mname)+"</div></div>"+'<span class="big num fit'+(sp.kept<0?" neg":"")+'" data-fit>'+cm(sp.kept)+"</span>"+'<p class="lede"><span class="ln">of <span class="num">'+cm(sp.gross)+"</span> in sales</span>"+extra+"</p>"+split31(mv.pctKept)+'<div class="stats"><div class="stat"><b class="num">'+cm(sp.fees)+"</b><span>Fees paid</span></div>"+'<div class="stat"><b class="num">'+t.sales+"</b><span>"+(t.sales===1?"Sale":"Sales")+"</span></div>"+'<div class="stat"><b class="num">'+pct(mv.pctKept)+"</b><span>Kept</span></div></div>"+(ui.where?'<div class="where" id="where">'+whereMonth(mv,t)+"</div>":"")+'<button class="more" data-act="where" aria-expanded="'+ui.where+'">See where it went '+ICON.chev+"</button></section>";var max=0;mv.rows.forEach(function(r){if(r.kept>max)max=r.kept});var collapsePlats=!WIDE.matches&&mv.rows.length>3&&!ui.homePlats;var shownRows=collapsePlats?mv.rows.slice(0,2):mv.rows;col+='<section class="card home-bars" aria-label="By platform"><span class="card-eye">By platform</span><div class="bars">'+shownRows.map(function(r){var w=max>0&&r.kept>0?Math.max(3,r.kept/max*100):0,sal=r.sales+(r.sales===1?" sale":" sales");var meta=r.plan>0?'<div class="meta"><span>'+sal+' · kept <span class="num">'+cm(r.salesC)+'</span></span><span class="num">of '+money(r.gross)+"</span></div>"+'<div class="meta plan"><span>Plan <span class="num">'+plus(r.planC)+'</span> → <span class="num">'+cm(r.keptC)+'</span></span><span class="num">'+pct(r.pctKept)+" kept</span></div>":'<div class="meta"><span>'+sal+" · "+pct(r.pctKept)+' kept</span><span class="num">of '+money(r.gross)+"</span></div>";return'<div class="bar-row"><div class="top"><span class="nm">'+esc(r.name)+'</span><b class="num'+(r.kept<0?" neg":"")+'">'+money(r.kept)+"</b></div>"+'<div class="track"><div class="fill" style="width:'+w.toFixed(1)+'%"></div></div>'+meta+"</div>"}).join("")+"</div>"+(!WIDE.matches&&mv.rows.length>3?'<button class="card-more" data-act="homeplats" aria-expanded="'+!!ui.homePlats+'">'+(ui.homePlats?"Show fewer platforms":"Show all "+mv.rows.length+" platforms")+" "+ICON.chev+"</button>":"")+"</section>";var bp=sm.products.slice().sort(function(x,y){return y.netC-x.netC})[0];if(bp&&prod(bp.product)){var pc=costOf(bp.product)>0&&bp.net!==bp.profit;col+='<section class="card top-prod" aria-label="Top product"><span class="top-prod-eye">Top product</span><div class="line"><span><span class="top-prod-name">'+pn(prod(bp.product).name)+'</span><span class="cap">'+bp.sales+(bp.sales===1?" sale":" sales")+(pc?' · <span class="num">'+money(bp.profit)+"</span> after cost":"")+'</span></span><span class="num pos" style="font-size:19px;font-weight:700">'+cm(bp.netC)+"</span></div></section>"}if(!WIDE.matches)return h+col;col+=insightsHTML(ms,L);return h+'<div class="home-cols"><div class="col-a">'+col+'</div><div class="col-b"><h2 style="margin-top:0">Sales in '+esc(mname)+'</h2><div class="card flat">'+salesList(ms,L,false)+"</div></div></div>"}function whereMonth(mv,t){var sp=mv.split,p=sp.parts,h=line("Sales, after refunds",cm(sp.gross))+line("Platform fees",plus(p[0]),"sub-l")+line("Payment processing",plus(p[1]),"sub-l");if(t.listing>0)h+=line("Listing fees",plus(p[2]),"sub-l");if(t.ads>0)h+=line("Offsite ads",plus(p[3]),"sub-l");if(t.plan>0)h+=line("Monthly plan fees",plus(p[4]),"sub-l");h+=line("You kept",cm(sp.kept),"tot pos");if(t.costs>0)h+=line("Your costs",plus(E.cents(t.costs)),"sub-l")+line("After your costs",cm(sp.kept-E.cents(t.costs)),"tot");return h}function saleWhere(r,sp,p,ship,sv){var h="",pr=E.cents(r.gross),refund=pr-sp.gross,q=sp.parts;h+=line(ship>0?"Price and shipping":"Price",cm(pr));if(refund>0)h+=line("Refunded to buyer",plus(refund),"sub-l");var plat=p&&p.id==="ETSY"?"Transaction fee":p&&p.id==="GUMROAD_DISCOVER"?"Platform fee (includes processing)":"Platform fee";/* v30: every fee line shows the sum behind it, and Etsy's regulatory and conversion fees get lines of their own */var hw=(p&&r&&sv)?how30(p,sv,r):null;hw=hw||{};var rofC=r.rof?Math.min(q[0],Math.round(r.rof*100)):0,fxC=r.fx?Math.min(q[1],Math.round(r.fx*100)):0;if(r.plat)h+=line(hl30(plat,hw.plat),plus(q[0]-rofC),"sub-l");if(rofC)h+=line(hl30("Regulatory operating fee",hw.rof),plus(rofC),"sub-l");if(r.proc)h+=line(hl30("Payment processing",hw.proc),plus(q[1]-fxC),"sub-l");if(fxC)h+=line(hl30("Currency conversion",hw.fx),plus(fxC),"sub-l");if(r.listing)h+=line(hl30("Listing fee",hw.listing),plus(q[2]),"sub-l");if(r.ads)h+=line(hl30("Offsite ads fee",hw.ads),plus(q[3]),"sub-l");return h+line("Fees in total",plus(sp.fees),"tot")+(hw.plat||hw.proc?'<p class="cap fa30-round">Each fee line is rounded to the cent, as on a statement, and the lines add up to the total. Rates: Fee table, checked 29 Nov 2026.</p>':"")}function addView(){var a=ui.add||(ui.add=newAdd()),pls=myPlatforms().slice();if(a.pid&&!pls.some(function(p){return p.id===a.pid})){var ex=E.byId(plist(),a.pid);if(ex)pls.push(ex)}var p=E.byId(plist(),a.pid),mine=pls.map(function(x){return x.id});var others=livePlatforms().filter(function(x){return mine.indexOf(x.id)<0});var h='<div class="add-head"><h1>'+(a.id?"Edit sale":"Add a sale")+"</h1>"+(a.id?'<button class="btn ghost" style="width:auto;min-height:44px;padding:0 8px" data-act="canceledit">Cancel</button>':"")+"</div>";h+='<div class="field"><span class="l" id="l-prod">Product</span><div class="prodrow" role="group" aria-labelledby="l-prod"><button class="chip new" data-act="newprod">'+(data.products.length?"+ New":"+ Add your first product")+'</button><div class="chips scroll">'+data.products.map(function(x){return'<button class="chip" data-act="pickprod" data-id="'+esc(x.id)+'" aria-pressed="'+(a.product===x.id)+'" title="'+esc(x.name)+'"><span class="cl">'+pn(x.name)+"</span></button>"}).join("")+"</div></div></div>";h+='<label class="field"><span class="l">Price (each)</span><span class="inp big"><span class="pre">'+esc(cur())+'</span><input id="f-price" data-bind="price" data-money inputmode="decimal" autocomplete="off" placeholder="0.00" value="'+esc(a.price)+'"></span></label>';h+='<div class="field"><span class="l" id="l-pl">Where it sold</span><div class="platrow" role="group" aria-labelledby="l-pl"><div class="chips scroll">'+pls.map(function(x){return'<button class="chip" data-act="pickpl" data-id="'+x.id+'" aria-pressed="'+(a.pid===x.id)+'">'+esc(x.short)+"</button>"}).join("")+"</div>"+(ui.allpl?'<button class="chip new" data-act="fewerpl" aria-expanded="true">Fewer</button>':others.length?'<button class="chip new" data-act="morepl" aria-expanded="false">+ Other</button>':"")+"</div>";if(ui.allpl&&others.length)h+='<div class="others" id="others"><span class="cap">Other platforms, for this sale only</span>'+'<button class="switch" role="switch" data-act="alsoadd" aria-checked="'+ui.alsoAdd+'"><span>Also add to my platforms</span><i class="knob"></i></button>'+'<div class="chips" role="group" aria-label="Other platforms">'+others.map(function(x){return'<button class="chip" data-act="pickpl" data-id="'+x.id+'" data-other="1" aria-pressed="false">'+esc(planLabel(x))+"</button>"}).join("")+"</div></div>";h+="</div>";if(p&&p.ads>0)h+='<div class="field"><button class="switch" role="switch" data-act="ad" aria-checked="'+a.ad+'"><span>Etsy Offsite Ad ('+Math.round(p.ads*1e3)/10+'%)</span><i class="knob"></i></button></div>';h+='<div class="row2 qd"><div class="field"><span class="l" id="l-q">Quantity</span><div class="stepper" role="group" aria-labelledby="l-q"><button data-act="qminus" aria-label="One fewer">−</button><span class="v num" id="qv">'+a.qty+'</span><button data-act="qplus" aria-label="One more">+</button></div></div>'+'<label class="field"><span class="l">Sold on</span><span class="inp"><input type="date" data-bind="date" value="'+esc(a.date)+'"></span></label></div>';var moreTags=[];if(P(a.ship)>0)moreTags.push("Ship");if(P(a.shipCost)>0)moreTags.push("Label");if(p&&p.tb&&P(a.tax)>0)moreTags.push("Tax");if(a.refunded)moreTags.push(a.refundMode==="partial"?"Part refund":"Refund");if(a.note&&a.note.trim())moreTags.push("Note");h+='<button class="add-more-btn" data-act="addmore" aria-expanded="'+a.more+'"><span>More details</span>'+(moreTags.length?'<span class="dm">'+esc(moreTags.join(" · "))+"</span>":"")+ICON.chev+"</button>";if(a.more){h+='<div class="mt"><label class="field"><span class="l">Shipping charged to the buyer</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="ship" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.ship)+'"></span></label><label class="field"><span class="l">Shipping label cost (what you paid)</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input id="f-shipcost" data-bind="shipCost" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.shipCost||"")+'"></span></label>';if(p&&p.tb)h+='<label class="field"><span class="l">Sales tax collected (Etsy counts it in the processing fee)</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="tax" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.tax)+'"></span></label>';h+='<div class="field"><span class="l" id="l-rf">Refunded?</span><div class="seg" role="group" aria-labelledby="l-rf"><button data-act="rf" data-v="no" aria-pressed="'+!a.refunded+'">No</button><button data-act="rf" data-v="full" aria-pressed="'+(a.refunded&&a.refundMode==="full")+'">Full</button><button data-act="rf" data-v="partial" aria-pressed="'+(a.refunded&&a.refundMode==="partial")+'">Part</button></div>'+(p&&p.ads>0&&a.ad?'<p class="cap" id="adrefund" style="margin:8px 0 0">Etsy returns the Offsite Ads fee on refunds you issue in Shop Manager. Check the order\'s Earnings to confirm.</p>':"")+"</div>";if(a.refunded&&a.refundMode==="partial")h+='<label class="field"><span class="l">Amount refunded</span><span class="inp"><span class="pre">'+esc(cur())+'</span><input data-bind="refundAmt" data-money inputmode="decimal" placeholder="0.00" value="'+esc(a.refundAmt)+'"></span></label>';h+='<label class="field"><span class="l">Note (optional)</span><span class="inp"><input data-bind="note" maxlength="80" placeholder="Order number, buyer, anything" value="'+esc(a.note)+'"></span></label></div>'}var hint=saveHint();h+='<div class="dock dock-add"><p class="hint" id="savehint"'+(hint?"":" hidden")+">"+esc(hint)+'</p><div class="dock-bar"><div id="prev">'+previewHTML()+'</div><button class="btn" id="save" data-act="savesale" aria-describedby="savehint"'+(canSave()?"":" disabled")+">"+(a.id?"Save changes":"Save sale")+"</button></div></div>";return h}function saveHint(){var a=ui.add;if(!a||canSave())return"";if(!a.product)return data.products.length?"Pick a product above to save":"Add a product above to save";if(!(P(a.price)>0))return"Enter a price to save";if(!a.pid)return"Pick where it sold to save";return"Pick the date it sold to save"}function canSave(){var a=ui.add;return!!(a&&a.product&&a.pid&&P(a.price)>0&&/^\d{4}-\d{2}-\d{2}$/.test(a.date))}function fa45FeeLinesInline(r,sp,p){try{var q=sp.parts||[0,0,0,0],out=[];var plat=p&&p.id==="ETSY"?"Transaction":p&&p.id==="GUMROAD_DISCOVER"?"Platform":"Platform";var rofC=r.rof?Math.min(q[0],Math.round(r.rof*100)):0;var fxC=r.fx?Math.min(q[1],Math.round(r.fx*100)):0;if(r.plat&&q[0]-rofC>0)out.push(plat+" "+cm(q[0]-rofC));if(rofC>0)out.push("Reg. "+cm(rofC));if(r.proc&&q[1]-fxC>0)out.push("Payment "+cm(q[1]-fxC));if(fxC>0)out.push("FX "+cm(fxC));if(r.listing&&q[2]>0)out.push("Listing "+cm(q[2]));if(r.ads&&q[3]>0)out.push("Ads "+cm(q[3]));if(!out.length)return"";return '<div class="fa45-feeline" role="note"><span>'+out.join(" · ")+'</span><small>Each fee line is rounded half-up to the nearest cent and then added (statement can differ by 1¢).</small></div>';}catch(e){return"";}}function previewHTML(){var a=ui.add,L=plist(),p=E.byId(L,a.pid);if(!p||!(P(a.price)>0))return'<div class="keeprow off"><span class="k-top"><span class="k">You keep</span><span class="d">'+(!(P(a.price)>0)&&!p?"Add details":!p?"Pick where it sold":"Enter price")+'</span></span><span class="v num">&mdash;</span></div>';var r=E.saleResult(L,addToSale(a),a.product?costOf(a.product):0,data.settings),sp=E.splitOrder(r);return'<button class="keeprow" data-act="addwhere" aria-label="You keep '+cm(sp.kept)+'. Show the fee details"><span class="k-top"><span class="k">You keep</span><span class="d">after '+cm(sp.fees)+' fees · Details '+ICON.right+'</span></span><span class="v num'+(sp.kept<0?" neg":"")+'">'+cm(sp.kept)+"</span></button>"+fa45FeeLinesInline(r,sp,p)}function addSheet(){var a=ui.add,L=plist(),p=E.byId(L,a.pid);if(!p||!(P(a.price)>0))return;var r=E.saleResult(L,addToSale(a),costOf(a.product),data.settings),sp=E.splitOrder(r),g=P(a.price)*a.qty+P(a.ship);openSheet('<h3>Where it goes</h3><p class="cap" style="margin:0 0 10px">'+esc(p.name)+" · "+(a.qty>1?a.qty+" × ":"")+money(P(a.price))+"</p>"+'<div class="keep-line"><span class="k">You keep</span><span class="v num'+(sp.kept<0?" neg":"")+'">'+cm(sp.kept)+"</span></div>"+'<p class="cap" style="margin:2px 0 6px">'+(sp.gross>0?pct(sp.kept/sp.gross)+" of "+cm(sp.gross)+" kept"+(sp.gross!==E.cents(g)?" (after the refund)":""):"Fully refunded")+'</p><div class="where">'+saleWhere(r,sp,p,P(a.ship),{tax:a.tax,qty:a.qty,refunded:a.refunded})+"</div>"+'<button class="btn ghost" data-act="closesheet" style="margin-top:6px">Close</button>')}function salesView(){var h=salesHead31();/* v31: Sales holds Sales, Products and Payouts; Expenses and Tax are sections of their own in the nav */if(ui.salesMode==="tax")return h+taxView();if(ui.salesMode==="payouts")return h+payView30();/* v30b */if(ui.salesMode==="expenses")return h+expensesView();h+=(ui.salesMode==="sales"&&data.sales.length?sqBox30():"")/* v30 */+monthBar();var L=plist(),ms=monthSales(ui.month),sm=E.summarize(L,ms,costOf,data.settings,ui.month),mv=E.monthView(sm);if(ui.salesMode==="sales"){if(!ms.length)return h+'<div class="empty">'+EMPTY_SVG+"<h3>No sales in "+esc(MON[+ui.month.split("-")[1]-1])+'</h3><p>Sales you add or import show up here, newest first.</p><button class="btn" data-act="gotoadd" data-a="add">Add a sale</button><button class="btn sec" data-act="openimport">Import sales (CSV)</button></div>';var f31=salesFilter31(ms),fl=f31.rows;/* v31: filter chips and a Showing X of Y line */var lim=5,clipped=!ui.salesAll&&fl.length>lim;var shown=clipped?fl.slice(0,lim):fl;var refCnt=ms.length-sm.total.sales;var cntLbl=plural(sm.total.sales,"sale")+(refCnt>0?" · "+refCnt+" refunded":"")+(mv.hasPlan?" (after plan)":"");var refRowsS36=ms.filter(function(s){return !!s.refunded}),refBackS36=0,refFeeS36=0;refRowsS36.forEach(function(s){var r=E.saleResult(L,s,costOf(s.product),data.settings);if(r){var so=E.splitOrder(r);refBackS36+=E.cents(r.gross)-so.gross;refFeeS36+=so.fees;}});var sumLine='<div class="list-sum"><span class="ls-l">'+cntLbl+'</span><span class="ls-r num '+(mv.split.kept<0?"neg":"pos")+'">Kept '+cm(mv.split.kept)+"</span></div>"+(refRowsS36.length?'<div class="fa36-sales-rec" data-v31="1">'+plural(sm.total.sales,"completed sale")+' ('+cm(mv.split.gross)+' gross) &middot; '+refRowsS36.length+' refunded ('+cm(refBackS36)+' returned'+(refFeeS36>0?'; '+cm(refFeeS36)+' unrefunded fees deducted from Kept':'')+')</div>':"");return h+'<div data-fa31-list>'+need31()+f31.chips+'<p class="fa31-count" data-v31 role="status">Showing '+shown.length+" of "+ms.length+" "+(ms.length===1?"sale":"sales")+" in "+esc(monthName(ui.month))+(f31.label?" · "+esc(f31.label):refCnt>0?", refunded ones included":"")+'</p><div class="card flat'+(ui.salesAll?"":" compact-list")+'">'+sumLine+(fl.length?salesList(shown,L,!ui.salesAll):'<p class="cap" style="padding:12px 0">No sales match this filter.</p>')+(fl.length>lim?'<button class="card-more" data-act="salesall" aria-expanded="'+!!ui.salesAll+'">'+(ui.salesAll?"Show recent "+lim:"Show all "+fl.length+" "+(refCnt>0&&ui.sf31==="all"?"entries":"sales"))+" "+ICON.chev+"</button>":"")+"</div></div>"}var byIdB={};sm.products.forEach(function(b){byIdB[b.product]=b});
 var rows=ui.prodOrder?data.products.map(function(p){return{id:p.id,name:p.name,cost:p.cost,b:byIdB[p.id]||null}}):E.productRank(data.products,sm.products);
 var plim=5,pclip=!ui.prodOrder&&!ui.prodsAll&&rows.length>plim,prows=pclip?rows.slice(0,plim):rows;
 var psum=data.products.length?'<div class="list-sum"><span class="ls-l">'+plural(data.products.length,"product")+'</span><span class="ls-r num '+(mv.split.kept<0?"neg":"pos")+'">Kept '+cm(mv.split.kept)+'</span></div>':"";
@@ -4381,7 +4381,7 @@ function setT(id, val){
 }
 
 function mount(){
-  /* app47 Muse #3: register-tape hero is unified inside #homeCard; never mount duplicate #arObjHero */
+  /* app48 (from app47) Muse #3: register-tape hero is unified inside #homeCard; never mount duplicate #arObjHero */
   var oldHero = document.getElementById('arObjHero'); if (oldHero) oldHero.remove(); return;
   var host = null;
   for (var i = 0; i < HOST_SELS.length; i++){
@@ -7172,26 +7172,82 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
 
 </script>
 <script id="fa42-contract">
-/* app42: the sample contract, said once where the buyer is standing (Muse app40 rescore fix #3) */
+/* app48: the sample contract, visible on Home in EVERY sample state (fresh, restored, Back to my data) and hidden when cleared */
 (function(){
-  var D = document, TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
-  function on(){ try { var F = window.FA38; if (F && F.isSampleNow) return F.isSampleNow() && !(F.needsRealNow && F.needsRealNow()); var H = window.FAA2_HOOKS; return !!(H && H.isSample && H.isSample()); } catch(e){ return false; } }
+  var D = document, W = window;
+  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+  function on(){
+    try {
+      var F = W.FA38;
+      if (F && F.isSampleNow) return !!F.isSampleNow();
+      var H = W.FAA2_HOOKS;
+      return !!(H && H.isSample && H.isSample());
+    } catch(e){ return false; }
+  }
+  function getBtnLabel(){
+    var sb = D.getElementById('fa38SampleBtn');
+    if (sb && sb.offsetParent !== null) {
+      var sx = (sb.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^Back to my data$/i.test(sx)) return 'Back to my data';
+      if (/^Clear (all )?sample/i.test(sx)) return sx;
+    }
+    try {
+      var F = W.FA38;
+      if (F && F.needsRealNow && F.needsRealNow()) return 'Back to my data';
+    } catch(e){}
+    try {
+      var bs = D.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) {
+        var x = (bs[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) return x;
+      }
+    } catch(e){}
+    return 'Clear sample';
+  }
   function sync(){
     var bar = D.getElementById('fa38HomeBar'), p = D.getElementById('fa42Contract');
     var show = !!(bar && !bar.hidden && bar.offsetParent !== null && on());
     if (!show) { if (p) p.remove(); return; }
-    var lbl = 'Clear sample'; try { var bs = D.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) { var x = (bs[i].textContent || '').trim(); if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) { lbl = x; break; } } } catch(e){}
+    var lbl = getBtnLabel();
     var txt = TXT.replace('Clear sample', lbl);
     if (!p) { p = D.createElement('p'); p.id = 'fa42Contract'; p.className = 'no-print'; p.setAttribute('role', 'note'); }
+    p.hidden = false;
+    if (p.style && p.style.display === 'none') p.style.removeProperty('display');
     if (p.textContent !== txt) p.textContent = txt;
     var sb = D.getElementById('fa38SampleBtn');
-    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) { var host = sb.parentNode; if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling); return; }
-    var wrap = (bar.parentNode && bar.parentNode.id === 'fa40StripWrap') ? bar.parentNode : null;
+    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) {
+      var host = sb.parentNode;
+      if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling);
+      return;
+    }
+    var wrap = (bar.parentNode && (bar.parentNode.id === 'fa40StripWrap' || bar.parentNode.id === 'fa46SdStrip' || bar.parentNode.id === 'fa46LiStrip' || bar.parentNode.id === 'fa46QrStrip' || bar.parentNode.id === 'fa40TimerStrip' || bar.parentNode.id === 'v35HubStrip' || bar.parentNode.id === 'v35WedStrip' || bar.parentNode.id === 'v35DelStrip')) ? bar.parentNode : null;
     if (wrap) { if (p.parentNode !== wrap || p.nextSibling) wrap.appendChild(p); }
     else if (p.previousSibling !== bar) bar.parentNode.insertBefore(p, bar.nextSibling);
   }
-  var t = null; function later(){ clearTimeout(t); t = setTimeout(sync, 150); }
-  function boot(){ sync(); setTimeout(sync, 600); setTimeout(sync, 1800); try { new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n && n.id === 'fa42Contract') return; } later(); }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); } catch(e){} window.addEventListener('storage', later); }
+  W.__FA48_SYNC_CONTRACT = sync;
+  var t = null;
+  function later(){ clearTimeout(t); t = setTimeout(sync, 90); }
+  function boot(){
+    sync();
+    setTimeout(sync, 250);
+    setTimeout(sync, 700);
+    setTimeout(sync, 1600);
+    D.addEventListener('click', function(){
+      setTimeout(sync, 80);
+      setTimeout(sync, 320);
+      setTimeout(sync, 750);
+    }, true);
+    try {
+      new MutationObserver(function(ms){
+        for (var i = 0; i < ms.length; i++) {
+          var n = ms[i].target;
+          if (n && n.id === 'fa42Contract') return;
+        }
+        later();
+      }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    } catch(e){}
+    W.addEventListener('storage', later);
+  }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
@@ -7216,17 +7272,98 @@ html body #tabs .fa31-tabrow>button.fa43-more[aria-expanded=true]{background:#16
 </style>
 <script id="fa43-seller-js">
 (function(){
-var D=document,menu=null;
+var D=document,W=window,menu=null,lastW=W.innerWidth,openAt=0;
 function q(s){return D.querySelector(s);}
 function items(){return [['Charts','Charts, goals and alerts','#tabs .homebrand .ins-btn'],['Settings','Platforms, fees and costs','#tabs .homebrand .faa-gear'],['Backup and restore','Save or restore your data file','#tabs .homebrand .a2-pill'],['Help','Questions, search, contact','#tabs .fa31-tabrow>button[data-v=help]']];}
 function close(){if(menu)menu.hidden=true;var b=q('#tabs .fa43-more');if(b){b.setAttribute('aria-expanded','false');}}
-function open(b){if(!menu){menu=D.createElement('div');menu.id='fa43MoreMenu';menu.setAttribute('role','menu');menu.hidden=true;items().forEach(function(it){var x=D.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.innerHTML='<span>'+it[0]+'<small>'+it[1]+'</small></span>';x.addEventListener('click',function(){close();var t=q(it[2]);if(t)t.click();});menu.appendChild(x);});D.body.appendChild(menu);}
-var r=b.getBoundingClientRect();menu.hidden=false;menu.style.top=Math.round(r.bottom+6)+'px';menu.style.right='8px';menu.style.left='auto';b.setAttribute('aria-expanded','true');var f=menu.querySelector('button');if(f)f.focus();}
-function sync(){var row=q('#tabs .fa31-tabrow');if(!row||row.querySelector('.fa43-more'))return;var b=D.createElement('button');b.type='button';b.className='fa43-more';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.innerHTML='<span>More</span><span aria-hidden="true">▾</span>';b.addEventListener('click',function(e){e.stopPropagation();if(menu&&!menu.hidden)close();else open(b);});row.appendChild(b);}
-D.addEventListener('click',function(e){if(menu&&!menu.hidden&&!e.target.closest('#fa43MoreMenu')&&!e.target.closest('.fa43-more'))close();},true);
+function ensureMenu(){
+  if(menu&&D.body.contains(menu))return menu;
+  menu=D.getElementById('fa43MoreMenu');
+  if(!menu){
+    menu=D.createElement('div');
+    menu.id='fa43MoreMenu';
+    menu.setAttribute('role','menu');
+    menu.hidden=true;
+    items().forEach(function(it){
+      var x=D.createElement('button');
+      x.type='button';
+      x.setAttribute('role','menuitem');
+      x.innerHTML='<span>'+it[0]+' <small>'+it[1]+'</small></span>';
+      x.addEventListener('click',function(ev){
+        ev.stopPropagation();
+        close();
+        var t=q(it[2]);
+        if(t)t.click();
+      });
+      menu.appendChild(x);
+    });
+    D.body.appendChild(menu);
+  }
+  return menu;
+}
+function open(b){
+  ensureMenu();
+  var r=b.getBoundingClientRect();
+  menu.hidden=false;
+  menu.style.top=Math.round(r.bottom+6)+'px';
+  menu.style.right='8px';
+  menu.style.left='auto';
+  b.setAttribute('aria-expanded','true');
+  openAt=Date.now();
+  var f=menu.querySelector('button');
+  if(f)try{f.focus({preventScroll:true});}catch(e){}
+}
+function sync(){
+  var row=q('#tabs .fa31-tabrow');
+  if(!row){
+    var tabs=q('#tabs');
+    if(tabs&&tabs.querySelector(':scope > button')){
+      row=D.createElement('div');
+      row.className='fa31-tabrow';
+      Array.prototype.slice.call(tabs.querySelectorAll(':scope > button')).forEach(function(x){row.appendChild(x);});
+      tabs.appendChild(row);
+    }
+  }
+  if(!row)return;
+  var b=row.querySelector('.fa43-more');
+  if(!b){
+    b=D.createElement('button');
+    b.type='button';
+    b.className='fa43-more';
+    b.setAttribute('aria-haspopup','menu');
+    b.setAttribute('aria-expanded','false');
+    b.innerHTML='<span>More</span><span aria-hidden="true">▾</span>';
+    row.appendChild(b);
+  }
+  if(!b.__fa48Wired){
+    b.__fa48Wired=1;
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(menu&&!menu.hidden)close();else open(b);
+    });
+  }
+}
+D.addEventListener('pointerdown',function(e){if(!menu||menu.hidden||!e.isTrusted)return;var tg=e.target;if(tg&&tg.closest&&(tg.closest('#fa43MoreMenu')||tg.closest('.fa43-more')))return;close();},true);
+D.addEventListener('click',function(e){
+  if(!menu||menu.hidden)return;
+  if(W.__FAUX_PUB||W.__FA48_CHIP_BUSY)return;
+  var tg=e.target;
+  if(!tg)return;
+  if(tg.closest&&(tg.closest('#fa43MoreMenu')||tg.closest('.fa43-more')))return;
+  if(Date.now()-openAt<60)return;
+  if(!e.isTrusted&&tg!==D.body&&tg!==D.documentElement)return;
+  close();
+},true);
 D.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu&&!menu.hidden){close();var b=q('#tabs .fa43-more');if(b)b.focus();}});
-window.addEventListener('resize',close);
-function boot(){sync();setTimeout(sync,300);setTimeout(sync,1200);try{new MutationObserver(function(){sync();}).observe(q('#tabs')||D.body,{childList:true,subtree:true});}catch(e){}}
+W.addEventListener('resize',function(){var nw=W.innerWidth;if(Math.abs(nw-lastW)>2){lastW=nw;close();}});
+function boot(){
+  sync();
+  setTimeout(sync,60);
+  setTimeout(sync,250);
+  setTimeout(sync,900);
+  try{new MutationObserver(function(){sync();}).observe(q('#tabs')||D.body,{childList:true,subtree:true});}catch(e){}
+}
+sync();
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
@@ -7362,7 +7499,7 @@ html#fa-dp2#fa-dp2#fa-dp2 body #tabs > .homebrand .pby {
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app47 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app48 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -8044,6 +8181,29 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #welcome-root {
   max-width: 1220px !important;
   margin: 0 auto !important;
 }
+/* app48: keep Seller cleared/onboarding (.welcome) in normal flow below #fa46SdStrip so buttons never overlap platform chips */
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #welcome-root .welcome {
+  position: static !important;
+  inset: auto !important;
+  z-index: 1 !important;
+  overflow-y: visible !important;
+  padding: 16px 20px 28px !important;
+  min-height: 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #welcome-root .welcome > .wm {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #phone.welcome-on #main {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #phone.welcome-on #toast-bar {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 14px !important;
+  left: 12px !important;
+  right: 12px !important;
+  z-index: 2147482500 !important;
+}
 html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body :is(
   #fa40StripWrap, #v35HubStrip, #v35WedStrip, #v35DelStrip, #fa40DelDkStrip,
   #fa46SdStrip, #fa46LiStrip, #fa46QrStrip, #fa40TimerStrip
@@ -8562,20 +8722,23 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
       /* All 10 FAA apps + Timer Suite: #fa40StripWrap or #fa40TimerStrip */
       var wrap = D.getElementById('fa40StripWrap') || D.getElementById('fa40TimerStrip');
       if (wrap) {
+        wrap.classList.toggle('is-real', !smpOn);
         if (bar.parentNode !== wrap || wrap.firstChild !== bar) {
           wrap.insertBefore(bar, wrap.firstChild);
         }
-        /* Hide any stray non-fa38 button inside .faa-samp */
+        /* Keep .faa-samp banner visible in every sample state (fresh, restored, Back to my data) and hidden when cleared */
         var samp = wrap.querySelector('.faa-samp');
         if (samp) {
           var dup = samp.querySelectorAll('button:not(#fa38SampleBtn):not(#fa38ImportBtn)');
           for (var j = 0; j < dup.length; j++) dup[j].style.display = 'none';
-          if (!smpOn) samp.hidden = true;
+          samp.hidden = !smpOn;
+          if (smpOn && samp.style && samp.style.display === 'none') samp.style.removeProperty('display');
         }
         var ct2 = D.getElementById('fa42Contract');
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
   /* 3. Muse #8: Calm collapsible 1-line sample chip on Hub (contract sentence 1 tap away) */
@@ -8671,7 +8834,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 
 
 <style id="fa47-tab-gate-css">
-/* app47 P1-1 + TAB GATE:
+/* app48 P1-1 + TAB GATE:
    1) At desktop (>=960px), EVERY visible tab button (including .fa46-hide-mob) keeps normal auto width (never 100%/929px).
    2) Scrollable tab strips at phone width display a high-contrast sticky right-edge fade + chevron cue (.fa47-swipe-cue)
       whenever off-screen tabs exist to the right (no unmarked swipes). */

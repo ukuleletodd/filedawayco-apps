@@ -10864,26 +10864,82 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
 
 </script>
 <script id="fa42-contract">
-/* app42: the sample contract, said once where the buyer is standing (Muse app40 rescore fix #3) */
+/* app48: the sample contract, visible on Home in EVERY sample state (fresh, restored, Back to my data) and hidden when cleared */
 (function(){
-  var D = document, TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
-  function on(){ try { var F = window.FA38; if (F && F.isSampleNow) return F.isSampleNow() && !(F.needsRealNow && F.needsRealNow()); var H = window.FAA2_HOOKS; return !!(H && H.isSample && H.isSample()); } catch(e){ return false; } }
+  var D = document, W = window;
+  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+  function on(){
+    try {
+      var F = W.FA38;
+      if (F && F.isSampleNow) return !!F.isSampleNow();
+      var H = W.FAA2_HOOKS;
+      return !!(H && H.isSample && H.isSample());
+    } catch(e){ return false; }
+  }
+  function getBtnLabel(){
+    var sb = D.getElementById('fa38SampleBtn');
+    if (sb && sb.offsetParent !== null) {
+      var sx = (sb.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^Back to my data$/i.test(sx)) return 'Back to my data';
+      if (/^Clear (all )?sample/i.test(sx)) return sx;
+    }
+    try {
+      var F = W.FA38;
+      if (F && F.needsRealNow && F.needsRealNow()) return 'Back to my data';
+    } catch(e){}
+    try {
+      var bs = D.querySelectorAll('button');
+      for (var i = 0; i < bs.length; i++) {
+        var x = (bs[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) return x;
+      }
+    } catch(e){}
+    return 'Clear sample';
+  }
   function sync(){
     var bar = D.getElementById('fa38HomeBar'), p = D.getElementById('fa42Contract');
     var show = !!(bar && !bar.hidden && bar.offsetParent !== null && on());
     if (!show) { if (p) p.remove(); return; }
-    var lbl = 'Clear sample'; try { var bs = D.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) { var x = (bs[i].textContent || '').trim(); if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) { lbl = x; break; } } } catch(e){}
+    var lbl = getBtnLabel();
     var txt = TXT.replace('Clear sample', lbl);
     if (!p) { p = D.createElement('p'); p.id = 'fa42Contract'; p.className = 'no-print'; p.setAttribute('role', 'note'); }
+    p.hidden = false;
+    if (p.style && p.style.display === 'none') p.style.removeProperty('display');
     if (p.textContent !== txt) p.textContent = txt;
     var sb = D.getElementById('fa38SampleBtn');
-    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) { var host = sb.parentNode; if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling); return; }
-    var wrap = (bar.parentNode && bar.parentNode.id === 'fa40StripWrap') ? bar.parentNode : null;
+    if (sb && !bar.contains(sb) && sb.offsetParent !== null && sb.parentNode && sb.parentNode.parentNode) {
+      var host = sb.parentNode;
+      if (p.previousSibling !== host || p.parentNode !== host.parentNode) host.parentNode.insertBefore(p, host.nextSibling);
+      return;
+    }
+    var wrap = (bar.parentNode && (bar.parentNode.id === 'fa40StripWrap' || bar.parentNode.id === 'fa46SdStrip' || bar.parentNode.id === 'fa46LiStrip' || bar.parentNode.id === 'fa46QrStrip' || bar.parentNode.id === 'fa40TimerStrip' || bar.parentNode.id === 'v35HubStrip' || bar.parentNode.id === 'v35WedStrip' || bar.parentNode.id === 'v35DelStrip')) ? bar.parentNode : null;
     if (wrap) { if (p.parentNode !== wrap || p.nextSibling) wrap.appendChild(p); }
     else if (p.previousSibling !== bar) bar.parentNode.insertBefore(p, bar.nextSibling);
   }
-  var t = null; function later(){ clearTimeout(t); t = setTimeout(sync, 150); }
-  function boot(){ sync(); setTimeout(sync, 600); setTimeout(sync, 1800); try { new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) { var n = ms[i].target; if (n && n.id === 'fa42Contract') return; } later(); }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); } catch(e){} window.addEventListener('storage', later); }
+  W.__FA48_SYNC_CONTRACT = sync;
+  var t = null;
+  function later(){ clearTimeout(t); t = setTimeout(sync, 90); }
+  function boot(){
+    sync();
+    setTimeout(sync, 250);
+    setTimeout(sync, 700);
+    setTimeout(sync, 1600);
+    D.addEventListener('click', function(){
+      setTimeout(sync, 80);
+      setTimeout(sync, 320);
+      setTimeout(sync, 750);
+    }, true);
+    try {
+      new MutationObserver(function(ms){
+        for (var i = 0; i < ms.length; i++) {
+          var n = ms[i].target;
+          if (n && n.id === 'fa42Contract') return;
+        }
+        later();
+      }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    } catch(e){}
+    W.addEventListener('storage', later);
+  }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
@@ -10910,7 +10966,7 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
   function base(b){ var c = b.cloneNode(true), n = c.querySelector('.fa44-n'); if (n) n.remove(); return (c.textContent || '').trim(); }
   function decorate(g, id){ var m = cache[id] || {}; [].forEach.call(g.children, function(b){ if (b.tagName !== 'BUTTON') return; var k = keyOf(b), v = m[k], n = b.querySelector('.fa44-n'); if (v == null) return; if (n) { if (n.textContent !== ' (' + v + ')') n.textContent = ' (' + v + ')'; } else { n = document.createElement('span'); n.className = 'fa44-n'; n.textContent = ' (' + v + ')'; b.appendChild(n); } }); }
   function run(){
-    if (busy) return; busy = true; var act = document.activeElement, st = window.scrollY;
+    if (busy) return; busy = true; window.__FA48_CHIP_BUSY = true; var act = document.activeElement, st = window.scrollY;
     try {
       PAIRS.forEach(function(p){
         var g = q(p[0]), c = q(p[1]), id = p[0]; if (!g || !c || !vis(g)) return;
@@ -10922,14 +10978,14 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
       });
     } catch(e) {}
     try { if (act && act.focus && document.contains(act)) act.focus({ preventScroll: true }); window.scrollTo(0, st); } catch(e) {}
-    busy = false;
+    window.__FA48_CHIP_BUSY = false; busy = false;
   }
   function soon(){ if (busy) return; clearTimeout(timer); timer = setTimeout(run, 320); }
   function redecorate(){ if (busy) return; PAIRS.forEach(function(p){ var g = q(p[0]); if (g && cache[p[0]]) decorate(g, p[0]); }); }
   var mo = new MutationObserver(function(){ if (busy) return; redecorate(); soon(); });
   function wire(){ PAIRS.forEach(function(p){ [q(p[0]), q(p[1])].forEach(function(e){ if (e && !e.__fa44mo) { e.__fa44mo = 1; mo.observe(e, { childList: true, subtree: true, characterData: true }); } }); }); }
   function tick(){ wire(); soon(); }
-  document.addEventListener('click', function(){ setTimeout(tick, 60); }, true);
+  document.addEventListener('click', function(ev){ if (window.__FA48_CHIP_BUSY || window.__FAUX_PUB) return; if (ev && ev.target && ev.target.closest && ev.target.closest('.fa43-more, .fa46-more-btn, .fa47-more-btn, #fa43MoreMenu, #fa46MoreMenu, #fa47TaxMoreMenu')) return; setTimeout(tick, 60); }, true);
   document.addEventListener('input', function(){ setTimeout(tick, 60); }, true);
   window.addEventListener('hashchange', tick);
   setTimeout(tick, 600); setTimeout(tick, 1600);
@@ -10988,7 +11044,7 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app47 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app48 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -12188,20 +12244,23 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
       /* All 10 FAA apps + Timer Suite: #fa40StripWrap or #fa40TimerStrip */
       var wrap = D.getElementById('fa40StripWrap') || D.getElementById('fa40TimerStrip');
       if (wrap) {
+        wrap.classList.toggle('is-real', !smpOn);
         if (bar.parentNode !== wrap || wrap.firstChild !== bar) {
           wrap.insertBefore(bar, wrap.firstChild);
         }
-        /* Hide any stray non-fa38 button inside .faa-samp */
+        /* Keep .faa-samp banner visible in every sample state (fresh, restored, Back to my data) and hidden when cleared */
         var samp = wrap.querySelector('.faa-samp');
         if (samp) {
           var dup = samp.querySelectorAll('button:not(#fa38SampleBtn):not(#fa38ImportBtn)');
           for (var j = 0; j < dup.length; j++) dup[j].style.display = 'none';
-          if (!smpOn) samp.hidden = true;
+          samp.hidden = !smpOn;
+          if (smpOn && samp.style && samp.style.display === 'none') samp.style.removeProperty('display');
         }
         var ct2 = D.getElementById('fa42Contract');
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
   /* 3. Muse #8: Calm collapsible 1-line sample chip on Hub (contract sentence 1 tap away) */
@@ -12324,7 +12383,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 </script>
 
 <style id="fa47-tab-gate-css">
-/* app47 P1-1 + TAB GATE:
+/* app48 P1-1 + TAB GATE:
    1) At desktop (>=960px), EVERY visible tab button (including .fa46-hide-mob) keeps normal auto width (never 100%/929px).
    2) Scrollable tab strips at phone width display a high-contrast sticky right-edge fade + chevron cue (.fa47-swipe-cue)
       whenever off-screen tabs exist to the right (no unmarked swipes). */
