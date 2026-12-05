@@ -171,6 +171,8 @@ details.fa39-about p{margin:6px 0 12px;max-width:72ch;text-wrap:pretty}
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
 }
 @media (forced-colors:active){.card .tab{border-top-color:CanvasText}.fa39-chip[aria-pressed="true"]{outline:2px solid Highlight}}
+/* app44: Clear filters */
+.fa44-clear{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid #7F8B9A;background:var(--sheet);color:var(--navy);font:600 .875rem/1 var(--sans);cursor:pointer}.fa44-clear[hidden]{display:none}.fa44-clear:active{scale:.96}@media (hover:hover) and (pointer:fine){.fa44-clear:hover{background:var(--tint)}}.fa36-find-meta{flex-wrap:wrap;gap:8px 12px;align-items:center}
 </style>
 </head><body>
 <a class="skip" href="#apps">Skip to the apps</a>
@@ -213,6 +215,7 @@ details.fa39-about p{margin:6px 0 12px;max-width:72ch;text-wrap:pretty}
     </div>
     <div class="fa36-find-meta">
       <p class="fa31-count" id="fa36Count" role="status">Showing 16 of 16 products</p>
+      <button type="button" id="fa44ClearAll" class="fa44-clear" hidden>Clear filters</button>
       <span class="fa39-subnote">Every app opens with safe sample numbers you can clear anytime.</span>
     </div>
   </div>
@@ -246,6 +249,7 @@ details.fa39-about p{margin:6px 0 12px;max-width:72ch;text-wrap:pretty}
     <summary>About these builds</summary>
     <p>Review copies for checking, not store listings. Every app works offline in your browser with local-only data, save/restore backup (with preview &amp; undo), safe sample data you can clear or restore any time, and a free pack (Start Here PDF with QR code, printable sheet, First 10 Minutes checklist, CSV templates). The 12 products with spreadsheets include both a SAMPLE and BLANK matching workbook.</p><p>Earlier review snapshots: <a href="../app32/">app32 (Dec 1)</a> · <a href="../app31/">app31 (Dec 1)</a> · <a href="../app30/">app30 (Nov 30)</a> · <a href="../app29/">app29 (Nov 27)</a> · <a href="../app2/">apps v2</a> · <a href="../app/">apps v1</a> · <a href="../ux/">easy-to-use</a> · <a href="../">Nov 26</a>.</p>
     <p><b>Install on your phone:</b> On iPhone open any app in Safari, tap Share, then <b>Add to Home Screen</b>. On Android open in Chrome, tap ⋮, then <b>Install app</b>. It then opens offline like a native app with no account.</p>
+    <p><b>Does this page store anything?</b> No. This page saves none of your searches or filter choices and sends nothing anywhere. Your browser may keep a copy of the page files so it opens offline. Each app keeps its own data only on your device.</p>
   </details>
 </footer>
 <script id="fa36-showcase-js">
@@ -283,11 +287,13 @@ function setChip(cat){
 function apply(){
   var q = inp.value.trim();
   if (clr) clr.hidden = !q;
+  var clrAll = document.getElementById('fa44ClearAll');
   var terms = q.toLowerCase().replace(/[^a-z0-9$]+/g, ' ').trim().split(/\s+/).filter(function(w){
     return w.length >= 2 && ['me','my','for','the','and','with','how','to','do','a','an','of','in','on','is','are','i'].indexOf(w) < 0;
   });
   var filtered = !!(q || activeCat !== 'all');
   document.body.classList.toggle('fa39-filtered', filtered);
+  if (clrAll) clrAll.hidden = !filtered;
   var shown = 0;
   index.forEach(function(item){
     var catOk = activeCat === 'all' || item.cats.indexOf(activeCat) >= 0;
@@ -323,6 +329,8 @@ function apply(){
 }
 
 inp.addEventListener('input', apply);
+var clrAllBtn = document.getElementById('fa44ClearAll');
+if (clrAllBtn) clrAllBtn.addEventListener('click', function(){ inp.value = ''; setChip('all'); apply(); inp.focus(); });
 if (clr) clr.addEventListener('click', function(){ inp.value = ''; apply(); inp.focus(); });
 chips.forEach(function(b){
   b.addEventListener('click', function(){
