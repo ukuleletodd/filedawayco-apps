@@ -2056,6 +2056,28 @@ html.sd-dark .fa38-imp-badge,html.backstage-dark .fa38-imp-badge,html[data-fa38-
 #fa38ModalCard .fa-csv-help-p,#fa38ModalCard .fa-csv-help-steps{font-size:12px;line-height:1.38}
 #fa38ModalCard .fa-csv-help-steps li{margin-bottom:2px}
 #pane-import #importHelpBtn,#pane-import #importHelpBox{display:none!important}
+/* app102: Unsigned single-Amount sign prompt & per-row Money out / Money in picker */
+.fa102-sign-alert{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:#FFF4D6;border:1.5px solid #962324;border-left:4px solid #962324;color:#5C2800;font-size:13px;line-height:1.45}
+.fa102-sign-alert[hidden]{display:none!important}
+.fa102-sign-alert b{color:#7A1C1D}
+.fa102-sign-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fa102-sign-quick .btn{min-height:44px;padding:8px 12px;font-size:13px;flex:1 1 140px}
+.fa102-need-tag{color:#7A1C1D;font-weight:700}
+.draft-sign-cell{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+@media (min-width:720px){.draft-sign-cell{grid-column:2 / -1;max-width:340px}}
+.draft-sign-btn{flex:1 1 110px;min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid #B5A992;background:#FFFDF7;color:#16233F;font:700 13px/1.2 Verdana,Geneva,Arial,sans-serif;cursor:pointer;text-align:center;box-sizing:border-box}
+.draft-sign-btn.is-pending{border-color:#962324;background:#FFF8E7}
+.draft-sign-btn.is-out[aria-pressed="true"]{background:#962324;border-color:#962324;color:#FFFDF7}
+.draft-sign-btn.is-in[aria-pressed="true"]{background:#1D4B3A;border-color:#1D4B3A;color:#FFFDF7}
+.draft-sign-btn:focus-visible{outline:2px solid #E79A28;outline-offset:1px}
+.draft-amt.is-pending{color:#7A1C1D!important}
+#confirmDraftBtn[disabled]{opacity:.52;cursor:not-allowed}
+.fa102-modal-rowsign{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fa102-rs-btn{min-height:44px;padding:6px 10px;border-radius:8px;border:1.5px solid #B5A992;background:#FFFDF7;color:#16233F;font:700 12.5px/1.2 Verdana,Geneva,Arial,sans-serif;cursor:pointer}
+.fa102-rs-btn.is-pending{border-color:#962324;background:#FFF8E7}
+.fa102-rs-btn[data-fa65-rowsign-val="out"][aria-pressed="true"]{background:#962324;border-color:#962324;color:#FFFDF7}
+.fa102-rs-btn[data-fa65-rowsign-val="in"][aria-pressed="true"]{background:#1D4B3A;border-color:#1D4B3A;color:#FFFDF7}
+.fa102-rs-btn:focus-visible{outline:2px solid #E79A28;outline-offset:1px}
 </style>
 <style id="fa-csv-help-css">
 /* Shared Component: CSV Import Instructions (2026-12-05 standard)
@@ -2411,6 +2433,9 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
         <div class="grid2" style="margin-top:8px">
           <label class="field"><span class="l">Dates like 03/04/2026 mean</span><span class="inp-wrap"><select id="mapDateFmt"><option value="auto">Work it out from the file</option><option value="mdy">Month first (US: 03/04 = Mar 4)</option><option value="dmy">Day first (UK, EU, AU: 03/04 = 3 Apr)</option></select></span></label>
           <label class="field"><span class="l">Optional Debit / Credit word column</span><span class="inp-wrap"><select id="mapSign"></select></span></label>
+        </div>
+        <div id="mapAmtSignWrap" style="display:none;margin-top:8px">
+          <label class="field"><span class="l">Unsigned Amount rows mean</span><span class="inp-wrap"><select id="mapAmtSign"><option value="auto">Ask me (pick Money out or in)</option><option value="out">All Money out (expenses, −)</option><option value="in">All Money in (income, +)</option><option value="signed">Signed (minus = Money out)</option></select></span></label>
         </div>
         <p class="cap" id="mapNote" style="margin:8px 0 0"></p>
         <button type="button" class="btn sec" id="reMapBtn" style="margin-top:10px">Re-read with this mapping</button>
@@ -3263,15 +3288,44 @@ function computeBooks(txs, trips, customRate){
   };
 }
 
+function inspectBankAmountSign(raw){
+  var val = parseMoneyStrict(raw);
+  if (val == null) return { val:null, explicitNeg:false, explicitPos:false };
+  var s = String(raw || "").trim().replace(/−/g, "-").replace(/\s+(USD|CAD|AUD|NZD|GBP|EUR)$/i, "").replace(/^(USD|CAD|AUD|NZD|GBP|EUR)\s*/i, "").trim();
+  var explicitNeg = val < 0 || /\s*DR\.?$/i.test(s) || /^\(.*\)$/.test(s) || /-$/.test(s) || /^(CA|A|NZ)?[$£€]?\s*-/.test(s);
+  var explicitPos = !explicitNeg && (/\s*CR\.?$/i.test(s) || /^(CA|A|NZ)?[$£€]?\s*\+/.test(s));
+  return { val:val, explicitNeg:explicitNeg, explicitPos:explicitPos };
+}
+
+function defaultImportCat(type, desc, rules){
+  var sug = suggestCategory(desc, rules);
+  var cat = sug.cat;
+  if (type === "Expense") {
+    if (/\bFEES?\b/i.test(desc) && (cat === "Uncategorized" || isIncomeCat(cat))) cat = "Fees";
+    else if (isIncomeCat(cat)) cat = "Other Expense";
+  }
+  if (type === "Income" && cat === "Uncategorized") cat = "Sales Income";
+  return { cat:cat, guessed:sug.guessed };
+}
+
 function parseBankCSVRows(rows, map, existingTxs, rules){
   var out = [], skipped = 0, badDates = 0;
   var usingSplit = (map.debit >= 0 || map.credit >= 0);
+  var amtSignMode = map.amtSign || "auto";
+  var colHasNeg = false;
+  if (!usingSplit && map.amt >= 0 && !(map.sign >= 0)) {
+    rows.slice(1).forEach(function(r){
+      var info = inspectBankAmountSign(r[map.amt]);
+      if (info.val != null && info.val !== 0 && info.explicitNeg) colHasNeg = true;
+    });
+  }
+  var hasUnsignedSingle = (!usingSplit && map.amt >= 0 && !(map.sign >= 0) && !colHasNeg);
   /* v30: dates are saved as YYYY-MM-DD; 03/04/2026-style dates follow map.dateOrder (or the guess from the whole column) */
   var order = map.dateOrder === "dmy" || map.dateOrder === "mdy" ? map.dateOrder : (map.date >= 0 ? guessDateOrder(rows.slice(1).map(function(r){ return r[map.date]; })).order : "mdy");
   var seen = {};
   (existingTxs || []).forEach(function(x){ var d = normDate(x.date, "mdy") || String(x.date || ""); var a = Math.round((Number(x.amount) || 0) * 100); seen[d + "|" + a + "|" + descKey(x.desc)] = 1; seen[d + "|" + a] = (seen[d + "|" + a] || 0) + 1; });
   rows.slice(1).forEach(function(r){
-    var amt = null;
+    var amt = null, signPending = false, unsignedOrigin = false;
     if (usingSplit) {
       var dVal = map.debit >= 0 ? parseMoneyStrict(r[map.debit]) : null;
       var cVal = map.credit >= 0 ? parseMoneyStrict(r[map.credit]) : null;
@@ -3281,12 +3335,23 @@ function parseBankCSVRows(rows, map, existingTxs, rules){
       else if (hasD) amt = -Math.abs(dVal);
       else if (hasC) amt = Math.abs(cVal);
     } else if (map.amt >= 0) {
-      amt = parseMoneyStrict(r[map.amt]);
+      var aInfo = inspectBankAmountSign(r[map.amt]);
+      amt = aInfo.val;
       /* v30: a separate Debit/Credit (or DR/CR) column decides the sign when the amounts are all positive */
       if (amt != null && map.sign >= 0) {
         var sv = String(r[map.sign] || "").trim();
         if (/^(debit|dr|d|withdrawal|money out|out)$/i.test(sv)) amt = -Math.abs(amt);
         else if (/^(credit|cr|c|deposit|money in|in)$/i.test(sv)) amt = Math.abs(amt);
+        else if (!aInfo.explicitNeg && !aInfo.explicitPos) { signPending = true; unsignedOrigin = true; }
+      } else if (amt != null && amt !== 0 && hasUnsignedSingle) {
+        if (amtSignMode === "out") { amt = -Math.abs(amt); unsignedOrigin = !aInfo.explicitPos; }
+        else if (amtSignMode === "in") { amt = Math.abs(amt); unsignedOrigin = !aInfo.explicitPos; }
+        else if (amtSignMode === "signed") { /* explicit user override */ }
+        else if (!aInfo.explicitNeg && !aInfo.explicitPos) {
+          /* app102: genuinely ambiguous unsigned Amount — ask buyer instead of defaulting to Money in */
+          signPending = true;
+          unsignedOrigin = true;
+        }
       }
     }
     if (amt === null || amt === 0) {
@@ -3297,23 +3362,18 @@ function parseBankCSVRows(rows, map, existingTxs, rules){
     var date = map.date >= 0 ? normDate(r[map.date], order) : todayISO();
     if (!date) { badDates++; skipped++; return; }
     var desc = map.desc >= 0 ? String(r[map.desc] || "").trim() : "";
-    var type = amt < 0 ? "Expense" : "Income";
+    var type = signPending ? "" : (amt < 0 ? "Expense" : "Income");
     var absAmt = Math.round(Math.abs(amt) * 100) / 100;
-    var sug = suggestCategory(desc, rules);
-    var cat = sug.cat;
-    if (type === "Expense") {
-      if (/\bFEES?\b/i.test(desc) && (cat === "Uncategorized" || isIncomeCat(cat))) cat = "Fees";
-      else if (isIncomeCat(cat)) cat = "Other Expense";
-    }
-    if (type === "Income" && cat === "Uncategorized") cat = "Sales Income";
+    var catInfo = signPending ? suggestCategory(desc, rules) : defaultImportCat(type, desc, rules);
+    var cat = catInfo.cat;
     /* v30: duplicate check ignores spacing, punctuation and letter case, and compares dates in one format.
        Same date and amount but different words is only flagged "check", and stays ticked. */
     var ac = Math.round(absAmt * 100);
     var dup = !!seen[date + "|" + ac + "|" + descKey(desc)];
     var near = !dup && !!seen[date + "|" + ac];
-    out.push({ date:date, desc:desc, amount:absAmt, type:type, cat:cat, guessed:sug.guessed, dup:dup, near:near, checked:!dup });
+    out.push({ date:date, desc:desc, amount:absAmt, type:type, cat:cat, guessed:catInfo.guessed, dup:dup, near:near, checked:!dup, signPending:signPending, unsignedOrigin:unsignedOrigin });
   });
-  return { rows:out, skipped:skipped, badDates:badDates, dateOrder:order };
+  return { rows:out, skipped:skipped, badDates:badDates, dateOrder:order, colHasNeg:colHasNeg, hasUnsignedSingle:hasUnsignedSingle };
 }
 
 function buildCloseICS(){
@@ -3347,12 +3407,30 @@ function showToast(msg, fn){
 }
 
 /* ---------- Renders ---------- */
+var _bkSyncingSample = false;
 function renderBanner(){
   var hasS = state.txs.some(function(x){return x.sample;}) || state.trips.some(function(x){return x.sample;}) || state.invoices.some(function(x){return x.sample;});
-  state.sample = hasS;
-  document.getElementById("sampleBanner").style.display = hasS ? "flex" : "none";
+  var flipped = (state.sample !== hasS);
+  if (flipped) {
+    state.sample = hasS;
+    if (!hasS && state.profitGoalSample) { state.profitGoal = 0; state.profitGoalSample = false; }
+    persist();
+  }
+  var sbEl = document.getElementById("sampleBanner");
+  if (sbEl) {
+    sbEl.style.display = hasS ? "flex" : "none";
+    sbEl.setAttribute("data-fa-sample-off", hasS ? "0" : "1");
+  }
   document.getElementById("topSampleBtn").style.display = hasS ? "none" : "inline-flex";
   document.getElementById("emptyHeroCta").style.display = (!state.txs.length && !state.trips.length && !state.invoices.length && !draft.length) ? "flex" : "none";
+  if (flipped && !_bkSyncingSample) {
+    _bkSyncingSample = true;
+    try {
+      if (window.FA38 && window.FA38.syncHomeBar) window.FA38.syncHomeBar();
+      if (window.FAA && window.FAA.refresh) window.FAA.refresh(true);
+    } catch(e){}
+    _bkSyncingSample = false;
+  }
 }
 
 function renderDict(){
@@ -3379,32 +3457,73 @@ function renderDraft(skipped){
   }
   card.style.display = "block";
   var nDup = draft.filter(function(r){ return r.dup; }).length;
-  var nUnc = draft.filter(function(r){ return r.checked && r.cat === "Uncategorized"; }).length;
+  var nPending = draft.filter(function(r){ return r.checked && r.signPending; }).length;
+  var nUnc = draft.filter(function(r){ return r.checked && !r.signPending && r.cat === "Uncategorized"; }).length;
   var notes = [];
   if (draftIsSample) notes.push("Sample CSV draft — rows will be badged SAMPLE.");
+  if (nPending) notes.push(nPending + " checked row(s) have an unsigned amount — pick Money out or Money in before saving.");
   if (nDup) notes.push(nDup + " duplicate row(s) unchecked automatically.");
   if (skipped) notes.push(skipped + " row(s) skipped due to unreadable/zero amount.");
   if (nUnc) notes.push(nUnc + " checked row(s) still Uncategorized.");
   if (draftBadDates) notes.push(draftBadDates + " of the skipped row(s) had a date this app could not read.");
   document.getElementById("draftSummary").textContent = notes.join(" ") || "Review every row below, then tap Confirm & save.";
+
+  /* app102: explicit pre-confirm prompt whenever any checked row has an ambiguous unsigned amount */
+  var uEl = document.getElementById("bkUnsignedAlert");
+  if (!uEl) {
+    uEl = document.createElement("div");
+    uEl.id = "bkUnsignedAlert";
+    uEl.className = "fa102-sign-alert";
+    uEl.setAttribute("role", "alert");
+    document.getElementById("draftSummary").insertAdjacentElement("afterend", uEl);
+  }
+  if (nPending > 0) {
+    uEl.hidden = false;
+    uEl.innerHTML =
+      '<div class="fa102-sign-alert-txt"><b>Pick Money out or Money in before saving:</b> ' + nPending + (nPending === 1 ? ' row has' : ' rows have') + ' an unsigned amount (no minus sign or Debit/Credit column). Choose <b>Money out</b> or <b>Money in</b> on each row below, or set all unsigned rows at once:</div>' +
+      '<div class="fa102-sign-quick">' +
+        '<button type="button" class="btn sec" id="bkAllOutBtn">All Money out (expenses)</button>' +
+        '<button type="button" class="btn sec" id="bkAllInBtn">All Money in (income)</button>' +
+      '</div>';
+  } else {
+    uEl.hidden = true;
+    uEl.innerHTML = "";
+  }
+
   /* v30: totals of the ticked rows, to check against the bank statement before saving */
   var tk = draft.filter(function(r){ return r.checked; }), tin = 0, tout = 0, dts = tk.map(function(r){ return r.date; }).sort();
-  tk.forEach(function(r){ if (r.type === "Income") tin += r.amount; else tout += r.amount; });
+  tk.forEach(function(r){ if (r.type === "Income") tin += r.amount; else if (r.type === "Expense") tout += r.amount; });
   var tEl = document.getElementById("fa30DraftTotals");
-  if (!tEl) { tEl = document.createElement("div"); tEl.id = "fa30DraftTotals"; tEl.className = "fa30-dtot num"; document.getElementById("draftSummary").insertAdjacentElement("afterend", tEl); }
+  if (!tEl) { tEl = document.createElement("div"); tEl.id = "fa30DraftTotals"; tEl.className = "fa30-dtot num"; (uEl || document.getElementById("draftSummary")).insertAdjacentElement("afterend", tEl); }
   tEl.innerHTML = '<span><b>' + tk.length + '</b> ticked of ' + draft.length + '</span><span>Money in <b>' + fmt$(tin) + '</b></span><span>Money out <b>' + fmt$(tout) + '</b></span>' +
+    (nPending > 0 ? '<span class="fa102-need-tag"><b>' + nPending + '</b> need Money out/in pick</span>' : '') +
     (dts.length ? '<span>' + esc(dts[0]) + (dts.length > 1 && dts[dts.length - 1] !== dts[0] ? ' to ' + esc(dts[dts.length - 1]) : '') + '</span>' : '') +
     (draftDateNote ? '<span class="fa30-dnote">' + esc(draftDateNote) + '</span>' : '');
 
+  var cBtn = document.getElementById("confirmDraftBtn");
+  if (cBtn) {
+    cBtn.disabled = nPending > 0;
+    cBtn.textContent = nPending > 0 ? "Pick Money out or Money in to save" : "Confirm & save checked rows";
+  }
+
   document.getElementById("draftList").innerHTML = draft.map(function(r, i){
-    var cls = "draft-row" + (!r.checked ? " skip-row" : (r.cat === "Uncategorized" ? " unpicked" : ""));
-    var amtSigned = r.type === "Expense" ? -r.amount : r.amount;
+    var cls = "draft-row" + (!r.checked ? " skip-row" : ((r.signPending || r.cat === "Uncategorized") ? " unpicked" : ""));
+    var amtHtml = r.signPending
+      ? '<div class="draft-amt num is-pending">' + fmt$(r.amount) + ' ?</div>'
+      : '<div class="draft-amt num" style="color:' + (r.type === "Expense" ? 'var(--ink)' : 'var(--good-ink)') + '">' + fmt$(r.type === "Expense" ? -r.amount : r.amount) + '</div>';
+    var signCtrl = (r.unsignedOrigin || r.signPending)
+      ? '<div class="draft-sign-cell" role="group" aria-label="Pick Money out or Money in for ' + esc(r.desc) + '">' +
+          '<button type="button" class="draft-sign-btn is-out' + (r.signPending ? ' is-pending' : '') + '" data-dsign="' + i + '" data-dsign-val="Expense" aria-pressed="' + (r.type === "Expense" ? "true" : "false") + '">Money out</button>' +
+          '<button type="button" class="draft-sign-btn is-in' + (r.signPending ? ' is-pending' : '') + '" data-dsign="' + i + '" data-dsign-val="Income" aria-pressed="' + (r.type === "Income" ? "true" : "false") + '">Money in</button>' +
+        '</div>'
+      : '';
     return '<div class="' + cls + '" role="listitem">' +
       '<label class="chk-lbl" aria-label="Keep ' + esc(r.desc) + '"><input type="checkbox" data-dchk="' + i + '"' + (r.checked ? ' checked' : '') + '></label>' +
-      '<div class="draft-meta"><div><span class="draft-date num">' + esc(r.date) + '</span>' + (r.dup ? ' <span class="tag warn">Duplicate</span>' : '') + (r.near ? ' <span class="tag warn">Check: same date and amount saved</span>' : '') + '</div><div class="draft-desc">' + esc(r.desc) + '</div></div>' +
-      '<div class="draft-amt num" style="color:' + (amtSigned < 0 ? 'var(--ink)' : 'var(--good-ink)') + '">' + fmt$(amtSigned) + '</div>' +
+      '<div class="draft-meta"><div><span class="draft-date num">' + esc(r.date) + '</span>' + (r.signPending ? ' <span class="tag warn">Pick Money out or in</span>' : '') + (r.dup ? ' <span class="tag warn">Duplicate</span>' : '') + (r.near ? ' <span class="tag warn">Check: same date and amount saved</span>' : '') + '</div><div class="draft-desc">' + esc(r.desc) + '</div></div>' +
+      amtHtml +
       '<div class="draft-cat-cell"><select class="tbl-sel" aria-label="Category for ' + esc(r.desc) + '" data-dcat="' + i + '">' +
-      CATS.concat([TRANSFER_CAT]).map(function(c){ return '<option' + (c === r.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select></div></div>'; /* v30b: Transfer choice */
+      CATS.concat([TRANSFER_CAT]).map(function(c){ return '<option' + (c === r.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + '</select></div>' +
+      signCtrl + '</div>'; /* v30b: Transfer choice */
   }).join("");
 }
 
@@ -4202,9 +4321,12 @@ function populateMapping(){
     if (vals.length && hits / vals.length >= 0.6 && !anyNeg) document.getElementById("mapSign").value = sgi;
   }
   document.getElementById("mapDateFmt").value = "auto";
+  var mas = document.getElementById("mapAmtSign");
+  if (mas) mas.value = "auto";
   document.getElementById("mapBox").style.display = "block";
 }
 function runMapping(){
+  var masEl = document.getElementById("mapAmtSign");
   var map = {
     date:+document.getElementById("mapDate").value,
     desc:+document.getElementById("mapDesc").value,
@@ -4212,9 +4334,12 @@ function runMapping(){
     debit:+document.getElementById("mapDebit").value,
     credit:+document.getElementById("mapCredit").value,
     sign:+document.getElementById("mapSign").value,
+    amtSign:masEl ? masEl.value : "auto",
     dateOrder:document.getElementById("mapDateFmt").value
   };
   var res = parseBankCSVRows(rawRows, map, state.txs, state.rules);
+  var masWrap = document.getElementById("mapAmtSignWrap");
+  if (masWrap) masWrap.style.display = res.hasUnsignedSingle ? "block" : "none";
   draft = res.rows;
   draftSkipped = res.skipped;
   draftBadDates = res.badDates || 0;
@@ -4605,10 +4730,41 @@ document.addEventListener("click", function(e){
   } else if (t.id === "toastUndo") {
     if (undoFn) { var f = undoFn; undoFn = null; document.getElementById("toast").classList.remove("on"); f(); }
   } else if (t.id === "reMapBtn") { runMapping(); }
-  else if (t.id === "discardDraftBtn") { draft = []; renderDraft(0); }
+  else if (t.dataset.dsign != null) {
+    var dsi = +t.dataset.dsign, dsv = t.dataset.dsignVal;
+    var dr = draft[dsi];
+    if (dr && (dsv === "Expense" || dsv === "Income")) {
+      dr.type = dsv;
+      dr.signPending = false;
+      if (!dr.picked) {
+        var ci = defaultImportCat(dsv, dr.desc, state.rules);
+        dr.cat = ci.cat; dr.guessed = ci.guessed;
+      }
+      renderDraft(draftSkipped);
+    }
+  } else if (t.id === "bkAllOutBtn" || t.id === "bkAllInBtn") {
+    var pickT = (t.id === "bkAllOutBtn") ? "Expense" : "Income";
+    draft.forEach(function(dr){
+      if (dr.unsignedOrigin || dr.signPending) {
+        dr.type = pickT;
+        dr.signPending = false;
+        if (!dr.picked) {
+          var ci2 = defaultImportCat(pickT, dr.desc, state.rules);
+          dr.cat = ci2.cat; dr.guessed = ci2.guessed;
+        }
+      }
+    });
+    var masBtn = document.getElementById("mapAmtSign");
+    if (masBtn) masBtn.value = (pickT === "Expense") ? "out" : "in";
+    renderDraft(draftSkipped);
+  } else if (t.id === "discardDraftBtn") { draft = []; renderDraft(0); }
   else if (t.id === "confirmDraftBtn") {
     var kept = draft.filter(function(r){ return r.checked; });
     if (!kept.length) { showToast("No checked rows to save."); return; }
+    if (kept.some(function(r){ return r.signPending || (r.type !== "Income" && r.type !== "Expense"); })) {
+      showToast("Pick Money out or Money in for every checked unsigned row first.");
+      return;
+    }
     /* v31: a real file confirmed while the sample books are on screen no longer mixes into the sample. The sample is cleared first
        (only now, after the preview is confirmed); Undo puts everything back. If your own books are set aside behind the sample, nothing is saved and the message says what to do. */
     var fa31Samp = !draftIsSample && (state.txs.some(function(x){ return x.sample; }) || state.trips.some(function(x){ return x.sample; }) || state.invoices.some(function(x){ return x.sample; }));
@@ -5455,7 +5611,7 @@ function fa30RcAfterRestore(msg){
   });
   ["fa30AcctIn", "fa30BudAmt"].forEach(function(id){ var e = byId(id); if (e) e.addEventListener("keydown", function(ev){ if (ev.key === "Enter") { ev.preventDefault(); byId(id === "fa30AcctIn" ? "fa30AcctAdd" : "fa30BudSave").click(); } }); });
   /* the column choices re-read the file at once */
-  ["mapDate","mapDesc","mapAmt","mapDebit","mapCredit","mapSign","mapDateFmt"].forEach(function(id){ var e = document.getElementById(id); if (e) e.addEventListener("change", function(){ if (rawRows.length > 1) runMapping(); }); });
+  ["mapDate","mapDesc","mapAmt","mapDebit","mapCredit","mapSign","mapDateFmt","mapAmtSign"].forEach(function(id){ var e = document.getElementById(id); if (e) e.addEventListener("change", function(){ if (rawRows.length > 1) runMapping(); }); });
 })();
 
 /* v31: read-only views for the app31 layer (book page, receipt stubs, odometer, badge). One function, missing(), feeds the Books alert,
@@ -9862,8 +10018,9 @@ function applySignRule(val, signRule){
   return null;
 }
 
-function extractBookkeepingRows(headers, rawRows, colMap, signMap, amtMode){
+function extractBookkeepingRows(headers, rawRows, colMap, signMap, amtMode, rowSigns){
   var out = [], skipped = [], bothSidesCount = 0;
+  rowSigns = rowSigns || {};
   /* Enforce explicit sign decision BEFORE extracting any row */
   if (colMap.date == null || colMap.date < 0) {
     return { rows: [], skipped: [], bothSidesCount: 0, signNeeded: true, signReason: 'Map the Date column first so every transaction lands on the right day.' };
@@ -9885,7 +10042,7 @@ function extractBookkeepingRows(headers, rawRows, colMap, signMap, amtMode){
       return { rows: [], skipped: [], bothSidesCount: 0, signNeeded: true, signReason: 'Map the Amount column (or switch to Split columns for Debit & Credit files).' };
     }
     if (!signMap.gross) {
-      return { rows: [], skipped: [], bothSidesCount: 0, signNeeded: true, signReason: 'These amounts have no minus signs or Debit/Credit column. Choose whether this Amount column is Money out (expenses), Money in (income), or Signed before importing.' };
+      return { rows: [], skipped: [], bothSidesCount: 0, signNeeded: true, signReason: 'These amounts have no minus signs or Debit/Credit column. Choose Money out (expenses), Money in (income), Pick per row, or Signed before importing.' };
     }
     if (signMap.gross === 'type' && (colMap.signCol == null || colMap.signCol < 0)) {
       return { rows: [], skipped: [], bothSidesCount: 0, signNeeded: true, signReason: 'Choose the Type / DR-CR column so the app knows which rows are money out and which are money in.' };
@@ -9945,30 +10102,47 @@ function extractBookkeepingRows(headers, rawRows, colMap, signMap, amtMode){
           return;
         }
         signedAmt = r2(dir * Math.abs(gInfo.val));
+      } else if (signMap.gross === 'per_row') {
+        var pickR = rowSigns[idx] || '';
+        if (pickR === 'out') signedAmt = r2(-Math.abs(gInfo.val));
+        else if (pickR === 'in') signedAmt = r2(Math.abs(gInfo.val));
+        else signedAmt = null;
       } else {
         signedAmt = applySignRule(gInfo.val, signMap.gross);
       }
     }
 
-    if ((signedAmt == null || signedAmt === 0) && !(feeVal > 0)) {
+    var isRowPending = (amtMode === 'single' && signMap.gross === 'per_row' && signedAmt == null);
+    if (!isRowPending && (signedAmt == null || signedAmt === 0) && !(feeVal > 0)) {
       skipped.push('Row ' + (idx + 2) + ': $0.00 amount');
       return;
     }
-    var txType = signedAmt < 0 ? 'Expense' : 'Income';
-    var cat = mapBookkeepingCat(rawCat, txType);
+    var txType = isRowPending ? '' : (signedAmt < 0 ? 'Expense' : 'Income');
+    var cat = isRowPending ? (rawCat || 'Uncategorized') : mapBookkeepingCat(rawCat, txType);
     out.push({
       date: dt,
       desc: desc,
-      gross: r2(signedAmt || 0),
+      gross: isRowPending ? 0 : r2(signedAmt || 0),
+      rawAbs: isRowPending ? r2(Math.abs(gInfo.val)) : r2(Math.abs(signedAmt || 0)),
       fee: r2(feeVal),
       cat: cat,
       extId: extId,
       bothNetted: bothNetted,
-      netNote: netNote
+      netNote: netNote,
+      rowIdx: idx,
+      perRowMode: (amtMode === 'single' && signMap.gross === 'per_row'),
+      signPending: isRowPending
     });
   });
 
-  return { rows: out, skipped: skipped, bothSidesCount: bothSidesCount, signNeeded: false, signReason: '' };
+  var pendingCnt = out.filter(function(r){ return r.signPending; }).length;
+  return {
+    rows: out,
+    skipped: skipped,
+    bothSidesCount: bothSidesCount,
+    signNeeded: pendingCnt > 0,
+    signReason: pendingCnt > 0 ? ('Pick Money out or Money in for ' + pendingCnt + (pendingCnt === 1 ? ' row' : ' rows') + ' below before importing.') : ''
+  };
 }
 
 /* ---------- Deduplication fingerprint ---------- */
@@ -10253,6 +10427,7 @@ function openImportSheet(){
     stateUI.signMap = det.signMap;
     stateUI.amtMode = det.amtMode;
     stateUI.stats = det.stats;
+    stateUI.rowSigns = {};
     renderPreview();
     setTimeout(function(){
       try {
@@ -10285,7 +10460,10 @@ function openImportSheet(){
       ['in', 'Money in (income, +)'],
       ['signed', 'Signed (negative = money out)']
     ];
-    if (includeTypeOpt) opts.push(['type', 'Use Type / DR-CR column']);
+    if (includeTypeOpt) {
+      opts.push(['per_row', 'Pick Money out / Money in per row']);
+      opts.push(['type', 'Use Type / DR-CR column']);
+    }
     return '<label class="fa65-sign-lbl">This column is<select data-fa38-sign="' + esc(key) + '" aria-label="Sign meaning for ' + esc(key) + '">' +
       opts.map(function(o){ return '<option value="' + o[0] + '"' + (cur === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
       '</select></label>';
@@ -10308,13 +10486,14 @@ function openImportSheet(){
           ? 'Bank CSV (split Money out / Money in columns)'
           : (stateUI.signMap.gross === 'type' ? 'Bank CSV (Amount + Type / DR-CR)' : (stateUI.preset.id === 'app_tpl' ? 'App CSV Template' : 'Generic CSV — check columns & signs below'));
         badge = 'Detected: ' + modeDesc + (stateUI.fname ? ' · ' + stateUI.fname : '');
-        res = extractBookkeepingRows(stateUI.headers, stateUI.rawRows, stateUI.colMap, stateUI.signMap, stateUI.amtMode);
+        res = extractBookkeepingRows(stateUI.headers, stateUI.rawRows, stateUI.colMap, stateUI.signMap, stateUI.amtMode, stateUI.rowSigns);
       }
     }
 
     var exSet = existingFingerprints();
     var seenInBatch = {}, ready = [], dupCount = 0;
     (res.rows || []).forEach(function(r){
+      if (r.signPending) { ready.push(r); return; }
       var fp = rowFingerprint(r, stateUI.mode);
       if (exSet[fp] || seenInBatch[fp]) { dupCount++; return; }
       seenInBatch[fp] = 1;
@@ -10393,22 +10572,28 @@ function openImportSheet(){
 
     var tblHtml = '';
     if (ready.length) {
-      var slice = ready.slice(0, 8);
+      var slice = (stateUI.signMap && stateUI.signMap.gross === 'per_row') ? ready : ready.slice(0, 8);
       var rowsMeta = slice.map(function(r){
-        var isExp = r.gross < 0 || (r.gross === 0 && r.fee > 0);
+        var isExp = !r.signPending && (r.gross < 0 || (r.gross === 0 && r.fee > 0));
         var dispAmt = r.gross !== 0 ? r.gross : -Math.abs(r.fee || 0);
-        var landsTxt = isExp
-          ? ('-' + fmt$(Math.abs(dispAmt)) + ' expense')
-          : ('+' + fmt$(Math.abs(dispAmt)) + ' income');
-        var cls = isExp ? 'fa65-amt-out' : 'fa65-amt-in';
+        var landsTxt = r.signPending
+          ? (fmt$(r.rawAbs || 0) + ' — pick')
+          : (isExp ? ('-' + fmt$(Math.abs(dispAmt)) + ' expense') : ('+' + fmt$(Math.abs(dispAmt)) + ' income'));
+        var cls = r.signPending ? 'fa65-amt-out' : (isExp ? 'fa65-amt-out' : 'fa65-amt-in');
         var extra = r.netNote ? r.netNote : (r.fee > 0 && r.gross !== 0 ? (r.cat + ' · fee -' + fmt$(r.fee)) : (r.cat || (isExp ? 'Other Expense' : 'Sales Income')));
-        return { date: r.date || '—', desc: String(r.desc || '—'), landsTxt: landsTxt, cls: cls, extra: String(extra) };
+        var pickCtrl = r.perRowMode
+          ? '<span class="fa102-modal-rowsign" role="group" aria-label="Direction for ' + esc(r.desc) + '">' +
+              '<button type="button" class="fa102-rs-btn' + (r.signPending ? ' is-pending' : '') + '" data-fa65-rowsign="' + r.rowIdx + '" data-fa65-rowsign-val="out" aria-pressed="' + (stateUI.rowSigns[r.rowIdx] === 'out' ? 'true' : 'false') + '">Money out</button>' +
+              '<button type="button" class="fa102-rs-btn' + (r.signPending ? ' is-pending' : '') + '" data-fa65-rowsign="' + r.rowIdx + '" data-fa65-rowsign-val="in" aria-pressed="' + (stateUI.rowSigns[r.rowIdx] === 'in' ? 'true' : 'false') + '">Money in</button>' +
+            '</span>'
+          : '';
+        return { date: r.date || '—', desc: String(r.desc || '—'), landsTxt: landsTxt, cls: cls, extra: String(extra), pickCtrl: pickCtrl };
       });
       var deskRows = rowsMeta.map(function(m){
-        return '<tr><td>' + esc(m.date) + '</td><td>' + esc(m.desc.slice(0, 40)) + '</td><td class="num"><span class="' + m.cls + '">' + esc(m.landsTxt) + '</span></td><td>' + esc(m.extra.slice(0, 38)) + '</td></tr>';
+        return '<tr><td>' + esc(m.date) + '</td><td>' + esc(m.desc.slice(0, 40)) + '</td><td class="num"><span class="' + m.cls + '">' + esc(m.landsTxt) + '</span>' + (m.pickCtrl ? ' ' + m.pickCtrl : '') + '</td><td>' + esc(m.extra.slice(0, 38)) + '</td></tr>';
       }).join('');
       var mobCards = rowsMeta.map(function(m){
-        return '<div class="fa65-prev-card"><div class="fa65-prev-top"><span class="fa65-prev-desc">' + esc(m.desc) + '</span><span class="' + m.cls + '">' + esc(m.landsTxt) + '</span></div><div class="fa65-prev-meta"><span>' + esc(m.date) + '</span><span>' + esc(m.extra) + '</span></div></div>';
+        return '<div class="fa65-prev-card"><div class="fa65-prev-top"><span class="fa65-prev-desc">' + esc(m.desc) + '</span><span class="' + m.cls + '">' + esc(m.landsTxt) + '</span></div>' + (m.pickCtrl ? '<div style="margin-top:4px">' + m.pickCtrl + '</div>' : '') + '<div class="fa65-prev-meta"><span>' + esc(m.date) + '</span><span>' + esc(m.extra) + '</span></div></div>';
       }).join('');
       tblHtml = '<div class="fa38-imp-tblw" id="fa65PreviewTbl"><table class="fa38-imp-tbl"><thead><tr><th>Date</th><th>Description</th><th class="num">Lands as</th><th>Category / Note</th></tr></thead><tbody>' +
         deskRows + '</tbody></table><div class="fa65-prev-cards" aria-label="Signed row preview">' + mobCards + '</div></div>';
@@ -10474,6 +10659,16 @@ function openImportSheet(){
       sel.addEventListener('change', function(){
         var k = sel.getAttribute('data-fa38-sign');
         stateUI.signMap[k] = sel.value;
+        renderPreview();
+      });
+    });
+
+    prevEl.querySelectorAll('[data-fa65-rowsign]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var rIdx = btn.getAttribute('data-fa65-rowsign');
+        var val = btn.getAttribute('data-fa65-rowsign-val');
+        stateUI.rowSigns = stateUI.rowSigns || {};
+        stateUI.rowSigns[rIdx] = val;
         renderPreview();
       });
     });
@@ -10911,7 +11106,16 @@ html[data-fa38-dark="1"] .fa26-x, html[data-fa38-dark="1"] .sh-x, html[data-fa38
 /* ===== Item 8: Never force hidden #sampleBanner visible when inline display:none is set ===== */
 #sampleBanner[style*="display: none"],
 #sampleBanner[style*="display:none"],
-#sampleBanner[hidden] {
+#sampleBanner[hidden],
+#sampleBanner[data-fa-sample-off="1"],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"],
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[data-fa-sample-off="1"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display: none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display:none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[hidden],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[data-fa-sample-off="1"] {
   display: none !important;
 }
 
@@ -11226,7 +11430,7 @@ html body .ar-example-banner.ar-example-banner:not([hidden]) button {
 <style id="fa40-s1-css">
 /* v40 S1+S2+S3: Single unified sample/import strip, identity-first phone header, compact non-Home sample strip */
 html.faa-home #sampleBanner { display: none !important; }
-html:not(.faa-home) #sampleBanner:not([hidden]) {
+html:not(.faa-home) #sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]):not([data-fa-sample-off="1"]) {
   padding: 5px 10px !important;
   min-height: 36px !important;
   font-size: 12.5px !important;
@@ -13353,6 +13557,34 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    /* Suite-wide state-driven #sampleBanner visibility sync (app97 -> app102):
+       #sampleBanner renders iff sample state is actually on, without mutating .hidden
+       (preserving FAA.isSample() / sample reload contract). */
+    var sban97 = D.getElementById('sampleBanner');
+    if (sban97) {
+      var stSample97 = smpOn;
+      try {
+        var mk97 = W.FAA2_CFG && W.FAA2_CFG.main;
+        if (mk97 && mk97 !== 'fac_qr_none') {
+          var raw97 = localStorage.getItem(mk97);
+          if (raw97) {
+            var parsed97 = JSON.parse(raw97);
+            if (parsed97 && typeof parsed97 === 'object' && typeof parsed97.sample === 'boolean') {
+              stSample97 = parsed97.sample;
+            }
+          }
+        }
+      } catch(e){}
+      var effOn97 = !!(smpOn && stSample97);
+      sban97.setAttribute('data-fa-sample-off', effOn97 ? '0' : '1');
+      if (!effOn97 && sban97.style && sban97.style.display !== 'none') {
+        sban97.style.display = 'none';
+      }
+      var samp97 = D.querySelector('#faa .faa-samp');
+      if (samp97 && !effOn97) {
+        samp97.hidden = true;
+      }
+    }
     if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
@@ -13424,6 +13656,13 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     D.addEventListener('click', function(ev){
       /* Detect Keep-sample choice in confirm modal so Hub records kept state */
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (t && t.id === 'clearSampleBtn') {
+        setTimeout(function(){
+          try { if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } catch(e){}
+          try { if (W.FA38 && W.FA38.syncHomeBar) W.FA38.syncHomeBar(); } catch(e){}
+          try { tick(); } catch(e){}
+        }, 60);
+      }
       if (t && SLUG === 'self-employed-money-system') {
         var r = D.querySelector('input[name="fa25smp"][value="keep"]:checked');
         if (r && /save|add|import|keep/i.test(t.textContent || '')) {
