@@ -5100,11 +5100,10 @@ function build(){
     '<div class="faa-bar"><div class="in"><button type="button" data-a="home" aria-label="Back to my answer">‹ My answer</button>' + logo('dark') + '<b>' + esc(X.name) + '</b></div></div>' +
     /* v31: one header and one section navigation for every screen (top of the page on a phone, index tabs down the left on a desktop). The sample slip sits under it on every screen. */
     '<div class="fa31-rail"><header class="fa31-brand">' + logo('light') + '<div class="t"><b class="n">' + esc(X.name) + '</b><small>by FiledAway<b>Co</b></small></div></header>' +
-    '<div class="fa31-tabs"><nav class="faa-nav" aria-label="Sections"><div class="in">' +
+    '<div class="fa31-tabs"><div class="fa144-tabs-sc"><nav class="faa-nav" aria-label="Sections"><div class="in">' +
       '<button type="button" data-a="home" data-sec="home"><span>Plan</span></button>' +
       '<button type="button" data-a="details" data-go="debts" data-sec="debts"><span>Debts</span></button>' +
-      '<button type="button" data-a="help" data-sec="help"><span>Help</span></button>' +
-    '</div></nav></div></div>' +
+    '</div></nav></div></div></div>' +
     '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
     '<div class="faa-homev" role="main">' +
       '<header class="faa-hd">' + logo('light') + '<div class="t"><h1>' + esc(X.name) + '</h1><small>by FiledAway<b>Co</b></small></div></header>' +
@@ -5116,7 +5115,7 @@ function build(){
     '</div>' +
     '<div class="faa-sh" hidden></div>';
   D.body.insertBefore(root, D.body.firstChild);
-  var tb31 = D.querySelector('.shell .tabbar'), slot31 = $('.fa31-tabs', root); if (tb31 && slot31) slot31.appendChild(tb31); /* v31: the tool's own page tabs join the same navigation row */
+  var tb31 = D.querySelector('.shell .tabbar'), slot31 = $('.fa31-tabs .fa144-tabs-sc', root) || $('.fa31-tabs', root); if (tb31 && slot31) { slot31.appendChild(tb31); var hb31 = D.createElement('button'); hb31.type = 'button'; hb31.setAttribute('data-a', 'help'); hb31.setAttribute('data-sec', 'help'); hb31.innerHTML = '<span>Help</span>'; tb31.appendChild(hb31); } /* v31 + app144: page tabs + Help join one DOM-ordered row */
   if (window.FAA2) { var tl = $('.a2-tl', root); if (tl) window.FAA2.nudge(tl); }
   homeV = $('.faa-homev', root); heroEl = $('.faa-heroW', root); sampEl = $('.faa-samp', root); autoEl = $('.faa-auto', root); ctaEl = $('.faa-cta', root); sheet = $('.faa-sh', root);
   root.addEventListener('click', onClick);
@@ -5247,7 +5246,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
-    '<p>About this app: designed and built with help from AI tools and checked by a person.</p>' +
+    '<p id="faAiDisclosure">This app was designed and built with help from AI tools and checked by a person.</p>' +
     '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>' + esc((P.helpAll || ['All features'])[0]) + '<small>' + esc((P.helpAll || [0, 'Every view, setting, print and export'])[1]) + '</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="13" x2="14" y2="13"/></svg></span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See a sample debt plan<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
@@ -6735,8 +6734,7 @@ html.faa-on .shell .topbar,html.faa-on #sampleBanner{display:none!important}
 #faa .fa31-tabs .faa-nav,#faa .fa31-tabs .faa-nav .in,#faa .fa31-tabs .tabbar{display:contents;background:transparent!important}
 #faa .fa31-tabs button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:46px;min-width:0;margin:0;padding:4px 6px;border:0;border-right:1px solid var(--l-rule);border-bottom:1px solid var(--l-rule);border-radius:0;background:transparent;color:var(--l-ink);font:800 14.5px/1.15 var(--l-body);letter-spacing:.1px;text-align:center;cursor:pointer;grid-column:auto}
 #faa .fa31-tabs button[hidden]{display:none!important}
-#faa .fa31-tabs button[data-sec="home"]{order:1}#faa .fa31-tabs button[data-sec="debts"]{order:2}#faa .fa31-tabs button[data-sec="payments"]{order:3}#faa .fa31-tabs button[data-sec="plan"]{order:4;border-right:0}
-#faa .fa31-tabs button[data-sec="schedule"]{order:5;border-bottom:0}#faa .fa31-tabs button[data-sec="budget"]{order:6;border-bottom:0}#faa .fa31-tabs button[data-sec="export"]{order:7;border-bottom:0}#faa .fa31-tabs button[data-sec="help"]{order:8;border-right:0;border-bottom:0}
+#faa .fa31-tabs button{order:0}
 #faa .fa31-tabs button[aria-current="page"]{background:var(--l-ink);color:#FFFDF7}
 #faa .fa31-tabs button[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--l-amber)}
 #faa .fa31-tabs button:focus-visible{outline:3px solid var(--l-amber);outline-offset:-3px}
@@ -7099,34 +7097,47 @@ function routeStops(){
   return out;
 }
 var FLAG = '<svg class="flag" viewBox="0 0 22 34" aria-hidden="true"><path d="M1 1v33" stroke="#1B2A40" stroke-width="2" fill="none"/><path d="M2 2h17l-5 6 5 6H2z" fill="#E79A28" stroke="#1B2A40" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+var TRUST_LOCK_SVG = '<svg class="dp-trust-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2F5D8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var TRUST_STRIP_HTML = '<div class="dp-trust-strip" id="dpTrustStrip">' + TRUST_LOCK_SVG + '<span>Saved only on this device · No bank login · Planning estimate, not financial advice.</span></div>';
 function planHtml(){
   var st = S(), today = asOf(), cur = ymOf(today), m = monthSum(cur), late = m.late, h = '';
   var strat = A().stratLabel(st.strategy), pl = PL.active, mi = PL.mins;
-  /* 1. first card: the one number that needs attention (tinted only when a payment is past its due day and not marked) */
+  /* 1. Empty state welcome card with inline cobalt trust strip */
   if (!st.debts.length) {
     h += '<section class="fa31-alert" id="fa31Alert" aria-label="Start your ledger"><div class="k">Your ledger is empty</div><div class="row"><b class="n">0</b><span class="w">debts listed</span></div>' +
-      '<p class="s">List each debt once. You get a debt-free date, a route to it, and a check-off for each month’s payments. Nothing leaves this device.</p>' +
+      '<p class="s">List each debt once. You get a debt-free date, a route to it, and a check-off for each month’s payments.</p>' +
+      TRUST_STRIP_HTML +
       '<div class="acts"><button type="button" class="fa31-btn" data-a="add">Add a debt</button></div></section>';
     return h;
   }
+  /* 2. Build compact 1-row monthly payment status ribbon (mounted inside #fa31Route to save chrome on phone) */
+  var ribHtml = '';
   if (late.length) {
-    var names = late.map(function(r){ return esc(r.name) + ' (due ' + monAbbr(cur) + ' ' + r.due + ')'; });
-    h += '<section class="fa31-alert is-tinted" id="fa31Alert" aria-label="This month’s payments"><div class="k">' + esc(ymLong(cur)) + ' · payments</div>' +
-      '<div class="row"><b class="n">' + late.length + '</b><span class="w">' + (late.length === 1 ? 'Payment not marked' : 'Payments not marked') + '</span></div>' +
-      '<p class="s">' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + '. If you paid, mark it on the line below. If not, this is your reminder.</p>' +
-      '<div class="acts"><button type="button" class="fa31-link" data-fa31-go="payments">Open ' + esc(monName(cur)) + '’s check-off ›</button></div></section>';
+    var lateNames = late.slice(0, 2).map(function(r){ return esc(r.name) + ' (due ' + monAbbr(cur) + ' ' + r.due + ')'; }).join(', ') + (late.length > 2 ? ' +' + (late.length - 2) + ' more' : '');
+    ribHtml = '<div class="fa31-alert fa144-nov-ribbon is-tinted" id="fa31Alert" aria-label="This month’s payments">' +
+      '<div class="fa144-nov-txt"><span class="fa144-nov-badge">' + esc(monAbbr(cur)) + ' ' + esc(cur.slice(0, 4)) + ' ·</span>' +
+      '<b>' + late.length + ' not marked</b>' +
+      '<span class="fa144-nov-meta"> · ' + lateNames + '</span></div>' +
+      '<button type="button" class="fa31-link fa144-nov-cta" data-fa31-go="payments">Check-off ›</button></div>';
   } else {
     var next = m.rows.filter(function(r){ return r.owed && !r.pays.length && r.due; }).sort(function(a, b){ return a.due - b.due; })[0];
-    var line = m.n === 0 ? 'Every debt is at ' + money(0).replace(/\.00$/, '') + '. Nothing is due.' : (m.marked === m.n ? money(m.paid) + ' paid in ' + monName(cur) + (st.budget > 0 && m.paid > st.budget + 0.005 ? ' (' + money(m.paid - st.budget) + ' above your ' + money(st.budget).replace(/\.00$/, '') + '/mo plan — trims interest faster)' : '') + '. Every payment for the month is marked.' : (m.paid > 0 ? money(m.paid) + ' paid so far. ' : '') + (next ? 'Next due: ' + esc(next.name) + ' on ' + monAbbr(cur) + ' ' + next.due + '.' : 'Mark each payment on its line below as you make it.'));
-    h += '<section class="fa31-alert" id="fa31Alert" aria-label="This month’s payments"><div class="k">' + esc(ymLong(cur)) + ' · payments</div>' +
-      '<div class="row"><b class="n">' + m.marked + ' of ' + m.n + '</b><span class="w">marked as paid</span></div><p class="s">' + line + '</p>' +
-      '<div class="acts"><button type="button" class="fa31-link" data-fa31-go="payments">Open ' + esc(monName(cur)) + '’s check-off ›</button></div></section>';
+    var allMarked = m.n > 0 && m.marked === m.n;
+    var ribMeta = '';
+    if (m.n === 0) ribMeta = 'Nothing due';
+    else if (allMarked) ribMeta = money(m.paid).replace(/\.00$/, '') + (st.budget > 0 && m.paid > st.budget + 0.005 ? ' (+' + money(m.paid - st.budget).replace(/\.00$/, '') + ' over plan)' : '');
+    else ribMeta = (m.paid > 0 ? money(m.paid).replace(/\.00$/, '') + ' paid · ' : '') + (next ? 'Next: ' + esc(next.name) + ' ' + monAbbr(cur) + ' ' + next.due : 'Mark below');
+    ribHtml = '<div class="fa31-alert fa144-nov-ribbon' + (allMarked ? ' fa71-all-paid' : '') + '" id="fa31Alert" aria-label="This month’s payments">' +
+      '<div class="fa144-nov-txt"><span class="fa144-nov-badge">' + (allMarked ? '✓ ' : '') + esc(monAbbr(cur)) + ' ' + esc(cur.slice(0, 4)) + ' ·</span>' +
+      '<b>' + m.marked + ' of ' + m.n + ' paid</b>' +
+      (ribMeta ? '<span class="fa144-nov-meta"> · ' + ribMeta + '</span>' : '') + '</div>' +
+      '<button type="button" class="fa31-link fa144-nov-cta" data-fa31-go="payments">Check-off ›</button></div>';
   }
-  /* 2. the ledger page: the route */
+  /* 3. the ledger page: the route (with integrated coupon-stub summary, cobalt trust strip & 1-row month ribbon) */
   var allPaid = st.debts.every(function(d){ return d.bal <= 0.005; }), planOk = !!(pl && !pl.empty && !pl.unpaid);
   var pr = progress(), stops = routeStops(), clearedDebts = st.debts.filter(function(d){ return !(Number(d.bal) > 0); });
   var nextStop = stops[0] && stops[0].label ? stops[0] : null;
-  h += '<section class="fa31-page" id="fa31Route" aria-label="Your payoff route"><div class="fa31-pagehd">' + (allPaid ? '<h2 class="md"><small>Your route to debt-free</small>Every debt is cleared</h2>' : (planOk ? '<h2><small>Your route to debt-free · ' + esc(strat) + '</small><b id="fa31HeadDate" style="font-weight:400">' + esc(pl.endLabel) + '</b> <span>' + pl.months + ' months at ' + esc(A().freqText()) + '</span></h2>' : '<h2 class="md"><small>Your route to debt-free · ' + esc(strat) + '</small>No date yet</h2>')) + '<button type="button" class="fa31-btn" data-a="add">Add a debt</button></div><ol class="fa31-stops">';
+  var stubSubText = allPaid ? 'All balances cleared' : (planOk ? (esc(strat) + ' plan · about ' + money(pl.totalInterest) + ' interest · estimate') : (esc(strat) + ' plan · raise budget above minimums'));
+  h += '<section class="fa31-page" id="fa31Route" aria-label="Your payoff route"><div class="fa31-pagehd"><div class="fa144-hd-copy">' + (allPaid ? '<h2 class="md"><small>Your route to debt-free</small>Every debt is cleared</h2>' : (planOk ? '<h2><small>Your route to debt-free · ' + esc(strat) + '</small><b id="fa31HeadDate" style="font-weight:400">' + esc(pl.endLabel) + '</b> <span>' + pl.months + ' months at ' + esc(A().freqText()) + '</span></h2>' : '<h2 class="md"><small>Your route to debt-free · ' + esc(strat) + '</small>No date yet</h2>')) + '<p class="fa144-stub-sub" id="arObjSub">' + stubSubText + '</p></div><button type="button" class="fa31-btn" data-a="add">Add a debt</button></div>' + TRUST_STRIP_HTML + ribHtml + '<ol class="fa31-stops">';
   h += '<li class="stop start"><div class="when">' + (st.sample ? 'Sample' : 'Today') + '<i>' + esc(dShort(today)) + '</i><i>' + today.slice(0, 4) + '</i></div><div class="node"></div><div class="what">' +
     '<div class="nm"><span id="fa31Owed">' + moneyW(pr.curr) + ' owed</span></div><div class="fig">across ' + plural(st.debts.length - pr.cleared, 'debt') + (pr.cleared ? ' · ' + pr.cleared + ' cleared' : '') + '</div>' +
     '<div class="fa31-progrow" id="fa31Prog"><div class="fa31-rule" role="img" aria-label="' + pr.pct + ' percent paid down"><i style="width:' + pr.pct + '%"></i></div><b>' + pr.pct + '% of the way</b></div>' +
@@ -7183,10 +7194,26 @@ function debtMatch(d){
   var hay = (String(d.name || '') + ' ' + (A().TYPES[d.debtType] || '') + (d.sample ? ' sample' : '')).toLowerCase();
   return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
 }
+function debtChipCounts(st){
+  var q = F.q.trim().toLowerCase(), toks = q ? q.split(/\s+/) : [];
+  var cc = { all: 0, owed: 0, cleared: 0, cards: 0, loans: 0 };
+  (st.debts || []).forEach(function(d){
+    if (toks.length) {
+      var hay = (String(d.name || '') + ' ' + (A().TYPES[d.debtType] || '') + (d.sample ? ' sample' : '')).toLowerCase();
+      if (!toks.every(function(w){ return hay.indexOf(w) >= 0; })) return;
+    }
+    var owed = Number(d.bal) > 0.005;
+    cc.all++;
+    if (owed) cc.owed++; else cc.cleared++;
+    if (d.debtType === 'card') cc.cards++; else cc.loans++;
+  });
+  return cc;
+}
 function renderDebts(){
   var st = S(), host = $('#debtList'), chips = $('#fa31DebtChips'), cnt = $('#fa31DebtCount'); if (!host) return;
   var cur = ymOf(asOf()), m = monthSum(cur), stops = routeStops();
-  if (chips) chips.innerHTML = CHIPS.map(function(c){ return '<button type="button" class="chip-btn" data-fa31-df="' + c[0] + '" aria-pressed="' + (F.debts === c[0] ? 'true' : 'false') + '">' + c[1] + '</button>'; }).join('');
+  var cc = debtChipCounts(st);
+  if (chips) chips.innerHTML = CHIPS.map(function(c){ return '<button type="button" class="chip-btn" data-fa31-df="' + c[0] + '" aria-pressed="' + (F.debts === c[0] ? 'true' : 'false') + '">' + c[1] + '<span class="fa44-n"> (' + (cc[c[0]] || 0) + ')</span></button>'; }).join('');
   var shown = 0, html = st.debts.map(function(d, idx){
     if (!debtMatch(d)) return ''; shown++;
     var owed = Number(d.bal) > 0.005, p = debtProg(d), row = m.rows.filter(function(r){ return r.d === d; })[0], stop = stops.filter(function(s){ return s.d === d; })[0];
@@ -8078,57 +8105,14 @@ function setT(id, val){
 }
 
 function mount(){
-  var host = null;
-  for (var i = 0; i < HOST_SELS.length; i++){
-    host = document.querySelector(HOST_SELS[i]);
-    if (host) break;
-  }
-  if (!host) return;
-  var box = document.getElementById('arObjHero');
-  if (!box){
-    box = document.createElement('section');
-    box.id = 'arObjHero';
-    box.className = 'ar-obj-hero ' + CLS;
-    box.setAttribute('aria-label', ARIA);
-    box.innerHTML =
-      '<div class="ar-obj-art" aria-hidden="true">' + ART_SVG + '</div>' +
-      '<div class="ar-obj-body">' +
-        '<span class="ar-obj-kicker" id="arObjKick">' + KICKER + '</span>' +
-        '<div class="ar-obj-main">' +
-          '<span class="ar-obj-val" id="arObjVal"></span>' +
-          '<span class="ar-obj-pill" id="arObjPill"></span>' +
-        '</div>' +
-        '<div class="ar-obj-sub" id="arObjSub"></div>' +
-      '</div>';
-    var ref = null;
-    for (var j = 0; j < BEFORE_SELS.length; j++){
-      ref = host.querySelector(BEFORE_SELS[j]);
-      if (ref && ref.parentNode === host) break;
-      ref = null;
-    }
-    if (ref) host.insertBefore(box, ref);
-    else if (host.firstChild) host.insertBefore(box, host.firstChild);
-    else host.appendChild(box);
-  }
-  sync();
+  /* app144 FIX-5: decorative #arObjHero retired; strategy + interest subline lives inside #fa31Route .fa31-pagehd (#arObjSub). */
+  var stale = document.getElementById('arObjHero');
+  if (stale) stale.remove();
 }
 
-function sync(){ if (window.__fa34OwnsHero) return;
-  var d = readLive();
-  if (!d) return;
-  if (d.kicker) setT('arObjKick', d.kicker);
-  setT('arObjVal', d.val || '');
-  var p = document.getElementById('arObjPill');
-  if (p){
-    if (d.pill){
-      p.style.display = 'inline-flex';
-      if (p.textContent !== d.pill) p.textContent = d.pill;
-      if (p.classList.contains('is-attn') !== !!d.attn) p.classList.toggle('is-attn', !!d.attn);
-    } else {
-      p.style.display = 'none';
-    }
-  }
-  setT('arObjSub', d.sub || '');
+function sync(){
+  var stale = document.getElementById('arObjHero');
+  if (stale) stale.remove();
 }
 
 function boot(){
@@ -8202,7 +8186,7 @@ function annotateWizardSample(){
     var box = document.createElement('div');
     box.id = 'arDebtSampNote';
     box.style.cssText = 'margin:0 0 10px;padding:8px 10px;background:#FDF0E8;border:1.5px solid #C05A2E;font-size:12px;color:#1A1814;';
-    box.innerHTML = '<b>Sample plan is currently loaded.</b> Saving your first real debt replaces the sample plan (or tap Clear sample first to start from $0).';
+    box.innerHTML = '<b>Sample plan is currently loaded.</b> Anything you add is saved as yours alongside the sample — tap Clear sample data anytime to remove only the sample.';
     var h = sh.querySelector('h2, h3');
     if (h && h.nextSibling) h.parentNode.insertBefore(box, h.nextSibling);
     else sh.insertBefore(box, sh.firstChild);
@@ -10153,14 +10137,25 @@ function openImportSheet(){
     var tblHtml = '';
     if (ready.length) {
       var slice = ready.slice(0, 8);
-      tblHtml = '<div class="fa38-imp-tblw"><table class="fa38-imp-tbl"><thead><tr><th>Date</th><th>Details</th><th class="num">Gross / Main</th><th class="num">Fees / Extra</th></tr></thead><tbody>' +
-        slice.map(function(r){
-          var col2 = r.desc || r.name || r.venue || r.url || r.emp || '—';
-          var col3 = SLUG === 'timer-suite' ? (r2(r.mins) + ' min') : (SLUG === 'qr-generator' ? (r.url || '') : (SLUG === 'tips-overtime-deduction-tracker' || SLUG === 'true-hourly' ? (r2(r.hours) + ' h') : fmt$(r.gross || 0)));
-          var col4 = SLUG === 'tips-overtime-deduction-tracker' || SLUG === 'true-hourly' ? fmt$((r.cash || 0) + (r.card || 0)) : (r.fee ? fmt$(r.fee) : (r.source || r.rsvp || r.note || '—'));
-          return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(String(col2).slice(0, 42)) + '</td><td class="num">' + esc(String(col3).slice(0, 28)) + '</td><td class="num">' + esc(String(col4).slice(0, 24)) + '</td></tr>';
-        }).join('') +
-        '</tbody></table></div>';
+      if (SLUG === 'debt-payoff-planner') {
+        tblHtml = '<div class="fa38-imp-tblw"><table class="fa38-imp-tbl"><thead><tr><th>Debt name</th><th class="num">Balance</th><th class="num">APR</th><th class="num">Minimum</th></tr></thead><tbody>' +
+          slice.map(function(r){
+            var bal = r2(Math.abs(r.gross || 0));
+            var apr = Number(r.apr || 0).toFixed(2) + '%';
+            var min = r2(r.min || Math.max(25, r2(bal * 0.02)));
+            return '<tr><td>' + esc(String(r.name || '—').slice(0, 42)) + '</td><td class="num">' + esc(fmt$(bal)) + '</td><td class="num">' + esc(apr) + '</td><td class="num">' + esc(fmt$(min)) + '</td></tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      } else {
+        tblHtml = '<div class="fa38-imp-tblw"><table class="fa38-imp-tbl"><thead><tr><th>Date</th><th>Details</th><th class="num">Gross / Main</th><th class="num">Fees / Extra</th></tr></thead><tbody>' +
+          slice.map(function(r){
+            var col2 = r.desc || r.name || r.venue || r.url || r.emp || '—';
+            var col3 = SLUG === 'timer-suite' ? (r2(r.mins) + ' min') : (SLUG === 'qr-generator' ? (r.url || '') : (SLUG === 'tips-overtime-deduction-tracker' || SLUG === 'true-hourly' ? (r2(r.hours) + ' h') : fmt$(r.gross || 0)));
+            var col4 = SLUG === 'tips-overtime-deduction-tracker' || SLUG === 'true-hourly' ? fmt$((r.cash || 0) + (r.card || 0)) : (r.fee ? fmt$(r.fee) : (r.source || r.rsvp || r.note || '—'));
+            return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(String(col2).slice(0, 42)) + '</td><td class="num">' + esc(String(col3).slice(0, 28)) + '</td><td class="num">' + esc(String(col4).slice(0, 24)) + '</td></tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      }
     }
 
     var skipHtml = (res.skipped && res.skipped.length) ? (
@@ -11200,7 +11195,7 @@ html.faa-det #fa40StripWrap:not(:has(.faa-samp:not([hidden]))) { display: none !
 (function(){
   if (window.__FA41_NAV1ROW) return;
   window.__FA41_NAV1ROW = 1;
-  var SELS = '#faa .fa31-rail .fa31-shelf, #faa .fa31-shelf, #faa .fa31-tabs, #faa .fa31-trays, #faa div.fa31-rack, #faa #fa31Side nav.faa-nav, #faa nav.faa-nav:not(.ar-inner-nav)';
+  var SELS = '#faa .fa31-tabs > .fa144-tabs-sc, #faa .fa31-rail .fa31-shelf, #faa .fa31-shelf, #faa .fa31-tabs, #faa .fa31-trays, #faa div.fa31-rack, #faa #fa31Side nav.faa-nav, #faa nav.faa-nav:not(.ar-inner-nav)';
   function getStrip(){
     var list = document.querySelectorAll(SELS);
     for (var i = 0; i < list.length; i++) {
@@ -11402,42 +11397,8 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 </style>
 
 <script id="fa44-chip-counts">
-/* app44: every filter chip row shows how many items it would show, e.g. "Overdue (2)". Counts are read from the same "Showing X of Y" line the list already prints, by trying each chip for an instant and putting the original one back (no repaint in between). */
-(function(){
-  var PAIRS = [["#fa31DebtChips", "#fa31DebtCount"]];
-  var busy = false, timer = 0, cache = {};
-  function q(s){ try { return document.querySelector(s); } catch(e){ return null; } }
-  function vis(e){ return !!(e && e.getClientRects().length); }
-  function isOn(b){ return b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; }
-  function shown(c){ var m = /Showing\s+(\d+)\s+of/i.exec(c.textContent || ''); return m ? +m[1] : null; }
-  function keyOf(b){ var a = b.attributes, k = ''; for (var i = 0; i < a.length; i++) if (/^data-/.test(a[i].name)) { k = a[i].name + '=' + a[i].value; break; } return k || ('t:' + base(b)); }
-  function base(b){ var c = b.cloneNode(true), n = c.querySelector('.fa44-n'); if (n) n.remove(); return (c.textContent || '').trim(); }
-  function decorate(g, id){ var m = cache[id] || {}; [].forEach.call(g.children, function(b){ if (b.tagName !== 'BUTTON') return; var k = keyOf(b), v = m[k], n = b.querySelector('.fa44-n'); if (v == null) return; if (n) { if (n.textContent !== ' (' + v + ')') n.textContent = ' (' + v + ')'; } else { n = document.createElement('span'); n.className = 'fa44-n'; n.textContent = ' (' + v + ')'; b.appendChild(n); } }); }
-  function run(){
-    if (busy) return; busy = true; window.__FA48_CHIP_BUSY = true; var act = document.activeElement, st = window.scrollY;
-    try {
-      PAIRS.forEach(function(p){
-        var g = q(p[0]), c = q(p[1]), id = p[0]; if (!g || !c || !vis(g)) return;
-        var btns = [].filter.call(g.children, function(b){ return b.tagName === 'BUTTON'; }); if (btns.length < 2) return;
-        var on = btns.filter(isOn)[0]; if (!on) return; var onKey = keyOf(on), keys = btns.map(keyOf), res = {}, ok = true;
-        keys.forEach(function(k, i){ if (!ok) return; var cur = q(p[0]); if (!cur) { ok = false; return; } var tgt = [].filter.call(cur.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === k; })[0]; if (!tgt) { ok = false; return; } tgt.click(); var v = shown(q(p[1]) || c); if (v == null) ok = false; else res[k] = v; });
-        var cur2 = q(p[0]); if (cur2) { var back = [].filter.call(cur2.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === onKey; })[0]; if (back && !isOn(back)) back.click(); }
-        if (ok) { cache[id] = res; var gg = q(p[0]); if (gg) decorate(gg, id); }
-      });
-    } catch(e) {}
-    try { if (act && act.focus && document.contains(act)) act.focus({ preventScroll: true }); window.scrollTo(0, st); } catch(e) {}
-    window.__FA48_CHIP_BUSY = false; busy = false;
-  }
-  function soon(){ if (busy) return; clearTimeout(timer); timer = setTimeout(run, 320); }
-  function redecorate(){ if (busy) return; PAIRS.forEach(function(p){ var g = q(p[0]); if (g && cache[p[0]]) decorate(g, p[0]); }); }
-  var mo = new MutationObserver(function(){ if (busy) return; redecorate(); soon(); });
-  function wire(){ PAIRS.forEach(function(p){ [q(p[0]), q(p[1])].forEach(function(e){ if (e && !e.__fa44mo) { e.__fa44mo = 1; mo.observe(e, { childList: true, subtree: true, characterData: true }); } }); }); }
-  function tick(){ wire(); soon(); }
-  document.addEventListener('click', function(ev){ if (window.__FA48_CHIP_BUSY || window.__FAUX_PUB) return; if (ev && ev.target && ev.target.closest && ev.target.closest('.fa43-more, .fa46-more-btn, .fa47-more-btn, #fa43MoreMenu, #fa46MoreMenu, #fa47TaxMoreMenu')) return; setTimeout(tick, 60); }, true);
-  document.addEventListener('input', function(){ setTimeout(tick, 60); }, true);
-  window.addEventListener('hashchange', tick);
-  setTimeout(tick, 600); setTimeout(tick, 1600);
-})();
+/* app144 (app110 pattern): filter chip counts on #fa31DebtChips are computed directly from state inside renderDebts() with zero programmatic chip clicks and zero MutationObserver re-render loop. */
+(function(){ /* intentional no-op: counts rendered synchronously by renderDebts() */ })();
 </script>
 <style id="fa44-chip-counts-css">.fa31-chips button .fa44-n,.chips button .fa44-n,.pill-row button .fa44-n,.inv-pills button .fa44-n{font-weight:inherit;opacity:.85;white-space:nowrap}</style>
 <style id="fa44-ph-css">/* app44: placeholder hints now clear 4.5:1 on the field backgrounds */html.faa-on body input::placeholder,html.faa-on body textarea::placeholder{color:#5A554B!important;opacity:1!important}</style>
@@ -13160,6 +13121,8 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31
   }
 
   function findScroller(strip){
+    var sc144 = strip.querySelector(':scope > .fa144-tabs-sc');
+    if (sc144) return sc144;
     var inn = strip.querySelector(':scope > .in');
     if (inn && inn.scrollWidth > inn.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(inn).overflowX)) {
       return inn;
@@ -13170,11 +13133,14 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31
   function syncStrip(strip){
     if (!isVisible(strip)) return;
     var sc = findScroller(strip);
+    var isDocked = (sc !== strip && sc.classList.contains('fa144-tabs-sc'));
     var cs = getComputedStyle(sc);
     var isHoriz = cs.flexDirection !== 'column' && sc.clientHeight <= 80;
-    var cue = sc.querySelector(':scope > .fa47-swipe-cue');
+    var cueHost = isDocked ? strip : sc;
+    var cue = cueHost.querySelector(':scope > .fa47-swipe-cue') || sc.querySelector(':scope > .fa47-swipe-cue');
     var endSp = sc.querySelector(':scope > .fa58-scroll-end');
     if (!isHoriz || W.innerWidth >= 960) {
+      strip.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       if (cue) cue.style.display = 'none';
       if (endSp) endSp.style.display = 'none';
@@ -13182,6 +13148,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31
     }
     var spW = (endSp && endSp.style.display !== 'none') ? (endSp.offsetWidth || 28) : 0;
     var baseOver = (sc.scrollWidth - spW) > (sc.clientWidth + 3);
+    strip.classList.toggle('fa58-can-scroll', baseOver);
     sc.classList.toggle('fa58-can-scroll', baseOver);
     if (baseOver) {
       if (!endSp) {
@@ -13190,6 +13157,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31
         endSp.setAttribute('aria-hidden', 'true');
         sc.appendChild(endSp);
       } else {
+        if (sc.lastElementChild !== endSp) sc.appendChild(endSp);
         endSp.style.display = '';
       }
     } else if (endSp) {
@@ -13198,23 +13166,31 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31
     var over = sc.scrollWidth > sc.clientWidth + 3;
     var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 8);
     var moreL = over && (sc.scrollLeft > 4);
+    strip.classList.toggle('fa47-has-more-r', moreR);
+    strip.classList.toggle('fa47-has-more-l', moreL);
     sc.classList.toggle('fa47-has-more-r', moreR);
     sc.classList.toggle('fa47-has-more-l', moreL);
     if (moreR) {
       if (!cue) {
         cue = D.createElement('span');
         cue.className = 'fa47-swipe-cue';
-        cue.setAttribute('aria-hidden', 'true');
+        cue.setAttribute('role', 'button');
+        cue.setAttribute('tabindex', '0');
+        cue.setAttribute('aria-label', 'Scroll tabs right');
         cue.setAttribute('title', 'Swipe or tap for more tabs');
-        cue.innerHTML = '<span class="fa47-cue-pill">&#8250;</span>';
-        cue.addEventListener('click', function(ev){
+        cue.innerHTML = '<span class="fa47-cue-pill" aria-hidden="true">&#8250;</span>';
+        var scrollMore = function(ev){
           ev.stopPropagation();
           try { sc.scrollBy({ left: 160, behavior: 'smooth' }); }
           catch(e){ sc.scrollLeft += 160; }
+        };
+        cue.addEventListener('click', scrollMore);
+        cue.addEventListener('keydown', function(ev){
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); scrollMore(ev); }
         });
-        sc.appendChild(cue);
+        cueHost.appendChild(cue);
       } else {
-        if (sc.lastElementChild !== cue) sc.appendChild(cue);
+        if (cue.parentNode !== cueHost || cueHost.lastElementChild !== cue) cueHost.appendChild(cue);
         cue.style.display = '';
       }
       if (!sc.__fa47Bound) {
@@ -14648,17 +14624,9 @@ var COUPON_ART_SVG =
   '</svg>';
 
 function syncCouponHero(){
+  /* app144 FIX-5: decorative #arObjHero retired; strategy + interest subline lives inside #fa31Route (#arObjSub). */
   var hero = D.getElementById('arObjHero');
-  if (!hero) return;
-  var art = hero.querySelector('.ar-obj-art');
-  if (art && !art.dataset.fa71Art) {
-    art.innerHTML = COUPON_ART_SVG;
-    art.dataset.fa71Art = '1';
-  }
-  var kick = D.getElementById('arObjKick');
-  if (kick && kick.textContent !== 'COUPON BOOK \u00b7 TOP STUB') {
-    kick.textContent = 'COUPON BOOK \u00b7 TOP STUB';
-  }
+  if (hero) hero.remove();
 }
 
 /* ---------- 2. Encouraging Alert States & Calm Empty State ---------- */
@@ -15474,5 +15442,277 @@ else boot();
   W.FA_CSV_HELP.register("debt-payoff-planner", {"id":"debt-payoff-planner","storageKey":"debt-payoff-planner","accent":"#2F5D8A","headColor":"#16233F","radius":"0px","privacyBg":"#EDF3F8","firstLine":"A CSV is a simple spreadsheet file (rows and columns of plain text) that a spreadsheet or debt tracker exports — it's how balances, APRs, and minimums get into this planner.","getFile":"Export your debt list as CSV from Undebt.it or your own spreadsheet (File → Download → CSV), or download the blank template below — one table keeps every balance and APR exact.","bringIn":["Choose your debt CSV (or paste rows) — loads multiple accounts at once instead of typing each card by hand.","Check Debt name, Balance, APR %, and Minimum payment — matching APR and minimum accurately drives snowball vs avalanche dates.","Review the preview total and tap Import — duplicate debts skip automatically and nothing saves until you confirm."],"checkLanded":"Compare the landed account count and total debt balance against your statements — confirming your starting balance before comparing payoff plans.","staysHere":"Your file is read on this device only. Nothing is uploaded."});
 })();
 </script>
+<style id="fa144-charm-css">
+/* ==========================================================================
+   fa144-charm-css — FIX-5 SCOPED CHARM FIX: DEBT PAYOFF PLANNER
+   (1) Retire #arObjHero + compact 1-row month ribbon inside #fa31Route
+   (2) Above-fold cobalt trust strip + hide duplicate #fa40StripWrap/#fa38HomeBar on non-Plan tabs
+   (3) Unclipped docked phone tab cue (0px Sched > overlap) + DOM-ordered tabs (0 CSS order)
+   ========================================================================== */
+
+/* (1) Defensive hide for retired #arObjHero */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero {
+  display: none !important;
+}
+
+/* (1) Tighter mobile strip wrap rhythm (identical width/padding in .is-real vs sample) */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap.is-real {
+    padding: 7px 10px !important;
+    margin: 6px 0 8px !important;
+    gap: 4px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #faa .faa-homev {
+    padding: 6px 14px 36px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route .fa31-pagehd {
+    padding: 10px 12px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 .fa31-stops .what {
+    padding: 10px 12px 10px 8px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 .fa31-stops .when {
+    padding: 10px 6px 10px 4px !important;
+  }
+}
+
+/* (1) Coupon-stub route header + integrated #arObjSub strategy/interest subline */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route .fa31-pagehd {
+  border-bottom: 1.5px dashed var(--dp-blue-500) !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route .fa144-hd-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route .fa144-stub-sub {
+  margin: 4px 0 0 !important;
+  font-family: Verdana, Geneva, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  color: var(--dp-muted) !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* (2) Above-the-fold cobalt-ruled trust strip (both Sample & Empty, 390 & 1366) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 .dp-trust-strip {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  background: #EDF3F8 !important;
+  border-bottom: 1px solid #C3D5E6 !important;
+  border-left: 0 !important;
+  font-family: Verdana, Geneva, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+  color: #162D47 !important;
+  box-sizing: border-box !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Alert.fa71-empty-card .dp-trust-strip {
+  margin: 10px 0 2px !important;
+  border: 1px solid #C3D5E6 !important;
+  border-left: 3.5px solid #2F5D8A !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 .dp-trust-strip .dp-trust-ic {
+  flex: 0 0 14px !important;
+  display: block !important;
+}
+
+/* (1) Compact 1-row monthly payment status ribbon inside #fa31Route */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 2px 10px 2px 12px !important;
+  min-height: 44px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--dp-blue-200) !important;
+  background: #F6F9FC !important;
+  color: var(--dp-blue-900) !important;
+  box-sizing: border-box !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon.fa71-all-paid {
+  background: #EEF7F1 !important;
+  border-bottom-color: var(--dp-sage-bd) !important;
+  color: var(--dp-sage-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon.is-tinted {
+  background: var(--dp-brick-bg) !important;
+  border-bottom-color: var(--dp-brick-bd) !important;
+  color: var(--dp-brick-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon .fa144-nov-txt {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-family: Verdana, Geneva, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  padding: 4px 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon .fa144-nov-badge {
+  display: inline-block;
+  margin-right: 5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon .fa144-nov-meta {
+  color: var(--dp-muted) !important;
+  font-weight: 400 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon.is-tinted .fa144-nov-meta {
+  color: var(--dp-brick-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon .fa144-nov-cta {
+  flex: 0 0 auto !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 0 4px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+  color: var(--dp-blue-700) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon.fa71-all-paid .fa144-nov-cta {
+  color: var(--dp-sage-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 #fa31Route #fa31Alert.fa144-nov-ribbon.is-tinted .fa144-nov-cta {
+  color: var(--dp-brick-ink) !important;
+}
+
+/* (2) Hide duplicate #fa40StripWrap / #fa38HomeBar on non-Plan tabs (html.faa-det) & compact #sampleBanner */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-det:not(.in-suite) body #fa40StripWrap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-det:not(.in-suite) body #fa38HomeBar {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-det:not(.in-suite) #sampleBanner:not([hidden]):not([data-fa-sample-off="1"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+  padding: 5px 10px 5px 12px !important;
+  margin: 0 0 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.32 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-det:not(.in-suite) #sampleBanner:not([hidden]):not([data-fa-sample-off="1"]) button {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 0 12px !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  font-size: 12.5px !important;
+}
+
+/* (3) Clean DOM-ordered tabs (0 CSS order) + docked 44x44 right cue (0px Sched > overlap) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+  overflow-y: hidden !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  gap: 4px !important;
+  padding: 2px 8px !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  scroll-padding-inline-end: 28px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc > nav.faa-nav,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc > nav.faa-nav > .in,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc > nav.tabbar {
+  display: contents !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc > nav.tabbar button:first-child {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs button,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs .fa58-scroll-end,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa47-swipe-cue {
+  order: 0 !important;
+}
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc.fa47-has-more-r:not(.fa47-has-more-l) {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 22px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc.fa47-has-more-l:not(.fa47-has-more-r) {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc.fa47-has-more-l.fa47-has-more-r {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 22px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 18px, #000 calc(100% - 22px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-rail > .fa31-tabs.fa47-has-more-r > .fa47-swipe-cue {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-left: 1px solid var(--dp-blue-200) !important;
+    background: var(--dp-sheet) !important;
+    z-index: 25 !important;
+    cursor: pointer !important;
+    order: 0 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-rail > .fa31-tabs:not(.fa47-has-more-r) > .fa47-swipe-cue {
+    display: none !important;
+  }
+}
+@media (min-width: 960px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa144-tabs-sc {
+    padding: 2px 24px !important;
+    gap: 6px !important;
+    overflow-x: visible !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-tabs > .fa47-swipe-cue {
+    display: none !important;
+  }
+}
+</style>
 </body>
 </html>
