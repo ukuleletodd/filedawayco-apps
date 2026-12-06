@@ -1,0 +1,3348 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8C3B24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Downsizing">
+<meta name="description" content="A calm, room-by-room downsizing companion for older adults and families: sort inventory, track family claims and conflicts, measure what fits, follow an 8-week plan, log sales and donation receipts, and print Letter or A4 sheets. Stored only on this device.">
+<title>Downsizing Companion · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style id="dcPageSizeCss">@page{size:letter;margin:0.45in}</style>
+<style>
+/* ==========================================================================
+   Downsizing Companion (app125 · FiledAwayCo)
+   Arrival square-corner stationery · Warm Cedar Terracotta + Hearth & Crate
+   House rules: overflow-x:clip ONLY on html/body; natural vertical
+   overscroll; no fixed bottom tab bar; no floating +; no light/dark
+   toggle; shared 64/70px FiledAwayCo header geometry.
+   ========================================================================== */
+:root {
+  /* House Arrival Foundations (FIGMA-LIBRARY.md exact) */
+  --ar-paper: #FAF7F0;
+  --ar-sheet: #FFFDF7;
+  --ar-ink: #1A1814;
+  --ar-muted: #4A463E;
+  --ar-navy: #16233F;
+  --ar-navy-soft: #3A4A6B;
+  --ar-hairline: #CFC8B4;
+  --ar-hairline-soft: #E5DFCE;
+  --ar-input-bg: #FFF4D6;
+  --ar-input-border: #D9C79A;
+  --ar-auto-fill: #EDEDEA;
+  --ar-auto-bg: #F2EFE6;
+  --ar-co-light: #9C5F0E;
+
+  /* App125 Own Identity: Warm Cedar Terracotta + Soft Clay Linen */
+  --ac: #8C3B24;
+  --ac-deep: #6A2917;
+  --ac-mid: #A84D33;
+  --tint: #F7ECE6;
+  --tint-soft: #FBF4F0;
+  --tint-bd: #DFBFAF;
+  --linen: #F1E9DC;
+  --linen-bd: #D9CCB8;
+
+  /* Decision Badge Tokens (all WCAG AA/AAA >= 7:1 contrast) */
+  --dec-keep-ink: #16533C;
+  --dec-keep-bg: #E6F3EC;
+  --dec-keep-bd: #9CC7B1;
+  --dec-fam-ink: #532A61;
+  --dec-fam-bg: #F3EBF6;
+  --dec-fam-bd: #CBB2D6;
+  --dec-sell-ink: #7A4700;
+  --dec-sell-bg: #FFF4D6;
+  --dec-sell-bd: #D9C79A;
+  --dec-don-ink: #144F5C;
+  --dec-don-bg: #E6F3F6;
+  --dec-don-bd: #A3CBD4;
+  --dec-dis-ink: #4A463E;
+  --dec-dis-bg: #EFECE5;
+  --dec-dis-bd: #CBC4B6;
+  --dec-und-ink: #6A2917;
+  --dec-und-bg: #F7ECE6;
+  --dec-und-bd: #DFBFAF;
+
+  /* Semantic Status (FIGMA-LIBRARY.md exact) */
+  --good-ink: #16533C;
+  --good-bg: #E6F3EC;
+  --good-bd: #9CC7B1;
+  --warn-ink: #7A4700;
+  --warn-bg: #FFF4D6;
+  --warn-bd: #D9C79A;
+  --alert-ink: #962324;
+  --alert-bg: #FBEAEA;
+  --alert-bd: #E5B4B4;
+
+  /* Typography & Comfort Scale */
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Verdana, Geneva, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --body-sz: 16px;
+}
+
+html.dc-large { --body-sz: 18px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-padding-block-start: 122px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--ar-paper);
+  color: var(--ar-ink);
+  font: var(--body-sz)/1.58 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body { padding-bottom: 48px; }
+
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+p { margin: 0 0 12px; text-wrap: pretty; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+button, a, summary, label { touch-action: manipulation; }
+a { color: var(--ac-deep); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+input::placeholder, textarea::placeholder { color: #59544A; opacity: 1; }
+.tn { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -64px; z-index: 900;
+  padding: 10px 14px; background: var(--ar-navy); color: #fff;
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+/* ---- Shared FiledAwayCo Header Geometry (FIGMA-LIBRARY.md Page B exact) ----
+   Phone <900: height 64, pad 12/14, logo 34x34 at (14,15), gap 10,
+   name Georgia Bold 18/22 at x=58 y=12, byline Verdana 12/16 at y=36, tab row y=64 (48 tall)
+   Desktop >=900: height 70, pad 14/24, logo 36x36 at (24,17), gap 12,
+   name Georgia Bold 20/24 at x=72 y=14, byline y=40, tab row y=70 (48 tall) */
+#faa { min-height: 100%; position: relative; }
+
+.faa-hd {
+  display: flex; align-items: center; gap: 10px;
+  height: 64px; padding: 12px 14px; margin: 0;
+  background:
+    linear-gradient(var(--ac), var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--ac), var(--ac)) 0 calc(100% - 3px)/100% 1px no-repeat,
+    linear-gradient(var(--tint-bd), var(--tint-bd)) 0 calc(100% - 1px)/100% 1px no-repeat,
+    var(--ar-sheet);
+}
+.faa-mk { display: block; width: 34px; height: 34px; flex: 0 0 34px; }
+.faa-mk svg { display: block; width: 100%; height: 100%; }
+.faa-hd .t { min-width: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
+.faa-hd h1 {
+  margin: 0; font: 700 18px/22px var(--serif); letter-spacing: -0.3px; color: var(--ar-navy);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.faa-hd small {
+  display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ar-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.faa-hd small b { color: var(--ar-co-light); font-weight: 700; }
+
+.hd-motif {
+  display: none; flex: 0 0 auto; align-items: center; gap: 8px;
+  padding-left: 12px; border-left: 1px solid var(--tint-bd);
+}
+.hd-motif span {
+  font: 700 10.5px/1.25 var(--mono); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ac-deep);
+}
+@media (min-width: 600px) { .hd-motif { display: flex; } }
+@media (min-width: 900px) {
+  .faa-hd { height: 70px; padding: 14px 24px; gap: 12px; }
+  .faa-mk { width: 36px; height: 36px; flex-basis: 36px; }
+  .faa-hd h1 { font-size: 20px; line-height: 24px; letter-spacing: -0.2px; }
+}
+
+/* ---- Shared Tab Row (identical phone & desktop, edge fade + > swipe cue + scroll-end padding) ---- */
+.faa-navwrap {
+  position: relative; background: var(--ar-sheet);
+  border-bottom: 1px solid var(--ar-hairline);
+  box-shadow: 0 1px 0 var(--ac-deep);
+}
+.faa-nav {
+  display: flex; gap: 4px; height: 48px; padding: 2px 8px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.faa-nav::-webkit-scrollbar { display: none; }
+.faa-nav::after { content: ""; flex: 0 0 56px; }
+@media (min-width: 1000px) {
+  .faa-nav { padding: 2px 18px; }
+  .faa-nav::after { flex-basis: 12px; }
+}
+.faa-nav button {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  height: 44px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent;
+  background: transparent; font: 700 13px/13px var(--sans); color: var(--ar-navy);
+  white-space: nowrap;
+}
+.faa-nav button:hover { background: var(--tint-soft); }
+.faa-nav button[aria-selected="true"] {
+  background: var(--tint); border-bottom-color: var(--ac); color: var(--ar-ink);
+}
+.faa-nav .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--tint); color: var(--ac-deep); border: 1px solid var(--tint-bd);
+  font: 700 11px/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+.faa-nav .badge.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bd); }
+.faa-nav .badge.alert { background: var(--alert-bg); color: var(--alert-ink); border-color: var(--alert-bd); }
+
+.fa47-swipe-cue {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 58px;
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,253,247,0) 0%, rgba(255,253,247,0.92) 48%, var(--ar-sheet) 78%);
+}
+.fa47-swipe-cue-l {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 28px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(255,253,247,0), var(--ar-sheet) 85%);
+}
+.fa47-cue-pill {
+  width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  background: var(--ac-deep); color: #fff; font: 700 16px/1 var(--sans);
+}
+
+/* ---- Main Shell ---- */
+main#dcMain {
+  max-width: 1120px; margin: 0 auto; padding: 14px 14px 36px;
+}
+@media (min-width: 900px) {
+  main#dcMain { padding: 20px 24px 48px; }
+}
+
+/* ---- Arrival Cards & Bands ---- */
+.card {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  padding: 14px; margin-bottom: 14px;
+}
+.card-strong {
+  background: var(--ar-sheet); border: 1.5px solid var(--ar-navy);
+  border-top: 4px solid var(--ac); padding: 14px; margin-bottom: 14px;
+}
+.card-tint {
+  background: var(--tint-soft); border: 1px solid var(--tint-bd);
+  padding: 14px; margin-bottom: 14px;
+}
+.card-hd {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 10px;
+}
+.eyebrow {
+  font: 700 12px/1.3 var(--mono); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ac-deep); margin-bottom: 4px;
+}
+.sec-title {
+  font: 700 20px/1.28 var(--serif); color: var(--ar-navy);
+}
+.card-title {
+  font: 700 17px/1.3 var(--serif); color: var(--ar-navy);
+}
+.muted { color: var(--ar-muted); }
+.small { font-size: 14px; line-height: 1.5; }
+.xs { font-size: 13px; line-height: 1.45; }
+
+/* ---- Buttons (all >= 44px touch height) ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 14px;
+  border: 1.5px solid var(--ar-navy); background: var(--ar-sheet); color: var(--ar-navy);
+  font: 700 14px/1.25 var(--sans); text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--tint-soft); }
+.btn-primary {
+  background: var(--ar-navy); color: var(--ar-paper); border-color: var(--ar-navy);
+}
+.btn-primary:hover { background: var(--ar-navy-soft); border-color: var(--ar-navy-soft); }
+.btn-accent {
+  background: var(--ac); color: #fff; border-color: var(--ac);
+}
+.btn-accent:hover { background: var(--ac-deep); border-color: var(--ac-deep); }
+.btn-soft {
+  background: var(--tint); color: var(--ac-deep); border-color: var(--tint-bd);
+}
+.btn-soft:hover { background: #F0DCD1; }
+.btn-danger {
+  background: var(--alert-bg); color: var(--alert-ink); border-color: var(--alert-bd);
+}
+.btn-sm { min-height: 44px; padding: 6px 12px; font-size: 13px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---- Sample Bar (Home, ALWAYS visible, FIXED WIDTH button, contract in all 4 states) ---- */
+.sample-bar {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--ac); padding: 12px 14px; margin-bottom: 14px;
+}
+.sample-bar.is-sample { background: var(--tint-soft); border-color: var(--tint-bd); border-left-color: var(--ac); }
+.sample-bar-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.sample-btn-fixed {
+  width: 194px; flex: 0 0 194px; min-height: 44px; padding: 8px 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--ar-navy); background: var(--ar-navy); color: var(--ar-paper);
+  font: 700 13.5px/1.2 var(--sans); text-align: center; white-space: nowrap;
+}
+.sample-btn-fixed.mode-own { background: var(--ar-sheet); color: var(--ar-navy); }
+.sample-btn-fixed:hover { opacity: 0.93; }
+@media (max-width: 400px) {
+  .sample-btn-fixed { width: 182px; flex: 0 0 182px; font-size: 13px; }
+}
+.sample-bar-copy { flex: 1 1 260px; min-width: 0; }
+.sample-status-line {
+  font: 700 14px/1.4 var(--sans); color: var(--ar-navy); margin: 0;
+}
+.sample-contract-line {
+  font: 400 13.5px/1.45 var(--sans); color: var(--ar-muted); margin: 3px 0 0;
+}
+
+/* ---- Move Hero Banner ---- */
+.move-hero {
+  background: var(--ar-sheet); border: 1.5px solid var(--ar-navy);
+  border-top: 5px solid var(--ac); padding: 16px 14px; margin-bottom: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (min-width: 780px) {
+  .move-hero { flex-direction: row; align-items: center; justify-content: space-between; padding: 18px 20px; }
+}
+.move-hero-main { min-width: 0; flex: 1 1 auto; }
+.move-hero-title { font: 700 22px/1.25 var(--serif); color: var(--ar-navy); margin-bottom: 4px; }
+.move-hero-sub { font: 400 15px/1.5 var(--sans); color: var(--ar-muted); margin: 0; }
+.move-week-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--tint); border: 1px solid var(--tint-bd);
+  padding: 6px 12px; font: 700 13.5px/1.3 var(--sans); color: var(--ac-deep);
+  margin-top: 8px;
+}
+.move-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; }
+
+/* ---- Stat Grids ---- */
+.stat-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 820px) {
+  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+}
+.stat-tile {
+  display: flex; flex-direction: column; text-align: left; width: 100%;
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  padding: 12px; color: var(--ar-ink); min-height: 98px;
+}
+.stat-tile:hover { border-color: var(--ac); background: var(--tint-soft); }
+.stat-tile.tone-alert { background: var(--alert-bg); border-color: var(--alert-bd); }
+.stat-tile.tone-warn { background: var(--warn-bg); border-color: var(--warn-bd); }
+.stat-tile.tone-good { background: var(--good-bg); border-color: var(--good-bd); }
+.stat-lbl { font: 700 12px/1.3 var(--sans); color: var(--ar-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-val { font: 700 22px/1.2 var(--serif); color: var(--ar-navy); margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.stat-tile.tone-alert .stat-val { color: var(--alert-ink); }
+.stat-tile.tone-warn .stat-val { color: var(--warn-ink); }
+.stat-tile.tone-good .stat-val { color: var(--good-ink); }
+.stat-sub { font: 400 13px/1.4 var(--sans); color: var(--ar-muted); margin-top: auto; }
+
+/* ---- Two-Column Desk Layout on Desktop ---- */
+.desk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 880px) {
+  .desk-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+}
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 880px) {
+  .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+/* ---- Alert / Calm Banners ---- */
+.banner {
+  padding: 12px 14px; border: 1px solid var(--ar-hairline);
+  margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 10px;
+}
+.banner.calm { background: var(--good-bg); border-color: var(--good-bd); color: var(--good-ink); }
+.banner.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-ink); }
+.banner.alert { background: var(--alert-bg); border-color: var(--alert-bd); color: var(--alert-ink); }
+.banner.info { background: var(--tint-soft); border-color: var(--tint-bd); color: var(--ar-ink); }
+.banner-title { font: 700 15px/1.35 var(--sans); margin-bottom: 2px; }
+
+/* ---- Progress Bar ---- */
+.pbar-wrap { height: 10px; background: var(--ar-auto-bg); border: 1px solid var(--ar-hairline); width: 100%; overflow: hidden; }
+.pbar-fill { height: 100%; background: var(--ac); }
+.pbar-fill.good { background: var(--good-ink); }
+.pbar-fill.warn { background: #B06A00; }
+.pbar-fill.alert { background: var(--alert-ink); }
+
+/* ---- Room Progress Rows on Home ---- */
+.room-prog-btn {
+  width: 100%; text-align: left; background: var(--ar-sheet);
+  border: 1px solid var(--ar-hairline-soft); padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px;
+}
+.room-prog-btn:hover { border-color: var(--ac); background: var(--tint-soft); }
+.room-prog-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.room-prog-name { font: 700 15px/1.3 var(--sans); color: var(--ar-navy); }
+.room-prog-cnt { font: 700 13px/1.3 var(--sans); color: var(--ar-muted); }
+
+/* ---- Filter Chips & Search ---- */
+.search-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.search-input {
+  flex: 1 1 220px; min-height: 44px; padding: 8px 12px;
+  background: var(--ar-input-bg); border: 1.5px solid var(--ar-input-border);
+  font: 16px/1.3 var(--sans); color: var(--ar-ink);
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 44px; padding: 6px 12px;
+  border: 1px solid var(--ar-hairline); background: var(--ar-sheet); color: var(--ar-navy);
+  font: 700 13px/1.2 var(--sans);
+}
+.chip[aria-pressed="true"] {
+  background: var(--ar-navy); color: var(--ar-paper); border-color: var(--ar-navy);
+}
+.count-line { font: 700 13.5px/1.4 var(--sans); color: var(--ar-muted); margin-bottom: 10px; }
+
+/* ---- Decision Pills ---- */
+.pill {
+  display: inline-flex; align-items: center; padding: 3px 9px;
+  font: 700 12px/1.3 var(--sans); border: 1px solid var(--ar-hairline);
+  white-space: nowrap;
+}
+.pill-keep { background: var(--dec-keep-bg); color: var(--dec-keep-ink); border-color: var(--dec-keep-bd); }
+.pill-family { background: var(--dec-fam-bg); color: var(--dec-fam-ink); border-color: var(--dec-fam-bd); }
+.pill-sell { background: var(--dec-sell-bg); color: var(--dec-sell-ink); border-color: var(--dec-sell-bd); }
+.pill-donate { background: var(--dec-don-bg); color: var(--dec-don-ink); border-color: var(--dec-don-bd); }
+.pill-discard { background: var(--dec-dis-bg); color: var(--dec-dis-ink); border-color: var(--dec-dis-bd); }
+.pill-undecided { background: var(--dec-und-bg); color: var(--dec-und-ink); border-color: var(--dec-und-bd); }
+.pill-alert { background: var(--alert-bg); color: var(--alert-ink); border-color: var(--alert-bd); }
+.pill-good { background: var(--good-bg); color: var(--good-ink); border-color: var(--good-bd); }
+.pill-warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bd); }
+
+/* ---- Inventory Item Cards ---- */
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-card {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  padding: 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.item-card.has-attention { border-left: 4px solid var(--alert-ink); }
+.item-card-top {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px;
+}
+.item-name { font: 700 16.5px/1.35 var(--serif); color: var(--ar-navy); }
+.item-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.item-details { font-size: 14px; line-height: 1.5; color: var(--ar-ink); }
+.item-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--ar-hairline-soft); }
+.item-actions-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.quick-dec {
+  min-height: 44px; padding: 6px 10px;
+  background: var(--ar-input-bg); border: 1px solid var(--ar-input-border);
+  font: 700 13.5px/1.2 var(--sans); color: var(--ar-navy);
+}
+
+/* ---- Tasks / Timeline ---- */
+.task-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px; border: 1px solid var(--ar-hairline-soft);
+  background: var(--ar-sheet); margin-bottom: 8px;
+}
+.task-row.done { background: var(--ar-auto-bg); border-color: var(--ar-hairline-soft); }
+.task-row.done .task-title { text-decoration: line-through; color: var(--ar-muted); }
+.task-chk-btn {
+  flex: 0 0 44px; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--ar-navy); background: var(--ar-sheet);
+  color: var(--ar-navy); font: 700 20px/1 var(--sans);
+}
+.task-row.done .task-chk-btn {
+  background: var(--good-ink); border-color: var(--good-ink); color: #fff;
+}
+.task-body { flex: 1 1 auto; min-width: 0; }
+.task-title { font: 700 15.5px/1.4 var(--sans); color: var(--ar-ink); }
+.task-sub { font: 400 13.5px/1.45 var(--sans); color: var(--ar-muted); margin-top: 3px; }
+
+/* ---- Tables (desktop >=720px) & Stacked Cards (phone <720px — zero cramped horizontal cutoffs) ---- */
+.tbl-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--ar-hairline); background: var(--ar-sheet); }
+table.dc-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.dc-tbl th, table.dc-tbl td {
+  text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--ar-hairline-soft);
+  vertical-align: top;
+}
+table.dc-tbl th {
+  background: var(--ar-auto-bg); color: var(--ar-navy);
+  font: 700 12.5px/1.3 var(--sans); text-transform: uppercase; letter-spacing: 0.03em;
+}
+.desk-only { display: none; }
+.mob-only { display: block; }
+@media (min-width: 720px) {
+  .desk-only { display: block; }
+  .mob-only { display: none; }
+}
+
+/* ---- Forms & Modals (mounted strictly inside #faa!) ---- */
+.modal-scrim {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(22, 35, 63, 0.56);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 16px 12px 32px; overflow-y: auto;
+}
+.modal-box {
+  width: 100%; max-width: 660px; background: var(--ar-sheet);
+  border: 2px solid var(--ar-navy); border-top: 5px solid var(--ac);
+  padding: 18px 16px; margin-top: 8px;
+}
+.modal-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--ar-hairline);
+}
+.modal-title { font: 700 20px/1.25 var(--serif); color: var(--ar-navy); }
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field label { font: 700 14px/1.35 var(--sans); color: var(--ar-navy); }
+.field-hint { font: 400 13px/1.4 var(--sans); color: var(--ar-muted); }
+.in-ctrl {
+  width: 100%; min-height: 44px; padding: 9px 11px;
+  background: var(--ar-input-bg); border: 1.5px solid var(--ar-input-border);
+  font: 16px/1.35 var(--sans); color: var(--ar-ink);
+}
+textarea.in-ctrl { min-height: 84px; resize: vertical; }
+.form-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) {
+  .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---- Home Comfort & Help Footer Link (visible at every width!) ---- */
+.home-help-strip {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  border-top: 3px solid var(--ar-navy); padding: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+}
+.seg-ctrl { display: inline-flex; border: 1.5px solid var(--ar-navy); }
+.seg-ctrl button {
+  min-height: 44px; padding: 6px 12px; border: 0;
+  background: var(--ar-sheet); color: var(--ar-navy); font: 700 13px/1.2 var(--sans);
+}
+.seg-ctrl button[aria-pressed="true"] { background: var(--ar-navy); color: var(--ar-paper); }
+
+/* ---- Toast (mounted inside #faa) ---- */
+.dc-toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 700; max-width: calc(100% - 28px);
+  background: var(--ar-navy); color: var(--ar-paper);
+  border: 2px solid var(--ac); padding: 12px 16px;
+  font: 700 14px/1.4 var(--sans); display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+}
+.dc-toast button {
+  min-height: 36px; padding: 4px 10px;
+  background: var(--ar-paper); color: var(--ar-navy); border: 0; font-weight: 700;
+}
+
+/* ---- Print Preview Sheet (Live Letter / A4 — never bursts card on 390px phone) ---- */
+.print-sheet {
+  background: #FFFFFF; color: #1A1814; border: 1.5px solid var(--ar-navy);
+  padding: 18px 14px; margin-top: 12px; max-width: 100%;
+}
+@media (min-width: 720px) { .print-sheet { padding: 20px 18px; } }
+.ps-hd {
+  border-bottom: 2px solid #16233F; padding-bottom: 10px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+}
+.ps-title { font: 700 20px/1.25 var(--serif); color: #16233F; }
+.ps-sub { font: 400 13px/1.4 var(--sans); color: #4A463E; }
+.ps-sec { margin-bottom: 16px; break-inside: avoid; }
+.ps-sec h3 {
+  font: 700 15px/1.3 var(--serif); color: #6A2917;
+  border-bottom: 1px solid #CFC8B4; padding-bottom: 4px; margin-bottom: 8px;
+}
+.ps-check { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #1A1814; margin-right: 6px; vertical-align: -2px; }
+.ps-tbl-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; }
+.ps-tbl { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; margin: 0; }
+.ps-tbl th, .ps-tbl td { border: 1px solid #CFC8B4; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.ps-tbl th { background: #F2EFE6; color: #16233F; font-weight: 700; white-space: nowrap; }
+.ps-tbl td:first-child, .ps-tbl td:nth-child(3), .ps-tbl td:nth-child(4) { white-space: nowrap; }
+
+/* ---- Print Stylesheet (Letter + A4 safe, hides chrome) ---- */
+@media print {
+  html, body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; font-size: 12pt !important; }
+  .faa-hd, .faa-navwrap, .no-print, .dc-toast, .modal-scrim, .skip-link { display: none !important; }
+  main#dcMain { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .view { display: none !important; }
+  #v-print { display: block !important; }
+  .print-sheet { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+  .ps-tbl-wrap { overflow: visible !important; }
+  .ps-tbl { min-width: 0 !important; }
+  .ps-sec, tr { break-inside: avoid; page-break-inside: avoid; }
+  a { color: #000 !important; text-decoration: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#dcMain">Skip to main content</a>
+<div id="faa">
+  <header class="faa-hd">
+    <span class="faa-mk" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/>
+        <g transform="translate(63,40) scale(1.14)">
+          <rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/>
+        </g>
+        <rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/>
+        <path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="t">
+      <h1>Downsizing Companion</h1>
+      <small>by FiledAway<b>Co</b></small>
+    </div>
+    <div class="hd-motif" aria-hidden="true">
+      <svg width="42" height="34" viewBox="0 0 46 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Hearth & Crate art motif: open cardboard moving box + brass house key (100% vegan objects) -->
+        <rect x="3" y="14" width="22" height="18" fill="#F7ECE6" stroke="#6A2917" stroke-width="1.6"/>
+        <path d="M3 14 L7 7 L14 14 M25 14 L21 7 L14 14" fill="#FFFDF7" stroke="#8C3B24" stroke-width="1.4" stroke-linejoin="miter"/>
+        <line x1="14" y1="14" x2="14" y2="32" stroke="#DFBFAF" stroke-width="1.2"/>
+        <rect x="8" y="20" width="12" height="5" fill="#FFFDF7" stroke="#8C3B24" stroke-width="1"/>
+        <!-- House key -->
+        <circle cx="35.5" cy="12" r="5" fill="#FFF4D6" stroke="#6A2917" stroke-width="1.6"/>
+        <circle cx="35.5" cy="12" r="1.6" fill="#8C3B24"/>
+        <path d="M35.5 17 V31 M35.5 25 H40 M35.5 29 H39" stroke="#6A2917" stroke-width="1.7" stroke-linecap="square"/>
+      </svg>
+      <span>Hearth &amp;<br>Crate</span>
+    </div>
+  </header>
+
+  <div class="faa-navwrap">
+    <span class="fa47-swipe-cue-l" id="dcNavCueL" aria-hidden="true" hidden></span>
+    <nav class="faa-nav" role="tablist" aria-label="Downsizing Companion screens" id="dcNav">
+      <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" data-tab="rooms" aria-selected="false">Rooms<span class="badge" id="navRoomsCnt">0</span></button>
+      <button type="button" role="tab" data-tab="family" aria-selected="false">Family<span class="badge alert" id="navConflictCnt" hidden>0</span></button>
+      <button type="button" role="tab" data-tab="fits" aria-selected="false">What Fits<span class="badge warn" id="navFitCnt" hidden>0</span></button>
+      <button type="button" role="tab" data-tab="timeline" aria-selected="false">Timeline<span class="badge" id="navWeekCnt">Wk 3</span></button>
+      <button type="button" role="tab" data-tab="sales" aria-selected="false">Sell &amp; Donate</button>
+      <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
+      <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+    </nav>
+    <span class="fa47-swipe-cue" id="dcNavCueR" aria-hidden="true" hidden><span class="fa47-cue-pill">&#8250;</span></span>
+  </div>
+
+  <main id="dcMain" tabindex="-1">
+    <section class="view" id="v-home" aria-label="Home"></section>
+    <section class="view" id="v-rooms" aria-label="Rooms" hidden></section>
+    <section class="view" id="v-family" aria-label="Family" hidden></section>
+    <section class="view" id="v-fits" aria-label="What Fits" hidden></section>
+    <section class="view" id="v-timeline" aria-label="Timeline" hidden></section>
+    <section class="view" id="v-sales" aria-label="Sell and Donate" hidden></section>
+    <section class="view" id="v-print" aria-label="Print" hidden></section>
+    <section class="view" id="v-help" aria-label="Help" hidden></section>
+  </main>
+
+  <div class="modal-scrim" id="dcModal" hidden role="dialog" aria-modal="true" aria-labelledby="dcModalTitle">
+    <div class="modal-box" id="dcModalBox"></div>
+  </div>
+  <div class="dc-toast" id="dcToast" hidden role="status" aria-live="polite"></div>
+</div>
+
+<script>
+"use strict";
+(function () {
+  var OWN_KEY = "fac_app125_downsizing_own_v1";
+  var META_KEY = "fac_app125_downsizing_meta_v1";
+
+  var DECISIONS = [
+    { id: "keep", label: "Keep", cls: "pill-keep" },
+    { id: "family", label: "Give to family", cls: "pill-family" },
+    { id: "sell", label: "Sell", cls: "pill-sell" },
+    { id: "donate", label: "Donate", cls: "pill-donate" },
+    { id: "discard", label: "Discard", cls: "pill-discard" },
+    { id: "undecided", label: "Undecided", cls: "pill-undecided" }
+  ];
+
+  var DEFAULT_OLD_ROOMS = [
+    "Living Room",
+    "Dining Room",
+    "Kitchen",
+    "Primary Bedroom",
+    "Upstairs Bedrooms",
+    "Basement & Garage"
+  ];
+
+  var WEEK_TITLES = [
+    { wk: 1, label: "Week 1", theme: "Measure the new home & gather supplies" },
+    { wk: 2, label: "Week 2", theme: "Family conversations & keepsake wishes" },
+    { wk: 3, label: "Week 3", theme: "Living room, dining room & large furniture" },
+    { wk: 4, label: "Week 4", theme: "Kitchen, linen closet & everyday duplicates" },
+    { wk: 5, label: "Week 5", theme: "Garage, basement, attic & listing items to sell" },
+    { wk: 6, label: "Week 6", theme: "Book movers, address changes & charity pickups" },
+    { wk: 7, label: "Week 7", theme: "Utilities, medical/pharmacy transfers & packing" },
+    { wk: 8, label: "Week 8", theme: "Final pack, first-night box & walkthrough" },
+    { wk: 9, label: "Moving Day", theme: "Keys, essentials bag & calm handoff" }
+  ];
+
+  function buildSampleData() {
+    return {
+      profile: {
+        title: "Arthur & Helen Brooks",
+        fromHome: "4-bedroom Colonial (2,350 sq ft)",
+        toHome: "2-bedroom Condo — Maple Court #304 (1,180 sq ft)",
+        currentWeek: 3,
+        moveDate: "2027-01-16",
+        sittingMins: 25
+      },
+      newRooms: [
+        { id: "nr1", name: "Living & Dining Room", lengthFt: 18, widthFt: 13, doorwayIn: 34, notes: "Service elevator door is 34 in wide; south window wall is 13 ft." },
+        { id: "nr2", name: "Main Bedroom", lengthFt: 14, widthFt: 12, doorwayIn: 32, notes: "One wide reach-in closet; fits queen bed cleanly." },
+        { id: "nr3", name: "Guest Room / Study", lengthFt: 11, widthFt: 10, doorwayIn: 30, notes: "Doubles as Helen's reading desk and overnight guest space." },
+        { id: "nr4", name: "Kitchen & Pantry", lengthFt: 11, widthFt: 9, doorwayIn: 32, notes: "Galley layout with tall pantry cabinet; no island." }
+      ],
+      items: [
+        {
+          id: "it1", name: "Oatmeal Linen 3-Seat Sofa", room: "Living Room", decision: "keep",
+          boxNo: "", widthIn: 84, depthIn: 35, heightIn: 31, disassembles: true, newRoomId: "nr1",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Removable legs bring height to 31 in so it clears the 34 in condo elevator."
+        },
+        {
+          id: "it2", name: "Maple Reading Armchair & Ottoman", room: "Living Room", decision: "keep",
+          boxNo: "", widthIn: 30, depthIn: 31, heightIn: 35, disassembles: false, newRoomId: "nr1",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Arthur's reading chair by the south window."
+        },
+        {
+          id: "it3", name: "Woven Cotton Area Rug (8x10 ft)", room: "Living Room", decision: "keep",
+          boxNo: "R-1", widthIn: 96, depthIn: 120, heightIn: 1, disassembles: true, newRoomId: "nr1",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Rolls to 10 in wide; fits under sofa and coffee table."
+        },
+        {
+          id: "it4", name: "Cherry China Hutch & Sideboard", room: "Dining Room", decision: "keep",
+          boxNo: "", widthIn: 74, depthIn: 36, heightIn: 80, disassembles: false, newRoomId: "nr3",
+          claimers: ["Claire Brooks"], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Single-piece cabinet won't clear the 30 in Guest Study doorway; Claire offered to take it."
+        },
+        {
+          id: "it5", name: "Solid Oak Extension Dining Table & 6 Chairs", room: "Dining Room", decision: "family",
+          boxNo: "", widthIn: 78, depthIn: 42, heightIn: 30, newRoomId: "",
+          claimers: ["Claire Brooks", "David Brooks"], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Both Claire and David asked for it — talk together on Sunday call."
+        },
+        {
+          id: "it6", name: "Grandmother's Blue Ceramic Tea Set", room: "Dining Room", decision: "family",
+          boxNo: "F-02", widthIn: 18, depthIn: 14, heightIn: 10, newRoomId: "",
+          claimers: ["Claire Brooks", "Hannah Brooks"], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "8 cups, teapot, sugar bowl; discuss splitting or passing to Hannah for her apartment."
+        },
+        {
+          id: "it7", name: "Cast-Iron Dutch Oven & Skillet Set", room: "Kitchen", decision: "keep",
+          boxNo: "K-01", widthIn: 16, depthIn: 14, heightIn: 12, newRoomId: "nr4",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Pack in small heavy-duty box."
+        },
+        {
+          id: "it8", name: "Everyday Ceramic Dishes & Extra Cookware (3 boxes)", room: "Kitchen", decision: "donate",
+          boxNo: "D-01", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "Habitat for Humanity ReStore", donateDate: "2026-11-28", receiptStatus: "have", receiptLoc: "Blue Move Folder, pocket 2",
+          notes: "Clean, no chips; dropped off with David."
+        },
+        {
+          id: "it9", name: "Queen Platform Bed & Cotton Mattress", room: "Primary Bedroom", decision: "keep",
+          boxNo: "", widthIn: 64, depthIn: 84, heightIn: 44, disassembles: true, newRoomId: "nr2",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Disassembles flat for condo doorway."
+        },
+        {
+          id: "it10", name: "Six-Drawer Maple Dresser", room: "Primary Bedroom", decision: "keep",
+          boxNo: "", widthIn: 56, depthIn: 20, heightIn: 34, newRoomId: "nr2",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Fits cleanly on opposite wall of Main Bedroom."
+        },
+        {
+          id: "it11", name: "Walnut Writing Desk", room: "Upstairs Bedrooms", decision: "keep",
+          boxNo: "", widthIn: 48, depthIn: 24, heightIn: 30, newRoomId: "nr3",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Helen's study desk for Guest Room / Study."
+        },
+        {
+          id: "it12", name: "Solid Maple Guest Bed Frame", room: "Upstairs Bedrooms", decision: "sell",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "sold", askPrice: 300.00, soldPrice: 275.00, saleChannel: "Neighbor on Oakridge Dr", soldDate: "2026-11-29",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Paid in cash; picked up Saturday."
+        },
+        {
+          id: "it13", name: "Cotton Bedding, Quilts & Spare Towels (2 boxes)", room: "Upstairs Bedrooms", decision: "donate",
+          boxNo: "D-02", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "Maple Valley Community Shelter", donateDate: "2026-12-01", receiptStatus: "have", receiptLoc: "Email receipt (saved in Move inbox folder)",
+          notes: "Freshly laundered."
+        },
+        {
+          id: "it14", name: "Cedar Porch Rocking Chairs (pair)", room: "Basement & Garage", decision: "sell",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "sold", askPrice: 200.00, soldPrice: 180.00, saleChannel: "Local online listing", soldDate: "2026-12-02",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Condo balcony is too narrow for two rockers."
+        },
+        {
+          id: "it15", name: "Vintage Cast-Iron Patio Table", room: "Basement & Garage", decision: "sell",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "sold", askPrice: 150.00, soldPrice: 145.50, saleChannel: "Consignment shop", soldDate: "2026-12-04",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Check received after shop commission."
+        },
+        {
+          id: "it16", name: "Cordless Electric Lawn Mower", room: "Basement & Garage", decision: "sell",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "listed", askPrice: 220.00, soldPrice: 0, saleChannel: "Neighborhood bulletin", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Includes two batteries and charger; condo handles lawn care."
+        },
+        {
+          id: "it17", name: "Tall Pine Bookcase", room: "Upstairs Bedrooms", decision: "sell",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "to_list", askPrice: 95.00, soldPrice: 0, saleChannel: "Local listing", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Empty shelves first in Week 4."
+        },
+        {
+          id: "it18", name: "Paperback Books & Board Games (4 boxes)", room: "Living Room", decision: "donate",
+          boxNo: "D-03", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "Friends of the Public Library", donateDate: "", receiptStatus: "need", receiptLoc: "Ask for dated slip at drop-off desk",
+          notes: "Hannah helping pack these in Week 5."
+        },
+        {
+          id: "it19", name: "Vintage Acoustic Guitar in Hard Case", room: "Upstairs Bedrooms", decision: "family",
+          boxNo: "F-01", widthIn: 42, depthIn: 16, heightIn: 6, newRoomId: "",
+          claimers: ["Hannah Brooks"], assignedTo: "Hannah Brooks", claimResolved: true,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Promised to Hannah; she will pick up at Thanksgiving/holiday visit."
+        },
+        {
+          id: "it20", name: "Old Paint Cans & Garage Solvents", room: "Basement & Garage", decision: "discard",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Drop off at County Household Hazardous Waste morning event."
+        },
+        {
+          id: "it21", name: "Framed Family Photo Albums (6 binders)", room: "Living Room", decision: "undecided",
+          boxNo: "", widthIn: 0, depthIn: 0, heightIn: 0, newRoomId: "",
+          claimers: [], assignedTo: "", claimResolved: false,
+          saleStatus: "none", askPrice: 0, soldPrice: 0, saleChannel: "", soldDate: "",
+          donateOrg: "", donateDate: "", receiptStatus: "none", receiptLoc: "",
+          notes: "Decide in a quiet 20-minute sitting which albums to bring and which to share with Claire & David."
+        }
+      ],
+      contacts: [
+        { id: "c1", name: "Claire Brooks", relation: "Daughter", phone: "(555) 204-8190", email: "claire.brooks@example.com", address: "412 Elm St, Springfield", role: "Helping sort kitchen & dining; interested in oak table & tea set" },
+        { id: "c2", name: "David Brooks", relation: "Son", phone: "(555) 391-4402", email: "david.brooks@example.com", address: "88 Cedar Ln, Oakville", role: "Helping with garage, donations & heavy lifting; interested in oak table" },
+        { id: "c3", name: "Hannah Brooks", relation: "Granddaughter", phone: "(555) 612-7731", email: "hannah.b@example.com", address: "Apt 4B, 19 Park Ave", role: "Visiting Week 5 to pack books; receiving acoustic guitar" },
+        { id: "c4", name: "Martin Reyes", relation: "Move Coordinator", phone: "(555) 830-1125", email: "m.reyes@calm-moves-example.com", address: "Maple Valley Office", role: "Truck booking, condo elevator pad reservation & move-day crew" },
+        { id: "c5", name: "Diane Patel", relation: "Real Estate Agent", phone: "(555) 449-9083", email: "diane.patel@realty-example.com", address: "210 Main St", role: "Walkthrough schedule, closing papers & condo key handoff" }
+      ],
+      tasks: [
+        { id: "t1", week: 1, title: "Measure every room, closet, and doorway at Maple Court #304", mins: 30, owner: "Arthur & Helen", done: true, notes: "Include condo service elevator door (34 in)." },
+        { id: "t2", week: 1, title: "Pick up sturdy small boxes, painter's tape, and thick black markers", mins: 25, owner: "David", done: true, notes: "Small boxes for books and dishes so nothing is too heavy." },
+        { id: "t3", week: 1, title: "Set up one Blue Move Folder for receipts, mover quotes, and condo rules", mins: 15, owner: "Helen", done: true, notes: "Keep in the front hall drawer." },
+        { id: "t4", week: 2, title: "Ask Claire, David, and Hannah which keepsakes they truly have room for", mins: 30, owner: "Arthur & Helen", done: true, notes: "Log requests in the Family tab." },
+        { id: "t5", week: 2, title: "Request written moving estimates from two licensed movers", mins: 30, owner: "Arthur", done: true, notes: "Confirm condo insurance certificate requirements." },
+        { id: "t6", week: 2, title: "Sort hall coat closet and entry bench (one easy early win)", mins: 20, owner: "Helen", done: true, notes: "Done in one morning sitting." },
+        { id: "t7", week: 3, title: "Run large living and dining pieces through the What Fits worksheet", mins: 25, owner: "Arthur & Helen", done: true, notes: "Flagged the cherry hutch for the 30 in study doorway." },
+        { id: "t8", week: 3, title: "Call Claire and David to resolve the oak dining table & tea set claims", mins: 20, owner: "Helen", done: false, notes: "Scheduled for Sunday afternoon call." },
+        { id: "t9", week: 3, title: "Do one 25-minute sitting on the living room shelves and photo albums", mins: 25, owner: "Arthur & Helen", done: false, notes: "Keep decisions gentle — pause if tired." },
+        { id: "t10", week: 4, title: "Sort kitchen cabinets: keep daily favorites, box extras for Habitat ReStore", mins: 30, owner: "Helen & Claire", done: false, notes: "One cabinet bank per day." },
+        { id: "t11", week: 4, title: "Sort linen closet and spare bedrooms", mins: 25, owner: "Helen", done: false, notes: "Keep two sheet sets per bed." },
+        { id: "t12", week: 4, title: "Photograph and list the pine bookcase and remaining sell items", mins: 25, owner: "David", done: false, notes: "Update Sale Log as items sell." },
+        { id: "t13", week: 5, title: "Sort garage tools and drop old paint at County Hazardous Waste", mins: 30, owner: "Arthur & David", done: false, notes: "Check county drop-off hours first." },
+        { id: "t14", week: 5, title: "Pack books & board games for Friends of the Public Library", mins: 30, owner: "Hannah", done: false, notes: "Ask for a dated donation slip." },
+        { id: "t15", week: 5, title: "Schedule family pickup weekend for claimed keepsakes", mins: 20, owner: "Claire & David", done: false, notes: "Print the Family Claims sheet before they arrive." },
+        { id: "t16", week: 6, title: "Submit USPS Change of Address / mail forwarding request", mins: 15, owner: "Arthur", done: false, notes: "Use official USPS website or local post office." },
+        { id: "t17", week: 6, title: "Confirm mover date, arrival window, and condo service elevator booking", mins: 20, owner: "Arthur & Martin", done: false, notes: "Put confirmation in Blue Move Folder." },
+        { id: "t18", week: 6, title: "Book charity pickup for remaining bulky donated furniture", mins: 15, owner: "Helen", done: false, notes: "Log where each receipt will be kept." },
+        { id: "t19", week: 7, title: "Schedule utility shutoff (old house) and turn-on (condo)", mins: 25, owner: "Arthur", done: false, notes: "Electric, gas, water, internet, trash." },
+        { id: "t20", week: 7, title: "Notify doctors, pharmacy, bank, Medicare/insurance, and subscriptions", mins: 30, owner: "Helen", done: false, notes: "Refill prescriptions a week early before moving." },
+        { id: "t21", week: 7, title: "Pack out-of-season clothes and label every box with destination condo room", mins: 30, owner: "Arthur & Helen", done: false, notes: "Write room name on two sides, not just the top." },
+        { id: "t22", week: 8, title: "Pack the First-Night Box (sheets, kettle, coffee/tea, mugs, soap, chargers)", mins: 25, owner: "Helen", done: false, notes: "Rides in your own car, not on the truck." },
+        { id: "t23", week: 8, title: "Gather the 'Rides With Us' folder (IDs, meds, deeds, Blue Move Folder, keys)", mins: 20, owner: "Arthur", done: false, notes: "Never pack vital papers in the moving van." },
+        { id: "t24", week: 9, title: "Final empty-house walkthrough, meter readings, and hand off keys to Diane", mins: 30, owner: "Arthur, Helen & Diane", done: false, notes: "Print the Moving-Day Checklist sheet." }
+      ]
+    };
+  }
+
+  function buildEmptyOwnData() {
+    return {
+      profile: {
+        title: "My Move",
+        fromHome: "",
+        toHome: "",
+        currentWeek: 1,
+        moveDate: "",
+        sittingMins: 25
+      },
+      newRooms: [],
+      items: [],
+      contacts: [],
+      tasks: [
+        { id: "ot1", week: 1, title: "Measure rooms, closets, and doorways in the new home", mins: 30, owner: "", done: false, notes: "Add them in the What Fits tab." },
+        { id: "ot2", week: 2, title: "Ask family members which keepsakes they would like", mins: 25, owner: "", done: false, notes: "Record claims in the Family tab." },
+        { id: "ot3", week: 3, title: "Sort one room at a time in 20–30 minute sittings", mins: 25, owner: "", done: false, notes: "Use Keep, Give to family, Sell, Donate, or Discard." },
+        { id: "ot4", week: 6, title: "Submit USPS Change of Address & confirm movers", mins: 20, owner: "", done: false, notes: "See official USPS link in Help → Sources." },
+        { id: "ot5", week: 8, title: "Pack a First-Night Box and vital-papers bag for your car", mins: 25, owner: "", done: false, notes: "Medicines, IDs, chargers, sheets, and keys stay with you." }
+      ]
+    };
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function uid(prefix) { return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function fmtMoney(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function roundCents(n) {
+    var v = Number(n);
+    return isFinite(v) ? Math.round(v * 100) / 100 : 0;
+  }
+
+  /* ---- Persistent State ---- */
+  function loadMeta() {
+    var def = { mode: "sample", hasVisitedOwn: false, textSize: "normal", paperSize: "letter" };
+    try {
+      var raw = localStorage.getItem(META_KEY);
+      if (!raw) return def;
+      var parsed = JSON.parse(raw);
+      return {
+        mode: parsed.mode === "own" ? "own" : "sample",
+        hasVisitedOwn: !!parsed.hasVisitedOwn,
+        textSize: parsed.textSize === "large" ? "large" : "normal",
+        paperSize: parsed.paperSize === "a4" ? "a4" : "letter"
+      };
+    } catch (e) { return def; }
+  }
+  function saveMeta() {
+    try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {}
+  }
+
+  function loadOwn() {
+    try {
+      var raw = localStorage.getItem(OWN_KEY);
+      if (!raw) return buildEmptyOwnData();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return buildEmptyOwnData();
+      return {
+        profile: Object.assign(buildEmptyOwnData().profile, parsed.profile || {}),
+        newRooms: Array.isArray(parsed.newRooms) ? parsed.newRooms : [],
+        items: Array.isArray(parsed.items) ? parsed.items : [],
+        contacts: Array.isArray(parsed.contacts) ? parsed.contacts : [],
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : buildEmptyOwnData().tasks
+      };
+    } catch (e) { return buildEmptyOwnData(); }
+  }
+  function saveOwn() {
+    try { localStorage.setItem(OWN_KEY, JSON.stringify(ownData)); } catch (e) {}
+  }
+
+  var meta = loadMeta();
+  var ownData = loadOwn();
+  var sampleData = buildSampleData();
+  var activeTab = "home";
+  var undoSnapshot = null;
+  var undoLabel = "";
+  var landedBanner = null;
+  var toastTimer = null;
+
+  var ui = {
+    roomSearch: "",
+    roomFilter: "all",
+    decFilter: "all",
+    weekFilter: "all",
+    onlyOpenTasks: false,
+    printSheet: "rooms",
+    printRoomFilter: "all",
+    confirmClearOwn: false
+  };
+
+  function getData() {
+    return meta.mode === "sample" ? sampleData : ownData;
+  }
+
+  function ensureOwnForWrite(reasonMsg) {
+    if (meta.mode === "sample") {
+      meta.mode = "own";
+      meta.hasVisitedOwn = true;
+      saveMeta();
+      if (reasonMsg) showToast(reasonMsg);
+    }
+    return ownData;
+  }
+
+  function commitWrite() {
+    if (meta.mode === "own") saveOwn();
+    renderAll();
+  }
+
+  /* ---- Computed Metrics (Single Source of Truth — Reconciled to the Cent) ---- */
+  function decisionInfo(id) {
+    for (var i = 0; i < DECISIONS.length; i++) {
+      if (DECISIONS[i].id === id) return DECISIONS[i];
+    }
+    return DECISIONS[5];
+  }
+
+  function isConflict(item) {
+    return Array.isArray(item.claimers) && item.claimers.length >= 2 && !item.claimResolved;
+  }
+
+  function evaluateItemFit(item, newRooms) {
+    if (item.decision !== "keep" || !item.newRoomId) return null;
+    var room = null;
+    for (var i = 0; i < newRooms.length; i++) {
+      if (newRooms[i].id === item.newRoomId) { room = newRooms[i]; break; }
+    }
+    if (!room) return null;
+    var w = Number(item.widthIn) || 0;
+    var d = Number(item.depthIn) || 0;
+    if (w <= 0 || d <= 0) return { status: "unmeasured", label: "Add dimensions to check fit", roomName: room.name };
+    var minHoriz = Math.min(w, d);
+    var maxHoriz = Math.max(w, d);
+    var door = Number(room.doorwayIn) || 0;
+    var maxWallIn = Math.max(Number(room.lengthFt) || 0, Number(room.widthFt) || 0) * 12;
+    var minWallIn = Math.min(Number(room.lengthFt) || 0, Number(room.widthFt) || 0) * 12;
+    var issues = [];
+    var severe = false;
+    // Note: rolled rugs/low flat items (< 6" tall) turn sideways easily through doors
+    var h = Number(item.heightIn) || 0;
+    var smallestPass = h > 0 ? Math.min(w, d, h) : minHoriz;
+    var passesFlat = !!item.disassembles || (h > 0 && h < 6);
+    if (!passesFlat && door > 0 && smallestPass > door - 1) {
+      severe = true;
+      issues.push("Won't clear " + door + "\" doorway (" + smallestPass + "\" narrowest side)");
+    } else if (!passesFlat && door > 0 && smallestPass >= door - 2 && h >= 6) {
+      issues.push("Tight doorway (" + smallestPass + "\" vs " + door + "\" door)");
+    }
+    if (maxWallIn > 0 && maxHoriz > maxWallIn - 6) {
+      severe = true;
+      issues.push("Longer than " + (maxWallIn / 12).toFixed(0) + " ft room wall");
+    } else if (minWallIn > 0 && minHoriz > minWallIn - 18 && h >= 6) {
+      issues.push("Leaves narrow walkway across " + (minWallIn / 12).toFixed(0) + " ft width");
+    }
+    if (severe) return { status: "alert", label: issues.join(" · "), roomName: room.name };
+    if (issues.length) return { status: "warn", label: issues.join(" · "), roomName: room.name };
+    return { status: "good", label: passesFlat ? ("Fits room (disassembles / rolls through " + (door || "32") + "\" door)") : ("Fits room & clears " + (door || "standard") + "\" doorway"), roomName: room.name };
+  }
+
+  function computeRoomLoad(room, items) {
+    var areaSqFt = (Number(room.lengthFt) || 0) * (Number(room.widthFt) || 0);
+    var assigned = items.filter(function (it) { return it.decision === "keep" && it.newRoomId === room.id; });
+    var usedSqFt = 0;
+    var warnings = 0;
+    assigned.forEach(function (it) {
+      var w = Number(it.widthIn) || 0;
+      var d = Number(it.depthIn) || 0;
+      var h = Number(it.heightIn) || 0;
+      // Rugs (< 3" high) sit under furniture so don't double-count rug floor occupancy
+      if (w > 0 && d > 0 && (h === 0 || h >= 3)) {
+        usedSqFt += (w * d) / 144;
+      }
+      var fit = evaluateItemFit(it, [room]);
+      if (fit && (fit.status === "alert" || fit.status === "warn")) warnings++;
+    });
+    var pct = areaSqFt > 0 ? Math.round((usedSqFt / areaSqFt) * 100) : 0;
+    var band = pct > 70 ? "alert" : (pct > 55 ? "warn" : "good");
+    var bandText = pct > 70 ? "Crowded — consider letting a piece go"
+      : (pct > 55 ? "Snug — check walking paths" : "Comfortable walking room");
+    return { areaSqFt: areaSqFt, usedSqFt: Math.round(usedSqFt * 10) / 10, pct: pct, band: band, bandText: bandText, assigned: assigned, warnings: warnings };
+  }
+
+  function computeStats(data) {
+    var items = data.items || [];
+    var decided = 0;
+    var undecided = 0;
+    var conflicts = [];
+    var fitWarnings = [];
+    var soldTotalCents = 0;
+    var soldCount = 0;
+    var askTotalCents = 0;
+    var toSellCount = 0;
+    var donateCount = 0;
+    var receiptsHave = 0;
+    var receiptsNeed = 0;
+    var byDec = { keep: 0, family: 0, sell: 0, donate: 0, discard: 0, undecided: 0 };
+
+    items.forEach(function (it) {
+      var dec = byDec.hasOwnProperty(it.decision) ? it.decision : "undecided";
+      byDec[dec]++;
+      if (dec === "undecided") undecided++; else decided++;
+      if (isConflict(it)) conflicts.push(it);
+      var fit = evaluateItemFit(it, data.newRooms || []);
+      if (fit && (fit.status === "alert" || fit.status === "warn")) fitWarnings.push({ item: it, fit: fit });
+      if (dec === "sell") {
+        if (it.saleStatus === "sold") {
+          soldCount++;
+          soldTotalCents += Math.round((Number(it.soldPrice) || 0) * 100);
+        } else {
+          toSellCount++;
+          askTotalCents += Math.round((Number(it.askPrice) || 0) * 100);
+        }
+      }
+      if (dec === "donate") {
+        donateCount++;
+        if (it.receiptStatus === "have") receiptsHave++;
+        else receiptsNeed++;
+      }
+    });
+
+    var tasks = data.tasks || [];
+    var tasksDone = tasks.filter(function (t) { return t.done; }).length;
+    var curWk = Number(data.profile && data.profile.currentWeek) || 1;
+    var curWkOpen = tasks.filter(function (t) { return Number(t.week) === curWk && !t.done; });
+
+    return {
+      totalItems: items.length,
+      decided: decided,
+      undecided: undecided,
+      byDec: byDec,
+      conflicts: conflicts,
+      fitWarnings: fitWarnings,
+      soldTotal: soldTotalCents / 100,
+      soldCount: soldCount,
+      askTotal: askTotalCents / 100,
+      toSellCount: toSellCount,
+      donateCount: donateCount,
+      receiptsHave: receiptsHave,
+      receiptsNeed: receiptsNeed,
+      tasksTotal: tasks.length,
+      tasksDone: tasksDone,
+      curWk: curWk,
+      curWkOpen: curWkOpen
+    };
+  }
+
+  function getRoomList(data) {
+    var seen = {};
+    var out = [];
+    DEFAULT_OLD_ROOMS.forEach(function (r) { seen[r] = true; out.push(r); });
+    (data.items || []).forEach(function (it) {
+      var r = (it.room || "").trim();
+      if (r && !seen[r]) { seen[r] = true; out.push(r); }
+    });
+    return out;
+  }
+
+  /* ---- Toast & Accessibility Helpers ---- */
+  function showToast(msg, actionLabel, actionFn) {
+    var el = document.getElementById("dcToast");
+    if (!el) return;
+    clearTimeout(toastTimer);
+    el.innerHTML = "<span>" + esc(msg) + "</span>" + (actionLabel ? "<button type='button' id='dcToastAct'>" + esc(actionLabel) + "</button>" : "");
+    el.hidden = false;
+    if (actionLabel && actionFn) {
+      var b = document.getElementById("dcToastAct");
+      if (b) b.addEventListener("click", function () { actionFn(); el.hidden = true; });
+    }
+    toastTimer = setTimeout(function () { el.hidden = true; }, actionLabel ? 8000 : 4200);
+  }
+
+  function applySettingsToDom() {
+    document.documentElement.classList.toggle("dc-large", meta.textSize === "large");
+    var css = document.getElementById("dcPageSizeCss");
+    if (css) {
+      css.textContent = meta.paperSize === "a4"
+        ? "@page{size:A4;margin:12mm}"
+        : "@page{size:letter;margin:0.45in}";
+    }
+  }
+
+  /* ---- Navigation & Edge Swipe Cues ---- */
+  function updateNavCues() {
+    var nav = document.getElementById("dcNav");
+    var cueL = document.getElementById("dcNavCueL");
+    var cueR = document.getElementById("dcNavCueR");
+    if (!nav || !cueL || !cueR) return;
+    var overflow = nav.scrollWidth - nav.clientWidth;
+    cueL.hidden = !(overflow > 6 && nav.scrollLeft > 6);
+    cueR.hidden = !(overflow > 6 && nav.scrollLeft < overflow - 6);
+  }
+
+  function switchTab(tabId) {
+    var views = document.querySelectorAll("main#dcMain > section.view");
+    var found = false;
+    for (var i = 0; i < views.length; i++) {
+      var match = views[i].id === "v-" + tabId;
+      views[i].hidden = !match;
+      if (match) found = true;
+    }
+    if (!found) tabId = "home";
+    activeTab = tabId;
+    var tabs = document.querySelectorAll("#dcNav [role='tab']");
+    for (var j = 0; j < tabs.length; j++) {
+      var sel = tabs[j].getAttribute("data-tab") === activeTab;
+      tabs[j].setAttribute("aria-selected", sel ? "true" : "false");
+      if (sel && tabs[j].scrollIntoView) {
+        try { tabs[j].scrollIntoView({ inline: "nearest", block: "nearest" }); } catch (e) {}
+      }
+    }
+    renderActiveTab();
+    updateNavCues();
+  }
+
+  function updateNavBadges(stats) {
+    var rEl = document.getElementById("navRoomsCnt");
+    if (rEl) rEl.textContent = String(stats.totalItems);
+    var cEl = document.getElementById("navConflictCnt");
+    if (cEl) {
+      cEl.textContent = String(stats.conflicts.length);
+      cEl.hidden = stats.conflicts.length === 0;
+    }
+    var fEl = document.getElementById("navFitCnt");
+    if (fEl) {
+      fEl.textContent = String(stats.fitWarnings.length);
+      fEl.hidden = stats.fitWarnings.length === 0;
+    }
+    var wEl = document.getElementById("navWeekCnt");
+    if (wEl) wEl.textContent = stats.curWk <= 8 ? ("Wk " + stats.curWk) : "Move";
+  }
+
+  /* ---- Sample Button Label (Strict 4-State Cycle) ---- */
+  function sampleButtonLabel() {
+    if (meta.mode === "sample") {
+      return meta.hasVisitedOwn ? "Back to my data" : "Clear sample";
+    }
+    return "See a sample move";
+  }
+
+  function handleSampleToggle() {
+    if (meta.mode === "sample") {
+      meta.mode = "own";
+      meta.hasVisitedOwn = true;
+      saveMeta();
+      renderAll();
+    } else {
+      meta.mode = "sample";
+      meta.hasVisitedOwn = true;
+      saveMeta();
+      renderAll();
+    }
+  }
+
+  /* ---- Undo Helper ---- */
+  function pushUndo(label) {
+    undoSnapshot = clone(ownData);
+    undoLabel = label;
+  }
+
+  function performUndo() {
+    if (!undoSnapshot) return;
+    ownData = clone(undoSnapshot);
+    undoSnapshot = null;
+    landedBanner = null;
+    meta.mode = "own";
+    meta.hasVisitedOwn = true;
+    saveMeta();
+    saveOwn();
+    renderAll();
+    showToast("Undid: " + undoLabel);
+  }
+
+  /* ========================================================================
+     RENDER: HOME
+     ======================================================================== */
+  function renderHome(data, stats) {
+    var isSample = meta.mode === "sample";
+    var btnLbl = sampleButtonLabel();
+    var prof = data.profile || {};
+    var statusText = isSample
+      ? "Sample move: " + (prof.title || "Arthur & Helen Brooks") + " (" + (prof.fromHome || "4-bed house") + " \u2192 " + (prof.toHome || "2-bed condo") + ", Week " + stats.curWk + " of 8 \u2014 fictional figures)."
+      : "Your move: " + (prof.title || "My Move") + " (saved only on this device).";
+
+    var html = "";
+
+    // 1. Sample Bar (ALWAYS visible, fixed-width button, contract sentence in ALL 4 states, ONE import button)
+    html += '<div class="sample-bar ' + (isSample ? "is-sample" : "") + '" id="dcSampleBar">';
+    html += '  <div class="sample-bar-top">';
+    html += '    <button type="button" class="sample-btn-fixed ' + (isSample ? "" : "mode-own") + '" id="btnSampleToggle">' + esc(btnLbl) + '</button>';
+    html += '    <button type="button" class="btn btn-soft" id="btnHomeImport">Import CSV / vCard</button>';
+    html += '    <div class="sample-bar-copy">';
+    html += '      <p class="sample-status-line" id="dcSampleStatus">' + esc(statusText) + '</p>';
+    html += '      <p class="sample-contract-line" id="dcContractLine">Your own entries stay separate from the sample.</p>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '</div>';
+
+    // Landed import summary banner with Undo (if an import just ran)
+    if (landedBanner && !isSample) {
+      html += '<div class="banner calm" id="dcLandedBanner">';
+      html += '  <div><div class="banner-title">' + esc(landedBanner.title) + '</div><div class="small">' + esc(landedBanner.detail) + '</div></div>';
+      html += '  <div class="btn-row">';
+      if (landedBanner.targetTab) {
+        html += '    <button type="button" class="btn btn-sm" data-go="' + esc(landedBanner.targetTab) + '">Inspect imported rows</button>';
+      }
+      if (undoSnapshot) {
+        html += '    <button type="button" class="btn btn-primary btn-sm" id="btnUndoBanner">Undo import</button>';
+      }
+      html += '    <button type="button" class="btn btn-sm" id="btnDismissLanded">Dismiss</button>';
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    // 2. Move Overview Hero
+    var moveRoute = (prof.fromHome || prof.toHome)
+      ? (esc(prof.fromHome || "Current home") + " &rarr; " + esc(prof.toHome || "New home"))
+      : "Add your current home, new home, and target move week when you are ready.";
+    html += '<div class="move-hero">';
+    html += '  <div class="move-hero-main">';
+    html += '    <div class="eyebrow">' + (isSample ? "Sample Move Overview" : "Your Move Overview") + '</div>';
+    html += '    <h2 class="move-hero-title">' + esc(prof.title || "My Move") + '</h2>';
+    html += '    <p class="move-hero-sub">' + moveRoute + '</p>';
+    html += '    <div class="move-week-pill tn">' + (stats.curWk <= 8 ? ("Week " + stats.curWk + " of 8") : "Moving Day") + ' &middot; Short sittings: ' + esc(prof.sittingMins || 25) + ' min &middot; ' + stats.tasksDone + ' of ' + stats.tasksTotal + ' timeline tasks done</div>';
+    html += '  </div>';
+    html += '  <div class="move-hero-actions">';
+    html += '    <button type="button" class="btn btn-primary" id="btnHomeAddItem">+ Add item</button>';
+    html += '    <button type="button" class="btn" id="btnEditProfile">Edit move details</button>';
+    html += '  </div>';
+    html += '</div>';
+
+    // 3. Four At-a-Glance Stat Cards
+    html += '<div class="stat-grid">';
+    html += '  <button type="button" class="stat-tile" data-go="rooms">';
+    html += '    <span class="stat-lbl">Items Sorted</span>';
+    html += '    <span class="stat-val tn">' + stats.decided + ' / ' + stats.totalItems + '</span>';
+    html += '    <span class="stat-sub">' + (stats.undecided > 0 ? (stats.undecided + ' still undecided') : (stats.totalItems > 0 ? 'All logged items decided' : 'Start with 5 big items')) + '</span>';
+    html += '  </button>';
+
+    html += '  <button type="button" class="stat-tile ' + (stats.conflicts.length > 0 ? "tone-alert" : (stats.byDec.family > 0 ? "tone-good" : "")) + '" data-go="family">';
+    html += '    <span class="stat-lbl">Family Conflicts</span>';
+    html += '    <span class="stat-val tn">' + stats.conflicts.length + '</span>';
+    html += '    <span class="stat-sub">' + (stats.conflicts.length > 0 ? 'Items claimed by 2+ people' : 'No open claim conflicts') + '</span>';
+    html += '  </button>';
+
+    html += '  <button type="button" class="stat-tile ' + (stats.fitWarnings.length > 0 ? "tone-warn" : (data.newRooms.length > 0 ? "tone-good" : "")) + '" data-go="fits">';
+    html += '    <span class="stat-lbl">What Fits Check</span>';
+    html += '    <span class="stat-val tn">' + (stats.fitWarnings.length > 0 ? (stats.fitWarnings.length + ' check') : (data.newRooms.length + ' rooms')) + '</span>';
+    html += '    <span class="stat-sub">' + (stats.fitWarnings.length > 0 ? 'Doorway or wall alert' : (data.newRooms.length > 0 ? 'Measured pieces fit cleanly' : 'Measure new rooms first')) + '</span>';
+    html += '  </button>';
+
+    html += '  <button type="button" class="stat-tile" data-go="sales">';
+    html += '    <span class="stat-lbl">Sold &amp; Donated</span>';
+    html += '    <span class="stat-val tn">' + fmtMoney(stats.soldTotal) + '</span>';
+    html += '    <span class="stat-sub">' + stats.soldCount + ' sold &middot; ' + stats.donateCount + ' donations (' + stats.receiptsHave + ' receipts)</span>';
+    html += '  </button>';
+    html += '</div>';
+
+    // 4. Two-Column Desk: Today's Short Sitting + Room-by-Room Progress
+    html += '<div class="desk-grid">';
+
+    // Left: Today's Short Sitting
+    html += '<div class="card">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">One Calm Step at a Time</div><h3 class="card-title">Today&rsquo;s ' + esc(prof.sittingMins || 25) + '-minute sitting</h3></div>';
+    html += '    <button type="button" class="btn btn-sm" data-go="timeline">Full 8-week plan &rsaquo;</button>';
+    html += '  </div>';
+
+    if (stats.totalItems === 0 && !isSample) {
+      html += '  <p class="small muted">You do not have to empty a house in a weekend. Start with three gentle steps:</p>';
+      html += '  <div class="task-row"><div class="task-body"><div class="task-title">1. Name your move and measure one room in the new place</div><div class="task-sub">Tap <strong>Edit move details</strong> above or open <strong>What Fits</strong> to record room and doorway sizes.</div></div></div>';
+      html += '  <div class="task-row"><div class="task-body"><div class="task-title">2. Log 5 large furniture pieces first</div><div class="task-sub">Tap <strong>+ Add item</strong> above to decide Keep, Give to family, Sell, Donate, or Discard.</div></div></div>';
+      html += '  <div class="task-row"><div class="task-body"><div class="task-title">3. Add family helpers &amp; print your room sheets</div><div class="task-sub">Keep family claims fair in <strong>Family</strong>, and print large-type sheets from <strong>Print</strong>.</div></div></div>';
+    } else {
+      var suggestions = [];
+      if (stats.conflicts.length > 0) {
+        suggestions.push({
+          tag: "Family call",
+          cls: "pill-alert",
+          text: "Resolve " + stats.conflicts.length + " shared family claim" + (stats.conflicts.length > 1 ? "s" : "") + " (" + stats.conflicts.map(function (c) { return c.name; }).slice(0, 2).join(", ") + ")",
+          go: "family",
+          cta: "Open Family"
+        });
+      }
+      if (stats.fitWarnings.length > 0) {
+        suggestions.push({
+          tag: "Doorway check",
+          cls: "pill-warn",
+          text: stats.fitWarnings[0].item.name + " \u2014 " + stats.fitWarnings[0].fit.label,
+          go: "fits",
+          cta: "Check What Fits"
+        });
+      }
+      stats.curWkOpen.slice(0, 2).forEach(function (t) {
+        suggestions.push({
+          tag: "Week " + t.week + " \u00b7 " + (t.mins || 20) + " min",
+          cls: "pill-undecided",
+          text: t.title,
+          go: "timeline",
+          cta: "Open Timeline"
+        });
+      });
+      if (stats.undecided > 0 && suggestions.length < 4) {
+        suggestions.push({
+          tag: "Gentle sort",
+          cls: "pill-undecided",
+          text: stats.undecided + " item" + (stats.undecided > 1 ? "s" : "") + " still marked Undecided \u2014 review one in 10 minutes",
+          go: "rooms",
+          cta: "View Rooms"
+        });
+      }
+      if (suggestions.length === 0) {
+        html += '<div class="banner calm"><div><div class="banner-title">This week is caught up</div><div class="small">Take a breather, or print your sheets ahead for the next step.</div></div><button type="button" class="btn btn-sm" data-go="print">Open Print</button></div>';
+      } else {
+        suggestions.forEach(function (sg) {
+          html += '<div class="task-row">';
+          html += '  <div class="task-body">';
+          html += '    <div style="margin-bottom:4px"><span class="pill ' + sg.cls + '">' + esc(sg.tag) + '</span></div>';
+          html += '    <div class="task-title">' + esc(sg.text) + '</div>';
+          html += '  </div>';
+          html += '  <button type="button" class="btn btn-sm" data-go="' + sg.go + '">' + esc(sg.cta) + '</button>';
+          html += '</div>';
+        });
+      }
+    }
+    html += '</div>';
+
+    // Right: Room-by-Room Progress
+    html += '<div class="card">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Room by Room</div><h3 class="card-title">Sorting progress</h3></div>';
+    html += '    <button type="button" class="btn btn-sm" data-go="rooms">All rooms &rsaquo;</button>';
+    html += '  </div>';
+    var rooms = getRoomList(data);
+    var shownRooms = 0;
+    rooms.forEach(function (rm) {
+      var list = data.items.filter(function (it) { return it.room === rm; });
+      if (list.length === 0 && stats.totalItems > 0) return;
+      shownRooms++;
+      var decCnt = list.filter(function (it) { return it.decision !== "undecided"; }).length;
+      var pct = list.length ? Math.round((decCnt / list.length) * 100) : 0;
+      html += '<button type="button" class="room-prog-btn" data-jump-room="' + esc(rm) + '">';
+      html += '  <div class="room-prog-top"><span class="room-prog-name">' + esc(rm) + '</span><span class="room-prog-cnt tn">' + decCnt + ' of ' + list.length + ' sorted</span></div>';
+      html += '  <div class="pbar-wrap"><div class="pbar-fill ' + (pct === 100 && list.length > 0 ? "good" : "") + '" style="width:' + pct + '%"></div></div>';
+      html += '</button>';
+    });
+    if (shownRooms === 0) {
+      html += '<p class="small muted">Rooms fill in as you add or import items.</p>';
+    }
+    html += '  <div class="btn-row" style="margin-top:10px">';
+    html += '    <button type="button" class="btn btn-soft btn-sm" data-go="print">Print Room &amp; Moving Sheets &rsaquo;</button>';
+    html += '  </div>';
+    html += '</div>';
+    html += '</div>'; // end desk-grid
+
+    // 5. Visible Help Link + Comfort Text Size Strip (ALWAYS visible on phone & desktop Home!)
+    html += '<div class="home-help-strip">';
+    html += '  <div>';
+    html += '    <div style="font:700 15px/1.35 var(--serif);color:var(--ar-navy)">Need help, a backup file, or official IRS &amp; USPS links?</div>';
+    html += '    <div class="small muted">Private on this device &middot; no account, no cloud.</div>';
+    html += '  </div>';
+    html += '  <div class="btn-row">';
+    html += '    <div class="seg-ctrl" role="group" aria-label="Text size">';
+    html += '      <button type="button" id="btnHomeTxtNorm" aria-pressed="' + (meta.textSize === "normal" ? "true" : "false") + '">Text 16px</button>';
+    html += '      <button type="button" id="btnHomeTxtLarge" aria-pressed="' + (meta.textSize === "large" ? "true" : "false") + '">Large 18px</button>';
+    html += '    </div>';
+    html += '    <button type="button" class="btn btn-accent" id="btnHomeHelpLink" data-go="help">Open Help, Backup &amp; Sources &rsaquo;</button>';
+    html += '  </div>';
+    html += '</div>';
+
+    var sec = document.getElementById("v-home");
+    sec.innerHTML = html;
+
+    // Bindings
+    document.getElementById("btnSampleToggle").addEventListener("click", handleSampleToggle);
+    document.getElementById("btnHomeImport").addEventListener("click", function () { openImportModal("inventory"); });
+    document.getElementById("btnHomeAddItem").addEventListener("click", function () { openItemModal(null); });
+    document.getElementById("btnEditProfile").addEventListener("click", openProfileModal);
+    document.getElementById("btnHomeTxtNorm").addEventListener("click", function () { meta.textSize = "normal"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+    document.getElementById("btnHomeTxtLarge").addEventListener("click", function () { meta.textSize = "large"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+
+    var undoB = document.getElementById("btnUndoBanner");
+    if (undoB) undoB.addEventListener("click", performUndo);
+    var disB = document.getElementById("btnDismissLanded");
+    if (disB) disB.addEventListener("click", function () { landedBanner = null; renderActiveTab(); });
+
+    sec.querySelectorAll("[data-go]").forEach(function (el) {
+      el.addEventListener("click", function () { switchTab(el.getAttribute("data-go")); });
+    });
+    sec.querySelectorAll("[data-jump-room]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        ui.roomFilter = el.getAttribute("data-jump-room");
+        ui.decFilter = "all";
+        switchTab("rooms");
+      });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: ROOMS (ROOM-BY-ROOM INVENTORY)
+     ======================================================================== */
+  function renderRooms(data, stats) {
+    var items = data.items || [];
+    var rooms = getRoomList(data);
+    var q = (ui.roomSearch || "").trim().toLowerCase();
+
+    var filtered = items.filter(function (it) {
+      if (ui.roomFilter !== "all" && it.room !== ui.roomFilter) return false;
+      if (ui.decFilter !== "all" && it.decision !== ui.decFilter) return false;
+      if (q) {
+        var hay = [it.name, it.room, it.boxNo, it.notes, it.donateOrg, it.saleChannel, (it.claimers || []).join(" "), it.assignedTo].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    var html = "";
+    html += '<div class="card-strong">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Room-by-Room Inventory</div><h2 class="sec-title">Sort every item at your own pace</h2></div>';
+    html += '    <div class="btn-row">';
+    html += '      <button type="button" class="btn btn-primary" id="btnRoomsAdd">+ Add item</button>';
+    html += '      <button type="button" class="btn btn-soft" id="btnRoomsImport">Import inventory CSV</button>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <p class="small muted" style="margin-bottom:10px">Keep &middot; Give to family &middot; Sell &middot; Donate &middot; Discard &middot; or leave Undecided for another sitting.</p>';
+
+    // Search
+    html += '  <div class="search-row">';
+    html += '    <label class="sr" for="dcRoomSearch">Search items</label>';
+    html += '    <input type="search" id="dcRoomSearch" class="search-input" value="' + esc(ui.roomSearch) + '" placeholder="Search item, room, box #, family member, or notes...">';
+    if (ui.roomSearch || ui.roomFilter !== "all" || ui.decFilter !== "all") {
+      html += '    <button type="button" class="btn btn-sm" id="btnClearFilters">Clear filters</button>';
+    }
+    html += '  </div>';
+
+    // Room chips
+    html += '  <div class="chip-row" role="group" aria-label="Filter by room">';
+    html += '    <button type="button" class="chip" data-rf="all" aria-pressed="' + (ui.roomFilter === "all" ? "true" : "false") + '">All rooms (' + items.length + ')</button>';
+    rooms.forEach(function (rm) {
+      var cnt = items.filter(function (x) { return x.room === rm; }).length;
+      if (cnt === 0 && items.length > 0 && ui.roomFilter !== rm) return;
+      html += '    <button type="button" class="chip" data-rf="' + esc(rm) + '" aria-pressed="' + (ui.roomFilter === rm ? "true" : "false") + '">' + esc(rm) + ' (' + cnt + ')</button>';
+    });
+    html += '  </div>';
+
+    // Decision chips
+    html += '  <div class="chip-row" role="group" aria-label="Filter by decision">';
+    html += '    <button type="button" class="chip" data-df="all" aria-pressed="' + (ui.decFilter === "all" ? "true" : "false") + '">All decisions</button>';
+    DECISIONS.forEach(function (d) {
+      html += '    <button type="button" class="chip" data-df="' + d.id + '" aria-pressed="' + (ui.decFilter === d.id ? "true" : "false") + '">' + esc(d.label) + ' (' + (stats.byDec[d.id] || 0) + ')</button>';
+    });
+    html += '  </div>';
+
+    html += '  <div class="count-line tn">Showing ' + filtered.length + ' of ' + items.length + ' items</div>';
+    html += '</div>';
+
+    if (landedBanner && meta.mode === "own" && landedBanner.targetTab === "rooms") {
+      html += '<div class="banner calm"><div><div class="banner-title">' + esc(landedBanner.title) + '</div><div class="small">' + esc(landedBanner.detail) + '</div></div>';
+      html += '<div class="btn-row">';
+      if (undoSnapshot) html += '<button type="button" class="btn btn-primary btn-sm" id="btnRoomsUndo">Undo import</button>';
+      html += '<button type="button" class="btn btn-sm" id="btnRoomsDismiss">Dismiss</button></div></div>';
+    }
+
+    if (filtered.length === 0) {
+      html += '<div class="card">';
+      html += '  <h3 class="card-title" style="margin-bottom:6px">' + (items.length === 0 ? "No items logged in your move yet" : "No items match these filters") + '</h3>';
+      html += '  <p class="small muted">' + (items.length === 0 ? "Use + Add item above to start one room at a time, or use Import inventory CSV above to bring in an existing spreadsheet." : "Try choosing All rooms or clearing the search box.") + '</p>';
+      html += '</div>';
+    } else {
+      html += '<div class="item-list">';
+      filtered.forEach(function (it) {
+        var dec = decisionInfo(it.decision);
+        var conflict = isConflict(it);
+        var fit = evaluateItemFit(it, data.newRooms || []);
+        var att = conflict || (fit && fit.status === "alert");
+
+        html += '<article class="item-card ' + (att ? "has-attention" : "") + '">';
+        html += '  <div class="item-card-top">';
+        html += '    <div style="min-width:0;flex:1 1 auto">';
+        html += '      <div class="item-name">' + esc(it.name) + '</div>';
+        html += '      <div class="item-meta" style="margin-top:5px">';
+        html += '        <span class="pill ' + dec.cls + '">' + esc(dec.label) + '</span>';
+        html += '        <span class="pill">' + esc(it.room || "Unassigned room") + '</span>';
+        if (it.boxNo) html += '        <span class="pill tn">Box ' + esc(it.boxNo) + '</span>';
+        if (conflict) html += '        <span class="pill pill-alert">Conflict &middot; ' + it.claimers.length + ' claims</span>';
+        if (fit && fit.status === "alert") html += '        <span class="pill pill-alert">Won&rsquo;t fit</span>';
+        else if (fit && fit.status === "warn") html += '        <span class="pill pill-warn">Tight fit</span>';
+        else if (fit && fit.status === "good") html += '        <span class="pill pill-good">Fits ' + esc(fit.roomName) + '</span>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '  </div>';
+
+        var lines = [];
+        if (it.decision === "keep" && (it.widthIn || it.depthIn || it.heightIn)) {
+          lines.push("Size: " + (it.widthIn || 0) + "\" W \u00d7 " + (it.depthIn || 0) + "\" D" + (it.heightIn ? (" \u00d7 " + it.heightIn + "\" H") : "") + (fit ? (" \u2014 " + fit.roomName + ": " + fit.label) : ""));
+        }
+        if (it.claimers && it.claimers.length) {
+          lines.push("Family claims: " + it.claimers.join(", ") + (it.assignedTo ? (" (Assigned to " + it.assignedTo + ")") : ""));
+        }
+        if (it.decision === "sell") {
+          var sTxt = it.saleStatus === "sold"
+            ? ("Sold for " + fmtMoney(it.soldPrice) + (it.soldDate ? (" on " + it.soldDate) : "") + (it.saleChannel ? (" via " + it.saleChannel) : ""))
+            : ("Asking " + fmtMoney(it.askPrice) + " (" + (it.saleStatus === "listed" ? "Listed" : "To list") + (it.saleChannel ? (", " + it.saleChannel) : "") + ")");
+          lines.push(sTxt);
+        }
+        if (it.decision === "donate") {
+          lines.push("Donate to: " + (it.donateOrg || "Charity not set") + " \u00b7 Receipt: " + (it.receiptStatus === "have" ? "On hand" : "Still needed") + (it.receiptLoc ? (" (" + it.receiptLoc + ")") : ""));
+        }
+        if (it.notes) lines.push(it.notes);
+
+        if (lines.length) {
+          html += '  <div class="item-details">' + lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join("") + '</div>';
+        }
+
+        html += '  <div class="item-actions">';
+        html += '    <div class="item-actions-left">';
+        html += '      <label class="xs muted" for="qdec_' + esc(it.id) + '">Decision:</label>';
+        html += '      <select id="qdec_' + esc(it.id) + '" class="quick-dec" data-qdec="' + esc(it.id) + '">';
+        DECISIONS.forEach(function (d) {
+          html += '        <option value="' + d.id + '"' + (it.decision === d.id ? " selected" : "") + '>' + esc(d.label) + '</option>';
+        });
+        html += '      </select>';
+        html += '    </div>';
+        html += '    <button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit / Details</button>';
+        html += '  </div>';
+        html += '</article>';
+      });
+      html += '</div>';
+    }
+
+    var sec = document.getElementById("v-rooms");
+    sec.innerHTML = html;
+
+    document.getElementById("btnRoomsAdd").addEventListener("click", function () { openItemModal(null); });
+    document.getElementById("btnRoomsImport").addEventListener("click", function () { openImportModal("inventory"); });
+    var srch = document.getElementById("dcRoomSearch");
+    if (srch) srch.addEventListener("input", function () { ui.roomSearch = srch.value; renderRooms(getData(), computeStats(getData())); var el = document.getElementById("dcRoomSearch"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+    var clr = document.getElementById("btnClearFilters");
+    if (clr) clr.addEventListener("click", function () { ui.roomSearch = ""; ui.roomFilter = "all"; ui.decFilter = "all"; renderActiveTab(); });
+    var rUndo = document.getElementById("btnRoomsUndo");
+    if (rUndo) rUndo.addEventListener("click", performUndo);
+    var rDis = document.getElementById("btnRoomsDismiss");
+    if (rDis) rDis.addEventListener("click", function () { landedBanner = null; renderActiveTab(); });
+
+    sec.querySelectorAll("[data-rf]").forEach(function (b) {
+      b.addEventListener("click", function () { ui.roomFilter = b.getAttribute("data-rf"); renderActiveTab(); });
+    });
+    sec.querySelectorAll("[data-df]").forEach(function (b) {
+      b.addEventListener("click", function () { ui.decFilter = b.getAttribute("data-df"); renderActiveTab(); });
+    });
+    sec.querySelectorAll("[data-edit-item]").forEach(function (b) {
+      b.addEventListener("click", function () { openItemModal(b.getAttribute("data-edit-item")); });
+    });
+    sec.querySelectorAll("[data-qdec]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var id = sel.getAttribute("data-qdec");
+        var list = getData().items;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            list[i].decision = sel.value;
+            if (sel.value === "sell" && list[i].saleStatus === "none") list[i].saleStatus = "to_list";
+            if (sel.value === "donate" && list[i].receiptStatus === "none") list[i].receiptStatus = "need";
+            break;
+          }
+        }
+        commitWrite();
+      });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: FAMILY (CLAIMS WITH CONFLICT FLAG + CONTACTS WITH GOOGLE CSV/VCARD)
+     ======================================================================== */
+  function renderFamily(data, stats) {
+    var items = data.items || [];
+    var contacts = data.contacts || [];
+    var claimedItems = items.filter(function (it) {
+      return it.decision === "family" || (it.claimers && it.claimers.length > 0) || it.assignedTo;
+    });
+
+    var html = "";
+    if (stats.conflicts.length > 0) {
+      html += '<div class="banner alert">';
+      html += '  <div><div class="banner-title">' + stats.conflicts.length + ' family claim conflict' + (stats.conflicts.length > 1 ? "s" : "") + ' to talk through</div>';
+      html += '  <div class="small">More than one person asked for the same item. Assign one person after a calm family call, or print the Family Claims sheet first.</div></div>';
+      html += '  <button type="button" class="btn btn-sm" id="btnFamPrint">Print Family Sheet</button>';
+      html += '</div>';
+    } else {
+      html += '<div class="banner calm">';
+      html += '  <div><div class="banner-title">No open family claim conflicts</div>';
+      html += '  <div class="small">Record who wants each keepsake so everyone stays on the same page.</div></div>';
+      html += '</div>';
+    }
+
+    if (landedBanner && meta.mode === "own" && landedBanner.targetTab === "family") {
+      html += '<div class="banner calm"><div><div class="banner-title">' + esc(landedBanner.title) + '</div><div class="small">' + esc(landedBanner.detail) + '</div></div>';
+      html += '<div class="btn-row">';
+      if (undoSnapshot) html += '<button type="button" class="btn btn-primary btn-sm" id="btnFamUndo">Undo import</button>';
+      html += '<button type="button" class="btn btn-sm" id="btnFamDismiss">Dismiss</button></div></div>';
+    }
+
+    html += '<div class="two-col">';
+
+    // Left: Who Wants What
+    html += '<div class="card-strong">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Who Wants What</div><h2 class="sec-title">Family claims (' + claimedItems.length + ')</h2></div>';
+    html += '    <button type="button" class="btn btn-sm btn-primary" id="btnAddFamilyItem">+ Add keepsake</button>';
+    html += '  </div>';
+
+    if (claimedItems.length === 0) {
+      html += '  <p class="small muted">No family claims recorded yet. Mark any item as <strong>Give to family</strong> or add claimers in Edit / Details.</p>';
+    } else {
+      claimedItems.forEach(function (it) {
+        var conflict = isConflict(it);
+        html += '<div class="item-card ' + (conflict ? "has-attention" : "") + '" style="margin-bottom:10px">';
+        html += '  <div class="item-card-top">';
+        html += '    <div>';
+        html += '      <div class="item-name">' + esc(it.name) + '</div>';
+        html += '      <div class="item-meta" style="margin-top:4px">';
+        html += '        <span class="pill">' + esc(it.room || "Room") + '</span>';
+        if (conflict) html += '<span class="pill pill-alert">Conflict &middot; ' + it.claimers.length + ' people</span>';
+        else if (it.assignedTo) html += '<span class="pill pill-good">Assigned: ' + esc(it.assignedTo) + '</span>';
+        else html += '<span class="pill pill-family">Open claim</span>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '    <button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit</button>';
+        html += '  </div>';
+        if (it.claimers && it.claimers.length) {
+          html += '  <div class="small"><strong>Interested:</strong> ' + esc(it.claimers.join(", ")) + '</div>';
+        }
+        if (it.notes) html += '  <div class="xs muted">' + esc(it.notes) + '</div>';
+        if (it.claimers && it.claimers.length >= 1) {
+          html += '  <div class="btn-row">';
+          it.claimers.forEach(function (person) {
+            var isPicked = it.assignedTo === person && it.claimResolved;
+            html += '    <button type="button" class="btn btn-sm ' + (isPicked ? "btn-primary" : "") + '" data-assign-item="' + esc(it.id) + '" data-assign-to="' + esc(person) + '">' + (isPicked ? "\u2713 " : "Assign to ") + esc(person) + '</button>';
+          });
+          if (it.claimResolved) {
+            html += '    <button type="button" class="btn btn-sm" data-reopen-item="' + esc(it.id) + '">Reopen</button>';
+          }
+          html += '  </div>';
+        }
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+
+    // Right: Family & Helper Contacts (with ONE Google CSV / vCard import entry)
+    html += '<div class="card">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">People Helping</div><h2 class="sec-title">Family &amp; move contacts (' + contacts.length + ')</h2></div>';
+    html += '    <div class="btn-row">';
+    html += '      <button type="button" class="btn btn-sm btn-primary" id="btnAddContact">+ Add contact</button>';
+    html += '      <button type="button" class="btn btn-sm btn-soft" id="btnImportContacts">Import Google CSV / vCard</button>';
+    html += '    </div>';
+    html += '  </div>';
+
+    if (contacts.length === 0) {
+      html += '  <p class="small muted">Add family members, movers, or real estate contacts here, or bring them straight from Google Contacts (.csv) or Apple Contacts (.vcf).</p>';
+    } else {
+      contacts.forEach(function (c) {
+        var assignedCount = items.filter(function (it) { return it.assignedTo === c.name; }).length;
+        html += '<div class="item-card" style="margin-bottom:10px">';
+        html += '  <div class="item-card-top">';
+        html += '    <div>';
+        html += '      <div class="item-name">' + esc(c.name) + '</div>';
+        html += '      <div class="item-meta" style="margin-top:4px">';
+        if (c.relation) html += '<span class="pill pill-family">' + esc(c.relation) + '</span>';
+        if (assignedCount > 0) html += '<span class="pill pill-good">' + assignedCount + ' keepsake' + (assignedCount > 1 ? "s" : "") + ' assigned</span>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '    <button type="button" class="btn btn-sm" data-edit-contact="' + esc(c.id) + '">Edit</button>';
+        html += '  </div>';
+        html += '  <div class="small">';
+        if (c.phone) html += '<div><strong>Phone:</strong> <a href="tel:' + esc(c.phone.replace(/[^+\d]/g, "")) + '">' + esc(c.phone) + '</a></div>';
+        if (c.email) html += '<div><strong>Email:</strong> <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></div>';
+        if (c.address) html += '<div><strong>Address:</strong> ' + esc(c.address) + '</div>';
+        if (c.role) html += '<div class="muted" style="margin-top:4px">' + esc(c.role) + '</div>';
+        html += '  </div>';
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+    html += '</div>';
+
+    var sec = document.getElementById("v-family");
+    sec.innerHTML = html;
+
+    var pBtn = document.getElementById("btnFamPrint");
+    if (pBtn) pBtn.addEventListener("click", function () { ui.printSheet = "family"; switchTab("print"); });
+    var fUndo = document.getElementById("btnFamUndo");
+    if (fUndo) fUndo.addEventListener("click", performUndo);
+    var fDis = document.getElementById("btnFamDismiss");
+    if (fDis) fDis.addEventListener("click", function () { landedBanner = null; renderActiveTab(); });
+
+    document.getElementById("btnAddFamilyItem").addEventListener("click", function () { openItemModal(null, "family"); });
+    document.getElementById("btnAddContact").addEventListener("click", function () { openContactModal(null); });
+    document.getElementById("btnImportContacts").addEventListener("click", function () { openImportModal("contacts"); });
+
+    sec.querySelectorAll("[data-edit-item]").forEach(function (b) {
+      b.addEventListener("click", function () { openItemModal(b.getAttribute("data-edit-item")); });
+    });
+    sec.querySelectorAll("[data-edit-contact]").forEach(function (b) {
+      b.addEventListener("click", function () { openContactModal(b.getAttribute("data-edit-contact")); });
+    });
+    sec.querySelectorAll("[data-assign-item]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-assign-item");
+        var to = b.getAttribute("data-assign-to");
+        var list = getData().items;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            list[i].assignedTo = to;
+            list[i].claimResolved = true;
+            list[i].decision = "family";
+            break;
+          }
+        }
+        commitWrite();
+        showToast("Assigned to " + to);
+      });
+    });
+    sec.querySelectorAll("[data-reopen-item]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-reopen-item");
+        var list = getData().items;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) {
+            list[i].claimResolved = false;
+            list[i].assignedTo = "";
+            break;
+          }
+        }
+        commitWrite();
+      });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: WHAT FITS (NEW ROOM DIMENSIONS & FURNITURE WORKSHEET)
+     ======================================================================== */
+  function renderFits(data, stats) {
+    var newRooms = data.newRooms || [];
+    var keepItems = (data.items || []).filter(function (it) { return it.decision === "keep"; });
+    var unassigned = keepItems.filter(function (it) {
+      return !it.newRoomId || !newRooms.some(function (r) { return r.id === it.newRoomId; });
+    });
+
+    var html = "";
+    html += '<div class="card-strong">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">What-Fits Worksheet</div><h2 class="sec-title">Measure the new home before moving day</h2></div>';
+    html += '    <button type="button" class="btn btn-primary" id="btnAddNewRoom">+ Add new room</button>';
+    html += '  </div>';
+    html += '  <p class="small muted" style="margin-bottom:0">Enter each room&rsquo;s length, width, and narrowest doorway (or elevator door). We check doorway clearance, wall length, and floor space used for every piece marked <strong>Keep</strong>.</p>';
+    html += '</div>';
+
+    if (stats.fitWarnings.length > 0) {
+      html += '<div class="banner warn">';
+      html += '  <div><div class="banner-title">' + stats.fitWarnings.length + ' piece' + (stats.fitWarnings.length > 1 ? "s need" : " needs") + ' a closer measurement check</div>';
+      html += '  <div class="small">Review highlighted items below before paying movers to haul them.</div></div>';
+      html += '</div>';
+    }
+
+    if (newRooms.length === 0) {
+      html += '<div class="card">';
+      html += '  <h3 class="card-title" style="margin-bottom:6px">No new rooms measured yet</h3>';
+      html += '  <p class="small muted">Tap <strong>+ Add new room</strong> above and enter the length, width, and doorway width from your floor plan or tape measure.</p>';
+      html += '</div>';
+    } else {
+      newRooms.forEach(function (room) {
+        var load = computeRoomLoad(room, data.items || []);
+        html += '<div class="card">';
+        html += '  <div class="card-hd">';
+        html += '    <div>';
+        html += '      <h3 class="card-title">' + esc(room.name) + '</h3>';
+        html += '      <div class="small muted tn">' + esc(room.lengthFt) + ' ft &times; ' + esc(room.widthFt) + ' ft (' + load.areaSqFt + ' sq ft) &middot; Doorway / elevator: ' + esc(room.doorwayIn) + '" wide</div>';
+        html += '    </div>';
+        html += '    <button type="button" class="btn btn-sm" data-edit-room="' + esc(room.id) + '">Edit room</button>';
+        html += '  </div>';
+        if (room.notes) html += '  <p class="xs muted" style="margin-bottom:10px">' + esc(room.notes) + '</p>';
+
+        html += '  <div style="margin-bottom:12px">';
+        html += '    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px" class="small">';
+        html += '      <span><strong>Floor space used:</strong> ' + load.usedSqFt + ' of ' + load.areaSqFt + ' sq ft (' + load.pct + '%)</span>';
+        html += '      <span class="pill pill-' + load.band + '">' + esc(load.bandText) + '</span>';
+        html += '    </div>';
+        html += '    <div class="pbar-wrap"><div class="pbar-fill ' + load.band + '" style="width:' + Math.min(100, load.pct) + '%"></div></div>';
+        html += '  </div>';
+
+        if (load.assigned.length === 0) {
+          html += '  <p class="small muted" style="margin-bottom:0">No Keep furniture assigned to this room yet.</p>';
+        } else {
+          // Desktop table (>=720px)
+          html += '  <div class="desk-only"><div class="tbl-wrap"><table class="dc-tbl"><thead><tr><th>Piece</th><th>Size (in)</th><th>Fit &amp; Doorway Check</th><th>Action</th></tr></thead><tbody>';
+          load.assigned.forEach(function (it) {
+            var fit = evaluateItemFit(it, [room]);
+            var pCls = fit && fit.status === "alert" ? "pill-alert" : (fit && fit.status === "warn" ? "pill-warn" : (fit && fit.status === "good" ? "pill-good" : "pill"));
+            html += '<tr>';
+            html += '  <td><strong>' + esc(it.name) + '</strong><div class="xs muted">From ' + esc(it.room) + '</div></td>';
+            html += '  <td class="tn">' + (it.widthIn && it.depthIn ? (it.widthIn + '" W &times; ' + it.depthIn + '" D' + (it.heightIn ? (' &times; ' + it.heightIn + '" H') : '')) : '<span class="muted">Not measured</span>') + '</td>';
+            html += '  <td><span class="pill ' + pCls + '" style="white-space:normal">' + esc(fit ? fit.label : "Check") + '</span></td>';
+            html += '  <td><button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit</button></td>';
+            html += '</tr>';
+          });
+          html += '  </tbody></table></div></div>';
+
+          // Phone stacked cards (<720px — zero cut-off badges or hidden Edit buttons!)
+          html += '  <div class="mob-only"><div class="item-list">';
+          load.assigned.forEach(function (it) {
+            var fit = evaluateItemFit(it, [room]);
+            var pCls = fit && fit.status === "alert" ? "pill-alert" : (fit && fit.status === "warn" ? "pill-warn" : (fit && fit.status === "good" ? "pill-good" : "pill"));
+            html += '<div class="item-card ' + (fit && fit.status === "alert" ? "has-attention" : "") + '">';
+            html += '  <div class="item-name">' + esc(it.name) + '</div>';
+            html += '  <div class="xs muted tn">From ' + esc(it.room) + ' &middot; ' + (it.widthIn && it.depthIn ? (it.widthIn + '" W &times; ' + it.depthIn + '" D' + (it.heightIn ? (' &times; ' + it.heightIn + '" H') : '')) : 'Not measured') + '</div>';
+            html += '  <div><span class="pill ' + pCls + '" style="white-space:normal">' + esc(fit ? fit.label : "Check") + '</span></div>';
+            html += '  <div class="btn-row"><button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit size / room</button></div>';
+            html += '</div>';
+          });
+          html += '  </div></div>';
+        }
+        html += '</div>';
+      });
+    }
+
+    if (unassigned.length > 0 && newRooms.length > 0) {
+      html += '<div class="card-tint">';
+      html += '  <h3 class="card-title" style="margin-bottom:8px">Keep items not yet placed in a new room (' + unassigned.length + ')</h3>';
+      unassigned.forEach(function (it) {
+        html += '<div class="item-card" style="margin-bottom:8px">';
+        html += '  <div class="item-card-top">';
+        html += '    <div><div class="item-name">' + esc(it.name) + '</div><div class="xs muted">From ' + esc(it.room) + (it.widthIn ? (' &middot; ' + it.widthIn + '" W &times; ' + it.depthIn + '" D') : '') + '</div></div>';
+        html += '    <div class="btn-row">';
+        html += '      <label class="sr" for="assignrm_' + esc(it.id) + '">Assign new room</label>';
+        html += '      <select id="assignrm_' + esc(it.id) + '" class="quick-dec" data-place-item="' + esc(it.id) + '">';
+        html += '        <option value="">Place in room...</option>';
+        newRooms.forEach(function (r) {
+          html += '        <option value="' + esc(r.id) + '">' + esc(r.name) + '</option>';
+        });
+        html += '      </select>';
+        html += '      <button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit size</button>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    var sec = document.getElementById("v-fits");
+    sec.innerHTML = html;
+
+    document.getElementById("btnAddNewRoom").addEventListener("click", function () { openRoomModal(null); });
+    sec.querySelectorAll("[data-edit-room]").forEach(function (b) {
+      b.addEventListener("click", function () { openRoomModal(b.getAttribute("data-edit-room")); });
+    });
+    sec.querySelectorAll("[data-edit-item]").forEach(function (b) {
+      b.addEventListener("click", function () { openItemModal(b.getAttribute("data-edit-item")); });
+    });
+    sec.querySelectorAll("[data-place-item]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        if (!sel.value) return;
+        var id = sel.getAttribute("data-place-item");
+        var list = getData().items;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) { list[i].newRoomId = sel.value; break; }
+        }
+        commitWrite();
+      });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: TIMELINE (8-WEEK PLAN + MOVING DAY)
+     ======================================================================== */
+  function renderTimeline(data, stats) {
+    var tasks = data.tasks || [];
+    var pct = stats.tasksTotal ? Math.round((stats.tasksDone / stats.tasksTotal) * 100) : 0;
+
+    var html = "";
+    html += '<div class="card-strong">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">8-Week Downsizing Timeline</div><h2 class="sec-title">' + stats.tasksDone + ' of ' + stats.tasksTotal + ' tasks complete (' + pct + '%)</h2></div>';
+    html += '    <div class="btn-row">';
+    html += '      <label class="xs muted" for="dcCurWeekSel">Current week:</label>';
+    html += '      <select id="dcCurWeekSel" class="quick-dec">';
+    WEEK_TITLES.forEach(function (w) {
+      html += '        <option value="' + w.wk + '"' + (stats.curWk === w.wk ? " selected" : "") + '>' + esc(w.label) + '</option>';
+    });
+    html += '      </select>';
+    html += '      <button type="button" class="btn btn-primary" id="btnAddTask">+ Add task</button>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <div class="pbar-wrap" style="margin-bottom:12px"><div class="pbar-fill good" style="width:' + pct + '%"></div></div>';
+
+    html += '  <div class="chip-row" role="group" aria-label="Filter timeline by week">';
+    html += '    <button type="button" class="chip" data-wf="all" aria-pressed="' + (ui.weekFilter === "all" ? "true" : "false") + '">All weeks</button>';
+    WEEK_TITLES.forEach(function (w) {
+      html += '    <button type="button" class="chip" data-wf="' + w.wk + '" aria-pressed="' + (String(ui.weekFilter) === String(w.wk) ? "true" : "false") + '">' + esc(w.label) + (w.wk === stats.curWk ? " \u2605" : "") + '</button>';
+    });
+    html += '    <button type="button" class="chip" id="btnOnlyOpenTasks" aria-pressed="' + (ui.onlyOpenTasks ? "true" : "false") + '">Only still to do</button>';
+    html += '  </div>';
+    html += '</div>';
+
+    WEEK_TITLES.forEach(function (w) {
+      if (ui.weekFilter !== "all" && String(ui.weekFilter) !== String(w.wk)) return;
+      var wTasks = tasks.filter(function (t) {
+        if (Number(t.week) !== w.wk) return false;
+        if (ui.onlyOpenTasks && t.done) return false;
+        return true;
+      });
+      if (wTasks.length === 0 && ui.onlyOpenTasks) return;
+
+      var isNow = w.wk === stats.curWk;
+      html += '<div class="card" style="' + (isNow ? "border-left:4px solid var(--ac);" : "") + '">';
+      html += '  <div class="card-hd">';
+      html += '    <div>';
+      html += '      <div class="eyebrow">' + esc(w.label) + (isNow ? " &middot; Current Week" : "") + '</div>';
+      html += '      <h3 class="card-title">' + esc(w.theme) + '</h3>';
+      html += '    </div>';
+      html += '    <button type="button" class="btn btn-sm" data-add-wk="' + w.wk + '">+ Add here</button>';
+      html += '  </div>';
+      if (w.wk === 6) {
+        html += '  <p class="xs muted" style="margin-bottom:10px">Official mail forwarding: <a href="https://www.usps.com/manage/forward.htm" target="_blank" rel="noopener">USPS Standard Forward Mail &amp; Change of Address</a> (checked 2026-12-06).</p>';
+      }
+      if (wTasks.length === 0) {
+        html += '  <p class="small muted" style="margin-bottom:0">No tasks in this week yet.</p>';
+      } else {
+        wTasks.forEach(function (t) {
+          html += '<div class="task-row ' + (t.done ? "done" : "") + '">';
+          html += '  <button type="button" class="task-chk-btn" data-toggle-task="' + esc(t.id) + '" aria-pressed="' + (t.done ? "true" : "false") + '" aria-label="' + (t.done ? "Mark not done: " : "Mark done: ") + esc(t.title) + '">' + (t.done ? "\u2713" : "") + '</button>';
+          html += '  <div class="task-body">';
+          html += '    <div class="task-title">' + esc(t.title) + '</div>';
+          html += '    <div class="task-sub">' + (t.mins ? ('~' + esc(t.mins) + ' min sitting') : '') + (t.owner ? (' &middot; ' + esc(t.owner)) : '') + (t.notes ? (' &middot; ' + esc(t.notes)) : '') + '</div>';
+          html += '  </div>';
+          html += '  <button type="button" class="btn btn-sm" data-edit-task="' + esc(t.id) + '">Edit</button>';
+          html += '</div>';
+        });
+      }
+      html += '</div>';
+    });
+
+    var sec = document.getElementById("v-timeline");
+    sec.innerHTML = html;
+
+    document.getElementById("dcCurWeekSel").addEventListener("change", function (e) {
+      getData().profile.currentWeek = Number(e.target.value) || 1;
+      commitWrite();
+    });
+    document.getElementById("btnAddTask").addEventListener("click", function () { openTaskModal(null, stats.curWk); });
+    document.getElementById("btnOnlyOpenTasks").addEventListener("click", function () { ui.onlyOpenTasks = !ui.onlyOpenTasks; renderActiveTab(); });
+    sec.querySelectorAll("[data-wf]").forEach(function (b) {
+      b.addEventListener("click", function () { ui.weekFilter = b.getAttribute("data-wf"); renderActiveTab(); });
+    });
+    sec.querySelectorAll("[data-add-wk]").forEach(function (b) {
+      b.addEventListener("click", function () { openTaskModal(null, Number(b.getAttribute("data-add-wk"))); });
+    });
+    sec.querySelectorAll("[data-toggle-task]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-toggle-task");
+        var list = getData().tasks;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === id) { list[i].done = !list[i].done; break; }
+        }
+        commitWrite();
+      });
+    });
+    sec.querySelectorAll("[data-edit-task]").forEach(function (b) {
+      b.addEventListener("click", function () { openTaskModal(b.getAttribute("data-edit-task")); });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: SELL & DONATE (SALE LOG + DONATION RECEIPTS LOCATOR)
+     ======================================================================== */
+  function renderSales(data, stats) {
+    var sellItems = (data.items || []).filter(function (it) { return it.decision === "sell"; });
+    var donateItems = (data.items || []).filter(function (it) { return it.decision === "donate"; });
+
+    var html = "";
+    html += '<div class="banner info">';
+    html += '  <div><div class="banner-title">Your own records &mdash; not tax, legal, or appraisal advice</div>';
+    html += '  <div class="small">Sale prices below are strictly amounts you enter yourself (no promised resale value). For charitable donation rules, always check the official IRS links below or ask a tax professional.</div></div>';
+    html += '</div>';
+
+    // Sale Log
+    html += '<div class="card-strong">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Sale Log (Buyer-Entered Amounts)</div><h2 class="sec-title">Items to sell &amp; sold</h2></div>';
+    html += '    <button type="button" class="btn btn-primary" id="btnAddSaleItem">+ Add item to sell</button>';
+    html += '  </div>';
+    html += '  <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:14px">';
+    html += '    <div class="stat-tile tone-good"><span class="stat-lbl">Total Sold</span><span class="stat-val tn">' + fmtMoney(stats.soldTotal) + '</span><span class="stat-sub">' + stats.soldCount + ' item' + (stats.soldCount === 1 ? "" : "s") + ' marked sold</span></div>';
+    html += '    <div class="stat-tile"><span class="stat-lbl">Still Listed / To List</span><span class="stat-val tn">' + fmtMoney(stats.askTotal) + '</span><span class="stat-sub">' + stats.toSellCount + ' item' + (stats.toSellCount === 1 ? "" : "s") + ' asking total</span></div>';
+    html += '  </div>';
+
+    if (sellItems.length === 0) {
+      html += '  <p class="small muted">No items marked <strong>Sell</strong> yet. Tap <strong>+ Add item to sell</strong> or change any item&rsquo;s decision to Sell in the Rooms tab.</p>';
+    } else {
+      html += '  <div class="desk-only"><div class="tbl-wrap"><table class="dc-tbl"><thead><tr><th>Item</th><th>Status</th><th>Asking</th><th>Sold</th><th>Channel &amp; Date</th><th>Action</th></tr></thead><tbody>';
+      sellItems.forEach(function (it) {
+        var stCls = it.saleStatus === "sold" ? "pill-good" : (it.saleStatus === "listed" ? "pill-sell" : "pill");
+        var stLbl = it.saleStatus === "sold" ? "Sold" : (it.saleStatus === "listed" ? "Listed" : "To list");
+        html += '<tr>';
+        html += '  <td><strong>' + esc(it.name) + '</strong><div class="xs muted">' + esc(it.room) + '</div></td>';
+        html += '  <td><span class="pill ' + stCls + '">' + stLbl + '</span></td>';
+        html += '  <td class="tn">' + fmtMoney(it.askPrice) + '</td>';
+        html += '  <td class="tn"><strong>' + (it.saleStatus === "sold" ? fmtMoney(it.soldPrice) : "&mdash;") + '</strong></td>';
+        html += '  <td>' + esc(it.saleChannel || "\u2014") + (it.soldDate ? ('<div class="xs muted">' + esc(it.soldDate) + '</div>') : '') + '</td>';
+        html += '  <td><button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit</button></td>';
+        html += '</tr>';
+      });
+      html += '  </tbody></table></div></div>';
+
+      html += '  <div class="mob-only"><div class="item-list">';
+      sellItems.forEach(function (it) {
+        var stCls = it.saleStatus === "sold" ? "pill-good" : (it.saleStatus === "listed" ? "pill-sell" : "pill");
+        var stLbl = it.saleStatus === "sold" ? "Sold" : (it.saleStatus === "listed" ? "Listed" : "To list");
+        html += '<div class="item-card">';
+        html += '  <div class="item-name">' + esc(it.name) + '</div>';
+        html += '  <div class="item-meta"><span class="pill ' + stCls + '">' + stLbl + '</span><span class="pill">' + esc(it.room) + '</span></div>';
+        html += '  <div class="small tn"><strong>' + (it.saleStatus === "sold" ? ("Sold: " + fmtMoney(it.soldPrice)) : ("Asking: " + fmtMoney(it.askPrice))) + '</strong>' + (it.saleStatus === "sold" ? (' <span class="muted">(asked ' + fmtMoney(it.askPrice) + ')</span>') : '') + '</div>';
+        if (it.saleChannel || it.soldDate) html += '  <div class="xs muted">' + esc([it.saleChannel, it.soldDate].filter(Boolean).join(" \u00b7 ")) + '</div>';
+        html += '  <div class="btn-row"><button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit sale</button></div>';
+        html += '</div>';
+      });
+      html += '  </div></div>';
+    }
+    html += '</div>';
+
+    // Donation Receipts Locator
+    html += '<div class="card">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Donation Receipts Locator</div><h2 class="sec-title">Where each charity receipt lives</h2></div>';
+    html += '    <button type="button" class="btn btn-primary" id="btnAddDonateItem">+ Log a donation</button>';
+    html += '  </div>';
+    html += '  <p class="small muted">' + stats.donateCount + ' donation' + (stats.donateCount === 1 ? "" : "s") + ' logged &middot; <strong>' + stats.receiptsHave + '</strong> receipt' + (stats.receiptsHave === 1 ? "" : "s") + ' on hand &middot; <strong>' + stats.receiptsNeed + '</strong> still needed.</p>';
+
+    if (donateItems.length === 0) {
+      html += '  <p class="small muted">No donated items logged yet. Record the organization, date, and which folder or email holds the receipt so tax time stays calm.</p>';
+    } else {
+      donateItems.forEach(function (it) {
+        var hasR = it.receiptStatus === "have";
+        html += '<div class="item-card" style="margin-bottom:10px">';
+        html += '  <div class="item-card-top">';
+        html += '    <div>';
+        html += '      <div class="item-name">' + esc(it.name) + '</div>';
+        html += '      <div class="item-meta" style="margin-top:4px">';
+        html += '        <span class="pill pill-donate">' + esc(it.donateOrg || "Organization not set") + '</span>';
+        html += '        <span class="pill ' + (hasR ? "pill-good" : "pill-warn") + '">' + (hasR ? "Have receipt" : "Need receipt") + '</span>';
+        if (it.donateDate) html += '<span class="pill tn">' + esc(it.donateDate) + '</span>';
+        html += '      </div>';
+        html += '    </div>';
+        html += '    <button type="button" class="btn btn-sm" data-edit-item="' + esc(it.id) + '">Edit</button>';
+        html += '  </div>';
+        html += '  <div class="small"><strong>Receipt location:</strong> ' + esc(it.receiptLoc || "Not recorded yet") + '</div>';
+        if (it.notes) html += '  <div class="xs muted">' + esc(it.notes) + '</div>';
+        html += '</div>';
+      });
+    }
+
+    // Official IRS Citation Box (no tax advice beyond linking official IRS pages)
+    html += '  <div class="card-tint" style="margin-top:12px;margin-bottom:0">';
+    html += '    <div class="eyebrow">Official IRS Donation Pages (Checked 2026-12-06)</div>';
+    html += '    <p class="small" style="margin-bottom:8px">This app logs where your receipts are kept and gives <strong>no tax advice</strong>. Check official IRS guidance directly (for example, IRS notes Form 8283 applies when noncash charitable contribution deductions total more than $500):</p>';
+    html += '    <ul class="small" style="margin:0;padding-left:20px">';
+    html += '      <li><a href="https://www.irs.gov/charities-non-profits/charitable-organizations/charitable-contribution-deductions" target="_blank" rel="noopener">IRS: Charitable Contribution Deductions</a> (checked 2026-12-06)</li>';
+    html += '      <li><a href="https://www.irs.gov/publications/p526" target="_blank" rel="noopener">IRS Publication 526 (2025), Charitable Contributions</a> (checked 2026-12-06)</li>';
+    html += '      <li><a href="https://www.irs.gov/publications/p561" target="_blank" rel="noopener">IRS Publication 561 (12/2025), Determining the Value of Donated Property</a> (checked 2026-12-06)</li>';
+    html += '      <li><a href="https://www.irs.gov/forms-pubs/about-form-8283" target="_blank" rel="noopener">IRS: About Form 8283, Noncash Charitable Contributions</a> (checked 2026-12-06)</li>';
+    html += '    </ul>';
+    html += '  </div>';
+    html += '</div>';
+
+    var sec = document.getElementById("v-sales");
+    sec.innerHTML = html;
+
+    document.getElementById("btnAddSaleItem").addEventListener("click", function () { openItemModal(null, "sell"); });
+    document.getElementById("btnAddDonateItem").addEventListener("click", function () { openItemModal(null, "donate"); });
+    sec.querySelectorAll("[data-edit-item]").forEach(function (b) {
+      b.addEventListener("click", function () { openItemModal(b.getAttribute("data-edit-item")); });
+    });
+  }
+
+  /* ========================================================================
+     RENDER: PRINT (LIVE LETTER & A4 SHEETS FROM BUYER'S OWN ENTRIES)
+     ======================================================================== */
+  function buildPrintableSheetHtml(data, stats) {
+    var prof = data.profile || {};
+    var isSample = meta.mode === "sample";
+    var dateStr = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    var headerSub = (prof.title || "My Move") + (prof.fromHome || prof.toHome ? (" \u00b7 " + (prof.fromHome || "") + " \u2192 " + (prof.toHome || "")) : "") + " \u00b7 Printed " + dateStr + (isSample ? " (SAMPLE MOVE)" : "");
+
+    var out = '<div class="print-sheet" id="dcPrintSheet">';
+    out += '<p class="xs muted no-print mob-only" style="margin:0 0 8px">Swipe tables sideways to preview; prints full width on US Letter or A4.</p>';
+
+    if (ui.printSheet === "rooms") {
+      out += '<div class="ps-hd"><div><div class="ps-title">Room-by-Room Downsizing Sheet</div><div class="ps-sub">' + esc(headerSub) + '</div></div><div class="ps-sub">Keep &middot; Family &middot; Sell &middot; Donate &middot; Discard</div></div>';
+      var rooms = ui.printRoomFilter === "all" ? getRoomList(data) : [ui.printRoomFilter];
+      var any = false;
+      rooms.forEach(function (rm) {
+        var list = (data.items || []).filter(function (it) { return it.room === rm; });
+        if (list.length === 0 && ui.printRoomFilter === "all" && (data.items || []).length > 0) return;
+        any = true;
+        out += '<div class="ps-sec"><h3>' + esc(rm) + ' (' + list.length + ' items)</h3>';
+        if (list.length === 0) {
+          out += '<p class="small muted">Blank sheet — write items as you sort this room.</p>';
+          out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Item</th><th>Decision (K / F / S / D / X)</th><th>Box #</th><th>Notes</th></tr></thead><tbody>';
+          for (var b = 0; b < 6; b++) out += '<tr><td style="height:28px"></td><td></td><td></td><td></td></tr>';
+          out += '</tbody></table></div>';
+        } else {
+          out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Done</th><th>Item</th><th>Decision</th><th>Box #</th><th>Details / Notes</th></tr></thead><tbody>';
+          list.forEach(function (it) {
+            var det = [];
+            if (it.claimers && it.claimers.length) det.push("Claims: " + it.claimers.join(", "));
+            if (it.assignedTo) det.push("To: " + it.assignedTo);
+            if (it.decision === "sell") det.push(it.saleStatus === "sold" ? ("Sold " + fmtMoney(it.soldPrice)) : ("Ask " + fmtMoney(it.askPrice)));
+            if (it.decision === "donate" && it.donateOrg) det.push(it.donateOrg + (it.receiptLoc ? (" (" + it.receiptLoc + ")") : ""));
+            if (it.notes) det.push(it.notes);
+            out += '<tr><td><span class="ps-check"></span></td><td><strong>' + esc(it.name) + '</strong></td><td>' + esc(decisionInfo(it.decision).label) + '</td><td>' + esc(it.boxNo || "") + '</td><td>' + esc(det.join(" \u00b7 ")) + '</td></tr>';
+          });
+          out += '</tbody></table></div>';
+        }
+        out += '</div>';
+      });
+      if (!any) out += '<p class="small">No rooms logged yet — add items or choose a single room to print a blank sort table.</p>';
+    }
+
+    else if (ui.printSheet === "family") {
+      out += '<div class="ps-hd"><div><div class="ps-title">Family Claims &amp; Keepsakes Sheet</div><div class="ps-sub">' + esc(headerSub) + '</div></div><div class="ps-sub">Open conflicts: ' + stats.conflicts.length + '</div></div>';
+      var claimed = (data.items || []).filter(function (it) { return it.decision === "family" || (it.claimers && it.claimers.length) || it.assignedTo; });
+      out += '<div class="ps-sec"><h3>Who Wants What (' + claimed.length + ' items)</h3>';
+      if (claimed.length === 0) {
+        out += '<p class="small">No family claims entered yet. Write family keepsake requests below:</p>';
+        out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Item</th><th>Room</th><th>Who Wants It</th><th>Agreed Recipient</th></tr></thead><tbody>';
+        for (var k = 0; k < 6; k++) out += '<tr><td style="height:28px"></td><td></td><td></td><td></td></tr>';
+        out += '</tbody></table></div>';
+      } else {
+        out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Item</th><th>Room</th><th>Claimed By</th><th>Status / Assigned</th><th>Notes</th></tr></thead><tbody>';
+        claimed.forEach(function (it) {
+          var st = isConflict(it) ? "CONFLICT (talk together)" : (it.assignedTo ? ("Assigned: " + it.assignedTo) : "Open");
+          out += '<tr><td><strong>' + esc(it.name) + '</strong></td><td>' + esc(it.room) + '</td><td>' + esc((it.claimers || []).join(", ") || "\u2014") + '</td><td><strong>' + esc(st) + '</strong></td><td>' + esc(it.notes || "") + '</td></tr>';
+        });
+        out += '</tbody></table></div>';
+      }
+      out += '</div>';
+      if ((data.contacts || []).length > 0) {
+        out += '<div class="ps-sec"><h3>Family &amp; Helper Contacts</h3>';
+        out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Email</th><th>Role</th></tr></thead><tbody>';
+        data.contacts.forEach(function (c) {
+          out += '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(c.relation || "") + '</td><td>' + esc(c.phone || "") + '</td><td>' + esc(c.email || "") + '</td><td>' + esc(c.role || "") + '</td></tr>';
+        });
+        out += '</tbody></table></div></div>';
+      }
+    }
+
+    else if (ui.printSheet === "fits") {
+      out += '<div class="ps-hd"><div><div class="ps-title">What-Fits Room Measurement Sheet</div><div class="ps-sub">' + esc(headerSub) + '</div></div><div class="ps-sub">Bring a tape measure on walkthrough day</div></div>';
+      if ((data.newRooms || []).length === 0) {
+        out += '<p class="small">Add your new rooms in What Fits to populate measurements automatically.</p>';
+      } else {
+        data.newRooms.forEach(function (rm) {
+          var load = computeRoomLoad(rm, data.items || []);
+          out += '<div class="ps-sec"><h3>' + esc(rm.name) + ' &mdash; ' + rm.lengthFt + ' ft &times; ' + rm.widthFt + ' ft (' + load.areaSqFt + ' sq ft) &middot; Doorway ' + rm.doorwayIn + '"</h3>';
+          if (rm.notes) out += '<p class="xs">' + esc(rm.notes) + '</p>';
+          out += '<p class="xs"><strong>Floor space used:</strong> ' + load.usedSqFt + ' sq ft (' + load.pct + '% &mdash; ' + esc(load.bandText) + ')</p>';
+          if (load.assigned.length > 0) {
+            out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Keep Piece</th><th>W &times; D &times; H (in)</th><th>Fit Check</th></tr></thead><tbody>';
+            load.assigned.forEach(function (it) {
+              var fit = evaluateItemFit(it, [rm]);
+              out += '<tr><td><strong>' + esc(it.name) + '</strong></td><td>' + (it.widthIn || 0) + '" &times; ' + (it.depthIn || 0) + '" &times; ' + (it.heightIn || 0) + '"</td><td>' + esc(fit ? fit.label : "") + '</td></tr>';
+            });
+            out += '</tbody></table></div>';
+          } else {
+            out += '<p class="xs">No pieces assigned yet.</p>';
+          }
+          out += '</div>';
+        });
+      }
+    }
+
+    else {
+      // Moving-day checklist
+      out += '<div class="ps-hd"><div><div class="ps-title">Moving-Day Checklist &amp; First-Night Box</div><div class="ps-sub">' + esc(headerSub) + '</div></div><div class="ps-sub">Keep this sheet in your Move Folder</div></div>';
+      var finalTasks = (data.tasks || []).filter(function (t) { return Number(t.week) >= 7; });
+      out += '<div class="ps-sec"><h3>Final Week &amp; Moving-Day Tasks</h3>';
+      out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Done</th><th>Timing</th><th>Task</th><th>Person</th></tr></thead><tbody>';
+      finalTasks.forEach(function (t) {
+        var wkLbl = Number(t.week) === 9 ? "Moving Day" : ("Week " + t.week);
+        out += '<tr><td><span class="ps-check"></span></td><td>' + esc(wkLbl) + '</td><td><strong>' + esc(t.title) + '</strong>' + (t.notes ? ('<div class="xs">' + esc(t.notes) + '</div>') : '') + '</td><td>' + esc(t.owner || "") + '</td></tr>';
+      });
+      out += '</tbody></table></div></div>';
+
+      out += '<div class="ps-sec"><h3>Rides With You (Do Not Put on the Moving Truck)</h3>';
+      out += '<p class="small"><span class="ps-check"></span> Photo IDs, prescriptions &amp; pill organizer &nbsp; <span class="ps-check"></span> Blue Move Folder, keys &amp; closing papers &nbsp; <span class="ps-check"></span> Phone chargers &amp; glasses &nbsp; <span class="ps-check"></span> First-night sheets, towels, soap, kettle &amp; mugs &nbsp; <span class="ps-check"></span> Checkbook, cards &amp; small cash for tips</p></div>';
+
+      if ((data.contacts || []).length > 0) {
+        out += '<div class="ps-sec"><h3>Key Phone Numbers for Moving Day</h3>';
+        out += '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Name</th><th>Role</th><th>Phone</th></tr></thead><tbody>';
+        data.contacts.forEach(function (c) {
+          out += '<tr><td><strong>' + esc(c.name) + '</strong></td><td>' + esc(c.relation || c.role || "") + '</td><td>' + esc(c.phone || "") + '</td></tr>';
+        });
+        out += '</tbody></table></div></div>';
+      }
+    }
+
+    out += '<div class="xs muted" style="margin-top:14px;border-top:1px solid #CFC8B4;padding-top:6px">Downsizing Companion by FiledAwayCo &middot; Organization tool only (not legal, tax, or financial advice).</div>';
+    out += '</div>';
+    return out;
+  }
+
+  function renderPrint(data, stats) {
+    var rooms = getRoomList(data);
+    var html = "";
+    html += '<div class="card-strong no-print">';
+    html += '  <div class="card-hd">';
+    html += '    <div><div class="eyebrow">Live Printables (Letter &amp; A4)</div><h2 class="sec-title">Print clean sheets from your own entries</h2></div>';
+    html += '    <div class="btn-row">';
+    html += '      <div class="seg-ctrl" role="group" aria-label="Paper size">';
+    html += '        <button type="button" id="btnPaperLetter" aria-pressed="' + (meta.paperSize === "letter" ? "true" : "false") + '">US Letter</button>';
+    html += '        <button type="button" id="btnPaperA4" aria-pressed="' + (meta.paperSize === "a4" ? "true" : "false") + '">A4</button>';
+    html += '      </div>';
+    html += '      <button type="button" class="btn btn-accent" id="btnDoPrint">Print / Save PDF</button>';
+    html += '    </div>';
+    html += '  </div>';
+
+    html += '  <div class="chip-row" role="group" aria-label="Choose printable sheet">';
+    [
+      { id: "rooms", lbl: "Room-by-Room Sheets" },
+      { id: "family", lbl: "Family Claims Sheet" },
+      { id: "fits", lbl: "What-Fits Sheet" },
+      { id: "movingday", lbl: "Moving-Day Checklist" }
+    ].forEach(function (s) {
+      html += '    <button type="button" class="chip" data-ps="' + s.id + '" aria-pressed="' + (ui.printSheet === s.id ? "true" : "false") + '">' + esc(s.lbl) + '</button>';
+    });
+    html += '  </div>';
+
+    if (ui.printSheet === "rooms") {
+      html += '  <div class="btn-row"><label class="small muted" for="dcPrintRoomSel">Room filter:</label>';
+      html += '  <select id="dcPrintRoomSel" class="quick-dec"><option value="all"' + (ui.printRoomFilter === "all" ? " selected" : "") + '>All rooms</option>';
+      rooms.forEach(function (r) {
+        html += '<option value="' + esc(r) + '"' + (ui.printRoomFilter === r ? " selected" : "") + '>' + esc(r) + '</option>';
+      });
+      html += '  </select></div>';
+    }
+    html += '</div>';
+
+    // Live sheet
+    html += buildPrintableSheetHtml(data, stats);
+
+    // Bonus blank printable PDFs & CSV templates
+    html += '<div class="card no-print" style="margin-top:16px">';
+    html += '  <div class="eyebrow">Blank Printable PDFs &amp; Starter CSVs</div>';
+    html += '  <h3 class="card-title" style="margin-bottom:8px">Extra pen-and-paper packets (included)</h3>';
+    html += '  <div class="btn-row">';
+    html += '    <a class="btn btn-sm" href="bonus/Downsizing-Companion-Start-Here.pdf" download>Start Here (1-page PDF)</a>';
+    html += '    <a class="btn btn-sm" href="bonus/Room-by-Room-Sort-Sheet-Blank.pdf" download>Blank Room Sheets (PDF)</a>';
+    html += '    <a class="btn btn-sm" href="bonus/Family-Claims-Sheet-Blank.pdf" download>Blank Family Claims (PDF)</a>';
+    html += '    <a class="btn btn-sm" href="bonus/Moving-Day-Checklist-Blank.pdf" download>Blank Moving-Day Sheet (PDF)</a>';
+    html += '    <a class="btn btn-sm" href="bonus/Downsizing-Import-Template-Inventory.csv" download>Inventory CSV Template</a>';
+    html += '    <a class="btn btn-sm" href="bonus/Downsizing-Import-Template-Contacts.csv" download>Contacts CSV Template</a>';
+    html += '  </div>';
+    html += '</div>';
+
+    var sec = document.getElementById("v-print");
+    sec.innerHTML = html;
+
+    document.getElementById("btnPaperLetter").addEventListener("click", function () { meta.paperSize = "letter"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+    document.getElementById("btnPaperA4").addEventListener("click", function () { meta.paperSize = "a4"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+    document.getElementById("btnDoPrint").addEventListener("click", function () { window.print(); });
+    sec.querySelectorAll("[data-ps]").forEach(function (b) {
+      b.addEventListener("click", function () { ui.printSheet = b.getAttribute("data-ps"); renderActiveTab(); });
+    });
+    var rSel = document.getElementById("dcPrintRoomSel");
+    if (rSel) rSel.addEventListener("change", function () { ui.printRoomFilter = rSel.value; renderActiveTab(); });
+  }
+
+  /* ========================================================================
+     RENDER: HELP (GUIDE, COMFORT, BACKUP/RESTORE, DISCLAIMERS, AI, SOURCES)
+     ======================================================================== */
+  function renderHelp() {
+    var html = "";
+    html += '<div class="card-strong">';
+    html += '  <div class="eyebrow">Calm Guide &amp; Settings</div>';
+    html += '  <h2 class="sec-title" style="margin-bottom:8px">How to use Downsizing Companion</h2>';
+    html += '  <p class="small">Leaving a long-held home is emotional work, not just packing. Work in <strong>short sittings (20 to 30 minutes)</strong>, start with one easy closet or table, and let the <strong>What Fits</strong> measurements carry the heavy decisions about big furniture.</p>';
+    html += '  <p class="small" style="margin-bottom:0"><strong>Your privacy:</strong> Every entry stays in this browser on your device. There is no account, no cloud server, and nothing is sent anywhere. Download a backup file below whenever you want a spare copy or want to move your plan to another computer or tablet.</p>';
+    html += '</div>';
+
+    // Comfort & Text Size + Backup & Restore
+    html += '<div class="two-col">';
+    html += '<div class="card">';
+    html += '  <div class="eyebrow">Reading Comfort</div>';
+    html += '  <h3 class="card-title" style="margin-bottom:8px">Text size</h3>';
+    html += '  <p class="small muted">Choose standard 16 px or larger 18 px reading type across every screen.</p>';
+    html += '  <div class="seg-ctrl" role="group" aria-label="Text size setting">';
+    html += '    <button type="button" id="btnHelpTxtNorm" aria-pressed="' + (meta.textSize === "normal" ? "true" : "false") + '">Standard (16px)</button>';
+    html += '    <button type="button" id="btnHelpTxtLarge" aria-pressed="' + (meta.textSize === "large" ? "true" : "false") + '">Large (18px)</button>';
+    html += '  </div>';
+    html += '</div>';
+
+    html += '<div class="card">';
+    html += '  <div class="eyebrow">Backup &amp; Restore</div>';
+    html += '  <h3 class="card-title" style="margin-bottom:8px">Keep a copy of your own move</h3>';
+    html += '  <p class="small muted">Exports only <strong>your own entries</strong> (never the sample). Restoring replaces your own entries and gives you an Undo option.</p>';
+    html += '  <div class="btn-row">';
+    html += '    <button type="button" class="btn btn-primary" id="btnBackupExport">Download backup (.json)</button>';
+    html += '    <label class="btn btn-soft" for="dcRestoreInput">Restore backup (.json)</label>';
+    html += '    <input type="file" id="dcRestoreInput" accept=".json,application/json" class="sr">';
+    html += '  </div>';
+    if (undoSnapshot) {
+      html += '  <div style="margin-top:10px"><button type="button" class="btn btn-sm" id="btnHelpUndo">Undo last change (' + esc(undoLabel) + ')</button></div>';
+    }
+    html += '  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--ar-hairline-soft)">';
+    if (!ui.confirmClearOwn) {
+      html += '    <button type="button" class="btn btn-danger btn-sm" id="btnAskClearOwn">Erase all of my own data</button>';
+    } else {
+      html += '    <p class="small" style="color:var(--alert-ink);font-weight:700">Erase all of your own move entries from this device?</p>';
+      html += '    <div class="btn-row"><button type="button" class="btn btn-danger btn-sm" id="btnConfirmClearOwn">Yes, erase my data</button><button type="button" class="btn btn-sm" id="btnCancelClearOwn">Cancel</button></div>';
+    }
+    html += '  </div>';
+    html += '</div>';
+    html += '</div>';
+
+    // Important Notice + AI Disclosure
+    html += '<div class="card">';
+    html += '  <div class="eyebrow">Important Notice &amp; About</div>';
+    html += '  <h3 class="card-title" style="margin-bottom:8px">What this tool is &mdash; and is not</h3>';
+    html += '  <p class="small"><strong>Tool, not tax, legal, estate, or financial advice:</strong> Downsizing Companion helps you organize rooms, family wishes, measurements, sales you enter, and where your donation receipts are kept. It is not legal, tax, appraisal, estate, or financial advice, and it makes no promises about resale prices or charitable tax deductions. Consult a qualified attorney, CPA, or tax professional for legal or tax decisions.</p>';
+    html += '  <p class="small"><strong>About how this was made:</strong> This app was designed and built with help from AI tools and checked by a person.</p>';
+    html += '  <p class="small muted" style="margin-bottom:0"><strong>Sample data note:</strong> The built-in sample move (Arthur &amp; Helen Brooks) uses fictional names, dimensions, and dollar figures purely to demonstrate how the screens connect. Your own entries stay separate from the sample.</p>';
+    html += '</div>';
+
+    // Official Sources (all opened & verified live 2026-12-06)
+    html += '<div class="card">';
+    html += '  <div class="eyebrow">Official Sources (Checked 2026-12-06)</div>';
+    html += '  <h3 class="card-title" style="margin-bottom:8px">Verified government reference pages</h3>';
+    html += '  <ul class="small" style="margin:0;padding-left:20px;line-height:1.7">';
+    html += '    <li><strong>IRS Charitable Contribution Deductions:</strong> <a href="https://www.irs.gov/charities-non-profits/charitable-organizations/charitable-contribution-deductions" target="_blank" rel="noopener">irs.gov/charities-non-profits/charitable-organizations/charitable-contribution-deductions</a> (checked 2026-12-06)</li>';
+    html += '    <li><strong>IRS Publication 526 (2025), Charitable Contributions:</strong> <a href="https://www.irs.gov/publications/p526" target="_blank" rel="noopener">irs.gov/publications/p526</a> (checked 2026-12-06)</li>';
+    html += '    <li><strong>IRS Publication 561 (12/2025), Determining the Value of Donated Property:</strong> <a href="https://www.irs.gov/publications/p561" target="_blank" rel="noopener">irs.gov/publications/p561</a> (checked 2026-12-06)</li>';
+    html += '    <li><strong>IRS About Form 8283, Noncash Charitable Contributions:</strong> <a href="https://www.irs.gov/forms-pubs/about-form-8283" target="_blank" rel="noopener">irs.gov/forms-pubs/about-form-8283</a> (checked 2026-12-06)</li>';
+    html += '    <li><strong>USPS Standard Forward Mail &amp; Change of Address:</strong> <a href="https://www.usps.com/manage/forward.htm" target="_blank" rel="noopener">usps.com/manage/forward.htm</a> (checked 2026-12-06)</li>';
+    html += '  </ul>';
+    html += '</div>';
+
+    var sec = document.getElementById("v-help");
+    sec.innerHTML = html;
+
+    document.getElementById("btnHelpTxtNorm").addEventListener("click", function () { meta.textSize = "normal"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+    document.getElementById("btnHelpTxtLarge").addEventListener("click", function () { meta.textSize = "large"; saveMeta(); applySettingsToDom(); renderActiveTab(); });
+    document.getElementById("btnBackupExport").addEventListener("click", exportBackupFile);
+    document.getElementById("dcRestoreInput").addEventListener("change", handleBackupRestore);
+    var hUndo = document.getElementById("btnHelpUndo");
+    if (hUndo) hUndo.addEventListener("click", performUndo);
+    var askC = document.getElementById("btnAskClearOwn");
+    if (askC) askC.addEventListener("click", function () { ui.confirmClearOwn = true; renderActiveTab(); });
+    var canC = document.getElementById("btnCancelClearOwn");
+    if (canC) canC.addEventListener("click", function () { ui.confirmClearOwn = false; renderActiveTab(); });
+    var confC = document.getElementById("btnConfirmClearOwn");
+    if (confC) confC.addEventListener("click", function () {
+      pushUndo("erase my data");
+      ownData = buildEmptyOwnData();
+      ui.confirmClearOwn = false;
+      meta.mode = "own";
+      meta.hasVisitedOwn = true;
+      saveMeta();
+      saveOwn();
+      renderAll();
+      showToast("Your own data was cleared.", "Undo", performUndo);
+    });
+  }
+
+  function exportBackupFile() {
+    var payload = {
+      app: "Downsizing Companion",
+      brand: "FiledAwayCo",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      ownData: ownData
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var day = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = "downsizing-companion-backup-" + day + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast("Backup downloaded (" + ownData.items.length + " items, " + ownData.contacts.length + " contacts).");
+  }
+
+  function handleBackupRestore(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result || ""));
+        var src = parsed.ownData || parsed;
+        if (!src || !Array.isArray(src.items) || !Array.isArray(src.contacts)) {
+          showToast("That file does not look like a Downsizing Companion backup.");
+          return;
+        }
+        pushUndo("backup restore");
+        ownData = {
+          profile: Object.assign(buildEmptyOwnData().profile, src.profile || {}),
+          newRooms: Array.isArray(src.newRooms) ? src.newRooms : [],
+          items: src.items,
+          contacts: src.contacts,
+          tasks: Array.isArray(src.tasks) ? src.tasks : buildEmptyOwnData().tasks
+        };
+        meta.mode = "own";
+        meta.hasVisitedOwn = true;
+        saveMeta();
+        saveOwn();
+        renderAll();
+        showToast("Restored " + ownData.items.length + " items & " + ownData.contacts.length + " contacts.", "Undo", performUndo);
+      } catch (e) {
+        showToast("Could not read that JSON backup file.");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  /* ========================================================================
+     MODALS (Mounted inside #faa — NEVER directly on body)
+     ======================================================================== */
+  var modalEl = document.getElementById("dcModal");
+  var modalBox = document.getElementById("dcModalBox");
+
+  function openModal(innerHtml) {
+    modalBox.innerHTML = innerHtml;
+    modalEl.hidden = false;
+    var first = modalBox.querySelector("input, select, textarea, button");
+    if (first) setTimeout(function () { first.focus(); }, 10);
+  }
+
+  function closeModal() {
+    modalEl.hidden = true;
+    modalBox.innerHTML = "";
+  }
+
+  modalEl.addEventListener("pointerdown", function (e) {
+    if (e.isTrusted && e.target === modalEl) closeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !modalEl.hidden) closeModal();
+  });
+
+  /* ---- Edit Move Profile Modal ---- */
+  function openProfileModal() {
+    var p = getData().profile;
+    var isSample = meta.mode === "sample";
+    openModal(
+      '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">Move details</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>' +
+      (isSample ? '<div class="banner info"><div class="small">Saving here switches to <strong>Your Move</strong> so the sample stays clean.</div></div>' : '') +
+      '<form id="fProfile">' +
+      '  <div class="field"><label for="pfTitle">Move name</label><input id="pfTitle" class="in-ctrl" required value="' + esc(p.title) + '" placeholder="e.g., Mom\'s Oak Street Move"></div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="pfFrom">Moving from</label><input id="pfFrom" class="in-ctrl" value="' + esc(p.fromHome) + '" placeholder="e.g., 4-bed house"></div>' +
+      '    <div class="field"><label for="pfTo">Moving to</label><input id="pfTo" class="in-ctrl" value="' + esc(p.toHome) + '" placeholder="e.g., 2-bed condo"></div>' +
+      '  </div>' +
+      '  <div class="form-grid-3">' +
+      '    <div class="field"><label for="pfWk">Current week</label><select id="pfWk" class="in-ctrl">' +
+            WEEK_TITLES.map(function (w) { return '<option value="' + w.wk + '"' + (Number(p.currentWeek) === w.wk ? ' selected' : '') + '>' + esc(w.label) + '</option>'; }).join("") +
+      '    </select></div>' +
+      '    <div class="field"><label for="pfDate">Target move date</label><input id="pfDate" type="date" class="in-ctrl" value="' + esc(p.moveDate) + '"></div>' +
+      '    <div class="field"><label for="pfMins">Short sitting (min)</label><input id="pfMins" type="number" min="10" max="90" class="in-ctrl" value="' + esc(p.sittingMins || 25) + '"></div>' +
+      '  </div>' +
+      '  <div class="btn-row"><button type="submit" class="btn btn-primary">Save move details</button><button type="button" class="btn" id="mCancel">Cancel</button></div>' +
+      '</form>'
+    );
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("fProfile").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = ensureOwnForWrite("Saved move details to Your Move (sample stays separate).");
+      d.profile.title = document.getElementById("pfTitle").value.trim() || "My Move";
+      d.profile.fromHome = document.getElementById("pfFrom").value.trim();
+      d.profile.toHome = document.getElementById("pfTo").value.trim();
+      d.profile.currentWeek = Number(document.getElementById("pfWk").value) || 1;
+      d.profile.moveDate = document.getElementById("pfDate").value;
+      d.profile.sittingMins = Number(document.getElementById("pfMins").value) || 25;
+      closeModal();
+      commitWrite();
+    });
+  }
+
+  /* ---- Add / Edit Inventory Item Modal ---- */
+  function openItemModal(itemId, presetDec) {
+    var data = getData();
+    var existing = null;
+    if (itemId) {
+      for (var i = 0; i < data.items.length; i++) {
+        if (data.items[i].id === itemId) { existing = data.items[i]; break; }
+      }
+    }
+    var it = existing ? clone(existing) : {
+      id: "", name: "", room: DEFAULT_OLD_ROOMS[0], decision: presetDec || "undecided",
+      boxNo: "", widthIn: "", depthIn: "", heightIn: "", newRoomId: "",
+      claimers: [], assignedTo: "", claimResolved: false,
+      saleStatus: presetDec === "sell" ? "to_list" : "none", askPrice: "", soldPrice: "", saleChannel: "", soldDate: "",
+      donateOrg: "", donateDate: "", receiptStatus: presetDec === "donate" ? "need" : "none", receiptLoc: "",
+      notes: ""
+    };
+    var rooms = getRoomList(data);
+    var newRooms = data.newRooms || [];
+    var isSample = meta.mode === "sample";
+
+    openModal(
+      '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">' + (existing ? "Edit item" : "Add an item") + '</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>' +
+      (isSample && !existing ? '<div class="banner info"><div class="small">Adding a new item switches to <strong>Your Move</strong> so your own entries stay separate from the sample.</div></div>' : '') +
+      '<form id="fItem">' +
+      '  <div class="field"><label for="itName">Item name</label><input id="itName" class="in-ctrl" required value="' + esc(it.name) + '" placeholder="e.g., Oak dining table or box of winter coats"></div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itRoom">Current room</label><input id="itRoom" list="dcRoomDatalist" class="in-ctrl" value="' + esc(it.room) + '"><datalist id="dcRoomDatalist">' + rooms.map(function (r) { return '<option value="' + esc(r) + '">'; }).join("") + '</datalist></div>' +
+      '    <div class="field"><label for="itDec">Decision</label><select id="itDec" class="in-ctrl">' +
+            DECISIONS.map(function (d) { return '<option value="' + d.id + '"' + (it.decision === d.id ? ' selected' : '') + '>' + esc(d.label) + '</option>'; }).join("") +
+      '    </select></div>' +
+      '  </div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itBox">Box # (optional)</label><input id="itBox" class="in-ctrl" value="' + esc(it.boxNo) + '" placeholder="e.g., K-04"></div>' +
+      '    <div class="field"><label for="itNewRm">New room (for What Fits)</label><select id="itNewRm" class="in-ctrl"><option value="">Not placed yet</option>' +
+            newRooms.map(function (r) { return '<option value="' + esc(r.id) + '"' + (it.newRoomId === r.id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join("") +
+      '    </select></div>' +
+      '  </div>' +
+      '  <div class="form-grid-3">' +
+      '    <div class="field"><label for="itW">Width (in)</label><input id="itW" type="number" step="0.5" min="0" class="in-ctrl" value="' + esc(it.widthIn || "") + '"></div>' +
+      '    <div class="field"><label for="itD">Depth (in)</label><input id="itD" type="number" step="0.5" min="0" class="in-ctrl" value="' + esc(it.depthIn || "") + '"></div>' +
+      '    <div class="field"><label for="itH">Height (in)</label><input id="itH" type="number" step="0.5" min="0" class="in-ctrl" value="' + esc(it.heightIn || "") + '"></div>' +
+      '  </div>' +
+      '  <div class="field"><label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input id="itDis" type="checkbox" style="width:20px;height:20px"' + (it.disassembles ? ' checked' : '') + '> <span>Disassembles / legs come off or rolls flat to clear doorways</span></label></div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itClaimers">Family claims (comma-separated)</label><input id="itClaimers" class="in-ctrl" value="' + esc((it.claimers || []).join(", ")) + '" placeholder="e.g., Claire Brooks, David Brooks"></div>' +
+      '    <div class="field"><label for="itAssigned">Assigned to (once agreed)</label><input id="itAssigned" class="in-ctrl" value="' + esc(it.assignedTo || "") + '" placeholder="Leave blank if still open"></div>' +
+      '  </div>' +
+      '  <div class="form-grid-3">' +
+      '    <div class="field"><label for="itSaleSt">Sale status</label><select id="itSaleSt" class="in-ctrl">' +
+            [["none","Not for sale"],["to_list","To list"],["listed","Listed"],["sold","Sold"]].map(function (o) { return '<option value="' + o[0] + '"' + (it.saleStatus === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join("") +
+      '    </select></div>' +
+      '    <div class="field"><label for="itAsk">Asking ($)</label><input id="itAsk" type="number" step="0.01" min="0" class="in-ctrl" value="' + esc(it.askPrice || "") + '"></div>' +
+      '    <div class="field"><label for="itSold">Sold ($)</label><input id="itSold" type="number" step="0.01" min="0" class="in-ctrl" value="' + esc(it.soldPrice || "") + '"></div>' +
+      '  </div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itChannel">Buyer / sale channel</label><input id="itChannel" class="in-ctrl" value="' + esc(it.saleChannel || "") + '" placeholder="e.g., Neighbor, consignment"></div>' +
+      '    <div class="field"><label for="itSoldDate">Date sold</label><input id="itSoldDate" type="date" class="in-ctrl" value="' + esc(it.soldDate || "") + '"></div>' +
+      '  </div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itDonOrg">Donation charity</label><input id="itDonOrg" class="in-ctrl" value="' + esc(it.donateOrg || "") + '" placeholder="e.g., Habitat ReStore"></div>' +
+      '    <div class="field"><label for="itRecSt">Donation receipt</label><select id="itRecSt" class="in-ctrl">' +
+            [["none","Not applicable"],["need","Need receipt"],["have","Have receipt"]].map(function (o) { return '<option value="' + o[0] + '"' + (it.receiptStatus === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join("") +
+      '    </select></div>' +
+      '  </div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="itRecLoc">Where receipt is kept</label><input id="itRecLoc" class="in-ctrl" value="' + esc(it.receiptLoc || "") + '" placeholder="e.g., Blue Move Folder, pocket 2"></div>' +
+      '    <div class="field"><label for="itDonDate">Donation date</label><input id="itDonDate" type="date" class="in-ctrl" value="' + esc(it.donateDate || "") + '"></div>' +
+      '  </div>' +
+      '  <div class="field"><label for="itNotes">Notes</label><textarea id="itNotes" class="in-ctrl" placeholder="Condition, memories, pickup notes...">' + esc(it.notes || "") + '</textarea></div>' +
+      '  <div class="btn-row">' +
+      '    <button type="submit" class="btn btn-primary">Save item</button>' +
+      '    <button type="button" class="btn" id="mCancel">Cancel</button>' +
+           (existing ? '<button type="button" class="btn btn-danger" id="mDelete">Delete item</button>' : '') +
+      '  </div>' +
+      '</form>'
+    );
+
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    var delBtn = document.getElementById("mDelete");
+    if (delBtn) delBtn.addEventListener("click", function () {
+      var list = getData().items;
+      for (var k = 0; k < list.length; k++) {
+        if (list[k].id === existing.id) { list.splice(k, 1); break; }
+      }
+      closeModal();
+      commitWrite();
+      showToast("Deleted item.");
+    });
+
+    document.getElementById("fItem").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var claimers = document.getElementById("itClaimers").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+      var assigned = document.getElementById("itAssigned").value.trim();
+      var dec = document.getElementById("itDec").value;
+      var saleSt = document.getElementById("itSaleSt").value;
+      if (dec === "sell" && saleSt === "none") saleSt = "to_list";
+      var recSt = document.getElementById("itRecSt").value;
+      if (dec === "donate" && recSt === "none") recSt = "need";
+
+      var rec = {
+        id: existing ? existing.id : uid("it"),
+        name: document.getElementById("itName").value.trim(),
+        room: document.getElementById("itRoom").value.trim() || "Living Room",
+        decision: dec,
+        boxNo: document.getElementById("itBox").value.trim(),
+        widthIn: Number(document.getElementById("itW").value) || 0,
+        depthIn: Number(document.getElementById("itD").value) || 0,
+        heightIn: Number(document.getElementById("itH").value) || 0,
+        disassembles: !!document.getElementById("itDis").checked,
+        newRoomId: document.getElementById("itNewRm").value,
+        claimers: claimers,
+        assignedTo: assigned,
+        claimResolved: !!assigned,
+        saleStatus: saleSt,
+        askPrice: roundCents(document.getElementById("itAsk").value),
+        soldPrice: roundCents(document.getElementById("itSold").value),
+        saleChannel: document.getElementById("itChannel").value.trim(),
+        soldDate: document.getElementById("itSoldDate").value,
+        donateOrg: document.getElementById("itDonOrg").value.trim(),
+        donateDate: document.getElementById("itDonDate").value,
+        receiptStatus: recSt,
+        receiptLoc: document.getElementById("itRecLoc").value.trim(),
+        notes: document.getElementById("itNotes").value.trim()
+      };
+
+      var target = existing ? getData() : ensureOwnForWrite("Added to Your Move (sample stays separate).");
+      if (existing) {
+        for (var j = 0; j < target.items.length; j++) {
+          if (target.items[j].id === existing.id) { target.items[j] = rec; break; }
+        }
+      } else {
+        target.items.unshift(rec);
+      }
+      closeModal();
+      commitWrite();
+    });
+  }
+
+  /* ---- Add / Edit New Room Modal ---- */
+  function openRoomModal(roomId) {
+    var data = getData();
+    var existing = null;
+    if (roomId) {
+      for (var i = 0; i < data.newRooms.length; i++) {
+        if (data.newRooms[i].id === roomId) { existing = data.newRooms[i]; break; }
+      }
+    }
+    var r = existing ? clone(existing) : { id: "", name: "", lengthFt: 14, widthFt: 12, doorwayIn: 32, notes: "" };
+    openModal(
+      '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">' + (existing ? "Edit new room" : "Add a new room") + '</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>' +
+      '<form id="fRoom">' +
+      '  <div class="field"><label for="rmName">Room name in new home</label><input id="rmName" class="in-ctrl" required value="' + esc(r.name) + '" placeholder="e.g., Condo Living Room"></div>' +
+      '  <div class="form-grid-3">' +
+      '    <div class="field"><label for="rmL">Length (ft)</label><input id="rmL" type="number" step="0.5" min="4" required class="in-ctrl" value="' + esc(r.lengthFt) + '"></div>' +
+      '    <div class="field"><label for="rmW">Width (ft)</label><input id="rmW" type="number" step="0.5" min="4" required class="in-ctrl" value="' + esc(r.widthFt) + '"></div>' +
+      '    <div class="field"><label for="rmDoor">Doorway (in)</label><input id="rmDoor" type="number" step="0.5" min="20" required class="in-ctrl" value="' + esc(r.doorwayIn) + '"></div>' +
+      '  </div>' +
+      '  <div class="field"><label for="rmNotes">Notes (elevator, closet, windows)</label><textarea id="rmNotes" class="in-ctrl">' + esc(r.notes) + '</textarea></div>' +
+      '  <div class="btn-row">' +
+      '    <button type="submit" class="btn btn-primary">Save room</button>' +
+      '    <button type="button" class="btn" id="mCancel">Cancel</button>' +
+           (existing ? '<button type="button" class="btn btn-danger" id="mDelete">Delete room</button>' : '') +
+      '  </div>' +
+      '</form>'
+    );
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    var del = document.getElementById("mDelete");
+    if (del) del.addEventListener("click", function () {
+      var target = getData();
+      target.newRooms = target.newRooms.filter(function (x) { return x.id !== existing.id; });
+      closeModal();
+      commitWrite();
+    });
+    document.getElementById("fRoom").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var rec = {
+        id: existing ? existing.id : uid("nr"),
+        name: document.getElementById("rmName").value.trim(),
+        lengthFt: Number(document.getElementById("rmL").value) || 12,
+        widthFt: Number(document.getElementById("rmW").value) || 10,
+        doorwayIn: Number(document.getElementById("rmDoor").value) || 32,
+        notes: document.getElementById("rmNotes").value.trim()
+      };
+      var target = existing ? getData() : ensureOwnForWrite("Added new room to Your Move.");
+      if (existing) {
+        for (var j = 0; j < target.newRooms.length; j++) {
+          if (target.newRooms[j].id === existing.id) { target.newRooms[j] = rec; break; }
+        }
+      } else {
+        target.newRooms.push(rec);
+      }
+      closeModal();
+      commitWrite();
+    });
+  }
+
+  /* ---- Add / Edit Contact Modal ---- */
+  function openContactModal(contactId) {
+    var data = getData();
+    var existing = null;
+    if (contactId) {
+      for (var i = 0; i < data.contacts.length; i++) {
+        if (data.contacts[i].id === contactId) { existing = data.contacts[i]; break; }
+      }
+    }
+    var c = existing ? clone(existing) : { id: "", name: "", relation: "", phone: "", email: "", address: "", role: "" };
+    openModal(
+      '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">' + (existing ? "Edit contact" : "Add family or move contact") + '</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>' +
+      '<form id="fContact">' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="cName">Full name</label><input id="cName" class="in-ctrl" required value="' + esc(c.name) + '"></div>' +
+      '    <div class="field"><label for="cRel">Relationship / title</label><input id="cRel" class="in-ctrl" value="' + esc(c.relation) + '" placeholder="e.g., Daughter, Mover"></div>' +
+      '  </div>' +
+      '  <div class="form-grid-2">' +
+      '    <div class="field"><label for="cPhone">Phone</label><input id="cPhone" class="in-ctrl" value="' + esc(c.phone) + '"></div>' +
+      '    <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" class="in-ctrl" value="' + esc(c.email) + '"></div>' +
+      '  </div>' +
+      '  <div class="field"><label for="cAddr">Address</label><input id="cAddr" class="in-ctrl" value="' + esc(c.address) + '"></div>' +
+      '  <div class="field"><label for="cRole">How they are helping / notes</label><textarea id="cRole" class="in-ctrl">' + esc(c.role) + '</textarea></div>' +
+      '  <div class="btn-row">' +
+      '    <button type="submit" class="btn btn-primary">Save contact</button>' +
+      '    <button type="button" class="btn" id="mCancel">Cancel</button>' +
+           (existing ? '<button type="button" class="btn btn-danger" id="mDelete">Delete contact</button>' : '') +
+      '  </div>' +
+      '</form>'
+    );
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    var del = document.getElementById("mDelete");
+    if (del) del.addEventListener("click", function () {
+      var target = getData();
+      target.contacts = target.contacts.filter(function (x) { return x.id !== existing.id; });
+      closeModal();
+      commitWrite();
+    });
+    document.getElementById("fContact").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var rec = {
+        id: existing ? existing.id : uid("c"),
+        name: document.getElementById("cName").value.trim(),
+        relation: document.getElementById("cRel").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        email: document.getElementById("cEmail").value.trim(),
+        address: document.getElementById("cAddr").value.trim(),
+        role: document.getElementById("cRole").value.trim()
+      };
+      var target = existing ? getData() : ensureOwnForWrite("Added contact to Your Move.");
+      if (existing) {
+        for (var j = 0; j < target.contacts.length; j++) {
+          if (target.contacts[j].id === existing.id) { target.contacts[j] = rec; break; }
+        }
+      } else {
+        target.contacts.push(rec);
+      }
+      closeModal();
+      commitWrite();
+    });
+  }
+
+  /* ---- Add / Edit Timeline Task Modal ---- */
+  function openTaskModal(taskId, presetWk) {
+    var data = getData();
+    var existing = null;
+    if (taskId) {
+      for (var i = 0; i < data.tasks.length; i++) {
+        if (data.tasks[i].id === taskId) { existing = data.tasks[i]; break; }
+      }
+    }
+    var t = existing ? clone(existing) : { id: "", week: presetWk || 1, title: "", mins: 25, owner: "", done: false, notes: "" };
+    openModal(
+      '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">' + (existing ? "Edit task" : "Add timeline task") + '</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>' +
+      '<form id="fTask">' +
+      '  <div class="field"><label for="tTitle">Task</label><input id="tTitle" class="in-ctrl" required value="' + esc(t.title) + '"></div>' +
+      '  <div class="form-grid-3">' +
+      '    <div class="field"><label for="tWk">Week</label><select id="tWk" class="in-ctrl">' +
+            WEEK_TITLES.map(function (w) { return '<option value="' + w.wk + '"' + (Number(t.week) === w.wk ? ' selected' : '') + '>' + esc(w.label) + '</option>'; }).join("") +
+      '    </select></div>' +
+      '    <div class="field"><label for="tMins">Sitting (min)</label><input id="tMins" type="number" min="5" max="120" class="in-ctrl" value="' + esc(t.mins || 20) + '"></div>' +
+      '    <div class="field"><label for="tOwner">Helper / person</label><input id="tOwner" class="in-ctrl" value="' + esc(t.owner || "") + '"></div>' +
+      '  </div>' +
+      '  <div class="field"><label for="tNotes">Notes</label><textarea id="tNotes" class="in-ctrl">' + esc(t.notes || "") + '</textarea></div>' +
+      '  <div class="btn-row">' +
+      '    <button type="submit" class="btn btn-primary">Save task</button>' +
+      '    <button type="button" class="btn" id="mCancel">Cancel</button>' +
+           (existing ? '<button type="button" class="btn btn-danger" id="mDelete">Delete task</button>' : '') +
+      '  </div>' +
+      '</form>'
+    );
+    document.getElementById("mClose").addEventListener("click", closeModal);
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    var del = document.getElementById("mDelete");
+    if (del) del.addEventListener("click", function () {
+      var target = getData();
+      target.tasks = target.tasks.filter(function (x) { return x.id !== existing.id; });
+      closeModal();
+      commitWrite();
+    });
+    document.getElementById("fTask").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var rec = {
+        id: existing ? existing.id : uid("t"),
+        week: Number(document.getElementById("tWk").value) || 1,
+        title: document.getElementById("tTitle").value.trim(),
+        mins: Number(document.getElementById("tMins").value) || 20,
+        owner: document.getElementById("tOwner").value.trim(),
+        done: existing ? !!existing.done : false,
+        notes: document.getElementById("tNotes").value.trim()
+      };
+      var target = existing ? getData() : ensureOwnForWrite("Added task to Your Move.");
+      if (existing) {
+        for (var j = 0; j < target.tasks.length; j++) {
+          if (target.tasks[j].id === existing.id) { target.tasks[j] = rec; break; }
+        }
+      } else {
+        target.tasks.push(rec);
+      }
+      closeModal();
+      commitWrite();
+    });
+  }
+
+  /* ========================================================================
+     IMPORT MODAL: INVENTORY CSV (GENERIC MAPPER) + GOOGLE CSV / VCARD CONTACTS
+     ======================================================================== */
+  function parseCsv(text) {
+    var rows = [];
+    var row = [];
+    var cell = "";
+    var inQ = false;
+    var s = String(text || "").replace(/^\uFEFF/, "");
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell.trim()); cell = ""; }
+        else if (ch === '\r') { /* ignore */ }
+        else if (ch === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ""; }
+        else cell += ch;
+      }
+    }
+    row.push(cell.trim());
+    if (row.some(Boolean)) rows.push(row);
+    return rows;
+  }
+
+  function parseVcard(text) {
+    // Unfold folded RFC 6350/2426 lines (CRLF or LF followed by space/tab)
+    var unfolded = String(text || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").replace(/\r/g, "\n");
+    var blocks = unfolded.split(/BEGIN:VCARD/i).slice(1);
+    var out = [];
+    blocks.forEach(function (blk) {
+      var lines = blk.split("\n");
+      var c = { name: "", relation: "", phone: "", email: "", address: "", role: "" };
+      var nParts = null;
+      lines.forEach(function (ln) {
+        var idx = ln.indexOf(":");
+        if (idx === -1) return;
+        var key = ln.slice(0, idx).toUpperCase();
+        var val = ln.slice(idx + 1).trim().replace(/\\n/gi, " ").replace(/\\,/g, ",").replace(/\\;/g, ";");
+        if (!val) return;
+        if (key === "FN" || key.indexOf("FN;") === 0) c.name = val;
+        else if (key === "N" || key.indexOf("N;") === 0) nParts = val.split(";");
+        else if ((key === "TEL" || key.indexOf("TEL;") === 0) && !c.phone) c.phone = val;
+        else if ((key === "EMAIL" || key.indexOf("EMAIL;") === 0) && !c.email) c.email = val;
+        else if ((key === "ADR" || key.indexOf("ADR;") === 0) && !c.address) {
+          c.address = val.split(";").filter(Boolean).join(", ");
+        }
+        else if (key.indexOf("RELATED") !== -1 && !c.relation) c.relation = val;
+        else if ((key === "TITLE" || key === "ROLE" || key === "ORG") && !c.relation) c.relation = val.replace(/;/g, " ");
+        else if (key === "NOTE" || key.indexOf("NOTE;") === 0) c.role = c.role ? (c.role + "; " + val) : val;
+      });
+      if (!c.name && nParts) c.name = [nParts[1], nParts[0]].filter(Boolean).join(" ").trim();
+      if (c.name) out.push(c);
+    });
+    return out;
+  }
+
+  function normalizeDecision(raw) {
+    var v = String(raw || "").toLowerCase().trim();
+    if (/keep|bring|pack|stay/.test(v)) return "keep";
+    if (/fam|give|heir|gift|daughter|son|child/.test(v)) return "family";
+    if (/sell|sold|sale|list|consign/.test(v)) return "sell";
+    if (/donat|charity|restore|goodwill|shelter/.test(v)) return "donate";
+    if (/discard|toss|trash|shred|recycle|haz/.test(v)) return "discard";
+    return "undecided";
+  }
+
+  function guessColumn(headers, patterns) {
+    for (var p = 0; p < patterns.length; p++) {
+      for (var i = 0; i < headers.length; i++) {
+        if (patterns[p].test(headers[i])) return i;
+      }
+    }
+    return -1;
+  }
+
+  function openImportModal(defaultKind) {
+    var imp = {
+      kind: defaultKind === "contacts" ? "contacts" : "inventory",
+      fileName: "",
+      isVcard: false,
+      headers: [],
+      rows: [],
+      vcards: [],
+      map: {}
+    };
+
+    var INV_FIELDS = [
+      { key: "name", label: "Item name (required)", pats: [/^item$/i, /item.?name/i, /^name$/i, /piece|object|title|description/i] },
+      { key: "room", label: "Current room", pats: [/^room$/i, /location|area|space/i] },
+      { key: "decision", label: "Decision (Keep/Family/Sell/Donate/Discard)", pats: [/decision|action|status|disposition|bucket|sort/i] },
+      { key: "boxNo", label: "Box #", pats: [/box|crate|carton|bin/i] },
+      { key: "widthIn", label: "Width (in)", pats: [/width|\bw\b/i] },
+      { key: "depthIn", label: "Depth (in)", pats: [/depth|\bd\b|length/i] },
+      { key: "heightIn", label: "Height (in)", pats: [/height|\bh\b/i] },
+      { key: "claimers", label: "Family claims", pats: [/claim|family|who.?wants|recipient|heir/i] },
+      { key: "askPrice", label: "Asking price ($)", pats: [/ask|list.?price|est.?price|price/i] },
+      { key: "soldPrice", label: "Sold amount ($)", pats: [/sold.?price|sold.?amount|actual|received/i] },
+      { key: "donateOrg", label: "Donation charity", pats: [/donat|charity|org/i] },
+      { key: "receiptLoc", label: "Receipt location", pats: [/receipt/i] },
+      { key: "notes", label: "Notes", pats: [/note|comment|detail|condition/i] }
+    ];
+
+    var CON_FIELDS = [
+      { key: "name", label: "Full name (or First Name)", pats: [/^name$/i, /full.?name/i, /^first.?name$/i, /^given.?name$/i] },
+      { key: "lastName", label: "Last name (Google CSV)", pats: [/^last.?name$/i, /^family.?name$/i, /surname/i] },
+      { key: "relation", label: "Relationship / Group", pats: [/relation|group.?membership|role|title|organization/i] },
+      { key: "phone", label: "Phone", pats: [/phone.*value/i, /^(?!.*type).*(phone|mobile|tel)/i] },
+      { key: "email", label: "Email", pats: [/e-?mail.*value/i, /^(?!.*type).*(email|e-?mail)/i] },
+      { key: "address", label: "Address", pats: [/address.*formatted/i, /^(?!.*type).*(address|city|street)/i] },
+      { key: "role", label: "Notes / Helper role", pats: [/note|help|comment/i] }
+    ];
+
+    function renderImpBody() {
+      var isInv = imp.kind === "inventory";
+      var fields = isInv ? INV_FIELDS : CON_FIELDS;
+      var h = "";
+      h += '<div class="modal-hd"><h2 class="modal-title" id="dcModalTitle">Import into Your Move</h2><button type="button" class="btn btn-sm" id="mClose">Close</button></div>';
+      h += '<div class="btn-row" style="margin-bottom:12px">';
+      h += '  <div class="seg-ctrl" role="group" aria-label="Import type">';
+      h += '    <button type="button" id="impKindInv" aria-pressed="' + (isInv ? "true" : "false") + '">Inventory CSV</button>';
+      h += '    <button type="button" id="impKindCon" aria-pressed="' + (!isInv ? "true" : "false") + '">Family Contacts (Google CSV / vCard)</button>';
+      h += '  </div>';
+      h += '</div>';
+
+      h += '<div class="card-tint" style="margin-bottom:12px">';
+      h += '  <div class="field" style="margin-bottom:8px">';
+      h += '    <label for="dcImpFile">' + (isInv ? "Step 1: Choose an inventory CSV file" : "Step 1: Choose a Google Contacts CSV or Apple vCard (.vcf)") + '</label>';
+      h += '    <input type="file" id="dcImpFile" class="in-ctrl" accept="' + (isInv ? ".csv,text/csv" : ".csv,.vcf,text/csv,text/vcard") + '">';
+      h += '    <div class="field-hint">Imports directly into <strong>Your Move</strong> (sample data stays untouched) and includes an immediate <strong>Undo</strong>.</div>';
+      h += '  </div>';
+      h += '  <details class="xs"><summary style="cursor:pointer;font-weight:700;color:var(--ar-navy)">How to export your file (Google, Apple, Excel / Sheets)</summary>';
+      h += '    <ul style="margin:6px 0 0;padding-left:18px;line-height:1.55">';
+      h += '      <li><strong>Google Contacts:</strong> Open contacts.google.com &rarr; select family contacts &rarr; <em>Export</em> &rarr; <em>Google CSV</em>.</li>';
+      h += '      <li><strong>Apple Contacts (iPhone / Mac):</strong> Select contacts &rarr; <em>Share / Export vCard (.vcf)</em>.</li>';
+      h += '      <li><strong>Excel or Google Sheets inventory:</strong> <em>File &rarr; Download / Save As &rarr; CSV (.csv)</em>. Any column names work in Step 2 below.</li>';
+      h += '    </ul>';
+      h += '  </details>';
+      h += '</div>';
+
+      if (imp.fileName && imp.isVcard) {
+        h += '<div class="banner calm"><div><div class="banner-title">One-tap vCard ready: ' + esc(imp.fileName) + '</div>';
+        h += '<div class="small">Found <strong>' + imp.vcards.length + '</strong> contact' + (imp.vcards.length === 1 ? "" : "s") + ' in vCard format.</div></div></div>';
+        if (imp.vcards.length > 0) {
+          h += '<div class="tbl-wrap" style="margin-bottom:12px"><table class="dc-tbl"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Notes</th></tr></thead><tbody>';
+          imp.vcards.slice(0, 5).forEach(function (c) {
+            h += '<tr><td><strong>' + esc(c.name) + '</strong>' + (c.relation ? ('<div class="xs muted">' + esc(c.relation) + '</div>') : '') + '</td><td>' + esc(c.phone || "\u2014") + '</td><td>' + esc(c.email || "\u2014") + '</td><td>' + esc(c.role || c.address || "\u2014") + '</td></tr>';
+          });
+          h += '</tbody></table></div>';
+          h += '<div class="btn-row"><button type="button" class="btn btn-primary" id="btnImpCommit">Import ' + imp.vcards.length + ' contacts now</button><button type="button" class="btn" id="mCancel">Cancel</button></div>';
+        }
+      } else if (imp.fileName && imp.rows.length > 0) {
+        var isGoogleAuto = !isInv && imp.headers.some(function (hd) { return /e-?mail 1 - value|phone 1 - value/i.test(hd); });
+        h += '<div class="banner calm"><div><div class="banner-title">' + (isGoogleAuto ? "Google Contacts CSV detected" : "CSV ready") + ': ' + esc(imp.fileName) + '</div>';
+        h += '<div class="small">Found <strong>' + imp.rows.length + '</strong> row' + (imp.rows.length === 1 ? "" : "s") + ' across ' + imp.headers.length + ' columns. Check the automatic column mapping below or adjust any column.</div></div></div>';
+
+        h += '<div style="margin-bottom:12px"><div class="eyebrow">Step 2: Column Mapper</div>';
+        h += '<div class="form-grid-2">';
+        fields.forEach(function (f) {
+          var selIdx = imp.map[f.key];
+          h += '<div class="field" style="margin-bottom:6px"><label class="xs" for="map_' + f.key + '">' + esc(f.label) + '</label>';
+          h += '<select id="map_' + f.key + '" class="in-ctrl" data-map-key="' + f.key + '">';
+          h += '<option value="-1">Skip</option>';
+          imp.headers.forEach(function (hd, idx) {
+            h += '<option value="' + idx + '"' + (selIdx === idx ? ' selected' : '') + '>' + esc(hd || ("Column " + (idx + 1))) + '</option>';
+          });
+          h += '</select></div>';
+        });
+        h += '</div></div>';
+
+        // 3-row preview
+        h += '<div class="eyebrow">Preview (first ' + Math.min(3, imp.rows.length) + ' rows)</div>';
+        h += '<div class="tbl-wrap" style="margin-bottom:12px"><table class="dc-tbl"><thead><tr>';
+        imp.headers.slice(0, 5).forEach(function (hd) { h += '<th>' + esc(hd) + '</th>'; });
+        h += '</tr></thead><tbody>';
+        imp.rows.slice(0, 3).forEach(function (r) {
+          h += '<tr>';
+          imp.headers.slice(0, 5).forEach(function (_, idx) { h += '<td>' + esc(r[idx] || "") + '</td>'; });
+          h += '</tr>';
+        });
+        h += '</tbody></table></div>';
+
+        h += '<div class="btn-row"><button type="button" class="btn btn-primary" id="btnImpCommit">Import ' + imp.rows.length + (isInv ? ' items' : ' contacts') + ' now</button><button type="button" class="btn" id="mCancel">Cancel</button></div>';
+      } else {
+        h += '<div class="btn-row"><button type="button" class="btn" id="mCancel">Cancel</button></div>';
+      }
+
+      openModal(h);
+
+      document.getElementById("mClose").addEventListener("click", closeModal);
+      var can = document.getElementById("mCancel");
+      if (can) can.addEventListener("click", closeModal);
+      document.getElementById("impKindInv").addEventListener("click", function () { imp.kind = "inventory"; imp.fileName = ""; imp.rows = []; imp.vcards = []; imp.isVcard = false; renderImpBody(); });
+      document.getElementById("impKindCon").addEventListener("click", function () { imp.kind = "contacts"; imp.fileName = ""; imp.rows = []; imp.vcards = []; imp.isVcard = false; renderImpBody(); });
+
+      var fIn = document.getElementById("dcImpFile");
+      if (fIn) fIn.addEventListener("change", function (ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var txt = String(reader.result || "");
+          imp.fileName = file.name;
+          if (/\.vcf$/i.test(file.name) || /BEGIN:VCARD/i.test(txt)) {
+            imp.kind = "contacts";
+            imp.isVcard = true;
+            imp.vcards = parseVcard(txt);
+            imp.headers = [];
+            imp.rows = [];
+          } else {
+            imp.isVcard = false;
+            var parsed = parseCsv(txt);
+            if (parsed.length < 2) {
+              showToast("That CSV needs a header row and at least one data row.");
+              return;
+            }
+            imp.headers = parsed[0];
+            imp.rows = parsed.slice(1);
+            // Auto-detect if user uploaded Google Contacts CSV while on Inventory tab
+            if (imp.kind === "inventory" && imp.headers.some(function (hd) { return /e-?mail 1 - value|phone 1 - value|first name/i.test(hd); }) && !imp.headers.some(function (hd) { return /room|decision|item/i.test(hd); })) {
+              imp.kind = "contacts";
+            }
+            var fList = imp.kind === "inventory" ? INV_FIELDS : CON_FIELDS;
+            imp.map = {};
+            fList.forEach(function (f) { imp.map[f.key] = guessColumn(imp.headers, f.pats); });
+          }
+          renderImpBody();
+        };
+        reader.readAsText(file);
+      });
+
+      modalBox.querySelectorAll("[data-map-key]").forEach(function (sel) {
+        sel.addEventListener("change", function () {
+          imp.map[sel.getAttribute("data-map-key")] = Number(sel.value);
+        });
+      });
+
+      var commitBtn = document.getElementById("btnImpCommit");
+      if (commitBtn) commitBtn.addEventListener("click", function () {
+        pushUndo("import " + imp.fileName);
+        var target = ensureOwnForWrite();
+        var added = 0;
+
+        if (imp.isVcard) {
+          imp.vcards.forEach(function (vc) {
+            target.contacts.push({
+              id: uid("c"),
+              name: vc.name,
+              relation: vc.relation || "Family / Contact",
+              phone: vc.phone,
+              email: vc.email,
+              address: vc.address,
+              role: vc.role
+            });
+            added++;
+          });
+          landedBanner = {
+            title: "Imported " + added + " contact" + (added === 1 ? "" : "s") + " from vCard (" + imp.fileName + ")",
+            detail: "Landed into Your Move → Family & move contacts. Sample data stays separate.",
+            targetTab: "family"
+          };
+          closeModal();
+          saveOwn();
+          renderAll();
+          switchTab("family");
+          showToast("Imported " + added + " contacts from vCard.", "Undo", performUndo);
+          return;
+        }
+
+        if (imp.kind === "contacts") {
+          imp.rows.forEach(function (r) {
+            var fn = imp.map.name >= 0 ? (r[imp.map.name] || "") : "";
+            var ln = imp.map.lastName >= 0 ? (r[imp.map.lastName] || "") : "";
+            var full = (fn && ln && fn.toLowerCase().indexOf(ln.toLowerCase()) === -1) ? (fn + " " + ln).trim() : (fn || ln).trim();
+            if (!full) return;
+            var rel = imp.map.relation >= 0 ? (r[imp.map.relation] || "").replace(/\s*:::\s*/g, ", ").replace(/^\*\s*/, "") : "";
+            target.contacts.push({
+              id: uid("c"),
+              name: full,
+              relation: rel || "Family / Contact",
+              phone: imp.map.phone >= 0 ? (r[imp.map.phone] || "") : "",
+              email: imp.map.email >= 0 ? (r[imp.map.email] || "") : "",
+              address: imp.map.address >= 0 ? (r[imp.map.address] || "") : "",
+              role: imp.map.role >= 0 ? (r[imp.map.role] || "") : ""
+            });
+            added++;
+          });
+          landedBanner = {
+            title: "Imported " + added + " contact" + (added === 1 ? "" : "s") + " from " + imp.fileName,
+            detail: "Landed into Your Move → Family & move contacts. Sample data stays separate.",
+            targetTab: "family"
+          };
+          closeModal();
+          saveOwn();
+          renderAll();
+          switchTab("family");
+          showToast("Imported " + added + " contacts.", "Undo", performUndo);
+        } else {
+          var roomsTouched = {};
+          imp.rows.forEach(function (r) {
+            var nm = imp.map.name >= 0 ? (r[imp.map.name] || "") : "";
+            if (!nm) return;
+            var rm = (imp.map.room >= 0 ? r[imp.map.room] : "") || "Living Room";
+            roomsTouched[rm] = true;
+            var dec = imp.map.decision >= 0 ? normalizeDecision(r[imp.map.decision]) : "undecided";
+            var claimsRaw = imp.map.claimers >= 0 ? (r[imp.map.claimers] || "") : "";
+            var claimers = claimsRaw ? claimsRaw.split(/[;,]/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+            var ask = imp.map.askPrice >= 0 ? roundCents(String(r[imp.map.askPrice] || "").replace(/[^0-9.\-]/g, "")) : 0;
+            var sold = imp.map.soldPrice >= 0 ? roundCents(String(r[imp.map.soldPrice] || "").replace(/[^0-9.\-]/g, "")) : 0;
+            var donOrg = imp.map.donateOrg >= 0 ? (r[imp.map.donateOrg] || "") : "";
+            var recLoc = imp.map.receiptLoc >= 0 ? (r[imp.map.receiptLoc] || "") : "";
+
+            target.items.unshift({
+              id: uid("it"),
+              name: nm,
+              room: rm,
+              decision: dec,
+              boxNo: imp.map.boxNo >= 0 ? (r[imp.map.boxNo] || "") : "",
+              widthIn: imp.map.widthIn >= 0 ? (Number(String(r[imp.map.widthIn] || "").replace(/[^0-9.]/g, "")) || 0) : 0,
+              depthIn: imp.map.depthIn >= 0 ? (Number(String(r[imp.map.depthIn] || "").replace(/[^0-9.]/g, "")) || 0) : 0,
+              heightIn: imp.map.heightIn >= 0 ? (Number(String(r[imp.map.heightIn] || "").replace(/[^0-9.]/g, "")) || 0) : 0,
+              newRoomId: "",
+              claimers: claimers,
+              assignedTo: claimers.length === 1 ? claimers[0] : "",
+              claimResolved: claimers.length === 1,
+              saleStatus: dec === "sell" ? (sold > 0 ? "sold" : "to_list") : "none",
+              askPrice: ask,
+              soldPrice: sold,
+              saleChannel: "",
+              soldDate: "",
+              donateOrg: donOrg,
+              donateDate: "",
+              receiptStatus: dec === "donate" ? (recLoc ? "have" : "need") : "none",
+              receiptLoc: recLoc,
+              notes: imp.map.notes >= 0 ? (r[imp.map.notes] || "") : ""
+            });
+            added++;
+          });
+          var rmCnt = Object.keys(roomsTouched).length;
+          landedBanner = {
+            title: "Imported " + added + " inventory item" + (added === 1 ? "" : "s") + " from " + imp.fileName,
+            detail: "Landed across " + rmCnt + " room" + (rmCnt === 1 ? "" : "s") + " in Your Move. Sample data stays separate.",
+            targetTab: "rooms"
+          };
+          closeModal();
+          saveOwn();
+          renderAll();
+          switchTab("rooms");
+          showToast("Imported " + added + " items.", "Undo", performUndo);
+        }
+      });
+    }
+
+    renderImpBody();
+  }
+
+  /* ========================================================================
+     RENDER DISPATCH & INIT
+     ======================================================================== */
+  function renderActiveTab() {
+    var data = getData();
+    var stats = computeStats(data);
+    updateNavBadges(stats);
+    if (activeTab === "home") renderHome(data, stats);
+    else if (activeTab === "rooms") renderRooms(data, stats);
+    else if (activeTab === "family") renderFamily(data, stats);
+    else if (activeTab === "fits") renderFits(data, stats);
+    else if (activeTab === "timeline") renderTimeline(data, stats);
+    else if (activeTab === "sales") renderSales(data, stats);
+    else if (activeTab === "print") renderPrint(data, stats);
+    else if (activeTab === "help") renderHelp();
+  }
+
+  function renderAll() {
+    applySettingsToDom();
+    renderActiveTab();
+    updateNavCues();
+  }
+
+  // Bind navigation tabs
+  var nav = document.getElementById("dcNav");
+  nav.querySelectorAll("[role='tab']").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchTab(btn.getAttribute("data-tab"));
+    });
+  });
+  nav.addEventListener("scroll", updateNavCues, { passive: true });
+  window.addEventListener("resize", updateNavCues, { passive: true });
+
+  // Register offline service worker (same-origin only)
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

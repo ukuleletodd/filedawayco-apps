@@ -1,0 +1,22 @@
+# review/app105 — Changed Files (Seller Dashboard Fix Round: §6 Save-Boundary Cure + Smallers + Canonical Ruling)
+
+- **Baseline**: Clean no-edit copy of `review/app75` (`a707925`, Seller Dashboard Full Design Pass 7 of 24)
+- **Scope**: `review/app105/seller-dashboard/**` + service worker cache versions (`review/app105/seller-dashboard/sw.js`, `review/app105/sw.js`) + this manifest (`review/app105/APP105-CHANGED-FILES.md`). Zero files modified outside `review/app105/**`.
+- **Core Math Engine**: `<script id="engine">` is **100% byte-identical** (SHA-256 `adde29c9a361090ece99334b3cb59c2a47f0a6d6d4b1fd6a77ff43ad1130e2d0`).
+- **Canonical Ruling (Item 3, verbatim record)**: Re-canonised on this build's figures — set-aside **$106.15 / $26.54 per quarter** (default, expenses included, 27% of $393.14), before-expenses line **$148.29 / $37.07** (27% of $549.24). The old `$150.29 / $37.57` appears on no other live surface; the build keeps its sample and figures unchanged.
+
+## Files Modified / Added inside `review/app105/`
+
+1. `review/app105/seller-dashboard/index.html` —
+   - **Item 1 (§6 Cure — storage-level own/sample separation + first-save Keep/Replace boundary)**:
+     - `loadSample()` tags every sample product and sale with `sample: true` (matching expenses, goals, payouts); `normalize()` preserves `sample: true/false` across all six collections plus `_fa38ImpKey` and migrates legacy untagged sample records cleanly.
+     - Every buyer save path (`savesale`, `saveprod`, `saveexp`, `savegoal`, `pay30save`, `pay30commit`, `pay30mark2`, native `commitImport`, `FA38_IMPORT`) marks buyer entries `sample: false` and invokes the §6 Keep/Replace boundary prompt (`#fa25Smp`, Keep default, 2-tap Replace confirm) out loud on first save while pure sample is showing.
+     - `A.clearsample`, `SD27.clearKeep`, native `commitImport(replace)`, and `FA38_IMPORT` Replace strip ONLY `sample: true` items (promoting any sample product referenced by a surviving own sale to `sample: false`), so buyer products, sales, expenses, goals, payouts, and recon survive clearing intact and Home stays on the buyer's own shop with Undo available.
+     - `FAA2` (`fpNote`, `mixedOf`, `fa28Strip`, `backToReal`) hardened against the 2.5 s fingerprint race: default backup in mixed state excludes sample entries (`sampleLeftOut: true`, `sample: false`), Include-sample backup + end-to-end restore works cleanly, and `Back to my data` merges any buyer entries added while viewing the sample.
+   - **Item 2(a) (Tax Print Summary foots)**: `printSheetHTML()` adds `Shop expenses & shipping labels` (`−$156.10` when included; `$0.00` excluded note when toggled off) so the Annual Counter Ledger foots to the cent (`$658.10 − $102.46 = $555.64 − $6.40 − $156.10 = $393.14` → `$106.15` / `$26.54`; excluded → `$549.24` → `$148.29` / `$37.07`) with zero customer data.
+   - **Item 2(b) (Import sheet commit button unblocked at 390px)**: `<style id="fa105-seller-fix-css">` anchors `#scrim` to the viewport (`position: fixed; inset: 0; max-height: 90dvh`) and gives BOTH the native `importPreviewSheet` (`#btn-commit-imp` `"Import 1 sale"`) AND the Home `FA38_IMPORT` modal (`#fa38ImpCommit` `"Import 1 row"`) a flex-column scrollable body + pinned fixed commit footer so the commit button is always visible inside the 390×844 viewport and directly tappable at natural scroll position without being obscured by `.fa-csv-help`.
+2. `review/app105/seller-dashboard/workbook/Seller-Dashboard-SAMPLE.xlsx` — **Item 2(c)**: Reconciled `Progress` monthly (`D22:D33`) and year-by-year (`C39:C44`) revenue formulas to sales after refunds (`L − G`: `$226.40` Nov / `$658.10` 2026, matching the app to the cent), updated `Progress` (`A10`, `D21`, `C38`, `A35`) and `3 PROFIT DASHBOARD!A4` labels so gross before refunds (`$691.10`) minus refunds (`$33.00`) = `$658.10` agrees on its face, and baked all 19,780 formulas via LibreOffice Calc headless (0 errors, all 5 charts intact, 1,346 non-empty cached values).
+3. `review/app105/seller-dashboard/workbook/Seller-Dashboard-BLANK.xlsx` — **Item 2(c)**: Same `Progress` & `3 PROFIT DASHBOARD` reconciliation and labels, baked via LibreOffice Calc headless (0 errors, all 5 charts intact, anchors cached at `0.0`).
+4. `review/app105/seller-dashboard/sw.js` — Bumped offline cache name `faa25-seller-dashboard-v43a` → `faa25-seller-dashboard-v105`.
+5. `review/app105/sw.js` — Bumped Showcase cache name `fac-showcase-v58` → `fac-showcase-v105`.
+6. `review/app105/APP105-CHANGED-FILES.md` — This manifest.
