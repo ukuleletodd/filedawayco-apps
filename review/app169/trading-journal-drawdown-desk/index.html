@@ -12,7 +12,7 @@
 <style id="tjPageRule">@page { size: letter portrait; margin: 0.5in; }</style>
 <style>
 /* ==========================================================================
-   Trading Journal & Drawdown Desk (app127 — FiledAwayCo)
+   Trading Journal & Drawdown Desk (app169 — FiledAwayCo)
    Arrival stationery craft floor · Exchange Cobalt & Precision Risk Tape.
    Zero border-radius on UI, zero gradients, >= 16px body, overflow-x:clip only.
    ========================================================================== */
@@ -286,7 +286,7 @@ nav.faa-nav {
   background: var(--ar-sheet);
 }
 nav.faa-nav::-webkit-scrollbar { display: none; }
-nav.faa-nav.has-ovf { padding-right: 40px; }
+nav.faa-nav.has-ovf { padding-right: 46px; }
 @media (min-width: 960px) {
   nav.faa-nav {
     padding: 0 24px;
@@ -793,7 +793,11 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
+@media (max-width: 719px) {
+  .tj-kpi-grid.cols-3 > :last-child { grid-column: 1 / -1; }
+}
 @media (min-width: 720px) {
+  .tj-kpi-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tj-kpi-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .tj-kpi {
@@ -876,6 +880,16 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
   border: 1.5px solid var(--ar-input-border);
   color: var(--ar-ink);
 }
+.tj-field input:disabled, .tj-field select:disabled, .tj-field textarea:disabled,
+.tj-field.is-disabled input {
+  background: var(--ar-auto-fill);
+  border-color: var(--ar-hairline);
+  color: var(--ar-muted);
+  cursor: not-allowed;
+  opacity: 0.92;
+}
+.tj-field.is-disabled label { color: var(--ar-muted); }
+.tj-field-hint { font-size: 12px; color: var(--ar-muted); line-height: 1.3; }
 .tj-field textarea { min-height: 70px; resize: vertical; }
 .tj-field .auto-box {
   min-height: 44px;
@@ -1245,12 +1259,350 @@ details.tj-acc > summary::after { content: "+"; font-size: 18px; font-weight: 70
 details.tj-acc[open] > summary::after { content: "−"; }
 .tj-acc-body { padding: 12px 14px; border-top: 1px solid var(--ar-hairline-soft); font-size: 14.5px; }
 
+/* ---------- NOTES, LESSONS & RESURFACING ---------- */
+.tj-before-card {
+  background: var(--ar-sheet);
+  border: 1.5px solid var(--tj-accent);
+  border-top: 4px solid var(--tj-accent);
+  padding: 14px;
+  min-width: 0;
+}
+@media (min-width: 960px) { .tj-before-card { padding: 16px 18px; } }
+.tj-before-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.tj-before-item {
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--tj-accent);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tj-before-item.is-recent {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  border-left-color: var(--faa-amber);
+}
+.tj-before-item-text { font-size: 14.5px; font-weight: 700; color: var(--ar-navy); line-height: 1.4; }
+.tj-before-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ar-muted);
+}
+.tj-inline-link {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 6px 2px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--tj-accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tj-inline-link:hover { color: var(--tj-accent-deep); }
+}
+
+/* Gentle "You noted this before" nudge */
+.tj-nudge-box {
+  grid-column: 1 / -1;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--faa-amber);
+  padding: 10px 12px;
+  color: var(--ar-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tj-nudge-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--warn-ink);
+}
+.tj-nudge-quote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ar-navy);
+}
+.tj-nudge-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--ar-muted);
+}
+
+/* Daily note & lesson cards */
+.tj-day-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tj-day-bar input[type="date"] {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 16px;
+  background: var(--ar-input-bg);
+  border: 1.5px solid var(--ar-input-border);
+  color: var(--ar-ink);
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.tj-day-ledger {
+  background: var(--tj-tint);
+  border: 1px solid var(--tj-tint-border);
+  border-left: 4px solid var(--tj-accent);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tj-day-ledger p { margin: 0; font-size: 13.5px; color: var(--ar-navy); line-height: 1.4; }
+
+.tj-mood-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tj-mood-chip {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ar-hairline);
+  background: var(--ar-sheet);
+  color: var(--ar-navy);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tj-mood-chip[aria-pressed="true"] {
+  background: var(--tj-accent);
+  border-color: var(--tj-accent);
+  color: #FFFFFF;
+}
+.tj-mood-chip.plan-yes[aria-pressed="true"] { background: var(--good-ink); border-color: var(--good-ink); }
+.tj-mood-chip.plan-partial[aria-pressed="true"] { background: var(--warn-ink); border-color: var(--warn-ink); }
+.tj-mood-chip.plan-no[aria-pressed="true"] { background: var(--alert-ink); border-color: var(--alert-ink); }
+
+.tj-memory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@media (min-width: 720px) {
+  .tj-memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tj-memory-card {
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline);
+  border-top: 3px solid var(--tj-accent);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.tj-memory-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tj-accent);
+}
+.tj-memory-text { font-size: 13.5px; color: var(--ar-ink); line-height: 1.45; margin: 0; }
+
+.tj-note-card, .tj-lesson-card {
+  border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--tj-accent);
+  background: var(--ar-sheet);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tj-lesson-card.is-pinned {
+  border-left-color: var(--faa-amber);
+  background: #FFFDF7;
+  box-shadow: inset 0 0 0 1px var(--warn-border);
+}
+.tj-note-sec {
+  border-top: 1px solid var(--ar-hairline-soft);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tj-note-sec-hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ar-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tj-note-sec p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ar-ink); }
+.tj-note-line-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.tj-note-line-row span { flex: 1 1 200px; min-width: 0; font-size: 14px; line-height: 1.45; }
+.tj-trade-note-strip {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--tj-tint);
+  border: 1px solid var(--tj-tint-border);
+  border-left: 3px solid var(--tj-accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 13px;
+  color: var(--ar-navy);
+}
+.tj-ctx-panel {
+  grid-column: 1 / -1;
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--tj-accent);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Open FIFO Lots panel */
+.tj-openlots-box {
+  background: var(--tj-tint);
+  border: 1px solid var(--tj-tint-border);
+  border-top: 3px solid var(--tj-accent);
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.tj-lot-card {
+  background: var(--ar-sheet);
+  border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--faa-amber);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* Data-care KEEP boundary/confirm modal + Undo banner */
+.tj-dc-summary {
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ar-ink);
+}
+.tj-dc-opts { display: flex; flex-direction: column; gap: 8px; }
+.tj-dc-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 54px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ar-hairline);
+  background: var(--ar-paper);
+  cursor: pointer;
+}
+.tj-dc-opt.selected {
+  border-color: var(--tj-accent);
+  background: var(--tj-tint);
+}
+.tj-dc-opt.selected-danger {
+  border-color: var(--alert-ink);
+  background: var(--alert-bg);
+}
+.tj-dc-opt input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex: 0 0 20px;
+  accent-color: var(--tj-accent);
+}
+.tj-dc-opt-body { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+.tj-dc-opt-desc { font-size: 13px; color: var(--ar-muted); }
+.tj-undo-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-left: 4px solid var(--warn-ink);
+  color: var(--ar-navy);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tj-undo-banner p { margin: 0; font-size: 14px; line-height: 1.4; }
+
+.tj-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ar-navy);
+}
+.tj-check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  accent-color: var(--tj-accent);
+}
+
 /* Printable Report Container (shown on print + inline preview) */
 .tj-print-sheet {
   background: #FFFFFF;
   color: #1A1814;
   border: 1px solid var(--ar-hairline);
   padding: 18px;
+}
+.tj-print-page2 {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--ar-hairline);
 }
 .tj-print-banner {
   border: 1.5px solid var(--warn-ink);
@@ -1271,9 +1623,10 @@ details.tj-acc[open] > summary::after { content: "−"; }
   #printAuditRoot { display: block !important; }
   .tj-print-only { display: block !important; }
   .tj-print-sheet { border: 0 !important; padding: 0 !important; }
+  .tj-print-page2 { break-before: page; page-break-before: always; margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
   table.tj-table { font-size: 9.5pt !important; }
   table.tj-table th, table.tj-table td { padding: 5px 6px !important; }
-  .tj-card, .tj-print-sheet, tr { break-inside: avoid; }
+  .tj-card, tr { break-inside: avoid; }
 }
 </style>
 </head>
@@ -1301,10 +1654,11 @@ details.tj-acc[open] > summary::after { content: "−"; }
     <div class="tj-hdr-tape" id="tjHdrTape" aria-live="polite"></div>
   </header>
 
-  <!-- SHARED 6-TAB ROW (identical at 390 and 1366/1440, tabs only) -->
+  <!-- SHARED 7-TAB ROW (identical at 390 and 1366/1440, tabs only) -->
   <div class="tj-nav-wrap no-print">
     <nav class="faa-nav" id="tjNav" role="tablist" aria-label="Trading Desk views">
       <button type="button" role="tab" id="tabBtn-desk" data-tab="desk" aria-selected="true" aria-controls="tab-desk">Desk</button>
+      <button type="button" role="tab" id="tabBtn-notes" data-tab="notes" aria-selected="false" aria-controls="tab-notes">Notes <span class="tj-tbadge" id="badgeNotes" hidden></span></button>
       <button type="button" role="tab" id="tabBtn-trades" data-tab="trades" aria-selected="false" aria-controls="tab-trades">Trades <span class="tj-tbadge" id="badgeTrades" hidden></span></button>
       <button type="button" role="tab" id="tabBtn-drawdown" data-tab="drawdown" aria-selected="false" aria-controls="tab-drawdown">Drawdown <span class="tj-tbadge" id="badgeDD" hidden></span></button>
       <button type="button" role="tab" id="tabBtn-options" data-tab="options" aria-selected="false" aria-controls="tab-options">Options <span class="tj-tbadge" id="badgeOpt" hidden></span></button>
@@ -1340,6 +1694,15 @@ details.tj-acc[open] > summary::after { content: "−"; }
         </div>
       </div>
 
+      <!-- DATA-CARE UNDO BANNER (shown after Restore or Clear with 1-tap Undo) -->
+      <div id="tjDataCareUndoBanner" class="tj-undo-banner no-print" hidden>
+        <p id="tjDataCareUndoText"></p>
+        <div class="tj-import-actions">
+          <button type="button" class="btn btn-sm btn-accent" id="tjDataCareUndoBtn">Undo</button>
+          <button type="button" class="btn btn-sm" id="tjDataCareUndoDismissBtn">Dismiss</button>
+        </div>
+      </div>
+
       <!-- UNLIMITED LOCAL ACCOUNTS SWITCHER -->
       <div class="tj-acct-strip no-print" id="tjAcctStrip" aria-label="Trading accounts switcher"></div>
 
@@ -1349,6 +1712,9 @@ details.tj-acc[open] > summary::after { content: "−"; }
       <!-- 2-COLUMN DESK WORKSPACE (align-items: start) -->
       <div class="tj-desk-grid">
         <div class="tj-col">
+          <!-- BEFORE YOU TRADE TODAY: PINNED RULES + RELEVANT RECENT-MISTAKE LESSONS -->
+          <section class="tj-before-card" id="tjBeforeTradeCard" aria-label="Before you trade today"></section>
+
           <!-- PERFORMANCE & RISK READOUT -->
           <div class="tj-card" id="tjDeskStatsCard">
             <div class="tj-card-hd">
@@ -1419,9 +1785,10 @@ details.tj-acc[open] > summary::after { content: "−"; }
                 <label for="qfExit">Exit price</label>
                 <input id="qfExit" name="exitPrice" type="number" step="any" placeholder="0.00" required>
               </div>
-              <div class="tj-field" id="qfMultWrap" hidden>
+              <div class="tj-field is-disabled" id="qfMultWrap">
                 <label for="qfMult">Point value ($/pt)</label>
-                <input id="qfMult" name="multiplier" type="number" step="any" min="0.01" value="5">
+                <input id="qfMult" name="multiplier" type="number" step="any" min="0.01" value="1" disabled aria-describedby="qfMultHint">
+                <span class="tj-field-hint" id="qfMultHint">Futures only (Stock = &times;1)</span>
               </div>
               <div class="tj-field">
                 <label for="qfFees">Fees / commissions ($)</label>
@@ -1477,6 +1844,8 @@ details.tj-acc[open] > summary::after { content: "−"; }
                   <option value="Ignored Daily Limit">Ignored Daily Limit</option>
                 </select>
               </div>
+              <!-- GENTLE "YOU NOTED THIS BEFORE" LIVE NUDGE -->
+              <div class="tj-nudge-box" id="qfLessonNudge" hidden aria-live="polite"></div>
               <div class="tj-field full">
                 <label for="qfNotes">Trade note</label>
                 <input id="qfNotes" name="notes" type="text" placeholder="What happened and what you noticed">
@@ -1492,6 +1861,8 @@ details.tj-acc[open] > summary::after { content: "−"; }
                 <button type="submit" class="btn btn-accent" style="width:100%;">Save trade to my ledger</button>
               </div>
             </form>
+            <!-- POST-LOG GENTLE "YOU NOTED THIS BEFORE" NUDGE -->
+            <div class="tj-nudge-box" id="tjPostLogNudge" hidden style="margin-top:10px;" aria-live="polite"></div>
             <datalist id="tjSetupList">
               <option value="Opening Range Break"></option>
               <option value="VWAP Pullback"></option>
@@ -1531,7 +1902,124 @@ details.tj-acc[open] > summary::after { content: "−"; }
       </div>
     </section>
 
-    <!-- ==================== TAB 2: TRADES ==================== -->
+    <!-- ==================== TAB 2: NOTES & LESSONS ==================== -->
+    <section id="tab-notes" class="tj-tab-panel" role="tabpanel" aria-labelledby="tabBtn-notes" hidden>
+      <!-- DAILY SESSION NOTE (ONE PER DAY, PRE-FILLED WITH DAY'S TRADES & P&L) -->
+      <div class="tj-card accent-top" id="tjDailyNoteCard" style="margin-bottom:14px;">
+        <div class="tj-card-hd">
+          <div>
+            <h2 class="tj-h2">Daily Session Note</h2>
+            <p class="tj-sub">One note per trading day (or planned day off). Pre-filled from your ledger as an editable starting point.</p>
+          </div>
+          <span class="tj-badge cobalt" id="dnStatusBadge">Draft</span>
+        </div>
+
+        <div class="tj-day-bar">
+          <label for="dnDate" class="sr-only">Session date</label>
+          <input type="date" id="dnDate">
+          <button type="button" class="btn btn-sm" id="dnTodayBtn">Today</button>
+          <button type="button" class="btn btn-sm" id="dnLatestTradeDayBtn">Latest trade day</button>
+        </div>
+
+        <div class="tj-day-ledger" id="dnDayLedgerBox"></div>
+
+        <form id="tjDailyNoteForm" class="tj-form-grid stack-mob" novalidate>
+          <div class="tj-field full">
+            <label for="dnHappened">What happened</label>
+            <textarea id="dnHappened" rows="2" placeholder="Session summary, market pace, key trades, or planned day off"></textarea>
+          </div>
+          <div class="tj-field">
+            <label for="dnDidWell">What I did well</label>
+            <textarea id="dnDidWell" rows="2" placeholder="Patience, respected stop, stayed at base size, or walked away on time"></textarea>
+          </div>
+          <div class="tj-field">
+            <label for="dnDoDiff">What I&rsquo;d do differently</label>
+            <textarea id="dnDoDiff" rows="2" placeholder="One concrete adjustment for next time"></textarea>
+          </div>
+          <div class="tj-field">
+            <label>Focus / mood (optional)</label>
+            <div class="tj-mood-row" id="dnMoodChips" role="group" aria-label="Optional focus or mood rating 1 to 5">
+              <button type="button" class="tj-mood-chip" data-mood="1" aria-pressed="false">1 Off</button>
+              <button type="button" class="tj-mood-chip" data-mood="2" aria-pressed="false">2 Scattered</button>
+              <button type="button" class="tj-mood-chip" data-mood="3" aria-pressed="false">3 Steady</button>
+              <button type="button" class="tj-mood-chip" data-mood="4" aria-pressed="false">4 Focused</button>
+              <button type="button" class="tj-mood-chip" data-mood="5" aria-pressed="false">5 Sharp</button>
+            </div>
+          </div>
+          <div class="tj-field">
+            <label>Followed my plan?</label>
+            <div class="tj-mood-row" id="dnPlanChips" role="group" aria-label="Whether you followed your plan">
+              <button type="button" class="tj-mood-chip plan-yes" data-plan="yes" aria-pressed="false">Yes</button>
+              <button type="button" class="tj-mood-chip plan-partial" data-plan="partial" aria-pressed="false">Mostly</button>
+              <button type="button" class="tj-mood-chip plan-no" data-plan="no" aria-pressed="false">No</button>
+            </div>
+          </div>
+          <div class="tj-field full" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="submit" class="btn btn-accent" id="dnSaveBtn">Save daily note</button>
+            <button type="button" class="btn" id="dnTurnLessonBtn">+ Turn line into lesson</button>
+            <button type="button" class="btn btn-danger" id="dnDeleteBtn" hidden>Delete note</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ON THIS DAY / LAST TIME MEMORY STRIP -->
+      <div class="tj-card" id="tjMemoryStripCard" style="margin-bottom:14px;" hidden>
+        <div class="tj-card-hd">
+          <div>
+            <h2 class="tj-h2">On This Day &amp; Last Time</h2>
+            <p class="tj-sub">Quick look back at your own past session notes so old lessons stay fresh.</p>
+          </div>
+        </div>
+        <div class="tj-memory-grid" id="tjMemoryStrip"></div>
+      </div>
+
+      <!-- SEARCH & TAG FILTER ACROSS NOTES AND LESSONS -->
+      <div class="tj-card" id="tjNotesFilterCard" style="margin-bottom:14px;">
+        <div class="tj-filter-bar" style="margin-bottom:0;">
+          <div class="tj-search-row">
+            <label for="tjNotesSearch" class="sr-only">Search notes and lessons</label>
+            <input type="search" id="tjNotesSearch" placeholder="Search across all daily notes, lessons, rules, and tags">
+            <button type="button" class="btn" id="tjNotesSearchClr">Clear</button>
+          </div>
+          <div class="tj-chips" id="tjNotesTagChips" role="group" aria-label="Filter notes and lessons by tag"></div>
+          <p class="tj-count-line" id="tjNotesCountLine">Showing 0 lessons &middot; 0 daily notes</p>
+        </div>
+      </div>
+
+      <!-- SIDE-BY-SIDE MY RULES / LESSONS AND SAVED SESSION NOTES -->
+      <div class="tj-desk-grid">
+        <div class="tj-col">
+          <div class="tj-card accent-top" id="tjLessonsCard">
+            <div class="tj-card-hd">
+              <div>
+                <h2 class="tj-h2">My Rules &amp; Saved Lessons</h2>
+                <p class="tj-sub">Pin your core rules so they resurface in <strong>Before you trade today</strong> on Desk.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button type="button" class="btn btn-accent btn-sm" id="tjAddLessonBtn">+ Add rule</button>
+                <button type="button" class="btn btn-sm" id="tjExportLessonsCsvBtn">Export Lessons CSV</button>
+              </div>
+            </div>
+            <div id="tjLessonsList" class="tj-trade-list"></div>
+          </div>
+        </div>
+
+        <div class="tj-col">
+          <div class="tj-card" id="tjNotesHistoryCard">
+            <div class="tj-card-hd">
+              <div>
+                <h2 class="tj-h2">Saved Session Notes</h2>
+                <p class="tj-sub">Linked to each day&rsquo;s trades. Turn any line into a tagged rule.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="tjExportNotesCsvBtn">Export Notes CSV</button>
+            </div>
+            <div id="tjNotesHistoryList" class="tj-trade-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TRADES ==================== -->
     <section id="tab-trades" class="tj-tab-panel" role="tabpanel" aria-labelledby="tabBtn-trades" hidden>
       <div class="tj-card">
         <div class="tj-card-hd">
@@ -1566,6 +2054,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
           <p class="tj-count-line" id="tjTradeCountLine">Showing 0 of 0 trades</p>
         </div>
 
+        <div id="tjOpenLotsSection" hidden></div>
         <div id="tjTradesContainer"></div>
       </div>
     </section>
@@ -1757,6 +2246,18 @@ details.tj-acc[open] > summary::after { content: "−"; }
         </div>
       </div>
 
+      <!-- SAVED LESSONS & POST-LESSON REPEAT TRACKER -->
+      <div class="tj-card accent-top" id="tjAuditLessonsCard" style="margin-top:14px;">
+        <div class="tj-card-hd">
+          <div>
+            <h2 class="tj-h2">Saved Lessons &amp; Post-Lesson Repeat Tracker</h2>
+            <p class="tj-sub">Counts how often a lesson&rsquo;s tagged mistake appeared in your logged trades after the lesson was written. Your own inputs only; no advice.</p>
+          </div>
+          <span class="tj-badge cobalt tnum" id="tjAuditLessonBadge">0 lessons</span>
+        </div>
+        <div id="tjAuditLessonsWrap"></div>
+      </div>
+
       <!-- LIVE PRINTABLE PREVIEW + BONUS DOWNLOADS -->
       <div class="tj-card" style="margin-top:14px;">
         <div class="tj-card-hd">
@@ -1792,8 +2293,9 @@ details.tj-acc[open] > summary::after { content: "−"; }
             <ol style="margin:0;padding-left:20px;">
               <li style="margin-bottom:6px;"><strong>Explore or clear the sample:</strong> The app opens with a clearly marked fictional sample tradebook so you can test charts, drawdown checks, and options math safely. Tap <strong>Clear sample</strong> on Desk whenever you are ready to use your own numbers &mdash; your entries stay separate from the sample.</li>
               <li style="margin-bottom:6px;"><strong>Set your accounts &amp; rules:</strong> Open <strong>Drawdown</strong> to add as many local accounts as you need (personal, options cash, or evaluation/funded) and enter each account&rsquo;s starting balance, trailing drawdown mode, daily loss limit, and consistency cap.</li>
-              <li style="margin-bottom:6px;"><strong>Import a broker CSV or log trades:</strong> Tap <strong>Import broker CSV</strong> on Desk to load either closed-trade rows or raw Buy/Sell executions (matched automatically via FIFO), or record trades one by one.</li>
-              <li><strong>Audit mistakes &amp; print monthly sheets:</strong> Open <strong>Audit</strong> to inspect dollars lost by mistake tag, setup, and session hour, then print a clean US Letter or A4 monthly report.</li>
+              <li style="margin-bottom:6px;"><strong>Import a broker CSV or log trades:</strong> Tap <strong>Import broker CSV</strong> on Desk to load either closed-trade rows, raw Buy/Sell executions (matched automatically via FIFO, with open lots surfaced in Trades), or a Daily Session Notes CSV &mdash; or record trades one by one.</li>
+              <li style="margin-bottom:6px;"><strong>Capture daily notes &amp; pin lessons:</strong> Open <strong>Notes</strong> for a fast end-of-day note (pre-filled with that day&rsquo;s trades and P&amp;L), turn key lines or trades into tagged rules, and pin your top rules so <strong>Before you trade today</strong> on Desk brings them back before the next session.</li>
+              <li><strong>Audit mistakes &amp; print monthly sheets:</strong> Open <strong>Audit</strong> to inspect dollars lost by mistake tag, post-lesson repeat counts, setups, and session hours, then print a clean US Letter or A4 monthly report including a dedicated Notes &amp; Lessons page.</li>
             </ol>
           </div>
         </details>
@@ -1801,7 +2303,14 @@ details.tj-acc[open] > summary::after { content: "−"; }
         <details class="tj-acc" open>
           <summary>Backup, Restore &amp; On-Device Privacy</summary>
           <div class="tj-acc-body">
-            <p style="margin-top:0;">Everything you enter or import stays in this browser&rsquo;s local storage on your device. No account, no broker credentials, and no cloud servers are used. Save a JSON backup regularly so you keep a copy if you switch devices or clear browser data.</p>
+            <p style="margin-top:0;">Everything you enter or import &mdash; accounts, closed trades, open FIFO lots, options campaigns, daily session notes, and saved lessons &mdash; stays in this browser&rsquo;s local storage on your device. No account, no broker credentials, and no cloud servers are used. Save a JSON backup regularly so you keep a copy if you switch devices or clear browser data.</p>
+            <div id="tjHelpUndoBanner" class="tj-undo-banner" hidden>
+              <p id="tjHelpUndoText"></p>
+              <div class="tj-import-actions">
+                <button type="button" class="btn btn-sm btn-accent" id="tjHelpUndoBtn">Undo</button>
+                <button type="button" class="btn btn-sm" id="tjHelpUndoDismissBtn">Dismiss</button>
+              </div>
+            </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary" id="tjHelpBackupBtn">Download Backup (.json)</button>
               <button type="button" class="btn" id="tjHelpRestoreBtn">Restore Backup (.json)</button>
@@ -1881,9 +2390,10 @@ details.tj-acc[open] > summary::after { content: "−"; }
           <div class="tj-field">
             <label for="tjCsvModeSelect">CSV row format</label>
             <select id="tjCsvModeSelect">
-              <option value="auto">Auto-detect (FIFO fills or Closed trades)</option>
+              <option value="auto">Auto-detect (FIFO fills, Closed trades, or Notes)</option>
               <option value="fills">Raw Buy/Sell Executions (FIFO match)</option>
               <option value="closed">Closed Round-Trip Trades</option>
+              <option value="notes">Daily Session Notes CSV</option>
             </select>
           </div>
           <div class="tj-field">
@@ -1953,9 +2463,10 @@ details.tj-acc[open] > summary::after { content: "−"; }
               <label for="etQty">Quantity / contracts</label>
               <input type="number" id="etQty" step="any" min="0.0001" required>
             </div>
-            <div class="tj-field">
+            <div class="tj-field" id="etMultWrap">
               <label for="etMult">Multiplier / point value</label>
-              <input type="number" id="etMult" step="any" min="0.01" required>
+              <input type="number" id="etMult" step="any" min="0.01" required aria-describedby="etMultHint">
+              <span class="tj-field-hint" id="etMultHint">Futures only (Stock = &times;1, Option = &times;100)</span>
             </div>
             <div class="tj-field">
               <label for="etEntry">Entry price</label>
@@ -2015,6 +2526,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
                 <option value="Ignored Daily Limit">Ignored Daily Limit</option>
               </select>
             </div>
+            <div class="tj-nudge-box" id="etLessonNudge" hidden aria-live="polite"></div>
             <div class="tj-field full">
               <label for="etNotes">Notes / FIFO provenance</label>
               <textarea id="etNotes"></textarea>
@@ -2023,10 +2535,12 @@ details.tj-acc[open] > summary::after { content: "−"; }
               <label>Reconciled Net P&amp;L &amp; R-Multiple (auto)</label>
               <div class="auto-box" id="etCalcBox">Net P&amp;L: $0.00</div>
             </div>
+            <div class="tj-ctx-panel" id="etContextPanel"></div>
           </div>
         </div>
         <div class="tj-modal-ft">
           <button type="button" class="btn btn-danger" id="etDeleteBtn">Delete trade</button>
+          <button type="button" class="btn" id="etMakeLessonBtn">+ Save as lesson</button>
           <button type="button" class="btn" data-close-modal="tjEditTradeModal">Cancel</button>
           <button type="submit" class="btn btn-accent">Save changes</button>
         </div>
@@ -2101,6 +2615,87 @@ details.tj-acc[open] > summary::after { content: "−"; }
           <button type="submit" class="btn btn-accent">Save account</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ADD / EDIT LESSON OR RULE (INSIDE #faa) ==================== -->
+  <div id="tjLessonModal" class="tj-modal-scrim no-print" role="dialog" aria-modal="true" aria-labelledby="tjLessonModalTitle" hidden>
+    <div class="tj-modal">
+      <div class="tj-modal-hd">
+        <h2 id="tjLessonModalTitle">Save Lesson / Trading Rule</h2>
+        <button type="button" class="tj-modal-close" data-close-modal="tjLessonModal" aria-label="Close lesson dialog">&times;</button>
+      </div>
+      <form id="tjLessonForm" novalidate>
+        <div class="tj-modal-body">
+          <input type="hidden" id="lfId">
+          <input type="hidden" id="lfSourceTradeId">
+          <input type="hidden" id="lfSourceType">
+          <div class="tj-form-grid stack-mob">
+            <div class="tj-field full">
+              <label for="lfText">Rule or lesson to remember *</label>
+              <textarea id="lfText" rows="3" required placeholder="e.g. Wait for a VWAP retest before entering; never chase an extended candle."></textarea>
+            </div>
+            <div class="tj-field">
+              <label for="lfMistake">Mistake tag (triggers reminder nudge)</label>
+              <select id="lfMistake">
+                <option value="">None / General rule</option>
+                <option value="Chased Entry">Chased Entry</option>
+                <option value="Oversized After Loss">Oversized After Loss</option>
+                <option value="Moved Stop">Moved Stop</option>
+                <option value="Held Past Plan">Held Past Plan</option>
+                <option value="Early Exit">Early Exit</option>
+                <option value="No Plan / Boredom">No Plan / Boredom</option>
+                <option value="Ignored Daily Limit">Ignored Daily Limit</option>
+              </select>
+            </div>
+            <div class="tj-field">
+              <label for="lfSetup">Setup tag (optional)</label>
+              <input type="text" id="lfSetup" list="tjSetupList" placeholder="e.g. VWAP Pullback">
+            </div>
+            <div class="tj-field">
+              <label for="lfDate">Date written</label>
+              <input type="date" id="lfDate" required>
+            </div>
+            <div class="tj-field">
+              <label for="lfSourceNoteDate">Linked session note date (optional)</label>
+              <input type="date" id="lfSourceNoteDate">
+            </div>
+            <div class="tj-field full">
+              <label for="lfExtraTags">Extra tags (comma-separated, optional)</label>
+              <input type="text" id="lfExtraTags" placeholder="e.g. Sizing, Morning open, Options DTE">
+            </div>
+            <div class="tj-field full">
+              <label class="tj-check-row" for="lfPinned">
+                <input type="checkbox" id="lfPinned" checked>
+                <span>Pin this rule to &ldquo;Before you trade today&rdquo; on Desk</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="tj-modal-ft">
+          <button type="button" class="btn btn-danger" id="lfDeleteBtn" hidden>Delete lesson</button>
+          <button type="button" class="btn" data-close-modal="tjLessonModal">Cancel</button>
+          <button type="submit" class="btn btn-accent" id="lfSubmitBtn">Save lesson</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: DATA-CARE BOUNDARY / CONFIRM SHEET (KEEP PRE-CHECKED) ==================== -->
+  <div id="tjDataCareModal" class="tj-modal-scrim no-print" role="dialog" aria-modal="true" aria-labelledby="tjDcTitle" hidden>
+    <div class="tj-modal">
+      <div class="tj-modal-hd">
+        <h2 id="tjDcTitle">Confirm Data Change</h2>
+        <button type="button" class="tj-modal-close" data-close-modal="tjDataCareModal" aria-label="Close confirmation dialog">&times;</button>
+      </div>
+      <div class="tj-modal-body">
+        <div class="tj-dc-summary" id="tjDcSummary"></div>
+        <div class="tj-dc-opts" id="tjDcOptions" role="radiogroup" aria-labelledby="tjDcTitle"></div>
+      </div>
+      <div class="tj-modal-ft">
+        <button type="button" class="btn" data-close-modal="tjDataCareModal">Cancel</button>
+        <button type="button" class="btn btn-accent" id="tjDcConfirmBtn">Keep my current data</button>
+      </div>
     </div>
   </div>
 
@@ -2285,7 +2880,133 @@ details.tj-acc[open] > summary::after { content: "−"; }
       }
     ];
 
-    return { accounts: accounts, trades: trades, wheels: wheels };
+    var dailyNotes = [
+      {
+        id: "sdn-01",
+        date: "2026-11-08",
+        whatHappened: "Planned weekend prep day (0 trades). Reviewed weekly ES/MNQ levels and wrote down max daily loss ($1,000) and base size (2\u20133 micros) before Monday open.",
+        didWell: "Set base contract size and hard daily cap ahead of the week instead of deciding mid-candle.",
+        doDifferently: "Let winning setups reach the planned target instead of closing early just to lock in green.",
+        mood: 4,
+        followedPlan: "yes",
+        tags: ["Early Exit", "Support Bounce"],
+        updatedAt: "2026-11-08T18:00:00.000Z"
+      },
+      {
+        id: "sdn-02",
+        date: "2026-11-09",
+        whatHappened: "2 closed trades (MES, MNQ), net +$172.56. Opening range long worked cleanly, then chased a late MNQ short away from VWAP.",
+        didWell: "Respected my planned stop on the MNQ short so one chase did not erase the morning gain.",
+        doDifferently: "Wait for a pullback touch of VWAP \u2014 never chase an extended candle away from VWAP.",
+        mood: 3,
+        followedPlan: "partial",
+        tags: ["Chased Entry", "VWAP Pullback", "Opening Range Break"],
+        updatedAt: "2026-11-09T16:15:00.000Z"
+      },
+      {
+        id: "sdn-03",
+        date: "2026-11-11",
+        whatHappened: "2 closed trades (MNQ, MES), net \u2212$449.94. Bumped MNQ size up too early after a loss, then widened my MES stop hoping for a bounce.",
+        didWell: "Stopped trading before hitting the $1,000 daily loss limit and logged both mistakes right away.",
+        doDifferently: "After any losing trade, keep next trade at base size (max 2 micros) and never widen a placed stop.",
+        mood: 2,
+        followedPlan: "no",
+        tags: ["Oversized After Loss", "Moved Stop"],
+        updatedAt: "2026-11-11T16:20:00.000Z"
+      },
+      {
+        id: "sdn-04",
+        date: "2026-11-12",
+        whatHappened: "Reset MES back to base size (+$341.28 clean trend move). On Personal Options Desk, held a 4-DTE SPY call through midday theta decay (\u2212$172.60).",
+        didWell: "Stayed calm after yesterday's red day and followed the MES opening range plan without oversizing.",
+        doDifferently: "Cut short-DTE long options at the planned time stop instead of holding through midday chop.",
+        mood: 4,
+        followedPlan: "partial",
+        tags: ["Held Past Plan", "Opening Range Break"],
+        updatedAt: "2026-11-12T16:10:00.000Z"
+      },
+      {
+        id: "sdn-05",
+        date: "2026-11-17",
+        whatHappened: "Mixed session across accounts: cut a winning MES bounce early (+$122.52), chased an ES short into a rising bid (\u2212$329.60), and took an afternoon QQQ impulse put (\u2212$86.30).",
+        didWell: "Kept hard stop intact on ES so the chase stayed contained.",
+        doDifferently: "Close the platform after noon if no clear setup is on the watchlist \u2014 boredom trades drain cushion.",
+        mood: 3,
+        followedPlan: "no",
+        tags: ["Early Exit", "Chased Entry", "No Plan / Boredom"],
+        updatedAt: "2026-11-17T16:25:00.000Z"
+      }
+    ];
+
+    var lessons = [
+      {
+        id: "sl-01",
+        text: "Wait for a pullback touch of VWAP \u2014 never chase an extended candle away from VWAP.",
+        createdDate: "2026-11-09",
+        mistakeTag: "Chased Entry",
+        setupTag: "VWAP Pullback",
+        extraTags: ["Morning open"],
+        pinned: true,
+        sourceType: "note",
+        sourceNoteDate: "2026-11-09",
+        sourceTradeId: "st-02",
+        createdAt: "2026-11-09T16:18:00.000Z"
+      },
+      {
+        id: "sl-02",
+        text: "Never widen a placed stop hoping for a reversal \u2014 accept the original planned risk.",
+        createdDate: "2026-11-11",
+        mistakeTag: "Moved Stop",
+        setupTag: "Support Bounce",
+        extraTags: ["Risk"],
+        pinned: true,
+        sourceType: "note",
+        sourceNoteDate: "2026-11-11",
+        sourceTradeId: "st-05",
+        createdAt: "2026-11-11T16:22:00.000Z"
+      },
+      {
+        id: "sl-03",
+        text: "After any losing trade, stay at base size (max 2 micros) \u2014 never bump size to recover.",
+        createdDate: "2026-11-11",
+        mistakeTag: "Oversized After Loss",
+        setupTag: "Opening Range Break",
+        extraTags: ["Sizing"],
+        pinned: true,
+        sourceType: "trade",
+        sourceNoteDate: "2026-11-11",
+        sourceTradeId: "st-04",
+        createdAt: "2026-11-11T16:25:00.000Z"
+      },
+      {
+        id: "sl-04",
+        text: "Let valid setups reach the planned target instead of closing early just to lock in green.",
+        createdDate: "2026-11-08",
+        mistakeTag: "Early Exit",
+        setupTag: "Support Bounce",
+        extraTags: ["Targets"],
+        pinned: false,
+        sourceType: "note",
+        sourceNoteDate: "2026-11-08",
+        sourceTradeId: "",
+        createdAt: "2026-11-08T18:05:00.000Z"
+      },
+      {
+        id: "sl-05",
+        text: "Cut short-DTE long options at the planned time stop; stick to 70%+ target closes on wheel puts.",
+        createdDate: "2026-11-12",
+        mistakeTag: "Held Past Plan",
+        setupTag: "Wheel Cash-Secured Put",
+        extraTags: ["Options DTE"],
+        pinned: false,
+        sourceType: "note",
+        sourceNoteDate: "2026-11-12",
+        sourceTradeId: "st-13",
+        createdAt: "2026-11-12T16:15:00.000Z"
+      }
+    ];
+
+    return { accounts: accounts, trades: trades, wheels: wheels, openLots: [], dailyNotes: dailyNotes, lessons: lessons };
   }
 
   function defaultOwnData() {
@@ -2306,8 +3027,30 @@ details.tj-acc[open] > summary::after { content: "−"; }
       ],
       trades: [],
       wheels: [],
+      openLots: [],
+      dailyNotes: [],
+      lessons: [],
       lastImport: null
     };
+  }
+
+  function normalizeOwnData(ownObj) {
+    var base = defaultOwnData();
+    if (!ownObj || typeof ownObj !== "object") return base;
+    var out = {
+      accounts: Array.isArray(ownObj.accounts) && ownObj.accounts.length ? ownObj.accounts : base.accounts,
+      trades: Array.isArray(ownObj.trades) ? ownObj.trades : [],
+      wheels: Array.isArray(ownObj.wheels) ? ownObj.wheels : [],
+      openLots: Array.isArray(ownObj.openLots) ? ownObj.openLots : [],
+      dailyNotes: Array.isArray(ownObj.dailyNotes) ? ownObj.dailyNotes : [],
+      lessons: Array.isArray(ownObj.lessons) ? ownObj.lessons : [],
+      lastImport: ownObj.lastImport || null
+    };
+    return out;
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
   }
 
   /* ==================== PERSISTENT STATE ==================== */
@@ -2319,7 +3062,16 @@ details.tj-acc[open] > summary::after { content: "−"; }
     assetFilter: "All",
     outcomeFilter: "All",
     plannedRiskDollars: 150,
-    csvSession: null
+    csvSession: null,
+    noteDate: "",
+    noteEditorDirty: false,
+    noteMood: 0,
+    notePlan: "",
+    notesSearch: "",
+    notesTag: "All",
+    postLogNudge: null,
+    lastDataUndo: null,
+    pendingDataCare: null
   };
 
   function loadState() {
@@ -2328,14 +3080,14 @@ details.tj-acc[open] > summary::after { content: "−"; }
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && parsed.own && Array.isArray(parsed.own.accounts) && Array.isArray(parsed.own.trades)) {
-          if (!parsed.own.accounts.length) parsed.own.accounts = defaultOwnData().accounts;
-          if (!Array.isArray(parsed.own.wheels)) parsed.own.wheels = [];
+          parsed.own = normalizeOwnData(parsed.own);
+          parsed.version = 2;
           return parsed;
         }
       }
     } catch (e) {}
     return {
-      version: 1,
+      version: 2,
       mode: "sample",
       hasClearedOnce: false,
       textLarge: false,
@@ -2343,6 +3095,242 @@ details.tj-acc[open] > summary::after { content: "−"; }
       activeAccountId: "smp-eval-50k",
       own: defaultOwnData()
     };
+  }
+
+  var MOOD_LABELS = { 1: "1 Off", 2: "2 Scattered", 3: "3 Steady", 4: "4 Focused", 5: "5 Sharp" };
+  var PLAN_LABELS = { yes: "Followed plan", partial: "Mostly followed", no: "Broke plan" };
+
+  function normTag(s) { return String(s || "").trim().toLowerCase(); }
+
+  function getLessonTags(l) {
+    var out = [];
+    if (l.mistakeTag && l.mistakeTag.trim()) out.push(l.mistakeTag.trim());
+    if (l.setupTag && l.setupTag.trim()) out.push(l.setupTag.trim());
+    if (Array.isArray(l.extraTags)) {
+      l.extraTags.forEach(function (t) {
+        var c = String(t || "").trim();
+        if (c && out.indexOf(c) === -1) out.push(c);
+      });
+    }
+    return out;
+  }
+
+  function getNoteForDate(ds, isoDate) {
+    if (!ds || !Array.isArray(ds.dailyNotes) || !isoDate) return null;
+    return ds.dailyNotes.find(function (n) { return n.date === isoDate; }) || null;
+  }
+
+  function getDayTradesSummary(ds, isoDate, acctId) {
+    var list = (ds.trades || []).filter(function (t) {
+      if (t.date !== isoDate) return false;
+      if (acctId && acctId !== "all" && t.accountId !== acctId) return false;
+      return true;
+    });
+    var netCents = 0, wins = 0, losses = 0;
+    var syms = [], mistakes = [], setups = [];
+    list.forEach(function (t) {
+      var m = calcTradeMath(t);
+      netCents += m.netCents;
+      if (m.netCents > 0) wins++;
+      else if (m.netCents < 0) losses++;
+      if (t.symbol && syms.indexOf(t.symbol) === -1) syms.push(t.symbol);
+      if (t.mistake && t.mistake.trim() && mistakes.indexOf(t.mistake.trim()) === -1) mistakes.push(t.mistake.trim());
+      if (t.setup && t.setup.trim() && setups.indexOf(t.setup.trim()) === -1) setups.push(t.setup.trim());
+    });
+    return { trades: list, count: list.length, netCents: netCents, wins: wins, losses: losses, symbols: syms, mistakes: mistakes, setups: setups };
+  }
+
+  function buildDaySummaryPrefill(summary) {
+    if (!summary || !summary.count) return "";
+    var line = summary.count + " closed trade" + (summary.count === 1 ? "" : "s") +
+      " (" + summary.symbols.join(", ") + "), net " + fmtMoney(summary.netCents, true) + ".";
+    if (summary.mistakes.length) line += " Tagged mistakes: " + summary.mistakes.join(", ") + ".";
+    else if (summary.setups.length) line += " Setups: " + summary.setups.join(", ") + ".";
+    return line;
+  }
+
+  function isTradeAfterLesson(t, lesson) {
+    if (!t || !lesson) return false;
+    if (lesson.sourceTradeId && t.id === lesson.sourceTradeId) return false;
+    var td = t.date || "";
+    var ld = lesson.createdDate || "";
+    if (!ld) return false;
+    if (td > ld) return true;
+    if (td === ld && t.createdAt && lesson.createdAt && t.createdAt > lesson.createdAt) return true;
+    return false;
+  }
+
+  function computeLessonRepeatStats(lesson, scopedTrades, allTrades) {
+    var mk = normTag(lesson.mistakeTag);
+    var sk = normTag(lesson.setupTag);
+    function tally(list, mode) {
+      var count = 0, netCents = 0, lastDate = "";
+      (list || []).forEach(function (t) {
+        var hit = mode === "mistake" ? (mk && normTag(t.mistake) === mk) : (sk && normTag(t.setup) === sk);
+        if (!hit) return;
+        if (!isTradeAfterLesson(t, lesson)) return;
+        count++;
+        netCents += calcTradeMath(t).netCents;
+        if ((t.date || "") > lastDate) lastDate = t.date || "";
+      });
+      return { count: count, netCents: netCents, lastDate: lastDate };
+    }
+    if (mk) {
+      return {
+        mode: "mistake",
+        tag: lesson.mistakeTag,
+        scoped: tally(scopedTrades, "mistake"),
+        all: tally(allTrades, "mistake")
+      };
+    }
+    if (sk) {
+      return {
+        mode: "setup",
+        tag: lesson.setupTag,
+        scoped: tally(scopedTrades, "setup"),
+        all: tally(allTrades, "setup")
+      };
+    }
+    return { mode: "none", tag: "", scoped: { count: 0, netCents: 0, lastDate: "" }, all: { count: 0, netCents: 0, lastDate: "" } };
+  }
+
+  function getLessonsForMistake(ds, mistakeTag) {
+    var mk = normTag(mistakeTag);
+    if (!mk || !ds || !Array.isArray(ds.lessons)) return [];
+    return ds.lessons.filter(function (l) { return normTag(l.mistakeTag) === mk; })
+      .sort(function (a, b) {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+      });
+  }
+
+  function getLessonsForTrade(ds, trade) {
+    if (!ds || !Array.isArray(ds.lessons) || !trade) return [];
+    var mk = normTag(trade.mistake);
+    var sk = normTag(trade.setup);
+    if (!mk && !sk) return [];
+    return ds.lessons.filter(function (l) {
+      if (mk && normTag(l.mistakeTag) === mk) return true;
+      if (sk && normTag(l.setupTag) === sk) return true;
+      return false;
+    }).sort(function (a, b) {
+      var am = mk && normTag(a.mistakeTag) === mk ? 1 : 0;
+      var bm = mk && normTag(b.mistakeTag) === mk ? 1 : 0;
+      if (am !== bm) return bm - am;
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+    });
+  }
+
+  function getBeforeTradeResurfacing(ds, scopedTrades) {
+    var lessons = (ds.lessons || []).slice();
+    var pinned = lessons.filter(function (l) { return Boolean(l.pinned); }).sort(function (a, b) {
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+    });
+
+    // Find recent mistake tags from last 6 trades in active scope (fallback to all trades)
+    var pool = scopedTrades && scopedTrades.length ? scopedTrades.slice() : (ds.trades || []).slice();
+    pool.sort(function (a, b) {
+      var ka = (a.date || "") + " " + (a.time || "00:00");
+      var kb = (b.date || "") + " " + (b.time || "00:00");
+      return ka < kb ? 1 : (ka > kb ? -1 : 0);
+    });
+    var recentMistakeMeta = {};
+    var recentOrder = [];
+    pool.slice(0, 8).forEach(function (t) {
+      var mk = normTag(t.mistake);
+      if (mk && !recentMistakeMeta[mk]) {
+        recentMistakeMeta[mk] = { tag: t.mistake.trim(), date: t.date, symbol: t.symbol };
+        recentOrder.push(mk);
+      }
+    });
+    // Also inspect overall dataset recent 6 trades if active scope didn't have mistake matches
+    if (recentOrder.length < 3 && ds.trades && ds.trades.length > pool.length) {
+      var allSorted = ds.trades.slice().sort(function (a, b) {
+        var ka = (a.date || "") + " " + (a.time || "00:00");
+        var kb = (b.date || "") + " " + (b.time || "00:00");
+        return ka < kb ? 1 : (ka > kb ? -1 : 0);
+      });
+      allSorted.slice(0, 8).forEach(function (t) {
+        var mk = normTag(t.mistake);
+        if (mk && !recentMistakeMeta[mk]) {
+          recentMistakeMeta[mk] = { tag: t.mistake.trim(), date: t.date, symbol: t.symbol };
+          recentOrder.push(mk);
+        }
+      });
+    }
+
+    var pinnedIds = {};
+    pinned.forEach(function (l) { pinnedIds[l.id] = true; });
+
+    var relevantUnpinned = [];
+    recentOrder.forEach(function (mk) {
+      lessons.forEach(function (l) {
+        if (normTag(l.mistakeTag) === mk && !pinnedIds[l.id] && relevantUnpinned.indexOf(l) === -1) {
+          relevantUnpinned.push(l);
+        }
+      });
+    });
+
+    return { pinned: pinned, relevantUnpinned: relevantUnpinned, recentMistakeMeta: recentMistakeMeta };
+  }
+
+  function getMemoryStripItems(ds, selectedDate) {
+    var notes = (ds.dailyNotes || []).slice().sort(function (a, b) {
+      return (b.date || "") < (a.date || "") ? -1 : ((b.date || "") > (a.date || "") ? 1 : 0);
+    });
+    if (!notes.length) return [];
+    var items = [];
+    var usedDates = {};
+
+    // 1. Most recent session note prior to selectedDate (or latest overall if selectedDate has none)
+    var prior = notes.find(function (n) { return n.date < selectedDate; }) || notes.find(function (n) { return n.date !== selectedDate; });
+    if (prior) {
+      items.push({ kicker: "Last session note", note: prior });
+      usedDates[prior.date] = true;
+    }
+
+    // 2. Last time plan broke or a mistake note was recorded
+    var lastSlip = notes.find(function (n) {
+      if (usedDates[n.date] || n.date === selectedDate) return false;
+      return n.followedPlan === "no" || n.followedPlan === "partial";
+    });
+    if (lastSlip) {
+      items.push({ kicker: "Last plan review", note: lastSlip });
+      usedDates[lastSlip.date] = true;
+    }
+
+    // 3. On this day (same MM-DD in a prior year, or same day-of-month, or same weekday)
+    var refDate = selectedDate || todayISO();
+    var refMd = refDate.slice(5);
+    var refDay = refDate.slice(8);
+    var refWd = new Date(refDate + "T12:00:00Z").getUTCDay();
+    var wdNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    var anniv = notes.find(function (n) { return !usedDates[n.date] && n.date !== refDate && n.date.slice(5) === refMd; });
+    if (anniv) {
+      items.push({ kicker: "On this day (" + anniv.date.slice(0, 4) + ")", note: anniv });
+      usedDates[anniv.date] = true;
+    } else {
+      var sameDom = notes.find(function (n) { return !usedDates[n.date] && n.date !== refDate && n.date.slice(8) === refDay; });
+      if (sameDom) {
+        items.push({ kicker: "Same day last month", note: sameDom });
+        usedDates[sameDom.date] = true;
+      } else {
+        var sameWd = notes.find(function (n) {
+          if (usedDates[n.date] || n.date === refDate) return false;
+          return new Date(n.date + "T12:00:00Z").getUTCDay() === refWd;
+        });
+        if (sameWd) {
+          items.push({ kicker: "Last " + wdNames[refWd] + " note", note: sameWd });
+          usedDates[sameWd.date] = true;
+        } else {
+          var oldest = notes.find(function (n) { return !usedDates[n.date] && n.date !== refDate; });
+          if (oldest) items.push({ kicker: "Earlier note", note: oldest });
+        }
+      }
+    }
+    return items;
   }
 
   function saveState() {
@@ -2662,7 +3650,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       var diff = Math.round((Date.parse(lastDate + "T00:00:00Z") - Date.parse(firstDate + "T00:00:00Z")) / 86400000);
       daysActive = Math.max(1, diff + 1);
     }
-    var annualizedPct = (capitalAtRiskCents > 0)
+    var annualizedPct = (capitalAtRiskCents > 0 && daysActive >= 7)
       ? (realizedCampaignCents / capitalAtRiskCents) * (365 / daysActive) * 100
       : null;
 
@@ -2856,10 +3844,20 @@ details.tj-acc[open] > summary::after { content: "−"; }
     { key: "notes", label: "Notes", patterns: [/note/i, /comment/i, /memo/i] }
   ];
 
-  function autoGuessMapping(headers) {
+  var NOTE_MAP_FIELDS = [
+    { key: "date", label: "Date *", patterns: [/^date$/i, /session.*date/i, /day/i] },
+    { key: "whatHappened", label: "What Happened *", patterns: [/what.*happen/i, /summary/i, /recap/i, /^notes?$/i, /journal/i] },
+    { key: "didWell", label: "What I Did Well", patterns: [/did.*well/i, /went.*well/i, /strength/i, /wins?/i] },
+    { key: "doDifferently", label: "What I'd Do Differently", patterns: [/differently/i, /improve/i, /lesson/i, /next.*time/i, /fix/i] },
+    { key: "mood", label: "Focus / Mood (1-5)", patterns: [/mood/i, /focus/i, /energy/i, /score/i] },
+    { key: "followedPlan", label: "Followed Plan (Yes/Mostly/No)", patterns: [/follow.*plan/i, /^plan$/i, /discipline/i] },
+    { key: "tags", label: "Tags (comma/semicolon)", patterns: [/tag/i, /mistake/i, /setup/i] }
+  ];
+
+  function autoGuessFields(headers, fieldDefs) {
     var map = {};
     var used = {};
-    MAP_FIELDS.forEach(function (f) {
+    fieldDefs.forEach(function (f) {
       map[f.key] = "";
       for (var p = 0; p < f.patterns.length; p++) {
         for (var i = 0; i < headers.length; i++) {
@@ -2873,6 +3871,17 @@ details.tj-acc[open] > summary::after { content: "−"; }
       }
     });
     return map;
+  }
+
+  function autoGuessMapping(headers) {
+    return autoGuessFields(headers, MAP_FIELDS);
+  }
+
+  function looksLikeNotesCsv(headers) {
+    var tradeMap = autoGuessFields(headers, MAP_FIELDS);
+    if (tradeMap.symbol && tradeMap.price && tradeMap.qty) return false;
+    var noteMap = autoGuessFields(headers, NOTE_MAP_FIELDS);
+    return Boolean(noteMap.date && (noteMap.whatHappened || noteMap.didWell || noteMap.doDifferently));
   }
 
   function normalizeAsset(raw, sym, expiry, strike, optType) {
@@ -2909,6 +3918,57 @@ details.tj-acc[open] > summary::after { content: "−"; }
       return rec[hIdx[col]] || "";
     }
 
+    if (modeChoice === "notes" || (modeChoice === "auto" && looksLikeNotesCsv(parsed.headers))) {
+      var nMap = map;
+      var notesOut = [];
+      var nSkipped = 0;
+      for (var nr = 0; nr < parsed.records.length; nr++) {
+        var nrec = parsed.records[nr];
+        function nval(k) {
+          var c = nMap[k];
+          if (!c || hIdx[c] == null) return "";
+          return nrec[hIdx[c]] || "";
+        }
+        var rawD = nval("date");
+        var wh = String(nval("whatHappened") || "").trim();
+        var dw = String(nval("didWell") || "").trim();
+        var dd = String(nval("doDifferently") || "").trim();
+        if (!rawD || (!wh && !dw && !dd)) { nSkipped++; continue; }
+        var ndt = parseDateAndTime(rawD, "");
+        var rawMood = String(nval("mood") || "").trim();
+        var mNum = parseInt(rawMood, 10);
+        if (!Number.isFinite(mNum) || mNum < 1 || mNum > 5) mNum = 0;
+        var rawPlan = String(nval("followedPlan") || "").trim().toLowerCase();
+        var plan = "";
+        if (/^y|true|1|follow/.test(rawPlan)) plan = "yes";
+        else if (/^m|part|some/.test(rawPlan)) plan = "partial";
+        else if (/^n|false|0|broke/.test(rawPlan)) plan = "no";
+        var rawTags = String(nval("tags") || "").trim();
+        var tagsArr = rawTags ? rawTags.split(/[;|,]/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+        notesOut.push({
+          id: uid("dn"),
+          date: ndt.date,
+          whatHappened: wh,
+          didWell: dw,
+          doDifferently: dd,
+          mood: mNum,
+          followedPlan: plan,
+          tags: tagsArr,
+          updatedAt: new Date().toISOString()
+        });
+      }
+      return {
+        effectiveMode: "notes",
+        rawFillsCount: 0,
+        trades: [],
+        notes: notesOut,
+        openLots: [],
+        skipped: nSkipped,
+        openLotsRemaining: 0,
+        totalNetCents: 0
+      };
+    }
+
     // Decide closed vs fills
     var hasExitOrPnl = false;
     for (var i = 0; i < parsed.records.length; i++) {
@@ -2918,6 +3978,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
     }
     var effectiveMode = modeChoice === "auto" ? (hasExitOrPnl ? "closed" : "fills") : modeChoice;
     var trades = [];
+    var openLots = [];
     var skipped = 0;
     var openLotsRemaining = 0;
     var rawFillsCount = 0;
@@ -3076,14 +4137,41 @@ details.tj-acc[open] > summary::after { content: "−"; }
           if (open.remQty <= 1e-9) q.shift();
         }
         if (remQty > 1e-9) {
+          var multOpen = fl.assetClass === "Option" ? 100 : (fl.assetClass === "Futures" ? guessFuturesMult(fl.symbol) : 1);
           q.push({
             accountName: fl.accountName, date: fl.date, time: fl.time, dir: fl.dir,
+            symbol: fl.symbol, assetClass: fl.assetClass, multiplier: multOpen,
+            expiry: fl.expiry, strike: fl.strike, optionType: fl.optionType,
             price: fl.price, remQty: remQty, remFeesCents: remFeesCents,
             setup: fl.setup, mistake: fl.mistake, notes: fl.notes, plannedRisk: fl.plannedRisk
           });
         }
       }
-      Object.keys(queues).forEach(function (qk) { openLotsRemaining += queues[qk].length; });
+      Object.keys(queues).forEach(function (qk) {
+        queues[qk].forEach(function (lot) {
+          var qtyClean = Number(lot.remQty.toFixed(4));
+          var multL = lot.multiplier || 1;
+          openLots.push({
+            id: uid("lot"),
+            accountName: lot.accountName || "",
+            accountId: defaultAcctId,
+            date: lot.date,
+            time: lot.time || "09:45",
+            symbol: lot.symbol,
+            assetClass: lot.assetClass || "Stock",
+            side: lot.dir === 1 ? "Long" : "Short",
+            qty: qtyClean,
+            multiplier: multL,
+            entryPrice: lot.price,
+            feesCents: Math.round(lot.remFeesCents || 0),
+            costBasisCents: Math.round(lot.price * qtyClean * multL * 100),
+            optionType: lot.optionType || "",
+            strike: lot.strike !== "" && lot.strike != null ? lot.strike : "",
+            expiry: lot.expiry || ""
+          });
+        });
+      });
+      openLotsRemaining = openLots.length;
     }
 
     var totalNetCents = 0;
@@ -3092,6 +4180,8 @@ details.tj-acc[open] > summary::after { content: "−"; }
       effectiveMode: effectiveMode,
       rawFillsCount: rawFillsCount,
       trades: trades,
+      notes: [],
+      openLots: openLots,
       skipped: skipped,
       openLotsRemaining: openLotsRemaining,
       totalNetCents: totalNetCents
@@ -3158,33 +4248,64 @@ details.tj-acc[open] > summary::after { content: "−"; }
     var btn = $("fa38SampleBtn");
     var contract = $("fa42Contract");
     if (!btn || !contract) return;
-    var ds = getActiveDataset();
     if (state.mode === "sample") {
       btn.textContent = state.hasClearedOnce ? "Back to my data" : "Clear sample";
       contract.className = "";
-      contract.textContent = "Showing a fictional sample tradebook (" + SAMPLE.accounts.length + " accounts, " + SAMPLE.trades.length + " trades, " + SAMPLE.wheels.length + " options wheels). Your own entries stay separate from the sample.";
+      contract.textContent = "Showing a fictional sample tradebook (" + SAMPLE.accounts.length + " accounts, " + SAMPLE.trades.length + " trades, " + SAMPLE.dailyNotes.length + " notes, " + SAMPLE.lessons.length + " rules). Your own entries stay separate from the sample.";
     } else {
       btn.textContent = "See a sample desk";
       contract.className = "is-own";
       var cnt = state.own.trades.length;
       var acctCnt = state.own.accounts.length;
-      contract.textContent = cnt > 0
-        ? "Showing your own tradebook (" + cnt + " trade" + (cnt === 1 ? "" : "s") + " across " + acctCnt + " account" + (acctCnt === 1 ? "" : "s") + "). Your own entries stay separate from the sample."
+      var nCnt = (state.own.dailyNotes || []).length;
+      var lCnt = (state.own.lessons || []).length;
+      var parts = [];
+      parts.push(cnt + " trade" + (cnt === 1 ? "" : "s") + " across " + acctCnt + " account" + (acctCnt === 1 ? "" : "s"));
+      if (nCnt || lCnt) parts.push(nCnt + " note" + (nCnt === 1 ? "" : "s") + ", " + lCnt + " lesson" + (lCnt === 1 ? "" : "s"));
+      contract.textContent = (cnt > 0 || nCnt > 0 || lCnt > 0)
+        ? "Showing your own tradebook (" + parts.join(" \u00b7 ") + "). Your own entries stay separate from the sample."
         : "Showing your own tradebook (0 trades yet). Your own entries stay separate from the sample.";
     }
 
     // Landed import summary banner (only in own mode when lastImport exists)
     var ban = $("tjImportBanner");
     var banTxt = $("tjImportBannerText");
+    var inspectBtn = $("tjInspectImportBtn");
     if (state.mode === "own" && state.own.lastImport) {
       var imp = state.own.lastImport;
       ban.hidden = false;
-      banTxt.innerHTML = "<strong>CSV landed:</strong> " + esc(imp.count) + " closed trade" + (imp.count === 1 ? "" : "s") +
-        " (" + esc(imp.modeLabel) + ") from <em>" + esc(imp.filename) + "</em> &middot; Total Net P&amp;L <strong class=\"tnum\">" + esc(fmtMoney(imp.totalNetCents, true)) + "</strong>" +
-        (imp.openLots ? " &middot; " + esc(imp.openLots) + " open fill lot(s) still open." : ".");
+      if (imp.kind === "notes") {
+        banTxt.innerHTML = "<strong>Notes CSV landed:</strong> " + esc(imp.count) + " daily note" + (imp.count === 1 ? "" : "s") +
+          " from <em>" + esc(imp.filename) + "</em>.";
+        if (inspectBtn) inspectBtn.textContent = "Inspect imported notes";
+      } else {
+        banTxt.innerHTML = "<strong>CSV landed:</strong> " + esc(imp.count) + " closed trade" + (imp.count === 1 ? "" : "s") +
+          " (" + esc(imp.modeLabel) + ") from <em>" + esc(imp.filename) + "</em> &middot; Total Net P&amp;L <strong class=\"tnum\">" + esc(fmtMoney(imp.totalNetCents, true)) + "</strong>" +
+          (imp.openLots ? " &middot; " + esc(imp.openLots) + " open FIFO lot(s) surfaced in Trades." : ".");
+        if (inspectBtn) inspectBtn.textContent = "Inspect landed trades";
+      }
     } else {
       ban.hidden = true;
     }
+
+    renderDataCareUndoBanners();
+  }
+
+  function renderDataCareUndoBanners() {
+    var u = ui.lastDataUndo;
+    [["tjDataCareUndoBanner", "tjDataCareUndoText", "tjDataCareUndoBtn"], ["tjHelpUndoBanner", "tjHelpUndoText", "tjHelpUndoBtn"]].forEach(function (ids) {
+      var box = $(ids[0]);
+      var txt = $(ids[1]);
+      var btn = $(ids[2]);
+      if (!box || !txt || !btn) return;
+      if (!u) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      txt.innerHTML = "<strong>" + esc(u.title) + "</strong> " + esc(u.detail);
+      btn.textContent = u.btnLabel || "Undo";
+    });
   }
 
   function renderAccountStrip(ds) {
@@ -3277,7 +4398,75 @@ details.tj-acc[open] > summary::after { content: "−"; }
       '</div>';
   }
 
+  function renderBeforeTradeCard(m) {
+    var card = $("tjBeforeTradeCard");
+    if (!card) return;
+    var ds = getActiveDataset();
+    var res = getBeforeTradeResurfacing(ds, m.trades);
+    var totalShown = res.pinned.length + res.relevantUnpinned.length;
+
+    var badgeText = res.pinned.length + " pinned";
+    if (res.relevantUnpinned.length) badgeText += " \u00b7 " + res.relevantUnpinned.length + " recent";
+    if (state.mode === "sample") badgeText += " \u00b7 Sample";
+
+    var html = '<div class="tj-card-hd">' +
+      '<div><h2 class="tj-h2">Before you trade today</h2>' +
+      '<p class="tj-sub">Your pinned rules and lessons matching recent tagged mistakes (your own notes only).</p></div>' +
+      '<span class="tj-badge cobalt">' + esc(badgeText) + '</span>' +
+    '</div>';
+
+    if (!totalShown) {
+      html += '<div class="tj-rule-row muted"><div>' +
+        '<div class="tj-rule-title">No pinned rules or matching lessons yet</div>' +
+        '<div class="tj-rule-desc">Save a daily session note or pin a rule in <strong>Notes</strong> so your key reminders show up right here before you trade.</div>' +
+      '</div></div>';
+    } else {
+      html += '<div class="tj-before-list">';
+      res.pinned.slice(0, 4).forEach(function (l) {
+        var mk = normTag(l.mistakeTag);
+        var recHit = mk ? res.recentMistakeMeta[mk] : null;
+        var rep = computeLessonRepeatStats(l, m.trades, ds.trades);
+        var repCount = rep.all.count;
+        html += '<article class="tj-before-item' + (recHit ? " is-recent" : "") + '">' +
+          '<div class="tj-before-item-text">' + esc(l.text) + '</div>' +
+          '<div class="tj-before-item-meta">' +
+            '<span class="tj-badge warn">Pinned</span>' +
+            (l.mistakeTag ? '<span class="tj-badge alert">' + esc(l.mistakeTag) + '</span>' : '') +
+            (l.setupTag ? '<span class="tj-badge good">' + esc(l.setupTag) + '</span>' : '') +
+            (recHit ? '<span>Recent: <strong>' + esc(recHit.date) + '</strong> (' + esc(recHit.symbol) + ')</span>' : '') +
+            (rep.mode === "mistake" && repCount > 0 ? '<span>Repeated ' + repCount + '&times; since ' + esc(l.createdDate) + '</span>' : '<span>Written ' + esc(l.createdDate || "") + '</span>') +
+            (l.sourceNoteDate ? '<button type="button" class="tj-inline-link" data-open-note-date="' + esc(l.sourceNoteDate) + '">Note ' + esc(l.sourceNoteDate) + ' &rsaquo;</button>' : '') +
+          '</div>' +
+        '</article>';
+      });
+      res.relevantUnpinned.slice(0, 3).forEach(function (l) {
+        var mk = normTag(l.mistakeTag);
+        var recHit = mk ? res.recentMistakeMeta[mk] : null;
+        var rep = computeLessonRepeatStats(l, m.trades, ds.trades);
+        html += '<article class="tj-before-item is-recent">' +
+          '<div class="tj-before-item-text">' + esc(l.text) + '</div>' +
+          '<div class="tj-before-item-meta">' +
+            '<span class="tj-badge cobalt">Recent mistake match</span>' +
+            (l.mistakeTag ? '<span class="tj-badge alert">' + esc(l.mistakeTag) + '</span>' : '') +
+            (recHit ? '<span>Logged on <strong>' + esc(recHit.date) + '</strong> (' + esc(recHit.symbol) + ')</span>' : '') +
+            (rep.mode === "mistake" && rep.all.count > 0 ? '<span>Repeated ' + rep.all.count + '&times; since ' + esc(l.createdDate) + '</span>' : '') +
+            (l.sourceNoteDate ? '<button type="button" class="tj-inline-link" data-open-note-date="' + esc(l.sourceNoteDate) + '">Note ' + esc(l.sourceNoteDate) + ' &rsaquo;</button>' : '') +
+          '</div>' +
+        '</article>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">' +
+      '<button type="button" class="btn btn-sm btn-accent" data-open-note-today="1">Write today&rsquo;s note</button>' +
+      '<button type="button" class="btn btn-sm" data-add-lesson="1">+ Add rule</button>' +
+      '<button type="button" class="btn btn-sm" data-goto="notes">All notes &amp; rules (' + (ds.lessons || []).length + ') &rsaquo;</button>' +
+    '</div>';
+    card.innerHTML = html;
+  }
+
   function renderDeskCards(m) {
+    renderBeforeTradeCard(m);
     $("tjDeskTradeBadge").textContent = m.closedCount + " closed trade" + (m.closedCount === 1 ? "" : "s");
     var pfStr = m.profitFactor !== null ? m.profitFactor.toFixed(2) : "\u2014";
     var expCls = m.expectancyCents > 0 ? "pos" : (m.expectancyCents < 0 ? "neg" : "");
@@ -3389,6 +4578,17 @@ details.tj-acc[open] > summary::after { content: "−"; }
     var optSpec = formatOptionSpec(t);
     var cls = m.netCents > 0 ? "win" : (m.netCents < 0 ? "loss" : "");
     var pnlCls = m.netCents > 0 ? "pos" : (m.netCents < 0 ? "neg" : "");
+    var dayNote = getNoteForDate(ds, t.date);
+    var matchedLessons = getLessonsForTrade(ds, t);
+    var noteStrip = "";
+    if (dayNote) {
+      var snip = (dayNote.doDifferently || dayNote.whatHappened || dayNote.didWell || "").trim();
+      if (snip.length > 92) snip = snip.slice(0, 90) + "\u2026";
+      noteStrip = '<div class="tj-trade-note-strip">' +
+        '<span><strong>Day&rsquo;s note (' + esc(dayNote.date) + '):</strong> ' + esc(snip || "Saved session note") + '</span>' +
+        '<button type="button" class="tj-inline-link" style="padding:0 4px;" data-open-note-date="' + esc(dayNote.date) + '">Open note &rsaquo;</button>' +
+      '</div>';
+    }
     return '<article class="tj-trade-card ' + cls + '">' +
       '<div class="tj-trade-top">' +
         '<div><span class="tj-trade-sym">' + esc(t.symbol) + '</span> ' +
@@ -3408,17 +4608,71 @@ details.tj-acc[open] > summary::after { content: "−"; }
       '<div class="tj-trade-tags">' +
         (t.setup ? '<span class="tj-badge good">Setup: ' + esc(t.setup) + '</span>' : '') +
         (t.mistake ? '<span class="tj-badge alert">Mistake: ' + esc(t.mistake) + '</span>' : '<span class="tj-badge">Followed plan</span>') +
+        (matchedLessons.length ? '<span class="tj-badge warn">' + matchedLessons.length + ' linked lesson' + (matchedLessons.length === 1 ? "" : "s") + '</span>' : '') +
       '</div>' +
       (t.notes ? '<p class="tj-sub" style="margin-top:6px;">' + esc(t.notes) + '</p>' : '') +
+      noteStrip +
       '<div class="tj-trade-foot">' +
         '<span class="tj-sub" style="font-size:12.5px;">Gross ' + esc(fmtMoney(m.grossCents, true)) + ' &middot; Mult &times;' + esc(m.mult) + '</span>' +
-        '<button type="button" class="btn btn-sm" data-edit-trade="' + esc(t.id) + '">Inspect / Edit</button>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<button type="button" class="btn btn-sm" data-lesson-from-trade="' + esc(t.id) + '">+ Lesson</button>' +
+          '<button type="button" class="btn btn-sm" data-edit-trade="' + esc(t.id) + '">Inspect / Edit</button>' +
+        '</div>' +
       '</div>' +
     '</article>';
   }
 
+  function renderOpenLotsSection(ds) {
+    var sec = $("tjOpenLotsSection");
+    if (!sec) return;
+    var lots = (ds.openLots || []).filter(function (lot) {
+      return state.activeAccountId === "all" || lot.accountId === state.activeAccountId;
+    });
+    if (!lots.length) {
+      sec.hidden = true;
+      sec.innerHTML = "";
+      return;
+    }
+    sec.hidden = false;
+    var totalBasisCents = 0;
+    lots.forEach(function (l) { totalBasisCents += (l.costBasisCents || 0); });
+    var html = '<div class="tj-openlots-box">' +
+      '<div class="tj-card-hd" style="margin-bottom:8px;padding-bottom:6px;">' +
+        '<div><h3 class="tj-h3" style="margin:0;">Open FIFO Lots (Unmatched Fills)</h3>' +
+        '<p class="tj-sub" style="font-size:13px;">Remaining open fill lots from broker CSV import &middot; Remaining cost basis <strong class="tnum">' + esc(fmtMoney(totalBasisCents)) + '</strong> (excluded from realized P&amp;L until closed).</p></div>' +
+        '<span class="tj-badge warn tnum">' + lots.length + ' open lot' + (lots.length === 1 ? "" : "s") + '</span>' +
+      '</div>' +
+      '<div class="tj-trade-list">';
+    lots.forEach(function (lot) {
+      var acct = ds.accounts.find(function (a) { return a.id === lot.accountId; });
+      var unitLbl = lot.assetClass === "Stock" ? "sh" : "ct";
+      html += '<div class="tj-lot-card">' +
+        '<div>' +
+          '<div><strong class="tj-trade-sym" style="font-size:16px;">' + esc(lot.symbol) + '</strong> ' +
+            '<span class="tj-badge cobalt">' + esc(lot.assetClass) + '</span> ' +
+            '<span class="tj-badge">' + esc(lot.side) + ' &times;' + esc(lot.qty) + ' ' + unitLbl + ' @ ' + esc(fmtMoney(toCents(lot.entryPrice))) + '</span>' +
+          '</div>' +
+          '<div class="tj-trade-meta" style="margin-top:4px;">' +
+            '<span>Opened ' + esc(lot.date) + '</span>' +
+            '<span>' + esc(acct ? acct.name : "Account") + '</span>' +
+            '<span><strong>Remaining basis ' + esc(fmtMoney(lot.costBasisCents)) + '</strong></span>' +
+            '<span>Open buy fee ' + esc(fmtMoney(lot.feesCents)) + '</span>' +
+            (lot.filename ? '<span>From ' + esc(lot.filename) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<button type="button" class="btn btn-sm btn-accent" data-close-lot="' + esc(lot.id) + '">Log close</button>' +
+          (state.mode === "own" ? '<button type="button" class="btn btn-sm" data-dismiss-lot="' + esc(lot.id) + '">Dismiss</button>' : '') +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div></div>';
+    sec.innerHTML = html;
+  }
+
   function renderTradesTab() {
     var ds = getActiveDataset();
+    renderOpenLotsSection(ds);
     var all = getFilteredTradesForAccount(ds, state.activeAccountId);
     var q = ui.search.trim().toLowerCase();
     var filtered = all.filter(function (t) {
@@ -3448,6 +4702,293 @@ details.tj-acc[open] > summary::after { content: "−"; }
     filtered.forEach(function (t) { html += renderTradeCardHtml(t, ds); });
     html += '</div>';
     wrap.innerHTML = html;
+  }
+
+  /* ==================== NOTES & LESSONS TAB RENDERING ==================== */
+  function syncMoodPlanButtons() {
+    document.querySelectorAll("#dnMoodChips [data-mood]").forEach(function (b) {
+      b.setAttribute("aria-pressed", Number(b.getAttribute("data-mood")) === Number(ui.noteMood) ? "true" : "false");
+    });
+    document.querySelectorAll("#dnPlanChips [data-plan]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-plan") === ui.notePlan ? "true" : "false");
+    });
+  }
+
+  function renderDayLedgerBanner(ds, dateStr) {
+    var box = $("dnDayLedgerBox");
+    if (!box) return;
+    var sum = getDayTradesSummary(ds, dateStr, "all");
+    if (!sum.count) {
+      box.innerHTML = '<p><strong>' + esc(dateStr) + '</strong> &middot; 0 closed trades logged &mdash; planned day off, study note, or pre-market plan.</p>';
+      return;
+    }
+    var pnlColor = sum.netCents > 0 ? "var(--good-ink)" : (sum.netCents < 0 ? "var(--alert-ink)" : "var(--ar-navy)");
+    box.innerHTML = '<p><strong>' + esc(dateStr) + ' ledger:</strong> ' + sum.count + ' trade' + (sum.count === 1 ? "" : "s") +
+      ' (' + esc(sum.symbols.join(", ")) + ') &middot; Net <strong class="tnum" style="color:' + pnlColor + ';">' + esc(fmtMoney(sum.netCents, true)) + '</strong>' +
+      (sum.mistakes.length ? ' &middot; Mistakes: <strong>' + esc(sum.mistakes.join(", ")) + '</strong>' : '') + '.</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+        '<button type="button" class="btn btn-sm" id="dnPrefillSummaryBtn">Pre-fill summary</button>' +
+        '<button type="button" class="btn btn-sm" data-filter-trades-date="' + esc(dateStr) + '">View ' + sum.count + ' trade' + (sum.count === 1 ? "" : "s") + ' &rsaquo;</button>' +
+      '</div>';
+  }
+
+  function loadDailyNoteIntoEditor(dateStr, forceReload) {
+    var ds = getActiveDataset();
+    var target = dateStr || ui.noteDate;
+    if (!target) {
+      if (state.mode === "sample" && ds.dailyNotes.length) {
+        var sortedNotes = ds.dailyNotes.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+        target = sortedNotes[0].date;
+      } else {
+        target = todayISO();
+      }
+    }
+    var sameDate = ui.noteDate === target;
+    ui.noteDate = target;
+    if ($("dnDate")) $("dnDate").value = target;
+    renderDayLedgerBanner(ds, target);
+
+    var existing = getNoteForDate(ds, target);
+    var badge = $("dnStatusBadge");
+    if (badge) {
+      if (existing) {
+        badge.textContent = state.mode === "sample" ? "Sample note" : "Saved note";
+        badge.className = "tj-badge " + (state.mode === "sample" ? "warn" : "good");
+      } else {
+        badge.textContent = "New draft";
+        badge.className = "tj-badge cobalt";
+      }
+    }
+    if ($("dnDeleteBtn")) $("dnDeleteBtn").hidden = !(existing && state.mode === "own");
+
+    if (!forceReload && sameDate && ui.noteEditorDirty) {
+      return;
+    }
+
+    ui.noteEditorDirty = false;
+    if (existing) {
+      $("dnHappened").value = existing.whatHappened || "";
+      $("dnDidWell").value = existing.didWell || "";
+      $("dnDoDiff").value = existing.doDifferently || "";
+      ui.noteMood = existing.mood || 0;
+      ui.notePlan = existing.followedPlan || "";
+    } else {
+      var sum = getDayTradesSummary(ds, target, "all");
+      $("dnHappened").value = buildDaySummaryPrefill(sum);
+      $("dnDidWell").value = "";
+      $("dnDoDiff").value = "";
+      ui.noteMood = 0;
+      ui.notePlan = "";
+    }
+    syncMoodPlanButtons();
+  }
+
+  function renderMemoryStrip(ds) {
+    var card = $("tjMemoryStripCard");
+    var grid = $("tjMemoryStrip");
+    if (!card || !grid) return;
+    var items = getMemoryStripItems(ds, ui.noteDate || todayISO());
+    if (!items.length) {
+      card.hidden = true;
+      grid.innerHTML = "";
+      return;
+    }
+    card.hidden = false;
+    grid.innerHTML = items.map(function (it) {
+      var n = it.note;
+      var body = n.doDifferently || n.whatHappened || n.didWell || "";
+      if (body.length > 120) body = body.slice(0, 118) + "\u2026";
+      var planBadge = n.followedPlan ? '<span class="tj-badge ' + (n.followedPlan === "yes" ? "good" : (n.followedPlan === "no" ? "alert" : "warn")) + '">' + esc(PLAN_LABELS[n.followedPlan]) + '</span>' : '';
+      return '<article class="tj-memory-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<span class="tj-memory-kicker">' + esc(it.kicker) + '</span>' +
+          '<span class="tnum" style="font-size:12px;font-weight:700;color:var(--ar-navy);">' + esc(n.date) + '</span>' +
+        '</div>' +
+        '<p class="tj-memory-text">' + esc(body) + '</p>' +
+        '<div style="margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
+          planBadge +
+          '<button type="button" class="btn btn-sm" data-open-note-date="' + esc(n.date) + '">Open note</button>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  function renderNotesTab(activeMetrics) {
+    var ds = getActiveDataset();
+    loadDailyNoteIntoEditor(ui.noteDate, false);
+    renderMemoryStrip(ds);
+
+    // Collect available tags across lessons and notes
+    var tagSet = [];
+    function addTag(t) {
+      var c = String(t || "").trim();
+      if (c && tagSet.indexOf(c) === -1) tagSet.push(c);
+    }
+    (ds.lessons || []).forEach(function (l) { getLessonTags(l).forEach(addTag); });
+    (ds.dailyNotes || []).forEach(function (n) {
+      if (Array.isArray(n.tags)) n.tags.forEach(addTag);
+      var sum = getDayTradesSummary(ds, n.date, "all");
+      sum.mistakes.forEach(addTag);
+      sum.setups.forEach(addTag);
+    });
+
+    var chipsEl = $("tjNotesTagChips");
+    if (chipsEl) {
+      var baseFilters = [
+        { val: "All", lbl: "All" },
+        { val: "__pinned__", lbl: "Pinned rules" },
+        { val: "__zerotrade__", lbl: "Zero-trade days" }
+      ];
+      tagSet.forEach(function (t) { baseFilters.push({ val: t, lbl: t }); });
+      if (ui.notesTag !== "All" && !baseFilters.some(function (f) { return f.val === ui.notesTag; })) {
+        ui.notesTag = "All";
+      }
+      chipsEl.innerHTML = baseFilters.map(function (f) {
+        return '<button type="button" class="tj-chip" data-notes-tag="' + esc(f.val) + '" aria-pressed="' + (ui.notesTag === f.val ? "true" : "false") + '">' + esc(f.lbl) + '</button>';
+      }).join("");
+    }
+
+    var q = (ui.notesSearch || "").trim().toLowerCase();
+    var activeTag = ui.notesTag || "All";
+
+    // Filter lessons (pinned first, then newest written)
+    var lessons = (ds.lessons || []).slice().filter(function (l) {
+      if (activeTag === "__pinned__" && !l.pinned) return false;
+      if (activeTag === "__zerotrade__") return false;
+      if (activeTag !== "All" && activeTag !== "__pinned__") {
+        var lt = getLessonTags(l).map(normTag);
+        if (lt.indexOf(normTag(activeTag)) === -1) return false;
+      }
+      if (q) {
+        var hay = [l.text, l.mistakeTag, l.setupTag, (l.extraTags || []).join(" "), l.createdDate, l.sourceNoteDate].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : ((b.createdDate || "") > (a.createdDate || "") ? 1 : 0);
+    });
+
+    // Filter daily notes (newest date first)
+    var notes = (ds.dailyNotes || []).slice().filter(function (n) {
+      var sum = getDayTradesSummary(ds, n.date, "all");
+      if (activeTag === "__pinned__") return false;
+      if (activeTag === "__zerotrade__" && sum.count > 0) return false;
+      if (activeTag !== "All" && activeTag !== "__zerotrade__") {
+        var nt = (n.tags || []).concat(sum.mistakes).concat(sum.setups).map(normTag);
+        if (nt.indexOf(normTag(activeTag)) === -1) return false;
+      }
+      if (q) {
+        var hay = [n.date, n.whatHappened, n.didWell, n.doDifferently, (n.tags || []).join(" "), sum.symbols.join(" "), sum.mistakes.join(" "), sum.setups.join(" "), PLAN_LABELS[n.followedPlan] || ""].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      return (b.date || "") < (a.date || "") ? -1 : ((b.date || "") > (a.date || "") ? 1 : 0);
+    });
+
+    var countLine = $("tjNotesCountLine");
+    if (countLine) {
+      countLine.textContent = "Showing " + lessons.length + " of " + (ds.lessons || []).length + " lessons \u00b7 " + notes.length + " of " + (ds.dailyNotes || []).length + " daily notes";
+    }
+
+    // Render Lessons list
+    var lWrap = $("tjLessonsList");
+    if (lWrap) {
+      if (!lessons.length) {
+        lWrap.innerHTML = '<div class="tj-rule-row muted"><div><div class="tj-rule-title">No saved lessons match this filter</div><div class="tj-rule-desc">Tap <strong>+ Add rule</strong> above or turn any daily note line or trade into a reusable lesson.</div></div></div>';
+      } else {
+        lWrap.innerHTML = lessons.map(function (l) {
+          var rep = computeLessonRepeatStats(l, activeMetrics ? activeMetrics.trades : ds.trades, ds.trades);
+          var repBadge = "";
+          if (rep.mode === "mistake") {
+            repBadge = rep.all.count > 0
+              ? '<span class="tj-badge alert">Repeated ' + rep.all.count + '&times; after ' + esc(l.createdDate) + ' (' + esc(fmtMoney(rep.all.netCents, true)) + ')</span>'
+              : '<span class="tj-badge good">0 repeats since ' + esc(l.createdDate) + '</span>';
+          }
+          var extraBadges = (l.extraTags || []).map(function (t) { return '<span class="tj-badge">' + esc(t) + '</span>'; }).join(" ");
+          return '<article class="tj-lesson-card' + (l.pinned ? " is-pinned" : "") + '">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">' +
+              '<div style="font-size:15px;font-weight:700;color:var(--ar-navy);line-height:1.45;">' + esc(l.text) + '</div>' +
+              (l.pinned ? '<span class="tj-badge warn">Pinned</span>' : '') +
+            '</div>' +
+            '<div class="tj-trade-tags" style="margin-top:0;">' +
+              (l.mistakeTag ? '<span class="tj-badge alert">Mistake: ' + esc(l.mistakeTag) + '</span>' : '') +
+              (l.setupTag ? '<span class="tj-badge good">Setup: ' + esc(l.setupTag) + '</span>' : '') +
+              extraBadges +
+              repBadge +
+            '</div>' +
+            '<div class="tj-trade-foot" style="margin-top:2px;">' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:var(--ar-muted);">' +
+                '<span class="tnum">Written ' + esc(l.createdDate || "") + '</span>' +
+                (l.sourceNoteDate ? '<button type="button" class="tj-inline-link" style="padding:0 2px;" data-open-note-date="' + esc(l.sourceNoteDate) + '">Source note ' + esc(l.sourceNoteDate) + ' &rsaquo;</button>' : '') +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                '<button type="button" class="btn btn-sm' + (l.pinned ? " btn-accent" : "") + '" data-toggle-pin="' + esc(l.id) + '" aria-pressed="' + (l.pinned ? "true" : "false") + '">' + (l.pinned ? "Pinned" : "Pin rule") + '</button>' +
+                '<button type="button" class="btn btn-sm" data-edit-lesson="' + esc(l.id) + '">' + (state.mode === "sample" ? "Inspect" : "Edit") + '</button>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+      }
+    }
+
+    // Render Saved Session Notes list
+    var nWrap = $("tjNotesHistoryList");
+    if (nWrap) {
+      if (!notes.length) {
+        nWrap.innerHTML = '<div class="tj-rule-row muted"><div><div class="tj-rule-title">No session notes match this filter</div><div class="tj-rule-desc">Save your first daily note above &mdash; even on a planned day off with 0 trades.</div></div></div>';
+      } else {
+        nWrap.innerHTML = notes.map(function (n) {
+          var sum = getDayTradesSummary(ds, n.date, "all");
+          var planCls = n.followedPlan === "yes" ? "good" : (n.followedPlan === "no" ? "alert" : "warn");
+          var dayTradesHtml = "";
+          if (sum.count) {
+            dayTradesHtml = '<div class="tj-trade-tags" style="margin-top:2px;">' +
+              sum.trades.map(function (tr) {
+                var tm = calcTradeMath(tr);
+                return '<button type="button" class="btn btn-sm" style="min-height:44px;" data-edit-trade="' + esc(tr.id) + '">' +
+                  esc(tr.symbol) + ' ' + esc(fmtMoney(tm.netCents, true)) + '</button>';
+              }).join("") +
+              '<button type="button" class="tj-inline-link" data-filter-trades-date="' + esc(n.date) + '">All ' + sum.count + ' trade' + (sum.count === 1 ? "" : "s") + ' in Trades &rsaquo;</button>' +
+            '</div>';
+          }
+          function noteSection(label, val, fieldKey) {
+            if (!val || !val.trim()) return "";
+            var lines = val.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+            return '<div class="tj-note-sec">' +
+              '<div class="tj-note-sec-hd"><span>' + esc(label) + '</span></div>' +
+              lines.map(function (ln) {
+                return '<div class="tj-note-line-row">' +
+                  '<span>' + esc(ln) + '</span>' +
+                  '<button type="button" class="btn btn-sm" data-lesson-from-line="' + esc(n.date) + '|' + esc(fieldKey) + '" data-line-text="' + esc(ln) + '">+ Lesson</button>' +
+                '</div>';
+              }).join("") +
+            '</div>';
+          }
+          return '<article class="tj-note-card" id="noteCard-' + esc(n.date) + '">' +
+            '<div class="tj-trade-top">' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+                '<span class="tj-trade-sym tnum">' + esc(n.date) + '</span>' +
+                (n.followedPlan ? '<span class="tj-badge ' + planCls + '">' + esc(PLAN_LABELS[n.followedPlan]) + '</span>' : '') +
+                (n.mood ? '<span class="tj-badge cobalt">Focus ' + esc(MOOD_LABELS[n.mood] || n.mood) + '</span>' : '') +
+              '</div>' +
+              '<span class="tj-badge ' + (sum.count ? (sum.netCents >= 0 ? "good" : "alert") : "") + ' tnum">' +
+                (sum.count ? sum.count + ' trade' + (sum.count === 1 ? "" : "s") + ' &middot; ' + esc(fmtMoney(sum.netCents, true)) : '0 trades &middot; Day off / prep') +
+              '</span>' +
+            '</div>' +
+            noteSection("What happened", n.whatHappened, "happened") +
+            noteSection("What I did well", n.didWell, "didWell") +
+            noteSection("What I\u2019d do differently", n.doDifferently, "doDiff") +
+            dayTradesHtml +
+            '<div class="tj-trade-foot" style="margin-top:2px;">' +
+              '<span class="tj-sub" style="font-size:12.5px;">' + (state.mode === "sample" ? "Fictional sample note" : "Saved on this device") + '</span>' +
+              '<button type="button" class="btn btn-sm" data-open-note-date="' + esc(n.date) + '">' + (state.mode === "sample" ? "Load in view" : "Edit note") + '</button>' +
+            '</div>' +
+          '</article>';
+        }).join("");
+      }
+    }
   }
 
   function renderDrawdownTab(activeMetrics) {
@@ -3561,14 +5102,14 @@ details.tj-acc[open] > summary::after { content: "−"; }
       html += '<article class="tj-wheel-card">' +
         '<div class="tj-card-hd">' +
           '<div><h3 class="tj-h3" style="margin:0;">' + esc(c.name) + ' &mdash; ' + esc(c.underlying) + '</h3>' +
-          '<p class="tj-sub" style="font-size:13px;">' + esc(acct ? acct.name : "") + ' &middot; ' + cm.legs.length + ' leg' + (cm.legs.length === 1 ? "" : "s") + ' &middot; ' + cm.daysActive + ' days active</p></div>' +
+          '<p class="tj-sub" style="font-size:13px;">' + esc(acct ? acct.name : "") + ' &middot; ' + cm.legs.length + ' leg' + (cm.legs.length === 1 ? "" : "s") + ' &middot; ' + cm.daysActive + ' day' + (cm.daysActive === 1 ? "" : "s") + ' active</p></div>' +
           '<span class="tj-badge cobalt">' + esc(cm.statusLabel) + '</span>' +
         '</div>' +
-        '<div class="tj-kpi-grid cols-4" style="margin-bottom:10px;">' +
+        '<div class="tj-kpi-grid ' + (cm.daysActive >= 7 ? "cols-4" : "cols-3") + '" style="margin-bottom:10px;">' +
           '<div class="tj-kpi"><p class="tj-kpi-lbl">Net premium</p><div class="tj-kpi-val ' + (cm.netPremiumCents >= 0 ? "pos" : "neg") + '">' + esc(fmtMoney(cm.netPremiumCents, true)) + '</div><p class="tj-kpi-note">Fees ' + esc(fmtMoney(cm.feesCents)) + '</p></div>' +
           '<div class="tj-kpi"><p class="tj-kpi-lbl">Adjusted basis / sh</p><div class="tj-kpi-val">' + (cm.adjCostPerShareCents !== null ? esc(fmtMoney(cm.adjCostPerShareCents)) : "\u2014") + '</div><p class="tj-kpi-note">' + (cm.origBasisPerShareCents !== null ? "Orig strike " + fmtMoney(cm.origBasisPerShareCents) : "") + '</p></div>' +
           '<div class="tj-kpi"><p class="tj-kpi-lbl">Capital at risk</p><div class="tj-kpi-val">' + (cm.capitalAtRiskCents ? esc(fmtMoney(cm.capitalAtRiskCents)) : "\u2014") + '</div><p class="tj-kpi-note">Cash-secured basis</p></div>' +
-          '<div class="tj-kpi"><p class="tj-kpi-lbl">Hist. annualized %</p><div class="tj-kpi-val">' + (cm.annualizedPct !== null ? esc(fmtPct(cm.annualizedPct, 1)) : "\u2014") + '</div><p class="tj-kpi-note">Past input math only</p></div>' +
+          (cm.daysActive >= 7 ? '<div class="tj-kpi"><p class="tj-kpi-lbl">Hist. annualized %</p><div class="tj-kpi-val">' + (cm.annualizedPct !== null ? esc(fmtPct(cm.annualizedPct, 1)) : "\u2014") + '</div><p class="tj-kpi-note">Past input math only</p></div>' : '') +
         '</div>' +
         '<div class="tj-table-wrap"><table class="tj-table"><thead><tr><th>Date</th><th>Leg</th><th>Contract</th><th class="r">DTE</th><th class="r">Cash Flow</th><th class="r">Fees</th><th class="r">Action</th></tr></thead><tbody>';
       cm.legs.forEach(function (l) {
@@ -3675,10 +5216,77 @@ details.tj-acc[open] > summary::after { content: "−"; }
     $("tjHourBars").innerHTML = renderSignedBarsHtml(hourBuckets.filter(function (b) { return b.count > 0; }), "No session-hour entries yet.");
     $("tjWeekdayBars").innerHTML = renderSignedBarsHtml(weekdays.filter(function (b) { return b.count > 0; }), "No weekday entries yet.");
 
+    renderAuditLessons(m);
+
     // Build printable report HTML (both for inline preview AND @media print)
     var reportHtml = buildPrintableAuditHtml(m, mList, sList);
     $("tjPrintPreviewMount").innerHTML = reportHtml;
     $("printAuditRoot").innerHTML = reportHtml;
+  }
+
+  function renderAuditLessons(m) {
+    var ds = getActiveDataset();
+    var lessons = (ds.lessons || []).slice().sort(function (a, b) {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+    });
+    var badge = $("tjAuditLessonBadge");
+    var wrap = $("tjAuditLessonsWrap");
+    if (!wrap) return;
+
+    var totalRepeats = 0;
+    lessons.forEach(function (l) {
+      var st = computeLessonRepeatStats(l, m.trades, ds.trades);
+      if (st.mode === "mistake") totalRepeats += st.all.count;
+    });
+    if (badge) {
+      badge.textContent = lessons.length + " lesson" + (lessons.length === 1 ? "" : "s") + " \u00b7 " + totalRepeats + " post-lesson repeat" + (totalRepeats === 1 ? "" : "s");
+    }
+
+    if (!lessons.length) {
+      wrap.innerHTML = '<p class="tj-sub">No saved lessons yet. Save rules in <strong>Notes</strong> with a mistake or setup tag to track post-lesson repeats here.</p>';
+      return;
+    }
+
+    var isAll = state.activeAccountId === "all";
+    var html = '<div class="tj-table-wrap"><table class="tj-table"><thead><tr>' +
+      '<th>Saved Lesson / Rule</th><th>Tag</th><th>Written</th><th class="r">Repeats After Lesson</th><th class="r">Post-Lesson P&amp;L</th>' +
+      '</tr></thead><tbody>';
+    lessons.forEach(function (l) {
+      var rep = computeLessonRepeatStats(l, m.trades, ds.trades);
+      var tagHtml = (l.mistakeTag ? '<span class="tj-badge alert">' + esc(l.mistakeTag) + '</span> ' : '') +
+        (l.setupTag ? '<span class="tj-badge good">' + esc(l.setupTag) + '</span>' : '');
+      if (!tagHtml) tagHtml = '<span class="tj-badge">General rule</span>';
+
+      var repText = "\u2014";
+      var pnlText = "\u2014";
+      var pnlColor = "var(--ar-muted)";
+      if (rep.mode === "mistake") {
+        var sc = rep.scoped.count;
+        var al = rep.all.count;
+        repText = '<strong>' + sc + '&times;</strong>' + (isAll ? "" : ' <span class="tj-sub" style="font-size:12px;">(all accts: ' + al + '&times;)</span>');
+        var displayNet = isAll ? rep.all.netCents : (sc > 0 ? rep.scoped.netCents : rep.all.netCents);
+        pnlText = (sc > 0 || (isAll && al > 0)) ? fmtMoney(displayNet, true) : (al > 0 ? fmtMoney(rep.all.netCents, true) + " (all)" : "$0.00");
+        pnlColor = displayNet < 0 ? "var(--alert-ink)" : (displayNet > 0 ? "var(--good-ink)" : "var(--ar-muted)");
+      } else if (rep.mode === "setup") {
+        repText = rep.all.count + ' setup trade' + (rep.all.count === 1 ? "" : "s");
+        pnlText = rep.all.count ? fmtMoney(rep.all.netCents, true) : "\u2014";
+        pnlColor = rep.all.netCents < 0 ? "var(--alert-ink)" : (rep.all.netCents > 0 ? "var(--good-ink)" : "var(--ar-muted)");
+      }
+
+      html += '<tr>' +
+        '<td>' + (l.pinned ? '<span class="tj-badge warn" style="margin-right:6px;">Pinned</span>' : '') +
+          '<strong>' + esc(l.text) + '</strong>' +
+          (l.sourceNoteDate ? '<div><button type="button" class="tj-inline-link" style="padding:0;min-height:44px;" data-open-note-date="' + esc(l.sourceNoteDate) + '">Source note ' + esc(l.sourceNoteDate) + ' &rsaquo;</button></div>' : '') +
+        '</td>' +
+        '<td>' + tagHtml + '</td>' +
+        '<td class="tnum" style="white-space:nowrap;">' + esc(l.createdDate || "\u2014") + '</td>' +
+        '<td class="r">' + repText + '</td>' +
+        '<td class="r" style="font-weight:700;color:' + pnlColor + ';">' + esc(pnlText) + '</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div>';
+    wrap.innerHTML = html;
   }
 
   function renderSignedBarsHtml(items, emptyMsg) {
@@ -3700,6 +5308,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
   }
 
   function buildPrintableAuditHtml(m, mList, sList) {
+    var ds = getActiveDataset();
     var sampleBanner = state.mode === "sample"
       ? '<div class="tj-print-banner">FICTIONAL SAMPLE FIGURES &mdash; EXAMPLE ONLY. Clear sample on Desk before printing your personal audit.</div>'
       : '';
@@ -3710,27 +5319,67 @@ details.tj-acc[open] > summary::after { content: "−"; }
       ? mList.map(function (x) { return '<tr><td>' + esc(x.key) + '</td><td class="r">' + x.count + '</td><td class="r">' + esc(fmtMoney(x.net, true)) + '</td></tr>'; }).join("")
       : '<tr><td colspan="3">No mistake tags recorded.</td></tr>';
 
+    // Page 2: Notes & Saved Lessons
+    var pLessons = (ds.lessons || []).slice().sort(function (a, b) {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+    });
+    var lessonRows = pLessons.length
+      ? pLessons.map(function (l) {
+          var rep = computeLessonRepeatStats(l, m.trades, ds.trades);
+          var tagStr = getLessonTags(l).join(", ") || "General rule";
+          var repStr = rep.mode === "mistake" ? (rep.all.count + "\u00d7 (" + fmtMoney(rep.all.netCents, true) + ")") : (rep.mode === "setup" ? rep.all.count + " setup trades" : "\u2014");
+          return '<tr><td>' + (l.pinned ? '<strong>Pinned</strong>' : 'Saved') + '</td><td>' + esc(l.text) + '</td><td>' + esc(tagStr) + '</td><td class="tnum">' + esc(l.createdDate || "") + '</td><td class="r">' + esc(repStr) + '</td></tr>';
+        }).join("")
+      : '<tr><td colspan="5">No saved lessons recorded yet.</td></tr>';
+
+    var pNotes = (ds.dailyNotes || []).slice().sort(function (a, b) { return (b.date || "") < (a.date || "") ? -1 : 1; });
+    var noteRows = pNotes.length
+      ? pNotes.map(function (n) {
+          var sum = getDayTradesSummary(ds, n.date, "all");
+          var bodyParts = [];
+          if (n.whatHappened) bodyParts.push("<strong>Happened:</strong> " + esc(n.whatHappened));
+          if (n.didWell) bodyParts.push("<strong>Did well:</strong> " + esc(n.didWell));
+          if (n.doDifferently) bodyParts.push("<strong>Do differently:</strong> " + esc(n.doDifferently));
+          return '<tr><td class="tnum" style="white-space:nowrap;">' + esc(n.date) + '</td><td>' + esc(PLAN_LABELS[n.followedPlan] || "\u2014") + (n.mood ? "<br>" + esc(MOOD_LABELS[n.mood] || n.mood) : "") + '</td><td class="r">' + (sum.count ? esc(fmtMoney(sum.netCents, true)) + '<br>(' + sum.count + ' tr)' : '0 tr') + '</td><td>' + bodyParts.join("<br>") + '</td></tr>';
+        }).join("")
+      : '<tr><td colspan="4">No daily session notes recorded yet.</td></tr>';
+
     return '<div class="tj-print-sheet">' +
-      sampleBanner +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #16233F;padding-bottom:8px;margin-bottom:12px;">' +
-        '<div><div style="font-size:11px;font-weight:700;color:#1B4D7E;text-transform:uppercase;letter-spacing:0.06em;">Trading Journal &amp; Drawdown Desk &middot; Monthly Audit</div>' +
-        '<h2 style="margin:2px 0 0;font-family:Georgia,serif;font-size:18px;color:#16233F;">' + esc(m.account.name) + '</h2></div>' +
-        '<div style="font-size:11.5px;color:#4A463E;text-align:right;">Paper: ' + (state.paperSize === "a4" ? "A4" : "US Letter") + '<br>Printed: ' + esc(todayISO()) + '</div>' +
+      '<div class="tj-print-page1">' +
+        sampleBanner +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #16233F;padding-bottom:8px;margin-bottom:12px;">' +
+          '<div><div style="font-size:11px;font-weight:700;color:#1B4D7E;text-transform:uppercase;letter-spacing:0.06em;">Trading Journal &amp; Drawdown Desk &middot; Monthly Audit (Page 1)</div>' +
+          '<h2 style="margin:2px 0 0;font-family:Georgia,serif;font-size:18px;color:#16233F;">' + esc(m.account.name) + '</h2></div>' +
+          '<div style="font-size:11.5px;color:#4A463E;text-align:right;">Paper: ' + (state.paperSize === "a4" ? "A4" : "US Letter") + '<br>Printed: ' + esc(todayISO()) + '</div>' +
+        '</div>' +
+        '<table class="tj-table" style="margin-bottom:12px;"><tbody>' +
+          '<tr><th>Starting Balance</th><td class="r">' + esc(fmtMoney(m.startCents)) + '</td><th>Current Equity</th><td class="r"><strong>' + esc(fmtMoney(m.currentEqCents)) + '</strong></td></tr>' +
+          '<tr><th>Net Realized P&amp;L</th><td class="r"><strong>' + esc(fmtMoney(m.totalNetCents, true)) + '</strong></td><th>Total Fees</th><td class="r">' + esc(fmtMoney(m.totalFeesCents)) + '</td></tr>' +
+          '<tr><th>Closed Trades (W/L)</th><td class="r">' + m.closedCount + ' (' + m.wins + 'W / ' + m.losses + 'L)</td><th>Win Rate / Expectancy</th><td class="r">' + (m.closedCount ? esc(fmtPct(m.winRate, 1)) + ' / ' + esc(fmtMoney(m.expectancyCents, true)) : "\u2014") + '</td></tr>' +
+          '<tr><th>High-Water Mark</th><td class="r">' + esc(fmtMoney(m.currentHwmCents)) + '</td><th>Drawdown Floor / Cushion</th><td class="r">' + esc(fmtMoney(m.currentFloorCents)) + ' / ' + esc(fmtMoney(m.cushionCents)) + '</td></tr>' +
+          '<tr><th>Tagged Mistake Cost</th><td class="r">' + esc(fmtMoney(m.mistakeNetCents, true)) + '</td><th>Clean-Plan P&amp;L</th><td class="r">' + esc(fmtMoney(m.cleanNetCents, true)) + '</td></tr>' +
+        '</tbody></table>' +
+        '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Daily Equity &amp; Drawdown Floor Ledger</h3>' +
+        '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Date</th><th class="r">Trades</th><th class="r">Fees</th><th class="r">Daily Net</th><th class="r">Equity</th><th class="r">DD Floor</th><th class="r">Cushion</th></tr></thead><tbody>' +
+        (rows || '<tr><td colspan="7">No closed trades recorded.</td></tr>') +
+        '</tbody></table>' +
+        '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Behavioral Mistake Cost Summary</h3>' +
+        '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Mistake Tag</th><th class="r">Count</th><th class="r">Total Impact</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
       '</div>' +
-      '<table class="tj-table" style="margin-bottom:12px;"><tbody>' +
-        '<tr><th>Starting Balance</th><td class="r">' + esc(fmtMoney(m.startCents)) + '</td><th>Current Equity</th><td class="r"><strong>' + esc(fmtMoney(m.currentEqCents)) + '</strong></td></tr>' +
-        '<tr><th>Net Realized P&amp;L</th><td class="r"><strong>' + esc(fmtMoney(m.totalNetCents, true)) + '</strong></td><th>Total Fees</th><td class="r">' + esc(fmtMoney(m.totalFeesCents)) + '</td></tr>' +
-        '<tr><th>Closed Trades (W/L)</th><td class="r">' + m.closedCount + ' (' + m.wins + 'W / ' + m.losses + 'L)</td><th>Win Rate / Expectancy</th><td class="r">' + (m.closedCount ? esc(fmtPct(m.winRate, 1)) + ' / ' + esc(fmtMoney(m.expectancyCents, true)) : "\u2014") + '</td></tr>' +
-        '<tr><th>High-Water Mark</th><td class="r">' + esc(fmtMoney(m.currentHwmCents)) + '</td><th>Drawdown Floor / Cushion</th><td class="r">' + esc(fmtMoney(m.currentFloorCents)) + ' / ' + esc(fmtMoney(m.cushionCents)) + '</td></tr>' +
-        '<tr><th>Tagged Mistake Cost</th><td class="r">' + esc(fmtMoney(m.mistakeNetCents, true)) + '</td><th>Clean-Plan P&amp;L</th><td class="r">' + esc(fmtMoney(m.cleanNetCents, true)) + '</td></tr>' +
-      '</tbody></table>' +
-      '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Daily Equity &amp; Drawdown Floor Ledger</h3>' +
-      '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Date</th><th class="r">Trades</th><th class="r">Fees</th><th class="r">Daily Net</th><th class="r">Equity</th><th class="r">DD Floor</th><th class="r">Cushion</th></tr></thead><tbody>' +
-      (rows || '<tr><td colspan="7">No closed trades recorded.</td></tr>') +
-      '</tbody></table>' +
-      '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Behavioral Mistake Cost Summary</h3>' +
-      '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Mistake Tag</th><th class="r">Count</th><th class="r">Total Impact</th></tr></thead><tbody>' + mRows + '</tbody></table>' +
-      '<p style="font-size:10.5px;color:#4A463E;border-top:1px solid #CFC8B4;padding-top:6px;margin:8px 0 0;">Record-keeping and math summary from user-entered figures only. Not investment, trading, tax, legal, or financial advice. No earnings or profit guarantees. Generated locally offline with Trading Journal &amp; Drawdown Desk by FiledAwayCo.</p>' +
+      '<div class="tj-print-page2">' +
+        sampleBanner +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #16233F;padding-bottom:8px;margin-bottom:12px;">' +
+          '<div><div style="font-size:11px;font-weight:700;color:#1B4D7E;text-transform:uppercase;letter-spacing:0.06em;">Trading Journal &amp; Drawdown Desk &middot; Session Notes &amp; Saved Lessons (Page 2)</div>' +
+          '<h2 style="margin:2px 0 0;font-family:Georgia,serif;font-size:18px;color:#16233F;">My Rules, Lessons &amp; Daily Notes</h2></div>' +
+          '<div style="font-size:11.5px;color:#4A463E;text-align:right;">Paper: ' + (state.paperSize === "a4" ? "A4" : "US Letter") + '<br>Printed: ' + esc(todayISO()) + '</div>' +
+        '</div>' +
+        '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Saved Lessons &amp; Post-Lesson Repeats (Your Own Inputs Only)</h3>' +
+        '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Status</th><th>Lesson / Rule</th><th>Tags</th><th>Written</th><th class="r">Repeats After</th></tr></thead><tbody>' + lessonRows + '</tbody></table>' +
+        '<h3 style="margin:10px 0 6px;font-family:Georgia,serif;font-size:14px;color:#16233F;">Daily Session Notes</h3>' +
+        '<table class="tj-table" style="margin-bottom:12px;"><thead><tr><th>Date</th><th>Plan / Focus</th><th class="r">Day Net</th><th>Session Reflection</th></tr></thead><tbody>' + noteRows + '</tbody></table>' +
+        '<p style="font-size:10.5px;color:#4A463E;border-top:1px solid #CFC8B4;padding-top:6px;margin:8px 0 0;">Record-keeping and math summary from user-entered figures and personal notes only. Not investment, trading, tax, legal, or financial advice. No earnings or profit guarantees. Generated locally offline with Trading Journal &amp; Drawdown Desk by FiledAwayCo.</p>' +
+      '</div>' +
     '</div>';
   }
 
@@ -3756,6 +5405,12 @@ details.tj-acc[open] > summary::after { content: "−"; }
   }
 
   function updateTabBadges(ds, activeMetrics) {
+    var bNotes = $("badgeNotes");
+    if (bNotes) {
+      var nlCount = (ds.lessons || []).length;
+      bNotes.textContent = String(nlCount);
+      bNotes.hidden = nlCount === 0;
+    }
     var bTrades = $("badgeTrades");
     if (bTrades) {
       bTrades.textContent = String(activeMetrics.closedCount);
@@ -3785,24 +5440,122 @@ details.tj-acc[open] > summary::after { content: "−"; }
     renderDeskPlate(activeMetrics);
     renderDeskCards(activeMetrics);
     populateAccountSelects(ds);
+    renderNotesTab(activeMetrics);
     renderTradesTab();
     renderDrawdownTab(activeMetrics);
     renderOptionsTab();
     renderAuditAndPrint(activeMetrics);
     updateTabBadges(ds, activeMetrics);
     updateQuickFormPreview();
+    renderQuickMistakeNudge();
+    renderPostLogNudge();
     updateNavCue();
   }
 
-  /* ==================== QUICK FORM HELPERS ==================== */
+  /* ==================== QUICK FORM & NUDGE HELPERS ==================== */
   function updateQuickFormAssetFields() {
     var asset = $("qfAsset").value;
+    var multEl = $("qfMult");
+    var multWrap = $("qfMultWrap");
+    var multHint = $("qfMultHint");
     $("qfOptPanel").hidden = asset !== "Option";
-    $("qfMultWrap").hidden = asset !== "Futures";
-    if (asset === "Futures") {
-      $("qfMult").value = guessFuturesMult($("qfSymbol").value);
+    var isFut = asset === "Futures";
+    if (multWrap) multWrap.classList.toggle("is-disabled", !isFut);
+    if (multEl) {
+      multEl.disabled = !isFut;
+      if (isFut) {
+        multEl.value = guessFuturesMult($("qfSymbol").value);
+      } else {
+        multEl.value = asset === "Option" ? "100" : "1";
+      }
+    }
+    if (multHint) {
+      multHint.textContent = isFut
+        ? "Dollars per point (editable for Futures)"
+        : (asset === "Option" ? "Futures only (Option = \u00d7100 shares)" : "Futures only (Stock = \u00d71 share)");
     }
     updateQuickFormPreview();
+  }
+
+  function updateEditTradeAssetFields() {
+    var asset = $("etAsset").value;
+    var multEl = $("etMult");
+    var multWrap = $("etMultWrap");
+    var multHint = $("etMultHint");
+    var optPanel = $("etOptPanel");
+    if (optPanel) optPanel.hidden = asset !== "Option";
+    var isFut = asset === "Futures";
+    if (multWrap) multWrap.classList.toggle("is-disabled", !isFut);
+    if (multEl) {
+      multEl.disabled = !isFut;
+      if (!isFut) {
+        multEl.value = asset === "Option" ? "100" : "1";
+      } else if (!Number(multEl.value) || Number(multEl.value) === 1 || Number(multEl.value) === 100) {
+        multEl.value = guessFuturesMult($("etSymbol").value);
+      }
+    }
+    if (multHint) {
+      multHint.textContent = isFut
+        ? "Dollars per point (editable for Futures)"
+        : (asset === "Option" ? "Futures only (Option = \u00d7100)" : "Futures only (Stock = \u00d71)");
+    }
+    updateEditTradePreview();
+  }
+
+  function buildMistakeNudgeHtml(mistakeTag, ds, allowDismiss, tradeMeta) {
+    var matches = getLessonsForMistake(ds, mistakeTag);
+    if (!matches.length) return "";
+    var top = matches.slice(0, 2);
+    var headExtra = tradeMeta ? ' &middot; ' + esc(tradeMeta) : '';
+    var itemsHtml = top.map(function (l) {
+      var rep = computeLessonRepeatStats(l, ds.trades, ds.trades);
+      var noteBtn = l.sourceNoteDate
+        ? '<button type="button" class="tj-inline-link" style="padding:0 2px;" data-open-note-date="' + esc(l.sourceNoteDate) + '">Read ' + esc(l.sourceNoteDate) + ' note &rsaquo;</button>'
+        : '<button type="button" class="tj-inline-link" style="padding:0 2px;" data-goto="notes">Open in Notes &rsaquo;</button>';
+      return '<div style="padding-top:4px;border-top:1px solid var(--warn-border);">' +
+        '<p class="tj-nudge-quote">&ldquo;' + esc(l.text) + '&rdquo;</p>' +
+        '<div class="tj-nudge-foot">' +
+          '<span class="tnum">Written ' + esc(l.createdDate || "") + (rep.all.count > 0 ? ' &middot; Repeated ' + rep.all.count + '&times; since' : '') + '</span>' +
+          noteBtn +
+        '</div>' +
+      '</div>';
+    }).join("");
+    return '<div class="tj-nudge-hd">' +
+      '<span>You noted this before (' + esc(mistakeTag) + ')' + headExtra + '</span>' +
+      (allowDismiss ? '<button type="button" class="btn btn-sm" id="tjDismissPostNudgeBtn">Dismiss</button>' : '<span class="tj-badge warn">' + matches.length + ' saved lesson' + (matches.length === 1 ? "" : "s") + '</span>') +
+    '</div>' + itemsHtml;
+  }
+
+  function renderQuickMistakeNudge() {
+    var box = $("qfLessonNudge");
+    var sel = $("qfMistake");
+    if (!box || !sel) return;
+    var html = buildMistakeNudgeHtml(sel.value, getActiveDataset(), false, "");
+    if (!html) {
+      box.hidden = true;
+      box.innerHTML = "";
+    } else {
+      box.hidden = false;
+      box.innerHTML = html;
+    }
+  }
+
+  function renderPostLogNudge() {
+    var box = $("tjPostLogNudge");
+    if (!box) return;
+    if (!ui.postLogNudge || state.mode !== "own") {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    var html = buildMistakeNudgeHtml(ui.postLogNudge.mistake, state.own, true, ui.postLogNudge.meta);
+    if (!html) {
+      box.hidden = true;
+      box.innerHTML = "";
+    } else {
+      box.hidden = false;
+      box.innerHTML = html;
+    }
   }
 
   function updateQuickFormPreview() {
@@ -3831,12 +5584,81 @@ details.tj-acc[open] > summary::after { content: "−"; }
     var toastEl = $("tjToast");
     if (toastEl) toastEl.hidden = true;
     el.hidden = false;
-    var first = el.querySelector("input:not([type=hidden]), select, button.tj-modal-close");
+    var first = el.querySelector("input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button.tj-modal-close");
     if (first) first.focus();
   }
   function closeModal(id) {
     var el = $(id);
     if (el) el.hidden = true;
+  }
+
+  function openNoteForDate(isoDate) {
+    document.querySelectorAll(".tj-modal-scrim:not([hidden])").forEach(function (m) { m.hidden = true; });
+    switchTab("notes");
+    loadDailyNoteIntoEditor(isoDate || todayISO(), true);
+    renderMemoryStrip(getActiveDataset());
+    setTimeout(function () {
+      var el = $("dnHappened");
+      if (el) el.focus();
+    }, 60);
+  }
+
+  function renderEditTradeContext(t, ds) {
+    var nudgeBox = $("etLessonNudge");
+    if (nudgeBox) {
+      var nHtml = buildMistakeNudgeHtml($("etMistake").value, ds, false, "");
+      nudgeBox.hidden = !nHtml;
+      nudgeBox.innerHTML = nHtml;
+    }
+    var ctx = $("etContextPanel");
+    if (!ctx) return;
+    var dateStr = $("etDate").value || (t ? t.date : "");
+    var dayNote = getNoteForDate(ds, dateStr);
+    var fakeTrade = {
+      id: t ? t.id : "",
+      date: dateStr,
+      mistake: $("etMistake").value,
+      setup: $("etSetup").value
+    };
+    var matched = getLessonsForTrade(ds, fakeTrade);
+
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+      '<strong style="font-size:13.5px;color:var(--ar-navy);">Day&rsquo;s Session Note (' + esc(dateStr) + ')</strong>' +
+      '<button type="button" class="btn btn-sm" data-open-note-date="' + esc(dateStr) + '">' + (dayNote ? "Open day\u2019s note" : "Write note for " + esc(dateStr)) + '</button>' +
+    '</div>';
+    if (dayNote) {
+      html += '<div style="font-size:13.5px;line-height:1.45;color:var(--ar-ink);">' +
+        (dayNote.whatHappened ? '<div><strong>Happened:</strong> ' + esc(dayNote.whatHappened) + '</div>' : '') +
+        (dayNote.didWell ? '<div><strong>Did well:</strong> ' + esc(dayNote.didWell) + '</div>' : '') +
+        (dayNote.doDifferently ? '<div><strong>Do differently:</strong> ' + esc(dayNote.doDifferently) + '</div>' : '') +
+      '</div>';
+    } else {
+      html += '<p class="tj-sub" style="font-size:13px;">No session note saved for ' + esc(dateStr) + ' yet.</p>';
+    }
+
+    html += '<div style="border-top:1px solid var(--ar-hairline-soft);padding-top:8px;">' +
+      '<strong style="font-size:13.5px;color:var(--ar-navy);">Matching Saved Lessons (' + matched.length + ')</strong>';
+    if (!matched.length) {
+      html += '<p class="tj-sub" style="font-size:13px;margin-top:4px;">No saved lessons match this trade&rsquo;s mistake or setup tag yet.</p>';
+    } else {
+      html += '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">' +
+        matched.map(function (l) {
+          var rep = computeLessonRepeatStats(l, ds.trades, ds.trades);
+          return '<div style="background:var(--ar-sheet);border:1px solid var(--ar-hairline-soft);border-left:3px solid ' + (l.pinned ? "var(--faa-amber)" : "var(--tj-accent)") + ';padding:8px 10px;">' +
+            '<div style="font-size:13.5px;font-weight:700;color:var(--ar-navy);">' + esc(l.text) + '</div>' +
+            '<div class="tj-before-item-meta" style="margin-top:4px;">' +
+              (l.pinned ? '<span class="tj-badge warn">Pinned</span>' : '') +
+              (l.mistakeTag ? '<span class="tj-badge alert">' + esc(l.mistakeTag) + '</span>' : '') +
+              (l.setupTag ? '<span class="tj-badge good">' + esc(l.setupTag) + '</span>' : '') +
+              '<span class="tnum">Written ' + esc(l.createdDate || "") + (rep.mode === "mistake" ? ' &middot; Repeated ' + rep.all.count + '&times; after (your logged trades)' : '') + '</span>' +
+              (l.sourceNoteDate ? '<button type="button" class="tj-inline-link" style="padding:0 2px;" data-open-note-date="' + esc(l.sourceNoteDate) + '">Original note ' + esc(l.sourceNoteDate) + ' &rsaquo;</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join("") +
+      '</div>';
+    }
+    html += '</div>';
+    ctx.innerHTML = html;
   }
 
   function openEditTradeModal(tradeId) {
@@ -3869,19 +5691,315 @@ details.tj-acc[open] > summary::after { content: "−"; }
     $("tjEditTradeTitle").textContent = isSample ? "Inspect Sample Trade (Read-Only)" : "Inspect / Edit Trade";
     $("etDeleteBtn").hidden = isSample;
     $("tjEditTradeForm").querySelector('button[type="submit"]').disabled = isSample;
-    updateEditTradePreview();
+    updateEditTradeAssetFields();
+    renderEditTradeContext(t, ds);
     openModal("tjEditTradeModal");
   }
 
   function updateEditTradePreview() {
+    var asset = $("etAsset").value;
+    var mult = asset === "Option" ? 100 : (asset === "Futures" ? (Number($("etMult").value) || guessFuturesMult($("etSymbol").value)) : 1);
     var m = calcTradeMath({
-      assetClass: $("etAsset").value, symbol: $("etSymbol").value, side: $("etSide").value,
-      qty: $("etQty").value, multiplier: $("etMult").value,
+      assetClass: asset, symbol: $("etSymbol").value, side: $("etSide").value,
+      qty: $("etQty").value, multiplier: mult,
       entryPrice: $("etEntry").value, exitPrice: $("etExit").value,
       fees: $("etFees").value, plannedRisk: $("etRisk").value
     });
     $("etCalcBox").innerHTML = '<span style="color:' + (m.netCents >= 0 ? "var(--good-ink)" : "var(--alert-ink)") + ';">Net P&amp;L: ' + esc(fmtMoney(m.netCents, true)) + ' (Gross ' + esc(fmtMoney(m.grossCents, true)) + ')</span>' +
       '<span>R: ' + (m.rMult !== null ? (m.rMult >= 0 ? "+" : "\u2212") + Math.abs(m.rMult).toFixed(2) + "R" : "\u2014") + '</span>';
+  }
+
+  function openLessonModal(opts) {
+    opts = opts || {};
+    var ds = getActiveDataset();
+    var existing = opts.lessonId ? (ds.lessons || []).find(function (x) { return x.id === opts.lessonId; }) : null;
+    var isSampleInspect = Boolean(existing && state.mode === "sample");
+
+    $("lfId").value = existing ? existing.id : "";
+    $("lfSourceTradeId").value = existing ? (existing.sourceTradeId || "") : (opts.sourceTradeId || "");
+    $("lfSourceType").value = existing ? (existing.sourceType || "manual") : (opts.sourceType || "manual");
+    $("lfText").value = existing ? (existing.text || "") : (opts.text || "");
+    $("lfMistake").value = existing ? (existing.mistakeTag || "") : (opts.mistakeTag || "");
+    $("lfSetup").value = existing ? (existing.setupTag || "") : (opts.setupTag || "");
+    $("lfDate").value = existing ? (existing.createdDate || todayISO()) : (opts.createdDate || opts.sourceNoteDate || todayISO());
+    $("lfSourceNoteDate").value = existing ? (existing.sourceNoteDate || "") : (opts.sourceNoteDate || "");
+    $("lfExtraTags").value = existing ? ((existing.extraTags || []).join(", ")) : (opts.extraTags || "");
+    $("lfPinned").checked = existing ? Boolean(existing.pinned) : (opts.pinned !== undefined ? Boolean(opts.pinned) : true);
+
+    $("tjLessonModalTitle").textContent = existing
+      ? (isSampleInspect ? "Inspect Sample Lesson (Read-Only)" : "Edit Lesson / Rule")
+      : (opts.title || "Save Lesson / Trading Rule");
+    $("lfDeleteBtn").hidden = !existing || isSampleInspect;
+    $("lfSubmitBtn").disabled = isSampleInspect;
+    $("lfSubmitBtn").textContent = existing ? "Save changes" : "Save lesson";
+    openModal("tjLessonModal");
+  }
+
+  function openLessonFromTrade(tradeId) {
+    var ds = getActiveDataset();
+    var t = ds.trades.find(function (x) { return x.id === tradeId; });
+    if (!t) return;
+    closeModal("tjEditTradeModal");
+    var draft = t.notes ? t.notes.trim() : (t.mistake ? ("Avoid " + t.mistake + " on " + t.symbol + " setups.") : ("Repeat clean " + (t.setup || t.symbol) + " execution."));
+    openLessonModal({
+      title: "Turn Trade (" + t.symbol + " " + t.date + ") into a Lesson",
+      text: draft,
+      mistakeTag: t.mistake || "",
+      setupTag: t.setup || "",
+      createdDate: t.date || todayISO(),
+      sourceNoteDate: t.date || "",
+      sourceTradeId: t.id,
+      sourceType: "trade",
+      pinned: true
+    });
+  }
+
+  function openLessonFromNoteLine(dateStr, lineText) {
+    var ds = getActiveDataset();
+    var sum = getDayTradesSummary(ds, dateStr, "all");
+    openLessonModal({
+      title: "Turn Note Line (" + dateStr + ") into a Lesson",
+      text: lineText || "",
+      mistakeTag: sum.mistakes[0] || "",
+      setupTag: sum.setups[0] || "",
+      createdDate: dateStr || todayISO(),
+      sourceNoteDate: dateStr || "",
+      sourceType: "note",
+      pinned: true
+    });
+  }
+
+  function closeOpenLotToQuickLog(lotId) {
+    var ds = getActiveDataset();
+    var lot = (ds.openLots || []).find(function (x) { return x.id === lotId; });
+    if (!lot) return;
+    switchTab("desk");
+    if (state.own.accounts.some(function (a) { return a.id === lot.accountId; })) {
+      $("qfAccount").value = lot.accountId;
+    }
+    $("qfDate").value = todayISO();
+    $("qfSymbol").value = lot.symbol;
+    $("qfAsset").value = lot.assetClass || "Stock";
+    updateQuickFormAssetFields();
+    if (lot.assetClass === "Futures") $("qfMult").value = lot.multiplier || guessFuturesMult(lot.symbol);
+    $("qfSide").value = lot.side || "Long";
+    $("qfQty").value = lot.qty;
+    $("qfEntry").value = lot.entryPrice;
+    $("qfExit").value = "";
+    $("qfFees").value = fromCents(lot.feesCents || 0).toFixed(2);
+    $("qfNotes").value = "Closed open FIFO lot from " + lot.date + " @ $" + lot.entryPrice;
+    updateQuickFormPreview();
+    setTimeout(function () {
+      var el = $("qfExit");
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
+    }, 60);
+    showToast("Pre-filled open FIFO lot (" + lot.symbol + " x" + lot.qty + "). Enter exit price to close.");
+  }
+
+  /* ==================== DATA-CARE BOUNDARY / CONFIRM SHEET (KEEP PRE-CHECKED) ==================== */
+  function describeOwnSummary(o) {
+    o = normalizeOwnData(o);
+    var parts = [
+      o.accounts.length + " account" + (o.accounts.length === 1 ? "" : "s"),
+      o.trades.length + " closed trade" + (o.trades.length === 1 ? "" : "s"),
+      o.wheels.length + " options campaign" + (o.wheels.length === 1 ? "" : "s"),
+      o.openLots.length + " open FIFO lot" + (o.openLots.length === 1 ? "" : "s"),
+      o.dailyNotes.length + " daily note" + (o.dailyNotes.length === 1 ? "" : "s"),
+      o.lessons.length + " saved lesson" + (o.lessons.length === 1 ? "" : "s")
+    ];
+    return parts.join(", ");
+  }
+
+  function syncDataCareModalStyles() {
+    var picked = document.querySelector('input[name="tjDcChoice"]:checked');
+    var val = picked ? picked.value : "keep";
+    document.querySelectorAll("#tjDcOptions .tj-dc-opt").forEach(function (lbl) {
+      var v = lbl.getAttribute("data-dc-val");
+      lbl.classList.toggle("selected", v === val && v === "keep");
+      lbl.classList.toggle("selected-danger", v === val && v !== "keep");
+    });
+    var btn = $("tjDcConfirmBtn");
+    if (!btn || !ui.pendingDataCare) return;
+    if (ui.pendingDataCare.kind === "restore") {
+      btn.textContent = val === "keep" ? "Keep current & merge backup" : "Replace my saved data";
+      btn.className = val === "keep" ? "btn btn-accent" : "btn btn-danger";
+    } else {
+      btn.textContent = val === "keep" ? "Keep my saved data" : "Clear all my saved data";
+      btn.className = val === "keep" ? "btn btn-accent" : "btn btn-danger";
+    }
+  }
+
+  function openRestoreBoundaryModal(filename, backupOwn) {
+    var curDesc = describeOwnSummary(state.own);
+    var bkpDesc = describeOwnSummary(backupOwn);
+    ui.pendingDataCare = { kind: "restore", filename: filename, backupOwn: backupOwn };
+    $("tjDcTitle").textContent = "Restore Backup — Keep or Replace?";
+    $("tjDcSummary").innerHTML =
+      '<div><strong>Currently saved on this device:</strong> ' + esc(curDesc) + '.</div>' +
+      '<div style="margin-top:6px;"><strong>Inside picked backup (<em>' + esc(filename) + '</em>):</strong> ' + esc(bkpDesc) + '.</div>';
+    $("tjDcOptions").innerHTML =
+      '<label class="tj-dc-opt selected" data-dc-val="keep">' +
+        '<input type="radio" name="tjDcChoice" value="keep" checked>' +
+        '<span class="tj-dc-opt-body"><strong>KEEP my current saved data and add backup alongside it (default)</strong>' +
+          '<span class="tj-dc-opt-desc">Keeps all your existing accounts, trades, notes, and lessons on this device, and adds any non-duplicate entries from the backup file.</span></span>' +
+      '</label>' +
+      '<label class="tj-dc-opt" data-dc-val="replace">' +
+        '<input type="radio" name="tjDcChoice" value="replace">' +
+        '<span class="tj-dc-opt-body"><strong>Replace my saved data with this backup</strong>' +
+          '<span class="tj-dc-opt-desc">Replaces your current ' + esc(curDesc) + ' with the backup file. An Undo button will appear right after.</span></span>' +
+      '</label>';
+    syncDataCareModalStyles();
+    openModal("tjDataCareModal");
+  }
+
+  function openClearBoundaryModal() {
+    var curDesc = describeOwnSummary(state.own);
+    ui.pendingDataCare = { kind: "clear" };
+    $("tjDcTitle").textContent = "Clear My Saved Data — Confirm";
+    $("tjDcSummary").innerHTML =
+      '<div><strong>Saved on this device right now:</strong> ' + esc(curDesc) + '.</div>' +
+      '<div style="margin-top:6px;">The fictional sample tradebook is stored separately and will not be changed.</div>';
+    $("tjDcOptions").innerHTML =
+      '<label class="tj-dc-opt selected" data-dc-val="keep">' +
+        '<input type="radio" name="tjDcChoice" value="keep" checked>' +
+        '<span class="tj-dc-opt-body"><strong>KEEP my saved data (do not clear)</strong>' +
+          '<span class="tj-dc-opt-desc">Closes this sheet without changing any accounts, trades, options campaigns, open lots, daily notes, or saved lessons.</span></span>' +
+      '</label>' +
+      '<label class="tj-dc-opt" data-dc-val="clear">' +
+        '<input type="radio" name="tjDcChoice" value="clear">' +
+        '<span class="tj-dc-opt-body"><strong>Clear all my saved data (start blank)</strong>' +
+          '<span class="tj-dc-opt-desc">Removes your ' + esc(curDesc) + ' and resets to 1 blank account. An Undo button will appear right after.</span></span>' +
+      '</label>';
+    syncDataCareModalStyles();
+    openModal("tjDataCareModal");
+  }
+
+  function mergeOwnDatasets(cur, inc) {
+    var out = normalizeOwnData(deepClone(cur));
+    var bkp = normalizeOwnData(deepClone(inc));
+    var acctIdMap = {};
+    bkp.accounts.forEach(function (a) {
+      var byId = out.accounts.find(function (x) { return x.id === a.id; });
+      if (byId) { acctIdMap[a.id] = byId.id; return; }
+      var byName = out.accounts.find(function (x) { return x.name.toLowerCase() === a.name.toLowerCase(); });
+      if (byName) { acctIdMap[a.id] = byName.id; return; }
+      out.accounts.push(a);
+      acctIdMap[a.id] = a.id;
+    });
+    var tradeIds = {};
+    out.trades.forEach(function (t) { tradeIds[t.id] = true; });
+    bkp.trades.forEach(function (t) {
+      if (tradeIds[t.id]) return;
+      t.accountId = acctIdMap[t.accountId] || out.accounts[0].id;
+      out.trades.push(t);
+      tradeIds[t.id] = true;
+    });
+    var wheelIds = {};
+    out.wheels.forEach(function (w) { wheelIds[w.id] = true; });
+    bkp.wheels.forEach(function (w) {
+      if (wheelIds[w.id]) return;
+      w.accountId = acctIdMap[w.accountId] || out.accounts[0].id;
+      out.wheels.push(w);
+      wheelIds[w.id] = true;
+    });
+    var lotIds = {};
+    out.openLots.forEach(function (l) { lotIds[l.id] = true; });
+    bkp.openLots.forEach(function (l) {
+      if (lotIds[l.id]) return;
+      l.accountId = acctIdMap[l.accountId] || out.accounts[0].id;
+      out.openLots.push(l);
+      lotIds[l.id] = true;
+    });
+    var noteDates = {};
+    out.dailyNotes.forEach(function (n) { noteDates[n.date] = true; });
+    bkp.dailyNotes.forEach(function (n) {
+      if (noteDates[n.date]) return;
+      out.dailyNotes.push(n);
+      noteDates[n.date] = true;
+    });
+    var lessonIds = {};
+    out.lessons.forEach(function (l) { lessonIds[l.id] = true; });
+    bkp.lessons.forEach(function (l) {
+      if (lessonIds[l.id]) return;
+      out.lessons.push(l);
+      lessonIds[l.id] = true;
+    });
+    return out;
+  }
+
+  function executeDataCareConfirm() {
+    var act = ui.pendingDataCare;
+    if (!act) { closeModal("tjDataCareModal"); return; }
+    var picked = document.querySelector('input[name="tjDcChoice"]:checked');
+    var choice = picked ? picked.value : "keep";
+    ui.pendingDataCare = null;
+    closeModal("tjDataCareModal");
+
+    if (act.kind === "clear") {
+      if (choice === "keep") {
+        showToast("Kept your saved data untouched.");
+        return;
+      }
+      ui.lastDataUndo = {
+        kind: "clear",
+        title: "Saved data cleared.",
+        detail: "Your previous local data (" + describeOwnSummary(state.own) + ") can still be restored.",
+        btnLabel: "Undo clear",
+        snapshot: deepClone(state.own),
+        prevMode: state.mode,
+        prevActiveAccountId: state.activeAccountId
+      };
+      state.own = defaultOwnData();
+      state.mode = "own";
+      state.hasClearedOnce = true;
+      state.activeAccountId = state.own.accounts[0].id;
+      ui.noteDate = todayISO();
+      ui.noteEditorDirty = false;
+      ui.postLogNudge = null;
+      saveState();
+      renderAll();
+      showToast("Your saved local data was cleared. Tap Undo clear if you want it back.");
+      return;
+    }
+
+    if (act.kind === "restore") {
+      var prevSummary = describeOwnSummary(state.own);
+      ui.lastDataUndo = {
+        kind: "restore",
+        title: choice === "keep" ? "Backup merged alongside your data." : "Backup restored (replaced previous data).",
+        detail: "Previous state (" + prevSummary + ") can be restored with Undo.",
+        btnLabel: "Undo restore",
+        snapshot: deepClone(state.own),
+        prevMode: state.mode,
+        prevActiveAccountId: state.activeAccountId
+      };
+      state.own = choice === "keep" ? mergeOwnDatasets(state.own, act.backupOwn) : normalizeOwnData(act.backupOwn);
+      state.mode = "own";
+      state.hasClearedOnce = true;
+      state.activeAccountId = state.own.accounts[0].id;
+      ui.noteEditorDirty = false;
+      saveState();
+      renderAll();
+      showToast(choice === "keep"
+        ? "Merged backup with your current data (" + describeOwnSummary(state.own) + ")."
+        : "Backup restored (" + describeOwnSummary(state.own) + ").");
+    }
+  }
+
+  function undoLastDataCare() {
+    if (!ui.lastDataUndo || !ui.lastDataUndo.snapshot) return;
+    var u = ui.lastDataUndo;
+    state.own = normalizeOwnData(u.snapshot);
+    state.mode = "own";
+    state.hasClearedOnce = true;
+    state.activeAccountId = u.prevActiveAccountId && state.own.accounts.some(function (a) { return a.id === u.prevActiveAccountId; })
+      ? u.prevActiveAccountId
+      : state.own.accounts[0].id;
+    ui.lastDataUndo = null;
+    ui.noteEditorDirty = false;
+    saveState();
+    renderAll();
+    showToast("Restored your previous saved data (" + describeOwnSummary(state.own) + ").");
   }
 
   function openAccountModal(acctId) {
@@ -3918,51 +6036,95 @@ details.tj-acc[open] > summary::after { content: "−"; }
     var sess = ui.csvSession;
     if (!sess) return;
     $("tjCsvStep2").hidden = false;
+    var modeChoice = $("tjCsvModeSelect").value;
+    var isNotesMode = modeChoice === "notes" || (modeChoice === "auto" && looksLikeNotesCsv(sess.parsed.headers));
+    var wantedKind = isNotesMode ? "notes" : "trades";
+    if (sess.mapperKind !== wantedKind) {
+      sess.mapperKind = wantedKind;
+      sess.map = isNotesMode ? autoGuessFields(sess.parsed.headers, NOTE_MAP_FIELDS) : autoGuessMapping(sess.parsed.headers);
+      sess.rebuildMapper = true;
+    }
+
+    var activeDefs = isNotesMode ? NOTE_MAP_FIELDS : MAP_FIELDS;
     var grid = $("tjCsvMapperGrid");
     if (!grid.children.length || sess.rebuildMapper) {
       sess.rebuildMapper = false;
       var optsBase = '<option value="">Skip column</option>' + sess.parsed.headers.map(function (h) {
         return '<option value="' + esc(h) + '">' + esc(h) + '</option>';
       }).join("");
-      grid.innerHTML = MAP_FIELDS.map(function (f) {
+      grid.innerHTML = activeDefs.map(function (f) {
         return '<div class="tj-map-item"><label for="map_' + f.key + '">' + esc(f.label) + '</label>' +
           '<select id="map_' + f.key + '" data-map-key="' + f.key + '">' + optsBase + '</select></div>';
       }).join("");
-      MAP_FIELDS.forEach(function (f) {
+      activeDefs.forEach(function (f) {
         var el = $("map_" + f.key);
         if (el) el.value = sess.map[f.key] || "";
       });
     }
 
-    var dry = runCsvDryRun(sess.parsed, sess.map, $("tjCsvModeSelect").value, $("tjCsvTargetAcct").value);
+    var dry = runCsvDryRun(sess.parsed, sess.map, modeChoice, $("tjCsvTargetAcct").value);
     sess.dry = dry;
-    var modeLabel = dry.effectiveMode === "fills" ? "FIFO Fill Matcher (" + dry.rawFillsCount + " fills)" : "Closed Round-Trip Trades";
+    var modeLabel = dry.effectiveMode === "notes"
+      ? "Daily Session Notes CSV"
+      : (dry.effectiveMode === "fills" ? "FIFO Fill Matcher (" + dry.rawFillsCount + " fills)" : "Closed Round-Trip Trades");
     $("tjCsvDetectedLine").textContent = "File: " + sess.filename + " (" + sess.parsed.records.length + " data rows) \u00b7 Mode: " + modeLabel + ".";
 
     var sumEl = $("tjCsvPreviewSummary");
-    sumEl.className = "tj-rule-row " + (dry.trades.length ? "good" : "warn");
+    if (dry.effectiveMode === "notes") {
+      sumEl.className = "tj-rule-row " + (dry.notes.length ? "good" : "warn");
+      sumEl.innerHTML = '<div><div class="tj-rule-title">' + dry.notes.length + ' daily note' + (dry.notes.length === 1 ? "" : "s") + ' ready to import</div>' +
+        '<div class="tj-rule-desc">Existing notes on the same date stay intact unless blank' + (dry.skipped ? " &middot; " + dry.skipped + " skipped row(s)" : "") + '.</div></div>' +
+        '<span class="tj-badge ' + (dry.notes.length ? "good" : "warn") + '">' + (dry.notes.length ? "Ready" : "Check map") + '</span>';
+      $("tjCsvCommitBtn").textContent = "Import daily notes";
+      var prevN = dry.notes.slice(0, 6);
+      if (!prevN.length) {
+        $("tjCsvPreviewTable").innerHTML = '<p class="tj-sub" style="padding:10px;">Map Date and at least one note column above to preview daily notes.</p>';
+        $("tjCsvCommitBtn").disabled = true;
+      } else {
+        var pn = '<table class="tj-table"><thead><tr><th>Date</th><th>Plan</th><th>What Happened</th><th>Do Differently</th></tr></thead><tbody>';
+        prevN.forEach(function (n) {
+          pn += '<tr><td class="tnum">' + esc(n.date) + '</td><td>' + esc(PLAN_LABELS[n.followedPlan] || "\u2014") + '</td><td>' + esc((n.whatHappened || "").slice(0, 80)) + '</td><td>' + esc((n.doDifferently || "").slice(0, 80)) + '</td></tr>';
+        });
+        pn += '</tbody></table>';
+        $("tjCsvPreviewTable").innerHTML = pn;
+        $("tjCsvCommitBtn").disabled = false;
+      }
+      return;
+    }
+
+    $("tjCsvCommitBtn").textContent = "Import landed trades";
+    sumEl.className = "tj-rule-row " + ((dry.trades.length || dry.openLots.length) ? "good" : "warn");
     sumEl.innerHTML = '<div><div class="tj-rule-title">' + dry.trades.length + ' closed trade' + (dry.trades.length === 1 ? "" : "s") + ' ready to import</div>' +
       '<div class="tj-rule-desc">Reconciled Net P&amp;L: <strong>' + esc(fmtMoney(dry.totalNetCents, true)) + '</strong>' +
-      (dry.openLotsRemaining ? " &middot; " + dry.openLotsRemaining + " open fill lot(s) still open" : "") +
+      (dry.openLotsRemaining ? " &middot; " + dry.openLotsRemaining + " open FIFO lot(s) will surface in Trades" : "") +
       (dry.skipped ? " &middot; " + dry.skipped + " skipped row(s)" : "") + '.</div></div>' +
-      '<span class="tj-badge ' + (dry.trades.length ? "good" : "warn") + '">' + (dry.trades.length ? "Ready" : "Check map") + '</span>';
+      '<span class="tj-badge ' + ((dry.trades.length || dry.openLots.length) ? "good" : "warn") + '">' + ((dry.trades.length || dry.openLots.length) ? "Ready" : "Check map") + '</span>';
 
     var prev = dry.trades.slice(0, 6);
-    if (!prev.length) {
+    if (!prev.length && !dry.openLots.length) {
       $("tjCsvPreviewTable").innerHTML = '<p class="tj-sub" style="padding:10px;">Map Date, Symbol, Qty, and Price columns above to preview landed trades.</p>';
       $("tjCsvCommitBtn").disabled = true;
     } else {
-      var pt = '<table class="tj-table"><thead><tr><th>Date</th><th>Symbol</th><th>Asset</th><th>Side</th><th class="r">Qty</th><th class="r">Entry &rarr; Exit</th><th class="r">Fees</th><th class="r">Net P&amp;L</th></tr></thead><tbody>';
-      prev.forEach(function (t) {
-        var tm = calcTradeMath(t);
-        var spec = formatOptionSpec(t);
-        pt += '<tr><td class="tnum">' + esc(t.date) + '</td><td><strong>' + esc(t.symbol) + '</strong>' + (spec ? '<div style="font-size:11.5px;color:var(--ar-muted);">' + esc(spec) + '</div>' : '') + '</td>' +
-          '<td>' + esc(t.assetClass) + '</td><td>' + esc(t.side) + '</td><td class="r">' + esc(t.qty) + '</td>' +
-          '<td class="r">' + esc(t.entryPrice) + ' &rarr; ' + esc(t.exitPrice) + '</td>' +
-          '<td class="r">' + esc(fmtMoney(tm.feesCents)) + '</td>' +
-          '<td class="r" style="font-weight:700;color:' + (tm.netCents >= 0 ? "var(--good-ink)" : "var(--alert-ink)") + ';">' + esc(fmtMoney(tm.netCents, true)) + '</td></tr>';
-      });
-      pt += '</tbody></table>';
+      var pt = "";
+      if (prev.length) {
+        pt += '<table class="tj-table"><thead><tr><th>Date</th><th>Symbol</th><th>Asset</th><th>Side</th><th class="r">Qty</th><th class="r">Entry &rarr; Exit</th><th class="r">Fees</th><th class="r">Net P&amp;L</th></tr></thead><tbody>';
+        prev.forEach(function (t) {
+          var tm = calcTradeMath(t);
+          var spec = formatOptionSpec(t);
+          pt += '<tr><td class="tnum">' + esc(t.date) + '</td><td><strong>' + esc(t.symbol) + '</strong>' + (spec ? '<div style="font-size:11.5px;color:var(--ar-muted);">' + esc(spec) + '</div>' : '') + '</td>' +
+            '<td>' + esc(t.assetClass) + '</td><td>' + esc(t.side) + '</td><td class="r">' + esc(t.qty) + '</td>' +
+            '<td class="r">' + esc(t.entryPrice) + ' &rarr; ' + esc(t.exitPrice) + '</td>' +
+            '<td class="r">' + esc(fmtMoney(tm.feesCents)) + '</td>' +
+            '<td class="r" style="font-weight:700;color:' + (tm.netCents >= 0 ? "var(--good-ink)" : "var(--alert-ink)") + ';">' + esc(fmtMoney(tm.netCents, true)) + '</td></tr>';
+        });
+        pt += '</tbody></table>';
+      }
+      if (dry.openLots.length) {
+        pt += '<div style="padding:8px 10px;background:var(--tj-tint);border-top:1px solid var(--tj-tint-border);font-size:13px;color:var(--ar-navy);"><strong>Open FIFO lots (' + dry.openLots.length + '):</strong> ' +
+          dry.openLots.slice(0, 4).map(function (l) {
+            return esc(l.symbol) + " " + esc(l.side) + " " + esc(l.qty) + " @ $" + esc(l.entryPrice) + " (" + esc(fmtMoney(l.costBasisCents)) + " basis)";
+          }).join(" &middot; ") + '</div>';
+      }
       $("tjCsvPreviewTable").innerHTML = pt;
       $("tjCsvCommitBtn").disabled = false;
     }
@@ -3970,45 +6132,84 @@ details.tj-acc[open] > summary::after { content: "−"; }
 
   function commitCsvImport() {
     var sess = ui.csvSession;
-    if (!sess || !sess.dry || !sess.dry.trades.length) return;
+    if (!sess || !sess.dry) return;
     var batchId = uid("batch");
+
+    if (sess.dry.effectiveMode === "notes") {
+      if (!sess.dry.notes.length) return;
+      var addedNotes = 0;
+      sess.dry.notes.forEach(function (n) {
+        var exists = state.own.dailyNotes.find(function (x) { return x.date === n.date; });
+        if (!exists) {
+          state.own.dailyNotes.push(Object.assign({}, n, { importBatchId: batchId }));
+          addedNotes++;
+        }
+      });
+      state.own.lastImport = {
+        kind: "notes",
+        batchId: batchId,
+        count: addedNotes,
+        totalNetCents: 0,
+        openLots: 0,
+        filename: sess.filename,
+        modeLabel: "daily notes",
+        createdAccountIds: []
+      };
+      state.mode = "own";
+      state.hasClearedOnce = true;
+      ui.noteEditorDirty = false;
+      saveState();
+      closeModal("tjImportModal");
+      renderAll();
+      showToast("Imported " + addedNotes + " daily note" + (addedNotes === 1 ? "" : "s") + " into your journal.");
+      return;
+    }
+
+    if (!sess.dry.trades.length && !sess.dry.openLots.length) return;
     var createdAcctIds = [];
     var defaultAcctId = $("tjCsvTargetAcct").value || state.own.accounts[0].id;
 
+    function resolveAccountId(acctName) {
+      if (!acctName) return defaultAcctId;
+      var found = state.own.accounts.find(function (a) { return a.name.toLowerCase() === acctName.toLowerCase(); });
+      if (found) return found.id;
+      var newA = {
+        id: uid("acct"),
+        name: acctName.slice(0, 48),
+        type: "Prop Eval",
+        startBalanceCents: 5000000,
+        ddMode: "eod",
+        maxDdCents: 200000,
+        dailyLossCents: 100000,
+        profitTargetCents: 300000,
+        consistencyPct: 30,
+        lockFloorAtStart: true
+      };
+      state.own.accounts.push(newA);
+      createdAcctIds.push(newA.id);
+      return newA.id;
+    }
+
     sess.dry.trades.forEach(function (tr) {
-      var targetId = defaultAcctId;
-      if (tr.accountName) {
-        var found = state.own.accounts.find(function (a) { return a.name.toLowerCase() === tr.accountName.toLowerCase(); });
-        if (found) {
-          targetId = found.id;
-        } else {
-          var newA = {
-            id: uid("acct"),
-            name: tr.accountName.slice(0, 48),
-            type: "Prop Eval",
-            startBalanceCents: 5000000,
-            ddMode: "eod",
-            maxDdCents: 200000,
-            dailyLossCents: 100000,
-            profitTargetCents: 300000,
-            consistencyPct: 30,
-            lockFloorAtStart: true
-          };
-          state.own.accounts.push(newA);
-          createdAcctIds.push(newA.id);
-          targetId = newA.id;
-        }
-      }
+      var targetId = resolveAccountId(tr.accountName);
       var clean = Object.assign({}, tr, { accountId: targetId, importBatchId: batchId });
       delete clean.accountName;
       state.own.trades.push(clean);
     });
 
+    (sess.dry.openLots || []).forEach(function (lot) {
+      var targetId = resolveAccountId(lot.accountName);
+      var cleanLot = Object.assign({}, lot, { accountId: targetId, importBatchId: batchId, filename: sess.filename });
+      delete cleanLot.accountName;
+      state.own.openLots.push(cleanLot);
+    });
+
     state.own.lastImport = {
+      kind: "trades",
       batchId: batchId,
       count: sess.dry.trades.length,
       totalNetCents: sess.dry.totalNetCents,
-      openLots: sess.dry.openLotsRemaining,
+      openLots: (sess.dry.openLots || []).length,
       filename: sess.filename,
       modeLabel: sess.dry.effectiveMode === "fills" ? "FIFO matched" : "closed trades",
       createdAccountIds: createdAcctIds
@@ -4019,56 +6220,77 @@ details.tj-acc[open] > summary::after { content: "−"; }
     saveState();
     closeModal("tjImportModal");
     renderAll();
-    showToast("Imported " + sess.dry.trades.length + " trades into your tradebook.");
+    showToast("Imported " + sess.dry.trades.length + " trade" + (sess.dry.trades.length === 1 ? "" : "s") +
+      ((sess.dry.openLots || []).length ? " and " + sess.dry.openLots.length + " open FIFO lot(s)." : " into your tradebook."));
   }
 
   function undoLastImport() {
     if (!state.own.lastImport) return;
     var imp = state.own.lastImport;
+    if (imp.kind === "notes") {
+      var beforeN = state.own.dailyNotes.length;
+      state.own.dailyNotes = state.own.dailyNotes.filter(function (n) { return n.importBatchId !== imp.batchId; });
+      var removedN = beforeN - state.own.dailyNotes.length;
+      state.own.lastImport = null;
+      ui.noteEditorDirty = false;
+      saveState();
+      renderAll();
+      showToast("Undid last notes import (" + removedN + " notes removed).");
+      return;
+    }
     var before = state.own.trades.length;
+    var beforeLots = state.own.openLots.length;
     state.own.trades = state.own.trades.filter(function (t) { return t.importBatchId !== imp.batchId; });
+    state.own.openLots = state.own.openLots.filter(function (l) { return l.importBatchId !== imp.batchId; });
     var removed = before - state.own.trades.length;
+    var removedLots = beforeLots - state.own.openLots.length;
     if (imp.createdAccountIds && imp.createdAccountIds.length) {
       state.own.accounts = state.own.accounts.filter(function (a) {
         if (imp.createdAccountIds.indexOf(a.id) === -1) return true;
-        return state.own.trades.some(function (t) { return t.accountId === a.id; });
+        return state.own.trades.some(function (t) { return t.accountId === a.id; }) ||
+          state.own.openLots.some(function (l) { return l.accountId === a.id; });
       });
       if (!state.own.accounts.length) state.own.accounts = defaultOwnData().accounts;
     }
     state.own.lastImport = null;
     saveState();
     renderAll();
-    showToast("Undid last import (" + removed + " trades removed).");
+    showToast("Undid last import (" + removed + " trades" + (removedLots ? ", " + removedLots + " open lot(s)" : "") + " removed).");
   }
 
   /* ==================== BACKUP / RESTORE / EXPORT ==================== */
-  function downloadBackupJson() {
-    var payload = {
-      app: "Trading Journal & Drawdown Desk — FiledAwayCo",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      own: state.own
-    };
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  function triggerFileDownload(blob, filename) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "trading-journal-backup-" + todayISO() + ".json";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    showToast("Backup JSON downloaded.");
+  }
+
+  function csvQuote(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function downloadBackupJson() {
+    var payload = {
+      app: "Trading Journal & Drawdown Desk — FiledAwayCo",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      own: state.own
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    triggerFileDownload(blob, "trading-journal-backup-" + todayISO() + ".json");
+    showToast("Backup JSON downloaded (trades, accounts, notes & lessons).");
   }
 
   function exportActiveTradesCsv() {
     var ds = getActiveDataset();
     var list = getFilteredTradesForAccount(ds, state.activeAccountId);
     var headers = ["Date", "Time", "Account", "Symbol", "AssetClass", "Side", "Qty", "Multiplier", "EntryPrice", "ExitPrice", "Fees", "NetPnL", "PlannedRisk", "RMultiple", "OptionType", "Strike", "Expiry", "DTE", "Setup", "Mistake", "Notes"];
-    function q(v) {
-      var s = String(v == null ? "" : v);
-      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    }
     var lines = [headers.join(",")];
     list.forEach(function (t) {
       var tm = calcTradeMath(t);
@@ -4078,24 +6300,76 @@ details.tj-acc[open] > summary::after { content: "−"; }
         t.entryPrice, t.exitPrice, fromCents(tm.feesCents).toFixed(2), fromCents(tm.netCents).toFixed(2),
         t.plannedRisk || "", tm.rMult !== null ? tm.rMult : "", t.optionType || "", t.strike || "",
         t.expiry || "", t.dte !== "" && t.dte != null ? t.dte : "", t.setup || "", t.mistake || "", t.notes || ""
-      ].map(q).join(","));
+      ].map(csvQuote).join(","));
     });
     var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "trading-journal-trades-" + todayISO() + ".csv";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    var prefix = state.mode === "sample" ? "SAMPLE-" : "";
+    triggerFileDownload(blob, prefix + "trading-journal-trades-" + todayISO() + ".csv");
     showToast("Exported " + list.length + " trades to CSV.");
+  }
+
+  function exportNotesCsv() {
+    var ds = getActiveDataset();
+    var list = (ds.dailyNotes || []).slice().sort(function (a, b) { return (b.date || "") < (a.date || "") ? -1 : 1; });
+    var srcLbl = state.mode === "sample" ? "SAMPLE (fictional)" : "Own";
+    var headers = ["DataSource", "Date", "WhatHappened", "DidWell", "DoDifferently", "Mood", "FollowedPlan", "Tags", "DayTrades", "DayNetPnL"];
+    var lines = [headers.join(",")];
+    list.forEach(function (n) {
+      var sum = getDayTradesSummary(ds, n.date, "all");
+      lines.push([
+        srcLbl,
+        n.date,
+        n.whatHappened || "",
+        n.didWell || "",
+        n.doDifferently || "",
+        n.mood ? String(n.mood) : "",
+        n.followedPlan ? (PLAN_LABELS[n.followedPlan] || n.followedPlan) : "",
+        (n.tags || []).join("; "),
+        sum.count,
+        fromCents(sum.netCents).toFixed(2)
+      ].map(csvQuote).join(","));
+    });
+    var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var prefix = state.mode === "sample" ? "SAMPLE-" : "";
+    triggerFileDownload(blob, prefix + "trading-journal-notes-" + todayISO() + ".csv");
+    showToast("Exported " + list.length + " daily session note" + (list.length === 1 ? "" : "s") + " to CSV.");
+  }
+
+  function exportLessonsCsv() {
+    var ds = getActiveDataset();
+    var list = (ds.lessons || []).slice().sort(function (a, b) {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+      return (b.createdDate || "") < (a.createdDate || "") ? -1 : 1;
+    });
+    var srcLbl = state.mode === "sample" ? "SAMPLE (fictional)" : "Own";
+    var headers = ["DataSource", "CreatedDate", "Pinned", "LessonRule", "MistakeTag", "SetupTag", "ExtraTags", "SourceNoteDate", "PostLessonRepeats", "PostLessonNetPnL"];
+    var lines = [headers.join(",")];
+    list.forEach(function (l) {
+      var rep = computeLessonRepeatStats(l, ds.trades, ds.trades);
+      lines.push([
+        srcLbl,
+        l.createdDate || "",
+        l.pinned ? "Yes" : "No",
+        l.text || "",
+        l.mistakeTag || "",
+        l.setupTag || "",
+        (l.extraTags || []).join("; "),
+        l.sourceNoteDate || "",
+        rep.mode === "mistake" ? rep.all.count : "",
+        rep.mode === "mistake" ? fromCents(rep.all.netCents).toFixed(2) : ""
+      ].map(csvQuote).join(","));
+    });
+    var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var prefix = state.mode === "sample" ? "SAMPLE-" : "";
+    triggerFileDownload(blob, prefix + "trading-journal-lessons-" + todayISO() + ".csv");
+    showToast("Exported " + list.length + " saved lesson" + (list.length === 1 ? "" : "s") + " to CSV.");
   }
 
   /* ==================== EVENT WIRING ==================== */
   function init() {
     $("qfDate").value = todayISO();
     $("wfDate").value = todayISO();
+    updateQuickFormAssetFields();
 
     // Tab navigation
     $("tjNav").addEventListener("click", function (e) {
@@ -4112,13 +6386,19 @@ details.tj-acc[open] > summary::after { content: "−"; }
         state.mode = "own";
         state.hasClearedOnce = true;
         state.activeAccountId = state.own.accounts.length ? state.own.accounts[0].id : "all";
+        ui.noteDate = todayISO();
+        ui.noteEditorDirty = false;
         saveState();
         renderAll();
-        showToast(state.own.trades.length ? "Back to your own tradebook." : "Sample cleared. Your own entries stay separate.");
+        showToast(state.own.trades.length || state.own.dailyNotes.length || state.own.lessons.length
+          ? "Back to your own tradebook."
+          : "Sample cleared. Your own entries stay separate.");
       } else {
         state.mode = "sample";
         state.hasClearedOnce = true;
         state.activeAccountId = "smp-eval-50k";
+        ui.noteDate = "";
+        ui.noteEditorDirty = false;
         saveState();
         renderAll();
         showToast("Viewing fictional sample tradebook. Your own entries stay safe.");
@@ -4126,13 +6406,110 @@ details.tj-acc[open] > summary::after { content: "−"; }
     });
 
     $("fa38ImportBtn").addEventListener("click", openImportModal);
-    $("tjInspectImportBtn").addEventListener("click", function () { switchTab("trades"); });
+    $("tjInspectImportBtn").addEventListener("click", function () {
+      var isNotes = state.own.lastImport && state.own.lastImport.kind === "notes";
+      switchTab(isNotes ? "notes" : "trades");
+    });
     $("tjUndoImportBtn").addEventListener("click", undoLastImport);
+
+    // Data-care Undo banners
+    ["tjDataCareUndoBtn", "tjHelpUndoBtn"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("click", undoLastDataCare);
+    });
+    ["tjDataCareUndoDismissBtn", "tjHelpUndoDismissBtn"].forEach(function (id) {
+      if ($(id)) $(id).addEventListener("click", function () {
+        ui.lastDataUndo = null;
+        renderDataCareUndoBanners();
+      });
+    });
 
     // Delegated clicks inside #faa
     $("faa").addEventListener("click", function (e) {
       var gotoBtn = e.target.closest("[data-goto]");
       if (gotoBtn) { switchTab(gotoBtn.getAttribute("data-goto")); return; }
+
+      var openNoteToday = e.target.closest("[data-open-note-today]");
+      if (openNoteToday) { openNoteForDate(todayISO()); return; }
+
+      var openNoteD = e.target.closest("[data-open-note-date]");
+      if (openNoteD) { openNoteForDate(openNoteD.getAttribute("data-open-note-date")); return; }
+
+      var addLsn = e.target.closest("[data-add-lesson]");
+      if (addLsn) { openLessonModal({ sourceType: "manual", pinned: true }); return; }
+
+      var lsnFromTrade = e.target.closest("[data-lesson-from-trade]");
+      if (lsnFromTrade) { openLessonFromTrade(lsnFromTrade.getAttribute("data-lesson-from-trade")); return; }
+
+      var lsnFromLine = e.target.closest("[data-lesson-from-line]");
+      if (lsnFromLine) {
+        var lp = lsnFromLine.getAttribute("data-lesson-from-line").split("|");
+        openLessonFromNoteLine(lp[0], lsnFromLine.getAttribute("data-line-text") || "");
+        return;
+      }
+
+      var editLsn = e.target.closest("[data-edit-lesson]");
+      if (editLsn) { openLessonModal({ lessonId: editLsn.getAttribute("data-edit-lesson") }); return; }
+
+      var pinBtn = e.target.closest("[data-toggle-pin]");
+      if (pinBtn) {
+        if (state.mode === "sample") {
+          showToast("Sample rules are read-only. Clear sample or add your own rule to pin.");
+          return;
+        }
+        var lid = pinBtn.getAttribute("data-toggle-pin");
+        var lObj = state.own.lessons.find(function (x) { return x.id === lid; });
+        if (lObj) {
+          lObj.pinned = !lObj.pinned;
+          saveState();
+          renderAll();
+          showToast(lObj.pinned ? "Rule pinned to Before you trade today." : "Rule unpinned.");
+        }
+        return;
+      }
+
+      var filterDateBtn = e.target.closest("[data-filter-trades-date]");
+      if (filterDateBtn) {
+        var fd = filterDateBtn.getAttribute("data-filter-trades-date");
+        ui.search = fd;
+        if ($("tjTradeSearch")) $("tjTradeSearch").value = fd;
+        state.activeAccountId = "all";
+        saveState();
+        renderAll();
+        switchTab("trades");
+        return;
+      }
+
+      var closeLotBtn = e.target.closest("[data-close-lot]");
+      if (closeLotBtn) { closeOpenLotToQuickLog(closeLotBtn.getAttribute("data-close-lot")); return; }
+
+      var dismissLotBtn = e.target.closest("[data-dismiss-lot]");
+      if (dismissLotBtn) {
+        var did = dismissLotBtn.getAttribute("data-dismiss-lot");
+        state.own.openLots = state.own.openLots.filter(function (l) { return l.id !== did; });
+        saveState();
+        renderAll();
+        showToast("Open FIFO lot dismissed.");
+        return;
+      }
+
+      if (e.target.id === "dnPrefillSummaryBtn") {
+        var dsNow = getActiveDataset();
+        var sum = getDayTradesSummary(dsNow, ui.noteDate || todayISO(), "all");
+        var pre = buildDaySummaryPrefill(sum);
+        if (pre) {
+          var curVal = $("dnHappened").value.trim();
+          $("dnHappened").value = curVal ? (pre + "\n" + curVal) : pre;
+          ui.noteEditorDirty = true;
+          showToast("Pre-filled today\u2019s trade summary into your note.");
+        }
+        return;
+      }
+
+      if (e.target.id === "tjDismissPostNudgeBtn") {
+        ui.postLogNudge = null;
+        renderPostLogNudge();
+        return;
+      }
 
       var acctBtn = e.target.closest("[data-acct]");
       if (acctBtn) {
@@ -4192,8 +6569,193 @@ details.tj-acc[open] > summary::after { content: "−"; }
       }
     });
 
+    // Daily Session Note editor events
+    $("dnDate").addEventListener("change", function (e) {
+      var val = e.target.value || todayISO();
+      loadDailyNoteIntoEditor(val, true);
+      renderMemoryStrip(getActiveDataset());
+    });
+    $("dnTodayBtn").addEventListener("click", function () {
+      loadDailyNoteIntoEditor(todayISO(), true);
+      renderMemoryStrip(getActiveDataset());
+    });
+    $("dnLatestTradeDayBtn").addEventListener("click", function () {
+      var ds = getActiveDataset();
+      if (!ds.trades.length) {
+        showToast("No trades logged yet \u2014 showing today.");
+        loadDailyNoteIntoEditor(todayISO(), true);
+        return;
+      }
+      var latest = ds.trades.reduce(function (acc, t) { return (t.date || "") > acc ? t.date : acc; }, "");
+      loadDailyNoteIntoEditor(latest || todayISO(), true);
+      renderMemoryStrip(getActiveDataset());
+    });
+    ["dnHappened", "dnDidWell", "dnDoDiff"].forEach(function (id) {
+      $(id).addEventListener("input", function () { ui.noteEditorDirty = true; });
+    });
+    $("dnMoodChips").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mood]");
+      if (!b) return;
+      var v = Number(b.getAttribute("data-mood"));
+      ui.noteMood = ui.noteMood === v ? 0 : v;
+      ui.noteEditorDirty = true;
+      syncMoodPlanButtons();
+    });
+    $("dnPlanChips").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-plan]");
+      if (!b) return;
+      var v = b.getAttribute("data-plan");
+      ui.notePlan = ui.notePlan === v ? "" : v;
+      ui.noteEditorDirty = true;
+      syncMoodPlanButtons();
+    });
+    $("tjDailyNoteForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var dateStr = $("dnDate").value || todayISO();
+      var wh = $("dnHappened").value.trim();
+      var dw = $("dnDidWell").value.trim();
+      var dd = $("dnDoDiff").value.trim();
+      if (!wh && !dw && !dd && !ui.noteMood && !ui.notePlan) {
+        showToast("Write at least one note line or choose a focus/plan chip before saving.");
+        return;
+      }
+      var switchedFromSample = state.mode === "sample";
+      var sum = getDayTradesSummary(state.own, dateStr, "all");
+      var tags = sum.mistakes.concat(sum.setups);
+      var existing = state.own.dailyNotes.find(function (n) { return n.date === dateStr; });
+      if (existing) {
+        existing.whatHappened = wh;
+        existing.didWell = dw;
+        existing.doDifferently = dd;
+        existing.mood = ui.noteMood || 0;
+        existing.followedPlan = ui.notePlan || "";
+        existing.tags = tags;
+        existing.updatedAt = new Date().toISOString();
+      } else {
+        state.own.dailyNotes.push({
+          id: uid("dn"),
+          date: dateStr,
+          whatHappened: wh,
+          didWell: dw,
+          doDifferently: dd,
+          mood: ui.noteMood || 0,
+          followedPlan: ui.notePlan || "",
+          tags: tags,
+          updatedAt: new Date().toISOString()
+        });
+      }
+      if (switchedFromSample) {
+        state.mode = "own";
+        state.hasClearedOnce = true;
+        state.activeAccountId = state.own.accounts[0].id;
+      }
+      ui.noteDate = dateStr;
+      ui.noteEditorDirty = false;
+      saveState();
+      renderAll();
+      showToast(switchedFromSample
+        ? "Daily note saved to your own journal \u2014 sample stays separate."
+        : "Daily note saved for " + dateStr + ".");
+    });
+    $("dnDeleteBtn").addEventListener("click", function () {
+      if (state.mode === "sample") return;
+      var dateStr = $("dnDate").value;
+      state.own.dailyNotes = state.own.dailyNotes.filter(function (n) { return n.date !== dateStr; });
+      ui.noteEditorDirty = false;
+      saveState();
+      renderAll();
+      loadDailyNoteIntoEditor(dateStr, true);
+      showToast("Daily note deleted for " + dateStr + ".");
+    });
+    $("dnTurnLessonBtn").addEventListener("click", function () {
+      var dateStr = $("dnDate").value || todayISO();
+      var draft = $("dnDoDiff").value.trim() || $("dnHappened").value.trim() || $("dnDidWell").value.trim();
+      openLessonFromNoteLine(dateStr, draft);
+    });
+
+    // Notes search, tag filter, add rule & exports
+    $("tjNotesSearch").addEventListener("input", function (e) {
+      ui.notesSearch = e.target.value;
+      renderNotesTab(getActiveScopeMetrics());
+    });
+    $("tjNotesSearchClr").addEventListener("click", function () {
+      ui.notesSearch = "";
+      $("tjNotesSearch").value = "";
+      renderNotesTab(getActiveScopeMetrics());
+    });
+    $("tjNotesTagChips").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-notes-tag]");
+      if (!b) return;
+      ui.notesTag = b.getAttribute("data-notes-tag");
+      renderNotesTab(getActiveScopeMetrics());
+    });
+    $("tjAddLessonBtn").addEventListener("click", function () {
+      openLessonModal({ sourceType: "manual", pinned: true });
+    });
+    $("tjExportNotesCsvBtn").addEventListener("click", exportNotesCsv);
+    $("tjExportLessonsCsvBtn").addEventListener("click", exportLessonsCsv);
+
+    // Lesson Modal Form events
+    $("tjLessonForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = $("lfText").value.trim();
+      if (!text) { showToast("Enter a lesson or rule to remember."); return; }
+      var id = $("lfId").value;
+      var switchedFromSample = state.mode === "sample";
+      var extraRaw = $("lfExtraTags").value.trim();
+      var extraTags = extraRaw ? extraRaw.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : [];
+      var nowIso = new Date().toISOString();
+      var obj = {
+        id: (id && !switchedFromSample) ? id : uid("lsn"),
+        text: text,
+        createdDate: $("lfDate").value || todayISO(),
+        mistakeTag: $("lfMistake").value,
+        setupTag: $("lfSetup").value.trim(),
+        extraTags: extraTags,
+        pinned: $("lfPinned").checked,
+        sourceType: $("lfSourceType").value || "manual",
+        sourceNoteDate: $("lfSourceNoteDate").value || "",
+        sourceTradeId: $("lfSourceTradeId").value || "",
+        createdAt: nowIso
+      };
+      if (id && !switchedFromSample) {
+        var idx = state.own.lessons.findIndex(function (x) { return x.id === id; });
+        if (idx >= 0) {
+          obj.createdAt = state.own.lessons[idx].createdAt || nowIso;
+          state.own.lessons[idx] = obj;
+        } else {
+          state.own.lessons.push(obj);
+        }
+      } else {
+        state.own.lessons.push(obj);
+      }
+      if (switchedFromSample) {
+        state.mode = "own";
+        state.hasClearedOnce = true;
+        state.activeAccountId = state.own.accounts[0].id;
+      }
+      saveState();
+      closeModal("tjLessonModal");
+      renderAll();
+      showToast(obj.pinned ? "Lesson saved & pinned to Before you trade today." : "Lesson saved to My Rules.");
+    });
+    $("lfDeleteBtn").addEventListener("click", function () {
+      if (state.mode === "sample") return;
+      var id = $("lfId").value;
+      state.own.lessons = state.own.lessons.filter(function (x) { return x.id !== id; });
+      saveState();
+      closeModal("tjLessonModal");
+      renderAll();
+      showToast("Lesson deleted.");
+    });
+
+    // Data-care boundary modal events
+    $("tjDcOptions").addEventListener("change", syncDataCareModalStyles);
+    $("tjDcConfirmBtn").addEventListener("click", executeDataCareConfirm);
+
     // Quick Log Trade form
     $("qfAsset").addEventListener("change", updateQuickFormAssetFields);
+    $("qfMistake").addEventListener("change", renderQuickMistakeNudge);
     $("qfSymbol").addEventListener("input", function () {
       if ($("qfAsset").value === "Futures") $("qfMult").value = guessFuturesMult($("qfSymbol").value);
       updateQuickFormPreview();
@@ -4217,6 +6779,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       var mult = asset === "Option" ? 100 : (asset === "Futures" ? (Number($("qfMult").value) || guessFuturesMult(sym)) : 1);
       var switchedFromSample = state.mode === "sample";
       var targetAcct = switchedFromSample ? state.own.accounts[0].id : ($("qfAccount").value || state.own.accounts[0].id);
+      var mistakeVal = $("qfMistake").value;
       var trade = {
         id: uid("tr"),
         accountId: targetAcct,
@@ -4236,14 +6799,20 @@ details.tj-acc[open] > summary::after { content: "−"; }
         expiry: asset === "Option" ? $("qfExpiry").value : "",
         dte: asset === "Option" ? ($("qfDte").value !== "" ? Number($("qfDte").value) : (calcDte($("qfDate").value, $("qfExpiry").value) || "")) : "",
         setup: $("qfSetup").value.trim(),
-        mistake: $("qfMistake").value,
-        notes: $("qfNotes").value.trim()
+        mistake: mistakeVal,
+        notes: $("qfNotes").value.trim(),
+        createdAt: new Date().toISOString()
       };
       state.own.trades.push(trade);
       if (switchedFromSample) {
         state.mode = "own";
         state.hasClearedOnce = true;
         state.activeAccountId = targetAcct;
+      }
+      if (mistakeVal && getLessonsForMistake(state.own, mistakeVal).length) {
+        ui.postLogNudge = { mistake: mistakeVal, meta: sym + " on " + trade.date };
+      } else {
+        ui.postLogNudge = null;
       }
       saveState();
       $("qfSymbol").value = "";
@@ -4254,7 +6823,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       $("qfNotes").value = "";
       $("qfMistake").value = "";
       renderAll();
-      showToast(switchedFromSample ? "Saved to your own tradebook — sample stays separate." : "Trade saved to your ledger.");
+      showToast(switchedFromSample ? "Saved to your own tradebook \u2014 sample stays separate." : "Trade saved to your ledger.");
     });
 
     // Trades tab search, filters, export & add button
@@ -4284,7 +6853,21 @@ details.tj-acc[open] > summary::after { content: "−"; }
     $("tjExportCsvBtn").addEventListener("click", exportActiveTradesCsv);
 
     // Edit Trade Modal events
-    ["etAsset", "etSide", "etQty", "etMult", "etEntry", "etExit", "etFees", "etRisk"].forEach(function (id) {
+    $("etAsset").addEventListener("change", updateEditTradeAssetFields);
+    $("etMistake").addEventListener("change", function () {
+      var ds = getActiveDataset();
+      var t = ds.trades.find(function (x) { return x.id === $("etId").value; });
+      renderEditTradeContext(t, ds);
+    });
+    $("etSetup").addEventListener("input", function () {
+      var ds = getActiveDataset();
+      var t = ds.trades.find(function (x) { return x.id === $("etId").value; });
+      renderEditTradeContext(t, ds);
+    });
+    $("etMakeLessonBtn").addEventListener("click", function () {
+      openLessonFromTrade($("etId").value);
+    });
+    ["etSide", "etQty", "etMult", "etEntry", "etExit", "etFees", "etRisk"].forEach(function (id) {
       $(id).addEventListener("input", updateEditTradePreview);
       $(id).addEventListener("change", updateEditTradePreview);
     });
@@ -4294,22 +6877,23 @@ details.tj-acc[open] > summary::after { content: "−"; }
       var id = $("etId").value;
       var t = state.own.trades.find(function (x) { return x.id === id; });
       if (!t) return;
+      var asset = $("etAsset").value;
       t.accountId = $("etAccount").value;
       t.date = $("etDate").value;
       t.time = $("etTime").value;
       t.symbol = $("etSymbol").value.trim().toUpperCase();
-      t.assetClass = $("etAsset").value;
+      t.assetClass = asset;
       t.side = $("etSide").value;
       t.qty = Math.abs(parseNumberClean($("etQty").value)) || 1;
-      t.multiplier = Math.abs(parseNumberClean($("etMult").value)) || 1;
+      t.multiplier = asset === "Option" ? 100 : (asset === "Futures" ? (Math.abs(parseNumberClean($("etMult").value)) || guessFuturesMult(t.symbol)) : 1);
       t.entryPrice = parseNumberClean($("etEntry").value) || 0;
       t.exitPrice = parseNumberClean($("etExit").value) || 0;
       t.fees = Math.abs(parseNumberClean($("etFees").value)) || 0;
       t.plannedRisk = Math.abs(parseNumberClean($("etRisk").value)) || 0;
-      t.optionType = $("etOptType").value;
-      t.strike = $("etStrike").value !== "" ? Number($("etStrike").value) : "";
-      t.expiry = $("etExpiry").value;
-      t.dte = $("etDte").value !== "" ? Number($("etDte").value) : "";
+      t.optionType = asset === "Option" ? $("etOptType").value : "";
+      t.strike = asset === "Option" ? ($("etStrike").value !== "" ? Number($("etStrike").value) : "") : "";
+      t.expiry = asset === "Option" ? $("etExpiry").value : "";
+      t.dte = asset === "Option" ? ($("etDte").value !== "" ? Number($("etDte").value) : "") : "";
       t.setup = $("etSetup").value.trim();
       t.mistake = $("etMistake").value;
       t.notes = $("etNotes").value.trim();
@@ -4369,6 +6953,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       var id = $("afId").value;
       state.own.accounts = state.own.accounts.filter(function (a) { return a.id !== id; });
       state.own.trades = state.own.trades.filter(function (t) { return t.accountId !== id; });
+      state.own.openLots = state.own.openLots.filter(function (l) { return l.accountId !== id; });
       state.activeAccountId = state.own.accounts[0].id;
       saveState();
       closeModal("tjAccountModal");
@@ -4424,15 +7009,18 @@ details.tj-acc[open] > summary::after { content: "−"; }
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function () {
+        e.target.value = "";
         var parsed = parseCsvText(reader.result);
         if (!parsed.headers.length || !parsed.records.length) {
           showToast("That CSV appears empty. Check the file and try again.");
           return;
         }
+        var isNotes = $("tjCsvModeSelect").value === "notes" || ($("tjCsvModeSelect").value === "auto" && looksLikeNotesCsv(parsed.headers));
         ui.csvSession = {
           filename: file.name,
           parsed: parsed,
-          map: autoGuessMapping(parsed.headers),
+          mapperKind: isNotes ? "notes" : "trades",
+          map: isNotes ? autoGuessFields(parsed.headers, NOTE_MAP_FIELDS) : autoGuessMapping(parsed.headers),
           rebuildMapper: true,
           dry: null
         };
@@ -4471,7 +7059,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
     $("tjTextSizeBtn").addEventListener("click", toggleTextSize);
     $("tjHelpTextSizeBtn").addEventListener("click", toggleTextSize);
 
-    // Backup / Restore / Reset
+    // Backup / Restore / Clear (KEEP-pre-checked boundary sheet + Undo)
     $("tjQuickBackupBtn").addEventListener("click", downloadBackupJson);
     $("tjHelpBackupBtn").addEventListener("click", downloadBackupJson);
     function triggerRestore() { $("tjRestoreFileInput").value = ""; $("tjRestoreFileInput").click(); }
@@ -4483,6 +7071,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       if (!file) return;
       var reader = new FileReader();
       reader.onload = function () {
+        e.target.value = "";
         try {
           var parsed = JSON.parse(reader.result);
           var ownObj = parsed && parsed.own ? parsed.own : parsed;
@@ -4490,15 +7079,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
             showToast("That file is not a valid Trading Desk backup JSON.");
             return;
           }
-          if (!ownObj.accounts.length) ownObj.accounts = defaultOwnData().accounts;
-          if (!Array.isArray(ownObj.wheels)) ownObj.wheels = [];
-          state.own = ownObj;
-          state.mode = "own";
-          state.hasClearedOnce = true;
-          state.activeAccountId = state.own.accounts[0].id;
-          saveState();
-          renderAll();
-          showToast("Backup restored (" + state.own.trades.length + " trades across " + state.own.accounts.length + " accounts).");
+          openRestoreBoundaryModal(file.name, normalizeOwnData(ownObj));
         } catch (err) {
           showToast("Could not read JSON backup file.");
         }
@@ -4506,15 +7087,7 @@ details.tj-acc[open] > summary::after { content: "−"; }
       reader.readAsText(file);
     });
 
-    $("tjResetOwnBtn").addEventListener("click", function () {
-      state.own = defaultOwnData();
-      state.mode = "own";
-      state.hasClearedOnce = true;
-      state.activeAccountId = state.own.accounts[0].id;
-      saveState();
-      renderAll();
-      showToast("Your saved local data has been cleared. Sample tradebook remains separate.");
-    });
+    $("tjResetOwnBtn").addEventListener("click", openClearBoundaryModal);
 
     renderAll();
 
