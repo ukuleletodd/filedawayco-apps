@@ -3344,12 +3344,68 @@ function fa31Rack(){
 function invCountSet(n){ var e = document.getElementById("invCount"); if (e) e.textContent = "Showing " + n + " of " + state.inv.length + (state.inv.length === 1 ? " item" : " items"); }
 var salesFilter = "all";
 function salesCountSet(n){ var e = document.getElementById("salesCount"); if (e) e.textContent = "Showing " + n + " of " + state.sales.length + (state.sales.length === 1 ? " sale" : " sales"); }
+function invChipCounts(){
+  var staleDays = getStaleDays();
+  var q = invSearch.trim().toLowerCase();
+  var plat = invPlatFilter ? invPlatFilter.toLowerCase() : "";
+  var c = { all: 0, active: 0, sold: 0, stale: 0 };
+  for (var i = 0; i < state.inv.length; i++) {
+    var it = state.inv[i];
+    if (plat && !(it.platforms || []).some(function(pl){ return String(pl || "").toLowerCase() === plat; })) continue;
+    if (q) {
+      var hay = [it.sku, it.title, it.bin, it.consignor].join(" ").toLowerCase();
+      if (hay.indexOf(q) < 0) continue;
+    }
+    c.all++;
+    var soldOut = isItemSoldOut(it);
+    if (soldOut) c.sold++;
+    else {
+      c.active++;
+      if (ageOf(it) > staleDays) c.stale++;
+    }
+  }
+  return c;
+}
+function salesChipCounts(){
+  var c = { all: state.sales.length, returned: 0 };
+  for (var i = 0; i < state.sales.length; i++) {
+    var s = state.sales[i];
+    if (s.returned) c.returned++;
+    if (s.platform) c[s.platform] = (c[s.platform] || 0) + 1;
+  }
+  return c;
+}
+function decorateChipCounts(rowSel, attrName, counts){
+  var g = document.querySelector(rowSel);
+  if (!g || !counts) return;
+  var btns = g.children;
+  for (var i = 0; i < btns.length; i++) {
+    var b = btns[i];
+    if (b.tagName !== "BUTTON") continue;
+    var k = b.getAttribute(attrName);
+    if (k == null || counts[k] == null) continue;
+    var want = " (" + counts[k] + ")";
+    var n = b.querySelector(".fa44-n");
+    if (n) {
+      if (n.textContent !== want) n.textContent = want;
+    } else {
+      n = document.createElement("span");
+      n.className = "fa44-n";
+      n.textContent = want;
+      b.appendChild(n);
+    }
+  }
+}
+function syncInvChipCounts(){
+  decorateChipCounts(".inv-pills.fa31-chips:not(#salesChips)", "data-inv-filter", invChipCounts());
+}
 function salesChipsDraw(){
   var el = document.getElementById("salesChips"); if (!el) return;
   var seen = {}, anyRet = false; state.sales.forEach(function(s){ seen[s.platform] = 1; if (s.returned) anyRet = true; });
   var list = [["all", "All"]]; PLATS.forEach(function(p){ if (seen[p]) list.push([p, p]); }); Object.keys(seen).forEach(function(p){ if (PLATS.indexOf(p) < 0 && p) list.push([p, p]); }); if (anyRet) list.push(["returned", "Returned"]);
   if (!list.some(function(c){ return c[0] === salesFilter; })) salesFilter = "all";
-  el.innerHTML = state.sales.length ? list.map(function(c){ return '<button type="button" data-sales-filter="' + esc(c[0]) + '" aria-pressed="' + (salesFilter === c[0]) + '">' + esc(c[1]) + '</button>'; }).join("") : "";
+  var sc = salesChipCounts();
+  el.innerHTML = state.sales.length ? list.map(function(c){ return '<button type="button" data-sales-filter="' + esc(c[0]) + '" aria-pressed="' + (salesFilter === c[0]) + '">' + esc(c[1]) + '<span class="fa44-n"> (' + (sc[c[0]] || 0) + ')</span></button>'; }).join("") : "";
   if (!el.getAttribute("data-on")) { el.setAttribute("data-on", "1"); el.addEventListener("click", function(ev){ var b = ev.target.closest("[data-sales-filter]"); if (!b) return; salesFilter = b.getAttribute("data-sales-filter"); salesShown = 50; renderSalesLog(); }); }
 }
 function defaultState(){ return { sample: false, staleDays: 90, inv: [], sales: [], queue: [], expenses: [], mileage: [] }; }
@@ -4089,6 +4145,7 @@ function renderInventory(){
   document.querySelectorAll("[data-inv-filter]").forEach(function(b){
     b.setAttribute("aria-pressed", String(b.getAttribute("data-inv-filter") === invFilter));
   });
+  syncInvChipCounts();
 
   var box = document.getElementById("invBox");
   if (markSoldIdx >= state.inv.length) markSoldIdx = -1;
@@ -4222,11 +4279,16 @@ function renderInventory(){
     var three = soldOut
       ? '<div><span>Paid</span><b>' + fmt$((Number(it.cost) || 0) * qty) + '</b></div><div><span>Sold for</span><b>' + fmt$(soldSum) + '</b></div><div><span>Profit</span><b class="' + (soldNet < 0 ? 'fa31-neg' : 'fa31-pos') + '">' + fmt$(soldNet) + '</b></div>'
       : '<div><span>Paid' + (qty > 1 ? ' each' : '') + '</span><b>' + fmt$(it.cost || 0) + '</b></div><div><span>Listed</span><b>' + (it.listed ? dAge + '<small>' + (dAge === 1 ? ' day' : ' days') + '</small>' : 'No date') + '</b></div><div><span>Live on</span><b>' + liveN + '<small>' + (liveN === 1 ? ' site' : ' sites') + '</small></b></div>';
-    return '<div class="inv-row fa31-tagc' + (openQ ? ' is-delist' : '') + ((editInvIdx === idx || markSoldIdx === idx) ? ' is-edit' : '') + '" data-inv-sku="' + esc(it.sku) + '"><div class="fa31-tagb"><div class="in">' +
-      '<div class="fa31-tag-hd"><div class="t"><span class="fa31-sku">' + esc(it.sku) + (qty > 1 ? ' · Qty ' + qty : '') + '</span><b class="fa31-title">' + esc(it.title) + '</b></div>' + (stk ? '<div class="s">' + stk + '</div>' : '') + '</div>' +
+    var fa45Open = window.__FA45_OPEN || (window.__FA45_OPEN = {});
+    var rackKey = String(it.sku || "") + (qty > 1 ? " · Qty " + qty : "");
+    var isRackOpen = !!fa45Open[rackKey];
+    return '<div class="inv-row fa31-tagc' + (openQ ? ' is-delist' : '') + ((editInvIdx === idx || markSoldIdx === idx) ? ' is-edit' : '') + (isRackOpen ? ' fa45-open' : '') + '" data-inv-sku="' + esc(it.sku) + '"><div class="fa31-tagb"><div class="in">' +
+      '<div class="fa31-tag-hd"><div class="t"><span class="fa31-sku">' + esc(rackKey) + '</span><b class="fa31-title">' + esc(it.title) + '</b></div>' + (stk ? '<div class="s">' + stk + '</div>' : '') + '</div>' +
       '<div class="fa31-three">' + three + '</div>' +
       (meta.length ? '<div class="fa31-status">' + esc(meta.join(" · ")) + '</div>' : '') +
-      (chips ? fa44Sites(it.sku, chips) : '') + rowAct + '</div></div></div>';
+      (chips ? fa44Sites(it.sku, chips) : '') + rowAct +
+      '<button type="button" class="fa45-rack-exp" data-sku="' + esc(rackKey) + '" aria-expanded="' + (isRackOpen ? 'true' : 'false') + '">' + (isRackOpen ? 'Hide actions ▴' : 'Actions &amp; sites ▾') + '</button>' +
+      '</div></div></div>';
   }).join("") + moreHtml;
 }
 
@@ -5703,7 +5765,8 @@ document.addEventListener("focusin", function(e){ var el = e.target; if (el && e
 document.addEventListener("focusout", function(){ setTimeout(function(){ var a = document.activeElement; if (!(a && a.matches && a.matches('input, textarea, select'))) document.documentElement.classList.remove("dl30-typing"); }, 0); });
 window.__DL = { delist: function(qi, done){ var q = state.queue && state.queue[qi]; if (!q) return null; q.done = !!done; persist(); renderAll(); return q; }, feeFor: feeFor, maxBuyPrice: maxBuyPrice, breakEvenPrice: breakEvenPrice, fuzzyMatch: fuzzyMatch, parseCSV: parseCSV, parseNum: parseNum, csvText: csvText, buildDelistICS: buildDelistICS, findCol: findCol, detectPlatformFromHeaders: detectPlatformFromHeaders,
   /* v31 */ waiting: fa31Waiting, rack: fa31Rack, ageOf: ageOf, k1099Rows: k1099Rows, wn: { tiers: WN_TIERS, rates: WN_RATES }, setState: function(o){ state = normalizeState(o); resetEditModes(); renderAll(); },
-  /* v30 */ yearSummary: yearSummary, offerResult: offerResult, srcProfitRows: srcProfitRows, mileRate: mileRate, normDate: normDate, parseTable: parseTable, nextSku: nextSku, syncForm: function(){ renderPlatChips(); updateSkuHint(); }, FEE_SRC: FEE_SRC, getState: function(){ return state; } };
+  /* v30 */ yearSummary: yearSummary, offerResult: offerResult, srcProfitRows: srcProfitRows, mileRate: mileRate, normDate: normDate, parseTable: parseTable, nextSku: nextSku, syncForm: function(){ renderPlatChips(); updateSkuHint(); }, FEE_SRC: FEE_SRC, getState: function(){ return state; },
+  /* app110 */ chipCounts: function(){ return { inv: invChipCounts(), sales: salesChipCounts() }; }, syncChipCounts: function(){ syncInvChipCounts(); decorateChipCounts("#salesChips", "data-sales-filter", salesChipCounts()); } };
 renderAll();
 })();
 </script>
@@ -11731,41 +11794,17 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 </style>
 
 <script id="fa44-chip-counts">
-/* app44: every filter chip row shows how many items it would show, e.g. "Overdue (2)". Counts are read from the same "Showing X of Y" line the list already prints, by trying each chip for an instant and putting the original one back (no repaint in between). */
+/* app110: filter chip counts are computed directly from window.__DL state (matching renderInventory / renderSalesLog) with zero programmatic chip clicks and zero MutationObserver re-render loop. */
 (function(){
-  var PAIRS = [[".inv-pills[class~=fa31-chips]:not(#salesChips)", "#invCount"], ["#salesChips", "#salesCount"]];
-  var busy = false, timer = 0, cache = {};
-  function q(s){ try { return document.querySelector(s); } catch(e){ return null; } }
-  function vis(e){ return !!(e && e.getClientRects().length); }
-  function isOn(b){ return b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; }
-  function shown(c){ var m = /Showing\s+(\d+)\s+of/i.exec(c.textContent || ''); return m ? +m[1] : null; }
-  function keyOf(b){ var a = b.attributes, k = ''; for (var i = 0; i < a.length; i++) if (/^data-/.test(a[i].name)) { k = a[i].name + '=' + a[i].value; break; } return k || ('t:' + base(b)); }
-  function base(b){ var c = b.cloneNode(true), n = c.querySelector('.fa44-n'); if (n) n.remove(); return (c.textContent || '').trim(); }
-  function decorate(g, id){ var m = cache[id] || {}; [].forEach.call(g.children, function(b){ if (b.tagName !== 'BUTTON') return; var k = keyOf(b), v = m[k], n = b.querySelector('.fa44-n'); if (v == null) return; if (n) { if (n.textContent !== ' (' + v + ')') n.textContent = ' (' + v + ')'; } else { n = document.createElement('span'); n.className = 'fa44-n'; n.textContent = ' (' + v + ')'; b.appendChild(n); } }); }
-  function run(){
-    if (busy) return; busy = true; window.__FA48_CHIP_BUSY = true; var act = document.activeElement, st = window.scrollY;
+  function sync(){
     try {
-      PAIRS.forEach(function(p){
-        var g = q(p[0]), c = q(p[1]), id = p[0]; if (!g || !c || !vis(g)) return;
-        var btns = [].filter.call(g.children, function(b){ return b.tagName === 'BUTTON'; }); if (btns.length < 2) return;
-        var on = btns.filter(isOn)[0]; if (!on) return; var onKey = keyOf(on), keys = btns.map(keyOf), res = {}, ok = true;
-        keys.forEach(function(k, i){ if (!ok) return; var cur = q(p[0]); if (!cur) { ok = false; return; } var tgt = [].filter.call(cur.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === k; })[0]; if (!tgt) { ok = false; return; } tgt.click(); var v = shown(q(p[1]) || c); if (v == null) ok = false; else res[k] = v; });
-        var cur2 = q(p[0]); if (cur2) { var back = [].filter.call(cur2.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === onKey; })[0]; if (back && !isOn(back)) back.click(); }
-        if (ok) { cache[id] = res; var gg = q(p[0]); if (gg) decorate(gg, id); }
-      });
+      if (window.__DL && typeof window.__DL.syncChipCounts === 'function') {
+        window.__DL.syncChipCounts();
+      }
     } catch(e) {}
-    try { if (act && act.focus && document.contains(act)) act.focus({ preventScroll: true }); window.scrollTo(0, st); } catch(e) {}
-    window.__FA48_CHIP_BUSY = false; busy = false;
   }
-  function soon(){ if (busy) return; clearTimeout(timer); timer = setTimeout(run, 320); }
-  function redecorate(){ if (busy) return; PAIRS.forEach(function(p){ var g = q(p[0]); if (g && cache[p[0]]) decorate(g, p[0]); }); }
-  var mo = new MutationObserver(function(){ if (busy) return; redecorate(); soon(); });
-  function wire(){ PAIRS.forEach(function(p){ [q(p[0]), q(p[1])].forEach(function(e){ if (e && !e.__fa44mo) { e.__fa44mo = 1; mo.observe(e, { childList: true, subtree: true, characterData: true }); } }); }); }
-  function tick(){ wire(); soon(); }
-  document.addEventListener('click', function(ev){ if (window.__FA48_CHIP_BUSY || window.__FAUX_PUB) return; if (ev && ev.target && ev.target.closest && ev.target.closest('.fa43-more, .fa46-more-btn, .fa47-more-btn, #fa43MoreMenu, #fa46MoreMenu, #fa47TaxMoreMenu')) return; setTimeout(tick, 60); }, true);
-  document.addEventListener('input', function(){ setTimeout(tick, 60); }, true);
-  window.addEventListener('hashchange', tick);
-  setTimeout(tick, 600); setTimeout(tick, 1600);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
 })();
 </script>
 <style id="fa44-chip-counts-css">.fa31-chips button .fa44-n,.chips button .fa44-n,.pill-row button .fa44-n,.inv-pills button .fa44-n{font-weight:inherit;opacity:.85;white-space:nowrap}</style>
@@ -11821,16 +11860,33 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 (function(){
   var D = document;
   var mode = (window.matchMedia && window.matchMedia('(max-width:700px)').matches) ? 'compact' : 'cards';
-  var openMap = {};
-  var busy = false, timer = null;
-  function schedule(){ if (timer) return; timer = setTimeout(function(){ timer = null; syncRack(); }, 80); }
-  function syncRack(){
-    if (busy) return;
+  var openMap = window.__FA45_OPEN || (window.__FA45_OPEN = {});
+  var busy = false;
+  function getBox(){
     var box = D.getElementById('invBox') || D.getElementById('invList');
     if (!box) { var anyRow = D.querySelector('.inv-row.fa31-tagc'); if (anyRow) box = anyRow.parentElement; }
+    return box;
+  }
+  function bindBox(box){
+    if (!box || box.__fa45Bound) return;
+    box.__fa45Bound = 1;
+    box.addEventListener('click', function(ev){
+      var eb = ev.target && ev.target.closest ? ev.target.closest('.fa45-rack-exp') : null;
+      if (!eb) return;
+      ev.stopPropagation();
+      var k = eb.getAttribute('data-sku');
+      if (!k) return;
+      if (openMap[k]) delete openMap[k]; else openMap[k] = 1;
+      syncRack();
+    });
+  }
+  function syncRack(){
+    if (busy) return;
+    var box = getBox();
     if (!box) return;
     busy = true;
     try {
+      bindBox(box);
       var bar = D.getElementById('fa45RackMode');
       if (!bar && box.parentNode) {
         bar = D.createElement('div');
@@ -11863,27 +11919,22 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
         if (!inn) continue;
         var eb = inn.querySelector('.fa45-rack-exp');
         var wantTxt = isO ? 'Hide actions ▴' : 'Actions & sites ▾';
+        var wantExp = isO ? 'true' : 'false';
         if (!eb) {
           eb = D.createElement('button');
           eb.type = 'button'; eb.className = 'fa45-rack-exp';
-          eb.setAttribute('data-sku', key); eb.textContent = wantTxt;
-          eb.addEventListener('click', function(ev){
-            ev.stopPropagation();
-            var k = this.getAttribute('data-sku');
-            if (openMap[k]) delete openMap[k]; else openMap[k] = 1;
-            syncRack();
-          });
+          eb.setAttribute('data-sku', key); eb.setAttribute('aria-expanded', wantExp); eb.textContent = wantTxt;
           inn.appendChild(eb);
-        } else if (eb.textContent !== wantTxt) {
-          eb.textContent = wantTxt;
+        } else {
+          if (eb.getAttribute('data-sku') !== key) eb.setAttribute('data-sku', key);
+          if (eb.getAttribute('aria-expanded') !== wantExp) eb.setAttribute('aria-expanded', wantExp);
+          if (eb.textContent !== wantTxt) eb.textContent = wantTxt;
         }
       }
     } finally { busy = false; }
   }
   function boot(){
-    syncRack(); setTimeout(syncRack, 400);
-    D.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('nav, button')) schedule(); }, true);
-    D.addEventListener('input', schedule, true);
+    syncRack();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot); else boot();
 })();
