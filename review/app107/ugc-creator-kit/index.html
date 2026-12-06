@@ -1595,7 +1595,7 @@ html.faa-on #faa .faa-samp[hidden],
   display: none !important;
 }
 html.faa-on #faa .faa-samp:not([hidden]),
-#sampleBanner:not([hidden]),
+#sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]):not([data-fa-sample-off="1"]),
 #suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
@@ -3205,8 +3205,12 @@ function syncInputs(){
 }
 
 function renderBanner(){
-  var hasS = state.sample || (state.kit && state.kit.sample) || state.deals.some(function(d){ return d.sample; }) || (state.payments && state.payments.some(function(p){ return p.sample; })) || (Array.isArray(state.results) && state.results.some(function(r){ return r.sample; })); /* v31: results */
-  document.getElementById("sampleBanner").style.display = hasS ? "flex" : "none";
+  var hasS = !!(state.sample || state.deals.some(function(d){ return d.sample; }) || (state.payments && state.payments.some(function(p){ return p.sample; })) || (Array.isArray(state.results) && state.results.some(function(r){ return r.sample; }))); /* v31: results; app107: no orphaned kit.sample trigger */
+  var sbEl = document.getElementById("sampleBanner");
+  if (sbEl) {
+    sbEl.style.display = hasS ? "flex" : "none";
+    sbEl.setAttribute("data-fa-sample-off", hasS ? "0" : "1");
+  }
   document.getElementById("loadSampleBtn").style.display = hasS ? "none" : "inline-flex";
 }
 
@@ -5728,7 +5732,7 @@ function fa28Strip(p, o){ var fp = J(g(FPK + p.slug), null), cur = J(o[p.main], 
     if (c && typeof c === 'object') { var out = {}; Object.keys(c).forEach(function(k){ out[k] = cut(c[k], f && typeof f === 'object' ? f[k] : undefined, refs, acc); }); return out; } return c; };
   var refsOf = function(v, R){ if (typeof v === 'string' && v.length > 2) R[v] = 1; else if (v && typeof v === 'object') Object.keys(v).forEach(function(k){ refsOf(v[k], R); }); return R; };
   var refs = {}, x; for (var i = 0; i < 3; i++) { var acc = {}; x = cut(cur, fp, refs, acc); refs = acc; }
-  if (x.sample === true) x.sample = false; var n = {}; Object.keys(o).forEach(function(k){ n[k] = o[k]; }); n[p.main] = JSON.stringify(x); return n; }
+  if (x.sample === true) { x.sample = false; if (x.kit && x.kit.sample) { x.kit = { name:"", handle:"", email:"", niche:"", portfolio:"", theme:"plum", bio:"", proof:"", terms:"50% deposit to start, 50% on delivery. Usage rights begin after final payment.", showAddons:"yes", videoRate:"", hookRate:"", pkgs:null, sample:false }; } if (x.goalSample) { x.goal = ""; x.goalSample = false; } } var n = {}; Object.keys(o).forEach(function(k){ n[k] = o[k]; }); n[p.main] = JSON.stringify(x); return n; }
 function backupObj(inc){ var data = {}, parts = [], any = false, mix = false, cut = false;
   PARTS.forEach(function(p){ var o = realOf(p); if (!o) { o = mixedOf(p); if (o) { if (inc) mix = true; else { o = fa28Strip(p, o); cut = true; } } } if (o) { any = true; parts.push(p.slug); Object.keys(o).forEach(function(k){ if (k === BR && data[BR]) { var a = J(data[BR], {}), b = J(o[BR], {}); Object.keys(b).forEach(function(x){ a[x] = b[x]; }); data[BR] = JSON.stringify(a); } else data[k] = o[k]; }); } });
   if (!any) return null;
@@ -10306,7 +10310,16 @@ html[data-fa38-dark="1"] .fa26-x, html[data-fa38-dark="1"] .sh-x, html[data-fa38
 /* ===== Item 8: Never force hidden #sampleBanner visible when inline display:none is set ===== */
 #sampleBanner[style*="display: none"],
 #sampleBanner[style*="display:none"],
-#sampleBanner[hidden] {
+#sampleBanner[hidden],
+#sampleBanner[data-fa-sample-off="1"],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"],
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[data-fa-sample-off="1"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display: none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display:none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[hidden],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[data-fa-sample-off="1"] {
   display: none !important;
 }
 
@@ -10651,7 +10664,7 @@ html body .ar-example-banner.ar-example-banner:not([hidden]) button {
 <style id="fa40-s1-css">
 /* v40 S1+S2+S3: Single unified sample/import strip, identity-first phone header, compact non-Home sample strip */
 html.faa-home #sampleBanner { display: none !important; }
-html:not(.faa-home) #sampleBanner:not([hidden]) {
+html:not(.faa-home) #sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]):not([data-fa-sample-off="1"]) {
   padding: 5px 10px !important;
   min-height: 36px !important;
   font-size: 12.5px !important;
@@ -12506,6 +12519,32 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    /* Suite-wide state-driven #sampleBanner visibility sync (app97 -> app107 UGC closure):
+       #sampleBanner renders iff sample state is actually on, without mutating .hidden
+       or touching Today's .faa-samp banner behaviour. */
+    var sban97 = D.getElementById('sampleBanner');
+    if (sban97) {
+      var stSample97 = smpOn;
+      try {
+        var mk97 = W.FAA2_CFG && W.FAA2_CFG.main;
+        if (mk97 && mk97 !== 'fac_qr_none') {
+          var raw97 = localStorage.getItem(mk97);
+          if (raw97) {
+            var parsed97 = JSON.parse(raw97);
+            if (parsed97 && typeof parsed97 === 'object' && typeof parsed97.sample === 'boolean') {
+              stSample97 = parsed97.sample;
+            }
+          }
+        }
+      } catch(e){}
+      var effOn97 = !!(smpOn && stSample97);
+      sban97.setAttribute('data-fa-sample-off', effOn97 ? '0' : '1');
+      if (!effOn97 && sban97.style && sban97.style.display !== 'none') {
+        sban97.style.display = 'none';
+      } else if (effOn97 && sban97.style && sban97.style.display === 'none') {
+        sban97.style.display = 'flex';
+      }
+    }
     if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
@@ -12577,6 +12616,13 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     D.addEventListener('click', function(ev){
       /* Detect Keep-sample choice in confirm modal so Hub records kept state */
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (t && t.id === 'clearSampleBtn') {
+        setTimeout(function(){
+          try { if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } catch(e){}
+          try { if (W.FA38 && W.FA38.syncHomeBar) W.FA38.syncHomeBar(); } catch(e){}
+          try { tick(); } catch(e){}
+        }, 60);
+      }
       if (t && SLUG === 'self-employed-money-system') {
         var r = D.querySelector('input[name="fa25smp"][value="keep"]:checked');
         if (r && /save|add|import|keep/i.test(t.textContent || '')) {
@@ -14073,6 +14119,34 @@ details.drawer > summary, details#rulesDetails > summary {
 }
 .u78-hr-fit.yes { background: var(--u78-good-bg); color: var(--u78-good); border: 1px solid var(--u78-good-bd); }
 .u78-hr-fit.near { background: var(--u78-warn-bg); color: var(--u78-warn); border: 1px solid var(--u78-warn-bd); }
+.u78-hr-note {
+  margin: -4px 0 10px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--u78-muted);
+  font-variant-numeric: tabular-nums;
+}
+.u78-hr-math {
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--u78-ink);
+  background: var(--u78-tint);
+  border-left: 3px solid var(--u78-plum);
+  padding: 5px 8px;
+  margin: 2px 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.banner#sampleBanner[style*="display: none"],
+.banner#sampleBanner[style*="display:none"],
+.banner#sampleBanner[hidden],
+.banner#sampleBanner[data-fa-sample-off="1"],
+html.fa31 .banner#sampleBanner[style*="display: none"],
+html.fa31 .banner#sampleBanner[style*="display:none"],
+html.fa31 .banner#sampleBanner[hidden],
+html.fa31 .banner#sampleBanner[data-fa-sample-off="1"] {
+  display: none !important;
+}
 
 /* E2: Live Brand-Safe Client Quote PDF Preview */
 #ugcQuotePreviewWrap {
@@ -14443,6 +14517,19 @@ function mountBriefTrust(){
 var hrBudget = null;
 var hrPreset = '20';
 
+function roundHalfUp107(n){
+  return Math.floor((Number(n) || 0) + 0.5);
+}
+
+function getDepositPct107(){
+  try {
+    var r = JSON.parse(localStorage.getItem('ugc_rules_v1') || '{}') || {};
+    var dep = Number(r.dep);
+    if (isFinite(dep) && dep >= 0 && dep <= 100) return Math.round(dep);
+  } catch(e){}
+  return 50;
+}
+
 function getLiveQuoteObj(){
   var g = function(id){ var el = D.getElementById(id); return el ? el.value : ''; };
   var pressed = D.querySelector('#pane-quote .seg button[aria-pressed="true"]');
@@ -14458,10 +14545,10 @@ function getLiveQuoteObj(){
     hooks: g('qHooks'),
     hookRate: g('qHookRate'),
     bundleDisc: g('qBundleDisc'),
-    usageType: g('qUsageType') || 'paid',
+    usageType: g('qUsageType') || 'organic',
     usageTerm: g('qUsageTerm') || '90d',
     paidPlats: g('qPaidPlats') || '1',
-    wlTerm: g('qWlTerm') || 'none',
+    whitelist: g('qWhitelist') || 'none',
     wlPlats: g('qWlPlats') || '1',
     excl: g('qExcl') || 'none',
     raw: g('qRaw') || 'no',
@@ -14474,67 +14561,176 @@ function getLiveQuoteObj(){
 
 function cloneObj(o){ return JSON.parse(JSON.stringify(o)); }
 
+function fmtTermShort107(termKey){
+  var map = { '7d':'7d', '30d':'30d', '60d':'60d', '90d':'90d', '180d':'180d', '12m':'12m', 'perpetual':'perpetual' };
+  return map[termKey] || String(termKey || '');
+}
+
+function buildDeltaFormula107(baseC, optC, baseQ, optQ){
+  var parts = [fmt$(baseC.total)];
+  var addDelta = function(diff, label){
+    if (!diff) return;
+    parts.push((diff < 0 ? '− ' : '+ ') + fmt$(Math.abs(diff)) + ' (' + label + ')');
+  };
+  if (optC.content !== baseC.content) {
+    addDelta(optC.content - baseC.content, 'content fee ' + fmt$(baseC.content) + '→' + fmt$(optC.content));
+  }
+  if (optC.hookFee !== baseC.hookFee) {
+    addDelta(optC.hookFee - baseC.hookFee, 'remove extra hooks');
+  }
+  if (optC.usageFee !== baseC.usageFee) {
+    var uLbl;
+    if (!optC.isPaid) {
+      uLbl = 'organic only: ' + fmt$(baseC.usageFee) + '→$0';
+    } else if (optC.termKey !== baseC.termKey) {
+      var pTxt = optC.paidPlats > 1 ? (', ' + optC.paidPlats + ' plats') : '';
+      uLbl = 'paid ads ' + fmtTermShort107(baseC.termKey) + '→' + fmtTermShort107(optC.termKey) + pTxt + ': ' + fmt$(baseC.usageFee) + '→' + fmt$(optC.usageFee);
+    } else {
+      uLbl = 'paid ads on updated content fee: ' + fmt$(baseC.usageFee) + '→' + fmt$(optC.usageFee);
+    }
+    addDelta(optC.usageFee - baseC.usageFee, uLbl);
+  }
+  if (optC.wlFee !== baseC.wlFee) {
+    var wlLbl = optC.wlFee === 0
+      ? ('remove ' + fmtTermShort107(baseQ.whitelist) + ' whitelisting' + (baseC.wlPlats > 1 ? ', ' + baseC.wlPlats + ' plats' : ''))
+      : ('whitelisting: ' + fmt$(baseC.wlFee) + '→' + fmt$(optC.wlFee));
+    addDelta(optC.wlFee - baseC.wlFee, wlLbl);
+  }
+  if (optC.rawFee !== baseC.rawFee) {
+    addDelta(optC.rawFee - baseC.rawFee, optC.rawFee === 0 ? 'remove raw footage' : ('raw footage: ' + fmt$(baseC.rawFee) + '→' + fmt$(optC.rawFee)));
+  }
+  if (optC.exclFee !== baseC.exclFee) {
+    addDelta(optC.exclFee - baseC.exclFee, optC.exclFee === 0 ? ('remove ' + fmtTermShort107(baseQ.excl) + ' exclusivity') : ('exclusivity: ' + fmt$(baseC.exclFee) + '→' + fmt$(optC.exclFee)));
+  }
+  if (optC.rushFee !== baseC.rushFee) {
+    addDelta(optC.rushFee - baseC.rushFee, optC.rushFee === 0 ? 'remove rush delivery' : ('rush: ' + fmt$(baseC.rushFee) + '→' + fmt$(optC.rushFee)));
+  }
+  if (optC.revFee !== baseC.revFee) {
+    addDelta(optC.revFee - baseC.revFee, 'extra revisions');
+  }
+  if (optC.floorLift !== baseC.floorLift) {
+    addDelta(optC.floorLift - baseC.floorLift, 'minimum project floor ' + fmt$(optC.floor));
+  }
+  if (parts.length === 1) parts.push('− $0 (no matching lines to trim)');
+  return parts.join(' ') + ' = ' + fmt$(optC.total);
+}
+
+function buildScratchFormula107(optC){
+  var parts = [];
+  if (optC.videos > 0) {
+    parts.push(optC.videos + ' × ' + fmt$(optC.vRate) + ' (' + fmt$(optC.videoLine) + ')');
+  }
+  if (optC.photos > 0) {
+    parts.push(optC.photos + ' × ' + fmt$(optC.pRate) + ' (' + fmt$(optC.photoLine) + ')');
+  }
+  if (optC.usageFee > 0) {
+    var pct = Math.round((optC.uObj && optC.uObj.pct ? optC.uObj.pct : 0.30) * 100);
+    parts.push(optC.uObj.lbl + ' paid ads, 1 plat (' + fmt$(optC.content) + ' × ' + pct + '% = ' + fmt$(optC.usageFee) + ')');
+  } else {
+    parts.push('organic only ($0)');
+  }
+  if (optC.floorLift > 0) {
+    parts.push(fmt$(optC.floorLift) + ' (minimum project floor ' + fmt$(optC.floor) + ')');
+  }
+  return parts.join(' + ') + ' = ' + fmt$(optC.total);
+}
+
 function buildHoldRateOptions(q, baseCalc, targetBudget){
   var calc = W.__UGC && W.__UGC.computeQuote;
   if (!calc || !baseCalc || baseCalc.total <= 0) return [];
   var opts = [];
 
-  // Option A: Shorten paid usage window & keep deliverables intact
+  // Option A: Shorten paid usage window (+ remove whitelisting if present), naming every trim explicitly
   var qA = cloneObj(q);
   var descA = [];
-  if (qA.usageType === 'paid' && (qA.usageTerm === '12m' || qA.usageTerm === '180d' || qA.usageTerm === '90d' || qA.usageTerm === '60d')) {
+  var platsA = Math.max(1, Math.floor(numVal(qA.paidPlats) || 1));
+  if (qA.usageType === 'paid' && qA.usageTerm !== '30d') {
     qA.usageTerm = '30d';
-    descA.push('30-day paid ads');
+    descA.push('30-day paid ads' + (platsA > 1 ? ' (' + platsA + ' platforms)' : ''));
   } else if (qA.usageType === 'paid') {
     qA.usageType = 'organic';
     descA.push('organic usage only');
   }
-  if (qA.wlTerm !== 'none') { qA.wlTerm = 'none'; descA.push('no whitelisting'); }
+  if (qA.whitelist && qA.whitelist !== 'none') {
+    qA.whitelist = 'none';
+    descA.push('remove whitelisting');
+  }
   var cA = calc(qA);
+  var titleA = descA.length
+    ? ('Keep deliverables, shift to ' + descA.join(' + '))
+    : 'Already organic only (no paid usage or whitelisting to trim)';
   opts.push({
     key: 'Option A · Trim usage window',
-    title: descA.length ? ('Keep deliverables, shift to ' + descA.join(' + ')) : 'Organic usage only (add paid ads later)',
+    title: titleA,
     total: cA.total,
     deposit: cA.deposit,
-    detail: 'Your per-video rate stays untouched — the brand can always extend paid usage later.',
-    copyFrag: (descA.length ? ('Option 1 (' + fmt$(cA.total) + '): keep the same deliverables and move to ' + descA.join(' + ')) : ('Option 1 (' + fmt$(cA.total) + '): organic usage only'))
+    math: buildDeltaFormula107(baseCalc, cA, q, qA),
+    detail: 'Your per-video rate stays untouched — the brand can always extend paid usage or add whitelisting later.',
+    copyFrag: descA.length
+      ? ('Option 1 (' + fmt$(cA.total) + '): keep the same deliverables, shift to ' + descA.join(' + '))
+      : ('Option 1 (' + fmt$(cA.total) + '): organic usage only')
   });
 
-  // Option B: Remove add-on extras (raw footage / exclusivity / rush) while keeping core ads
+  // Option B: Remove ONLY explicitly named add-on extras (preserves paid ads AND whitelisting)
   var qB = cloneObj(q);
   var dropped = [];
   if (qB.raw === 'yes') { qB.raw = 'no'; dropped.push('raw footage'); }
-  if (qB.excl !== 'none') { qB.excl = 'none'; dropped.push('exclusivity'); }
-  if (qB.rush === 'yes') { qB.rush = 'no'; dropped.push('rush fee'); }
+  if (qB.excl && qB.excl !== 'none') { qB.excl = 'none'; dropped.push('exclusivity'); }
+  if (qB.rush === 'yes') { qB.rush = 'no'; dropped.push('rush delivery'); }
   if (!dropped.length && numVal(qB.hooks) > 0) { qB.hooks = '0'; dropped.push('extra hooks'); }
-  if (!dropped.length && numVal(qB.photos) > 0) { qB.photos = '0'; dropped.push('photo sets'); }
+  if (!dropped.length && numVal(qB.photos) > 0 && numVal(qB.videos) > 0) { qB.photos = '0'; dropped.push('photo sets'); }
   var cB = calc(qB);
+  var rightsKeepTxt = cB.wlFee > 0
+    ? 'Same finished deliverables, paid-ad window, and whitelisting — removes optional production & exclusivity add-ons instead of discounting your work.'
+    : 'Same finished deliverables and core ad rights — removes optional add-on extras instead of discounting your work.';
   opts.push({
     key: 'Option B · Trim add-ons',
-    title: dropped.length ? ('Remove ' + dropped.join(' + ')) : 'Core deliverables without add-on extras',
+    title: dropped.length ? ('Remove ' + dropped.join(' + ')) : 'No optional add-ons in this quote to trim',
     total: cB.total,
     deposit: cB.deposit,
-    detail: 'Same finished videos and core ad rights — removes optional licensing extras instead of discounting your work.',
-    copyFrag: 'Option 2 (' + fmt$(cB.total) + '): keep the core video package and remove ' + (dropped.length ? dropped.join(' + ') : 'optional add-ons')
+    math: buildDeltaFormula107(baseCalc, cB, q, qB),
+    detail: rightsKeepTxt,
+    copyFrag: 'Option 2 (' + fmt$(cB.total) + '): keep the core deliverables' + (cB.wlFee > 0 ? ', paid-ad window, and whitelisting' : ' and ad rights') + (dropped.length ? (', and remove ' + dropped.join(' + ')) : '')
   });
 
-  // Option C: Trim deliverable count at full per-video rate
+  // Option C: Clean starter test scope built strictly from scratch at full rate (no hidden carryover add-ons)
   var qC = cloneObj(q);
   var vids = Math.max(0, Math.floor(numVal(qC.videos)));
-  var newVids = vids > 1 ? Math.max(1, vids - 1) : vids;
-  qC.videos = String(newVids);
-  if (numVal(qC.photos) > 0) qC.photos = '0';
-  if (qC.raw === 'yes') qC.raw = 'no';
-  if (qC.usageType === 'paid' && qC.usageTerm !== '30d') qC.usageTerm = '30d';
+  var phs = Math.max(0, Math.floor(numVal(qC.photos)));
+  var newVids = 0, newPhotos = 0;
+  if (vids > 0) {
+    newVids = vids > 1 ? Math.max(1, vids - 1) : 1;
+    qC.videos = String(newVids);
+    qC.photos = '0';
+  } else if (phs > 0) {
+    newPhotos = phs > 1 ? Math.max(1, phs - 1) : 1;
+    qC.videos = '0';
+    qC.photos = String(newPhotos);
+  }
+  qC.hooks = '0';
+  qC.bundleDisc = '0';
+  qC.paidPlats = '1';
+  if (qC.usageType === 'paid') qC.usageTerm = '30d';
+  qC.whitelist = 'none';
+  qC.wlPlats = '1';
+  qC.excl = 'none';
+  qC.raw = 'no';
+  qC.rush = 'no';
+  qC.revs = '0';
   var cC = calc(qC);
-  var lblC = (newVids > 0 ? (newVids + ' UGC video' + (newVids === 1 ? '' : 's')) : 'Starter scope') + (qC.usageType === 'paid' ? ' + 30d paid ads' : '');
+  var delivLblC = newVids > 0
+    ? (newVids + ' UGC video' + (newVids === 1 ? '' : 's'))
+    : (newPhotos > 0 ? (newPhotos + ' photo set' + (newPhotos === 1 ? '' : 's')) : 'Starter scope');
+  var usageLblC = qC.usageType === 'paid' ? ' + 30-day paid ads (1 platform)' : ' (organic only)';
+  var lblC = delivLblC + usageLblC;
   opts.push({
     key: 'Option C · Starter scope',
-    title: lblC + ' at your full rate',
+    title: lblC + ' at your full rate — no extra add-ons',
     total: cC.total,
     deposit: cC.deposit,
-    detail: 'Great starter test package so the brand can prove performance first and book a full bundle next.',
-    copyFrag: 'Option 3 (' + fmt$(cC.total) + '): starter test scope with ' + lblC + ' at my standard rate'
+    math: buildScratchFormula107(cC),
+    detail: 'Clean starter test package (no extra hooks, whitelisting, exclusivity, or raw files) so the brand can prove performance first.',
+    copyFrag: 'Option 3 (' + fmt$(cC.total) + '): starter test scope with ' + lblC + ' at my standard rate (no extra add-ons)'
   });
 
   return opts.map(function(o){
@@ -14564,9 +14760,16 @@ function syncHoldRate(){
   }
 
   var pctOff = parseInt(hrPreset, 10) || 20;
-  var target = (hrBudget != null && hrBudget > 0) ? hrBudget : Math.round((base.total * (1 - pctOff / 100)) / 10) * 10;
+  var target = (hrBudget != null && hrBudget > 0) ? roundHalfUp107(hrBudget) : roundHalfUp107(base.total * (1 - pctOff / 100));
   var opts = buildHoldRateOptions(q, base, target);
+  var depPct = getDepositPct107();
   var brandName = (q.brand || '').trim() || 'there';
+
+  var budgetNoteTxt = (hrBudget != null && hrBudget > 0)
+    ? (target < base.total
+        ? ('Custom target: ' + fmt$(base.total - target) + ' below live quote (' + fmt$(base.total) + ')')
+        : ('Custom target: at or above live quote (' + fmt$(base.total) + ')'))
+    : ('Target from live quote ' + fmt$(base.total) + ' × ' + (100 - pctOff) + '% (−' + pctOff + '%) = ' + fmt$(target));
 
   var replyText =
     'Hi ' + brandName + ' — thanks for sharing your target budget of ' + fmt$(target) + '. ' +
@@ -14583,7 +14786,7 @@ function syncHoldRate(){
         '<h3>Hold Your Rate — Brand Budget Counter-Offer Desk</h3>' +
         '<span class="u78-ex-badge">Read-only · Zero rate cut</span>' +
       '</div>' +
-      '<p class="cap" style="margin:0 0 6px">When a brand comes back under ' + fmt$(base.total) + ', trim scope or usage window instead of cutting your rate. Your saved quote stays untouched.</p>' +
+      '<p class="cap" style="margin:0 0 6px">Tracks your live quote above (<strong id="u78HrBaseTot">' + fmt$(base.total) + '</strong>). When a brand comes back lower, trim scope or usage rights instead of cutting your per-video rate. Read-only — your quote and saved deals stay untouched.</p>' +
       '<div class="u78-hr-controls">' +
         '<div class="u78-hr-field">' +
           '<label for="u78HrBudget">Brand’s stated budget ($)</label>' +
@@ -14595,45 +14798,57 @@ function syncHoldRate(){
           '<button type="button" class="u78-hr-pill" data-hrpct="35" aria-pressed="false">−35%</button>' +
         '</div>' +
       '</div>' +
+      '<p class="u78-hr-note" id="u78HrBudgetNote">' + esc(budgetNoteTxt) + '</p>' +
       '<div class="u78-hr-opts" id="u78HrOpts"></div>' +
       '<div class="btn-row" style="margin-top:4px">' +
         '<button type="button" class="btn sec" id="u78HrCopyBtn">Copy hold-my-rate reply</button>' +
       '</div>' +
       '<p class="cap" id="u78HrPreview" style="margin:8px 0 0;white-space:pre-line"></p>';
 
-    card.querySelector('#u78HrBudget').addEventListener('input', function(e){
-      var v = numVal(e.target.value);
-      hrBudget = v > 0 ? v : null;
-      hrPreset = 'custom';
-      syncHoldRate();
-    });
-    card.addEventListener('click', function(e){
-      var pill = e.target.closest('.u78-hr-pill');
-      if (pill) {
-        hrPreset = pill.getAttribute('data-hrpct');
-        hrBudget = null;
-        var qNow = getLiveQuoteObj();
-        var bNow = W.__UGC.computeQuote(qNow);
-        var tNow = Math.round((bNow.total * (1 - parseInt(hrPreset, 10) / 100)) / 10) * 10;
-        var inp = D.getElementById('u78HrBudget');
-        if (inp) inp.value = String(tNow);
+    if (!card.dataset.u78HrWired) {
+      card.dataset.u78HrWired = '1';
+      card.addEventListener('input', function(e){
+        if (!e.target || e.target.id !== 'u78HrBudget') return;
+        var v = numVal(e.target.value);
+        hrBudget = v > 0 ? v : null;
+        hrPreset = 'custom';
         syncHoldRate();
-        return;
-      }
-      if (e.target.closest('#u78HrCopyBtn')) {
-        var txt = (D.getElementById('u78HrPreview') || {}).textContent || '';
-        if (txt && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function(){
-            var msg = D.getElementById('toastMsg'), tEl = D.getElementById('toast');
-            if (msg && tEl) { msg.textContent = 'Hold-your-rate reply copied.'; tEl.classList.add('show'); setTimeout(function(){ tEl.classList.remove('show'); }, 3000); }
-          }).catch(function(){});
+      });
+      card.addEventListener('click', function(e){
+        var pill = e.target.closest('.u78-hr-pill');
+        if (pill) {
+          hrPreset = pill.getAttribute('data-hrpct');
+          hrBudget = null;
+          var qNow = getLiveQuoteObj();
+          var bNow = W.__UGC.computeQuote(qNow);
+          var tNow = roundHalfUp107(bNow.total * (1 - parseInt(hrPreset, 10) / 100));
+          var inp = D.getElementById('u78HrBudget');
+          if (inp) inp.value = String(tNow);
+          syncHoldRate();
+          return;
         }
-      }
-    });
-  } else if (!keepFocus && hrBudget == null) {
-    var inp = D.getElementById('u78HrBudget');
-    if (inp) inp.value = String(target);
+        if (e.target.closest('#u78HrCopyBtn')) {
+          var txt = (D.getElementById('u78HrPreview') || {}).textContent || '';
+          if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function(){
+              var msg = D.getElementById('toastMsg'), tEl = D.getElementById('toast');
+              if (msg && tEl) { msg.textContent = 'Hold-your-rate reply copied.'; tEl.classList.add('show'); setTimeout(function(){ tEl.classList.remove('show'); }, 3000); }
+            }).catch(function(){});
+          }
+        }
+      });
+    }
+  } else {
+    var baseTotEl = D.getElementById('u78HrBaseTot');
+    if (baseTotEl) baseTotEl.textContent = fmt$(base.total);
+    if (!keepFocus && hrBudget == null) {
+      var inp = D.getElementById('u78HrBudget');
+      if (inp) inp.value = String(target);
+    }
   }
+
+  var noteEl = D.getElementById('u78HrBudgetNote');
+  if (noteEl) noteEl.textContent = budgetNoteTxt;
 
   var pills = card.querySelectorAll('.u78-hr-pill');
   for (var p = 0; p < pills.length; p++) {
@@ -14650,7 +14865,8 @@ function syncHoldRate(){
         '<span class="u78-hr-opt-k">' + esc(o.key) + '</span>' +
         '<span class="u78-hr-opt-t">' + esc(o.title) + '</span>' +
         '<span class="u78-hr-amt">' + fmt$(o.total) + '</span>' +
-        '<span class="u78-hr-opt-s">50% deposit: ' + fmt$(o.deposit) + ' · ' + esc(o.detail) + '</span>' +
+        '<span class="u78-hr-math">' + esc(o.math) + '</span>' +
+        '<span class="u78-hr-opt-s">' + depPct + '% deposit: ' + fmt$(o.deposit) + ' · ' + esc(o.detail) + '</span>' +
         badge +
       '</div>';
     }).join('');
