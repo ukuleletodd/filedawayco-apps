@@ -2259,8 +2259,13 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
     <h1>Import Bank / Card CSV</h1>
     <p class="cap" style="margin:0 0 12px">Runs offline on your device. Reads bank, card, PayPal, and Stripe CSV files—even files with separate Money In and Money Out columns—and lets you match payments to unpaid invoices.</p>
 
-    <div class="card">
-      <h2><span class="h-num">1.</span> Choose a CSV file</h2>
+    <div class="fa74-imp-steps" aria-label="How importing works">
+      <div><b>1 &middot; Pick your CSV</b><span>Bank, card, PayPal, or Stripe export</span></div>
+      <div><b>2 &middot; Match &amp; review</b><span>Map columns &amp; link open invoices</span></div>
+      <div><b>3 &middot; Confirm to save</b><span>Stays on this device &middot; nothing uploaded</span></div>
+    </div>
+    <div class="card fa74-focal">
+      <h2>Choose a CSV file</h2>
       <div class="btn-row" style="margin-top:0">
         <button type="button" class="btn full" id="csvPickBtn">Choose bank / card CSV</button>
         <button type="button" class="btn sec full" id="loadSampleCsvBtn">Load sample CSV draft</button>
@@ -2419,25 +2424,30 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
     <h1>Export &amp; Print</h1>
     <p class="cap" style="margin:0 0 12px">Download your records as spreadsheet files (CSV), print a 1-page summary, or move totals between your FiledAwayCo apps.</p>
 
+    <div class="card fa74-focal">
+      <h2>Desk &amp; client printables</h2>
+      <p class="cap" style="margin:0 0 10px">Clean US Letter sheets built offline on your device — ready to print or save as PDF.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="printBtn">Print 1-page summary</button>
+        <button type="button" class="btn sec" id="printBlankInvBtn">Blank invoice tracker</button>
+        <button type="button" class="btn sec" id="printBlankMiBtn">Blank mileage log</button>
+      </div>
+      <div class="fa74-stmt-bar" id="fa74ExportStmtBar">
+        <label class="field" style="margin:0;flex:1 1 200px"><span class="l">Client account statement (all invoices for one client)</span><span class="inp-wrap"><select id="fa74StmtClientSel" aria-label="Choose client for account statement"></select></span></label>
+        <button type="button" class="btn sec" id="fa74ExportStmtBtn">Print client statement</button>
+      </div>
+    </div>
+
     <div class="card">
-      <h2>Spreadsheet files (CSV) &amp; <span class="h-num">1</span>-page print</h2>
-      <div class="btn-row">
-        <button type="button" class="btn" id="expInvCsvBtn">Export Invoices CSV</button>
-        <button type="button" class="btn sec" id="expExpCsvBtn">Export Expenses CSV</button>
+      <h2>Accountant CSV pack</h2>
+      <p class="cap" style="margin:0 0 10px">Opens directly in Excel, Numbers, or Google Sheets. The invoices file includes sales tax, balance, status and ageing on every row.</p>
+      <div class="fa74-csv-grid">
+        <button type="button" class="btn" id="expInvCsvBtn">Invoices CSV</button>
+        <button type="button" class="btn sec" id="expExpCsvBtn">Expenses CSV</button>
+        <button type="button" class="btn sec" id="expMiCsvBtn">Mileage CSV</button>
+        <button type="button" class="btn sec" id="fa30PayCsvBtn">Payments received CSV</button>
+        <button type="button" class="btn sec" id="fa30LiCsvBtn">Invoice lines CSV</button>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn sec" id="expMiCsvBtn">Export Mileage CSV</button>
-        <button type="button" class="btn sec" id="printBtn">Print 1-page summary</button>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn sec" id="printBlankInvBtn">Print blank invoice tracker</button>
-        <button type="button" class="btn sec" id="printBlankMiBtn">Print blank mileage log</button>
-      </div>
-      <div class="btn-row"><!-- v30 -->
-        <button type="button" class="btn sec" id="fa30PayCsvBtn">Export payments received CSV</button>
-        <button type="button" class="btn sec" id="fa30LiCsvBtn">Export invoice lines CSV</button>
-      </div>
-      <p class="cap" style="margin:8px 0 0">For your accountant: the invoices file has sales tax, balance, status and ageing on every row; the payments file lists each payment with its date, invoice and method; the lines file lists every invoice line.</p>
     </div>
 
     <div class="card">
@@ -3008,21 +3018,43 @@ function fa6TableSafe(head, rows, blank){
   return h + '</tbody></table>';
 }
 
-// v30: a clean, brand-free client invoice (your name on top, no FiledAwayCo line), shown in the same print preview.
-function fa30PreviewDoc(doc){
-  var f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
-  document.body.appendChild(f); f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
-  var bd = document.createElement("div"), bar = document.createElement("div");
-  bd.style.cssText = "position:fixed;inset:0;background:rgba(10,14,20,.62);z-index:2147483000";
-  bar.setAttribute("role", "dialog"); bar.setAttribute("aria-label", "Print preview");
-  bar.style.cssText = "position:fixed;left:12px;right:12px;top:12px;height:48px;display:flex;gap:8px;justify-content:flex-end;align-items:center;z-index:2147483002";
-  bar.innerHTML = '<span style="flex:1;color:#fff;font:700 15px system-ui,sans-serif">Print preview</span><button type="button" data-pp style="min-height:44px;padding:0 18px;border-radius:4px;border:0;background:#1F3FB5;color:#fff;font:700 15px system-ui,sans-serif">Print or save as PDF</button><button type="button" data-pc style="min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #CFC6B6;background:#fff;color:#1B2A40;font:700 15px system-ui,sans-serif">Close</button>';
-  f.title = "Print preview"; f.className = "fa30-inv-frame";
-  f.style.cssText = "position:fixed;left:12px;right:12px;top:68px;bottom:12px;width:calc(100% - 24px);height:calc(100% - 80px);border:0;border-radius:10px;background:#fff;z-index:2147483001";
-  document.body.appendChild(bd); document.body.appendChild(bar);
-  var x = function(){ bd.remove(); bar.remove(); f.remove(); document.removeEventListener("keydown", k); }, k = function(e){ if (e.key === "Escape") x(); };
-  document.addEventListener("keydown", k); bd.addEventListener("click", x); bar.querySelector("[data-pc]").addEventListener("click", x);
+// v30 + app74: brand-free studio stationery print preview with solid toolbar, centered Letter stage, and non-printing helper strip
+function fa30PreviewDoc(doc, titleText, hintHtml){
+  var bd = document.createElement("div");
+  bd.className = "fa74-pv-backdrop no-print";
+  bd.style.cssText = "position:fixed;inset:0;background:rgba(20,24,36,.78);z-index:2147483000;display:flex;flex-direction:column;align-items:center;padding:0;box-sizing:border-box";
+  var bar = document.createElement("div");
+  bar.setAttribute("role", "dialog"); bar.setAttribute("aria-modal", "true"); bar.setAttribute("aria-label", titleText || "Print preview");
+  bar.style.cssText = "width:100%;min-height:58px;padding:7px 14px;background:#1B2030;border-bottom:3px solid #1F3FB5;display:flex;gap:8px;justify-content:space-between;align-items:center;box-sizing:border-box;flex:0 0 auto";
+  bar.innerHTML = '<span style="flex:1;min-width:0;color:#FFFDF9;font:700 15px/1.2 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(titleText || "Print preview") + '</span>' +
+    '<div style="display:flex;gap:8px;flex:none">' +
+    '<button type="button" data-pp style="min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid #1F3FB5;background:#1F3FB5;color:#FFFFFF;font:700 14px/1 Verdana,sans-serif;cursor:pointer;white-space:nowrap">Print or save as PDF</button>' +
+    '<button type="button" data-pc style="min-height:44px;padding:0 14px;border-radius:6px;border:1.5px solid #D6CFC0;background:#FFFDF9;color:#1B2030;font:700 14px/1 Verdana,sans-serif;cursor:pointer;white-space:nowrap">Close</button></div>';
+  bd.appendChild(bar);
+  if (hintHtml) {
+    var hb = document.createElement("div");
+    hb.style.cssText = "width:100%;background:#FCF2DA;border-bottom:1px solid #D9BE80;color:#4A3200;padding:8px 14px;font:600 13px/1.35 Verdana,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;flex:0 0 auto";
+    hb.innerHTML = hintHtml;
+    bd.appendChild(hb);
+  }
+  var stage = document.createElement("div");
+  stage.style.cssText = "flex:1 1 auto;width:100%;min-height:0;display:flex;justify-content:center;padding:12px;box-sizing:border-box;overflow:hidden";
+  var f = document.createElement("iframe");
+  f.title = titleText || "Print preview"; f.className = "fa30-inv-frame";
+  f.style.cssText = "width:100%;max-width:840px;height:100%;border:1px solid #D6CFC0;border-radius:6px;background:#FFFFFF;box-shadow:0 14px 38px rgba(0,0,0,.32)";
+  stage.appendChild(f);
+  bd.appendChild(stage);
+  document.body.appendChild(bd);
+  f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
+  var prevFocus = document.activeElement;
+  var x = function(){ bd.remove(); document.removeEventListener("keydown", k); try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch(e){} };
+  var k = function(e){ if (e.key === "Escape") x(); };
+  document.addEventListener("keydown", k);
+  stage.addEventListener("click", function(ev){ if (ev.target === stage) x(); });
+  bar.querySelector("[data-pc]").addEventListener("click", x);
   bar.querySelector("[data-pp]").addEventListener("click", function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){} });
+  var bizGo = bd.querySelector("[data-fa74-gobiz]");
+  if (bizGo) bizGo.addEventListener("click", function(){ x(); if (window.FA31) window.FA31.go("invoices", function(){ var d = document.getElementById("bizProfileDetails"); if (d) { d.open = true; try { d.scrollIntoView({ behavior:"smooth", block:"center" }); } catch(e){} } var inp = document.getElementById("bizName"); if (inp) try { inp.focus(); } catch(e){} }); });
   setTimeout(function(){ try { bar.querySelector("[data-pp]").focus(); } catch(e){} }, 50);
   return doc;
 }
@@ -3135,22 +3167,34 @@ function printClientInvoice(inv){
   }
   var termDays = (cl.termsDays != null && cl.termsDays !== "") ? Number(cl.termsDays) : (inv.issued && inv.due ? daysBetween(inv.issued, inv.due) : null);
   var terms = cl.termsText ? String(cl.termsText) : (termDays == null || isNaN(termDays) ? "" : termsLabel(termDays));
-  var css = '@page{size:letter;margin:14mm}*{box-sizing:border-box}body{font:14px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#1B2A40;margin:24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.top{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:2px solid #1B2A40;padding-bottom:12px;margin-bottom:14px}' +
-    '.from img.logo{display:block;max-height:72px;max-width:240px;margin:0 0 8px}.from b{font-size:19px;display:block}.from div,.meta div{color:#3D4757}.meta{text-align:right}.meta h1{font-size:26px;margin:0 0 2px;letter-spacing:.02em}' +
-    '.meta .no{font-weight:700;font-size:15px;color:#1B2A40}.bill{margin:0 0 14px}.bill .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5B6576;font-weight:700}' +
-    '.bill b{font-size:15px}table{border-collapse:collapse;width:100%;margin:8px 0 4px}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}' +
-    'th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #DDD5C7}th{background:#F3EEE4;font-size:12px;text-transform:uppercase;letter-spacing:.05em}' +
-    'td{overflow-wrap:anywhere;word-break:break-word}td.n,th.n{text-align:right;white-space:nowrap;width:9.5em}td.q,th.q{width:4.5em}.proj{margin:0 0 8px}tr.sub td{border-top:1px solid #1B2A40}tr.tot td{font-weight:700;border-bottom:1px solid #1B2A40}' +
-    'tr.due td{font-weight:800;font-size:16px;background:#F3EEE4;border-bottom:2px solid #1B2A40}.note{font-size:12px;color:#5B6576;margin:4px 0 12px}' +
-    '.stat{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12.5px;border:1.5px solid currentColor}.stat.ok{color:#1F7A5A}.stat.open{color:#A8523B}' +
-    '@media (max-width:520px){.meta{text-align:left}td.n,th.n,td.q,th.q{width:auto}th,td{padding:7px 6px}}.ph{color:#A8523B;font-style:italic}@media print{.ph{display:none}}h2{font-size:14px;margin:18px 0 4px}.pay{margin-top:16px;padding:10px 12px;border:1px solid #DDD5C7;border-radius:8px;page-break-inside:avoid;break-inside:avoid}';
-  var from = '<div class="from">' + (biz.logo ? '<img class="logo" src="' + esc(biz.logo) + '" alt="">' : '') + '<b' + (biz.name ? '' : ' class="ph"') + '>' + esc(biz.name || "Your business name (add it in Log an invoice)") + '</b>' + (biz.email ? '<div>' + esc(biz.email) + '</div>' : '') + '</div>';
+  var css = '@page{size:letter;margin:14mm}*{box-sizing:border-box}body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Verdana,sans-serif;color:#1B2030;margin:0;padding:28px 32px;background:#FFFFFF;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}' +
+    '.sheet{max-width:740px;margin:0 auto;border-top:5px solid #1F3FB5;padding-top:18px}' +
+    '.samp-pill{display:inline-block;margin-bottom:12px;padding:4px 10px;background:#FCF2DA;border:1px solid #D9BE80;border-radius:4px;font:700 11.5px/1.2 Verdana,sans-serif;color:#6E4300;letter-spacing:.04em;text-transform:uppercase}' +
+    '.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;border-bottom:1.5px solid #D6CFC0;padding-bottom:16px;margin-bottom:18px}' +
+    '.from img.logo{display:block;max-height:68px;max-width:230px;margin:0 0 8px}.from b{font:700 20px/1.2 Georgia,serif;color:#1B2030;display:block;margin-bottom:2px}.from div{color:#4B5263;font-size:13.5px}' +
+    '.meta{text-align:right}.meta h1{font:700 28px/1.05 Georgia,serif;color:#1B2030;margin:0 0 4px;letter-spacing:-.01em}' +
+    '.meta .no{font:700 15px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#1F3FB5;margin-bottom:6px}.meta .mrow{color:#4B5263;font-size:13px;line-height:1.55}' +
+    '.stamp{display:inline-block;margin-top:8px;padding:4px 10px;border:2px solid currentColor;border-radius:3px;font:700 11.5px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-2deg)}' +
+    '.stamp.ok{color:#1E604B;background:#E7F3EE}.stamp.open{color:#A8241C;background:#FDF0EE}' +
+    '.bill-band{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 14px;background:#F8F4EC;border:1px solid #E8E2D5;border-left:3.5px solid #1F3FB5;border-radius:4px;margin:0 0 18px}' +
+    '.bill .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4B5263;font-weight:700;margin-bottom:2px}.bill b{font:700 16px/1.25 Georgia,serif;color:#1B2030;display:block}.bill div{color:#4B5263;font-size:13.5px}' +
+    '.bal-callout{text-align:right;align-self:center}.bal-callout .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#4B5263;font-weight:700}.bal-callout .v{font:700 22px/1.15 Verdana,sans-serif;color:#1B2030;font-variant-numeric:tabular-nums}' +
+    'table{border-collapse:collapse;width:100%;margin:10px 0 6px}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}' +
+    'th,td{padding:10px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #E8E2D5}th{background:#F5F1E8;border-top:1.5px solid #1B2030;border-bottom:1.5px solid #D6CFC0;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#4B5263}' +
+    'td{overflow-wrap:anywhere;word-break:break-word}td.n,th.n{text-align:right;white-space:nowrap;width:9.5em;font-variant-numeric:tabular-nums}td.q,th.q{width:4.5em}.proj{margin:0 0 10px;font-size:14px;color:#4B5263}.proj b{color:#1B2030}' +
+    'tr.sub td{border-top:1.5px solid #D6CFC0;color:#4B5263}tr.tot td{font-weight:700;border-top:1.5px solid #1B2030;border-bottom:1px solid #D6CFC0}' +
+    'tr.due td{font-weight:800;font-size:16px;background:#EEF2FA;color:#162E87;border-top:1.5px solid #1F3FB5;border-bottom:3px double #1F3FB5}.note{font-size:12px;color:#4B5263;margin:6px 0 14px}' +
+    'h2{font:700 14px/1.2 Georgia,serif;color:#1B2030;margin:20px 0 6px;padding-bottom:4px;border-bottom:1px solid #E8E2D5}' +
+    '.pay{margin-top:18px;padding:12px 14px;background:#F8F4EC;border:1px solid #D6CFC0;border-left:3.5px solid #1F3FB5;border-radius:4px;page-break-inside:avoid;break-inside:avoid;font-size:13.5px;line-height:1.5}' +
+    '@media (max-width:560px){body{padding:18px 16px}.meta,.bal-callout{text-align:left}td.n,th.n,td.q,th.q{width:auto}th,td{padding:8px 6px}}';
+  var fromName = biz.name || (inv.sample ? "Sample Studio" : "");
+  var fromEmail = biz.email || (inv.sample && !biz.name ? "hello@samplestudio.example" : "");
+  var from = '<div class="from">' + (biz.logo ? '<img class="logo" src="' + esc(biz.logo) + '" alt="">' : '') + (fromName ? '<b>' + esc(fromName) + '</b>' : '') + (fromEmail ? '<div>' + esc(fromEmail) + '</div>' : '') + '</div>';
   var meta = '<div class="meta"><h1>Invoice</h1><div class="no">' + esc(inv.num) + '</div>' +
-    '<div>Issued: ' + esc(fmtDateLong(inv.issued || todayISO())) + '</div><div>Due: ' + esc(fmtDateLong(inv.due || todayISO())) + '</div>' +
-    (terms ? '<div>Terms: ' + esc(terms) + '</div>' : '') +
-    '<div class="stat ' + (rem <= 0.005 ? 'ok">Paid in full' : 'open">Balance due ' + esc(fmt$(rem))) + '</div></div>';
-  var bill = '<div class="bill"><div class="k">Bill to</div><b>' + esc(inv.client) + '</b>' + (cl.email ? '<div>' + esc(cl.email) + '</div>' : '') + (cl.address ? '<div>' + esc(cl.address) + '</div>' : '') + '</div>';
+    '<div class="mrow">Issued ' + esc(fmtDateLong(inv.issued || todayISO())) + ' &middot; Due ' + esc(fmtDateLong(inv.due || todayISO())) + (terms ? ' &middot; ' + esc(terms) : '') + '</div>' +
+    '<div class="stamp ' + (rem <= 0.005 ? 'ok">Paid in full' : 'open">Balance due') + '</div></div>';
+  var bill = '<div class="bill-band"><div class="bill"><div class="k">Bill to</div><b>' + esc(inv.client) + '</b>' + (cl.email ? '<div>' + esc(cl.email) + '</div>' : '') + (cl.address ? '<div>' + esc(cl.address) + '</div>' : '') + '</div>' +
+    '<div class="bal-callout"><div class="k">' + (rem <= 0.005 ? 'Paid in full' : 'Balance due') + '</div><div class="v">' + fmt$(rem) + '</div></div></div>';
   // v30b: line items print as Description / Qty / Rate / Amount; the totals rows keep their labels and figures
   var hasLi = Array.isArray(inv.items) && inv.items.length > 0, cs = hasLi ? ' colspan="3"' : '';
   var rows = hasLi
@@ -3161,17 +3205,23 @@ function printClientInvoice(inv){
   rows += '<tr class="tot"><td' + cs + '>Total</td><td class="n">' + fmt$(grand) + '</td></tr>';
   if (paid > 0) rows += '<tr><td' + cs + '>Less payments received</td><td class="n">−' + fmt$(paid) + '</td></tr>';
   rows += '<tr class="due"><td' + cs + '>Balance due</td><td class="n">' + fmt$(rem) + '</td></tr>';
-  var body = '<div class="top">' + from + meta + '</div>' + bill + (hasLi && inv.desc ? '<p class="proj"><b>Project:</b> ' + esc(inv.desc) + '</p>' : '') +
+  var body = '<div class="sheet">' + (inv.sample ? '<div class="samp-pill">Sample studio preview &middot; Made-up example</div>' : '') +
+    '<div class="top">' + from + meta + '</div>' + bill + (hasLi && inv.desc ? '<p class="proj"><b>Project:</b> ' + esc(inv.desc) + '</p>' : '') +
     '<table><thead><tr><th>Description</th>' + (hasLi ? '<th class="n q">Qty</th><th class="n">Rate</th>' : '') + '<th class="n">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>';
   if (tax > 0) body += '<p class="note fa30-taxnote">Balance due is the billed amount less payments received. It does not include the sales tax line.</p>';
   if (pays.length) {
     body += '<h2>Payments received</h2><table><thead><tr><th>Date</th><th>Method / note</th><th class="n">Amount</th></tr></thead><tbody>' +
       pays.map(function(p){ return '<tr><td>' + esc(fmtDateLong(p.date || "")) + '</td><td>' + esc(p.method || "Payment") + '</td><td class="n">' + fmt$(p.amount) + '</td></tr>'; }).join("") + '</tbody></table>';
   }
-  if (biz.payNote) body += '<div class="pay"><b>How to pay:</b> ' + esc(biz.payNote) + '</div>';
+  var payNoteTxt = biz.payNote || (inv.sample && !biz.name ? "Bank transfer (ACH), Zelle, or check payable to Sample Studio." : "");
+  if (payNoteTxt) body += '<div class="pay"><b>How to pay:</b> ' + esc(payNoteTxt) + '</div>';
+  body += '</div>';
   var doc = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc("Invoice " + inv.num + " - " + inv.client) + '</title><style>' + css + '</style></he' + 'ad><body>' + body + '</bo' + 'dy></html>';
-  fa30PreviewDoc(doc);
-  showToast("Opening printable invoice " + inv.num + "." + (biz.name ? "" : " Add your business info so your name prints on top."));
+  var hintHtml = (!biz.name && !inv.sample)
+    ? '<span>Your business name isn’t set yet — it won’t show on top until you add it.</span><button type="button" data-fa74-gobiz="1" style="min-height:36px;padding:4px 12px;border-radius:5px;border:1.5px solid #1F3FB5;background:#FFFFFF;color:#1F3FB5;font:700 12.5px/1 Verdana,sans-serif;cursor:pointer">Add business info &rsaquo;</button>'
+    : '';
+  fa30PreviewDoc(doc, "Invoice " + inv.num + " · " + inv.client, hintHtml);
+  showToast("Opening printable invoice " + inv.num + ".");
 }
 function printBlankSheet(kind){
   if (kind === "mileage") {
@@ -5128,7 +5178,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 
 // v31: what the fa31 layer needs from this script (read helpers, the live data, save)
 window.__FMS31 = { state:function(){ return state; }, save:function(){ persist(); renderAll(); }, render:function(){ renderAll(); }, compute:computeFreelancer, attention:fa31Attention, slip:fa31Slip, initials:fa31Initials,
-  fmt:fmt$, fmt0:fmt$0, fmtRate:fmtRate, fmtHrs:fmtHrs, esc:esc, round2:round2, AGE:AGE, agKey:agKey, year:activeKpiYear, today:todayISO, refISO:refISO, ASOF:SAMPLE_ASOF, dateLong:fmtDateLong, days:daysBetween,
+  fmt:fmt$, fmt0:fmt$0, fmtRate:fmtRate, fmtHrs:fmtHrs, esc:esc, round2:round2, AGE:AGE, agKey:agKey, year:activeKpiYear, today:todayISO, refISO:refISO, previewDoc:fa30PreviewDoc, findClient:findClientRecord, daysBetween:daysBetween, ASOF:SAMPLE_ASOF, dateLong:fmtDateLong, days:daysBetween,
   toast:showToast, se:seEstimate, clone:clone, setFilter:function(k){ invFilter = k; listLimit.chase = PAGE.chase; listLimit.paid = PAGE.paid; renderAll(); }, filter:function(){ return invFilter; } };
 window.__FMS = { parseMoneyStrict:parseMoneyStrict, extractKeyTokens:extractKeyTokens, suggestCategory:suggestCategory, parseCSV:parseCSV, parseBankCSVRows:parseBankCSVRows, mileageRateForDate:mileageRateForDate, computeFreelancer:computeFreelancer, computeMonthlyPL:computeMonthlyPL, computeMultiYearSummary:computeMultiYearSummary, computeQuarterlySummary:computeQuarterlySummary, computeCategoryBreakdown:computeCategoryBreakdown, allCategories:allCategories, buildChaseEmail:buildChaseEmail, buildFollowUpICS:buildFollowUpICS, buildQuarterlyICS:buildQuarterlyICS, getInvoicePayments:getInvoicePayments, syncHomeSideCards:syncHomeSideCards, activeKpiYear:activeKpiYear, csvText:csvText, sampleState:sampleState, STARTER_RULES:STARTER_RULES };
 renderAll();
@@ -7237,39 +7287,76 @@ function deskSlip(iv, i){
 function renderDesk(f, yr, att){
   if (!deskA || !deskB) return;
   var a = '', b = '', empty = isEmpty(), smp = hasSample();
+  H.classList.toggle('fa74-empty', !!empty);
   if (empty) {
-    a += '<section class="fa31-alert" aria-label="What needs attention"><div class="k">Your desk is clear</div><div class="big sm" id="fa31AlertBig">No invoices yet</div>' +
-      '<p class="s">Add your first invoice and this desk shows who owes you, what is overdue and who to chase first. Nothing leaves this device.</p></section>';
-    a += '<div class="fa31-acts"><button type="button" class="faa-btn" data-a="add">New invoice</button></div>';
+    var padSvg = '<svg class="fa74-empty-art" width="76" height="82" viewBox="0 0 76 82" fill="none" aria-hidden="true">' +
+      '<rect x="14" y="12" width="54" height="64" rx="3" fill="#F3C4CE" stroke="#CE8F9E" stroke-width="1"/>' +
+      '<rect x="10" y="8" width="54" height="64" rx="3" fill="#F7E594" stroke="#C9B253" stroke-width="1"/>' +
+      '<rect x="6" y="4" width="54" height="64" rx="3" fill="#FFFDF9" stroke="#1F3FB5" stroke-width="1.6"/>' +
+      '<rect x="6" y="4" width="54" height="10" rx="2" fill="#1F3FB5"/>' +
+      '<line x1="14" y1="24" x2="46" y2="24" stroke="#CFC8B4" stroke-width="2" stroke-linecap="round"/>' +
+      '<line x1="14" y1="32" x2="50" y2="32" stroke="#E4DED1" stroke-width="2" stroke-linecap="round"/>' +
+      '<line x1="14" y1="40" x2="42" y2="40" stroke="#E4DED1" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="54" r="9" fill="#E7F3EE" stroke="#1E604B" stroke-width="1.5"/>' +
+      '<path d="M44 54.2 L47 57.2 L52.5 51" stroke="#1E604B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    a += '<section class="fa31-alert fa74-empty-hero" aria-label="Welcome to your invoice desk">' +
+      '<div class="fa74-empty-top">' + padSvg +
+      '<div class="fa74-empty-copy"><h2 class="fa74-empty-h" id="fa31AlertBig">Your invoice desk is ready</h2>' +
+      '<p class="s">Log your first client invoice, or import a bank CSV from the bar above. Your desk tracks who owes you, who is late, and how much to park for tax.</p></div></div>' +
+      '<ol class="fa74-empty-steps">' +
+      '<li><b>Invoices out</b><span>Track due dates, ageing, and polite reminders.</span></li>' +
+      '<li><b>Costs &amp; mileage</b><span>Log expenses and 2026 split IRS mileage as you go.</span></li>' +
+      '<li><b>Tax set-aside</b><span>See what is safe to spend with zero guesswork.</span></li></ol>' +
+      '<div class="fa74-empty-cta"><button type="button" class="faa-btn" data-a="add">New invoice</button>' +
+      '<button type="button" class="faa-btn sec" data-fa31tab="expenses">Log an expense</button></div></section>';
     deskA.innerHTML = a; deskB.innerHTML = ''; return;
   }
   if (att.n > 0) {
-    a += '<section class="fa31-alert is-tinted" aria-label="What needs attention"><span class="fa31-stamp is-late">Overdue</span><div class="k">Overdue · chase these first</div>' +
+    a += '<section class="fa31-alert is-tinted" aria-label="What needs attention"><span class="fa31-stamp is-late">Overdue</span><div class="k">Overdue &middot; chase these first</div>' +
       '<div class="big num" id="fa31AlertBig">' + fmt(att.amt) + '</div>' +
-      '<p class="s"><span id="fa31AlertN">' + plural(att.n, 'invoice is', 'invoices are') + '</span> past the due date. Oldest: ' + esc(att.first.num) + ', ' + esc(att.first.client) + ', ' + plural(att.first.late, 'day', 'days') + ' late.</p>' +
+      '<p class="s"><span id="fa31AlertN">' + plural(att.n, 'invoice is', 'invoices are') + '</span> past the due date. Oldest: <b>' + esc(att.first.num) + '</b>, ' + esc(att.first.client) + ', ' + plural(att.first.late, 'day', 'days') + ' late.</p>' +
       '<button type="button" class="faa-btn" data-fa31late="1">See the ' + (att.n === 1 ? 'overdue invoice' : att.n + ' overdue invoices') + '</button></section>';
   } else {
-    a += '<section class="fa31-alert" aria-label="What needs attention"><span class="fa31-stamp is-ok">Up to date</span><div class="k">Nothing to chase</div>' +
+    a += '<section class="fa31-alert is-clear" aria-label="What needs attention"><span class="fa31-stamp is-ok">Up to date</span><div class="k">Nothing to chase</div>' +
       '<div class="big sm" id="fa31AlertBig">Nothing is overdue</div>' +
       '<p class="s">' + (f.unpaidTotal > 0 ? 'Clients owe you ' + fmt(f.unpaidTotal) + ', and none of it is past its due date.' : 'Every invoice is paid.') + '</p></section>';
   }
-  a += '<section class="fa31-card fa31-agebar" aria-label="Who owes you, by how late" data-fa31age="desk">' + ageBarHtml(f, 'Clients owe you') + '</section>';
-  a += '<div class="fa31-acts"><button type="button" class="faa-btn" data-a="add">New invoice</button><button type="button" class="faa-btn sec" data-act="1" data-kind="imp">Import a bank, PayPal or Stripe file</button></div>';
+  a += '<section class="fa31-card fa31-agebar fa74-focal" aria-label="Who owes you, by how late" data-fa31age="desk">' + ageBarHtml(f, 'Clients owe you') + '</section>';
+  a += '<div class="fa31-acts"><button type="button" class="faa-btn" data-a="add">New invoice</button><button type="button" class="faa-btn sec" data-fa31tab="expenses">Log an expense</button></div>';
   deskA.innerHTML = a;
 
   var top = (f.chase || []).slice(0, 4), more = (f.chase || []).length - top.length;
-  b += '<section class="fa31-card fa31-chase" aria-label="Chase first"><div class="hd"><h2>Chase first</h2><button type="button" class="fa31-link" data-a="details">All invoices ›</button></div>' +
+  b += '<section class="fa31-card fa31-chase" aria-label="Chase first"><div class="hd"><h2>Chase first</h2><button type="button" class="fa31-link" data-a="details">All invoices &rsaquo;</button></div>' +
     '<p class="fa31-capline" id="fa31ChaseRule" style="margin:-4px 0 14px">Chase order: the oldest due date first. When two are due the same day, the bigger balance goes first.</p>' +
     (top.length ? top.map(deskSlip).join('') + (more > 0 ? '<p class="fa31-capline">Plus ' + plural(more, 'more unpaid invoice', 'more unpaid invoices') + ' on the Invoices page, in the same order.</p>' : '')
       : '<p class="fa31-capline" style="margin:0">No unpaid invoices. When you send one, it shows here in chase order.</p>') + '</section>';
   var billed = r2((f.byClientYear || []).reduce(function(s, c){ return s + c.billed; }, 0)), topC = (f.byClientYear || [])[0];
   var costs = r2(f.expTotal + f.miTotal);
-  b += '<section class="fa31-card fa31-totals" aria-label="The year so far"><div class="hd"><h2>' + (yr === 'all' ? 'All years' : esc(yr) + ((yr === A.today().slice(0, 4) || !hasOwn()) ? ' so far' : '')) + '</h2><button type="button" class="fa31-link" data-fa31tab="tax">Profit &amp; tax ›</button></div>' +
+  var safeKeep = r2(Math.max(0, f.profit - f.taxSetAside));
+  var splitTot = r2(safeKeep + Math.max(0, f.taxSetAside) + Math.max(0, costs));
+  var splitBar = '';
+  if (splitTot > 0.005) {
+    var pKeep = Math.round(safeKeep / splitTot * 100);
+    var pTax = Math.round(Math.max(0, f.taxSetAside) / splitTot * 100);
+    var pCost = Math.max(0, 100 - pKeep - pTax);
+    splitBar = '<div class="fa74-split" aria-label="How collected money divides">' +
+      '<div class="fa74-split-bar">' +
+      (safeKeep > 0 ? '<i class="s-keep" style="flex:' + safeKeep + ' 1 0"></i>' : '') +
+      (f.taxSetAside > 0 ? '<i class="s-tax" style="flex:' + f.taxSetAside + ' 1 0"></i>' : '') +
+      (costs > 0 ? '<i class="s-cost" style="flex:' + costs + ' 1 0"></i>' : '') +
+      '</div><div class="fa74-split-leg">' +
+      '<span><b class="dot s-keep"></b>Safe to spend ' + pKeep + '%</span>' +
+      '<span><b class="dot s-tax"></b>Tax jar ' + pTax + '%</span>' +
+      '<span><b class="dot s-cost"></b>Costs ' + pCost + '%</span></div></div>';
+  }
+  b += '<section class="fa31-card fa31-totals" aria-label="The year so far"><div class="hd"><h2>' + (yr === 'all' ? 'All years' : esc(yr) + ((yr === A.today().slice(0, 4) || !hasOwn()) ? ' so far' : '')) + '</h2><button type="button" class="fa31-link" data-fa31tab="tax">Profit &amp; tax &rsaquo;</button></div>' +
+    splitBar +
     '<div class="r"><span>Billed</span><b class="num" data-fa31="billed">' + fmt(billed) + '</b></div>' +
     '<div class="r"><span>Collected</span><b class="num" data-fa31="collected">' + fmt(f.receivedTotal) + '</b></div>' +
-    '<div class="r"><span>Expenses and mileage</span><b class="num">−' + fmt(costs) + '</b></div>' +
+    '<div class="r"><span>Expenses and mileage</span><b class="num">&minus;' + fmt(costs) + '</b></div>' +
     '<div class="r tot"><span>Profit so far</span><b class="num" data-fa31="profit">' + fmt(f.profit) + '</b></div>' +
     '<div class="r"><span>Set aside for tax (' + f.taxPct + '%)</span><b class="num" data-fa31="setaside">' + fmt(f.taxSetAside) + '</b></div>' +
+    '<div class="r fa74-safe-row"><span>Safe to spend (after tax jar)</span><b class="num" data-fa74="safe">' + fmt(safeKeep) + '</b></div>' +
     (topC && billed > 0 ? '<div class="r note"><span>Biggest client: ' + esc(topC.client) + '</span><b class="num" data-fa31="topshare">' + (topC.billed / billed * 100).toFixed(1) + '% of billed</b></div>' : '') +
     '</section>';
   deskB.innerHTML = b;
@@ -7309,7 +7396,10 @@ function renderClients(f, yr){
       (c.paid >= 2000 ? ' <span class="tag warn">1099-NEC note ($2,000+)</span>' : '') + '<div class="cap">' + esc(bits.join(' · ')) + '</div></div><span class="fa31-stamp ' + cls + '">' + word + '</span></div>' +
       '<div class="fa31-three num"><div><span>Billed</span><b>' + fmt(c.billed) + '</b></div><div><span>Paid</span><b>' + fmt(c.paid) + '</b></div><div><span>Owes you</span><b>' + fmt(c.owed) + '</b></div></div>' +
       (st.length ? '<p class="st">' + esc(st.join('. ')) + '.</p>' : '') +
-      '<button type="button" class="btn sec" data-fa31who="' + esc(c.client) + '">Show this client’s invoices</button></div>';
+      '<div class="fa74-cli-acts"><button type="button" class="btn sec" data-fa31who="' + esc(c.client) + '">Show invoices</button>' +
+      '<button type="button" class="btn sec" data-fa74stmt="' + esc(c.client) + '">Print statement</button>' +
+      (c.owed > 0.005 ? '<button type="button" class="btn sec" data-fa74copybal="' + esc(c.client) + '">Copy balance</button>' : '') +
+      '</div></div>';
   }).join('');
   if (shown.length > cliLimit) h += '<button type="button" class="btn sec full" data-fa31climore="1">Show 25 more clients (' + (shown.length - cliLimit) + ' not shown)</button>';
   el.innerHTML = h;
@@ -13028,5 +13118,1066 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
   else boot();
 })();
 </script>
+
+<!--fa74-freelancer-design-pass-->
+<style id="fa74-freelancer-design-css">
+/* ============================================================================
+   app74 FULL DESIGN PASS — FREELANCER MONEY SYSTEM ("The Working Freelancer's Money Desk")
+   Deepens the app's OWN cobalt (#1F3FB5) + carbon-copy triplicate invoice pad identity.
+   Preserves locked house header geometry (64px phone / 70px desktop) & 2-col Home bar.
+   No horizontal scroll-lock · no vertical overscroll lock · WCAG AA/AAA verified.
+   ============================================================================ */
+:root {
+  --fl-desk: #F2EDE3;
+  --fl-paper: #FFFDF9;
+  --fl-paper-soft: #F8F4EC;
+  --fl-paper-tint: #EEF2FA;
+  --fl-ink: #1B2030;
+  --fl-muted: #4B5263;
+  --fl-rule: #D6CFC0;
+  --fl-hair: #E8E2D5;
+  --fl-cobalt: #1F3FB5;
+  --fl-cobalt-deep: #162E87;
+  --fl-cobalt-border: #B7C6EC;
+  --fl-canary: #F7E594;
+  --fl-canary-edge: #C9B253;
+  --fl-pink: #F3C4CE;
+  --fl-pink-edge: #CE8F9E;
+  --fl-write: #FDF6E3;
+  --fl-write-border: #CFC09C;
+  --fl-late: #A8241C;
+  --fl-late-bg: #FDF0EE;
+  --fl-late-border: #E3B4AE;
+  --fl-ok: #1E604B;
+  --fl-ok-bg: #E7F3EE;
+  --fl-ok-border: #A9CFC0;
+  --fl-warn: #7A4C00;
+  --fl-warn-bg: #FCF2DA;
+  --fl-warn-border: #D9BE80;
+}
+
+/* Browser surface craft */
+html#fa-dp2 { accent-color: var(--fl-cobalt); }
+::selection { background: #D7E2FB; color: #1B2030; }
+input, textarea { caret-color: var(--fl-cobalt); }
+
+/* Warm studio desk ground with subtle drafting-mat micro-dot grid */
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite),
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body,
+html#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite),
+html#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite) body {
+  background-color: var(--fl-desk) !important;
+  background-image: radial-gradient(rgba(31,63,181,0.085) 1px, transparent 1px) !important;
+  background-size: 22px 22px !important;
+  color: var(--fl-ink) !important;
+  font-family: "FA DM Sans", Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Refined cobalt ageing header motif: clean 4px top cobalt edge + crisp 4px 5-step ageing rule at bottom (never crowds byline) */
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body header.faa-hd {
+  background-color: var(--fl-paper) !important;
+  background-size: 100% 3.5px, 90px 4px !important;
+  box-shadow: none !important;
+}
+
+/* ---------- UNIFIED 8-TAB DESK-TRAY BAR (fixes yellow vs blue split on Profit & tax / Import / Export) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-top > .fa31-trays {
+  background: var(--fl-paper) !important;
+  border-bottom: 1.5px solid var(--fl-rule) !important;
+  gap: 2px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays button:not([hidden]):not(.fa43-hide) {
+  background: transparent !important;
+  color: #2A3347 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--fl-hair) !important;
+  border-bottom: 3px solid transparent !important;
+  border-radius: 5px 5px 0 0 !important;
+  font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color .14s ease-out, color .14s ease-out, border-color .14s ease-out;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays button::before {
+  background: #DCD5C6 !important;
+  border-radius: 2px !important;
+  transition: background-color .14s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays button:hover:not([aria-current="page"]) {
+    background: var(--fl-paper-soft) !important;
+    color: var(--fl-cobalt) !important;
+  }
+}
+/* Active state unified across BOTH .faa-nav AND .tabbar buttons */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays button[aria-current="page"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays .tabbar button[aria-current="page"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays nav.faa-nav button[aria-current="page"] {
+  background: var(--fl-paper-tint) !important;
+  color: var(--fl-cobalt-deep) !important;
+  border-left: 0 !important;
+  border-top: 0 !important;
+  border-right: 1px solid var(--fl-cobalt-border) !important;
+  border-bottom: 3px solid var(--fl-cobalt) !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays button[aria-current="page"]::before {
+  background: var(--fl-cobalt) !important;
+}
+/* Overdue badge inside Invoices tab: refined crimson pill */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-trays .fa31-badge:not([hidden]):not(:empty) {
+  background: var(--fl-late) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  min-width: 20px !important;
+  height: 19px !important;
+  padding: 0 6px !important;
+  font-size: 11px !important;
+}
+
+/* Phone sticky swipe cue: flush to right:0 with zero peeking letters past the cue + clean scroll-end room for Help */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-top > .fa31-trays {
+    padding: 2px 0 2px 6px !important;
+    scroll-padding-inline: 12px 58px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-top > .fa31-trays::after {
+    content: "";
+    flex: 0 0 54px;
+    width: 54px;
+    height: 1px;
+    order: 9990;
+    pointer-events: none;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa47-has-more-r > .fa47-swipe-cue {
+    right: 0 !important;
+    width: 50px !important;
+    margin: 0 0 0 -50px !important;
+    padding: 0 8px 0 18px !important;
+    background: linear-gradient(90deg, rgba(255,253,249,0) 0%, rgba(255,253,249,0.94) 36%, #FFFDF9 66%, #FFFDF9 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa47-has-more-r > .fa47-swipe-cue .fa47-cue-pill {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 999px !important;
+    background: var(--fl-cobalt) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 1px 4px rgba(31,63,181,.28) !important;
+  }
+}
+
+/* ---------- SAMPLE / IMPORT HOME STRIP (preserves exact locked 2-col full-width geometry in all 4 states) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap {
+  background: #FAF5E8 !important;
+  border: 1px solid #DFD3BC !important;
+  border-left: 4px solid #8A5F2E !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(27,32,48,.04) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap.is-real {
+  background: var(--fl-paper) !important;
+  border-color: var(--fl-rule) !important;
+  border-left: 4px solid var(--fl-cobalt) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > button {
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #C5BCAE !important;
+  color: var(--fl-ink) !important;
+  font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  touch-action: manipulation;
+  user-select: none;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > #fa38SampleBtn.is-restore,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > #fa38SampleBtn[style*="rgb(231, 154, 40)"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > #fa38SampleBtn[style*="#E79A28"] {
+  background: #F4B840 !important;
+  border-color: #B88016 !important;
+  color: #1B2030 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > #fa38ImportBtn {
+  border-color: var(--fl-cobalt-border) !important;
+  color: var(--fl-cobalt-deep) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa38HomeBar#fa38HomeBar > button:hover {
+    background: var(--fl-paper-tint) !important;
+    border-color: var(--fl-cobalt) !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > .faa-samp:not([hidden]) {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 2px 0 0 !important;
+  color: var(--fl-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > #fa42Contract {
+  color: var(--fl-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* Lock .faa-homev width strictly inside viewport on phone (prevents any card from stretching 390px or widening #fa38HomeBar!) */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-homev {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-homev > * {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ---------- DESK HERO (#arObjHero) — "SAFE TO SPEND & NEXT TAX DATE" (zero duplication with Overdue card!) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv {
+  background: var(--fl-paper) !important;
+  border: 1.5px solid var(--fl-cobalt-border) !important;
+  border-top: 3.5px solid var(--fl-cobalt) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px -2px rgba(27,32,48,.09) !important;
+  margin: 0 0 12px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv .ar-obj-art {
+  background: linear-gradient(180deg, #F6F8FD 0%, #EDF1FA 100%) !important;
+  border-right: 1px solid var(--fl-cobalt-border) !important;
+  width: 56px !important;
+  flex: 0 0 56px !important;
+  padding: 8px 4px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv .ar-obj-art svg {
+  width: 44px !important;
+  height: auto !important;
+}
+@media (min-width: 960px) {
+  html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv .ar-obj-art {
+    width: 112px !important;
+    flex: 0 0 112px !important;
+    padding: 10px 6px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv .ar-obj-art svg {
+    width: 72px !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #arObjHero.ar-obj-inv .ar-obj-body {
+  min-width: 0 !important;
+  flex: 1 1 0 !important;
+  padding: 8px 10px !important;
+}
+.fa74-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+}
+.fa74-hero-cell {
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid var(--fl-hair);
+}
+.fa74-hero-cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.fa74-hero-lbl {
+  display: block;
+  font: 700 11.5px/1.25 Verdana, sans-serif;
+  color: var(--fl-muted);
+  margin-bottom: 2px;
+}
+.fa74-hero-val {
+  display: block;
+  font: 700 20px/1.15 Verdana, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--fl-ink);
+  white-space: nowrap;
+}
+.fa74-hero-cell.is-safe .fa74-hero-val { color: var(--fl-cobalt-deep); }
+.fa74-hero-cell.is-tax .fa74-hero-val { color: var(--fl-warn); }
+.fa74-hero-sub {
+  display: block;
+  font: 500 11.5px/1.3 Verdana, sans-serif;
+  color: var(--fl-muted);
+  margin-top: 2px;
+}
+@media (max-width: 680px) {
+  .fa74-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 8px;
+  }
+  .fa74-hero-cell { padding-left: 8px; }
+  .fa74-hero-cell:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    padding-left: 0;
+    padding-top: 6px;
+    border-top: 1px dashed var(--fl-hair);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .fa74-hero-lbl { font-size: 10.5px; }
+  .fa74-hero-val { font-size: 16px; }
+  .fa74-hero-cell:nth-child(3) .fa74-hero-val { font-size: 13.5px; }
+  .fa74-hero-sub { font-size: 10.5px; }
+}
+/* Hide hero & $0 sidebar widgets when desk is completely empty; give empty Welcome card clean single-column desktop measure */
+html.fa74-empty #arObjHero,
+html.fa74-empty #faa .fa4-side,
+html.fa74-empty #faa #arPatDeck {
+  display: none !important;
+}
+@media (min-width: 900px) {
+  html.fa74-empty #faa .fa4-grid {
+    grid-template-columns: minmax(0, 760px) !important;
+    justify-content: start !important;
+  }
+}
+
+/* ---------- CARDS & SURFACE HIERARCHY (calm cotton paper, cobalt binding ONLY on focal cards) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa4-card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .fa31-agewrap {
+  background: var(--fl-paper) !important;
+  border: 1px solid var(--fl-rule) !important;
+  border-top: 1px solid var(--fl-rule) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(27,32,48,.04), 0 6px 16px -12px rgba(27,32,48,.16) !important;
+  padding: 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body :is(.fa74-focal, .fa31-invlist, .fa31-clients, .shell .fa31-agewrap, #pane-tax > .card:first-of-type, #categoryCard) {
+  border-top: 3px solid var(--fl-cobalt) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .card > h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa4-card > h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-card .hd h2 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 18px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  color: var(--fl-ink) !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  text-wrap: balance;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell h1 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 26px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--fl-ink) !important;
+  text-wrap: balance;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .cap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-capline,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-age-key {
+  color: var(--fl-muted) !important;
+  line-height: 1.5 !important;
+  text-wrap: pretty;
+}
+
+/* ---------- OVERDUE ACTION CARD & EMPTY WELCOME CARD ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert {
+  background: var(--fl-paper) !important;
+  border: 1px solid var(--fl-rule) !important;
+  border-top: 1px solid var(--fl-rule) !important;
+  border-left: 5px solid var(--fl-cobalt) !important;
+  border-radius: 8px !important;
+  padding: 16px 16px 16px 18px !important;
+  box-shadow: 0 2px 8px -3px rgba(27,32,48,.10) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted {
+  background: var(--fl-late-bg) !important;
+  border-color: var(--fl-late-border) !important;
+  border-left: 5px solid var(--fl-late) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-clear {
+  background: var(--fl-ok-bg) !important;
+  border-color: var(--fl-ok-border) !important;
+  border-left: 5px solid var(--fl-ok) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted .k,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted .big {
+  color: var(--fl-late) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted .faa-btn {
+  background: var(--fl-late) !important;
+  border-color: var(--fl-late) !important;
+  color: #FFFFFF !important;
+}
+
+/* Warm designed Empty State Welcome card */
+.fa74-empty-hero {
+  border-left: 5px solid var(--fl-cobalt) !important;
+  border-top: 3px solid var(--fl-cobalt) !important;
+  padding: 20px !important;
+}
+.fa74-empty-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.fa74-empty-art { flex: 0 0 auto; }
+.fa74-empty-copy { flex: 1 1 auto; min-width: 0; }
+.fa74-empty-h {
+  margin: 0 0 6px !important;
+  font: 700 22px/1.2 Georgia, serif !important;
+  color: var(--fl-ink) !important;
+}
+.fa74-empty-steps {
+  list-style: none;
+  margin: 16px 0 16px;
+  padding: 12px 14px;
+  background: var(--fl-paper-soft);
+  border: 1px solid var(--fl-hair);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.fa74-empty-steps li b {
+  display: block;
+  font: 700 13.5px/1.3 Verdana, sans-serif;
+  color: var(--fl-cobalt-deep);
+  margin-bottom: 2px;
+}
+.fa74-empty-steps li span {
+  display: block;
+  font: 400 12.5px/1.4 Verdana, sans-serif;
+  color: var(--fl-muted);
+}
+@media (max-width: 640px) {
+  .fa74-empty-top { flex-direction: column; gap: 10px; }
+  .fa74-empty-steps { grid-template-columns: 1fr; gap: 10px; }
+}
+.fa74-empty-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+@media (max-width: 440px) { .fa74-empty-cta { grid-template-columns: 1fr; } }
+.fa74-empty-priv {
+  margin: 12px 0 0;
+  font: 600 12.5px/1.4 Verdana, sans-serif;
+  color: var(--fl-muted);
+}
+
+/* ---------- UNIFIED BUTTON HIERARCHY (Cobalt primary · Paper secondary · Crimson overdue only) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .btn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-chase .btn {
+  border-radius: 6px !important;
+  min-height: 46px !important;
+  font-family: Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  touch-action: manipulation;
+  user-select: none;
+  transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn:not(.sec):not(.ghost),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .btn:not(.sec):not(.ghost),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-chase .btn:not(.sec) {
+  background: var(--fl-cobalt) !important;
+  border: 1.5px solid var(--fl-cobalt) !important;
+  color: #FFFFFF !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted .faa-btn:not(.sec) {
+  background: var(--fl-late) !important;
+  border-color: var(--fl-late) !important;
+  color: #FFFFFF !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn.sec,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn.ghost,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .btn.sec,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-chase .btn.sec {
+  background: #FFFFFF !important;
+  border: 1.5px solid #C5BCAE !important;
+  color: var(--fl-ink) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn:not(.sec):not(.ghost):hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .btn:not(.sec):not(.ghost):hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-chase .btn:not(.sec):hover {
+    background: var(--fl-cobalt-deep) !important;
+    border-color: var(--fl-cobalt-deep) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-alert.is-tinted .faa-btn:not(.sec):hover {
+    background: #891C15 !important;
+    border-color: #891C15 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-btn.sec:hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .btn.sec:hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa31-chase .btn.sec:hover {
+    background: var(--fl-paper-tint) !important;
+    border-color: var(--fl-cobalt) !important;
+    color: var(--fl-cobalt-deep) !important;
+  }
+}
+
+/* ---------- AGEING BAR & FILTER CHIPS ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-age-bar {
+  height: 30px !important;
+  border: 1.5px solid var(--fl-ink) !important;
+  border-radius: 5px !important;
+  overflow: hidden !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .chip-btn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fms-yr-chips button {
+  border-radius: 6px !important;
+  border: 1.5px solid #C5BCAE !important;
+  background: #FFFFFF !important;
+  color: var(--fl-ink) !important;
+  font-weight: 700 !important;
+  min-height: 44px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .chip-btn[aria-pressed="true"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fms-yr-chips button[aria-pressed="true"] {
+  background: var(--fl-cobalt) !important;
+  border-color: var(--fl-cobalt) !important;
+  color: #FFFFFF !important;
+}
+
+/* ---------- SIGNATURE TRIPLICATE CARBON-COPY INVOICE SLIPS + FIX BROKEN PHONE NUMBER WRAPPING ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip {
+  background: #FFFFFF !important;
+  border: 1.25px solid #CEC6B5 !important;
+  border-radius: 4px !important;
+  padding: 13px 13px 13px 34px !important;
+  margin: 0 7px 22px 0 !important;
+  box-shadow: 3px 4px 0 -1px var(--fl-canary), 3px 4px 0 0 var(--fl-canary-edge), 6px 8px 0 -1px var(--fl-pink), 6px 8px 0 0 var(--fl-pink-edge) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip.is-paid {
+  box-shadow: 3px 4px 0 -1px #F3EFE6, 3px 4px 0 0 #CFC8B8 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip .fa31-ini,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-cli .fa31-ini {
+  border-radius: 50% !important;
+  background: var(--fl-paper-tint) !important;
+  border: 1.5px solid var(--fl-cobalt-border) !important;
+  color: var(--fl-cobalt-deep) !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip .fa31-rank {
+  border-radius: 4px !important;
+  background: var(--fl-cobalt) !important;
+  color: #FFFFFF !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-stamp {
+  border-radius: 4px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1.15fr) minmax(0, 0.78fr) !important;
+  margin: 10px 0 !important;
+  border-top: 1px solid var(--fl-hair) !important;
+  border-bottom: 1px solid var(--fl-hair) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three b {
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  font-variant-numeric: tabular-nums !important;
+  font-size: 15.5px !important;
+}
+@media (max-width: 599px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip {
+    padding: 12px 11px 12px 26px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-slip::before {
+    width: 19px !important;
+    background: radial-gradient(circle at 9.5px 16px, var(--fl-desk) 3.8px, rgba(31,63,181,.26) 4.4px, transparent 5px) 0 0 / 19px 34px repeat-y !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.24fr) minmax(0, 0.68fr) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three > div {
+    padding: 7px 6px 6px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three > div:first-child {
+    padding-left: 0 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three b {
+    font-size: 13px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-three span {
+    font-size: 10px !important;
+  }
+}
+
+/* ---------- VISUAL MONEY SPLIT BAR INSIDE DESK 2026 SO FAR ---------- */
+.fa74-split {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--fl-paper-soft);
+  border: 1px solid var(--fl-hair);
+  border-radius: 6px;
+}
+.fa74-split-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #E8E2D5;
+  gap: 2px;
+}
+.fa74-split-bar .s-keep, .fa74-split-leg .dot.s-keep { background: var(--fl-cobalt); }
+.fa74-split-bar .s-tax,  .fa74-split-leg .dot.s-tax  { background: #B0790E; }
+.fa74-split-bar .s-cost, .fa74-split-leg .dot.s-cost { background: #6C7484; }
+.fa74-split-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font: 600 12px/1.3 Verdana, sans-serif;
+  color: var(--fl-ink);
+}
+.fa74-split-leg span { display: inline-flex; align-items: center; gap: 5px; }
+.fa74-split-leg .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.fa74-safe-row {
+  background: var(--fl-paper-tint);
+  margin: 6px -8px 0;
+  padding: 8px 8px !important;
+  border-radius: 5px;
+  border-bottom: 0 !important;
+}
+.fa74-safe-row span, .fa74-safe-row b { color: var(--fl-cobalt-deep) !important; font-weight: 700 !important; }
+
+/* ---------- FORMS & SEARCH INPUTS (kill harsh dashed black box on #fa30Find!) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .inp-wrap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body input[type="text"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body input[type="search"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body input[type="date"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body select,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body textarea {
+  border-radius: 6px !important;
+  font-size: 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .inp-wrap {
+  background: var(--fl-write) !important;
+  border: 1.5px solid var(--fl-write-border) !important;
+  border-style: solid !important;
+  min-height: 46px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .inp-wrap input,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .inp-wrap select {
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .fa30-find .inp-wrap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa20Q,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa #fa20How input#fa20Q {
+  background: #FFFFFF !important;
+  border: 1.5px solid #C8C0AE !important;
+  border-style: solid !important;
+  color: var(--fl-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .inp-wrap:focus-within {
+  border-color: var(--fl-cobalt) !important;
+  box-shadow: 0 0 0 3px rgba(31,63,181,.16) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .fa30-owe-btn {
+  border-radius: 6px !important;
+  border: 1.5px solid var(--fl-rule) !important;
+  background: var(--fl-paper-soft) !important;
+  padding: 10px 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .fa30-owe-btn .w {
+  color: var(--fl-cobalt-deep) !important;
+}
+/* Chase email stationery card */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .chase-box {
+  background: var(--fl-paper-soft) !important;
+  border: 1.5px solid var(--fl-cobalt-border) !important;
+  border-left: 4px solid var(--fl-cobalt) !important;
+  border-radius: 8px !important;
+  padding: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .chase-txt {
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--fl-rule) !important;
+  border-style: solid !important;
+  line-height: 1.55 !important;
+  padding: 12px !important;
+}
+
+/* ---------- CLIENTS, PROFIT & TAX, IMPORT & EXPORT POLISH ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .fa31-cli {
+  border: 1px solid var(--fl-rule) !important;
+  border-radius: 8px !important;
+  padding: 14px !important;
+  box-shadow: 0 1px 2px rgba(27,32,48,.04) !important;
+}
+.fa74-cli-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fa74-cli-acts .btn {
+  flex: 1 1 130px;
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+}
+
+/* Profit & Tax KPI strip + Safe-to-Spend milestone ribbon */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .kpi {
+  border-radius: 6px !important;
+  border: 1px solid var(--fl-hair) !important;
+  background: var(--fl-paper-soft) !important;
+  padding: 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .kpi.main {
+  background: var(--fl-paper-tint) !important;
+  border: 1.5px solid var(--fl-cobalt) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .kpi.main .lbl,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .kpi.main .big {
+  color: var(--fl-cobalt-deep) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body .shell .note-box {
+  background: var(--fl-paper-soft) !important;
+  border: 1px solid var(--fl-hair) !important;
+  border-left: 3.5px solid var(--fl-cobalt) !important;
+  border-radius: 6px !important;
+  padding: 10px 12px !important;
+}
+.fa74-tax-ribbon {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--fl-paper-tint);
+  border: 1px solid var(--fl-cobalt-border);
+  border-radius: 6px;
+}
+@media (max-width: 560px) { .fa74-tax-ribbon { grid-template-columns: 1fr; } }
+.fa74-tax-ribbon small { display: block; font: 700 11.5px/1.3 Verdana, sans-serif; color: var(--fl-muted); }
+.fa74-tax-ribbon b { display: block; font: 700 17px/1.25 Verdana, sans-serif; color: var(--fl-cobalt-deep); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.fa74-tax-ribbon span { display: block; font: 400 12px/1.35 Verdana, sans-serif; color: var(--fl-muted); margin-top: 2px; }
+
+/* Import 3-step studio strip */
+.fa74-imp-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.fa74-imp-steps > div {
+  background: var(--fl-paper);
+  border: 1px solid var(--fl-rule);
+  border-top: 3px solid var(--fl-cobalt);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.fa74-imp-steps b { display: block; font: 700 13px/1.3 Verdana, sans-serif; color: var(--fl-cobalt-deep); margin-bottom: 2px; }
+.fa74-imp-steps span { display: block; font: 400 12px/1.35 Verdana, sans-serif; color: var(--fl-muted); }
+@media (max-width: 620px) { .fa74-imp-steps { grid-template-columns: 1fr; } }
+
+/* Export grouped grids */
+.fa74-stmt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fl-hair);
+}
+.fa74-csv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+.fa74-csv-grid .btn { width: 100%; }
+
+/* ---------- REMOVE TRIPLE-REDUNDANCY AT BOTTOM OF DESK (keep Start Here checklist cleanly styled!) ---------- */
+#faa #arPatDeck [data-ar-pat="L1"],
+#faa #arPatDeck [data-ar-pat="L3"] {
+  display: none !important;
+}
+#faa #arPatDeck [data-ar-pat="L11"] {
+  background: var(--fl-paper) !important;
+  border: 1px solid var(--fl-rule) !important;
+  border-radius: 8px !important;
+  padding: 14px 16px !important;
+}
+/* Hide legacy TYPE/AUTO legend line that belonged to the old dashed-yellow box style */
+#faa #arPatDeck [data-ar-pat="L11"] .ar-legend,
+#faa #arPatDeck [data-ar-pat="L11"] .ar-key-legend {
+  display: none !important;
+}
+
+/* ---------- 1-PAGE PRINT SUMMARY STATIONERY ---------- */
+@media print {
+  html#fa-dp2, html#fa-dp2 body { background: #FFFFFF !important; background-image: none !important; }
+  #printSummary { border-top: 4px solid #1F3FB5; padding-top: 12px; font-family: Verdana, Arial, sans-serif; }
+  #printSummary h1 { font-family: Georgia, serif !important; color: #1B2030 !important; }
+  #printSummary th { background: #F5F1E8 !important; color: #1B2030 !important; border-top: 1.5px solid #1B2030 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html#fa-dp2 * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<script id="fa74-freelancer-design-js">
+(function(){
+'use strict';
+if (window.__FA74_DESIGN) return;
+window.__FA74_DESIGN = 1;
+var D = document, W = window;
+
+function nextQuarterMilestone(asOfIso){
+  var ref = String(asOfIso || '');
+  var m = ref.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var yr = m ? Number(m[1]) : new Date().getFullYear();
+  var dates = [
+    { q: 'Q1', iso: yr + '-04-15', label: 'Apr 15, ' + yr },
+    { q: 'Q2', iso: yr + '-06-15', label: 'Jun 15, ' + yr },
+    { q: 'Q3', iso: yr + '-09-15', label: 'Sep 15, ' + yr },
+    { q: 'Q4', iso: (yr + 1) + '-01-15', label: 'Jan 15, ' + (yr + 1) }
+  ];
+  for (var i = 0; i < dates.length; i++) {
+    if (!ref || dates[i].iso >= ref) {
+      var days = (W.__FMS31 && W.__FMS31.daysBetween && ref) ? W.__FMS31.daysBetween(ref, dates[i].iso) : null;
+      return { q: dates[i].q, label: dates[i].label, days: days };
+    }
+  }
+  return { q: 'Q4', label: 'Jan 15, ' + (yr + 1), days: null };
+}
+
+function syncDeskAtAGlance(){
+  var A = W.__FMS31;
+  if (!A || !A.compute || !A.state) return;
+  var st = A.state();
+  var yr = A.year();
+  var f = A.compute(st, null, yr);
+  var invs = st.invoices || [];
+  var isEmpty = invs.length === 0 && !(st.expenses || []).length && !(st.trips || []).length;
+  D.documentElement.classList.toggle('fa74-empty', isEmpty);
+
+  var hasSampleOnly = invs.length > 0 && invs.every(function(x){ return !!x.sample; });
+  var refDate = hasSampleOnly ? A.ASOF : A.today();
+  var safeKeep = A.round2(Math.max(0, (Number(f.profit) || 0) - (Number(f.taxSetAside) || 0)));
+  var nq = nextQuarterMilestone(refDate);
+  var dueSub = (nq.days != null && nq.days >= 0) ? (nq.q + ' estimated due · ' + nq.days + 'd away') : (nq.q + ' estimated tax date');
+
+  // 1. Upgrade #arObjHero into non-redundant "Desk at a Glance" (Safe to spend · Tax set-aside · Next tax date)
+  var hero = D.getElementById('arObjHero');
+  if (hero && !isEmpty) {
+    var body = hero.querySelector('.ar-obj-body');
+    if (body) {
+      var sig = [safeKeep, f.taxSetAside, f.taxPct, nq.label, dueSub, f.unpaidTotal].join('|');
+      if (body.dataset.fa74Sig !== sig) {
+        body.dataset.fa74Sig = sig;
+        body.innerHTML =
+          '<div class="fa74-hero-grid" aria-label="Desk at a glance">' +
+            '<div class="fa74-hero-cell is-safe"><span class="fa74-hero-lbl">Safe to spend</span><b class="fa74-hero-val" data-fa74-hero="safe">' + A.fmt(safeKeep) + '</b><span class="fa74-hero-sub">After costs &amp; ' + f.taxPct + '% tax jar</span></div>' +
+            '<div class="fa74-hero-cell is-tax"><span class="fa74-hero-lbl">Tax set-aside (' + f.taxPct + '%)</span><b class="fa74-hero-val" data-fa74-hero="tax">' + A.fmt(f.taxSetAside) + '</b><span class="fa74-hero-sub">From ' + A.fmt(f.profit) + ' profit</span></div>' +
+            '<div class="fa74-hero-cell"><span class="fa74-hero-lbl">Next IRS date</span><b class="fa74-hero-val" data-fa74-hero="nextq">' + A.esc(nq.label) + '</b><span class="fa74-hero-sub">' + A.esc(dueSub) + '</span></div>' +
+          '</div>';
+      }
+    }
+  }
+
+  // 2. Profit & Tax Safe-to-Spend & Next Quarterly Milestone Ribbon (Extra #1)
+  var taxPane = D.getElementById('pane-tax');
+  var kpiCard = taxPane && taxPane.querySelector('.card');
+  if (kpiCard) {
+    var rib = D.getElementById('fa74TaxRibbon');
+    if (!rib) {
+      rib = D.createElement('div');
+      rib.id = 'fa74TaxRibbon';
+      rib.className = 'fa74-tax-ribbon';
+      var kpiGrid = kpiCard.querySelector('.kpi-grid');
+      if (kpiGrid && kpiGrid.parentNode) kpiGrid.parentNode.insertBefore(rib, kpiGrid.nextSibling);
+    }
+    var rSig = [safeKeep, f.taxSetAside, f.taxPct, nq.label, dueSub].join('|');
+    if (rib.dataset.fa74Sig !== rSig) {
+      rib.dataset.fa74Sig = rSig;
+      rib.innerHTML =
+        '<div><small>Safe to spend (' + A.esc(yr === 'all' ? 'all years' : yr) + ')</small><b>' + A.fmt(safeKeep) + '</b><span>Profit minus your ' + f.taxPct + '% tax set-aside (' + A.fmt(f.taxSetAside) + ')</span></div>' +
+        '<div><small>Next quarterly estimate date</small><b>' + A.esc(nq.label) + '</b><span>' + A.esc(dueSub) + ' &middot; General IRS calendar</span></div>';
+    }
+  }
+
+  // 3. Populate Export tab Client Statement selector (Extra #2)
+  var sel = D.getElementById('fa74StmtClientSel');
+  if (sel) {
+    var seen = {}, names = [];
+    invs.forEach(function(iv){
+      var nm = String(iv.client || '').trim();
+      if (nm && !seen[nm]) { seen[nm] = 1; names.push(nm); }
+    });
+    names.sort(function(a, b){ return a.localeCompare(b); });
+    var selSig = names.join('|');
+    if (sel.dataset.fa74Sig !== selSig) {
+      sel.dataset.fa74Sig = selSig;
+      var prev = sel.value;
+      sel.innerHTML = names.length
+        ? names.map(function(n){ return '<option value="' + A.esc(n) + '">' + A.esc(n) + '</option>'; }).join('')
+        : '<option value="">No clients logged yet</option>';
+      if (prev && seen[prev]) sel.value = prev;
+      var btn = D.getElementById('fa74ExportStmtBtn');
+      if (btn) btn.disabled = !names.length;
+    }
+  }
+}
+
+// Extra #2: Brand-free printable Client Account Statement
+function printClientStatement(clientName){
+  var A = W.__FMS31;
+  if (!A || !A.state || !A.previewDoc) return;
+  var st = A.state();
+  var target = String(clientName || '').trim();
+  if (!target) { A.toast('Choose a client first.'); return; }
+  var invs = (st.invoices || []).filter(function(iv){ return String(iv.client || '').trim() === target; })
+    .slice().sort(function(a, b){ return String(a.issued || a.due || '').localeCompare(String(b.issued || b.due || '')); });
+  if (!invs.length) { A.toast('No invoices found for ' + target + '.'); return; }
+  var isSample = invs.every(function(iv){ return !!iv.sample; });
+  var asOf = isSample ? A.ASOF : A.today();
+  var biz = st.biz || {};
+  var cl = A.findClient ? (A.findClient(target) || {}) : {};
+  var totBilled = 0, totPaid = 0, totBal = 0;
+  var rowsHtml = invs.map(function(iv){
+    var b = A.round2(Number(iv.billed) || 0);
+    var p = A.round2(Number(iv.paid) || 0);
+    var rem = A.round2(Math.max(0, b - p));
+    totBilled = A.round2(totBilled + b);
+    totPaid = A.round2(totPaid + p);
+    totBal = A.round2(totBal + rem);
+    var late = (rem > 0.005 && iv.due && A.daysBetween) ? A.daysBetween(iv.due, asOf) : 0;
+    var status = rem <= 0.005 ? 'Paid' : (late > 0 ? ('Overdue (' + late + 'd)') : 'Open');
+    var cls = rem <= 0.005 ? 'ok' : (late > 0 ? 'late' : 'open');
+    return '<tr><td class="no" data-lbl="Invoice">' + A.esc(iv.num) + '</td><td data-lbl="Project">' + A.esc(iv.desc || 'Services') + '</td><td class="n" data-lbl="Due">' + A.esc(A.dateLong(iv.due || '')) + '</td>' +
+      '<td class="n" data-lbl="Billed">' + A.fmt(b) + '</td><td class="n" data-lbl="Paid">' + A.fmt(p) + '</td><td class="n" data-lbl="Balance"><b>' + A.fmt(rem) + '</b></td>' +
+      '<td data-lbl="Status"><span class="st ' + cls + '">' + A.esc(status) + '</span></td></tr>';
+  }).join('');
+  var fromName = biz.name || (isSample ? 'Sample Studio' : '');
+  var fromEmail = biz.email || (isSample && !biz.name ? 'hello@samplestudio.example' : '');
+  var payNote = biz.payNote || (isSample && !biz.name ? 'Bank transfer (ACH), Zelle, or check payable to Sample Studio.' : '');
+  var css = '@page{size:letter;margin:14mm}*{box-sizing:border-box}body{font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Verdana,sans-serif;color:#1B2030;margin:0;padding:28px 30px;background:#FFFFFF;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}' +
+    '.sheet{max-width:740px;margin:0 auto;border-top:5px solid #1F3FB5;padding-top:16px}' +
+    '.samp-pill{display:inline-block;margin-bottom:10px;padding:4px 10px;background:#FCF2DA;border:1px solid #D9BE80;border-radius:4px;font:700 11px/1.2 Verdana,sans-serif;color:#6E4300;letter-spacing:.04em;text-transform:uppercase}' +
+    '.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;border-bottom:1.5px solid #D6CFC0;padding-bottom:14px;margin-bottom:16px}' +
+    '.from img.logo{display:block;max-height:60px;max-width:210px;margin:0 0 6px}.from b{font:700 19px/1.2 Georgia,serif;display:block}.from div{color:#4B5263;font-size:13px}' +
+    '.meta{text-align:right}.meta h1{font:700 24px/1.1 Georgia,serif;margin:0 0 4px}.meta div{color:#4B5263;font-size:13px}' +
+    '.band{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;background:#F8F4EC;border:1px solid #E8E2D5;border-left:3.5px solid #1F3FB5;border-radius:4px;margin-bottom:16px}' +
+    '.band .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#4B5263;font-weight:700}.band b{font:700 16px/1.25 Georgia,serif;display:block}.band .v{font:700 21px/1.15 Verdana,sans-serif;color:#162E87}' +
+    'table{border-collapse:collapse;width:100%;margin:6px 0 12px}th,td{padding:8px 8px;text-align:left;border-bottom:1px solid #E8E2D5;vertical-align:top}' +
+    'th{background:#F5F1E8;border-top:1.5px solid #1B2030;border-bottom:1.5px solid #D6CFC0;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#4B5263}' +
+    'td.no{font:700 12.5px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#1F3FB5;white-space:nowrap}td.n,th.n{text-align:right;white-space:nowrap}' +
+    '.st{display:inline-block;padding:2px 7px;border-radius:3px;font:700 11px/1.2 Verdana,sans-serif;white-space:nowrap}.st.ok{background:#E7F3EE;color:#1E604B}.st.late{background:#FDF0EE;color:#A8241C}.st.open{background:#EEF2FA;color:#162E87}' +
+    'tfoot td{font-weight:800;background:#EEF2FA;color:#162E87;border-top:1.5px solid #1F3FB5;border-bottom:3px double #1F3FB5}' +
+    '.pay{margin-top:14px;padding:11px 14px;background:#F8F4EC;border:1px solid #D6CFC0;border-left:3.5px solid #1F3FB5;border-radius:4px;font-size:13px}' +
+    '@media screen and (max-width:600px){body{padding:16px 14px}.meta{text-align:left}.band{flex-direction:column;gap:8px}.band>div:last-child{text-align:left!important}' +
+    'table,thead,tbody,tfoot,tr,td{display:block;width:100%}thead{display:none}tbody tr{border:1px solid #D6CFC0;border-radius:6px;padding:10px 12px;margin-bottom:10px;background:#FFFDF9}' +
+    'tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0;border-bottom:1px dashed #E8E2D5;text-align:right!important}tbody td:last-child{border-bottom:0}' +
+    'tbody td::before{content:attr(data-lbl);font:700 11px/1.2 Verdana,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4B5263;text-align:left;flex:0 0 auto}' +
+    'tfoot tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 12px;border-radius:6px;background:#EEF2FA;border:1.5px solid #1F3FB5}' +
+    'tfoot td{display:block;border:0!important;padding:2px 0;background:transparent!important;text-align:left!important;white-space:normal}tfoot td:empty{display:none}tfoot td[colspan]{grid-column:1/-1;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#4B5263}' +
+    'tfoot td:nth-child(2)::before{content:"Billed: ";font-weight:600;color:#4B5263}tfoot td:nth-child(3)::before{content:"Paid: ";font-weight:600;color:#4B5263}tfoot td:nth-child(4){grid-column:1/-1;font-size:16px;padding-top:4px;border-top:1px solid #B7C6EC!important}tfoot td:nth-child(4)::before{content:"Balance due: ";font-weight:700}}';
+  var body = '<div class="sheet">' + (isSample ? '<div class="samp-pill">Sample studio statement &middot; Made-up example</div>' : '') +
+    '<div class="top"><div class="from">' + (biz.logo ? '<img class="logo" src="' + A.esc(biz.logo) + '" alt="">' : '') + (fromName ? '<b>' + A.esc(fromName) + '</b>' : '') + (fromEmail ? '<div>' + A.esc(fromEmail) + '</div>' : '') + '</div>' +
+    '<div class="meta"><h1>Account Statement</h1><div>Statement date: ' + A.esc(A.dateLong(asOf)) + '</div><div>' + invs.length + (invs.length === 1 ? ' invoice' : ' invoices') + ' on file</div></div></div>' +
+    '<div class="band"><div><div class="k">Statement for</div><b>' + A.esc(target) + '</b>' + (cl.email ? '<div style="color:#4B5263;font-size:13px">' + A.esc(cl.email) + '</div>' : '') + '</div>' +
+    '<div style="text-align:right"><div class="k">Total balance due</div><div class="v">' + A.fmt(totBal) + '</div></div></div>' +
+    '<table><thead><tr><th>Invoice</th><th>Project</th><th class="n">Due</th><th class="n">Billed</th><th class="n">Paid</th><th class="n">Balance</th><th>Status</th></tr></thead><tbody>' +
+    rowsHtml + '</tbody><tfoot><tr><td colspan="3">Totals</td><td class="n">' + A.fmt(totBilled) + '</td><td class="n">' + A.fmt(totPaid) + '</td><td class="n">' + A.fmt(totBal) + '</td><td></td></tr></tfoot></table>' +
+    (payNote ? '<div class="pay"><b>How to pay:</b> ' + A.esc(payNote) + '</div>' : '') + '</div>';
+  var doc = '<!doctype html><html><head><meta charset="utf-8"><title>' + A.esc('Account Statement - ' + target) + '</title><style>' + css + '</style></he' + 'ad><body>' + body + '</bo' + 'dy></html>';
+  A.previewDoc(doc, 'Statement · ' + target, '');
+  A.toast('Opening account statement for ' + target + '.');
+}
+
+function copyClientBalance(clientName){
+  var A = W.__FMS31;
+  if (!A || !A.state) return;
+  var st = A.state();
+  var target = String(clientName || '').trim();
+  var open = (st.invoices || []).filter(function(iv){
+    return String(iv.client || '').trim() === target && ((Number(iv.billed) || 0) - (Number(iv.paid) || 0)) > 0.005;
+  }).sort(function(a, b){ return String(a.due || '').localeCompare(String(b.due || '')); });
+  if (!open.length) { A.toast(target + ' has no open balance.'); return; }
+  var tot = A.round2(open.reduce(function(s, iv){ return s + Math.max(0, (Number(iv.billed) || 0) - (Number(iv.paid) || 0)); }, 0));
+  var lines = ['Open invoice summary for ' + target + ' (' + A.fmt(tot) + ' total):'];
+  open.forEach(function(iv){
+    var rem = A.round2(Math.max(0, (Number(iv.billed) || 0) - (Number(iv.paid) || 0)));
+    lines.push('- ' + iv.num + ' (' + (iv.desc || 'Project') + '): ' + A.fmt(rem) + ' due ' + A.dateLong(iv.due || ''));
+  });
+  var txt = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){
+      A.toast('Copied balance summary for ' + target + ' (' + A.fmt(tot) + ').');
+    }).catch(function(){ A.toast('Balance summary ready: ' + A.fmt(tot) + ' across ' + open.length + ' open invoices.'); });
+  } else {
+    A.toast('Balance summary: ' + A.fmt(tot) + ' across ' + open.length + ' open invoices.');
+  }
+}
+
+D.addEventListener('click', function(e){
+  var b = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (!b) return;
+  if (b.hasAttribute('data-fa74stmt')) { printClientStatement(b.getAttribute('data-fa74stmt')); return; }
+  if (b.hasAttribute('data-fa74copybal')) { copyClientBalance(b.getAttribute('data-fa74copybal')); return; }
+  if (b.id === 'fa74ExportStmtBtn') {
+    var sel = D.getElementById('fa74StmtClientSel');
+    if (sel && sel.value) printClientStatement(sel.value);
+    return;
+  }
+}, true);
+
+// Hook FA31.render and periodic sync so Desk At-a-Glance, Profit & Tax ribbon, and Export picker stay live
+function hook(){
+  if (W.FA31 && W.FA31.render && !W.FA31.__fa74Hooked) {
+    W.FA31.__fa74Hooked = true;
+    var orig = W.FA31.render;
+    W.FA31.render = function(){
+      var r = orig.apply(this, arguments);
+      try { syncDeskAtAGlance(); } catch(e){}
+      return r;
+    };
+  }
+  try { syncDeskAtAGlance(); } catch(e){}
+}
+W.__FA74 = { sync: syncDeskAtAGlance, printClientStatement: printClientStatement, copyClientBalance: copyClientBalance };
+function boot(){
+  hook();
+  setTimeout(hook, 120);
+  setTimeout(hook, 500);
+  setTimeout(hook, 1200);
+  D.addEventListener('click', function(){ setTimeout(hook, 90); }, true);
+  D.addEventListener('change', function(){ setTimeout(hook, 90); }, true);
+  D.addEventListener('submit', function(){ setTimeout(hook, 90); }, true);
+}
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+<!--/fa74-freelancer-design-pass-->
+
 </body>
 </html>
