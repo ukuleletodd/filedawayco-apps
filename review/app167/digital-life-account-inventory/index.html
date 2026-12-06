@@ -938,6 +938,44 @@ p{margin:0 0 12px}
   border:1px solid var(--alert-bd);
   border-left:4px solid var(--alert);
 }
+.secret-warn.secret-caution{
+  color:var(--warn);
+  background:var(--warn-bg);
+  border-color:var(--warn-bd);
+  border-left-color:var(--brass);
+}
+.fld input[aria-invalid="true"],.fld textarea[aria-invalid="true"]{
+  border:2px solid var(--alert);
+  background:#FFF9F9;
+}
+.fld input.dl-warn-fld,.fld textarea.dl-warn-fld{
+  border:2px solid var(--brass);
+}
+.guard-box{
+  margin:14px 0 4px;
+  padding:14px 16px;
+  border:1.5px solid var(--alert);
+  border-left:6px solid var(--alert);
+  background:var(--alert-bg);
+  color:var(--ink);
+  font-size:14.5px;
+  line-height:1.52;
+}
+.guard-box.guard-confirm{
+  border-color:var(--brass);
+  border-left-color:var(--brass);
+  background:var(--warn-bg);
+}
+.guard-box h3{
+  font:700 16.5px/1.3 var(--serif);
+  color:var(--alert);
+  margin:0 0 6px;
+}
+.guard-box.guard-confirm h3{color:var(--warn)}
+.guard-box ul{margin:6px 0 10px 20px;padding:0}
+.guard-box li{margin:0 0 5px}
+.guard-box .guard-sub{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.guard-box .row{margin-top:8px}
 
 .ov{
   position:fixed;
@@ -1503,18 +1541,412 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     return SECRET_COL_RE.test(s) || SECRET_COL_LOOSE_RE.test(s);
   }
 
-  function looksLikeSecretText(val){
-    var s = String(val || "").trim();
-    if (!s) return false;
-    if (/\b\d{3}-\d{2}-\d{4}\b/.test(s)) return true; /* SSN */
-    if (/\b(?:\d[ -]?){15,16}\b/.test(s)) return true; /* Full 15-16 digit card */
-    if (/(?:^|\s)(?:password|passwd|pwd|pin|passcode)\s*[:=]\s*\S+/i.test(s)) return true;
-    /* High-entropy single token that looks like a pasted password (no spaces, >=10 chars, upper+lower+digit+symbol) */
-    if (/^\S{10,}$/.test(s) && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s) && /[^A-Za-z0-9]/.test(s) && !/^https?:\/\//i.test(s) && s.indexOf("@") < 0) return true;
+  /* Value-level secret guard (shares importer suspicion vocabulary: password, passcode, PIN, OTP/TOTP,
+     recovery code/key, backup code, secret/private key, seed phrase, security answer, CVV/CVC, SSN, full card).
+     Runs on new saves and edits; never alters already-stored records on load or restore. */
+  var SAFE_AFTER_PASS_IS = {
+    "in":1,"inside":1,"on":1,"under":1,"at":1,"by":1,"near":1,"behind":1,"with":1,
+    "kept":1,"stored":1,"saved":1,"written":1,"listed":1,"recorded":1,"filed":1,
+    "locked":1,"tucked":1,"sealed":1,"printed":1,"located":1,"found":1,"managed":1,
+    "handled":1,"same":1,"shared":1,"not":1,"never":1,"none":1,"unknown":1,"blank":1,
+    "missing":1,"needed":1,"separate":1,"offline":1,"held":1,"different":1,"changed":1,
+    "updated":1,"reset":1,"protected":1,"archived":1,"back":1,"backed":1
+  };
+  var SAFE_AFTER_PASS_BARE = Object.assign({}, SAFE_AFTER_PASS_IS, {
+    "book":1,"books":1,"notebook":1,"notebooks":1,"binder":1,"binders":1,"folder":1,"folders":1,
+    "sheet":1,"sheets":1,"list":1,"lists":1,"card":1,"cards":1,"envelope":1,"envelopes":1,
+    "manager":1,"managers":1,"vault":1,"vaults":1,"kit":1,"kits":1,"record":1,"records":1,
+    "location":1,"locations":1,"drawer":1,"drawers":1,"safe":1,"safes":1,"box":1,"boxes":1,
+    "file":1,"files":1,"note":1,"notes":1,"page":1,"pages":1,"resets":1,"hint":1,"hints":1,
+    "journal":1,"log":1,"index":1,"app":1,"apps":1,"paper":1,"slip":1,"slips":1,"guide":1,
+    "map":1,"entry":1,"entries":1,"column":1,"columns":1,"field":1,"fields":1,"only":1,
+    "required":1,"lives":1,"live":1,"here":1,"there":1,"above":1,"below":1,"protection":1,
+    "to":1,"for":1,"of":1,"from":1,"or":1,"and":1,"if":1,"when":1,"where":1,"that":1,
+    "this":1,"it":1,"is":1,"are":1,"was":1,"be":1,"has":1,"have":1,"can":1,"will":1,
+    "should":1,"must":1,"may":1,"so":1,"but":1,"as":1,"into":1,"outside":1,"before":1,
+    "after":1,"until":1,"without":1,"instead":1,"itself":1,"themselves":1,"too":1,"also":1,
+    "yet":1,"still":1,"first":1,"later":1,"then":1,"check":1,"recovery":1,"backup":1,
+    "pin":1,"pins":1,"code":1,"codes":1,"key":1,"keys":1,"phrase":1,"phrases":1,"export":1,
+    "exports":1,"csv":1,"import":1,"line":1,"lines":1,"item":1,"items":1,"detail":1,"details":1,
+    "info":1,"information":1,"access":1,"login":1,"logins":1,"account":1,"accounts":1,
+    "service":1,"services":1,"site":1,"sites":1,"letter":1,"letters":1,"section":1,"tab":1,
+    "cabinet":1,"locker":1,"wallet":1,"purse":1,"desk":1,"closet":1,"home":1,"office":1,
+    "kitchen":1,"bedroom":1,"garage":1,"family":1,"helper":1,"spouse":1,"executor":1,
+    "daughter":1,"son":1,"wife":1,"husband":1,"brother":1,"sister":1,"lawyer":1,"attorney":1,
+    "bank":1,"email":1,"phone":1,"device":1,"computer":1,"laptop":1,"ipad":1,"iphone":1,
+    "mac":1,"windows":1,"chrome":1,"safari":1,"edge":1,"firefox":1,"apple":1,"google":1,
+    "microsoft":1,"1password":1,"bitwarden":1,"lastpass":1,"dashlane":1,"keepass":1,
+    "nordpass":1,"proton":1,"booklet":1,"diary":1,"ledger":1,"pad":1
+  });
+
+  function isValidEmailToken(tok){
+    return /^[A-Za-z0-9._%*+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(tok);
+  }
+  function isUrlOrDomainToken(tok){
+    if (/^https?:\/\//i.test(tok) || /^www\./i.test(tok)) return true;
+    if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/i.test(tok) && !/[!@#$%^&*+=~?]/.test(tok)) return true;
+    return false;
+  }
+  function isPasswordShapedToken(rawTok){
+    var tok = String(rawTok || "").replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
+    if (/^[A-Za-z0-9_-]{1,16}[:=]/.test(tok)) {
+      tok = tok.replace(/^[A-Za-z0-9_-]{1,16}[:=]/, "");
+    }
+    if (tok.length < 8) return false;
+    if (isValidEmailToken(tok) || isUrlOrDomainToken(tok)) return false;
+    if (/^\$?[\d,]+(?:\.\d{1,2})?(?:\/[a-z]+)?$/i.test(tok)) return false;
+    var hasLo = /[a-z]/.test(tok);
+    var hasUp = /[A-Z]/.test(tok);
+    var hasDi = /\d/.test(tok);
+    var hasStrongSy = /[!@#$%^&*+=~?<>\\/|]/.test(tok);
+    if (hasLo && hasUp && hasDi && hasStrongSy) return true;
+    if (tok.length >= 10 && (hasLo || hasUp) && hasDi && hasStrongSy) return true;
     return false;
   }
 
+  function detectSecretsInValue(val, fieldClass){
+    var s = String(val || "").trim();
+    if (!s) return [];
+    var hits = [];
+    var seen = {};
+    function add(cat, detail){
+      if (seen[cat]) return;
+      seen[cat] = true;
+      hits.push({ cat: cat, detail: detail });
+    }
+
+    /* 1. SSN */
+    if (/(?:^|[^\d])\d{3}-\d{2}-\d{4}(?:$|[^\d])/.test(s) ||
+        /(?:^|[\s,;(])(?:ssn|social\s*security(?:\s*(?:no|num|number|#))?)\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)\d{3}[\s-]?\d{2}[\s-]?\d{4}(?:$|[^\d])/i.test(s)) {
+      add("SSN", "looks like a Social Security number (SSN)");
+    }
+
+    /* 2. Full card number (13-19 digits, optional single space or hyphen grouping) */
+    var cardMatch = s.match(/(?:^|[^\d])(\d(?:[ -]?\d){12,18})(?:$|[^\d])/);
+    if (cardMatch) {
+      var cardDigits = cardMatch[1].replace(/\D/g, "");
+      if (cardDigits.length >= 13 && cardDigits.length <= 19) {
+        add("full card number", "looks like a full " + cardDigits.length + "-digit card number");
+      }
+    }
+
+    /* 3. CVV / CVC / card security code */
+    if (/(?:^|[\s,;(])(?:cvv2?|cvc2?|cid|card\s*(?:security\s*)?code|security\s*code)\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)\d{3,4}(?=$|[\s,;.)\]])/i.test(s)) {
+      add("CVV / CVC", "looks like a card security code (CVV/CVC)");
+    }
+
+    /* 4. PIN */
+    var pinRe = /(?:^|[\s,;(])(?:pin(?:[\s_-]?code|[\s_-]?no|[\s_-]?num(?:ber)?)?|atm[\s_-]?pin|sim[\s_-]?pin|account[\s_-]?pin)\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)([A-Za-z0-9-]{3,})(?=$|[\s,;.)\]])/gi;
+    var pm;
+    while ((pm = pinRe.exec(s)) !== null) {
+      if (pm[1].replace(/\D/g, "").length >= 3) {
+        add("PIN", "looks like a PIN number");
+        break;
+      }
+    }
+    if (!seen["PIN"] && /(?:^|[\s,;(])\d{4,12}\s*(?:is\s+(?:the\s+|my\s+)?)?pin(?=$|[\s,;.)\]])/i.test(s)) {
+      add("PIN", "looks like a PIN number");
+    }
+
+    /* 5. OTP / TOTP / Authenticator secret */
+    if (/otpauth:\/\//i.test(s) ||
+        /(?:^|[\s,;(])(?:t?otp|2fa|mfa|authenticator|auth)\s*(?:secret|key|seed|token)\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)[A-Za-z0-9+\/_=-]{4,}/i.test(s)) {
+      add("OTP / TOTP", "looks like an OTP/TOTP authenticator secret");
+    } else {
+      var b32Re = /(?:^|[\s,;(:=])([A-Z2-7]{16,}=*|[A-Z2-7]{10,}={2,})(?=$|[\s,;.)\]])/g;
+      var bm;
+      while ((bm = b32Re.exec(s)) !== null) {
+        if (/[2-7=]/.test(bm[1])) {
+          add("OTP / TOTP", "looks like a TOTP secret key");
+          break;
+        }
+      }
+    }
+
+    /* 6. Recovery code / recovery key / backup code / access key value */
+    var recCodeRe = /(?:^|[\s,;(])(?:recovery|backup|reset|access|emergency|2fa|mfa|verification)\s*(?:code|codes|key|keys)\s*(?:(?:is|are)\s*([:=#])?\s*|([:=#])\s*|\s+)([A-Za-z0-9-]{4,})(?=$|[\s,;.)\]])/gi;
+    var rm;
+    while ((rm = recCodeRe.exec(s)) !== null) {
+      var delim = rm[1] || rm[2] || "";
+      var cand = rm[3] || "";
+      var candLow = cand.toLowerCase();
+      var looksCode = /\d/.test(cand) || /^[A-Z0-9]{2,}(?:-[A-Z0-9]{2,}){1,}$/.test(cand) || (!!delim && !SAFE_AFTER_PASS_BARE[candLow]);
+      if (looksCode) {
+        add("recovery code / key", "looks like a recovery or backup code");
+        break;
+      }
+    }
+    if (!seen["recovery code / key"]) {
+      var segRe = /(?:^|[\s,;(:=])([A-Z0-9]{3,}-[A-Z0-9]{3,}-[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*)(?=$|[\s,;.)\]])/g;
+      var sm;
+      while ((sm = segRe.exec(s)) !== null) {
+        var seg = sm[1];
+        if (/[A-Z]/.test(seg) && /\d/.test(seg) && !/^1-8(?:00|88|77|66|55|44|33)-/i.test(seg)) {
+          add("recovery code / key", "looks like a recovery or access key code");
+          break;
+        }
+      }
+    }
+
+    /* 7. Secret / private key / seed phrase / security answer */
+    if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(s)) {
+      add("private key", "looks like a private key block");
+    }
+    var secKwRe = /(?:^|[\s,;(])(?:secret(?:\s*key)?|private\s*key|auth\s*token|api\s*key|master\s*key)\s*(?:(is)\s*([:=#])?\s*|([:=#])\s*)(\S+)/gi;
+    var skm;
+    while ((skm = secKwRe.exec(s)) !== null) {
+      var skTok = skm[4].replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
+      if (skm[2] || skm[3] || !SAFE_AFTER_PASS_IS[skTok.toLowerCase()]) {
+        add("secret / key", "looks like a secret key or token");
+        break;
+      }
+    }
+    if (/(?:^|[\s,;(])(?:seed\s*phrase|recovery\s*phrase|mnemonic)\s*(?:is\s*[:=#]?\s*|[:=#]\s*)\S+/i.test(s)) {
+      add("seed phrase", "looks like a wallet seed or recovery phrase");
+    }
+    if (/(?:^|[\s,;(])security\s*(?:question\s*)?answer\s*\d*\s*(?:is\s*[:=#]?\s*|[:=#]\s*)\S+/i.test(s)) {
+      add("security answer", "looks like a security-question answer");
+    }
+
+    /* 8. Password / passcode / passphrase / pw / pwd */
+    var pwAssignRe = /(?:^|[\s,;(])(password|passwd|passcode|passphrase|pwd|pw|pass)\s*[:=]\s*(\S+)/gi;
+    var pam;
+    while ((pam = pwAssignRe.exec(s)) !== null) {
+      var kw = pam[1].toLowerCase();
+      var valTok = pam[2].replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
+      var valLow = valTok.toLowerCase();
+      if (valTok && valLow !== "none" && valLow !== "n/a" && valLow !== "unknown") {
+        add(kw === "passcode" ? "passcode" : "password", "looks like a " + (kw === "passcode" ? "passcode" : "password"));
+        break;
+      }
+    }
+    if (!seen["password"] && !seen["passcode"]) {
+      var pwIsRe = /(?:^|[\s,;(])(password|passwd|passcode|passphrase|pwd|pw)\s+(?:is|are|was)(?:\s*[:=]\s*|\s+)(\S+)/gi;
+      var pim;
+      while ((pim = pwIsRe.exec(s)) !== null) {
+        var kw2 = pim[1].toLowerCase();
+        var nextTok = pim[2].replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
+        var nextLow = nextTok.toLowerCase();
+        if (nextTok && !SAFE_AFTER_PASS_IS[nextLow]) {
+          add(kw2 === "passcode" ? "passcode" : "password", "looks like a " + (kw2 === "passcode" ? "passcode" : "password"));
+          break;
+        }
+      }
+    }
+    if (!seen["password"] && !seen["passcode"]) {
+      var pwBareRe = /(?:^|[\s,;(])(password|passwd|passcode|passphrase|pwd|pw)\s+(\S+)/gi;
+      var pbm;
+      while ((pbm = pwBareRe.exec(s)) !== null) {
+        var kw3 = pbm[1].toLowerCase();
+        var bareTok = pbm[2].replace(/^["'(\[]+/, "").replace(/[,;.:)\]]+$/, "");
+        var bareLow = bareTok.toLowerCase();
+        if (bareTok && !SAFE_AFTER_PASS_BARE[bareLow]) {
+          add(kw3 === "passcode" ? "passcode" : "password", "looks like a " + (kw3 === "passcode" ? "passcode" : "password"));
+          break;
+        }
+      }
+    }
+    if (!seen["password"] && !seen["passcode"]) {
+      var tokens = s.split(/\s+/);
+      for (var ti = 0; ti < tokens.length; ti++) {
+        if (isPasswordShapedToken(tokens[ti])) {
+          add("password", "contains a password-shaped token");
+          break;
+        }
+      }
+    }
+
+    /* 9. Last-4 field strict length / full-number limits */
+    if (fieldClass === "last4-recovery" || fieldClass === "last4-paidby") {
+      var numCheckStr = (fieldClass === "last4-recovery")
+        ? s.replace(/[A-Za-z0-9._%*+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, " ")
+        : s;
+
+      if (fieldClass === "last4-recovery" &&
+          /(?:^|[^\d])(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?:$|[^\d])/.test(numCheckStr)) {
+        add("full phone number (last 4 only)", "this field is labelled last 4 only — enter only the last 4 digits, not a full phone number");
+      }
+
+      if (!seen["full card number"] && !seen["full phone number (last 4 only)"]) {
+        var runRe = /(?:^|[^\d])(\d+(?:[ -]\d+)*)(?:$|[^\d])/g;
+        var nm;
+        while ((nm = runRe.exec(numCheckStr)) !== null) {
+          var digCount = nm[1].replace(/\D/g, "").length;
+          if (digCount > 4) {
+            add("number longer than last 4", "contains " + digCount + " digits — this field is labelled last 4 only");
+            break;
+          }
+        }
+      }
+    }
+
+    return hits;
+  }
+
+  function looksLikeSecretText(val){
+    return detectSecretsInValue(val, "general").length > 0;
+  }
+
   var SECRET_WARN_MSG = "Keep passwords and full numbers out of this map. Write only WHERE the password lives (for example: \"Blue password book, letter G\" or \"1Password kit in safe\").";
+
+  function fieldActionHint(fieldClass){
+    if (fieldClass === "location") {
+      return "write only WHERE the password lives (for example: \"Blue password book, letter G\" or \"1Password kit in safe\"), never the secret itself.";
+    }
+    if (fieldClass === "last4-recovery") {
+      return "enter only a recovery email or the last 4 digits — never a PIN, full phone number, full card number, or secret code.";
+    }
+    if (fieldClass === "last4-paidby") {
+      return "enter only the card or bank name and last 4 digits (for example: \"Chase Visa ending 3042\") — never a full card/account number, CVV, or PIN.";
+    }
+    return "keep real passwords, PINs, recovery codes, OTP/TOTP keys, CVVs, SSNs, and full card numbers out of this map.";
+  }
+
+  function fieldGuidanceText(fieldClass, cats){
+    if (fieldClass !== "general") {
+      return "Blocked (" + cats + "): " + fieldActionHint(fieldClass);
+    }
+    return "Heads up (" + cats + "): " + fieldActionHint(fieldClass);
+  }
+
+  /* Shared form guard: live inline alerts + strict-refuse vs warn-and-confirm on Save */
+  function wireFormSecretGuard(fields, bannerSel, onProceedSave){
+    function evaluateAll(){
+      var blocked = [];
+      var warnings = [];
+      fields.forEach(function(f){
+        var inp = $(f.sel);
+        var wrn = $(f.warnSel);
+        if (!inp) return;
+        var hits = detectSecretsInValue(inp.value, f.fieldClass);
+        var isStrict = f.fieldClass !== "general";
+        var cats = hits.map(function(h){ return h.cat; }).join(", ");
+        if (hits.length) {
+          if (wrn) {
+            wrn.textContent = fieldGuidanceText(f.fieldClass, cats);
+            wrn.className = "secret-warn" + (isStrict ? "" : " secret-caution");
+            wrn.setAttribute("role", "alert");
+            wrn.hidden = false;
+          }
+          if (isStrict) {
+            inp.setAttribute("aria-invalid", "true");
+            inp.classList.remove("dl-warn-fld");
+            blocked.push({ field: f, inp: inp, hits: hits, cats: cats });
+          } else {
+            inp.removeAttribute("aria-invalid");
+            inp.classList.add("dl-warn-fld");
+            warnings.push({ field: f, inp: inp, hits: hits, cats: cats });
+          }
+        } else {
+          if (wrn) {
+            wrn.hidden = true;
+            wrn.removeAttribute("role");
+          }
+          inp.removeAttribute("aria-invalid");
+          inp.classList.remove("dl-warn-fld");
+        }
+      });
+      return { blocked: blocked, warnings: warnings };
+    }
+
+    function renderBanner(res, scrollInto){
+      var box = $(bannerSel);
+      if (!box) return;
+      if (!res.blocked.length && !res.warnings.length) {
+        box.innerHTML = "";
+        box.hidden = true;
+        return;
+      }
+      var h = "";
+      if (res.blocked.length) {
+        h += '<div class="guard-box" role="alert">' +
+          '<h3>Not saved &mdash; remove sensitive value' + (res.blocked.length === 1 ? '' : 's') + ' first</h3>' +
+          '<p class="guard-sub">These fields accept only locations or last-4 hints so secrets cannot land on your printed Account Map or backup:</p>' +
+          '<ul>' +
+            res.blocked.map(function(item){
+              return '<li><b>' + esc(item.field.label) + ':</b> detected <b>' + esc(item.cats) + '</b> &mdash; ' + esc(fieldActionHint(item.field.fieldClass)) + '</li>';
+            }).join("") +
+          '</ul>';
+        if (res.warnings.length) {
+          h += '<p class="guard-sub" style="margin-bottom:4px"><b>Also flagged (review before saving):</b></p><ul>' +
+            res.warnings.map(function(item){
+              return '<li><b>' + esc(item.field.label) + ':</b> detected <b>' + esc(item.cats) + '</b></li>';
+            }).join("") +
+          '</ul>';
+        }
+        h += '<div class="row">' +
+            '<button type="button" class="btn sm pri" id="dlGuardJumpBtn">Go to blocked field</button>' +
+          '</div></div>';
+      } else {
+        h += '<div class="guard-box guard-confirm" role="alert">' +
+          '<h3>Hold on &mdash; possible sensitive text detected</h3>' +
+          '<p class="guard-sub">Our safety check spotted text that looks like a sensitive value (password, passcode, PIN, OTP/TOTP, recovery code, CVV, SSN, or full card number):</p>' +
+          '<ul>' +
+            res.warnings.map(function(item){
+              return '<li><b>' + esc(item.field.label) + ':</b> detected <b>' + esc(item.cats) + '</b></li>';
+            }).join("") +
+          '</ul>' +
+          '<p class="guard-sub">This app is an account map, not a password vault. Values saved here stay on this device and appear in backup files (and some print on the paper Account Map). Edit to remove any real secret, or confirm below if this is only a harmless hint.</p>' +
+          '<div class="row">' +
+            '<button type="button" class="btn pri" id="dlGuardEditBtn">Go back and edit</button>' +
+            '<button type="button" class="btn warm" id="dlGuardConfirmBtn">Save anyway (no real secret here)</button>' +
+          '</div></div>';
+      }
+      box.innerHTML = h;
+      box.hidden = false;
+
+      var jumpBtn = $("#dlGuardJumpBtn");
+      if (jumpBtn && res.blocked.length) {
+        jumpBtn.addEventListener("click", function(){
+          res.blocked[0].inp.focus();
+          try { res.blocked[0].inp.scrollIntoView({ behavior:"smooth", block:"center" }); } catch (e) {}
+        });
+      }
+      var editBtn = $("#dlGuardEditBtn");
+      if (editBtn && res.warnings.length) {
+        editBtn.addEventListener("click", function(){
+          res.warnings[0].inp.focus();
+          try { res.warnings[0].inp.scrollIntoView({ behavior:"smooth", block:"center" }); } catch (e) {}
+        });
+      }
+      var confirmBtn = $("#dlGuardConfirmBtn");
+      if (confirmBtn) {
+        confirmBtn.addEventListener("click", function(){
+          var recheck = evaluateAll();
+          if (recheck.blocked.length) {
+            renderBanner(recheck, true);
+            return;
+          }
+          onProceedSave();
+        });
+      }
+      if (scrollInto) {
+        try { box.scrollIntoView({ behavior:"auto", block:"nearest" }); } catch (e) {}
+      }
+    }
+
+    fields.forEach(function(f){
+      var inp = $(f.sel);
+      if (!inp) return;
+      inp.addEventListener("input", function(){
+        var res = evaluateAll();
+        var box = $(bannerSel);
+        if (box && !box.hidden) renderBanner(res, false);
+      });
+    });
+
+    return {
+      trySave: function(){
+        var res = evaluateAll();
+        if (!res.blocked.length && !res.warnings.length) {
+          onProceedSave();
+          return true;
+        }
+        renderBanner(res, true);
+        return false;
+      }
+    };
+  }
 
   /* ========================================================================
      SAMPLE DATA: FICTIONAL COUPLE — ARTHUR & MARGARET HOLLIS (25 ACCOUNTS, 10 SUBS)
@@ -2707,34 +3139,40 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     var cov = D().cover || {};
     var ro = isSample();
     var body = (ro ? '<div class="banner-warn">Viewing sample household cover note (read-only). Tap <b>' + esc(sampleButtonLabel()) + '</b> on Home to enter your own cover note.</div>' : '') +
-      '<label class="fld"><span>Household or owner name(s)</span><input type="text" id="mCovHouse" value="' + esc(cov.household || "") + '" placeholder="e.g., Robert &amp; Elena Morales"' + (ro ? ' readonly' : '') + '></label>' +
+      '<label class="fld"><span>Household or owner name(s)</span><input type="text" id="mCovHouse" value="' + esc(cov.household || "") + '" placeholder="e.g., Robert &amp; Elena Morales"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mCovHouseWarn" hidden></em></label>' +
       '<label class="fld"><span>Where your master password book or password-manager kit lives (never the password itself)</span><textarea id="mCovPass" placeholder="e.g., Blue A\u2013Z notebook in locked desk drawer; 1Password kit in fireproof safe"' + (ro ? ' readonly' : '') + '>' + esc(cov.passwordHome || "") + '</textarea><em class="secret-warn" id="mCovWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em></label>' +
-      '<label class="fld"><span>Trusted family helper or executor</span><input type="text" id="mCovHelper" value="' + esc(cov.helper || "") + '" placeholder="e.g., David (son) \u2014 knows safe location"' + (ro ? ' readonly' : '') + '></label>' +
-      '<label class="fld"><span>Last reviewed date</span><input type="date" id="mCovDate" value="' + esc(cov.lastReviewed || "") + '"' + (ro ? ' readonly' : '') + '></label>';
+      '<label class="fld"><span>Trusted family helper or executor</span><input type="text" id="mCovHelper" value="' + esc(cov.helper || "") + '" placeholder="e.g., David (son) \u2014 knows safe location"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mCovHelperWarn" hidden></em></label>' +
+      '<label class="fld"><span>Last reviewed date</span><input type="date" id="mCovDate" value="' + esc(cov.lastReviewed || "") + '"' + (ro ? ' readonly' : '') + '></label>' +
+      '<div id="dlGuardBanner" hidden></div>';
     var foot = ro
       ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
       : '<button type="button" class="btn" data-act="close-modal">Cancel</button><button type="button" class="btn pri" id="mSaveCover">Save cover note</button>';
     openModalHTML(ro ? "Sample cover note" : "Edit household cover note", body, foot);
 
-    var passIn = $("#mCovPass"), warnEl = $("#mCovWarn");
-    if (passIn && warnEl) {
-      passIn.addEventListener("input", function(){ warnEl.hidden = !looksLikeSecretText(passIn.value); });
-      warnEl.hidden = !looksLikeSecretText(passIn.value);
-    }
-    var saveBtn = $("#mSaveCover");
-    if (saveBtn) saveBtn.addEventListener("click", function(){
-      st.user.cover = {
-        household: ($("#mCovHouse").value || "").trim(),
-        passwordHome: ($("#mCovPass").value || "").trim(),
-        helper: ($("#mCovHelper").value || "").trim(),
-        lastReviewed: ($("#mCovDate").value || "").trim()
+    if (!ro) {
+      var commitCover = function(){
+        st.user.cover = {
+          household: ($("#mCovHouse").value || "").trim(),
+          passwordHome: ($("#mCovPass").value || "").trim(),
+          helper: ($("#mCovHelper").value || "").trim(),
+          lastReviewed: ($("#mCovDate").value || "").trim()
+        };
+        st.visitedUser = true;
+        saveState();
+        closeModal();
+        renderCurrent();
+        showToast("Cover note saved on this device.");
       };
-      st.visitedUser = true;
-      saveState();
-      closeModal();
-      renderCurrent();
-      showToast("Cover note saved on this device.");
-    });
+      var covGuard = wireFormSecretGuard([
+        { sel:"#mCovHouse",  warnSel:"#mCovHouseWarn",  label:"Household or owner name(s)", fieldClass:"general" },
+        { sel:"#mCovPass",   warnSel:"#mCovWarn",       label:"Where your master password book or password-manager kit lives", fieldClass:"location" },
+        { sel:"#mCovHelper", warnSel:"#mCovHelperWarn", label:"Trusted family helper or executor", fieldClass:"general" }
+      ], "#dlGuardBanner", commitCover);
+      var saveBtn = $("#mSaveCover");
+      if (saveBtn) saveBtn.addEventListener("click", function(){
+        covGuard.trySave();
+      });
+    }
   }
 
   /* Account Add / Edit / Detail Modal */
@@ -2750,25 +3188,25 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
 
     var body = (ro ? '<div class="banner-warn">Viewing a sample account (read-only). Your own entries stay separate from the sample.</div>' : '') +
       '<div class="two">' +
-        '<label class="fld"><span>Account or service name *</span><input type="text" id="mAcName" value="' + esc(a.name) + '" placeholder="e.g., Gmail \u2014 Primary Email"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Account or service name *</span><input type="text" id="mAcName" value="' + esc(a.name) + '" placeholder="e.g., Gmail \u2014 Primary Email"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAcNameWarn" hidden></em></label>' +
         '<label class="fld"><span>Category</span><select id="mAcCat"' + (ro ? ' disabled' : '') + '>' +
           CATEGORIES.map(function(c){ return '<option value="' + c.key + '"' + (a.cat === c.key ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join("") +
         '</select></label>' +
       '</div>' +
       '<div class="two">' +
-        '<label class="fld"><span>Website or app</span><input type="text" id="mAcSite" value="' + esc(a.site) + '" placeholder="e.g., mail.google.com"' + (ro ? ' readonly' : '') + '></label>' +
-        '<label class="fld"><span>Account owner</span><input type="text" id="mAcOwner" value="' + esc(a.owner) + '" placeholder="e.g., Arthur, Margaret, or Joint"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Website or app</span><input type="text" id="mAcSite" value="' + esc(a.site) + '" placeholder="e.g., mail.google.com"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAcSiteWarn" hidden></em></label>' +
+        '<label class="fld"><span>Account owner</span><input type="text" id="mAcOwner" value="' + esc(a.owner) + '" placeholder="e.g., Arthur, Margaret, or Joint"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAcOwnerWarn" hidden></em></label>' +
       '</div>' +
       '<div class="two">' +
-        '<label class="fld"><span>Username or email hint</span><input type="text" id="mAcUser" value="' + esc(a.userHint) + '" placeholder="e.g., name***@gmail.com"' + (ro ? ' readonly' : '') + '></label>' +
-        '<label class="fld"><span>Recovery email or phone (last 4 only)</span><input type="text" id="mAcRec" value="' + esc(a.recovery) + '" placeholder="e.g., Phone ending 4821"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Username or email hint</span><input type="text" id="mAcUser" value="' + esc(a.userHint) + '" placeholder="e.g., name***@gmail.com"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAcUserWarn" hidden></em></label>' +
+        '<label class="fld"><span>Recovery email or phone (last 4 only)</span><input type="text" id="mAcRec" value="' + esc(a.recovery) + '" placeholder="e.g., Phone ending 4821"' + (ro ? ' readonly' : '') + '><em class="secret-warn" id="mAcRecWarn" hidden></em></label>' +
       '</div>' +
       '<label class="fld"><span>Where the password record lives (write the PLACE, never the password)</span>' +
         '<input type="text" id="mAcPassWhere" value="' + esc(a.passWhere) + '" placeholder="e.g., Blue A\u2013Z password book (letter G) or 1Password safe kit"' + (ro ? ' readonly' : '') + '>' +
         '<em class="secret-warn" id="mAcPassWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em>' +
       '</label>' +
       '<div class="two">' +
-        '<label class="fld"><span>Two-step sign-in (2FA) device</span><input type="text" id="mAc2fa" value="' + esc(a.twofa) + '" placeholder="e.g., Text to iPhone ending 4821"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Two-step sign-in (2FA) device</span><input type="text" id="mAc2fa" value="' + esc(a.twofa) + '" placeholder="e.g., Text to iPhone ending 4821"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAc2faWarn" hidden></em></label>' +
         '<label class="fld"><span>What should happen after death</span><select id="mAcWish"' + (ro ? ' disabled' : '') + '>' +
           WISHES.map(function(w){ return '<option value="' + esc(w) + '"' + ((a.wish || "Undecided") === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join("") +
         '</select></label>' +
@@ -2783,11 +3221,12 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
           CLOSURE_STATUS.map(function(s){ return '<option value="' + s.key + '"' + ((a.status || "open") === s.key ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join("") +
         '</select></label>' +
       '</div>' +
-      '<label class="fld"><span>Named legacy contact or hand-off note</span><input type="text" id="mAcLegContact" value="' + esc(a.legacyContact) + '" placeholder="e.g., Clara Hollis (Google Inactive Account Manager)"' + (ro ? ' readonly' : '') + '></label>' +
+      '<label class="fld"><span>Named legacy contact or hand-off note</span><input type="text" id="mAcLegContact" value="' + esc(a.legacyContact) + '" placeholder="e.g., Clara Hollis (Google Inactive Account Manager)"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mAcLegContactWarn" hidden></em></label>' +
       '<label class="fld"><span>Extra notes for family (never passwords or full account numbers)</span>' +
         '<textarea id="mAcNotes" placeholder="e.g., Keep open 60 days for bank alerts; paper statements in filing cabinet"' + (ro ? ' readonly' : '') + '>' + esc(a.notes) + '</textarea>' +
-        '<em class="secret-warn" id="mAcNotesWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em>' +
-      '</label>';
+        '<em class="secret-warn secret-caution" id="mAcNotesWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em>' +
+      '</label>' +
+      '<div id="dlGuardBanner" hidden></div>';
 
     var foot = ro
       ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
@@ -2797,48 +3236,56 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
 
     openModalHTML(ro ? (a.name || "Account details") : (existing ? "Edit account details" : "Add an online account"), body, foot);
 
-    /* Real-time password-typing guard */
-    [["#mAcPassWhere","#mAcPassWarn"],["#mAcNotes","#mAcNotesWarn"]].forEach(function(pair){
-      var inp = $(pair[0]), wrn = $(pair[1]);
-      if (inp && wrn) {
-        var chk = function(){ wrn.hidden = !looksLikeSecretText(inp.value); };
-        inp.addEventListener("input", chk);
-        chk();
-      }
-    });
-
-    var saveBtn = $("#mSaveAcct");
-    if (saveBtn) saveBtn.addEventListener("click", function(){
-      var nm = ($("#mAcName").value || "").trim();
-      if (!nm) { $("#mAcName").focus(); showToast("Please enter an account or service name."); return; }
-      var rec = {
-        id: existing ? existing.id : uid("ac"),
-        name: nm,
-        site: ($("#mAcSite").value || "").trim(),
-        cat: $("#mAcCat").value || "email",
-        owner: ($("#mAcOwner").value || "").trim(),
-        userHint: ($("#mAcUser").value || "").trim(),
-        passWhere: ($("#mAcPassWhere").value || "").trim(),
-        recovery: ($("#mAcRec").value || "").trim(),
-        twofa: ($("#mAc2fa").value || "").trim(),
-        wish: $("#mAcWish").value || "Undecided",
-        legacyTool: $("#mAcLegTool").value || "Not yet set up",
-        legacyContact: ($("#mAcLegContact").value || "").trim(),
-        status: $("#mAcStatus").value || "open",
-        notes: ($("#mAcNotes").value || "").trim()
+    if (!ro) {
+      var commitAccount = function(){
+        var nm = ($("#mAcName").value || "").trim();
+        if (!nm) { $("#mAcName").focus(); showToast("Please enter an account or service name."); return; }
+        var rec = {
+          id: existing ? existing.id : uid("ac"),
+          name: nm,
+          site: ($("#mAcSite").value || "").trim(),
+          cat: $("#mAcCat").value || "email",
+          owner: ($("#mAcOwner").value || "").trim(),
+          userHint: ($("#mAcUser").value || "").trim(),
+          passWhere: ($("#mAcPassWhere").value || "").trim(),
+          recovery: ($("#mAcRec").value || "").trim(),
+          twofa: ($("#mAc2fa").value || "").trim(),
+          wish: $("#mAcWish").value || "Undecided",
+          legacyTool: $("#mAcLegTool").value || "Not yet set up",
+          legacyContact: ($("#mAcLegContact").value || "").trim(),
+          status: $("#mAcStatus").value || "open",
+          notes: ($("#mAcNotes").value || "").trim()
+        };
+        if (existing) {
+          var idx = st.user.accounts.findIndex(function(x){ return x.id === existing.id; });
+          if (idx >= 0) st.user.accounts[idx] = rec;
+        } else {
+          st.user.accounts.unshift(rec);
+        }
+        st.visitedUser = true;
+        saveState();
+        closeModal();
+        renderCurrent();
+        showToast(existing ? "Account updated." : "Account added to your inventory.");
       };
-      if (existing) {
-        var idx = st.user.accounts.findIndex(function(x){ return x.id === existing.id; });
-        if (idx >= 0) st.user.accounts[idx] = rec;
-      } else {
-        st.user.accounts.unshift(rec);
-      }
-      st.visitedUser = true;
-      saveState();
-      closeModal();
-      renderCurrent();
-      showToast(existing ? "Account updated." : "Account added to your inventory.");
-    });
+      var acctGuard = wireFormSecretGuard([
+        { sel:"#mAcName",       warnSel:"#mAcNameWarn",       label:"Account or service name", fieldClass:"general" },
+        { sel:"#mAcSite",       warnSel:"#mAcSiteWarn",       label:"Website or app", fieldClass:"general" },
+        { sel:"#mAcOwner",      warnSel:"#mAcOwnerWarn",      label:"Account owner", fieldClass:"general" },
+        { sel:"#mAcUser",       warnSel:"#mAcUserWarn",       label:"Username or email hint", fieldClass:"general" },
+        { sel:"#mAcRec",        warnSel:"#mAcRecWarn",        label:"Recovery email or phone (last 4 only)", fieldClass:"last4-recovery" },
+        { sel:"#mAcPassWhere",  warnSel:"#mAcPassWarn",       label:"Where the password record lives", fieldClass:"location" },
+        { sel:"#mAc2fa",        warnSel:"#mAc2faWarn",        label:"Two-step sign-in (2FA) device", fieldClass:"general" },
+        { sel:"#mAcLegContact", warnSel:"#mAcLegContactWarn", label:"Named legacy contact or hand-off note", fieldClass:"general" },
+        { sel:"#mAcNotes",      warnSel:"#mAcNotesWarn",      label:"Extra notes for family", fieldClass:"general" }
+      ], "#dlGuardBanner", commitAccount);
+      var saveBtn = $("#mSaveAcct");
+      if (saveBtn) saveBtn.addEventListener("click", function(){
+        var nm = ($("#mAcName").value || "").trim();
+        if (!nm) { $("#mAcName").focus(); showToast("Please enter an account or service name."); return; }
+        acctGuard.trySave();
+      });
+    }
 
     var delBtn = $("#mDelAcct");
     if (delBtn && existing) delBtn.addEventListener("click", function(){
@@ -2869,17 +3316,17 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
 
     var body = (ro ? '<div class="banner-warn">Viewing a sample recurring charge (read-only). Figures are fictional sample examples.</div>' : '') +
       '<div class="two">' +
-        '<label class="fld"><span>Subscription or service name *</span><input type="text" id="mSubName" value="' + esc(s.name) + '" placeholder="e.g., Streaming TV or Auto Club"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Subscription or service name *</span><input type="text" id="mSubName" value="' + esc(s.name) + '" placeholder="e.g., Streaming TV or Auto Club"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mSubNameWarn" hidden></em></label>' +
         '<label class="fld"><span>Billing cycle</span><select id="mSubCycle"' + (ro ? ' disabled' : '') + '>' +
           SUB_CYCLES.map(function(c){ return '<option value="' + c.key + '"' + (s.cycle === c.key ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join("") +
         '</select></label>' +
       '</div>' +
       '<div class="two">' +
         '<label class="fld"><span>Amount ($)</span><input type="text" inputmode="decimal" id="mSubAmt" value="' + esc(amtDisplay) + '" placeholder="e.g., 14.99"' + (ro ? ' readonly' : '') + '></label>' +
-        '<label class="fld"><span>Paid by (card or bank, last 4 only)</span><input type="text" id="mSubPay" value="' + esc(s.payMethod) + '" placeholder="e.g., Visa ending 3042"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Paid by (card or bank, last 4 only)</span><input type="text" id="mSubPay" value="' + esc(s.payMethod) + '" placeholder="e.g., Visa ending 3042"' + (ro ? ' readonly' : '') + '><em class="secret-warn" id="mSubPayWarn" hidden></em></label>' +
       '</div>' +
       '<div class="two">' +
-        '<label class="fld"><span>Renewal date or timing</span><input type="text" id="mSubRen" value="' + esc(s.renewal) + '" placeholder="e.g., 15th of month or Every October"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Renewal date or timing</span><input type="text" id="mSubRen" value="' + esc(s.renewal) + '" placeholder="e.g., 15th of month or Every October"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mSubRenWarn" hidden></em></label>' +
         '<label class="fld"><span>What should happen</span><select id="mSubAct"' + (ro ? ' disabled' : '') + '>' +
           SUB_ACTIONS.map(function(a){ return '<option value="' + esc(a) + '"' + (s.action === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join("") +
         '</select></label>' +
@@ -2889,7 +3336,8 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '<option value="review"' + (s.status === "review" ? ' selected' : '') + '>Review now (check if still used)</option>' +
         '<option value="cancelled"' + (s.status === "cancelled" ? ' selected' : '') + '>Cancelled \u2713</option>' +
       '</select></label>' +
-      '<label class="fld"><span>How to cancel or update</span><textarea id="mSubHow" placeholder="e.g., Account settings > Membership, or call subscriber phone number"' + (ro ? ' readonly' : '') + '>' + esc(s.howToCancel) + '</textarea></label>';
+      '<label class="fld"><span>How to cancel or update</span><textarea id="mSubHow" placeholder="e.g., Account settings > Membership, or call subscriber phone number"' + (ro ? ' readonly' : '') + '>' + esc(s.howToCancel) + '</textarea><em class="secret-warn secret-caution" id="mSubHowWarn" hidden></em></label>' +
+      '<div id="dlGuardBanner" hidden></div>';
 
     var foot = ro
       ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
@@ -2899,33 +3347,46 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
 
     openModalHTML(ro ? (s.name || "Subscription details") : (existing ? "Edit recurring charge" : "Add a recurring charge"), body, foot);
 
-    var saveBtn = $("#mSaveSub");
-    if (saveBtn) saveBtn.addEventListener("click", function(){
-      var nm = ($("#mSubName").value || "").trim();
-      if (!nm) { $("#mSubName").focus(); showToast("Please enter a service name."); return; }
-      var rec = {
-        id: existing ? existing.id : uid("sb"),
-        name: nm,
-        amountCents: parseDollarsToCents($("#mSubAmt").value),
-        cycle: $("#mSubCycle").value || "monthly",
-        payMethod: ($("#mSubPay").value || "").trim(),
-        renewal: ($("#mSubRen").value || "").trim(),
-        action: $("#mSubAct").value || "Cancel after death",
-        status: $("#mSubStat").value || "active",
-        howToCancel: ($("#mSubHow").value || "").trim()
+    if (!ro) {
+      var commitSub = function(){
+        var nm = ($("#mSubName").value || "").trim();
+        if (!nm) { $("#mSubName").focus(); showToast("Please enter a service name."); return; }
+        var rec = {
+          id: existing ? existing.id : uid("sb"),
+          name: nm,
+          amountCents: parseDollarsToCents($("#mSubAmt").value),
+          cycle: $("#mSubCycle").value || "monthly",
+          payMethod: ($("#mSubPay").value || "").trim(),
+          renewal: ($("#mSubRen").value || "").trim(),
+          action: $("#mSubAct").value || "Cancel after death",
+          status: $("#mSubStat").value || "active",
+          howToCancel: ($("#mSubHow").value || "").trim()
+        };
+        if (existing) {
+          var idx = st.user.subscriptions.findIndex(function(x){ return x.id === existing.id; });
+          if (idx >= 0) st.user.subscriptions[idx] = rec;
+        } else {
+          st.user.subscriptions.unshift(rec);
+        }
+        st.visitedUser = true;
+        saveState();
+        closeModal();
+        renderCurrent();
+        showToast(existing ? "Recurring charge updated." : "Recurring charge added.");
       };
-      if (existing) {
-        var idx = st.user.subscriptions.findIndex(function(x){ return x.id === existing.id; });
-        if (idx >= 0) st.user.subscriptions[idx] = rec;
-      } else {
-        st.user.subscriptions.unshift(rec);
-      }
-      st.visitedUser = true;
-      saveState();
-      closeModal();
-      renderCurrent();
-      showToast(existing ? "Recurring charge updated." : "Recurring charge added.");
-    });
+      var subGuard = wireFormSecretGuard([
+        { sel:"#mSubName", warnSel:"#mSubNameWarn", label:"Subscription or service name", fieldClass:"general" },
+        { sel:"#mSubPay",  warnSel:"#mSubPayWarn",  label:"Paid by (card or bank, last 4 only)", fieldClass:"last4-paidby" },
+        { sel:"#mSubRen",  warnSel:"#mSubRenWarn",  label:"Renewal date or timing", fieldClass:"general" },
+        { sel:"#mSubHow",  warnSel:"#mSubHowWarn",  label:"How to cancel or update", fieldClass:"general" }
+      ], "#dlGuardBanner", commitSub);
+      var saveBtn = $("#mSaveSub");
+      if (saveBtn) saveBtn.addEventListener("click", function(){
+        var nm = ($("#mSubName").value || "").trim();
+        if (!nm) { $("#mSubName").focus(); showToast("Please enter a service name."); return; }
+        subGuard.trySave();
+      });
+    }
 
     var delBtn = $("#mDelSub");
     if (delBtn && existing) delBtn.addEventListener("click", function(){
@@ -3123,7 +3584,11 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       var name = g("name") || site.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0] || "Unnamed account";
       var userRaw = g("userHint");
       var userHint = impState.maskUser ? maskUsernameHint(userRaw) : userRaw;
-      var passWhere = g("passWhere") || impState.defaultWhere;
+      var passWhereRaw = g("passWhere");
+      if (passWhereRaw && detectSecretsInValue(passWhereRaw, "location").length) passWhereRaw = "";
+      var passWhere = passWhereRaw || impState.defaultWhere;
+      var recVal = g("recovery");
+      if (recVal && detectSecretsInValue(recVal, "last4-recovery").length) recVal = "";
       var cat = mapCategoryValue(g("cat"), name + " " + site);
       var wishRaw = g("wish");
       var wish = WISHES.indexOf(wishRaw) >= 0 ? wishRaw : (wishRaw ? wishRaw : "Close account");
@@ -3138,7 +3603,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         owner: g("owner"),
         userHint: userHint,
         passWhere: passWhere,
-        recovery: g("recovery"),
+        recovery: recVal,
         twofa: "",
         wish: wish,
         legacyTool: "Not yet set up",
@@ -3187,12 +3652,14 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '</div>' +
         '<label class="fld"><span>Default &ldquo;Where password record lives&rdquo; for rows without one</span>' +
           '<input type="text" id="dlImpDefWhere" value="' + esc(impState.defaultWhere) + '" placeholder="e.g., Saved in Chrome Passwords or Blue password book">' +
+          '<em class="secret-warn" id="dlImpDefWhereWarn" hidden></em>' +
         '</label>' +
         '<label class="chk" style="border-top:0;padding:4px 0"><input type="checkbox" id="dlImpMask"' + (impState.maskUser ? ' checked' : '') + '><span>Mask usernames into short hints (e.g., <code>arth***@gmail.com</code>) for extra paper privacy</span></label>';
 
       var selCount = impState.selected.filter(Boolean).length;
       body += '<p class="small" style="margin:10px 0 4px"><b>Step 2: Preview rows to import (' + selCount + ' of ' + impState.safeRows.length + ' selected)</b></p>' +
-        '<div class="prev-list" id="dlImpPreview"></div>';
+        '<div class="prev-list" id="dlImpPreview"></div>' +
+        '<div id="dlGuardBanner" hidden></div>';
 
       var foot = '<button type="button" class="btn" id="dlImpBack">Choose another file</button>' +
         '<button type="button" class="btn" data-act="close-modal">Cancel</button>' +
@@ -3250,7 +3717,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         }
       });
       $("#dlImpBack").addEventListener("click", renderStep1);
-      $("#dlImpCommit").addEventListener("click", function(){
+      var commitImport = function(){
         var added = [];
         impState.safeRows.forEach(function(row, idx){
           if (!impState.selected[idx]) return;
@@ -3276,6 +3743,12 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
           "Undo",
           undoLastImport
         );
+      };
+      var impGuard = wireFormSecretGuard([
+        { sel:"#dlImpDefWhere", warnSel:"#dlImpDefWhereWarn", label:"Default \"Where password record lives\"", fieldClass:"location" }
+      ], "#dlGuardBanner", commitImport);
+      $("#dlImpCommit").addEventListener("click", function(){
+        impGuard.trySave();
       });
     }
 

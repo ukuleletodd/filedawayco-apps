@@ -1,6 +1,6 @@
-/* FiledAwayCo Digital Life & Account Inventory offline cache (app123, 2026-12-06).
+/* FiledAwayCo Digital Life & Account Inventory offline cache (app167, 2026-12-06).
    Page: network first, cache fallback. Static assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa123-digital-life-account-inventory-v1',
+var C = 'faa167-digital-life-account-inventory-v1',
     F = [
       './',
       'index.html',
@@ -18,7 +18,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (k) {
-      return k.indexOf('faa123-digital-life-account-inventory-') === 0 && k !== C;
+      return (k.indexOf('faa123-digital-life-account-inventory-') === 0 || k.indexOf('faa167-digital-life-account-inventory-') === 0) && k !== C;
     }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
