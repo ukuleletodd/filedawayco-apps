@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style id="gd-arrival-css">
 /* ==========================================================================
-   FiledAwayCo app51 — Gig Driver Pay & Mileage
-   Arrival House System (DESIGN.md) + app48 Shared Header Geometry (--fa46-*)
+   FiledAwayCo app60 — Gig Driver Pay & Mileage
+   Arrival House System (DESIGN.md) + Shared Header Geometry (--fa46-*)
    Own Accent: Highway Mile-Marker Green (#3C5E14, OKLCH H=131.4 deg)
    Own Motif: Mechanical Odometer & Highway Mile-Marker
    Strict rules: overflow-x:clip only (never hidden on html/body); 0px corners;
@@ -34,7 +34,7 @@
   --ar-co-light: #9C5F0E;
   --ar-co-dark: #E2BE8C;
 
-  /* App51 own accent: Highway Mile-Marker Green (OKLCH H=131.4 deg, >=32.3 deg from every suite app) */
+  /* App60 own accent: Highway Mile-Marker Green (OKLCH H=131.4 deg, >=32.3 deg from every suite app) */
   --ar-niche-spot: #3C5E14;
   --gd-accent: #3C5E14;
   --gd-accent-deep: #2D480E;
@@ -297,9 +297,9 @@ nav.faa-nav::-webkit-scrollbar { display: none; }
 
 @media (min-width: 960px) {
   nav.faa-nav {
-    max-width: 1172px;
+    max-width: 1196px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 25px;
     gap: 8px;
   }
 }
@@ -357,6 +357,9 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
+.gd-tab-badge[hidden] {
+  display: none !important;
+}
 
 .fa47-swipe-cue {
   display: none;
@@ -379,19 +382,19 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
   display: flex;
 }
 
-/* ---------- Main Workspace Container ---------- */
+/* ---------- Main Workspace Container (padding parity with True Hourly: x25 phone, x110 desktop) ---------- */
 main#gdMain {
   width: 100%;
-  max-width: 1172px;
+  max-width: 1196px;
   margin: 0 auto;
-  padding: 12px 12px 44px;
+  padding: 12px 25px 44px;
   flex: 1 1 auto;
 }
 main#gdMain:focus { outline: none; }
 
 @media (min-width: 960px) {
   main#gdMain {
-    padding: 16px 24px 56px;
+    padding: 16px 25px 56px;
   }
 }
 
@@ -1002,7 +1005,23 @@ main#gdMain:focus { outline: none; }
   color: var(--ar-navy);
   font-variant-numeric: tabular-nums;
   margin-top: 2px;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 480px) {
+  .gd-three-up > div {
+    padding: 6px 5px;
+  }
+  .gd-three-up .k {
+    font-size: 0.65rem;
+  }
+  .gd-three-up .v {
+    font-size: clamp(0.74rem, 3.2vw, 0.82rem);
+    letter-spacing: -0.02em;
+  }
+}
+.gd-date-nw {
+  white-space: nowrap;
 }
 .gd-three-up .v.accent { color: var(--gd-accent); }
 .gd-three-up .v.warn { color: var(--warn-ink); }
@@ -1178,6 +1197,82 @@ table.gd-tbl tfoot td {
   font-weight: 400;
   color: var(--ar-muted);
   margin-top: 1px;
+}
+
+/* Per-period mileage breakdown (replaces hard-to-parse single line on mixed-rate logs) */
+.gd-bd-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ar-hairline);
+  background: var(--ar-sheet);
+  font-variant-numeric: tabular-nums;
+}
+.gd-bd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ar-rule-soft);
+  font-size: 0.8125rem;
+}
+.gd-bd-row:last-child { border-bottom: 0; }
+.gd-bd-row.tot {
+  background: var(--gd-tint);
+  border-top: 1.5px solid var(--ar-navy);
+  font-weight: 700;
+  color: var(--ar-navy);
+}
+.gd-bd-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.gd-bd-period {
+  font-weight: 700;
+  color: var(--ar-navy);
+}
+.gd-bd-rate {
+  font-size: 0.75rem;
+  color: var(--ar-muted);
+  overflow-wrap: break-word;
+}
+.gd-bd-rate.warn { color: var(--warn-ink); font-weight: 700; }
+.gd-bd-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.gd-bd-mi {
+  font-size: 0.78rem;
+  color: var(--ar-muted);
+}
+.gd-bd-amt {
+  font-weight: 700;
+  color: var(--gd-accent);
+  min-width: 64px;
+  text-align: right;
+}
+.gd-bd-row.tot .gd-bd-amt { color: var(--gd-accent); }
+.gd-trip-preview {
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--gd-tint-border);
+  background: var(--gd-tint);
+  color: var(--ar-navy);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.gd-trip-preview.warn {
+  border-color: var(--warn-bd);
+  background: var(--warn-bg);
+  color: var(--warn-ink);
 }
 
 /* ---------- Collapsible Details & FAQ ---------- */
@@ -1467,8 +1562,8 @@ details.gd-acc .gd-acc-body p {
     <nav class="faa-nav" id="gdTabs" role="tablist" aria-label="Gig Driver sections">
       <button type="button" role="tab" id="tab-shifts" data-tab="shifts" aria-controls="panel-shifts" aria-selected="true">Shifts</button>
       <button type="button" role="tab" id="tab-apps" data-tab="apps" aria-controls="panel-apps" aria-selected="false">Apps</button>
-      <button type="button" role="tab" id="tab-miles" data-tab="miles" aria-controls="panel-miles" aria-selected="false">Miles <span class="gd-tab-badge" id="badge-miles" hidden>0</span></button>
-      <button type="button" role="tab" id="tab-tax" data-tab="tax" aria-controls="panel-tax" aria-selected="false">Tax <span class="gd-tab-badge" id="badge-tax" hidden>0</span></button>
+      <button type="button" role="tab" id="tab-miles" data-tab="miles" aria-controls="panel-miles" aria-selected="false">Miles <span class="gd-tab-badge" id="badge-miles" hidden aria-hidden="true"></span></button>
+      <button type="button" role="tab" id="tab-tax" data-tab="tax" aria-controls="panel-tax" aria-selected="false">Tax <span class="gd-tab-badge" id="badge-tax" hidden aria-hidden="true"></span></button>
       <button type="button" role="tab" id="tab-help" data-tab="help" aria-controls="panel-help" aria-selected="false">Help</button>
     </nav>
     <span class="fa47-swipe-cue" aria-hidden="true">&#8250;</span>
@@ -1525,12 +1620,12 @@ details.gd-acc .gd-acc-body p {
               <div class="gd-field">
                 <label for="fBlock">Time block</label>
                 <select id="fBlock">
-                  <option value="Morning">Morning (5a–11a)</option>
-                  <option value="Lunch">Lunch (11a–2p)</option>
-                  <option value="Afternoon">Afternoon (2p–5p)</option>
-                  <option value="Dinner" selected>Dinner (5p–9p)</option>
-                  <option value="Late Night">Late Night (9p–5a)</option>
-                  <option value="All Day">All Day / Split</option>
+                  <option value="Morning">Morning</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Dinner" selected>Dinner</option>
+                  <option value="Late Night">Late Night</option>
+                  <option value="All Day">All Day</option>
                 </select>
               </div>
             </div>
@@ -1759,20 +1854,31 @@ details.gd-acc .gd-acc-body p {
     <section id="panel-miles" role="tabpanel" aria-labelledby="tab-miles" hidden>
       <div class="gd-kpi-grid three" id="gdMilesKpis"></div>
 
+      <div class="gd-card" id="gdMilesBreakdownCard" hidden></div>
+
       <div class="gd-card">
         <div class="gd-card-hd">
           <h2>Dated IRS standard mileage rates</h2>
           <span class="gd-pill accent">Looked up by trip date</span>
         </div>
         <p class="gd-cap" style="margin-bottom:8px">
-          Every trip's deduction uses the official IRS business rate for that trip's date — never one flat rate.
-          <strong>Jan–Jun 2026:</strong> 72.5¢/mi (IRS IR-2025-128) ·
-          <strong>Jul–Dec 2026:</strong> 76¢/mi (IRS Ann. 2026-11, IRB 2026-29) ·
+          Every trip's deduction uses the official IRS business rate for that trip's date (2020–2026 verified at irs.gov on Dec 5, 2026) — never one flat rate.
+          <strong>Jul–Dec 2026:</strong> 76¢/mi (IRS Announcement 2026-11, IRB 2026-29) ·
+          <strong>Jan–Jun 2026:</strong> 72.5¢/mi (IR-2025-128) ·
           <strong>2025:</strong> 70¢/mi (IR-2024-312) ·
+          <strong>2024:</strong> 67¢/mi (IR-2023-239) ·
+          <strong>2023:</strong> 65.5¢/mi (IR-2022-234) ·
+          <strong>Jul–Dec 2022:</strong> 62.5¢/mi (IR-2022-124) ·
+          <strong>Jan–Jun 2022:</strong> 58.5¢/mi (IR-2021-251) ·
+          <strong>2021:</strong> 56¢/mi (IR-2020-279) ·
+          <strong>2020:</strong> 57.5¢/mi (IR-2019-215).
+        </p>
+        <p class="gd-cap" style="margin-bottom:8px">
           <strong>2027:</strong> Not yet published by IRS as of Dec 5, 2026 (miles saved; $0 until official rate or your custom rate).
+          <strong>Before 2020 (outside verified table):</strong> Priced at <strong>your custom rate</strong> from Vehicle &amp; rate settings and never labelled as an IRS rate — check the IRS rate for that year at irs.gov.
         </p>
         <p class="gd-cap" style="margin-bottom:0">
-          <em>Note:</em> For IRS taxes, drivers generally choose either the standard mileage rate OR actual vehicle expenses (gas, maintenance, depreciation) — not both on the same miles. This app tracks gas for your cash true hourly pay and IRS mileage separately for your tax records. Not tax advice.
+          <em>Note:</em> For IRS taxes, drivers generally choose either the standard mileage rate OR actual vehicle expenses (gas, maintenance, depreciation) — not both on the same miles. This app tracks gas for your cash true hourly pay and mileage deductions separately for your tax records. Not tax advice.
         </p>
       </div>
 
@@ -1804,7 +1910,7 @@ details.gd-acc .gd-acc-body p {
               </select>
             </div>
             <div class="gd-field">
-              <label for="sCustomRate">Custom rate ($/mi, outside 2026 or own mode)</label>
+              <label for="sCustomRate">Your custom rate ($/mi — own mode or pre-2020 dates)</label>
               <input type="number" id="sCustomRate" step="0.005" min="0" max="5" inputmode="decimal">
             </div>
           </div>
@@ -1840,6 +1946,7 @@ details.gd-acc .gd-acc-body p {
               <input type="text" id="tPurpose" maxlength="100" placeholder="e.g. Pick up replacement phone mount &amp; delivery bags">
             </div>
           </div>
+          <div class="gd-trip-preview" id="gdTripRatePreview" aria-live="polite" hidden></div>
           <span class="gd-err" id="err-trip" role="alert" style="display:block;margin-bottom:6px"></span>
           <button type="button" class="gd-btn primary sm" id="gdAddTripBtn">Add trip to mileage log</button>
         </div>
@@ -1872,7 +1979,7 @@ details.gd-acc .gd-acc-body p {
                 <th>App / Purpose</th>
                 <th class="r">Odometer</th>
                 <th class="r">Miles (DH)</th>
-                <th>IRS Rate &amp; Year</th>
+                <th>Rate &amp; Source</th>
                 <th class="r">Deduction</th>
               </tr>
             </thead>
@@ -1969,7 +2076,7 @@ details.gd-acc .gd-acc-body p {
                 <th class="r">Cash Net</th>
                 <th class="r">True $/hr</th>
                 <th class="r">Miles</th>
-                <th class="r">IRS Ded.</th>
+                <th class="r" id="gdRollupDedTh">IRS Ded.</th>
                 <th class="r">Sch C Net</th>
                 <th class="r">Set-Aside</th>
               </tr>
@@ -2040,7 +2147,7 @@ details.gd-acc .gd-acc-body p {
           <p class="gd-cap"><strong>Gig Driver Pay &amp; Mileage</strong> ($12 · FiledAwayCo) — built for multi-app rideshare and delivery drivers who want to know what a shift truly paid after gas, unpaid deadhead miles, and wait time.</p>
           <p class="gd-cap"><strong>Questions or spotted a bug?</strong> Email <a href="mailto:filedawayco@gmail.com" style="color:var(--ar-navy);font-weight:700">filedawayco@gmail.com</a>.</p>
           <p class="gd-disclaimer">
-            Planning and record-keeping tool only — not tax, legal, or financial advice. Official IRS standard mileage rates (2026: 72.5¢ Jan–Jun IR-2025-128; 76¢ Jul–Dec Ann. 2026-11 / IRB 2026-29; 2025: 70¢ IR-2024-312; 2027 not yet published) checked December 5, 2026 at irs.gov/tax-professionals/standard-mileage-rates. Not affiliated with DoorDash, Uber, Lyft, Instacart, Amazon, Walmart, or any gig platform.
+            Planning and record-keeping tool only — not tax, legal, or financial advice. Official IRS standard mileage rates (Jul–Dec 2026: 76¢ IRS Announcement 2026-11 / IRB 2026-29; Jan–Jun 2026: 72.5¢ IR-2025-128; 2025: 70¢ IR-2024-312; 2024: 67¢ IR-2023-239; 2023: 65.5¢ IR-2022-234; 2022: 58.5¢ H1 IR-2021-251 / 62.5¢ H2 IR-2022-124; 2021: 56¢ IR-2020-279; 2020: 57.5¢ IR-2019-215; 2027 not yet published; pre-2020 priced at your custom rate) checked December 5, 2026 at irs.gov/tax-professionals/standard-mileage-rates. Not affiliated with DoorDash, Uber, Lyft, Instacart, Amazon, Walmart, or any gig platform.
           </p>
         </section>
       </div>
@@ -2095,18 +2202,20 @@ details.gd-acc .gd-acc-body p {
 
         <label style="display:flex;align-items:center;gap:8px;min-height:36px;font-size:0.8125rem;margin:4px 0 8px;cursor:pointer">
           <input type="checkbox" id="impAutoGas" style="width:18px;height:18px">
-          <span>If Gas column is blank or unmapped, estimate gas from my vehicle MPG &amp; gas price</span>
+          <span id="impAutoGasLbl">If Gas column is blank or unmapped, estimate gas from my vehicle MPG &amp; gas price</span>
         </label>
 
         <div id="gdImpSummary" class="gd-alert-strip" style="margin:8px 0;border-left-color:var(--gd-accent);background:var(--gd-tint);border-color:var(--gd-tint-border);color:var(--ar-navy)"></div>
+        <div id="gdImpWarnings" class="gd-alert-strip" hidden style="margin:6px 0 8px"></div>
 
-        <div class="gd-tbl-wrap" style="max-height:240px;overflow-y:auto;margin-bottom:10px">
+        <div class="gd-tbl-wrap" style="max-height:260px;overflow-y:auto;margin-bottom:10px">
           <table class="gd-tbl" id="gdImpPreviewTbl">
             <thead>
               <tr>
                 <th>Date</th>
                 <th>App</th>
                 <th class="r">Pay</th>
+                <th class="r">Gas</th>
                 <th class="r">Miles</th>
                 <th class="r">Hrs</th>
                 <th class="r">True $/hr</th>
@@ -2246,12 +2355,15 @@ details.gd-acc .gd-acc-body p {
 
 /* ==========================================================================
    1. VERBATIM REUSED ENGINE FUNCTIONS (ZERO FORKED FIGURES)
-   - mileageRateForDate, parseMoneyStrict, parseCSV, validYMD, normDate,
-     guessDateOrder, csvCell, csvText: from review/app51/small-business-bookkeeping/index.html
-   - TAX_RULES dues (2026 & 2027), dedMileageRateForDate 2027-unpublished guard,
-     nextDue, DED_COMPLIANCE_LINE: from review/app51/1099-quarterly-tax-planner/index.html
+   - parseMoneyStrict, parseCSV, validYMD, normDate, guessDateOrder, csvCell,
+     csvText: from review/app60/small-business-bookkeeping/index.html
+   - mileageRateForDate: extends 2025/2026/2027-unpublished verbatim rates with
+     official 2020–2024 IRS business rates verified at irs.gov on 2026-12-05,
+     and honest "your custom rate" fallback for dates outside 2020–2026.
+   - TAX_RULES dues (2026 & 2027), nextDue, DED_COMPLIANCE_LINE:
+     from review/app60/1099-quarterly-tax-planner/index.html
    - round2, fmt$, MON_SUN_DAYS, takeHome/allHrs shift pattern:
-     from review/app51/true-hourly/index.html
+     from review/app60/true-hourly/index.html
    ========================================================================== */
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -2259,12 +2371,13 @@ function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(
 function localISO(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function parseISO(iso){ var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function todayISO(){ return localISO(new Date()); }
-/* Verbatim from review/app51/true-hourly/index.html L2431-2432 */
+/* Verbatim from review/app60/true-hourly/index.html L2431-2432 */
 function round2(n){ return Math.round((Number(n) + 1e-12) * 100) / 100; }
 function fmt$(n){ var v = round2(n); return (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 }); }
 function fmt1(n){ return (Math.round((Number(n) || 0) * 10) / 10).toFixed(1); }
+function fmtCents(rate){ var c = Math.round((Number(rate) || 0) * 1000) / 10; return (c % 1 === 0 ? c.toFixed(0) : c.toFixed(1)) + "¢/mi"; }
 
-/* Verbatim from review/app51/true-hourly/index.html L2397-2406 */
+/* Verbatim from review/app60/true-hourly/index.html L2397-2406 */
 var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var MON_SUN_DAYS = [
   { dow:1, short:"Mon", full:"Monday" },
@@ -2276,7 +2389,7 @@ var MON_SUN_DAYS = [
   { dow:0, short:"Sun", full:"Sunday" }
 ];
 
-/* Verbatim from review/app51/small-business-bookkeeping/index.html L2631-2651 */
+/* Verbatim from review/app60/small-business-bookkeeping/index.html L2631-2651 */
 var MON3 = { JAN:1, FEB:2, MAR:3, APR:4, MAY:5, JUN:6, JUL:7, AUG:8, SEP:9, OCT:10, NOV:11, DEC:12 };
 function validYMD(y, m, d){ if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return ""; var md = new Date(y, m, 0).getDate(); if (d > md) return ""; return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
 function normDate(str, order){
@@ -2297,7 +2410,7 @@ function guessDateOrder(vals){
   return { order:"mdy", sure:false, any:(amb + dmy + mdy) > 0 };
 }
 
-/* Verbatim from review/app51/small-business-bookkeeping/index.html L2722-2747 */
+/* Verbatim from review/app60/small-business-bookkeeping/index.html L2722-2747 */
 function csvCell(v){ v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function csvText(v){ v = String(v == null ? "" : v); if (/^\s*[=+\-@]/.test(v) || /^[\t\r]/.test(v)) v = "'" + v; return csvCell(v); }
 function parseMoneyStrict(raw){
@@ -2322,7 +2435,7 @@ function parseMoneyStrict(raw){
   return neg ? -v : v;
 }
 
-/* Verbatim from review/app51/small-business-bookkeeping/index.html L2855-2874
+/* Verbatim from review/app60/small-business-bookkeeping/index.html L2855-2874
    (enhanced delimiter sniff across first 12 non-empty lines so preamble lines above semicolon/tab tables still detect cleanly) */
 function parseCSV(text){
   text = String(text || "").replace(/^\uFEFF/, "");
@@ -2355,33 +2468,100 @@ function parseCSV(text){
   return rows;
 }
 
-/* Verbatim IRS Dated Standard Mileage Engine:
-   - 2026 H1/H2 & ownMiles() from small-business-bookkeeping/index.html L2841-2853
-   - 2025 & 2027-unpublished honesty from 1099-quarterly-tax-planner/index.html L2485-2495 */
+/* Dated IRS Standard Mileage Engine (2020–2026 verified at irs.gov/tax-professionals/standard-mileage-rates on Dec 5, 2026):
+   - 2026 H2 (Jul–Dec): 76¢/mi — IRS Announcement 2026-11 (IRB 2026-29)
+   - 2026 H1 (Jan–Jun): 72.5¢/mi — IR-2025-128
+   - 2025: 70¢/mi — IR-2024-312
+   - 2024: 67¢/mi — IR-2023-239
+   - 2023: 65.5¢/mi — IR-2022-234
+   - 2022 H2 (Jul–Dec): 62.5¢/mi — IR-2022-124
+   - 2022 H1 (Jan–Jun): 58.5¢/mi — IR-2021-251
+   - 2021: 56¢/mi — IR-2020-279
+   - 2020: 57.5¢/mi — IR-2019-215
+   - 2027+: not published as of Dec 5, 2026 ($0 until official rate or custom rate)
+   - Pre-2020 (outside verified table): priced at user's custom rate, NEVER labelled as an IRS rate. */
 function ownMiles(){
   var cfg = activeData().config;
   return cfg && cfg.mileMode === "own";
 }
+function irsRateEntry(rate, periodKey, periodLabel, yearTag, half, citation, sortOrder){
+  var rc = fmtCents(rate);
+  return {
+    rate: rate,
+    rateDisplay: rc,
+    basis: periodLabel + " IRS (" + rc + ", " + citation + ")",
+    shortLabel: rc + " · " + periodLabel + " IRS",
+    periodKey: periodKey,
+    periodLabel: periodLabel,
+    half: half,
+    published: true,
+    isIRS: true,
+    isCustom: false,
+    outOfTable: false,
+    year: yearTag,
+    citation: citation,
+    sortOrder: sortOrder
+  };
+}
 function mileageRateForDate(dateStr, customNon2026){
   var crFallback = Number(customNon2026) > 0 ? Number(customNon2026) : (Number(activeData().config.customRate) > 0 ? Number(activeData().config.customRate) : 0.70);
-  if (ownMiles()) return { rate:crFallback, basis:"Your own rate ($" + crFallback.toFixed(3) + "/mi)", shortLabel:"$" + crFallback.toFixed(3) + "/mi · Own rate", half:"other", published:true, year:"Custom" };
+  var crDisp = "$" + crFallback.toFixed(3) + "/mi";
+  if (ownMiles()) {
+    return {
+      rate: crFallback, rateDisplay: crDisp,
+      basis: "Your custom rate (" + crDisp + ")",
+      shortLabel: "Your custom rate (" + crDisp + ")",
+      periodKey: "own", periodLabel: "Your custom rate",
+      half: "custom", published: true, isIRS: false, isCustom: true, outOfTable: false,
+      year: "Custom", citation: "", sortOrder: 100
+    };
+  }
   var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ""));
-  if (!m) return { rate:crFallback, basis:"Custom rate", shortLabel:"$" + crFallback.toFixed(3) + "/mi · Custom", half:"other", published:true, year:"Custom" };
+  if (!m) {
+    return {
+      rate: crFallback, rateDisplay: crDisp,
+      basis: "Your custom rate (" + crDisp + ") — check the IRS rate for that year at irs.gov",
+      shortLabel: "Your custom rate (" + crDisp + ") — check the IRS rate for that year",
+      periodKey: "custom-unknown", periodLabel: "Undated (your custom rate)",
+      half: "custom", published: true, isIRS: false, isCustom: true, outOfTable: true,
+      year: "Custom", citation: "", sortOrder: 50
+    };
+  }
   var yr = +m[1], mo = +m[2];
   if (yr === 2026) {
-    if (mo <= 6) return { rate:0.725, basis:"Jan–Jun 2026 IRS (72.5¢/mi, IR-2025-128)", shortLabel:"72.5¢/mi · Jan–Jun 2026 IRS", half:"h1", published:true, year:"2026 H1" };
-    return { rate:0.76, basis:"Jul–Dec 2026 IRS (76¢/mi, Ann. 2026-11 (IRB 2026-29))", shortLabel:"76¢/mi · Jul–Dec 2026 IRS", half:"h2", published:true, year:"2026 H2" };
+    if (mo <= 6) return irsRateEntry(0.725, "2026-h1", "Jan–Jun 2026", "2026 H1", "h1", "IR-2025-128", 20261);
+    return irsRateEntry(0.76, "2026-h2", "Jul–Dec 2026", "2026 H2", "h2", "IRS Announcement 2026-11 (IRB 2026-29)", 20262);
   }
-  if (yr === 2025) {
-    return { rate:0.70, basis:"2025 IRS (70¢/mi, IR-2024-312)", shortLabel:"70¢/mi · 2025 IRS", half:"y2025", published:true, year:"2025" };
+  if (yr === 2025) return irsRateEntry(0.70, "2025", "2025", "2025", "y2025", "IR-2024-312", 20250);
+  if (yr === 2024) return irsRateEntry(0.67, "2024", "2024", "2024", "y2024", "IR-2023-239", 20240);
+  if (yr === 2023) return irsRateEntry(0.655, "2023", "2023", "2023", "y2020_23", "IR-2022-234", 20230);
+  if (yr === 2022) {
+    if (mo <= 6) return irsRateEntry(0.585, "2022-h1", "Jan–Jun 2022", "2022 H1", "y2020_23", "IR-2021-251", 20221);
+    return irsRateEntry(0.625, "2022-h2", "Jul–Dec 2022", "2022 H2", "y2020_23", "IR-2022-124", 20222);
   }
+  if (yr === 2021) return irsRateEntry(0.56, "2021", "2021", "2021", "y2020_23", "IR-2020-279", 20210);
+  if (yr === 2020) return irsRateEntry(0.575, "2020", "2020", "2020", "y2020_23", "IR-2019-215", 20200);
   if (yr >= 2027) {
-    return { rate:0, basis:yr + " IRS rate not published yet (checked Dec 5, 2026)", shortLabel:yr + " IRS rate not published yet", half:"unpublished", published:false, year:String(yr) };
+    return {
+      rate: 0, rateDisplay: "TBD",
+      basis: yr + " IRS rate not published yet (checked Dec 5, 2026)",
+      shortLabel: yr + " IRS rate not published yet",
+      periodKey: yr + "-unpub", periodLabel: yr + " (not published)",
+      half: "unpublished", published: false, isIRS: false, isCustom: false, outOfTable: false,
+      year: String(yr), citation: "", sortOrder: yr * 10 + 9
+    };
   }
-  return { rate:crFallback, basis:"Rate outside 2025–2026 ($" + crFallback.toFixed(3) + "/mi)", shortLabel:"$" + crFallback.toFixed(3) + "/mi · " + yr, half:"other", published:true, year:String(yr) };
+  return {
+    rate: crFallback, rateDisplay: crDisp,
+    basis: "Your custom rate (" + crDisp + ") for " + yr + " — outside 2020–2026 IRS table; check the IRS rate for that year at irs.gov",
+    shortLabel: "Your custom rate (" + crDisp + ") · " + yr + " — check the IRS rate for that year",
+    periodKey: "custom-" + yr, periodLabel: yr + " (your custom rate)",
+    half: "custom", published: true, isIRS: false, isCustom: true, outOfTable: true,
+    year: String(yr), citation: "", sortOrder: yr * 10
+  };
 }
 
-/* Verbatim Quarterly IRS Due Dates & Compliance Line from review/app51/1099-quarterly-tax-planner/index.html L2405-2438 & L5913 */
+/* Verbatim Quarterly IRS Due Dates & Compliance Line from review/app60/1099-quarterly-tax-planner/index.html L2405-2438 & L5913 */
 var TAX_DUES = {
   2026: {
     datesEstimated: false,
@@ -2433,6 +2613,7 @@ function defaultUserBucket(){
       lastOdo: "",
       mileMode: "irs",
       customRate: 0.70,
+      lastTripDate: "",
       taxPct: 25,
       taxBasis: "schedc"
     },
@@ -2458,6 +2639,7 @@ function buildSampleBucket(){
       lastOdo: 48534,
       mileMode: "irs",
       customRate: 0.70,
+      lastTripDate: "",
       taxPct: 25,
       taxBasis: "schedc"
     },
@@ -2501,6 +2683,7 @@ var ui = {
   rollupMode: "week",
   qYear: 2026,
   helpSearch: "",
+  lastTripDate: "",
   pendingAction: null,
   impRawRows: [],
   impHeaders: [],
@@ -2799,8 +2982,9 @@ function getAllComputed(){
   /* Attention counts */
   var zeroMileShifts = shifts.filter(function(s){ return s.totalMiles <= 0; });
   var unpubTrips = mileRows.filter(function(m){ return !m.rateInfo.published && m.miles > 0; });
+  var customRateTrips = mileRows.filter(function(m){ return m.rateInfo.outOfTable && m.miles > 0; });
   var highDhShifts = shifts.filter(function(s){ return s.deadPct > 35; });
-  var milesAttention = zeroMileShifts.length + unpubTrips.length;
+  var milesAttention = zeroMileShifts.length + unpubTrips.length + customRateTrips.length;
   var taxAttention = (shifts.length > 0 && taxShortfall > 0.005) ? 1 : 0;
 
   return {
@@ -2819,6 +3003,7 @@ function getAllComputed(){
     taxShortfall: taxShortfall,
     zeroMileShifts: zeroMileShifts,
     unpubTrips: unpubTrips,
+    customRateTrips: customRateTrips,
     highDhShifts: highDhShifts,
     milesAttention: milesAttention,
     taxAttention: taxAttention
@@ -2826,7 +3011,7 @@ function getAllComputed(){
 }
 
 /* ==========================================================================
-   4. MECHANICAL ODOMETER & HIGHWAY MILE-MARKER SVG (APP51 MOTIF)
+   4. MECHANICAL ODOMETER & HIGHWAY MILE-MARKER SVG (APP60 MOTIF)
    ========================================================================== */
 function buildOdometerSVG(miles){
   var val = Math.max(0, Math.min(9999.9, Math.round((Number(miles) || 0) * 10) / 10));
@@ -2881,16 +3066,30 @@ function renderChrome(C){
     hm.innerHTML = '<span class="gd-hd-dot" aria-hidden="true"></span><span>' + esc(vname) + ' · ' + C.data.config.mpg + ' MPG · Offline</span>';
   }
 
-  /* Tab attention badges (B10) */
+  /* Tab attention badges (B10 + Muse fix 6: hide & clear when zero visually and for screen readers) */
   var bm = $("badge-miles");
   if (bm) {
-    bm.textContent = String(C.milesAttention);
-    bm.hidden = C.milesAttention <= 0;
+    if (C.milesAttention > 0) {
+      bm.textContent = String(C.milesAttention);
+      bm.hidden = false;
+      bm.removeAttribute("aria-hidden");
+    } else {
+      bm.textContent = "";
+      bm.hidden = true;
+      bm.setAttribute("aria-hidden", "true");
+    }
   }
   var bt = $("badge-tax");
   if (bt) {
-    bt.textContent = String(C.taxAttention);
-    bt.hidden = C.taxAttention <= 0;
+    if (C.taxAttention > 0) {
+      bt.textContent = String(C.taxAttention);
+      bt.hidden = false;
+      bt.removeAttribute("aria-hidden");
+    } else {
+      bt.textContent = "";
+      bt.hidden = true;
+      bt.setAttribute("aria-hidden", "true");
+    }
   }
 
   /* Tab panel visibility */
@@ -2951,7 +3150,14 @@ function renderShiftsTab(C){
   }
   if (C.unpubTrips.length > 0) {
     alerts.push({
-      msg: C.unpubTrips.length + " 2027+ trip waiting on official IRS mileage rate",
+      msg: C.unpubTrips.length + " 2027+ trip" + (C.unpubTrips.length === 1 ? "" : "s") + " waiting on official IRS mileage rate",
+      btn: "See Miles",
+      tab: "miles"
+    });
+  }
+  if (C.customRateTrips.length > 0) {
+    alerts.push({
+      msg: C.customRateTrips.length + " pre-2020 trip" + (C.customRateTrips.length === 1 ? "" : "s") + " priced at your custom rate — check the IRS rate for that year",
       btn: "See Miles",
       tab: "miles"
     });
@@ -3044,12 +3250,14 @@ function renderShiftsTab(C){
     var dhBadge = s.deadPct > 35
       ? '<span class="gd-pill warn">' + fmt1(s.deadPct) + '% deadhead</span>'
       : '<span class="gd-pill">' + s.block + '</span>';
-    var miNote = s.rateInfo.published
+    var miNote = s.rateInfo.isIRS
       ? ('IRS ded. ' + fmt$(s.miDed) + ' (' + esc(s.rateInfo.shortLabel) + ')')
-      : ('IRS ded. $0.00 (' + esc(s.rateInfo.shortLabel) + ')');
+      : (!s.rateInfo.published
+          ? ('IRS ded. $0.00 (' + esc(s.rateInfo.shortLabel) + ')')
+          : ('Mileage est. ' + fmt$(s.miDed) + ' (' + esc(s.rateInfo.shortLabel) + ')'));
     return '<article class="gd-item-card" data-shift-id="' + esc(s.id) + '">'
       + '<div class="gd-item-top">'
-      +   '<div><span class="gd-item-title">' + esc(s.app) + '</span> <span class="gd-item-meta">· ' + esc(s.dowShort) + ' ' + esc(s.date) + ' · ' + fmt1(s.hrsOnline) + 'h online' + (s.trips ? ' · ' + s.trips + ' trips' : '') + '</span></div>'
+      +   '<div><span class="gd-item-title">' + esc(s.app) + '</span> <span class="gd-item-meta">· <span class="gd-date-nw">' + esc(s.dowShort) + ' ' + esc(s.date) + '</span> · ' + fmt1(s.hrsOnline) + 'h online' + (s.trips ? ' · ' + s.trips + ' trips' : '') + '</span></div>'
       +   dhBadge
       + '</div>'
       + '<div class="gd-three-up">'
@@ -3172,7 +3380,11 @@ function updateLivePreview(){
   var ded = round2(v.totalMiles * ri.rate);
   $("lpNet").textContent = fmt$(net);
   $("lpHr").textContent = v.hrsOnline > 0 ? (fmt$(hr) + "/hr") : "—";
-  $("lpMiLbl").textContent = ri.published ? ("IRS (" + (ri.rate * 100).toFixed(ri.rate === 0.725 ? 1 : 0) + "¢ · " + ri.year + ")") : "IRS (" + ri.year + " TBD)";
+  $("lpMiLbl").textContent = ri.isIRS
+    ? ("IRS (" + ri.rateDisplay.replace("/mi", "") + " · " + ri.year + ")")
+    : (!ri.published
+        ? ("IRS (" + ri.year + " TBD)")
+        : ("Your custom rate (" + ri.rateDisplay.replace("/mi", "") + ")"));
   $("lpMi").textContent = fmt$(ded);
 }
 
@@ -3200,16 +3412,22 @@ function renderAppsTab(C){
     return Object.assign({ name: name, tipShare: tipShare, utilPct: utilPct }, sum);
   }).sort(function(a, b){ return b.trueHr - a.trueHr; });
 
-  $("gdAppsCount").textContent = "Showing " + appStats.length + " app" + (appStats.length === 1 ? "" : "s") + " across " + rows.length + " shift" + (rows.length === 1 ? "" : "s");
+  var periodPhrase = ui.appsPeriod === "week"
+    ? ("This week (" + weekRangeLabel(C.activeWeekKey) + ", " + rows.length + " shift" + (rows.length === 1 ? "" : "s") + ")")
+    : (ui.appsPeriod === "month"
+      ? ("This month (" + monthLabel(C.activeYM) + ", " + rows.length + " shift" + (rows.length === 1 ? "" : "s") + ")")
+      : ("All logged shifts (" + rows.length + " shift" + (rows.length === 1 ? "" : "s") + ")"));
+
+  $("gdAppsCount").textContent = "Showing " + appStats.length + " app" + (appStats.length === 1 ? "" : "s") + " · " + periodPhrase;
 
   var bestHr = appStats.length ? appStats[0] : null;
   var byMi = appStats.filter(function(a){ return a.totalMiles > 0; }).sort(function(a, b){ return b.netPerMi - a.netPerMi; });
   var bestMi = byMi.length ? byMi[0] : null;
   if (bestHr) {
-    $("gdAppsBestLine").innerHTML = "From your logged shifts: highest true hourly is <strong>" + esc(bestHr.name) + " (" + fmt$(bestHr.trueHr) + "/hr)</strong>"
+    $("gdAppsBestLine").innerHTML = "<strong>" + esc(periodPhrase) + ":</strong> highest true hourly is <strong>" + esc(bestHr.name) + " (" + fmt$(bestHr.trueHr) + "/hr)</strong>"
       + (bestMi ? "; highest net per mile is <strong>" + esc(bestMi.name) + " (" + fmt$(bestMi.netPerMi) + "/mi)</strong>." : ".");
   } else {
-    $("gdAppsBestLine").textContent = "Log shifts across one or more apps to compare true hourly pay, net per mile, and deadhead percentage.";
+    $("gdAppsBestLine").textContent = periodPhrase + ": log shifts across one or more apps to compare true hourly pay, net per mile, and deadhead percentage.";
   }
 
   var maxHr = appStats.length ? Math.max.apply(null, appStats.map(function(a){ return Math.max(1, a.trueHr); })) : 1;
@@ -3268,6 +3486,58 @@ function renderAppsTab(C){
 }
 
 /* ---------- TAB 3: DATED IRS MILEAGE LOG ---------- */
+function buildPeriodBreakdown(mileRows){
+  var map = {};
+  mileRows.forEach(function(m){
+    var ri = m.rateInfo;
+    var k = ri.periodKey || ri.shortLabel;
+    if (!map[k]) {
+      map[k] = {
+        key: k,
+        periodLabel: ri.periodLabel || ri.year,
+        rateLabel: ri.shortLabel,
+        basis: ri.basis,
+        rateDisplay: ri.rateDisplay,
+        isIRS: !!ri.isIRS,
+        isCustom: !!ri.isCustom,
+        outOfTable: !!ri.outOfTable,
+        published: !!ri.published,
+        sortOrder: ri.sortOrder || 0,
+        miles: 0,
+        ded: 0
+      };
+    }
+    map[k].miles = Math.round((map[k].miles + m.miles) * 10) / 10;
+    map[k].ded = round2(map[k].ded + m.ded);
+  });
+  return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){
+    if (b.sortOrder !== a.sortOrder) return b.sortOrder - a.sortOrder;
+    return a.key < b.key ? -1 : 1;
+  });
+}
+
+function updateTripPreview(){
+  var el = $("gdTripRatePreview");
+  if (!el) return;
+  var dt = $("tDate").value || "";
+  var os = parseFloat($("tOdoStart").value), oe = parseFloat($("tOdoEnd").value);
+  var mi = parseFloat($("tMiles").value);
+  if ((!isFinite(mi) || mi <= 0) && isFinite(os) && isFinite(oe) && oe > os) mi = Math.round((oe - os) * 10) / 10;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) { el.hidden = true; return; }
+  var ri = mileageRateForDate(dt);
+  var hasMi = isFinite(mi) && mi > 0;
+  var ded = hasMi ? round2(mi * ri.rate) : 0;
+  el.hidden = false;
+  el.className = "gd-trip-preview" + ((ri.isCustom || !ri.published) ? " warn" : "");
+  if (ri.isIRS) {
+    el.textContent = (hasMi ? fmt1(mi) + " mi × " : "Rate for " + dt + ": ") + ri.shortLabel + (hasMi ? " = " + fmt$(ded) + " IRS deduction." : ".");
+  } else if (!ri.published) {
+    el.textContent = (hasMi ? fmt1(mi) + " mi · " : dt + ": ") + ri.shortLabel + " ($0.00 until official rate or your custom rate).";
+  } else {
+    el.textContent = (hasMi ? fmt1(mi) + " mi × " : "Rate for " + dt + ": ") + ri.shortLabel + (hasMi ? " = " + fmt$(ded) + " (not an IRS figure)." : " (not an IRS figure).");
+  }
+}
+
 function renderMilesTab(C){
   /* Populate vehicle settings inputs */
   $("sVehName").value = C.data.config.vehicleName || "";
@@ -3277,34 +3547,77 @@ function renderMilesTab(C){
   $("sMileMode").value = C.data.config.mileMode;
   $("sCustomRate").value = Number(C.data.config.customRate).toFixed(3);
 
-  /* Rate split breakdown across all logged trips */
-  var buckets = {};
-  C.mileRows.forEach(function(m){
-    var k = m.rateInfo.shortLabel;
-    if (!buckets[k]) buckets[k] = { miles: 0, ded: 0 };
-    buckets[k].miles = Math.round((buckets[k].miles + m.miles) * 10) / 10;
-    buckets[k].ded = round2(buckets[k].ded + m.ded);
-  });
-  var splitText = Object.keys(buckets).map(function(k){
-    return fmt1(buckets[k].miles) + " mi @ " + k;
-  }).join(" · ") || "No trips logged yet";
+  /* Per-period rate breakdown across all logged trips (Muse fixes 1 & 9) */
+  var periodBuckets = buildPeriodBreakdown(C.mileRows);
+  var anyCustom = periodBuckets.some(function(b){ return b.isCustom; });
+  var allCustom = periodBuckets.length > 0 && periodBuckets.every(function(b){ return b.isCustom; });
+  var anyOutOfTable = periodBuckets.some(function(b){ return b.outOfTable; });
+  var anyUnpub = periodBuckets.some(function(b){ return !b.published; });
+
+  var dedHeading = allCustom ? "Custom mileage estimate" : (anyCustom ? "Mileage deduction est." : "IRS mileage deduction");
+  var splitText = "No trips logged yet";
+  if (periodBuckets.length === 1) {
+    var b0 = periodBuckets[0];
+    splitText = b0.isCustom
+      ? (fmt1(b0.miles) + " mi @ " + b0.rateLabel)
+      : (fmt1(b0.miles) + " mi @ " + b0.rateLabel);
+  } else if (periodBuckets.length > 1) {
+    splitText = periodBuckets.length + " rate periods — see breakdown below";
+  }
 
   var latestOdo = C.data.config.lastOdo ? (Number(C.data.config.lastOdo).toLocaleString("en-US") + " mi") : "Not set";
   $("gdMilesKpis").innerHTML = ''
     + '<div class="gd-kpi"><span class="k">Total business miles</span><span class="v">' + fmt1(C.allSum.allMiles) + ' mi</span><span class="s">Deadhead: ' + fmt1(C.allSum.deadheadMiles) + ' mi (' + C.allSum.deadPct + '%)</span></div>'
-    + '<div class="gd-kpi accent"><span class="k">IRS mileage deduction</span><span class="v">' + fmt$(C.allSum.allMiDed) + '</span><span class="s">' + esc(splitText) + '</span></div>'
+    + '<div class="gd-kpi accent"><span class="k">' + esc(dedHeading) + '</span><span class="v">' + fmt$(C.allSum.allMiDed) + '</span><span class="s">' + esc(splitText) + '</span></div>'
     + '<div class="gd-kpi"><span class="k">Latest odometer</span><span class="v">' + esc(latestOdo) + '</span><span class="s">' + esc(C.data.config.vehicleName || "My Vehicle") + ' · ' + C.data.config.mpg + ' MPG</span></div>';
 
+  /* Structured per-period breakdown (shown whenever mixed rates, custom/out-of-table, or unpublished 2027+ rows exist) */
+  var bdCard = $("gdMilesBreakdownCard");
+  if (periodBuckets.length > 1 || anyCustom || anyOutOfTable || anyUnpub) {
+    var bdTotMi = 0, bdTotDed = 0;
+    var bdRowsHtml = periodBuckets.map(function(b){
+      bdTotMi = Math.round((bdTotMi + b.miles) * 10) / 10;
+      bdTotDed = round2(bdTotDed + b.ded);
+      var warnCls = (b.isCustom || !b.published) ? " warn" : "";
+      return '<div class="gd-bd-row">'
+        + '<div class="gd-bd-main"><span class="gd-bd-period">' + esc(b.periodLabel) + '</span><span class="gd-bd-rate' + warnCls + '">' + esc(b.rateLabel) + '</span></div>'
+        + '<div class="gd-bd-nums"><span class="gd-bd-mi">' + fmt1(b.miles) + ' mi</span><span class="gd-bd-amt">' + fmt$(b.ded) + '</span></div>'
+        + '</div>';
+    }).join("");
+    bdCard.hidden = false;
+    bdCard.innerHTML = '<div class="gd-card-hd">'
+      + '<h2>Mileage totals by rate period</h2>'
+      + '<span class="gd-pill ' + (anyCustom ? 'warn' : 'accent') + '">' + periodBuckets.length + ' period' + (periodBuckets.length === 1 ? '' : 's') + '</span>'
+      + '</div>'
+      + '<div class="gd-bd-list">'
+      + bdRowsHtml
+      + '<div class="gd-bd-row tot">'
+      +   '<div class="gd-bd-main"><span>Total (reconciled to the cent)</span></div>'
+      +   '<div class="gd-bd-nums"><span class="gd-bd-mi">' + fmt1(bdTotMi) + ' mi</span><span class="gd-bd-amt">' + fmt$(bdTotDed) + '</span></div>'
+      + '</div>'
+      + '</div>';
+  } else {
+    bdCard.hidden = true;
+    bdCard.innerHTML = "";
+  }
+
   /* Filter chips */
+  var has2020_23 = C.mileRows.some(function(m){ return m.rateInfo.half === "y2020_23"; });
+  var hasCustomRows = C.mileRows.some(function(m){ return m.rateInfo.isCustom; });
   var mFilters = [
     { id: "all", label: "All dates" },
     { id: "week", label: "This week" },
     { id: "month", label: "This month" },
-    { id: "h1", label: "2026 H1 (72.5¢)" },
     { id: "h2", label: "2026 H2 (76¢)" },
+    { id: "h1", label: "2026 H1 (72.5¢)" },
     { id: "y2025", label: "2025 (70¢)" },
-    { id: "unpub", label: "2027+ (TBD)" }
+    { id: "y2024", label: "2024 (67¢)" }
   ];
+  if (has2020_23) mFilters.push({ id: "y2020_23", label: "2020–2023 IRS" });
+  mFilters.push({ id: "unpub", label: "2027+ (TBD)" });
+  if (hasCustomRows) mFilters.push({ id: "custom", label: "Custom rate" });
+  if (!mFilters.some(function(f){ return f.id === ui.milesFilter; })) ui.milesFilter = "all";
+
   $("gdMilesFilters").innerHTML = mFilters.map(function(f){
     return '<button type="button" class="gd-chip" data-mfilt="' + f.id + '" aria-pressed="' + (ui.milesFilter === f.id ? "true" : "false") + '">' + esc(f.label) + '</button>';
   }).join("");
@@ -3317,9 +3630,12 @@ function renderMilesTab(C){
     if (ui.milesFilter === "h1" && m.rateInfo.half !== "h1") return false;
     if (ui.milesFilter === "h2" && m.rateInfo.half !== "h2") return false;
     if (ui.milesFilter === "y2025" && m.rateInfo.half !== "y2025") return false;
+    if (ui.milesFilter === "y2024" && m.rateInfo.half !== "y2024") return false;
+    if (ui.milesFilter === "y2020_23" && m.rateInfo.half !== "y2020_23") return false;
     if (ui.milesFilter === "unpub" && m.rateInfo.half !== "unpublished") return false;
+    if (ui.milesFilter === "custom" && !m.rateInfo.isCustom) return false;
     if (q) {
-      var hay = (m.date + " " + m.title + " " + m.note + " " + m.rateInfo.basis).toLowerCase();
+      var hay = (m.date + " " + m.title + " " + m.note + " " + m.rateInfo.basis + " " + m.rateInfo.shortLabel).toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -3334,44 +3650,60 @@ function renderMilesTab(C){
     tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--ar-muted);padding:16px">No mileage entries match this view.</td></tr>';
     tf.innerHTML = "";
     mc.innerHTML = '<div class="gd-empty">No mileage entries match this view.</div>';
+    updateTripPreview();
     return;
   }
 
   var sumMi = 0, sumDh = 0, sumDed = 0;
+  var filtHasCustom = rows.some(function(m){ return m.rateInfo.isCustom; });
+  var filtAllCustom = rows.every(function(m){ return m.rateInfo.isCustom; });
+  var filtRateBasisTxt = filtAllCustom ? "Your custom rate (non-IRS)" : (filtHasCustom ? "Dated IRS + your custom rate" : "Dated IRS rates");
+
   tb.innerHTML = rows.map(function(m){
     sumMi = Math.round((sumMi + m.miles) * 10) / 10;
     sumDh = Math.round((sumDh + m.deadhead) * 10) / 10;
     sumDed = round2(sumDed + m.ded);
     var odoTxt = (m.odoStart != null && m.odoEnd != null) ? (m.odoStart + "→" + m.odoEnd) : "—";
     var delBtn = m.kind === "trip" ? ' <button type="button" class="gd-link-btn" data-del-trip="' + esc(m.id) + '" style="color:var(--alert-ink)">Remove</button>' : "";
+    var rateCellStyle = (m.rateInfo.isCustom || !m.rateInfo.published) ? ' style="color:var(--warn-ink);font-weight:700"' : '';
     return '<tr>'
       + '<td style="white-space:nowrap">' + esc(m.date) + '</td>'
       + '<td><strong>' + esc(m.title) + '</strong>' + (m.note ? '<br><span style="color:var(--ar-muted);font-size:0.75rem">' + esc(m.note) + '</span>' : '') + delBtn + '</td>'
       + '<td class="r">' + esc(odoTxt) + '</td>'
       + '<td class="r">' + fmt1(m.miles) + (m.deadhead > 0 ? ' <span style="color:var(--ar-muted)">(' + fmt1(m.deadhead) + ')</span>' : '') + '</td>'
-      + '<td>' + esc(m.rateInfo.shortLabel) + '</td>'
+      + '<td' + rateCellStyle + '>' + esc(m.rateInfo.shortLabel) + '</td>'
       + '<td class="r"><strong>' + fmt$(m.ded) + '</strong></td>'
       + '</tr>';
   }).join("");
-  tf.innerHTML = '<tr><td colspan="3">Filtered total (' + rows.length + ' trips)</td><td class="r">' + fmt1(sumMi) + ' (' + fmt1(sumDh) + ' DH)</td><td>Dated IRS rates</td><td class="r">' + fmt$(sumDed) + '</td></tr>';
+  tf.innerHTML = '<tr><td colspan="3">Filtered total (' + rows.length + ' trip' + (rows.length === 1 ? '' : 's') + ')</td><td class="r">' + fmt1(sumMi) + ' (' + fmt1(sumDh) + ' DH)</td><td>' + esc(filtRateBasisTxt) + '</td><td class="r">' + fmt$(sumDed) + '</td></tr>';
 
   mc.innerHTML = rows.map(function(m){
+    var ri = m.rateInfo;
     var odoTxt = (m.odoStart != null && m.odoEnd != null) ? ('Odo ' + m.odoStart + '→' + m.odoEnd) : 'No odometer';
     var delBtn = m.kind === "trip" ? '<button type="button" class="gd-btn sm danger" data-del-trip="' + esc(m.id) + '">Remove</button>' : "";
+    var rateHeading = ri.isCustom ? "Your custom rate" : "IRS rate";
+    var rateValCls = (ri.isCustom || !ri.published) ? " warn" : "";
+    var rateSub = ri.isIRS
+      ? ri.year
+      : (!ri.published
+          ? (ri.year + " · not published")
+          : (ri.outOfTable ? (ri.year + " · check IRS rate") : "Own rate"));
     return '<article class="gd-item-card">'
       + '<div class="gd-item-top">'
-      +   '<div><span class="gd-item-title">' + esc(m.title) + '</span> <span class="gd-item-meta">· ' + esc(m.date) + '</span></div>'
+      +   '<div><span class="gd-item-title">' + esc(m.title) + '</span> <span class="gd-item-meta">· <span class="gd-date-nw">' + esc(m.date) + '</span></span></div>'
       +   '<span class="gd-pill">' + esc(odoTxt) + '</span>'
       + '</div>'
       + '<div class="gd-three-up">'
       +   '<div><span class="k">Business mi</span><span class="v">' + fmt1(m.miles) + ' mi</span>' + (m.deadhead > 0 ? '<span class="gd-sub-val">' + fmt1(m.deadhead) + ' deadhead</span>' : '') + '</div>'
-      +   '<div><span class="k">IRS rate</span><span class="v">' + esc(m.rateInfo.published ? (m.rateInfo.rate * 100).toFixed(m.rateInfo.rate === 0.725 ? 1 : 0) + '¢/mi' : 'TBD') + '</span><span class="gd-sub-val">' + esc(m.rateInfo.year) + '</span></div>'
-      +   '<div><span class="k">Deduction</span><span class="v accent">' + fmt$(m.ded) + '</span></div>'
+      +   '<div><span class="k">' + esc(rateHeading) + '</span><span class="v' + rateValCls + '">' + esc(ri.rateDisplay) + '</span><span class="gd-sub-val">' + esc(rateSub) + '</span></div>'
+      +   '<div><span class="k">' + (ri.isCustom ? 'Est. amount' : 'Deduction') + '</span><span class="v accent">' + fmt$(m.ded) + '</span></div>'
       + '</div>'
       + (m.note ? '<p class="gd-item-note">' + esc(m.note) + '</p>' : '')
-      + '<div class="gd-item-foot"><span>' + esc(m.rateInfo.shortLabel) + '</span>' + delBtn + '</div>'
+      + '<div class="gd-item-foot"><span>' + esc(ri.shortLabel) + '</span>' + delBtn + '</div>'
       + '</article>';
-  }).join("") + '<div class="gd-item-card" style="background:var(--gd-tint);border-color:var(--gd-tint-border)"><div class="gd-item-top" style="margin:0"><strong>Filtered total (' + rows.length + ' trips)</strong><strong class="num" style="color:var(--gd-accent)">' + fmt$(sumDed) + '</strong></div><div class="gd-item-meta" style="margin-top:3px">' + fmt1(sumMi) + ' business mi (' + fmt1(sumDh) + ' deadhead) · Dated IRS rates</div></div>';
+  }).join("") + '<div class="gd-item-card" style="background:var(--gd-tint);border-color:var(--gd-tint-border)"><div class="gd-item-top" style="margin:0"><strong>Filtered total (' + rows.length + ' trip' + (rows.length === 1 ? '' : 's') + ')</strong><strong class="num" style="color:var(--gd-accent)">' + fmt$(sumDed) + '</strong></div><div class="gd-item-meta" style="margin-top:3px">' + fmt1(sumMi) + ' business mi (' + fmt1(sumDh) + ' deadhead) · ' + esc(filtRateBasisTxt) + '</div></div>';
+
+  updateTripPreview();
 }
 
 /* ---------- TAB 4: TAX SET-ASIDE & WEEKLY/MONTHLY SUMMARY ---------- */
@@ -3385,12 +3717,14 @@ function renderTaxTab(C){
     b.setAttribute("aria-pressed", b.getAttribute("data-tb") === cfg.taxBasis ? "true" : "false");
   });
 
-  /* Explicit formula line with IRS rate & year */
+  /* Explicit formula line with IRS rate & year (honest label when custom-rate trips exist) */
+  var anyCustomMi = C.mileRows.some(function(m){ return m.rateInfo.isCustom && m.miles > 0; });
   var rateNote = C.mileRows.length
-    ? Array.from(new Set(C.mileRows.map(function(m){ return m.rateInfo.shortLabel; }))).join(", ")
+    ? Array.from(new Set(C.mileRows.map(function(m){ return m.rateInfo.shortLabel; }))).join("; ")
     : "dated IRS rate";
+  var miTaxLbl = anyCustomMi ? "mileage est." : "IRS mileage";
   if (cfg.taxBasis === "schedc") {
-    $("gdTaxFormulaLine").textContent = "Formula: (" + fmt$(C.allSum.totalPay) + " gross+tips − " + fmt$(C.allSum.allMiDed) + " IRS mileage [" + rateNote + "] − " + fmt$(C.allSum.otherCosts) + " other costs) = " + fmt$(C.allSum.schedCNet) + " est. Schedule C net × " + cfg.taxPct + "% = " + fmt$(C.allSum.taxTarget) + ".";
+    $("gdTaxFormulaLine").textContent = "Formula: (" + fmt$(C.allSum.totalPay) + " gross+tips − " + fmt$(C.allSum.allMiDed) + " " + miTaxLbl + " [" + rateNote + "] − " + fmt$(C.allSum.otherCosts) + " other costs) = " + fmt$(C.allSum.schedCNet) + " est. Schedule C net × " + cfg.taxPct + "% = " + fmt$(C.allSum.taxTarget) + ".";
   } else {
     $("gdTaxFormulaLine").textContent = "Formula: (" + fmt$(C.allSum.totalPay) + " gross+tips − " + fmt$(C.allSum.gas) + " gas − " + fmt$(C.allSum.otherCosts) + " other costs) = " + fmt$(C.allSum.cashNet) + " cash net × " + cfg.taxPct + "% = " + fmt$(C.allSum.taxTarget) + ".";
   }
@@ -3428,9 +3762,9 @@ function renderTaxTab(C){
   if (!C.data.transfers.length) {
     tWrap.innerHTML = '<p class="gd-cap" style="margin:0">No set-aside transfers logged yet.</p>';
   } else {
-    tWrap.innerHTML = '<div class="gd-tbl-wrap"><table class="gd-tbl"><thead><tr><th>Date</th><th>Note</th><th class="r">Amount</th><th class="r">Action</th></tr></thead><tbody>'
+    tWrap.innerHTML = '<div class="gd-tbl-wrap"><table class="gd-tbl compact"><thead><tr><th>Date</th><th>Note</th><th class="r">Amount</th><th class="r">Action</th></tr></thead><tbody>'
       + C.data.transfers.slice().sort(function(a, b){ return a.date < b.date ? 1 : -1; }).map(function(t){
-          return '<tr><td>' + esc(t.date) + '</td><td>' + esc(t.note || "Tax savings transfer") + '</td><td class="r"><strong>' + fmt$(t.amount) + '</strong></td><td class="r"><button type="button" class="gd-link-btn" data-del-transfer="' + esc(t.id) + '" style="color:var(--alert-ink)">Remove</button></td></tr>';
+          return '<tr><td class="gd-date-nw">' + esc(t.date) + '</td><td>' + esc(t.note || "Tax savings transfer") + '</td><td class="r"><strong>' + fmt$(t.amount) + '</strong></td><td class="r"><button type="button" class="gd-link-btn" data-del-transfer="' + esc(t.id) + '" style="color:var(--alert-ink)">Remove</button></td></tr>';
         }).join("")
       + '</tbody></table></div>';
   }
@@ -3454,6 +3788,8 @@ function renderTaxTab(C){
   var rBody = $("gdRollupTable").querySelector("tbody");
   var rFoot = $("gdRollupTable").querySelector("tfoot");
   var rCards = $("gdRollupCards");
+  var rDedTh = $("gdRollupDedTh");
+  if (rDedTh) rDedTh.textContent = anyCustomMi ? "Mileage Ded." : "IRS Ded.";
   if (!gKeys.length) {
     rBody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--ar-muted);padding:16px">No shifts logged yet.</td></tr>';
     rFoot.innerHTML = "";
@@ -3503,9 +3839,9 @@ function renderTaxTab(C){
         +   '<div><span class="k">Cash net</span><span class="v">' + fmt$(s.cashNet) + '</span></div>'
         +   '<div><span class="k">Set-aside (' + cfg.taxPct + '%)</span><span class="v">' + fmt$(s.taxTarget) + '</span></div>'
         + '</div>'
-        + '<div class="gd-item-foot"><span>Pay ' + fmt$(s.totalPay) + ' · Gas+oth ' + fmt$(s.totalCosts) + ' · ' + fmt1(s.allMiles) + ' mi (IRS ded. ' + fmt$(s.allMiDed) + ' · Sch C net ' + fmt$(s.schedCNet) + ')</span></div>'
+        + '<div class="gd-item-foot"><span>Pay ' + fmt$(s.totalPay) + ' · Gas+oth ' + fmt$(s.totalCosts) + ' · ' + fmt1(s.allMiles) + ' mi (' + (anyCustomMi ? 'mileage ded. ' : 'IRS ded. ') + fmt$(s.allMiDed) + ' · Sch C net ' + fmt$(s.schedCNet) + ')</span></div>'
         + '</article>';
-    }).join("") + '<div class="gd-item-card" style="background:var(--gd-tint);border-color:var(--gd-tint-border)"><div class="gd-item-top" style="margin:0"><strong>Total (' + C.allSum.count + ' shifts · ' + fmt1(C.allSum.hrsOnline) + 'h)</strong><strong class="num" style="color:var(--gd-accent)">' + fmt$(C.allSum.trueHr) + '/hr</strong></div><div class="gd-item-meta" style="margin-top:3px">Cash net ' + fmt$(C.allSum.cashNet) + ' · IRS ded. ' + fmt$(C.allSum.allMiDed) + ' · Sch C net ' + fmt$(C.allSum.schedCNet) + ' · Set-aside ' + fmt$(C.allSum.taxTarget) + '</div></div>';
+    }).join("") + '<div class="gd-item-card" style="background:var(--gd-tint);border-color:var(--gd-tint-border)"><div class="gd-item-top" style="margin:0"><strong>Total (' + C.allSum.count + ' shifts · ' + fmt1(C.allSum.hrsOnline) + 'h)</strong><strong class="num" style="color:var(--gd-accent)">' + fmt$(C.allSum.trueHr) + '/hr</strong></div><div class="gd-item-meta" style="margin-top:3px">Cash net ' + fmt$(C.allSum.cashNet) + ' · ' + (anyCustomMi ? 'Mileage ded. ' : 'IRS ded. ') + fmt$(C.allSum.allMiDed) + ' · Sch C net ' + fmt$(C.allSum.schedCNet) + ' · Set-aside ' + fmt$(C.allSum.taxTarget) + '</div></div>';
   }
 
   /* Quarterly IRS Due Dates (consistent with 1099 Quarterly Tax Planner) */
@@ -3556,8 +3892,8 @@ var FAQ_ITEMS = [
   },
   {
     q: "How are the IRS standard mileage rates looked up?",
-    k: "irs mileage rate 72.5 76 70 2026 2025 2027 dated split announcement",
-    a: "Every shift and trip looks up the IRS business rate by its exact date: Jan 1 – Jun 30, 2026 uses 72.5¢/mi (IR-2025-128); Jul 1 – Dec 31, 2026 uses 76¢/mi (Announcement 2026-11, IRB 2026-29); 2025 uses 70¢/mi (IR-2024-312). As of December 5, 2026, the IRS has not published a 2027 rate yet, so 2027 trips are saved with $0 deduction until the IRS announces it (or you switch to your own custom rate in Miles → Vehicle & rate settings)."
+    k: "irs mileage rate 72.5 76 70 67 65.5 62.5 58.5 56 57.5 2026 2025 2024 2023 2022 2021 2020 2027 custom dated split announcement",
+    a: "Every shift and trip looks up the official IRS business rate by its exact date (verified at irs.gov/tax-professionals/standard-mileage-rates on December 5, 2026): Jul 1 – Dec 31, 2026 uses 76¢/mi (IRS Announcement 2026-11, IRB 2026-29); Jan 1 – Jun 30, 2026 uses 72.5¢/mi (IR-2025-128); 2025 uses 70¢/mi (IR-2024-312); 2024 uses 67¢/mi (IR-2023-239); 2023 uses 65.5¢/mi (IR-2022-234); Jul–Dec 2022 uses 62.5¢/mi (IR-2022-124) and Jan–Jun 2022 uses 58.5¢/mi (IR-2021-251); 2021 uses 56¢/mi (IR-2020-279); 2020 uses 57.5¢/mi (IR-2019-215). As of December 5, 2026, the IRS has not published a 2027 rate yet, so 2027 trips save miles at $0 until an official rate is published or you switch to your own custom rate. Any trip before 2020 (outside the verified table) is priced at your custom rate and clearly labelled 'your custom rate' — never as an IRS rate — so you can check the official IRS rate for that year."
   },
   {
     q: "Why do I track both gas AND IRS mileage?",
@@ -3566,8 +3902,8 @@ var FAQ_ITEMS = [
   },
   {
     q: "How does CSV import work for my driver earnings?",
-    k: "csv import upload mapper columns uber lyft doordash instacart amazon flex spark duplicate undo",
-    a: "Tap Import CSV at the top of the Shifts tab, choose any .csv/.tsv file (or paste rows), and verify the matched columns (Date, App, Gross, Tips, Miles, Hours, Gas). You see a live preview with exact landed and duplicate counts before anything saves, and every import includes a 1-tap Undo button."
+    k: "csv import upload mapper columns uber lyft doordash instacart amazon flex spark duplicate undo unreadable deadhead gas mpg",
+    a: "Tap Import CSV at the top of the Shifts tab, choose any .csv/.tsv file (or paste rows), and verify the matched columns (Date, App, Gross, Tips, Miles, Deadhead, Hours, Gas). Rows with unreadable Gross or Tips cells are skipped rather than turned into $0; unmapped Deadhead shows an inline warning; and you can toggle MPG gas estimation for blank Gas cells before saving. Every import includes a 1-tap Undo button."
   },
   {
     q: "How do the quarterly tax set-aside and due dates work?",
@@ -3709,6 +4045,7 @@ function resetShiftForm(){
 }
 
 function openEditShift(id){
+  $("gdToast").hidden = true;
   var s = activeData().shifts.filter(function(x){ return x.id === id; })[0];
   if (!s) return;
   $("eId").value = s.id;
@@ -3748,10 +4085,16 @@ var MAP_FIELDS = [
 ];
 
 function openImportModal(){
+  $("gdToast").hidden = true;
+  var cfg = activeData().config;
   $("gdImpFileInfo").textContent = "";
   $("gdImpMapperWrap").hidden = true;
   $("gdPasteWrap").hidden = true;
   $("gdCsvFile").value = "";
+  var agLbl = $("impAutoGasLbl");
+  if (agLbl) {
+    agLbl.textContent = "If Gas column is blank or unmapped, estimate gas from my vehicle MPG & gas price (" + cfg.mpg + " MPG, " + fmt$(cfg.gasPrice) + "/gal)";
+  }
   $("impFallbackApp").innerHTML = GIG_APPS.filter(function(a){ return a !== "Other"; }).map(function(a){
     return '<option value="' + esc(a) + '">' + esc(a) + '</option>';
   }).join("");
@@ -3846,25 +4189,54 @@ function buildImportPlan(){
   var seenInFile = {};
 
   var ready = [], dupes = 0, skipped = 0, preview = [];
+  var blankGasCount = 0;
+  var PREVIEW_CAP = 50;
   ui.impRawRows.forEach(function(row, idx){
     var rawDate = map.date >= 0 ? row[map.date] : "";
     var iso = normDate(rawDate, dateOrder);
-    var grossVal = map.gross >= 0 ? parseMoneyStrict(row[map.gross]) : null;
-    var tipsVal = map.tips >= 0 ? parseMoneyStrict(row[map.tips]) : 0;
-    if (tipsVal == null) tipsVal = 0;
+    var rawGrossStr = map.gross >= 0 ? String(row[map.gross] == null ? "" : row[map.gross]).trim() : "";
+    var rawTipsStr = map.tips >= 0 ? String(row[map.tips] == null ? "" : row[map.tips]).trim() : "";
+    var grossVal = rawGrossStr !== "" ? parseMoneyStrict(rawGrossStr) : null;
+    var tipsVal = rawTipsStr !== "" ? parseMoneyStrict(rawTipsStr) : null;
+    var badGross = (map.gross >= 0 && rawGrossStr !== "" && grossVal == null);
+    var badTips = (map.tips >= 0 && rawTipsStr !== "" && tipsVal == null);
+    var appPreview = (map.app >= 0 && String(row[map.app] || "").trim()) ? String(row[map.app]).trim() : fallbackApp;
 
-    if (!iso || (grossVal == null && tipsVal <= 0)) {
+    if (!iso) {
       skipped++;
-      if (preview.length < 12) preview.push({ ok:false, status:"Skipped (invalid date/pay)", rawDate:rawDate || "—", app:"—", pay:0, miles:0, hrs:0, trueHr:0 });
+      if (preview.length < PREVIEW_CAP) preview.push({ ok:false, tone:"alert", status:"Skipped (invalid/missing date)", rawDate:rawDate || "—", app:appPreview, pay:null, gas:null, gasEst:false, miles:0, hrs:0, trueHr:0 });
       return;
     }
-    var appStr = (map.app >= 0 && String(row[map.app] || "").trim()) ? String(row[map.app]).trim() : fallbackApp;
+    if (badGross || badTips) {
+      skipped++;
+      var badLbl = (badGross && badTips) ? "Skipped (unreadable gross & tips)" : (badGross ? "Skipped (unreadable gross pay)" : "Skipped (unreadable tips)");
+      if (preview.length < PREVIEW_CAP) preview.push({ ok:false, tone:"alert", status:badLbl, rawDate:iso, app:appPreview, pay:null, gas:null, gasEst:false, miles:0, hrs:0, trueHr:0 });
+      return;
+    }
+    if ((grossVal == null || grossVal === 0) && (tipsVal == null || tipsVal <= 0)) {
+      skipped++;
+      if (preview.length < PREVIEW_CAP) preview.push({ ok:false, tone:"alert", status:"Skipped (missing pay)", rawDate:iso, app:appPreview, pay:0, gas:null, gasEst:false, miles:0, hrs:0, trueHr:0 });
+      return;
+    }
+
+    var appStr = appPreview;
     var milesVal = map.miles >= 0 ? (parseFloat(String(row[map.miles] || "").replace(/[^0-9.\-]/g, "")) || 0) : 0;
     var dhVal = map.deadhead >= 0 ? (parseFloat(String(row[map.deadhead] || "").replace(/[^0-9.\-]/g, "")) || 0) : 0;
     var hrsOn = map.hrsOnline >= 0 ? (parseFloat(String(row[map.hrsOnline] || "").replace(/[^0-9.\-]/g, "")) || 0) : 0;
     var hrsEng = map.hrsEngaged >= 0 ? (parseFloat(String(row[map.hrsEngaged] || "").replace(/[^0-9.\-]/g, "")) || 0) : 0;
-    var gasRaw = map.gas >= 0 ? parseMoneyStrict(row[map.gas]) : null;
-    var gasVal = gasRaw != null ? Math.abs(gasRaw) : (autoGas && milesVal > 0 ? round2((milesVal / Math.max(1, cfg.mpg)) * cfg.gasPrice) : 0);
+    var rawGasStr = map.gas >= 0 ? String(row[map.gas] == null ? "" : row[map.gas]).trim() : "";
+    var gasRaw = rawGasStr !== "" ? parseMoneyStrict(rawGasStr) : null;
+    var gasWasBlank = (map.gas < 0 || rawGasStr === "");
+    var gasUnreadable = (!gasWasBlank && gasRaw == null);
+    var gasEstimated = false;
+    var gasVal = 0;
+    if (gasRaw != null) {
+      gasVal = Math.abs(gasRaw);
+    } else if (gasWasBlank && autoGas && milesVal > 0) {
+      gasVal = round2((milesVal / Math.max(1, cfg.mpg)) * cfg.gasPrice);
+      gasEstimated = true;
+    }
+    if (gasWasBlank) blankGasCount++;
     var othRaw = map.other >= 0 ? parseMoneyStrict(row[map.other]) : 0;
     var othVal = othRaw != null ? Math.abs(othRaw) : 0;
     var tripsVal = map.trips >= 0 ? Math.max(0, Math.round(parseFloat(String(row[map.trips] || "").replace(/[^0-9.\-]/g, "")) || 0)) : 0;
@@ -3891,33 +4263,74 @@ function buildImportPlan(){
     var c = calcShift(shift);
     if (existingKeys[dk] || seenInFile[dk]) {
       dupes++;
-      if (preview.length < 12) preview.push({ ok:false, status:"Duplicate skipped", rawDate:iso, app:shift.app, pay:c.totalPay, miles:c.totalMiles, hrs:c.hrsOnline, trueHr:c.trueHr });
+      if (preview.length < PREVIEW_CAP) preview.push({ ok:false, tone:"warn", status:"Duplicate skipped", rawDate:iso, app:shift.app, pay:c.totalPay, gas:c.gas, gasEst:gasEstimated, miles:c.totalMiles, hrs:c.hrsOnline, trueHr:c.trueHr });
       return;
     }
     seenInFile[dk] = 1;
     ready.push(shift);
-    if (preview.length < 12) preview.push({ ok:true, status:"Ready (" + c.rateInfo.year + ")", rawDate:iso, app:shift.app, pay:c.totalPay, miles:c.totalMiles, hrs:c.hrsOnline, trueHr:c.trueHr });
+
+    var rateTag = c.rateInfo.isIRS
+      ? c.rateInfo.year
+      : (!c.rateInfo.published ? (c.rateInfo.year + " TBD") : (c.rateInfo.year + " custom rate"));
+    var statusParts = ["Ready (" + rateTag + ")"];
+    var tone = "good";
+    if (gasEstimated) {
+      statusParts.push("est. gas " + fmt$(gasVal));
+    } else if (gasWasBlank) {
+      statusParts.push("gas $0 — no estimate applied");
+      tone = "warn";
+    } else if (gasUnreadable) {
+      statusParts.push("gas unreadable — $0");
+      tone = "warn";
+    }
+    if (c.rateInfo.outOfTable) {
+      statusParts.push("custom rate");
+      tone = "warn";
+    }
+    if (preview.length < PREVIEW_CAP) {
+      preview.push({ ok:true, tone:tone, status:statusParts.join(" · "), rawDate:iso, app:shift.app, pay:c.totalPay, gas:c.gas, gasEst:gasEstimated, miles:c.totalMiles, hrs:c.hrsOnline, trueHr:c.trueHr });
+    }
   });
 
-  return { ready: ready, dupes: dupes, skipped: skipped, preview: preview };
+  var warnings = [];
+  if (map.deadhead < 0 && ready.length > 0) {
+    warnings.push("Deadhead column is not mapped — imported rows will default to 0.0 deadhead miles (0% deadhead). Map a Deadhead column above or edit shifts after import if you drove unpaid return/positioning miles.");
+  }
+  if (map.hrsOnline < 0 && ready.length > 0) {
+    warnings.push("Hours Online is not mapped — True $/hr will show — until hours are added.");
+  }
+
+  return { ready: ready, dupes: dupes, skipped: skipped, preview: preview, warnings: warnings, blankGasCount: blankGasCount, autoGas: autoGas };
 }
 
 function refreshImportPreview(){
   var plan = buildImportPlan();
   $("gdImpSummary").innerHTML = '<div><strong>Preview:</strong> ' + plan.ready.length + ' ready to land · ' + plan.dupes + ' skipped (duplicates) · ' + plan.skipped + ' skipped (unreadable)</div>';
+  var wEl = $("gdImpWarnings");
+  if (wEl) {
+    if (plan.warnings.length > 0) {
+      wEl.hidden = false;
+      wEl.innerHTML = '<div class="gd-alert-text"><strong>Heads up:</strong> ' + plan.warnings.map(esc).join(" ") + '</div>';
+    } else {
+      wEl.hidden = true;
+      wEl.innerHTML = "";
+    }
+  }
   $("gdImpConfirmBtn").disabled = plan.ready.length === 0;
   $("gdImpConfirmBtn").textContent = "Import " + plan.ready.length + " shift" + (plan.ready.length === 1 ? "" : "s");
 
   var tb = $("gdImpPreviewTbl").querySelector("tbody");
   tb.innerHTML = plan.preview.map(function(p){
+    var gasCell = p.gas == null ? "—" : (fmt$(p.gas) + (p.gasEst ? ' <span class="gd-sub-val" style="display:inline">est.</span>' : ''));
     return '<tr>'
       + '<td>' + esc(p.rawDate) + '</td>'
       + '<td>' + esc(p.app) + '</td>'
-      + '<td class="r">' + fmt$(p.pay) + '</td>'
-      + '<td class="r">' + fmt1(p.miles) + '</td>'
-      + '<td class="r">' + fmt1(p.hrs) + '</td>'
-      + '<td class="r">' + (p.hrs > 0 ? fmt$(p.trueHr) + '/hr' : '—') + '</td>'
-      + '<td><span class="gd-pill ' + (p.ok ? 'good' : 'warn') + '">' + esc(p.status) + '</span></td>'
+      + '<td class="r">' + (p.pay == null ? '—' : fmt$(p.pay)) + '</td>'
+      + '<td class="r">' + gasCell + '</td>'
+      + '<td class="r">' + (p.ok || p.miles > 0 ? fmt1(p.miles) : '—') + '</td>'
+      + '<td class="r">' + (p.ok || p.hrs > 0 ? fmt1(p.hrs) : '—') + '</td>'
+      + '<td class="r">' + (p.ok && p.hrs > 0 ? fmt$(p.trueHr) + '/hr' : '—') + '</td>'
+      + '<td><span class="gd-pill ' + esc(p.tone || (p.ok ? 'good' : 'warn')) + '">' + esc(p.status) + '</span></td>'
       + '</tr>';
   }).join("");
 }
@@ -3966,7 +4379,7 @@ function downloadTemplateCSV(){
 
 function exportAllShiftsCSV(){
   var C = getAllComputed();
-  var head = ["Date","Day","Time Block","App","Gross Pay","Tips","Total Pay","Gas","Other Costs","Cash Net","Hours Online","Hours Engaged","True Hourly","Total Miles","Deadhead Miles","Deadhead %","IRS Rate","IRS Rate Basis","IRS Mileage Deduction","Est Schedule C Net","Trips","Notes"];
+  var head = ["Date","Day","Time Block","App","Gross Pay","Tips","Total Pay","Gas","Other Costs","Cash Net","Hours Online","Hours Engaged","True Hourly","Total Miles","Deadhead Miles","Deadhead %","Mileage Rate ($/mi)","Rate Basis & Source","Mileage Deduction ($)","Est Schedule C Net","Trips","Notes"];
   var lines = [head.map(csvCell).join(",")];
   C.shifts.forEach(function(s){
     lines.push([
@@ -3984,7 +4397,7 @@ function exportAllShiftsCSV(){
 
 function exportMileageCSV(){
   var C = getAllComputed();
-  var head = ["Date","Type","App / Business Purpose","Odometer Start","Odometer End","Business Miles","Deadhead Miles","IRS Rate ($/mi)","Rate Basis & Year","Deduction ($)","Notes"];
+  var head = ["Date","Type","App / Business Purpose","Odometer Start","Odometer End","Business Miles","Deadhead Miles","Mileage Rate ($/mi)","Rate Basis & Source","Deduction ($)","Notes"];
   var lines = [head.map(csvCell).join(",")];
   C.mileRows.forEach(function(m){
     lines.push([
@@ -3995,7 +4408,7 @@ function exportMileageCSV(){
       csvText(m.note)
     ].map(csvCell).join(","));
   });
-  downloadBlob(lines.join("\r\n"), "Gig-Driver-IRS-Mileage-Log-" + todayISO() + ".csv", "text/csv;charset=utf-8");
+  downloadBlob(lines.join("\r\n"), "Gig-Driver-Mileage-Log-" + todayISO() + ".csv", "text/csv;charset=utf-8");
 }
 
 function exportQuarterlyICS(){
@@ -4028,15 +4441,9 @@ function saveBackupJSON(){
 function printMileageLog(){
   var C = getAllComputed();
   var cfg = C.data.config;
-  var byRate = {};
-  C.mileRows.forEach(function(m){
-    var k = m.rateInfo.basis;
-    if (!byRate[k]) byRate[k] = { miles:0, ded:0 };
-    byRate[k].miles = Math.round((byRate[k].miles + m.miles) * 10) / 10;
-    byRate[k].ded = round2(byRate[k].ded + m.ded);
-  });
-  var rateRows = Object.keys(byRate).map(function(k){
-    return '<tr><td>' + esc(k) + '</td><td class="r">' + fmt1(byRate[k].miles) + ' mi</td><td class="r"><strong>' + fmt$(byRate[k].ded) + '</strong></td></tr>';
+  var buckets = buildPeriodBreakdown(C.mileRows);
+  var rateRows = buckets.map(function(b){
+    return '<tr><td>' + esc(b.periodLabel) + '</td><td>' + esc(b.basis) + '</td><td class="r">' + fmt1(b.miles) + ' mi</td><td class="r"><strong>' + fmt$(b.ded) + '</strong></td></tr>';
   }).join("");
 
   var logRows = C.mileRows.map(function(m){
@@ -4047,13 +4454,13 @@ function printMileageLog(){
   $("gdPrintSheet").innerHTML = ''
     + '<h1>Business Mileage &amp; Driver Pay Record</h1>'
     + '<p style="margin:0 0 8pt;font-size:9.5pt"><strong>Driver:</strong> ' + esc(cfg.driverName || "—") + ' &nbsp;|&nbsp; <strong>Vehicle:</strong> ' + esc(cfg.vehicleName || "—") + ' &nbsp;|&nbsp; <strong>Printed:</strong> ' + todayISO() + (appState.sampleActive ? ' &nbsp;|&nbsp; <strong>[SAMPLE DATA]</strong>' : '') + '</p>'
-    + '<table><thead><tr><th>IRS Rate Period &amp; Source</th><th class="r">Business Miles</th><th class="r">Estimated Deduction</th></tr></thead><tbody>'
-    + (rateRows || '<tr><td colspan="3">No trips logged.</td></tr>')
-    + '</tbody><tfoot><tr><td><strong>Total</strong></td><td class="r"><strong>' + fmt1(C.allSum.allMiles) + ' mi</strong></td><td class="r"><strong>' + fmt$(C.allSum.allMiDed) + '</strong></td></tr></tfoot></table>'
-    + '<table><thead><tr><th>Date</th><th>App / Business Purpose</th><th class="r">Odometer</th><th class="r">Miles</th><th class="r">Deadhead</th><th>Rate &amp; Year</th><th class="r">Deduction</th></tr></thead><tbody>'
+    + '<table><thead><tr><th>Period</th><th>Rate &amp; Source</th><th class="r">Business Miles</th><th class="r">Estimated Amount</th></tr></thead><tbody>'
+    + (rateRows || '<tr><td colspan="4">No trips logged.</td></tr>')
+    + '</tbody><tfoot><tr><td colspan="2"><strong>Total</strong></td><td class="r"><strong>' + fmt1(C.allSum.allMiles) + ' mi</strong></td><td class="r"><strong>' + fmt$(C.allSum.allMiDed) + '</strong></td></tr></tfoot></table>'
+    + '<table><thead><tr><th>Date</th><th>App / Business Purpose</th><th class="r">Odometer</th><th class="r">Miles</th><th class="r">Deadhead</th><th>Rate &amp; Source</th><th class="r">Amount</th></tr></thead><tbody>'
     + (logRows || '<tr><td colspan="7">No trips logged.</td></tr>')
     + '</tbody></table>'
-    + '<p style="font-size:8.5pt;color:#444">IRS 2026 rates checked Dec 5, 2026 (72.5¢/mi Jan–Jun IR-2025-128; 76¢/mi Jul–Dec Ann. 2026-11 / IRB 2026-29; 2025 70¢/mi IR-2024-312). Record-keeping summary — verify against receipts and irs.gov before filing. Not tax, legal, or financial advice. FiledAwayCo.</p>';
+    + '<p style="font-size:8.5pt;color:#444">IRS 2020–2026 business rates verified Dec 5, 2026 at irs.gov/tax-professionals/standard-mileage-rates (Jul–Dec 2026 76¢ IRS Announcement 2026-11 / IRB 2026-29; Jan–Jun 2026 72.5¢ IR-2025-128; 2025 70¢ IR-2024-312; 2024 67¢ IR-2023-239; 2023 65.5¢ IR-2022-234; 2022 58.5¢ H1 / 62.5¢ H2; 2021 56¢; 2020 57.5¢; 2027 not yet published). Dates before 2020 or in own-rate mode use your custom rate (never an IRS figure) — check the IRS rate for that year. Record-keeping summary — not tax, legal, or financial advice. FiledAwayCo.</p>';
   window.print();
 }
 
@@ -4297,9 +4704,21 @@ function wireEvents(){
     showToast("Vehicle and mileage rate settings updated.");
   });
 
+  /* Standalone trip live rate preview + keep last-used date (Muse fix 10) */
+  ["tDate", "tMiles", "tOdoStart", "tOdoEnd"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      if (id === "tDate" && /^\d{4}-\d{2}-\d{2}$/.test(this.value)) ui.lastTripDate = this.value;
+      updateTripPreview();
+    });
+    $(id).addEventListener("change", function(){
+      if (id === "tDate" && /^\d{4}-\d{2}-\d{2}$/.test(this.value)) ui.lastTripDate = this.value;
+      updateTripPreview();
+    });
+  });
+
   $("gdAddTripBtn").addEventListener("click", function(){
     $("err-trip").textContent = "";
-    var dt = $("tDate").value || todayISO();
+    var dt = $("tDate").value || ui.lastTripDate || todayISO();
     var os = parseFloat($("tOdoStart").value), oe = parseFloat($("tOdoEnd").value);
     var mi = parseFloat($("tMiles").value);
     if ((!isFinite(mi) || mi <= 0) && isFinite(os) && isFinite(oe) && oe > os) mi = Math.round((oe - os) * 10) / 10;
@@ -4313,9 +4732,14 @@ function wireEvents(){
         id: "tr-" + Date.now(), date: dt, purpose: purp,
         odoStart: isFinite(os) ? os : null, odoEnd: isFinite(oe) ? oe : null, miles: mi, sample: false
       }));
+      ui.lastTripDate = dt;
+      appState.userData.config.lastTripDate = dt;
       saveState();
       $("tMiles").value = ""; $("tOdoStart").value = ""; $("tOdoEnd").value = ""; $("tPurpose").value = "";
+      $("tDate").value = dt;
       renderAll();
+      $("tDate").value = dt;
+      updateTripPreview();
       showToast("Added " + fmt1(mi) + " mi trip to mileage log.", function(){ appState.userData = prev; saveState(); renderAll(); });
     });
   });
@@ -4519,7 +4943,11 @@ function wireEvents(){
 function boot(){
   loadState();
   $("fDate").value = todayISO();
-  $("tDate").value = todayISO();
+  var initTripDate = (!appState.sampleActive && appState.userData.config.lastTripDate && /^\d{4}-\d{2}-\d{2}$/.test(appState.userData.config.lastTripDate))
+    ? appState.userData.config.lastTripDate
+    : todayISO();
+  $("tDate").value = initTripDate;
+  ui.lastTripDate = initTripDate;
   $("taDate").value = todayISO();
   if (activeData().config.lastOdo) $("fOdoStart").value = activeData().config.lastOdo;
   wireEvents();
