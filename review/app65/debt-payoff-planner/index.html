@@ -1859,7 +1859,7 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
     <button type="button" class="btn sec" id="topSampleBtn" style="min-height:44px;padding:0 14px;font-size:13.5px;flex:none;white-space:nowrap">Try sample</button>
   </div>
 
-  <div class="banner no-print" id="sampleBanner" data-sample-banner="1" style="display:none">
+  <div class="banner no-print" id="sampleBanner" data-sample-banner="1" hidden style="display:none">
     <span><b>Sample debts</b> — Maya's worked 3-debt example, not your balances</span>
     <button type="button" id="clearSampleBtn">Clear sample</button>
   </div>
@@ -3104,9 +3104,19 @@ function renderBudgetFinder(){
 function renderBanner(){
   var hasS = state.sample || state.debts.some(function(d){ return d.sample; }) || (state.payments || []).some(function(p){ return p.sample; }) || (state.windfalls || []).some(function(w){ return w.sample; }) || ((state.budgetFinder && state.budgetFinder.items) || []).some(function(b){ return b.sample; });
   state.sample = hasS;
-  document.getElementById("sampleBanner").style.display = hasS ? "flex" : "none";
+  var sbEl = document.getElementById("sampleBanner");
+  if (sbEl) {
+    sbEl.hidden = !hasS;
+    sbEl.style.display = hasS ? "flex" : "none";
+    var cbEl = document.getElementById("clearSampleBtn");
+    if (cbEl) {
+      var nr = !!(window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal());
+      cbEl.textContent = nr ? "Back to my data" : "Clear sample";
+    }
+  }
   document.getElementById("topSampleBtn").style.display = hasS ? "none" : "inline-flex";
   document.getElementById("emptyHeroCta").style.display = !state.debts.length ? "flex" : "none";
+  if (window.FA38 && window.FA38.syncHomeBar) { setTimeout(function(){ try { window.FA38.syncHomeBar(); } catch(err){} }, 0); }
 }
 
 function renderDueCalendar(){
@@ -3891,6 +3901,10 @@ document.addEventListener("click", function(e){
     persist(); syncInputs(); renderAll();
     if (hasUser) showToast("Sample loaded. Your own debts were set aside — tap Clear sample to bring them back.");
   } else if (t.id === "clearSampleBtn") {
+    if (e && e.isTrusted && window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal()) {
+      window.FAA2.backToReal(null);
+      return;
+    }
     var snap = clone(state);
     var hadUserStash = Boolean(state.prevSettings && state.prevSettings.userData);
     state.sample = false;
@@ -3923,7 +3937,10 @@ document.addEventListener("click", function(e){
       if (!state.budgetFinder.items.length) state.budgetFinder.income = 0;
     }
     persist(); syncInputs(); renderAll();
-    showToast(hadUserStash ? "Sample cleared. Your own data is back." : "Sample debts cleared.", function(){ state = snap; persist(); syncInputs(); renderAll(); showToast("Sample restored."); });
+    try { localStorage.setItem("faa_started_debt-payoff-planner", "1"); } catch(err){}
+    if (window.FAA && window.FAA.refresh) { try { window.FAA.refresh(true); } catch(err){} }
+    if (window.FA38 && window.FA38.syncHomeBar) { try { window.FA38.syncHomeBar(); } catch(err){} }
+    showToast(hadUserStash ? "Sample cleared. Your own data is back." : "Sample debts cleared.", function(){ state = snap; persist(); syncInputs(); renderAll(); if (window.FAA && window.FAA.refresh) { try { window.FAA.refresh(true); } catch(err){} } if (window.FA38 && window.FA38.syncHomeBar) { try { window.FA38.syncHomeBar(); } catch(err){} } showToast("Sample restored."); });
   } else if (t.id === "toastUndo") {
     if (undoFn) { var f = undoFn; undoFn = null; document.getElementById("toast").classList.remove("on"); f(); }
   } else if (t.dataset.strat) {
@@ -10112,9 +10129,21 @@ function syncHomeBar(){
       sb.setAttribute('data-state', nr ? 'back' : (smp ? 'clear' : 'try'));
     }
   }
+  /* app65 FIX 2: Keep #sampleBanner strictly synced to Home sample/stashed state on every tab */
+  var debtSb = D.getElementById('sampleBanner');
+  if (debtSb) {
+    var showSb = !!(smp || nr);
+    debtSb.hidden = !showSb;
+    debtSb.style.display = showSb ? 'flex' : 'none';
+    var debtCb = debtSb.querySelector('#clearSampleBtn');
+    if (debtCb) {
+      var wantCb = nr ? 'Back to my data' : 'Clear sample';
+      if (debtCb.textContent !== wantCb) debtCb.textContent = wantCb;
+    }
+  }
   /* When real data is stashed behind sample, make sample banner buttons clearly say Back to my data */
   if (nr) {
-    var sbs = D.querySelectorAll('#faa .faa-samp button[data-a="mine"], #suiteSamp button, #v35WedStrip [data-v35="clear"], [data-act="clearsample"]');
+    var sbs = D.querySelectorAll('#faa .faa-samp button[data-a="mine"], #suiteSamp button, #v35WedStrip [data-v35="clear"], [data-act="clearsample"], #sampleBanner #clearSampleBtn');
     for (var i = 0; i < sbs.length; i++) {
       if (sbs[i].textContent !== 'Back to my data') sbs[i].textContent = 'Back to my data';
     }
@@ -10455,6 +10484,13 @@ html:not(.faa-home) #sampleBanner:not([hidden]) {
 html:not(.faa-home) #sampleBanner p,
 html:not(.faa-home) #sampleBanner .tx { margin: 0 !important; font-size: 12.5px !important; }
 html:not(.faa-home) #sampleBanner button { min-height: 32px !important; padding: 4px 10px !important; font-size: 12px !important; }
+html.faa-on body #sampleBanner#sampleBanner,
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"],
+html body #sampleBanner#sampleBanner[hidden],
+html body #sampleBanner#sampleBanner[style*="display: none"],
+html body #sampleBanner#sampleBanner[style*="display:none"] { display: none !important; }
 
 /* S3: App identity (.faa-hd) ALWAYS comes before sample/import strip on phone */
 #faa .faa-homev > .faa-hd { order: -30 !important; }
@@ -11044,7 +11080,7 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app58 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app65 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -12477,7 +12513,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 }
 </style>
 <style id="fa58-header-standard-css">
-/* app58 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
+/* app65 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
 :root {
   --fa58-tab-accent: #2F5D8A;
   --fa46-hdr-pt: 12px;

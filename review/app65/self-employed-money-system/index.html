@@ -222,8 +222,9 @@ html.faa-on.faa-home body>#faa2#faa2{display:block!important}
 #faa2 .a2-links{display:grid;gap:8px}
 #faa2 .a2-link{display:flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--faa-line,#E6DECF);background:#fff;color:var(--faa-navy,#1B2A40);font-weight:700;font-size:15px;text-decoration:none}
 #faa2 .a2-link::after{content:'↓';margin-left:auto;color:var(--faa-green,#1F5C45)}
-#faa2 .a2-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483006;background:var(--faa-navy,#1B2A40);color:#fff;border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:10px;align-items:center;font-size:14.5px;width:max-content;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-#faa2 .a2-toast button{min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff;font-weight:800;padding:0 12px;font-family:inherit}
+#faa2 .a2-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483006;background:var(--faa-navy,#1B2A40);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#faa2 .a2-toast span{flex:1 1 auto;min-width:0}
+#faa2 .a2-toast button{flex:0 0 auto;white-space:nowrap;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;padding:0 14px;font-family:inherit;cursor:pointer}
 #faa2 .a2-toast{pointer-events:none}#faa2 .a2-toast button{pointer-events:auto;min-height:44px}
 .a2-tl{display:inline;border:0;background:none;padding:2px 2px;margin:0;font:inherit;font-weight:800;color:var(--faa-green,#1F5C45);text-decoration:underline;text-underline-offset:2px;cursor:pointer;min-height:0}
 .a2-tl.a2-due{color:#9A5A00}
@@ -1831,7 +1832,27 @@ html.v35-mounted #v35HubHome .v35-btn.alert { background: var(--v35-alert) !impo
   color: var(--v35-ok);
 }
 .v35-verd.m { color: var(--v35-mute); }
-.v35-verd.warn { color: var(--v35-alert); }
+.v35-verd.warn { color: var(--v35-alert); flex-wrap: wrap; align-items: center; row-gap: 8px; }
+.v35-verd-txt { display: inline-flex; align-items: flex-start; gap: 7px; flex: 1 1 220px; min-width: 0; line-height: 1.35; }
+.v35-verd-txt svg { flex: 0 0 auto; margin-top: 2px; }
+.v35-sync-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #16233F;
+  color: #FFFDF7;
+  border: 1.5px solid #16233F;
+  font: 700 13px/1.2 Verdana, Geneva, Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.v35-sync-btn:focus-visible { outline: 2px solid #E79A28; outline-offset: 2px; }
+@media (hover:hover) and (pointer:fine) { .v35-sync-btn:hover { background: #22345A; } }
 .v35-dot { width: 10px; height: 10px; border-radius: 50% !important; background: #B7AFA0; flex: none; }
 .v35-desc { display: none; margin: 0; font-size: 13px; color: var(--v35-mute); }
 .v35-howline { margin: 0; font-size: 12px; color: var(--v35-mute); }
@@ -4495,6 +4516,141 @@ W.__SEMS40_SYNC_STORAGE_FROM_BOOKS = function(bkSt, opts){
   } catch(e){}
   return net;
 };
+W.__SEMS65_SYNC_NOW = function(onDone){
+  var r2n = function(n){ return Math.round((Number(n) || 0) * 100) / 100; };
+  var fmtM = function(n){ var v = r2n(n); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  /* Save exact pre-sync snapshot for Undo */
+  var keys = ['fac_freelancer_v2', 'fac-1099-estimator-2026-v2', 'suite_tax_rate_v1', 'fac_bridge_auto_v1'];
+  var snap = {};
+  keys.forEach(function(k){ try { snap[k] = localStorage.getItem(k); } catch(e){ snap[k] = null; } });
+
+  var bw = fw('books'), ow = fw('owe'), tw = fw('tax');
+  var bkSt = null;
+  try {
+    if (bw && bw.__BK31 && bw.__BK31.state) bkSt = bw.__BK31.state();
+    else { var rawB = localStorage.getItem('fac_bookkeeping_v2'); if (rawB) bkSt = JSON.parse(rawB); }
+  } catch(e){}
+  var booksNet = null;
+  try {
+    if (bw && bw.__BK31 && bw.__BK31.allBooks && bkSt && (((bkSt.txs || []).length > 0) || ((bkSt.trips || []).length > 0))) {
+      var ab = bw.__BK31.allBooks();
+      if (ab && isFinite(Number(ab.taxNet))) booksNet = r2n(ab.taxNet);
+    }
+  } catch(e){}
+  if (booksNet == null) booksNet = computeBooksNet(bkSt);
+  var bkSample = !!(bkSt && bkSt.sample);
+
+  var changed = [];
+  if (booksNet != null) {
+    /* 1. Sync Tax drawer storage + live iframe */
+    try {
+      var rawT = localStorage.getItem('fac-1099-estimator-2026-v2');
+      var txSt = rawT ? JSON.parse(rawT) : null;
+      if (!txSt || typeof txSt !== 'object') {
+        txSt = (tw && tw.__TAX && tw.__TAX.state) ? JSON.parse(JSON.stringify(tw.__TAX.state())) : { year: 2026, status: 'Single', useQBI: true };
+      }
+      var nextProfitStr = String(r2n(Math.max(0, booksNet)));
+      if (String(txSt.profit || '').trim() !== nextProfitStr) changed.push('Tax');
+      txSt.profit = nextProfitStr;
+      if (!bkSample) txSt.sample = false;
+      localStorage.setItem('fac-1099-estimator-2026-v2', JSON.stringify(txSt));
+      if (tw && tw.__TAX) {
+        if (typeof tw.__TAX.syncProfitFromBooks === 'function') tw.__TAX.syncProfitFromBooks(booksNet);
+        if (typeof tw.__TAX.reloadFromStorage === 'function') tw.__TAX.reloadFromStorage();
+      }
+    } catch(e){}
+
+    /* 2. Sync Invoices drawer storage + live iframe */
+    try {
+      var rawO = localStorage.getItem('fac_freelancer_v2');
+      var oweSt = rawO ? JSON.parse(rawO) : null;
+      if (!oweSt || typeof oweSt !== 'object') {
+        oweSt = (ow && ow.__FMS31 && ow.__FMS31.state) ? JSON.parse(JSON.stringify(ow.__FMS31.state())) : {};
+      }
+      var prevOweP = (oweSt.hubBooksProfit != null && isFinite(Number(oweSt.hubBooksProfit))) ? r2n(oweSt.hubBooksProfit) : null;
+      if (prevOweP == null || Math.abs(prevOweP - booksNet) >= 0.005) changed.push('Invoices');
+      oweSt.hubBooksProfit = booksNet;
+      if (!bkSample && oweSt.sample) {
+        oweSt.sample = false;
+        oweSt.invoices = (oweSt.invoices || []).filter(function(x){ return !x.sample; });
+        oweSt.expenses = (oweSt.expenses || []).filter(function(x){ return !x.sample; });
+        oweSt.trips = (oweSt.trips || []).filter(function(x){ return !x.sample; });
+      }
+      localStorage.setItem('fac_freelancer_v2', JSON.stringify(oweSt));
+      if (ow && ow.__FMS31) {
+        if (typeof ow.__FMS31.syncProfitFromBooks === 'function') ow.__FMS31.syncProfitFromBooks(booksNet);
+        if (typeof ow.__FMS31.reloadFromStorage === 'function') ow.__FMS31.reloadFromStorage();
+      }
+    } catch(e){}
+
+    /* 3. Refresh shared effective tax rate so set-aside reconciles immediately */
+    try {
+      if (tw && tw.__TAX && tw.__TAX.compute && tw.__TAX.input && booksNet > 0) {
+        var rTax = tw.__TAX.compute(tw.__TAX.input());
+        if (rTax && isFinite(rTax.totalTax)) {
+          var effPct = Math.round((rTax.totalTax / booksNet) * 1000) / 10;
+          localStorage.setItem('suite_tax_rate_v1', JSON.stringify({ pct: effPct, at: Date.now() }));
+        }
+      }
+    } catch(e){}
+  } else {
+    /* Books is empty: clear stale profit/override in Tax and Invoices */
+    try {
+      var rawT0 = localStorage.getItem('fac-1099-estimator-2026-v2');
+      if (rawT0) {
+        var tx0 = JSON.parse(rawT0);
+        if (tx0 && String(tx0.profit || '').trim() !== '') {
+          tx0.profit = '';
+          localStorage.setItem('fac-1099-estimator-2026-v2', JSON.stringify(tx0));
+          changed.push('Tax');
+        }
+      }
+      if (tw && tw.__TAX && tw.__TAX.reloadFromStorage) tw.__TAX.reloadFromStorage();
+    } catch(e){}
+    try {
+      var rawO0 = localStorage.getItem('fac_freelancer_v2');
+      if (rawO0) {
+        var ow0 = JSON.parse(rawO0);
+        if (ow0 && ow0.hubBooksProfit != null) {
+          delete ow0.hubBooksProfit;
+          localStorage.setItem('fac_freelancer_v2', JSON.stringify(ow0));
+          changed.push('Invoices');
+        }
+      }
+      if (ow && ow.__FMS31 && ow.__FMS31.clearHubBooksProfit) ow.__FMS31.clearHubBooksProfit();
+      if (ow && ow.__FMS31 && ow.__FMS31.reloadFromStorage) ow.__FMS31.reloadFromStorage();
+    } catch(e){}
+  }
+
+  var undoSync = function(){
+    keys.forEach(function(k){
+      try {
+        if (snap[k] == null) localStorage.removeItem(k);
+        else localStorage.setItem(k, snap[k]);
+      } catch(e){}
+    });
+    try {
+      var twU = fw('tax'); if (twU && twU.__TAX && twU.__TAX.reloadFromStorage) twU.__TAX.reloadFromStorage();
+      var owU = fw('owe'); if (owU && owU.__FMS31 && owU.__FMS31.reloadFromStorage) owU.__FMS31.reloadFromStorage();
+    } catch(e){}
+    paint();
+    if (typeof onDone === 'function') onDone();
+    setTimeout(function(){ try { paint(); if (typeof onDone === 'function') onDone(); } catch(e){} }, 150);
+    if (W.FAA2 && W.FAA2.toast) W.FAA2.toast('Sync undone — previous drawer figures restored.');
+  };
+
+  paint();
+  if (typeof onDone === 'function') onDone();
+  setTimeout(function(){ try { paint(); if (typeof onDone === 'function') onDone(); } catch(e){} }, 140);
+  setTimeout(function(){ try { paint(); if (typeof onDone === 'function') onDone(); } catch(e){} }, 420);
+
+  var what = changed.length ? changed.join(' and ') : 'Invoices and Tax';
+  var msg = booksNet != null
+    ? ('Synced ' + what + ' to Books (' + fmtM(booksNet) + '). All 3 drawers agree.')
+    : ('Synced ' + what + ' to empty Books.');
+  if (W.FAA2 && W.FAA2.toast) W.FAA2.toast(msg, undoSync);
+  return { ok: true, booksNet: booksNet, changed: changed };
+};
 W.SEMS31 = { attention: attention, thread: thread, taxSub: taxSub, paint: paint, sideHtml: sideHtml, rmItems: rmItems, computeBooksNet: computeBooksNet };
 D.addEventListener('click', function(e){ var b = e.target && e.target.closest && e.target.closest('[data-fa31open]'); if (!b) return; var S = W.__SUITE; if (S && S.open) S.open(b.getAttribute('data-fa31open')); });
 paint(); setInterval(paint, 1500); W.addEventListener('storage', function(e){ try { if (e && e.key && e.key.indexOf('fac-1099-estimator-2026-v2') >= 0) { var tw0 = fw('tax'); if (tw0 && tw0.__TAX && tw0.__TAX.reloadFromStorage) tw0.__TAX.reloadFromStorage(); } if (e && e.key && e.key.indexOf('fac_freelancer_v2') >= 0) { var ow0 = fw('owe'); if (ow0 && ow0.__FMS31 && ow0.__FMS31.reloadFromStorage) ow0.__FMS31.reloadFromStorage(); } } catch(_e){} setTimeout(paint, 250); });
@@ -6037,14 +6193,24 @@ function render(){
     numTxt = m2(mainP);
     if (effTh.all) {
       verdHtml = '<div class="v35-verd fa39-agree-ok">' + CHK_SVG + 'All three drawers agree</div>';
-    } else if (effTh.n >= 2) {
-      var mmPart = '';
+    } else if (effTh.n >= 2 || (effTh.books != null && (effTh.owe == null || effTh.tax == null))) {
+      var mmPieces = [];
       if (effTh.books != null && effTh.owe != null && !same(effTh.books, effTh.owe)) {
-        mmPart = ' — Invoices still reads ' + esc(m2(effTh.owe)) + ', Books now reads ' + esc(m2(effTh.books));
-      } else if (effTh.books != null && effTh.tax != null && !same(effTh.books, effTh.tax)) {
-        mmPart = ' — Tax still reads ' + esc(m2(effTh.tax)) + ', Books now reads ' + esc(m2(effTh.books));
+        mmPieces.push('Invoices still reads ' + esc(m2(effTh.owe)));
       }
-      verdHtml = '<div class="v35-verd warn">' + DIFF_SVG + 'Drawers do not match yet' + mmPart + '</div>';
+      if (effTh.books != null && effTh.tax != null && !same(effTh.books, effTh.tax)) {
+        mmPieces.push('Tax still reads ' + esc(m2(effTh.tax)));
+      }
+      if (effTh.n >= 2) {
+        var mmPart = mmPieces.length
+          ? (' — ' + mmPieces.join(' and ') + ', Books now reads ' + esc(m2(effTh.books)))
+          : (effTh.books == null ? ' — Books is empty while another drawer still holds a profit figure' : '');
+        verdHtml = '<div class="v35-verd warn" id="v35MismatchBanner"><span class="v35-verd-txt">' + DIFF_SVG + '<span>Drawers do not match yet' + mmPart + '</span></span>' +
+          '<button type="button" class="v35-sync-btn" id="v35SyncNowBtn" data-v35="syncdrawers">Sync drawers to Books</button></div>';
+      } else {
+        verdHtml = '<div class="v35-verd m"><span class="v35-dot"></span>' + effTh.n + ' of 3 drawers filled' +
+          ' <button type="button" class="v35-ulink" data-v35="syncdrawers">Sync all drawers to Books</button></div>';
+      }
     } else {
       verdHtml = '<div class="v35-verd m"><span class="v35-dot"></span>' + effTh.n + ' of 3 drawers filled</div>';
     }
@@ -6124,7 +6290,7 @@ function render(){
     folNoteHtml = '<span class="fa39-celeb">Books, Invoices and Tax all read ' + esc(m2(effTh.books)) + '.</span> ' +
       '<button type="button" class="v35-ulink" data-v35="how">How we got this ›</button>';
   } else if (effTh.n >= 2 && !effTh.all) {
-    folNoteHtml = 'Open the flagged drawer above to bring all three back into agreement. ' +
+    folNoteHtml = 'Tap Sync drawers to Books above (or open any drawer to edit it by hand). ' +
       '<button type="button" class="v35-ulink" data-v35="how">How we got this ›</button>';
   } else {
     folNoteHtml = 'Estimates update live from your Books profit. <button type="button" class="v35-ulink" data-v35="how">How we got this ›</button>';
@@ -6132,8 +6298,8 @@ function render(){
   var folHtml = '<section class="v35-card v35-fol" id="v35HubFol" aria-label="What follows from it">' +
     '<div class="v35-eyebrow">What follows from it</div>' +
     (function(){ var setZero = !(txLive || (owLive && invSet > 0)) || !(Math.max(0, invSet) > 0);
-      var ln = !effectiveReady ? 'Opening your three drawers on this device…' : isEmpty ? 'Why $0.00: nothing is filed yet. These fill in from your Books profit.' : setZero ? 'Why $0.00: Tax has not taken a profit from Books yet. Open Tax and tap Use my Books profit.' : '';
-      return ln ? '<p class="fa42-why" role="note">' + esc(ln) + '</p>' : ''; })() +
+      var ln = !effectiveReady ? 'Opening your three drawers on this device…' : isEmpty ? 'Why $0.00: nothing is filed yet. These fill in from your Books profit.' : setZero ? 'Why $0.00: Tax has not taken your Books profit yet.' : '';
+      return ln ? '<p class="fa42-why" role="note">' + esc(ln) + (setZero && effTh.books != null && effTh.books > 0 ? ' <button type="button" class="v35-ulink" data-v35="syncdrawers">Sync drawers to Books</button>' : '') + '</p>' : ''; })() +
     '<div class="v35-three">' +
       '<div><small>Set aside for tax' + (ratePct > 0 ? (' (' + ratePct + '%)') : '') + '</small><strong>' + (txLive || (owLive && invSet > 0) ? esc(m2(Math.max(0, invSet))) : '$0.00') + '</strong></div>' +
       '<div><small>Next quarterly' + (txLive && dueShort ? ' · ' + esc(dueShort) : '') + '</small><strong>' + (txLive ? esc(m0(nextQ)) : 'None yet') + '</strong></div>' +
@@ -6149,7 +6315,7 @@ function render(){
     agreeHtml += '<p class="note">Nothing to check yet. Once Books has a profit, this panel shows each drawer’s figure side by side and any rounding difference.</p>';
   } else {
     var recText = (!effTh.all && effTh.n >= 2)
-      ? 'Drawers do not match yet — Books reads ' + (effTh.books != null ? m2(effTh.books) : 'empty') + ', Invoices reads ' + (effTh.owe != null ? m2(effTh.owe) : 'empty') + ', Tax reads ' + (effTh.tax != null ? m2(effTh.tax) : 'empty') + '. Open the out-of-sync drawer to align.'
+      ? 'Drawers do not match yet — Books reads ' + (effTh.books != null ? m2(effTh.books) : 'empty') + ', Invoices reads ' + (effTh.owe != null ? m2(effTh.owe) : 'empty') + ', Tax reads ' + (effTh.tax != null ? m2(effTh.tax) : 'empty') + '. Tap Sync drawers to Books to align them in one tap.'
       : ((txLive && effTh.books > 0)
         ? 'Tax reconciliation: Tax estimates ' + m0(yrTax) + '/yr total (safe minimum ' + m0(nextQ) + '/qtr). Invoices rounds the effective rate to ' + ratePct + '% (' + m2(invSet) + (diffAmt > 0.005 && diffAmt < 25 ? ', a ' + m2(diffAmt) + ' rounding difference' : '') + '; a blank studio defaults to a 25% savings rule of thumb, which would be ' + m2(stand25) + '; both Hub and Freelancer sample use ' + ratePct + '% so they agree).' + (rsvBal != null ? (rsvOut > 0 ? (' Your tax savings pot holds ' + m2(rsvBal) + ' cash on hand (' + m2(rsvIn) + ' set aside \u2212 ' + m2(rsvOut) + ' paid).') : (' Your tax savings pot holds ' + m2(rsvBal) + ' cash on hand' + (paidYTD > 0 ? (' (' + m0(paidYTD) + ' paid logged)') : '') + '.')) : (paidYTD > 0 ? (' Logged quarterly payments: ' + m2(paidYTD) + '.') : ''))
         : 'Fill Books, Invoices and Tax to check that all three drawers show the same profit.');
@@ -6337,6 +6503,10 @@ function mount(){
     } else if (act === 'qa') {
       var qb = D.getElementById('fa11QaBtn');
       if (qb) qb.click();
+    } else if (act === 'syncdrawers') {
+      if (W.__SEMS65_SYNC_NOW) {
+        W.__SEMS65_SYNC_NOW(function(){ lastSig = ''; render(); });
+      }
     } else if (act === 'how') {
       var hw = D.getElementById('fa29How');
       if (hw) hw.click();
@@ -9018,7 +9188,7 @@ html body #v35HubMain > .v35-fol { order: 0 !important; }
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app58 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app65 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -10499,7 +10669,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa46HubChip {
 }
 </style>
 <style id="fa58-header-standard-css">
-/* app58 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
+/* app65 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
 :root {
   --fa58-tab-accent: #9A6A00;
   --fa46-hdr-pt: 12px;

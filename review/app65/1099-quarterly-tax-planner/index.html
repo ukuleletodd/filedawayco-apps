@@ -9101,17 +9101,41 @@ function extractPresetRows(presetId, text, headers, rawRows){
   return null;
 }
 
-/* ---------- Generic column mapper (only auto-matches obvious standard headers; never invents vendor names) ---------- */
-function defaultColMap(headers, fields){
+/* ---------- Generic column mapper (app65 FIX 6: scores headers + sample cells; never guesses a text column for money) ---------- */
+function defaultColMap(headers, fields, rawRows){
   var map = {};
   var norms = headers.map(normH);
+  var sample = Array.isArray(rawRows) ? rawRows.slice(0, 50) : [];
+  var colStats = headers.map(function(h, i){
+    var nonEmpty = 0, moneyHits = 0, dateHits = 0, currOrDec = 0;
+    sample.forEach(function(r){
+      var v = String(r[i] == null ? '' : r[i]).trim();
+      if (!v) return;
+      nonEmpty++;
+      var isDt = !!parseDate38(v);
+      if (isDt) dateHits++;
+      if (!isDt && parseMoney38(v) != null) {
+        moneyHits++;
+        if (/[$€£¥,.]/.test(v)) currOrDec++;
+      }
+    });
+    return {
+      nonEmpty: nonEmpty,
+      moneyHits: moneyHits,
+      dateHits: dateHits,
+      moneyRatio: nonEmpty > 0 ? moneyHits / nonEmpty : 0,
+      dateRatio: nonEmpty > 0 ? dateHits / nonEmpty : 0,
+      currOrDecRatio: moneyHits > 0 ? currOrDec / moneyHits : 0
+    };
+  });
+  var MONEY_FIELDS = { gross: 1, fee: 1, apr: 1, min: 1, hours: 1, wage: 1, cash: 1, card: 1, tipout: 1, unpaid: 1, otH: 1, otP: 1, mins: 1, qty: 1, nights: 1, clean: 1, size: 1 };
   var hints = {
-    date: ['date', 'sale date', 'check in', 'due date', 'created', 'paid date'],
-    desc: ['description', 'title', 'item title', 'product', 'cue', 'memo', 'details', 'scope', 'guest', 'name'],
+    date: ['date', 'when received', 'date received', 'sale date', 'check in', 'due date', 'created', 'paid date', 'posted date', 'transaction date', 'when'],
+    desc: ['description', 'payer', 'client', 'payee', 'customer', 'title', 'item title', 'product', 'cue', 'memo', 'details', 'scope', 'guest', 'name'],
     name: ['name', 'label', 'vendor', 'debt', 'guest'],
     client: ['client', 'brand', 'payer', 'customer', 'name'],
-    gross: ['gross', 'amount', 'sold for', 'balance', 'price', 'price each', 'gross earnings', 'total', 'pay', 'deposit'],
-    fee: ['fee', 'fees', 'deductions', 'processing fee'],
+    gross: ['gross', 'gross income', 'amount', 'how much', 'income', 'payment', 'paid', 'earned', 'earnings', 'revenue', 'sold for', 'balance', 'price', 'price each', 'gross earnings', 'total', 'pay', 'deposit', 'subtotal'],
+    fee: ['fee', 'fees', 'deductions', 'processing fee', 'commission', 'platform fee'],
     cat: ['category', 'type'],
     source: ['platform', 'source', 'site'],
     extId: ['transaction id', 'order id', 'ref id', 'id', 'confirmation code', 'uid'],
@@ -9140,22 +9164,66 @@ function defaultColMap(headers, fields){
     url: ['url', 'link', 'website', 'payload', 'text'],
     note: ['note', 'notes', 'tier']
   };
-  fields.forEach(function(f){
+  function escR(s){ return s.replace(/[.*+?^$()|[\]\\]/g, '\\$&'); }
+  function wholeWord(n, w){ return n === w || new RegExp('(^|\\s)' + escR(w) + '(\\s|$)').test(n); }
+  function isIdLikeHeader(n){ return /(^|\s)(id|num|number|no|code|ref|zip|phone|invoice|check|account)(\s|$)/.test(n); }
+  function isNameLikeHeader(n){ return /(^|\s)(payer|payee|client|customer|vendor|merchant|name|company|person|from|who)(\s|$)/.test(n); }
+
+  var used = {};
+  /* Map date & required money fields first so text fields never steal them and vice-versa */
+  var ordered = fields.slice().sort(function(a, b){
+    var pa = a.k === 'date' ? 0 : (a.k === 'gross' ? 1 : (MONEY_FIELDS[a.k] ? 2 : (a.req ? 3 : 4)));
+    var pb = b.k === 'date' ? 0 : (b.k === 'gross' ? 1 : (MONEY_FIELDS[b.k] ? 2 : (b.req ? 3 : 4)));
+    return pa - pb;
+  });
+
+  ordered.forEach(function(f){
     var want = hints[f.k] || [f.k];
-    var hit = -1;
-    for (var w = 0; w < want.length && hit < 0; w++) {
-      for (var i = 0; i < norms.length; i++) {
-        if (norms[i] === want[w]) { hit = i; break; }
+    var isMoney = !!MONEY_FIELDS[f.k];
+    var isDate = f.k === 'date';
+    var bestIdx = -1, bestScore = 0;
+
+    for (var i = 0; i < norms.length; i++) {
+      if (used[i]) continue;
+      var n = norms[i], st = colStats[i];
+      var kwScore = 0;
+      for (var w = 0; w < want.length; w++) {
+        if (n === want[w]) { kwScore = Math.max(kwScore, 100 - w); break; }
+        if (wholeWord(n, want[w])) { kwScore = Math.max(kwScore, 70 - w * 0.5); }
       }
-    }
-    if (hit < 0) {
-      for (var w2 = 0; w2 < want.length && hit < 0; w2++) {
-        for (var j = 0; j < norms.length; j++) {
-          if (norms[j].indexOf(want[w2]) >= 0) { hit = j; break; }
+
+      if (isMoney) {
+        /* Hard reject mostly-text or mostly-date columns for money fields */
+        if (st.nonEmpty > 0 && st.moneyRatio < 0.5) continue;
+        if (st.nonEmpty > 0 && st.dateRatio >= 0.5) continue;
+        /* If sample has no rows yet, still reject obvious name/payer headers */
+        if (st.nonEmpty === 0 && isNameLikeHeader(n)) continue;
+        var score = kwScore;
+        if (st.nonEmpty > 0 && st.moneyRatio >= 0.5) {
+          /* Reward numeric-looking columns; only allow header-less fallback for required main money field */
+          if (kwScore > 0) {
+            score += Math.round(45 * st.moneyRatio + 10 * st.currOrDecRatio);
+          } else if (f.req && !isIdLikeHeader(n) && !isNameLikeHeader(n) && st.moneyRatio >= 0.6) {
+            score = Math.round(35 * st.moneyRatio + 15 * st.currOrDecRatio);
+          }
         }
+        if (isIdLikeHeader(n) && kwScore === 0) score = 0;
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      } else if (isDate) {
+        if (st.nonEmpty > 0 && st.dateRatio < 0.5 && st.moneyRatio >= 0.5) continue;
+        var dScore = kwScore;
+        if (st.nonEmpty > 0 && st.dateRatio >= 0.5) dScore += Math.round(50 * st.dateRatio);
+        else if (st.nonEmpty > 0 && st.dateRatio === 0) dScore = 0; /* Never map a column whose cells are not dates */
+        if (dScore > bestScore) { bestScore = dScore; bestIdx = i; }
+      } else {
+        var tScore = kwScore;
+        if (st.nonEmpty > 0 && st.moneyRatio >= 0.8 && f.k !== 'extId') tScore = Math.max(0, tScore - 50);
+        if (st.nonEmpty > 0 && st.dateRatio >= 0.8) tScore = 0;
+        if (tScore > bestScore) { bestScore = tScore; bestIdx = i; }
       }
     }
-    map[f.k] = hit;
+    map[f.k] = bestIdx;
+    if (bestIdx >= 0) used[bestIdx] = 1;
   });
   return map;
 }
@@ -9781,7 +9849,7 @@ function openImportSheet(){
       stateUI.headers = parsed.headers;
       stateUI.rawRows = parsed.rows;
       stateUI.preset = detectVerifiedPreset(stateUI.text, parsed.headers, SPEC.presets);
-      stateUI.colMap = defaultColMap(parsed.headers, SPEC.fields);
+      stateUI.colMap = defaultColMap(parsed.headers, SPEC.fields, parsed.rows);
     }
     renderPreview();
   }
@@ -9908,7 +9976,7 @@ function openImportSheet(){
         mapHtml + statsHtml + qHtml + tblHtml + skipHtml + smpHtml +
         '<div class="fa38-act-row">' +
           '<button type="button" class="fa38-btn-sec" id="fa38ImpCancel">Cancel</button>' +
-          '<button type="button" class="fa38-btn-pri" id="fa38ImpCommit"' + (ready.length ? '' : ' disabled') + '>' + (ready.length ? ('Import ' + ready.length + (ready.length === 1 ? ' row' : ' rows')) : (dupCount ? 'All rows already imported (' + dupCount + ' duplicates skipped)' : 'No valid rows to import')) + '</button>' +
+          (function(){ var missingReq = !stateUI.pulled && (stateUI.preset.id === 'generic' || stateUI.preset.id === 'app_tpl') && SPEC.fields.some(function(f){ return f.req && !(stateUI.colMap[f.k] >= 0); }); var okGo = !missingReq && ready.length > 0; var lbl = missingReq ? 'Map required columns to import' : (ready.length ? ('Import ' + ready.length + (ready.length === 1 ? ' row' : ' rows')) : (dupCount ? 'All rows already imported (' + dupCount + ' duplicates skipped)' : 'No valid rows to import')); return '<button type="button" class="fa38-btn-pri" id="fa38ImpCommit"' + (okGo ? '' : ' disabled') + '>' + lbl + '</button>'; })() +
         '</div>' +
       '</div>';
 
@@ -14854,7 +14922,7 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app58 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app65 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -16449,7 +16517,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 }
 </style>
 <style id="fa58-header-standard-css">
-/* app58 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
+/* app65 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
 :root {
   --fa58-tab-accent: #1D5A42;
   --fa46-hdr-pt: 12px;
