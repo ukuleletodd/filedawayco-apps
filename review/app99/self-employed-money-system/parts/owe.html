@@ -2942,8 +2942,9 @@ function computeFreelancer(st, asOfISO, yearScope){
     return a + round2(Math.max(0, Number(t.miles) || 0) * r.rate);
   }, 0));
   var profit = round2(receivedTotal - expTotal - miTotal);
-  /* v38 HUB-06: honor synced Books profit inside Hub when set */
-  if (st && st.hubBooksProfit != null && isFinite(Number(st.hubBooksProfit))) { profit = round2(Number(st.hubBooksProfit)); }
+  /* v38 HUB-06 + app99 guard: honor synced Books profit inside Hub ONLY when Invoices has live entries (never fabricate phantom profit on an empty desk) */
+  var _oweHasLive = !!((st && st.invoices && st.invoices.length) || (st && st.expenses && st.expenses.length) || (st && st.trips && st.trips.length));
+  if (_oweHasLive && st && st.hubBooksProfit != null && isFinite(Number(st.hubBooksProfit))) { profit = round2(Number(st.hubBooksProfit)); }
   var rawPct = (st.taxPct != null && st.taxPct !== "" && isFinite(Number(st.taxPct))) ? Number(st.taxPct) : 25;
   var syn = suiteTaxSync(); if (syn) rawPct = syn.pct;
   var pct = Math.max(0, Math.min(60, rawPct));
@@ -4815,6 +4816,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "clearSampleBtn") {
     var snap = clone(state);
     state.sample = false;
+    delete state.hubBooksProfit;
     state.invoices = state.invoices.filter(function(x){ return !x.sample; });
     state.expenses = state.expenses.filter(function(x){ return !x.sample; });
     state.trips = state.trips.filter(function(x){ return !x.sample; });
@@ -5224,6 +5226,12 @@ window.__FMS31 = { state:function(){ return state; }, save:function(){ persist()
   reloadFromStorage:function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); renderAll(); return true; } } } catch(e){} return false; },
   syncProfitFromBooks:function(newNet){
     try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") state = normalizeState(o); } } catch(e){}
+    var hasOwn = ((state.invoices || []).length > 0) || ((state.expenses || []).length > 0) || ((state.trips || []).length > 0);
+    if (!hasOwn) {
+      if (state.hubBooksProfit != null) { delete state.hubBooksProfit; persist(); renderAll(); return true; }
+      renderAll();
+      return false;
+    }
     var n = Number(newNet);
     if (!isFinite(n)) return false;
     var v = Math.round(n * 100) / 100;
