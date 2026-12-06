@@ -1,0 +1,3015 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1D4E78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home Records">
+<meta name="description" content="Track home systems, appliances, calculated warranty expiry dates, service schedules, repair costs, vendors, and paint or filter quick facts. Builds printable home history packets from your own entries. Stored only on this device.">
+<title>Home Records &amp; Warranty Log · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="hrPageSizeCss">@page{size:letter;margin:0.45in}</style>
+<style>
+:root{
+  /* FiledAwayCo Arrival foundations (Figma Library Page A) */
+  --paper:#FAF7F0;
+  --sheet:#FFFDF7;
+  --ink:#1A1814;
+  --muted:#4A463E;
+  --navy:#16233F;
+  --navy-soft:#3A4A6B;
+  --hair:#CFC8B4;
+  --hair-soft:#E5DFCE;
+  --in-bg:#FFF4D6;
+  --in-bd:#D9C79A;
+  --calc-bg:#F2EFE6;
+  --co:#9C5F0E;
+
+  /* App identity: Blueprint Prussian Blue + Drafting Grid (distinct from Landlord brick, Binder slate, Hub gold, Caregiver teal) */
+  --ac:#1D4E78;
+  --ac-deep:#133858;
+  --ac-mid:#2B689B;
+  --tint:#EAF2F8;
+  --tint-bd:#B2C9DD;
+  --grid:rgba(29,78,120,.085);
+  --grid-strong:rgba(29,78,120,.15);
+
+  /* Semantic statuses (Figma Library Page A) */
+  --good:#16533C;
+  --good-bg:#E6F3EC;
+  --good-bd:#9CC7B1;
+  --warn:#7A4700;
+  --warn-bg:#FFF4D6;
+  --warn-bd:#D9C79A;
+  --alert:#962324;
+  --alert-bg:#FBEAEA;
+  --alert-bd:#E5B4B4;
+
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Verdana,Geneva,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --body-sz:16px;
+}
+html.hr-large{--body-sz:18px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:var(--body-sz)/1.55 var(--sans);-webkit-text-size-adjust:100%}
+body{padding-bottom:32px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ac-deep)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.tn{font-variant-numeric:tabular-nums}
+
+/* ---- Shared FiledAwayCo header geometry (Figma Library Page B) ----
+   Phone: height 64, pad 12/14, logo 34x34 at (14,15), gap 10, name Georgia Bold 18/22 at x=58 y=12, byline Verdana 12/16 at y=36, tab row y=64 (48 tall)
+   Desktop >=900: height 70, pad 14/24, logo 36x36 at (24,17), gap 12, name Georgia Bold 20/24 at x=72 y=14, byline y=40, tab row y=70 (48 tall) */
+.faa-hd{
+  display:flex;align-items:center;gap:10px;height:64px;padding:12px 14px;margin:0;
+  background:
+    linear-gradient(var(--ac),var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--ac),var(--ac)) 0 calc(100% - 3px)/100% 1px no-repeat,
+    linear-gradient(var(--tint-bd),var(--tint-bd)) 0 calc(100% - 1px)/100% 1px no-repeat,
+    var(--sheet);
+}
+.faa-mk{display:block;width:34px;height:34px;flex:0 0 34px}
+.faa-mk svg{display:block;width:100%;height:100%}
+.faa-hd .t{min-width:0;display:flex;flex-direction:column;flex:1 1 auto}
+.faa-hd h1{
+  margin:0;font:700 18px/22px var(--serif);letter-spacing:-.36px;color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.faa-hd small{
+  display:block;margin-top:2px;font:500 12px/16px var(--sans);color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.faa-hd small b{color:var(--co);font-weight:700}
+.hd-motif{display:none;flex:0 0 auto;align-items:center;gap:8px;color:var(--ac);padding-left:10px;border-left:1px solid var(--tint-bd)}
+.hd-motif span{font:700 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac-deep)}
+@media (min-width:600px){
+  .hd-motif{display:flex}
+}
+@media (min-width:900px){
+  .faa-hd{height:70px;padding:14px 24px;gap:12px}
+  .faa-mk{width:36px;height:36px;flex-basis:36px}
+  .faa-hd h1{font-size:20px;line-height:24px;letter-spacing:-.2px}
+}
+
+/* ---- Shared tab row (identical tabs phone & desktop, edge fade + > swipe cue + scroll-end padding) ---- */
+.faa-navwrap{position:relative;background:var(--sheet);border-bottom:1px solid var(--hair);box-shadow:0 1px 0 var(--ac-deep)}
+.faa-nav{
+  display:flex;gap:4px;height:48px;padding:2px 8px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav::after{content:"";flex:0 0 52px}
+.faa-nav button{
+  position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  height:44px;padding:0 13px;border:0;border-bottom:3px solid transparent;
+  background:transparent;font:700 13px/13px var(--sans);color:var(--navy);white-space:nowrap;
+}
+.faa-nav button[aria-selected="true"]{background:var(--tint);border-bottom-color:var(--ac);color:var(--ink)}
+.faa-nav .badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;
+  background:var(--tint);color:var(--ac-deep);border:1px solid var(--tint-bd);
+  font:700 11px/1 var(--sans);font-variant-numeric:tabular-nums;
+}
+.faa-nav .badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.faa-nav .badge.alert{background:var(--alert-bg);color:var(--alert);border-color:var(--alert-bd)}
+.fa47-swipe-cue{
+  position:absolute;right:0;top:0;bottom:0;width:58px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:6px;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,253,247,0) 0%,rgba(255,253,247,.9) 50%,var(--sheet) 78%);
+}
+.fa47-swipe-cue-l{
+  position:absolute;left:0;top:0;bottom:0;width:28px;
+  pointer-events:none;
+  background:linear-gradient(270deg,rgba(255,253,247,0),var(--sheet) 85%);
+}
+.fa47-cue-pill{
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  background:var(--ac-deep);color:#fff;font:700 16px/1 var(--sans);
+}
+@media (min-width:900px){
+  .faa-nav{padding:2px 24px;gap:6px}
+  .faa-nav::after{flex-basis:16px}
+}
+
+/* ---- Core layout & Arrival surfaces ---- */
+main{max-width:1180px;margin:0 auto;padding:14px 14px 0}
+@media (min-width:900px){main{padding:22px 24px 0}}
+.view{display:block}
+.panel{background:var(--sheet);border:1px solid var(--hair);padding:14px;margin:0 0 14px}
+.kick{font:700 11.5px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ac-deep);margin:0 0 4px}
+h2{font:700 21px/1.25 var(--serif);color:var(--navy);margin:0 0 6px}
+h3{font:700 17px/1.25 var(--serif);color:var(--navy);margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:1.5}
+.tiny{font-size:12px;line-height:1.45;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row-between{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.two-col{display:grid;grid-template-columns:1fr;gap:0 18px;align-items:start}
+@media (min-width:980px){.two-col{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:680px){.two{grid-template-columns:1fr 1fr}}
+.three{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media (min-width:680px){.three{grid-template-columns:1fr 1fr 1fr}}
+
+/* ---- Buttons (min 44px touch target, 0px Arrival radius) ---- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 14px;border:1.5px solid var(--navy);
+  background:var(--sheet);color:var(--navy);font:700 14px/1.25 var(--sans);
+  text-align:center;text-decoration:none;border-radius:0;
+}
+.btn:hover{background:var(--tint)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{background:var(--ac-deep);border-color:var(--ac-deep)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.good:hover{background:#0F3D2B}
+.btn.danger{border-color:var(--alert);color:var(--alert);background:var(--sheet)}
+.btn.danger:hover{background:var(--alert-bg)}
+.btn.link{border:0;background:transparent;color:var(--ac-deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0;justify-content:flex-start;text-align:left}
+.btn.link:hover{background:transparent;color:var(--navy)}
+.btn.wide{width:100%}
+.btn.sm{min-height:44px;font-size:13px;padding:6px 11px}
+.btn:disabled{opacity:.48;cursor:not-allowed}
+
+/* ---- Sample / Import bar (fixed width across all 4 states) ---- */
+.samplebar{border-left:4px solid var(--co);background:var(--sheet)}
+#fa38HomeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fa38HomeBar .btn{width:100%;min-height:48px;padding:8px 10px;font-size:13.5px}
+.fa42-contract{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink)}
+@media (min-width:900px){
+  .samplebar{display:grid;grid-template-columns:560px minmax(0,1fr);gap:18px;align-items:center}
+  #fa38HomeBar{width:560px;max-width:560px}
+  .samplebar .fa42-contract{margin:0}
+}
+
+/* ---- Attention card (FIRST FACT on Home above totals) ---- */
+.attn{border:1.5px solid var(--warn-bd);border-left:5px solid var(--warn);background:var(--warn-bg);padding:14px;margin:0 0 14px}
+.attn.calm{border-color:var(--good-bd);border-left-color:var(--good);background:var(--good-bg)}
+.attn-hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px}
+.attn-num{font:700 22px/26px var(--serif);color:var(--warn);font-variant-numeric:tabular-nums;margin:0}
+.attn.calm .attn-num{color:var(--good)}
+.attn-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.attn-item{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;
+  background:var(--sheet);border:1px solid var(--hair);padding:10px 12px;
+}
+.attn-item .ai-t{font:700 15px/1.3 var(--serif);color:var(--navy);display:block}
+.attn-item .ai-m{font-size:13px;line-height:1.4;color:var(--muted);display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.attn-tag{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;margin-bottom:4px;border:1px solid}
+.attn-tag.alert{background:var(--alert-bg);color:var(--alert);border-color:var(--alert-bd)}
+.attn-tag.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+
+/* ---- Blueprint House Hero ---- */
+.hero{
+  border:1.5px solid var(--ac);
+  background:
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+    var(--sheet);
+  padding:14px;margin:0 0 14px;
+}
+.hero-top{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+@media (max-width:410px){.hero-top{grid-template-columns:72px minmax(0,1fr);gap:11px}}
+.hero-art{background:var(--sheet);border:1px solid var(--tint-bd);padding:4px}
+.hero-art svg{display:block;width:100%;height:auto}
+.sample-tag{
+  display:inline-block;font:700 11px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;
+  background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);padding:2px 7px;margin:0 0 6px;
+}
+.hero-title{font:700 20px/1.25 var(--serif);color:var(--navy);margin:0 0 3px;word-break:break-word}
+.hero-meta{font-size:13.5px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.stat4{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0;
+}
+@media (min-width:680px){.stat4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.statbox{background:var(--sheet);border:1px solid var(--tint-bd);border-top:3px solid var(--ac);padding:10px 11px;min-width:0}
+.statbox dt{font:700 11px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.statbox dd{margin:0;font:700 19px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--navy);word-break:break-word}
+.statbox .sub{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* ---- Home Section Jump Cards ---- */
+.secgrid{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+@media (min-width:660px){.secgrid{grid-template-columns:1fr 1fr}}
+.sec{
+  display:grid;grid-template-columns:36px minmax(0,1fr) auto 14px;gap:10px;align-items:center;
+  width:100%;text-align:left;background:var(--sheet);border:1px solid var(--tint-bd);
+  border-left:4px solid var(--ac);padding:12px;min-height:74px;
+}
+.sec:hover{background:#fff;border-color:var(--ac)}
+.sec .ic{width:36px;height:36px;color:var(--ac);display:flex;align-items:center;justify-content:center}
+.sec .nm{font:700 15.5px/1.25 var(--serif);color:var(--navy);display:block}
+.sec .ds{font-size:13px;line-height:1.4;color:var(--muted);display:block;margin-top:2px}
+.sec .cnt{
+  font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;
+  background:var(--tint);color:var(--ac-deep);border:1px solid var(--tint-bd);
+  padding:6px 8px;white-space:nowrap;
+}
+.sec .chev{font:700 18px/1 var(--sans);color:var(--ac)}
+
+/* ---- Pills, Search, Filter Chips ---- */
+.pill{
+  display:inline-block;font:700 11.5px/1.2 var(--sans);padding:4px 7px;white-space:nowrap;
+  border:1px solid var(--tint-bd);background:var(--tint);color:var(--ac-deep);font-variant-numeric:tabular-nums;
+}
+.pill.good{background:var(--good-bg);color:var(--good);border-color:var(--good-bd)}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+.pill.alert{background:var(--alert-bg);color:var(--alert);border-color:var(--alert-bd)}
+.pill.muted{background:var(--calc-bg);color:var(--muted);border-color:var(--hair)}
+
+.searchrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.searchrow input{
+  flex:1 1 200px;min-width:0;min-height:44px;padding:9px 11px;font-size:16px;
+  border:1.5px solid var(--navy);background:#fff;border-radius:0;
+}
+.searchrow select{
+  flex:0 1 220px;min-width:160px;min-height:44px;padding:8px 10px;font-size:15px;
+  border:1.5px solid var(--tint-bd);background:var(--sheet);color:var(--navy);font-weight:700;border-radius:0;
+}
+@media (max-width:560px){.searchrow select{flex:1 1 100%}}
+.hint{font-size:12.5px;color:var(--muted);margin:5px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.chips button{
+  min-height:44px;padding:6px 12px;border:1px solid var(--tint-bd);background:var(--sheet);
+  font:700 13px/1.1 var(--sans);color:var(--navy);font-variant-numeric:tabular-nums;
+}
+.chips button[aria-pressed="true"]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.count{font-size:13px;color:var(--muted);margin:0 0 10px;font-variant-numeric:tabular-nums}
+
+/* ---- Item / Service / Vendor / Fact Cards ---- */
+.cardgrid{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+@media (min-width:860px){.cardgrid.cols2{grid-template-columns:1fr 1fr}}
+.icard{
+  background:var(--sheet);border:1px solid var(--hair);border-left:4px solid var(--ac);
+  padding:13px;display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+.icard.warn{border-left-color:var(--warn)}
+.icard.alert{border-left-color:var(--alert)}
+.icard.good{border-left-color:var(--good)}
+.icard-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.icard-title{font:700 16.5px/1.25 var(--serif);color:var(--navy);margin:0;word-break:break-word}
+.icard-sub{font-size:13px;color:var(--muted);margin:2px 0 0;word-break:break-word}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hair);background:var(--calc-bg)}
+.stat3 div{padding:7px 8px;border-left:1px solid var(--hair);min-width:0}
+.stat3 div:first-child{border-left:0}
+.stat3 dt{font:700 10.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.stat3 dd{margin:0;font:700 13px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);word-break:break-word}
+.note-line{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+.es-hint{font-size:12.5px;line-height:1.45;background:var(--tint);border:1px solid var(--tint-bd);color:var(--ac-deep);padding:7px 9px}
+
+/* ---- Cost Bars ---- */
+.bar-row{display:grid;gap:4px;margin:0 0 10px}
+.bar-row:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.bar-track{height:9px;background:var(--tint);border:1px solid var(--tint-bd)}
+.bar-track i{display:block;height:100%;background:var(--ac)}
+
+/* ---- Data Tables ---- */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--hair);background:var(--sheet);margin:0 0 12px}
+table.dtbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+table.dtbl th,table.dtbl td{padding:9px 10px;border-bottom:1px solid var(--hair-soft);text-align:left;vertical-align:top}
+table.dtbl th{font:700 11.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac-deep);background:var(--tint);border-bottom:1px solid var(--tint-bd)}
+table.dtbl tr:last-child td{border-bottom:0}
+table.dtbl td.num,table.dtbl th.num{text-align:right;white-space:nowrap}
+table.dtbl tr.tot td{font-weight:700;background:var(--calc-bg);border-top:2px solid var(--navy)}
+
+/* ---- Forms & Fields ---- */
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-size:13px;font-weight:700;color:var(--navy);margin:0 0 3px}
+.fld small{display:block;font-weight:400;font-size:12px;color:var(--muted);margin:2px 0 0}
+.fld input,.fld textarea,.fld select{
+  width:100%;min-height:44px;padding:9px 10px;font-size:16px;line-height:1.35;
+  background:var(--in-bg);border:1px solid var(--in-bd);border-radius:0;color:var(--ink);
+}
+.fld textarea{min-height:72px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#6B6457}
+.calc-preview{background:var(--calc-bg);border:1px solid var(--hair);padding:9px 11px;margin:0 0 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.err{color:var(--alert);font-size:13.5px;font-weight:700;margin:0 0 10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14.5px}
+.chk input{width:22px;height:22px;accent-color:var(--ac);flex:0 0 auto}
+
+/* ---- Callout & Footer Strip ---- */
+.callout{border:1px solid var(--tint-bd);background:var(--tint);padding:14px;margin:0 0 14px}
+.footstrip{border-top:1px solid var(--hair);padding:14px 0 0;margin:8px 0 0}
+.textsize-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.textsize-bar button{min-height:44px;padding:6px 12px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--navy)}
+.textsize-bar button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.scope{font-size:12.5px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+
+/* ---- Print Studio ---- */
+.pick{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+@media (min-width:720px){.pick{grid-template-columns:1fr 1fr}}
+.pick button{text-align:left;min-height:66px;padding:10px 12px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--navy)}
+.pick button b{display:block;font:700 15px/1.25 var(--serif)}
+.pick button span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.pick button[aria-pressed="true"]{border:2px solid var(--ac);background:var(--tint)}
+.pv-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:6px 12px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1.1 var(--sans);color:var(--navy)}
+.seg button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.pv{position:relative;overflow:hidden;border:1px solid var(--hair);background:#E9E5DA;margin:0 0 12px}
+.pv.tapzoom{cursor:zoom-in}
+.pv.zoomed{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;height:auto!important;cursor:zoom-out}
+.pv-in{width:816px;transform-origin:0 0;padding:16px 0;margin:0 auto}
+.pv-in.a4{width:794px}
+.pv.zoomed .pv-in{transform:none!important;padding:12px 0;margin:0 auto}
+.pg{width:8.5in;min-height:11in;margin:0 auto 16px;background:#fff;padding:.45in;color:#111;font:10pt/1.4 var(--sans);box-shadow:0 1px 0 var(--hair)}
+.pg.a4{width:210mm;min-height:297mm;padding:12mm}
+.pg h1{font:700 20pt/1.15 var(--serif);color:var(--navy);margin:0 0 2px}
+.pg h2{font:700 12.5pt/1.2 var(--serif);color:var(--ac-deep);margin:10px 0 4px}
+.pg .pk{font:700 8pt/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin:0 0 3px}
+.pg .band{background:var(--ac);color:#fff;padding:6px 10px;font:700 9.5pt/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 6px}
+.pg .box{border:1.5px solid var(--navy);padding:8px 10px;margin:0 0 10px;break-inside:avoid}
+.pg .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pg table{width:100%;border-collapse:collapse;font-size:9pt;font-variant-numeric:tabular-nums;margin:0 0 8px}
+.pg th,.pg td{border-bottom:1px solid #CFC8B4;padding:4px 5px;text-align:left;vertical-align:top}
+.pg th{font:700 7.8pt/1.2 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:#222;background:#EAF2F8}
+.pg td.num,.pg th.num{text-align:right;white-space:nowrap}
+.pg tr{break-inside:avoid}
+.pg .line{border-bottom:1px solid #9a948a;height:20px}
+.pg .foot{margin-top:10px;padding-top:6px;border-top:1px solid #999;font-size:8pt;color:#333}
+@media screen{
+  .pv.read{background:transparent;border:0;overflow:visible;height:auto!important;margin:0 0 12px}
+  .pv.read .pv-in{width:100%;transform:none!important;padding:0}
+  .pv.read .pg,.pv.read .pg.a4{width:100%;min-height:0;height:auto!important;padding:14px;margin:0 0 12px;border:1px solid var(--hair);box-shadow:none;font:14px/1.48 var(--sans)}
+  .pv.read .pg h1{font-size:20px}
+  .pv.read .pg h2{font-size:15.5px}
+  .pv.read .pg .grid2{grid-template-columns:1fr}
+  .pv.read .pg table{font-size:13px}
+  .pv.read .pg th{font-size:11px}
+  .pv.read .pg .foot{font-size:12px}
+}
+
+/* ---- Modals / Sheets (mounted ONLY inside #faa, zero body overflow lock) ---- */
+.ov{position:fixed;inset:0;background:rgba(19,56,88,.48);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.ov{align-items:center;padding:16px}}
+.sheet{
+  background:var(--sheet);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;
+  overscroll-behavior:contain;border-top:4px solid var(--ac);padding:16px;
+}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sheet-hd h2{margin:0}
+.sheet .x{flex:0 0 auto;min-width:44px;min-height:44px;border:1px solid var(--hair);background:var(--paper);font:700 20px/1 var(--sans)}
+.sheet-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.pledge{border:1.5px solid var(--ac);background:var(--tint);padding:10px 12px;font-size:13.5px;line-height:1.5;margin:0 0 12px}
+.imp-kind{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+@media (min-width:560px){.imp-kind{grid-template-columns:repeat(3,1fr)}}
+.imp-kind button{text-align:left;min-height:60px;padding:9px 10px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--navy)}
+.imp-kind button b{display:block;font-size:13.5px}
+.imp-kind button span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.imp-kind button[aria-pressed="true"]{border:2px solid var(--ac);background:var(--tint)}
+.map{display:grid;grid-template-columns:1fr;gap:0 10px}
+@media (min-width:560px){.map{grid-template-columns:1fr 1fr}}
+.prev{border:1px solid var(--hair);max-height:42vh;overflow-y:auto;margin:8px 0 12px}
+.prow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px;align-items:center;padding:9px 8px;border-top:1px solid var(--hair)}
+.prow:first-child{border-top:0}
+.prow input[type=checkbox]{width:22px;height:22px;margin:0 auto;accent-color:var(--ac)}
+.prow .pm{font-size:13px;color:var(--muted);word-break:break-word;font-variant-numeric:tabular-nums}
+
+/* ---- Toast ---- */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;
+  background:var(--navy);color:#fff;border-top:3px solid var(--co);padding:10px 14px;font-size:14px;
+  display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 28px);
+}
+.toast button{min-height:40px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;padding:4px 12px;white-space:nowrap}
+
+/* ---- Help / FAQ / Sources ---- */
+details.faq{border-top:1px solid var(--hair);padding:4px 0}
+details.faq:last-of-type{border-bottom:1px solid var(--hair)}
+details.faq summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--navy);cursor:pointer}
+details.faq div{padding:0 0 12px;font-size:14.5px;line-height:1.55}
+.src-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.src-list li{border:1px solid var(--hair);background:var(--paper);padding:10px 12px;font-size:13.5px}
+.src-list a{font-weight:700;word-break:break-all}
+.notice{border:1.5px solid var(--warn-bd);background:var(--warn-bg);color:var(--warn);padding:11px 13px;font-size:13.5px;line-height:1.5;margin:0 0 12px}
+
+/* ---- Print Media (Letter + A4 safe) ---- */
+@media print{
+  html,body{background:#fff;font-size:10pt}
+  body{padding:0}
+  .faa-hd,.faa-navwrap,.noprint,.toast,.ov{display:none!important}
+  main{padding:0;max-width:none}
+  main>.view{display:none!important}
+  main>#v-print{display:block!important}
+  #v-print>*:not(.pv){display:none!important}
+  .pv,.pv.read,.pv.zoomed{border:0;background:#fff;overflow:visible;height:auto!important;margin:0}
+  .pv-in,.pv.read .pv-in,.pv.zoomed .pv-in,.pv-in.a4{transform:none!important;width:auto!important;padding:0}
+  .pg,.pg.a4{margin:0;padding:0;box-shadow:none;border:0!important;width:auto!important;min-height:0!important;break-after:page;page-break-after:always;font:9.5pt/1.38 var(--sans)}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .pg .grid2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="faa">
+<header class="faa-hd">
+  <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/><g transform="translate(63,40) scale(1.14)"><rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/><rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/><rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/></g><rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/><path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div class="t">
+    <h1>Home Records &amp; Warranty Log</h1>
+    <small>by FiledAway<b>Co</b></small>
+  </div>
+  <div class="hd-motif" aria-hidden="true">
+    <svg width="38" height="32" viewBox="0 0 44 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="40" height="32" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>
+      <line x1="2" y1="12" x2="42" y2="12" stroke="#B2C9DD" stroke-width=".7"/>
+      <line x1="2" y1="22" x2="42" y2="22" stroke="#B2C9DD" stroke-width=".7"/>
+      <line x1="15" y1="2" x2="15" y2="34" stroke="#B2C9DD" stroke-width=".7"/>
+      <line x1="29" y1="2" x2="29" y2="34" stroke="#B2C9DD" stroke-width=".7"/>
+      <path d="M9 19 L22 8 L35 19" stroke="#133858" stroke-width="1.8" stroke-linejoin="miter"/>
+      <rect x="12" y="18" width="20" height="12" fill="#FFFDF7" stroke="#133858" stroke-width="1.5"/>
+      <rect x="19" y="23" width="6" height="7" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.1"/>
+      <rect x="14.5" y="20.5" width="3" height="3" stroke="#1D4E78" stroke-width="1"/>
+      <rect x="26.5" y="20.5" width="3" height="3" stroke="#1D4E78" stroke-width="1"/>
+    </svg>
+    <span>Blueprint<br>File</span>
+  </div>
+</header>
+<div class="faa-navwrap">
+  <span class="fa47-swipe-cue-l" id="hrNavCueL" aria-hidden="true" hidden></span>
+  <nav class="faa-nav" role="tablist" aria-label="Home Records screens" id="hrNav">
+    <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+    <button type="button" role="tab" data-tab="items" aria-selected="false">Items<span class="badge" id="navItemsCnt"></span></button>
+    <button type="button" role="tab" data-tab="service" aria-selected="false">Service<span class="badge warn" id="navDueCnt" hidden></span></button>
+    <button type="button" role="tab" data-tab="vendors" aria-selected="false">Vendors</button>
+    <button type="button" role="tab" data-tab="facts" aria-selected="false">Facts</button>
+    <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
+    <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+  </nav>
+  <span class="fa47-swipe-cue" id="hrNavCue" aria-hidden="true" hidden><span class="fa47-cue-pill">&#8250;</span></span>
+</div>
+<main id="hrMain">
+  <section class="view" id="v-home" aria-label="Home"></section>
+  <section class="view" id="v-items" aria-label="Items and Warranties" hidden></section>
+  <section class="view" id="v-service" aria-label="Service Schedule, History and Costs" hidden></section>
+  <section class="view" id="v-vendors" aria-label="Vendor Directory" hidden></section>
+  <section class="view" id="v-facts" aria-label="Room, Paint and Filter Quick Facts" hidden></section>
+  <section class="view" id="v-print" aria-label="Print Studio" hidden></section>
+  <section class="view" id="v-help" aria-label="Help, Warranty Guide and Official Sources" hidden></section>
+</main>
+<div id="hrLayer"></div>
+<div class="toast" id="hrToast" role="status" aria-live="polite" hidden></div>
+</div>
+<script>
+"use strict";
+(function(){
+/* ======================= utilities & date math ======================= */
+var KEY = 'faa_hrwl_v112';
+var PREF_KEY = 'faa_hrwl_pref_v112';
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return [].slice.call((r||document).querySelectorAll(s)); }
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(p){ return (p||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6); }
+function pad2(n){ return (n<10?'0':'')+n; }
+function toISO(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayDate(){
+  if (window.__FAH_TODAY){
+    var p = parseISO(window.__FAH_TODAY);
+    if (p) return p;
+  }
+  var n = new Date();
+  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+}
+function todayISO(){ return toISO(todayDate()); }
+function parseISO(s){
+  if (!s) return null;
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s).trim());
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  var m2 = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s).trim());
+  if (m2) return new Date(+m2[3], +m2[1]-1, +m2[2]);
+  var m3 = /^(\d{4})-(\d{1,2})$/.exec(String(s).trim());
+  if (m3) return new Date(+m3[1], +m3[2]-1, 1);
+  return null;
+}
+function normISO(s){ var d = parseISO(s); return d && !isNaN(d) ? toISO(d) : ''; }
+function addDays(iso, days){
+  var d = parseISO(iso) || todayDate();
+  return toISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + (+days||0)));
+}
+function addMonths(iso, months){
+  var d = parseISO(iso);
+  if (!d) return '';
+  var m = +months || 0;
+  var targetMonth = d.getMonth() + m;
+  var targetYear = d.getFullYear() + Math.floor(targetMonth / 12);
+  var modMonth = ((targetMonth % 12) + 12) % 12;
+  var maxDay = new Date(targetYear, modMonth + 1, 0).getDate();
+  return toISO(new Date(targetYear, modMonth, Math.min(d.getDate(), maxDay)));
+}
+function diffDays(isoA, isoB){
+  var a = parseISO(isoA), b = parseISO(isoB);
+  if (!a || !b) return null;
+  return Math.round((a.getTime() - b.getTime()) / 86400000);
+}
+function fmtDate(iso){
+  var d = parseISO(iso);
+  if (!d) return '';
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+function fmtAge(iso){
+  var d = parseISO(iso);
+  if (!d) return '';
+  var t = todayDate();
+  var months = (t.getFullYear() - d.getFullYear())*12 + (t.getMonth() - d.getMonth());
+  if (t.getDate() < d.getDate()) months--;
+  if (months < 0) return 'Scheduled';
+  if (months < 1) return 'Under 1 mo';
+  if (months < 24) return months + ' mo' + (months===1?'':'s');
+  var yrs = Math.floor(months / 12);
+  var rem = months % 12;
+  return rem ? (yrs + ' yr' + (yrs===1?'':'s') + ' ' + rem + ' mo') : (yrs + ' yr' + (yrs===1?'':'s'));
+}
+function ageYears(iso){
+  var d = parseISO(iso);
+  if (!d) return null;
+  var days = diffDays(todayISO(), toISO(d));
+  return days == null ? null : days / 365.25;
+}
+function parseMoney(v){
+  if (v==null || v==='') return 0;
+  var n = parseFloat(String(v).replace(/[^0-9.\-]/g,''));
+  if (!isFinite(n) || n < 0) return 0;
+  return Math.round(n * 100) / 100;
+}
+function cents(n){ return Math.round((+n || 0) * 100); }
+function fmtMoney(n){
+  var v = Math.round((+n || 0) * 100) / 100;
+  return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function downloadFile(name, text, mime){
+  var b = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+  window.__HR_LAST_DL = { name: name, size: b.size, text: text };
+}
+
+/* ======================= domain constants ======================= */
+var ITEM_CATS = ['HVAC', 'Plumbing & Water', 'Appliances', 'Roof & Exterior', 'Electrical & Garage', 'Other'];
+var TRADES = ['HVAC', 'Plumbing', 'Roofing / Exterior', 'Appliances', 'Electrical', 'General / Handyman', 'Other'];
+var FACT_CATS = ['Filters', 'Paint & Finishes', 'Shutoffs & Utilities', 'Parts & Bulbs', 'Rooms & Other'];
+var CONTRACT_TEXT = 'Your own entries stay separate from the sample. Anything you add stays on this device and comes back when you tap Back to my data.';
+
+/* Suggested maintenance starting intervals: verified official sources cited; others explicitly labelled typical/manual-first */
+var SERVICE_PRESETS = [
+  { title:'Inspect / change HVAC air filter', cat:'HVAC', months:1, src:'ENERGY STAR', note:'ENERGY STAR suggests inspecting, cleaning, or changing filters monthly. Check your manual for filter size.' },
+  { title:'Cooling system pre-season check-up', cat:'HVAC', months:12, src:'ENERGY STAR', note:'ENERGY STAR recommends an annual spring check-up by a licensed contractor.' },
+  { title:'Heating system pre-season check-up', cat:'HVAC', months:12, src:'ENERGY STAR', note:'ENERGY STAR recommends an annual fall check-up by a licensed contractor.' },
+  { title:'Smoke alarm batteries & unit date check', cat:'Electrical & Garage', months:6, src:'Ready.gov', note:'Ready.gov: replace batteries twice a year unless sealed 10-year lithium; replace unit every 10 years or per manual.' },
+  { title:'Septic system professional inspection', cat:'Plumbing & Water', months:36, src:'US EPA', note:'US EPA: inspect at least every 3 years (pumping typically every 3–5 years).' },
+  { title:'Water heater sediment flush', cat:'Plumbing & Water', months:12, src:'Typical — check your manual', note:'Common starting interval; follow your owner\u2019s manual or ask a licensed plumber.' },
+  { title:'Roof & flashing inspection', cat:'Roof & Exterior', months:36, src:'Typical — check your manual', note:'Common starting interval (or annually from the ground / after heavy storms); use a licensed roofer rather than climbing.' },
+  { title:'Clean dryer vent duct to exterior', cat:'Appliances', months:12, src:'Typical — check your manual', note:'Common starting interval; check your dryer manual.' },
+  { title:'Rinse dishwasher drain filter', cat:'Appliances', months:3, src:'Typical — check your manual', note:'Common starting interval; check your dishwasher manual.' },
+  { title:'Replace refrigerator water filter', cat:'Appliances', months:6, src:'Typical — check your manual', note:'Common starting interval; check your refrigerator manual.' },
+  { title:'Clean gutters & flush downspouts', cat:'Roof & Exterior', months:6, src:'Typical — check your manual', note:'Common starting interval (spring & fall); hire a pro for high rooflines.' },
+  { title:'Test garage door auto-reverse', cat:'Electrical & Garage', months:6, src:'Typical — check your manual', note:'Common starting interval; follow your opener manual.' }
+];
+
+/* Official verified sources (all opened and verified live 2026-12-06) */
+var OFFICIAL_SOURCES = [
+  { name:'ENERGY STAR — Heating & Cooling Maintenance Checklist', url:'https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist', checked:'2026-12-06', summary:'Annual pre-season HVAC check-ups (cooling in spring, heating in fall) and monthly air filter inspect/clean/change guidance.' },
+  { name:'ENERGY STAR — When Is It Time to Replace?', url:'https://www.energystar.gov/saveathome/heating-cooling/replace', checked:'2026-12-06', summary:'Suggests consulting a licensed contractor when a heat pump or air conditioner is over 10 years old, or a furnace or boiler is over 15 years old.' },
+  { name:'eCFR — 16 CFR Part 701 (Magnuson-Moss Written Warranty Disclosure Rules)', url:'https://www.ecfr.gov/current/title-16/chapter-I/subchapter-G/part-701', checked:'2026-12-06', summary:'Federal disclosure rules for written warranties on consumer products over $15, including home-installed appliances and systems: who is covered, covered vs. excluded parts, remedies, start/duration, and claim steps.' },
+  { name:'USAGov — How to File a Complaint About a Company\u2019s Products or Services', url:'https://www.usa.gov/company-product-service-complaints', checked:'2026-12-06', summary:'Lists documentation to gather first (sales receipts, warranties, contracts, work orders, seller contact records) and steps to resolve a dispute.' },
+  { name:'Ready.gov — Home Fires (Smoke Alarms)', url:'https://www.ready.gov/home-fires', checked:'2026-12-06', summary:'Replace smoke alarm batteries twice a year unless using 10-year sealed lithium batteries; replace entire alarm unit every 10 years or per manufacturer instructions.' },
+  { name:'US EPA — How to Care for Your Septic System', url:'https://www.epa.gov/septic/how-care-your-septic-system', checked:'2026-12-06', summary:'Average household septic systems should be inspected at least every 3 years by a professional; tanks are typically pumped every 3 to 5 years.' },
+  { name:'FTC Consumer Advice (consumer.ftc.gov)', url:'https://consumer.ftc.gov/', checked:'not verified automatically 2026-12-06', summary:'Automated verification was blocked by consumer.ftc.gov on 2026-12-06; open directly in your browser for FTC plain-language consumer warranty articles, or read the exact federal rule in 16 CFR Part 701 above.' }
+];
+
+/* ======================= warranty & service math ======================= */
+function warrantyInfo(item){
+  var term = parseInt(item.warrantyMonths, 10) || 0;
+  var inst = normISO(item.installDate);
+  if (!term || term <= 0){
+    return { state:'none', label:'No warranty logged', expiry:'', days:null, tone:'muted' };
+  }
+  if (!inst){
+    return { state:'nodate', label:term+' mo (add install date)', expiry:'', days:null, tone:'muted' };
+  }
+  var exp = addMonths(inst, term);
+  var dLeft = diffDays(exp, todayISO());
+  if (dLeft < 0){
+    return { state:'expired', label:'Ended '+fmtDate(exp), expiry:exp, days:dLeft, tone:'muted' };
+  }
+  if (dLeft <= 60){
+    return { state:'soon', label:dLeft===0?'Ends today':('Ends in '+dLeft+' day'+(dLeft===1?'':'s')), expiry:exp, days:dLeft, tone:'warn' };
+  }
+  var yrsLeft = Math.floor(dLeft / 365);
+  var moLeft = Math.floor((dLeft % 365) / 30);
+  var span = yrsLeft >= 1 ? (yrsLeft+' yr'+(yrsLeft===1?'':'s')+(moLeft?' '+moLeft+' mo':'')) : (Math.max(1, Math.round(dLeft/30))+' mo');
+  return { state:'active', label:'Active · '+span+' left', expiry:exp, days:dLeft, tone:'good' };
+}
+
+function taskStatus(task){
+  var due = normISO(task.nextDue);
+  if (!due && normISO(task.lastDone) && (+task.intervalMonths > 0)){
+    due = addMonths(normISO(task.lastDone), +task.intervalMonths);
+  }
+  if (!due) return { state:'unscheduled', days:9999, due:'', label:'Set a due date', tone:'muted' };
+  var d = diffDays(due, todayISO());
+  if (d < 0) return { state:'overdue', days:d, due:due, label:'Overdue '+Math.abs(d)+' day'+(Math.abs(d)===1?'':'s'), tone:'alert' };
+  if (d === 0) return { state:'due', days:0, due:due, label:'Due today', tone:'warn' };
+  if (d <= 14) return { state:'soon', days:d, due:due, label:'Due in '+d+' day'+(d===1?'':'s'), tone:'warn' };
+  return { state:'ok', days:d, due:due, label:'Due '+fmtDate(due), tone:'good' };
+}
+
+/* Reconciled cost totals in exact integer cents */
+function computeCosts(d){
+  var byYear = {};
+  var bySystem = {};
+  var byItem = {};
+  var byVendor = {};
+  var grandCents = 0;
+  var curYear = String(todayDate().getFullYear());
+  var itemMap = {};
+  (d.items||[]).forEach(function(it){ itemMap[it.id] = it; });
+
+  (d.serviceLog||[]).forEach(function(ev){
+    var c = cents(ev.cost);
+    grandCents += c;
+    var yr = (ev.date && /^\d{4}/.test(ev.date)) ? ev.date.slice(0,4) : 'Undated';
+    if (!byYear[yr]) byYear[yr] = { cents:0, count:0 };
+    byYear[yr].cents += c;
+    byYear[yr].count += 1;
+
+    var item = ev.itemId ? itemMap[ev.itemId] : null;
+    var sys = (item && item.category) ? item.category : (ev.category || 'General Home');
+    if (!bySystem[sys]) bySystem[sys] = { cents:0, count:0, byYear:{} };
+    bySystem[sys].cents += c;
+    bySystem[sys].count += 1;
+    bySystem[sys].byYear[yr] = (bySystem[sys].byYear[yr] || 0) + c;
+
+    if (ev.itemId){
+      if (!byItem[ev.itemId]) byItem[ev.itemId] = { cents:0, count:0 };
+      byItem[ev.itemId].cents += c;
+      byItem[ev.itemId].count += 1;
+    }
+    if (ev.vendorId){
+      if (!byVendor[ev.vendorId]) byVendor[ev.vendorId] = { cents:0, count:0, lastDate:'', lastWork:'' };
+      byVendor[ev.vendorId].cents += c;
+      byVendor[ev.vendorId].count += 1;
+      if (!byVendor[ev.vendorId].lastDate || (ev.date && ev.date > byVendor[ev.vendorId].lastDate)){
+        byVendor[ev.vendorId].lastDate = ev.date || '';
+        byVendor[ev.vendorId].lastWork = ev.work || '';
+      }
+    }
+  });
+  var ytdCents = byYear[curYear] ? byYear[curYear].cents : 0;
+  return {
+    curYear: curYear,
+    grandCents: grandCents,
+    grand: grandCents / 100,
+    ytdCents: ytdCents,
+    ytd: ytdCents / 100,
+    byYear: byYear,
+    bySystem: bySystem,
+    byItem: byItem,
+    byVendor: byVendor
+  };
+}
+
+function energyStarAgeHint(item){
+  var yrs = ageYears(item.installDate);
+  if (yrs == null) return '';
+  var hay = ((item.name||'')+' '+(item.category||'')).toLowerCase();
+  if (/\b(air conditioner|central air|central ac|heat pump|condenser|a\/c)\b/.test(hay) && yrs >= 10){
+    return 'Age note (ENERGY STAR, checked 2026-12-06): Consider having a licensed contractor evaluate a cooling unit or heat pump over 10 years old.';
+  }
+  if (/\b(furnace|boiler)\b/.test(hay) && yrs >= 15){
+    return 'Age note (ENERGY STAR, checked 2026-12-06): Consider having a licensed contractor evaluate a furnace or boiler over 15 years old.';
+  }
+  return '';
+}
+
+/* ======================= sample house (fictional 1998 2-storey house) ======================= */
+function buildSample(){
+  var t = todayISO();
+  var yr = todayDate().getFullYear();
+  var prevYr = yr - 1;
+  // Exact 40-day fridge warranty expiry math: expiry = today + 40 days, term = 12 months => installDate = addMonths(today+40d, -12)
+  var fridgeExp = addDays(t, 40);
+  var fridgeInstall = addMonths(fridgeExp, -12);
+  // Water heater: exactly ~11 years old
+  var whInstall = addMonths(t, -133);
+  // Furnace: ~7 years old, filter check overdue by 5 days
+  var furnaceInstall = addMonths(t, -86);
+  var filterLast = addDays(t, -35);
+  var filterDue = addDays(t, -5);
+  // Roof: installed 10 years ago, inspected 3 years ago (due now, overdue 12 days)
+  var roofInstall = addMonths(t, -124);
+  var roofLast = addMonths(addDays(t, -12), -36);
+  var roofDue = addDays(t, -12);
+
+  return {
+    profile: {
+      houseName: '412 Maple Ridge Dr',
+      yearBuilt: '1998',
+      style: 'Two-storey house (fictional sample)',
+      sqft: '2,180 sq ft',
+      notes: 'Natural gas forced-air heat, central AC, municipal water & sewer.'
+    },
+    items: [
+      { id:'it_wh', name:'Gas Water Heater (50-gal)', category:'Plumbing & Water', room:'Basement utility room', brand:'Rheem', model:'Performance Plus XG50T06EC36U1', serial:'RH-1511-48201', installDate:whInstall, warrantyMonths:72, purchaseCost:1280.00, paperwork:'Utility room binder, Tab 2', notes:'11-year-old tank; check anode rod and flush annually per manual.' },
+      { id:'it_furn', name:'Forced-Air Gas Furnace', category:'HVAC', room:'Basement mechanical closet', brand:'Trane', model:'XV80 TUD2B080A9V3VB', serial:'TR-1910-88314', installDate:furnaceInstall, warrantyMonths:120, purchaseCost:4650.00, paperwork:'Basement mechanical folder', notes:'Uses 16 x 25 x 1 in MERV 8 filter. 10-year registered parts warranty.' },
+      { id:'it_fridge', name:'French-Door Refrigerator', category:'Appliances', room:'Kitchen', brand:'Whirlpool', model:'WRF535SWHZ', serial:'WP-2512-90412', installDate:fridgeInstall, warrantyMonths:12, purchaseCost:1895.00, paperwork:'Kitchen drawer warranty folder + email receipt', notes:'12-month manufacturer warranty ends in 40 days; check ice maker valve before expiry.' },
+      { id:'it_roof', name:'Asphalt Shingle Roof', category:'Roof & Exterior', room:'Exterior', brand:'CertainTeed', model:'Landmark Architectural (Weathered Wood)', serial:'CT-2016-MAPLE', installDate:roofInstall, warrantyMonths:300, purchaseCost:11400.00, paperwork:'Home closing binder, Tab 3', notes:'Last professional inspection was 3 years ago. 25-year limited material warranty (see paperwork for prorated terms).' },
+      { id:'it_ac', name:'Central Air Conditioner', category:'HVAC', room:'Side yard pad', brand:'Trane', model:'XR14 4TTR4036L1000A', serial:'TR-2005-51209', installDate:addMonths(t, -79), warrantyMonths:120, purchaseCost:3850.00, paperwork:'Basement mechanical folder', notes:'3-ton condenser paired with Trane XV80 furnace.' },
+      { id:'it_dw', name:'Dishwasher', category:'Appliances', room:'Kitchen', brand:'Bosch', model:'300 Series SHEM63W55N', serial:'BO-2403-11740', installDate:addMonths(t, -33), warrantyMonths:12, purchaseCost:849.00, paperwork:'Kitchen drawer warranty folder', notes:'Stainless tub; twist-out mesh filter at bottom.' },
+      { id:'it_dryer', name:'Electric Clothes Dryer', category:'Appliances', room:'Laundry room', brand:'LG', model:'DLE3400W', serial:'LG-2206-66218', installDate:addMonths(t, -54), warrantyMonths:12, purchaseCost:748.00, paperwork:'Laundry cabinet sleeve', notes:'Rigid metal exhaust duct exits north wall.' },
+      { id:'it_wash', name:'Front-Load Washing Machine', category:'Appliances', room:'Laundry room', brand:'LG', model:'WM3400CW', serial:'LG-2206-66219', installDate:addMonths(t, -54), warrantyMonths:12, purchaseCost:798.00, paperwork:'Laundry cabinet sleeve', notes:'Braided stainless fill hoses installed 2022.' },
+      { id:'it_garage', name:'Garage Door Opener', category:'Electrical & Garage', room:'Attached 2-car garage', brand:'LiftMaster', model:'8355W Belt Drive', serial:'LM-2109-33041', installDate:addMonths(t, -63), warrantyMonths:60, purchaseCost:540.00, paperwork:'Garage shelf manual pouch', notes:'Belt-drive 1/2 HP; keypad code note kept offline.' },
+      { id:'it_panel', name:'200-Amp Main Electrical Panel', category:'Electrical & Garage', room:'Garage north wall', brand:'Square D', model:'QO Load Center 40-Space', serial:'SQ-1998-ORIG', installDate:'1998-04-15', warrantyMonths:0, purchaseCost:0, paperwork:'Circuit directory taped inside panel door', notes:'Original 1998 panel; whole-home surge protector added in 2021.' },
+      { id:'it_sump', name:'Basement Sump Pump', category:'Plumbing & Water', room:'Basement south corner', brand:'Zoeller', model:'M53 Mighty-Mate 1/3 HP', serial:'ZL-2402-77410', installDate:addMonths(t, -28), warrantyMonths:36, purchaseCost:385.00, paperwork:'Utility room binder, Tab 2', notes:'Cast-iron submersible pump with quiet check valve.' },
+      { id:'it_range', name:'Gas Range & Oven', category:'Appliances', room:'Kitchen', brand:'GE Profile', model:'PGB935YPFS', serial:'GE-2501-20491', installDate:addMonths(t, -23), warrantyMonths:12, purchaseCost:1620.00, paperwork:'Kitchen drawer warranty folder', notes:'30-inch slide-in gas range with vented hood above.' }
+    ],
+    tasks: [
+      { id:'tk_filter', itemId:'it_furn', title:'Check & replace furnace air filter', intervalMonths:1, lastDone:filterLast, nextDue:filterDue, source:'ENERGY STAR', notes:'16 x 25 x 1 in MERV 8 filter. ENERGY STAR suggests checking monthly.' },
+      { id:'tk_roof', itemId:'it_roof', title:'Roof & flashing inspection', intervalMonths:36, lastDone:roofLast, nextDue:roofDue, source:'Typical — check your manual', notes:'Last inspected 3 years ago. Hire a licensed roofer rather than climbing.' },
+      { id:'tk_wh', itemId:'it_wh', title:'Water heater sediment flush', intervalMonths:12, lastDone:addMonths(addDays(t, 21), -12), nextDue:addDays(t, 21), source:'Typical — check your manual', notes:'Follow Rheem manual or have Clearline Plumbing flush during annual check.' },
+      { id:'tk_dryer', itemId:'it_dryer', title:'Clean dryer vent duct to exterior', intervalMonths:12, lastDone:addMonths(addDays(t, 32), -12), nextDue:addDays(t, 32), source:'Typical — check your manual', notes:'Brush full duct run and confirm exterior damper opens freely.' },
+      { id:'tk_dw', itemId:'it_dw', title:'Rinse dishwasher drain filter', intervalMonths:3, lastDone:addMonths(addDays(t, 44), -3), nextDue:addDays(t, 44), source:'Typical — check your manual', notes:'Twist out cylinder mesh filter and rinse under warm water.' },
+      { id:'tk_ac', itemId:'it_ac', title:'Spring central AC check-up', intervalMonths:12, lastDone:addMonths(addDays(t, 128), -12), nextDue:addDays(t, 128), source:'ENERGY STAR', notes:'Book Northstar HVAC in April before summer rush.' },
+      { id:'tk_furn', itemId:'it_furn', title:'Fall furnace tune-up & safety check', intervalMonths:12, lastDone:addDays(t, -52), nextDue:addMonths(addDays(t, -52), 12), source:'ENERGY STAR', notes:'Annual fall check of burner, heat exchanger, and electrical connections.' },
+      { id:'tk_garage', itemId:'it_garage', title:'Test garage door auto-reverse', intervalMonths:6, lastDone:addDays(t, -84), nextDue:addMonths(addDays(t, -84), 6), source:'Typical — check your manual', notes:'Check photo-eye sensors and wood-block reversal per LiftMaster manual.' }
+    ],
+    vendors: [
+      { id:'vn_hvac', name:'Northstar Heating & Cooling', trade:'HVAC', contact:'Greg Halvorsen', phone:'(555) 234-8910', email:'service@northstar-hvac.example', rating:5, notes:'Installed Trane furnace & AC. Keeps our filter size on file.' },
+      { id:'vn_plumb', name:'Clearline Plumbing Co.', trade:'Plumbing', contact:'Mina Patel', phone:'(555) 234-4412', email:'dispatch@clearline-plumb.example', rating:4, notes:'Handles water heater flush, shutoff valves, and sump pump.' },
+      { id:'vn_roof', name:'Ridgecrest Roofing & Gutters', trade:'Roofing / Exterior', contact:'Dan Kowalski', phone:'(555) 234-7781', email:'office@ridgecrest-roof.example', rating:5, notes:'Did previous roof inspection, flashing reseal, and gutter cleaning.' },
+      { id:'vn_appl', name:'Beacon Appliance Repair', trade:'Appliances', contact:'Sonia Reyes', phone:'(555) 234-6095', email:'help@beacon-appliances.example', rating:4, notes:'Services Whirlpool, Bosch, and LG. Clear flat diagnostic rate.' }
+    ],
+    serviceLog: [
+      { id:'sv_1', date:yr+'-10-15', itemId:'it_furn', category:'HVAC', work:'Annual fall furnace tune-up & combustion check', vendorId:'vn_hvac', vendorName:'Northstar Heating & Cooling', cost:145.00, receipt:'INV-4408', notes:'Burner and heat exchanger inspected; condensate trap cleared.' },
+      { id:'sv_2', date:yr+'-09-12', itemId:'it_furn', category:'HVAC', work:'Bought 6-pack 16x25x1 MERV 8 filters', vendorId:'', vendorName:'DIY / Hardware store', cost:48.00, receipt:'Receipt #882', notes:'Stored on basement shelving next to furnace.' },
+      { id:'sv_3', date:yr+'-08-04', itemId:'it_dw', category:'Appliances', work:'Replaced dishwasher drain pump gasket', vendorId:'vn_appl', vendorName:'Beacon Appliance Repair', cost:185.50, receipt:'BA-2910', notes:'Stopped slow drip under kickplate; tested full wash cycle.' },
+      { id:'sv_4', date:yr+'-06-19', itemId:'it_fridge', category:'Appliances', work:'Replaced fridge water filter & vacuumed coils', vendorId:'', vendorName:'DIY', cost:42.75, receipt:'Order #5104', notes:'Used Whirlpool EveryDrop Filter 1 (EDR1RXD1).' },
+      { id:'sv_5', date:yr+'-05-11', itemId:'it_roof', category:'Roof & Exterior', work:'Spring gutter clean & downspout flush', vendorId:'vn_roof', vendorName:'Ridgecrest Roofing & Gutters', cost:160.00, receipt:'RR-1129', notes:'Cleared oak tassels; re-secured rear downspout strap.' },
+      { id:'sv_6', date:yr+'-04-22', itemId:'it_ac', category:'HVAC', work:'Spring central AC tune-up & condenser coil rinse', vendorId:'vn_hvac', vendorName:'Northstar Heating & Cooling', cost:135.00, receipt:'INV-4119', notes:'Refrigerant pressure normal; cleared leaves around outdoor unit.' },
+      { id:'sv_7', date:yr+'-02-08', itemId:'it_wh', category:'Plumbing & Water', work:'Annual water heater flush & T&P valve test', vendorId:'vn_plumb', vendorName:'Clearline Plumbing Co.', cost:165.00, receipt:'CL-7704', notes:'Light sediment flushed; plumber noted tank is 11 yrs old — plan ahead.' },
+      { id:'sv_8', date:yr+'-01-14', itemId:'it_dryer', category:'Appliances', work:'Dryer vent duct brushing to exterior cap', vendorId:'vn_appl', vendorName:'Beacon Appliance Repair', cost:120.00, receipt:'BA-2402', notes:'Lint cleared from 14-ft rigid duct; flap closes cleanly.' },
+      { id:'sv_9', date:prevYr+'-11-03', itemId:'it_sump', category:'Plumbing & Water', work:'Replaced sump pump check valve & float test', vendorId:'vn_plumb', vendorName:'Clearline Plumbing Co.', cost:295.00, receipt:'CL-6921', notes:'Installed silent check valve; tested discharge line.' },
+      { id:'sv_10', date:prevYr+'-05-18', itemId:'it_roof', category:'Roof & Exterior', work:'Chimney flashing reseal & storm check', vendorId:'vn_roof', vendorName:'Ridgecrest Roofing & Gutters', cost:165.00, receipt:'RR-0842', notes:'Sealed rubber boot around vent stack; shingles intact.' }
+    ],
+    facts: [
+      { id:'fc_1', category:'Filters', area:'Basement furnace', label:'HVAC air filter size', value:'16 x 25 x 1 in · MERV 8', code:'Pleated standard', notes:'Arrow points toward furnace blower.' },
+      { id:'fc_2', category:'Filters', area:'Kitchen fridge', label:'Refrigerator water filter', value:'EveryDrop Filter 1', code:'Model EDR1RXD1', notes:'Top-right ceiling cartridge inside fresh food section.' },
+      { id:'fc_3', category:'Paint & Finishes', area:'Living room', label:'Wall paint', value:'Sherwin-Williams Alabaster', code:'SW 7008 · Eggshell', notes:'1 extra quart stored on basement paint shelf (2023).' },
+      { id:'fc_4', category:'Paint & Finishes', area:'Kitchen & trim', label:'Walls & baseboards', value:'Benjamin Moore White Dove', code:'OC-17 · Satin walls / Semi-gloss trim', notes:'Touch-up brush kept in utility closet.' },
+      { id:'fc_5', category:'Paint & Finishes', area:'Primary bedroom', label:'Wall paint', value:'Benjamin Moore Pale Oak', code:'OC-20 · Matte', notes:'Painted 2024; 2 coats.' },
+      { id:'fc_6', category:'Paint & Finishes', area:'Hallway & stairs', label:'Wall paint', value:'Sherwin-Williams Accessible Beige', code:'SW 7036 · Eggshell', notes:'Matches upstairs landing.' },
+      { id:'fc_7', category:'Paint & Finishes', area:'Exterior', label:'Siding & shutters', value:'James Hardie Cobble Stone / Iron Gray trim', code:'Exterior Acrylic Satin', notes:'Front door: Deep Slate Blue semi-gloss.' },
+      { id:'fc_8', category:'Shutoffs & Utilities', area:'Utility hardware', label:'Main water & panel locations', value:'Water valve: front basement wall under stairs · 200A panel: garage north wall', code:'Brass ball valve', notes:'Outdoor hose bib shutoffs sit above basement laundry tub.' }
+    ]
+  };
+}
+
+function emptyUser(){
+  return {
+    profile: { houseName:'', yearBuilt:'', style:'', sqft:'', notes:'' },
+    items: [],
+    tasks: [],
+    vendors: [],
+    serviceLog: [],
+    facts: []
+  };
+}
+
+/* ======================= state & persistence ======================= */
+var st = {
+  mode: 'sample',     // 'sample' | 'mine'
+  origin: 'fresh',    // 'fresh' | 'reopen'
+  user: emptyUser()
+};
+var pref = {
+  largeText: false,
+  paper: 'letter',    // 'letter' | 'a4'
+  pmode: 'packet',    // 'packet' | 'warranties' | 'vendors' | 'facts'
+  pview: 'auto'       // 'auto' | 'read' | 'page' | 'zoom'
+};
+var SAMPLE_CACHE = buildSample();
+var curTab = 'home';
+var itemFilt = { q:'', status:'all', cat:'all' };
+var svcFilt = { q:'', year:'all' };
+var costYear = 'all';
+var venFilt = { q:'', trade:'all' };
+var factFilt = { q:'', cat:'all' };
+var helpQ = '';
+
+function normalizeData(raw){
+  var e = emptyUser();
+  if (!raw || typeof raw !== 'object') return e;
+  if (raw.profile && typeof raw.profile === 'object') e.profile = Object.assign(e.profile, raw.profile);
+  ['items','tasks','vendors','serviceLog','facts'].forEach(function(k){
+    if (Array.isArray(raw[k])) e[k] = raw[k];
+  });
+  return e;
+}
+function loadState(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object'){
+        st.mode = parsed.mode === 'mine' ? 'mine' : 'sample';
+        st.origin = parsed.origin === 'reopen' ? 'reopen' : 'fresh';
+        st.user = normalizeData(parsed.user);
+      }
+    }
+  } catch(e){}
+  try {
+    var pr = localStorage.getItem(PREF_KEY);
+    if (pr){
+      var pp = JSON.parse(pr);
+      if (pp && typeof pp === 'object'){
+        pref.largeText = !!pp.largeText;
+        if (pp.paper === 'a4' || pp.paper === 'letter') pref.paper = pp.paper;
+      }
+    }
+  } catch(e){}
+  applyPrefs();
+}
+function saveState(){
+  try { localStorage.setItem(KEY, JSON.stringify({ mode:st.mode, origin:st.origin, user:st.user })); } catch(e){}
+}
+function savePrefs(){
+  try { localStorage.setItem(PREF_KEY, JSON.stringify({ largeText:pref.largeText, paper:pref.paper })); } catch(e){}
+  applyPrefs();
+}
+function applyPrefs(){
+  document.documentElement.classList.toggle('hr-large', !!pref.largeText);
+  var css = $('#hrPageSizeCss');
+  if (css){
+    css.textContent = pref.paper === 'a4'
+      ? '@page{size:A4;margin:12mm}'
+      : '@page{size:letter;margin:0.45in}';
+  }
+}
+function isSample(){ return st.mode === 'sample'; }
+function D(){ return isSample() ? SAMPLE_CACHE : st.user; }
+function hasUserData(){
+  var u = st.user;
+  return u.items.length > 0 || u.tasks.length > 0 || u.vendors.length > 0 || u.serviceLog.length > 0 || u.facts.length > 0 || !!(u.profile && (u.profile.houseName || u.profile.yearBuilt));
+}
+function sampleLabel(){
+  if (!isSample()) return 'See a sample house';
+  return st.origin === 'fresh' ? 'Clear sample' : 'Back to my data';
+}
+function toggleSample(){
+  var lab = sampleLabel();
+  if (lab === 'Clear sample' || lab === 'Back to my data'){
+    st.mode = 'mine';
+    saveState();
+    renderAll();
+    toast(lab === 'Clear sample' ? 'Sample cleared. You are now in your own home log.' : 'Back to your own home log.');
+  } else {
+    st.mode = 'sample';
+    st.origin = 'reopen';
+    saveState();
+    renderAll();
+    toast('Showing the fictional sample house. Your own entries stay separate.');
+  }
+}
+function sampleRowHTML(){
+  var lab = sampleLabel();
+  return '<div class="panel samplebar">' +
+    '<div id="fa38HomeBar">' +
+      '<button type="button" class="btn" id="fa38SampleBtn" data-act="sample">' + esc(lab) + '</button>' +
+      '<button type="button" class="btn" id="fa38ImportBtn" data-act="import">Import CSV / vCard</button>' +
+    '</div>' +
+    '<p class="fa42-contract" id="fa42Contract">' + esc(CONTRACT_TEXT) + '</p>' +
+  '</div>';
+}
+
+/* Save boundary: sample is never silently edited or overwritten */
+function guardEdit(then){
+  if (!isSample()){ then(); return; }
+  if (hasUserData()){
+    ask('Viewing the sample house',
+      '<p>Your own home log is saved separately and has not been changed. Switch back to your own log to add or edit entries.</p>',
+      [
+        ['Back to my data', function(){ st.mode='mine'; saveState(); renderAll(); toast('Switched to your own home log.'); then(); }],
+        ['Keep looking', null]
+      ]
+    );
+    return;
+  }
+  ask('Start your own home log?',
+    '<p>You are looking at the fictional 1998 sample house. Choose how to begin — the sample itself stays separate.</p>',
+    [
+      ['Start my own empty log', function(){ st.user = emptyUser(); st.mode='mine'; saveState(); renderAll(); toast('Your own home log is ready.'); then(); }],
+      ['Copy sample as a starting point', function(){ st.user = clone(SAMPLE_CACHE); st.user.profile.houseName='My House'; st.user.profile.style='Two-storey house'; st.mode='mine'; saveState(); renderAll(); toast('Copied sample into your log. Replace the fictional details with yours.'); then(); }],
+      ['Keep looking', null]
+    ]
+  );
+}
+
+/* ======================= navigation & swipe cue ======================= */
+function goTab(tab, opts){
+  opts = opts || {};
+  if (!tab || !$('#v-'+tab)) tab = 'home';
+  curTab = tab;
+  $$('.view').forEach(function(v){ v.hidden = v.id !== 'v-'+tab; });
+  $$('#hrNav button[role="tab"]').forEach(function(b){
+    b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+  });
+  renderCurrent();
+  if (!opts.keepScroll) window.scrollTo(0, 0);
+  var btn = $('#hrNav button[data-tab="'+tab+'"]');
+  var nav = $('#hrNav');
+  if (btn && nav){
+    var br = btn.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    if (br.right > nr.right - 64){
+      nav.scrollLeft += (br.right - (nr.right - 68));
+    } else if (br.left < nr.left + 28){
+      nav.scrollLeft = Math.max(0, nav.scrollLeft - ((nr.left + 32) - br.left));
+    }
+  }
+  updateNavCue();
+}
+function updateNavCue(){
+  var nav = $('#hrNav'), cueR = $('#hrNavCue'), cueL = $('#hrNavCueL');
+  if (!nav || !cueR) return;
+  var btns = nav.querySelectorAll('button');
+  var last = btns[btns.length - 1];
+  var contentRight = last ? (last.offsetLeft + last.offsetWidth) : 0;
+  var overflows = contentRight > nav.clientWidth + 2;
+  var remaining = contentRight - nav.scrollLeft - nav.clientWidth;
+  cueR.hidden = !(overflows && remaining > 4);
+  if (cueL) cueL.hidden = !(overflows && nav.scrollLeft > 8);
+}
+
+/* ======================= attention calculation ======================= */
+function getAttention(d){
+  var alerts = [];
+  var itemMap = {};
+  (d.items||[]).forEach(function(it){ itemMap[it.id] = it; });
+
+  // 1. Overdue or due-within-14-days service tasks
+  (d.tasks||[]).forEach(function(tk){
+    var ts = taskStatus(tk);
+    if (ts.state === 'overdue' || ts.state === 'due' || ts.state === 'soon'){
+      var it = tk.itemId ? itemMap[tk.itemId] : null;
+      alerts.push({
+        kind: 'service',
+        sort: ts.days,
+        tone: ts.state === 'overdue' ? 'alert' : 'warn',
+        tag: ts.label,
+        title: tk.title,
+        meta: [it ? it.name : '', ts.due ? ('Target: '+fmtDate(ts.due)) : '', tk.lastDone ? ('Last done '+fmtDate(tk.lastDone)) : 'Not logged yet'].filter(Boolean).join(' · '),
+        taskId: tk.id,
+        itemId: tk.itemId || ''
+      });
+    }
+  });
+
+  // 2. Warranties ending within 60 days
+  (d.items||[]).forEach(function(it){
+    var w = warrantyInfo(it);
+    if (w.state === 'soon'){
+      alerts.push({
+        kind: 'warranty',
+        sort: 100 + w.days,
+        tone: 'warn',
+        tag: 'Warranty · ' + w.label,
+        title: it.name + (it.brand ? (' ('+it.brand+')') : ''),
+        meta: 'Expires ' + fmtDate(w.expiry) + (it.paperwork ? (' · Paperwork: '+it.paperwork) : ''),
+        itemId: it.id
+      });
+    }
+  });
+
+  alerts.sort(function(a,b){ return a.sort - b.sort; });
+  return alerts;
+}
+
+function updateBadges(){
+  var d = D();
+  var ic = $('#navItemsCnt');
+  if (ic) ic.textContent = String(d.items.length);
+  var dueTasks = d.tasks.filter(function(tk){ var s = taskStatus(tk).state; return s==='overdue'||s==='due'||s==='soon'; }).length;
+  var dc = $('#navDueCnt');
+  if (dc){
+    dc.textContent = String(dueTasks);
+    dc.hidden = dueTasks === 0;
+  }
+}
+
+/* ======================= blueprint SVG art ======================= */
+function blueprintHeroSVG(){
+  return '<svg viewBox="0 0 110 96" width="110" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architectural two-storey house blueprint diagram">' +
+    '<rect x="2" y="2" width="106" height="92" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.4"/>' +
+    '<path d="M2 24H108 M2 48H108 M2 72H108 M28 2V94 M55 2V94 M82 2V94" stroke="#B2C9DD" stroke-width=".6"/>' +
+    '<path d="M14 40 L55 12 L96 40" stroke="#133858" stroke-width="2.2" stroke-linejoin="miter"/>' +
+    '<rect x="74" y="16" width="8" height="16" fill="#FFFDF7" stroke="#133858" stroke-width="1.4"/>' +
+    '<rect x="20" y="39" width="70" height="44" fill="#FFFDF7" stroke="#133858" stroke-width="1.8"/>' +
+    '<line x1="20" y1="60" x2="90" y2="60" stroke="#1D4E78" stroke-width="1.2" stroke-dasharray="3 2"/>' +
+    '<rect x="27" y="45" width="13" height="10" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>' +
+    '<rect x="48.5" y="45" width="13" height="10" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>' +
+    '<rect x="70" y="45" width="13" height="10" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>' +
+    '<rect x="27" y="66" width="14" height="10" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>' +
+    '<rect x="49" y="65" width="12" height="18" fill="#FFF4D6" stroke="#9C5F0E" stroke-width="1.4"/>' +
+    '<circle cx="58.5" cy="74" r="1.2" fill="#9C5F0E"/>' +
+    '<rect x="69" y="66" width="14" height="10" fill="#EAF2F8" stroke="#1D4E78" stroke-width="1.2"/>' +
+    '<line x1="12" y1="83" x2="98" y2="83" stroke="#133858" stroke-width="1.8"/>' +
+    '<text x="55" y="91" text-anchor="middle" fill="#133858" font-family="Verdana,sans-serif" font-size="6.4" font-weight="700" letter-spacing="0.8">HOME FILE · ELEVATION</text>' +
+  '</svg>';
+}
+
+function secIcon(kind){
+  var p = {
+    items:'<rect x="4" y="4" width="16" height="16" stroke="currentColor" stroke-width="1.8"/><line x1="4" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="7" x2="10" y2="7" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="14" x2="16" y2="14" stroke="currentColor" stroke-width="1.5"/>',
+    service:'<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12.5L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>',
+    vendors:'<path d="M4 6h16v13H4z" stroke="currentColor" stroke-width="1.8"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.6"/>',
+    facts:'<path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6"/>'
+  };
+  return '<span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none">'+(p[kind]||p.items)+'</svg></span>';
+}
+
+/* ======================= HOME VIEW ======================= */
+function renderHome(){
+  var d = D();
+  var alerts = getAttention(d);
+  var costs = computeCosts(d);
+  var activeWarr = 0, soonWarr = 0;
+  d.items.forEach(function(it){
+    var w = warrantyInfo(it);
+    if (w.state === 'active' || w.state === 'soon') activeWarr++;
+    if (w.state === 'soon') soonWarr++;
+  });
+  var dueTasks = d.tasks.filter(function(tk){ var s = taskStatus(tk).state; return s==='overdue'||s==='due'||s==='soon'; }).length;
+
+  var h = sampleRowHTML();
+
+  // FIRST FACT: "Needs attention: N" above totals
+  h += '<div class="attn'+(alerts.length?'':' calm')+'" id="hrAttention">';
+  h += '<div class="attn-hd"><p class="attn-num">Needs attention: '+alerts.length+'</p><span class="small muted">Service due within 14 days · warranties ending within 60 days</span></div>';
+  if (alerts.length){
+    h += '<ul class="attn-list">' + alerts.map(function(a){
+      var act = a.kind === 'service'
+        ? '<button type="button" class="btn sm pri" data-act="done-task" data-id="'+esc(a.taskId)+'">Mark done</button>'
+        : '<button type="button" class="btn sm" data-act="view-item" data-id="'+esc(a.itemId)+'">View warranty</button>';
+      return '<li class="attn-item"><div><span class="attn-tag '+a.tone+'">'+esc(a.tag)+'</span><span class="ai-t">'+esc(a.title)+'</span><span class="ai-m">'+esc(a.meta)+'</span></div>'+act+'</li>';
+    }).join('') + '</ul>';
+  } else {
+    h += '<p class="small" style="margin:4px 0 10px">'+(d.items.length || d.tasks.length ? 'Everything tracked is up to date and no warranties end in the next 60 days.' : 'Your own home log is empty and ready. Add your furnace, water heater, roof, or appliances to calculate warranty expiry dates and service due dates.')+'</p>';
+    if (!d.items.length){
+      h += '<button type="button" class="btn pri" data-act="add-item">+ Add your first item</button>';
+    }
+  }
+  h += '</div>';
+
+  // BLUEPRINT HOUSE HERO + TOTALS
+  var houseTitle = d.profile.houseName || (isSample() ? '412 Maple Ridge Dr' : 'Your Home File');
+  var houseMeta = [d.profile.yearBuilt ? ('Built '+d.profile.yearBuilt) : '', d.profile.style || '', d.profile.sqft || ''].filter(Boolean).join(' · ') || 'Tap Edit house details to record year built & address';
+  h += '<div class="hero">';
+  h += '<div class="hero-top"><div class="hero-art">'+blueprintHeroSVG()+'</div><div>';
+  if (isSample()) h += '<span class="sample-tag">Sample · fictional 1998 house</span>';
+  h += '<p class="kick">Home records &amp; warranty summary</p>';
+  h += '<h2 class="hero-title">'+esc(houseTitle)+'</h2>';
+  h += '<p class="hero-meta">'+esc(houseMeta)+'</p>';
+  h += '<button type="button" class="btn link small" style="padding:4px 0;min-height:44px" data-act="edit-profile">Edit house details &#8250;</button>';
+  h += '</div></div>';
+
+  h += '<dl class="stat4">';
+  h += '<div class="statbox"><dt>Systems &amp; Items</dt><dd>'+d.items.length+'</dd><span class="sub">Appliances &amp; home systems</span></div>';
+  h += '<div class="statbox"><dt>Active Warranties</dt><dd>'+activeWarr+'</dd><span class="sub">'+(soonWarr ? (soonWarr+' ending within 60 days') : 'None ending in 60 days')+'</span></div>';
+  h += '<div class="statbox"><dt>Service Schedule</dt><dd>'+dueTasks+' due</dd><span class="sub">'+d.tasks.length+' scheduled task'+(d.tasks.length===1?'':'s')+'</span></div>';
+  h += '<div class="statbox"><dt>'+esc(costs.curYear)+' Service Spend</dt><dd>'+fmtMoney(costs.ytd)+'</dd><span class="sub">All-time logged: '+fmtMoney(costs.grand)+'</span></div>';
+  h += '</dl></div>';
+
+  // TWO-COLUMN LOWER HOME
+  h += '<div class="two-col"><div>';
+  h += '<h2 class="sr">Sections</h2><div class="secgrid">';
+  h += '<button type="button" class="sec" data-go="items">'+secIcon('items')+'<span><span class="nm">Items &amp; Warranties</span><span class="ds">Models, serials, install dates &amp; calculated expiry</span></span><span class="cnt">'+d.items.length+'</span><span class="chev" aria-hidden="true">&#8250;</span></button>';
+  h += '<button type="button" class="sec" data-go="service">'+secIcon('service')+'<span><span class="nm">Service &amp; Costs</span><span class="ds">Due rhythm, repair log, .ics reminders &amp; spend</span></span><span class="cnt">'+d.serviceLog.length+' logs</span><span class="chev" aria-hidden="true">&#8250;</span></button>';
+  h += '<button type="button" class="sec" data-go="vendors">'+secIcon('vendors')+'<span><span class="nm">Vendors (Who to Call)</span><span class="ds">Trusted trades, phones, ratings &amp; last job</span></span><span class="cnt">'+d.vendors.length+'</span><span class="chev" aria-hidden="true">&#8250;</span></button>';
+  h += '<button type="button" class="sec" data-go="facts">'+secIcon('facts')+'<span><span class="nm">Filter &amp; Paint Facts</span><span class="ds">Filter sizes, room paint codes &amp; utility specs</span></span><span class="cnt">'+d.facts.length+'</span><span class="chev" aria-hidden="true">&#8250;</span></button>';
+  h += '</div>';
+
+  // Cost snapshot card
+  h += '<div class="panel"><div class="row-between" style="margin-bottom:8px"><div><p class="kick">Cost history (buyer-entered)</p><h3 style="margin:0">Spend by system</h3></div><button type="button" class="btn sm" data-go="service">Full cost table &#8250;</button></div>';
+  var sysKeys = Object.keys(costs.bySystem).sort(function(a,b){ return costs.bySystem[b].cents - costs.bySystem[a].cents; });
+  if (sysKeys.length){
+    var maxC = Math.max(1, costs.bySystem[sysKeys[0]].cents);
+    sysKeys.forEach(function(k){
+      var s = costs.bySystem[k];
+      var pct = Math.max(4, Math.round(s.cents / maxC * 100));
+      h += '<div class="bar-row"><div class="bar-top"><span>'+esc(k)+' <span class="muted">('+s.count+')</span></span><b>'+fmtMoney(s.cents/100)+'</b></div><div class="bar-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
+    });
+    h += '<p class="tiny" style="margin:8px 0 0">Total logged across all years: <b>'+fmtMoney(costs.grand)+'</b> ('+d.serviceLog.length+' visit'+(d.serviceLog.length===1?'':'s')+'). Figures come only from your logged entries.</p>';
+  } else {
+    h += '<p class="small muted" style="margin:0">No service costs logged yet. Log a repair or tune-up in Service to track annual spend by system.</p>';
+  }
+  h += '</div></div>';
+
+  // RIGHT COLUMN: Printable packet callout + Quick Actions
+  h += '<div>';
+  h += '<div class="callout"><p class="kick">Sale or family handoff</p><h3>Printable Home History Packet</h3><p class="small">Generates a clean Home History Packet, Warranty List, Who-to-Call Card, and Filter &amp; Paint Quick-Facts Sheet directly from your entries — ready for US Letter or A4.</p><button type="button" class="btn pri" data-go="print">Preview printable sheets &#8250;</button></div>';
+
+  // Upcoming next (beyond 14 days)
+  var upcoming = d.tasks.map(function(tk){ return { tk:tk, st:taskStatus(tk) }; })
+    .filter(function(x){ return x.st.state === 'ok'; })
+    .sort(function(a,b){ return a.st.days - b.st.days; })
+    .slice(0, 3);
+  h += '<div class="panel"><p class="kick">Coming up next</p><h3>Scheduled maintenance</h3>';
+  if (upcoming.length){
+    upcoming.forEach(function(x){
+      h += '<div style="padding:8px 0;border-top:1px solid var(--hair-soft)"><b style="display:block;font-size:14.5px">'+esc(x.tk.title)+'</b><span class="small muted tn">'+esc(x.st.label)+' · every '+x.tk.intervalMonths+' mo</span></div>';
+    });
+    h += '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-go="service">Full schedule</button><button type="button" class="btn sm" data-act="export-ics">Calendar reminders (.ics)</button></div>';
+  } else {
+    h += '<p class="small muted" style="margin:0 0 8px">Add buyer-set maintenance intervals in Service to build your schedule and calendar export.</p><button type="button" class="btn sm" data-go="service">Open Service schedule</button>';
+  }
+  h += '</div></div></div>';
+
+  // HOME FOOTER STRIP (visible Help link on phone + Comfort text size + Backup + Scope)
+  h += '<div class="footstrip">';
+  h += '<button type="button" class="btn link" id="hrHomeHelpLink" data-go="help">Open Help, Warranty Guide &amp; Sources &#8250;</button>';
+  h += '<div class="textsize-bar" role="group" aria-label="Text size comfort setting"><span class="small muted">Text size:</span><button type="button" data-act="text-size" data-sz="std" aria-pressed="'+(!pref.largeText)+'">Standard (16px)</button><button type="button" data-act="text-size" data-sz="lg" aria-pressed="'+(!!pref.largeText)+'">Larger (18px)</button></div>';
+  h += '<p class="small">Stored only in this browser on this device. No account, no cloud. <button type="button" class="btn link" data-go="print" style="display:inline;min-height:0;padding:0">Save or restore a backup file &#8250;</button></p>';
+  h += '<p class="scope">Record-keeping tool only — not safety, repair, legal, or financial advice. Always follow your owner\u2019s manual or consult a licensed professional.</p>';
+  h += '</div>';
+
+  $('#v-home').innerHTML = h;
+}
+
+/* ======================= ITEMS & WARRANTIES VIEW ======================= */
+function renderItems(){
+  var d = D();
+  var costs = computeCosts(d);
+  var q = itemFilt.q.trim().toLowerCase();
+
+  var enriched = d.items.map(function(it){
+    var w = warrantyInfo(it);
+    var sp = costs.byItem[it.id] || { cents:0, count:0 };
+    return { it:it, w:w, sp:sp };
+  });
+
+  // Sort: Ending soon first, then Active, then Expired, then No warranty, then alphabetical
+  var order = { soon:0, active:1, expired:2, nodate:3, none:4 };
+  enriched.sort(function(a,b){
+    var oa = order[a.w.state], ob = order[b.w.state];
+    if (oa !== ob) return oa - ob;
+    if (a.w.days != null && b.w.days != null && a.w.state === b.w.state) return a.w.days - b.w.days;
+    return (a.it.name||'').localeCompare(b.it.name||'');
+  });
+
+  var filtered = enriched.filter(function(x){
+    if (itemFilt.status !== 'all'){
+      if (itemFilt.status === 'none'){ if (x.w.state !== 'none' && x.w.state !== 'nodate') return false; }
+      else if (x.w.state !== itemFilt.status) return false;
+    }
+    if (itemFilt.cat !== 'all' && x.it.category !== itemFilt.cat) return false;
+    if (q){
+      var hay = [x.it.name, x.it.category, x.it.room, x.it.brand, x.it.model, x.it.serial, x.it.paperwork, x.it.notes].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var cntSoon = enriched.filter(function(x){ return x.w.state==='soon'; }).length;
+  var cntAct = enriched.filter(function(x){ return x.w.state==='active'; }).length;
+  var cntExp = enriched.filter(function(x){ return x.w.state==='expired'; }).length;
+  var cntNone = enriched.filter(function(x){ return x.w.state==='none' || x.w.state==='nodate'; }).length;
+
+  var h = '<div class="row-between" style="margin-bottom:10px"><div><p class="kick">Systems &amp; Appliances</p><h2 style="margin:0">Items &amp; Warranties'+(isSample()?' <span class="pill warn">Sample</span>':'')+'</h2></div>';
+  h += '<div class="row"><button type="button" class="btn pri" data-act="add-item">+ Add item</button><button type="button" class="btn sm" data-act="export-items-csv">Export CSV</button></div></div>';
+
+  h += '<div class="panel">';
+  h += '<div class="searchrow"><label class="sr" for="hrItemSearch">Search items</label><input type="search" id="hrItemSearch" value="'+esc(itemFilt.q)+'" placeholder="Search item, brand, model or serial">' +
+    '<label class="sr" for="hrItemCatSel">Filter by category</label><select id="hrItemCatSel"><option value="all"'+(itemFilt.cat==='all'?' selected':'')+'>All categories ('+enriched.length+')</option>' +
+    ITEM_CATS.map(function(cat){
+      var cCnt = enriched.filter(function(x){ return x.it.category===cat; }).length;
+      return '<option value="'+esc(cat)+'"'+(itemFilt.cat===cat?' selected':'')+'>'+esc(cat)+' ('+cCnt+')</option>';
+    }).join('') + '</select></div>';
+  h += '<p class="hint">Warranty expiry and days left calculate automatically from Install date + Warranty months.</p>';
+  h += '<div class="chips" role="group" aria-label="Warranty status filter">' +
+    [['all','All ('+enriched.length+')'],['soon','Ending soon ('+cntSoon+')'],['active','Active ('+cntAct+')'],['expired','Expired ('+cntExp+')']].concat(cntNone ? [['none','None ('+cntNone+')']] : []).map(function(c){
+      return '<button type="button" data-item-st="'+c[0]+'" aria-pressed="'+(itemFilt.status===c[0])+'">'+c[1]+'</button>';
+    }).join('') + '</div>';
+  h += '<p class="count" style="margin-bottom:0">Showing '+filtered.length+' of '+enriched.length+' item'+(enriched.length===1?'':'s')+'</p>';
+  h += '</div>';
+
+  if (filtered.length){
+    h += '<div class="cardgrid cols2">';
+    filtered.forEach(function(x){
+      var it = x.it, w = x.w, sp = x.sp;
+      var age = fmtAge(it.installDate);
+      var esNote = energyStarAgeHint(it);
+      h += '<article class="icard '+(w.tone==='warn'?'warn':w.tone==='good'?'good':'')+'">';
+      h += '<div class="icard-hd"><div><h3 class="icard-title">'+esc(it.name)+'</h3><p class="icard-sub">'+esc([it.category, it.room].filter(Boolean).join(' · '))+'</p></div><span class="pill '+w.tone+'">'+esc(w.label)+'</span></div>';
+      if (it.brand || it.model || it.serial){
+        h += '<p class="small" style="margin:0">'+esc([it.brand, it.model].filter(Boolean).join(' '))+(it.serial ? (' · <span class="tn muted">S/N '+esc(it.serial)+'</span>') : '')+'</p>';
+      }
+      h += '<dl class="stat3">';
+      h += '<div><dt>Installed</dt><dd>'+(it.installDate ? esc(fmtDate(it.installDate)) : '—')+(age ? '<br><span class="tiny">'+esc(age)+'</span>' : '')+'</dd></div>';
+      h += '<div><dt>Warranty Ends</dt><dd>'+(w.expiry ? esc(fmtDate(w.expiry)) : '—')+(it.warrantyMonths ? '<br><span class="tiny">'+it.warrantyMonths+' mo term</span>' : '')+'</dd></div>';
+      h += '<div><dt>Service Spent</dt><dd>'+fmtMoney(sp.cents/100)+'<br><span class="tiny">'+sp.count+' visit'+(sp.count===1?'':'s')+'</span></dd></div>';
+      h += '</dl>';
+      if (it.paperwork) h += '<p class="note-line"><b>Paperwork:</b> '+esc(it.paperwork)+'</p>';
+      if (it.notes) h += '<p class="note-line">'+esc(it.notes)+'</p>';
+      if (esNote) h += '<p class="es-hint" style="margin:0">'+esc(esNote)+'</p>';
+      h += '<div class="row" style="margin-top:auto;padding-top:4px"><button type="button" class="btn sm" data-act="view-item" data-id="'+esc(it.id)+'">Details &amp; Edit</button><button type="button" class="btn sm" data-act="log-service" data-item="'+esc(it.id)+'">+ Log service</button></div>';
+      h += '</article>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="panel"><p class="small muted" style="margin:0 0 10px">'+(enriched.length ? 'No items match that filter.' : 'No appliances or systems logged yet. Add one manually above, or use Import CSV / vCard on Home to bring in a spreadsheet.')+'</p>' +
+      (enriched.length ? '<button type="button" class="btn sm" data-act="clear-item-filt">Clear filters</button>' : '<button type="button" class="btn pri" data-act="add-item">+ Add your first item</button>') + '</div>';
+  }
+
+  $('#v-items').innerHTML = h;
+}
+
+/* ======================= SERVICE SCHEDULE, LOG & COSTS VIEW ======================= */
+function renderService(){
+  var d = D();
+  var costs = computeCosts(d);
+  var itemMap = {};
+  d.items.forEach(function(it){ itemMap[it.id] = it; });
+
+  var h = '<div class="row-between" style="margin-bottom:10px"><div><p class="kick">Maintenance &amp; Repair History</p><h2 style="margin:0">Service Schedule, Log &amp; Costs'+(isSample()?' <span class="pill warn">Sample</span>':'')+'</h2></div>';
+  h += '<div class="row"><button type="button" class="btn pri" data-act="log-service">+ Log service</button><button type="button" class="btn" data-act="add-task">+ Add schedule</button><button type="button" class="btn sm" data-act="export-ics">Calendar (.ics)</button></div></div>';
+
+  // PART A: SCHEDULE
+  var sched = d.tasks.map(function(tk){ return { tk:tk, st:taskStatus(tk) }; }).sort(function(a,b){ return a.st.days - b.st.days; });
+  h += '<div class="panel"><div class="row-between" style="margin-bottom:6px"><div><p class="kick">Recurring rhythm</p><h3 style="margin:0">Upcoming &amp; Due Service ('+sched.length+')</h3></div></div>';
+  h += '<p class="small muted">Intervals are buyer-set. Starting suggestions marked "Typical" are general examples — always follow your owner\u2019s manual or a licensed pro.</p>';
+  if (sched.length){
+    h += '<div class="cardgrid cols2" style="margin-bottom:4px">';
+    sched.forEach(function(x){
+      var tk = x.tk, s = x.st, it = tk.itemId ? itemMap[tk.itemId] : null;
+      h += '<article class="icard '+(s.tone==='alert'?'alert':s.tone==='warn'?'warn':'')+'">';
+      h += '<div class="icard-hd"><div><h3 class="icard-title">'+esc(tk.title)+'</h3><p class="icard-sub">'+esc([it ? it.name : 'General home', 'Every '+tk.intervalMonths+' mo'].join(' · '))+'</p></div><span class="pill '+s.tone+'">'+esc(s.label)+'</span></div>';
+      h += '<p class="small tn" style="margin:0"><b>Next due:</b> '+(s.due ? esc(fmtDate(s.due)) : 'Not set')+' · <b>Last done:</b> '+(tk.lastDone ? esc(fmtDate(tk.lastDone)) : 'Never logged')+'</p>';
+      if (tk.source) h += '<p class="tiny" style="margin:0"><b>Source:</b> '+esc(tk.source)+'</p>';
+      if (tk.notes) h += '<p class="note-line">'+esc(tk.notes)+'</p>';
+      h += '<div class="row" style="margin-top:auto;padding-top:4px"><button type="button" class="btn sm pri" data-act="done-task" data-id="'+esc(tk.id)+'">Mark done</button><button type="button" class="btn sm" data-act="edit-task" data-id="'+esc(tk.id)+'">Edit</button></div>';
+      h += '</article>';
+    });
+    h += '</div>';
+  } else {
+    h += '<p class="small muted" style="margin:0 0 8px">No scheduled maintenance tasks yet.</p><button type="button" class="btn sm" data-act="add-task">+ Add from common suggestions or custom</button>';
+  }
+  h += '</div>';
+
+  // PART B: COST SUMMARY (BY SYSTEM & BY YEAR)
+  var years = Object.keys(costs.byYear).sort(function(a,b){ return b.localeCompare(a); });
+  if (costYear !== 'all' && !costs.byYear[costYear]) costYear = 'all';
+
+  h += '<div class="panel"><div class="row-between" style="margin-bottom:8px"><div><p class="kick">Buyer-entered figures only</p><h3 style="margin:0">Cost Summary by System &amp; Year</h3></div>';
+  if (years.length){
+    h += '<div class="chips" style="margin:0" role="group" aria-label="Filter cost breakdown by year"><button type="button" data-cost-yr="all" aria-pressed="'+(costYear==='all')+'">All years</button>' +
+      years.map(function(y){ return '<button type="button" data-cost-yr="'+esc(y)+'" aria-pressed="'+(costYear===y)+'">'+esc(y)+'</button>'; }).join('') + '</div>';
+  }
+  h += '</div>';
+
+  if (d.serviceLog.length){
+    h += '<div class="two-col"><div>';
+    h += '<p class="small" style="font-weight:700;color:var(--navy)">By system ('+(costYear==='all'?'all years':esc(costYear))+')</p>';
+    var sysRows = Object.keys(costs.bySystem).map(function(sys){
+      var c = costYear === 'all' ? costs.bySystem[sys].cents : (costs.bySystem[sys].byYear[costYear] || 0);
+      return { sys:sys, cents:c };
+    }).filter(function(r){ return r.cents > 0; }).sort(function(a,b){ return b.cents - a.cents; });
+    var sysTotalCents = sysRows.reduce(function(a,r){ return a + r.cents; }, 0);
+    var maxSys = sysRows.length ? Math.max(1, sysRows[0].cents) : 1;
+    if (sysRows.length){
+      sysRows.forEach(function(r){
+        var pct = Math.max(4, Math.round(r.cents / maxSys * 100));
+        h += '<div class="bar-row"><div class="bar-top"><span>'+esc(r.sys)+'</span><b>'+fmtMoney(r.cents/100)+'</b></div><div class="bar-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
+      });
+      h += '<p class="small tn" style="margin:8px 0 0;border-top:1px solid var(--hair);padding-top:6px"><b>Reconciled total ('+(costYear==='all'?'all years':esc(costYear))+'): '+fmtMoney(sysTotalCents/100)+'</b></p>';
+    } else {
+      h += '<p class="small muted">No costs logged in '+esc(costYear)+'.</p>';
+    }
+    h += '</div><div>';
+    h += '<p class="small" style="font-weight:700;color:var(--navy)">By year</p>';
+    h += '<div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Year</th><th class="num">Visits</th><th class="num">Total spent</th></tr></thead><tbody>';
+    years.forEach(function(y){
+      h += '<tr><td>'+esc(y)+'</td><td class="num">'+costs.byYear[y].count+'</td><td class="num">'+fmtMoney(costs.byYear[y].cents/100)+'</td></tr>';
+    });
+    h += '<tr class="tot"><td>All years</td><td class="num">'+d.serviceLog.length+'</td><td class="num">'+fmtMoney(costs.grand)+'</td></tr>';
+    h += '</tbody></table></div>';
+    h += '</div></div>';
+  } else {
+    h += '<p class="small muted" style="margin:0">Log repairs, parts, or contractor visits below to see annual and per-system cost totals.</p>';
+  }
+  h += '</div>';
+
+  // PART C: SERVICE HISTORY LOG
+  var logYears = years.slice();
+  if (svcFilt.year !== 'all' && logYears.indexOf(svcFilt.year) < 0) svcFilt.year = 'all';
+  var lq = svcFilt.q.trim().toLowerCase();
+  var logs = d.serviceLog.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); }).filter(function(ev){
+    if (svcFilt.year !== 'all' && (ev.date||'').slice(0,4) !== svcFilt.year) return false;
+    if (lq){
+      var it = ev.itemId ? itemMap[ev.itemId] : null;
+      var hay = [ev.date, ev.work, it?it.name:'', ev.category, ev.vendorName, ev.receipt, ev.notes].join(' ').toLowerCase();
+      if (hay.indexOf(lq) < 0) return false;
+    }
+    return true;
+  });
+  var shownCents = logs.reduce(function(a,ev){ return a + cents(ev.cost); }, 0);
+
+  h += '<div class="panel"><div class="row-between" style="margin-bottom:8px"><div><p class="kick">Permanent repair &amp; upkeep record</p><h3 style="margin:0">Service History Log</h3></div><button type="button" class="btn sm" data-act="export-service-csv">Export CSV</button></div>';
+  h += '<div class="searchrow"><label class="sr" for="hrSvcSearch">Search service log</label><input type="search" id="hrSvcSearch" value="'+esc(svcFilt.q)+'" placeholder="Search repair, item, vendor or ref"></div>';
+  h += '<p class="hint">Every entry links to its system and vendor for automatic totals.</p>';
+  if (logYears.length){
+    h += '<div class="chips" role="group" aria-label="Filter service log by year"><button type="button" data-svc-yr="all" aria-pressed="'+(svcFilt.year==='all')+'">All years</button>' +
+      logYears.map(function(y){ return '<button type="button" data-svc-yr="'+esc(y)+'" aria-pressed="'+(svcFilt.year===y)+'">'+esc(y)+'</button>'; }).join('') + '</div>';
+  }
+  h += '<p class="count">Showing '+logs.length+' of '+d.serviceLog.length+' visit'+(d.serviceLog.length===1?'':'s')+' · Shown total: <b>'+fmtMoney(shownCents/100)+'</b></p>';
+
+  if (logs.length){
+    h += '<div class="tbl-wrap"><table class="dtbl"><thead><tr><th>Date</th><th>Item &amp; Work Done</th><th>Vendor</th><th class="num">Cost</th><th></th></tr></thead><tbody>';
+    logs.forEach(function(ev){
+      var it = ev.itemId ? itemMap[ev.itemId] : null;
+      h += '<tr><td style="white-space:nowrap">'+esc(fmtDate(ev.date)||ev.date||'—')+'</td>' +
+        '<td><b>'+esc(ev.work)+'</b><br><span class="tiny">'+esc(it ? it.name : (ev.category||'General home'))+(ev.receipt ? (' · Ref '+esc(ev.receipt)) : '')+(ev.notes ? ('<br>'+esc(ev.notes)) : '')+'</span></td>' +
+        '<td>'+esc(ev.vendorName||'—')+'</td>' +
+        '<td class="num"><b>'+fmtMoney(ev.cost)+'</b></td>' +
+        '<td><button type="button" class="btn sm" data-act="edit-service" data-id="'+esc(ev.id)+'">Edit</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  } else {
+    h += '<p class="small muted" style="margin:0">'+(d.serviceLog.length ? 'No visits match that search.' : 'No service visits logged yet. Tap + Log service above, or use Import CSV / vCard on Home.')+'</p>';
+  }
+  h += '</div>';
+
+  $('#v-service').innerHTML = h;
+}
+
+/* ======================= VENDORS VIEW ======================= */
+function starsText(n){
+  var r = Math.max(0, Math.min(5, parseInt(n, 10) || 0));
+  if (!r) return 'Unrated';
+  var s = '';
+  for (var i=0;i<5;i++) s += i < r ? '\u2605' : '\u2606';
+  return s + ' (' + r + '/5)';
+}
+function renderVendors(){
+  var d = D();
+  var costs = computeCosts(d);
+  var q = venFilt.q.trim().toLowerCase();
+
+  var list = d.vendors.slice().sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); }).filter(function(v){
+    if (venFilt.trade !== 'all' && v.trade !== venFilt.trade) return false;
+    if (q){
+      var hay = [v.name, v.trade, v.contact, v.phone, v.email, v.notes].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var h = '<div class="row-between" style="margin-bottom:10px"><div><p class="kick">Who to call</p><h2 style="margin:0">Vendor Directory'+(isSample()?' <span class="pill warn">Sample</span>':'')+'</h2></div>';
+  h += '<div class="row"><button type="button" class="btn pri" data-act="add-vendor">+ Add vendor</button><button type="button" class="btn sm" data-act="export-vendors-csv">Export CSV</button></div></div>';
+
+  h += '<div class="panel">';
+  h += '<div class="searchrow"><label class="sr" for="hrVenSearch">Search vendors</label><input type="search" id="hrVenSearch" value="'+esc(venFilt.q)+'" placeholder="Search vendor, trade or phone">' +
+    '<label class="sr" for="hrVenTradeSel">Filter by trade</label><select id="hrVenTradeSel"><option value="all"'+(venFilt.trade==='all'?' selected':'')+'>All trades ('+d.vendors.length+')</option>' +
+    TRADES.map(function(tr){
+      var tCnt = d.vendors.filter(function(v){ return v.trade===tr; }).length;
+      return '<option value="'+esc(tr)+'"'+(venFilt.trade===tr?' selected':'')+'>'+esc(tr)+' ('+tCnt+')</option>';
+    }).join('') + '</select></div>';
+  h += '<p class="hint">Bring in pros from Google Contacts CSV or Apple Contacts (.vcf) using Import CSV / vCard on Home.</p>';
+  h += '<p class="count" style="margin-bottom:0">Showing '+list.length+' of '+d.vendors.length+' vendor'+(d.vendors.length===1?'':'s')+'</p>';
+  h += '</div>';
+
+  if (list.length){
+    h += '<div class="cardgrid cols2">';
+    list.forEach(function(v){
+      var stat = costs.byVendor[v.id] || { cents:0, count:0, lastDate:'', lastWork:'' };
+      h += '<article class="icard">';
+      h += '<div class="icard-hd"><div><h3 class="icard-title">'+esc(v.name)+'</h3><p class="icard-sub">'+esc([v.trade||'Other', v.contact||''].filter(Boolean).join(' · '))+'</p></div><span class="pill" aria-label="Rating '+esc(starsText(v.rating))+'">'+esc(starsText(v.rating))+'</span></div>';
+      h += '<p class="small tn" style="margin:0">';
+      if (v.phone) h += '<b>Phone:</b> <a href="tel:'+esc(v.phone.replace(/[^\d+]/g,''))+'">'+esc(v.phone)+'</a>';
+      else h += '<span class="muted">No phone listed</span>';
+      if (v.email) h += ' · <b>Email:</b> <a href="mailto:'+esc(v.email)+'">'+esc(v.email)+'</a>';
+      h += '</p>';
+      h += '<dl class="stat3">';
+      h += '<div><dt>Last Job</dt><dd>'+(stat.lastDate ? esc(fmtDate(stat.lastDate)) : 'None logged')+'</dd></div>';
+      h += '<div><dt>Visits</dt><dd>'+stat.count+'</dd></div>';
+      h += '<div><dt>Total Paid</dt><dd>'+fmtMoney(stat.cents/100)+'</dd></div>';
+      h += '</dl>';
+      if (stat.lastWork) h += '<p class="note-line"><b>Last work:</b> '+esc(stat.lastWork)+'</p>';
+      if (v.notes) h += '<p class="note-line">'+esc(v.notes)+'</p>';
+      h += '<div class="row" style="margin-top:auto;padding-top:4px"><button type="button" class="btn sm" data-act="edit-vendor" data-id="'+esc(v.id)+'">Details &amp; Edit</button><button type="button" class="btn sm" data-act="log-service" data-vendor="'+esc(v.id)+'">+ Log job</button></div>';
+      h += '</article>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="panel"><p class="small muted" style="margin:0 0 10px">'+(d.vendors.length ? 'No vendors match that filter.' : 'No vendors saved yet. Add a plumber, electrician, or HVAC tech above — or import them from Google Contacts or Apple vCard on Home.')+'</p>' +
+      (d.vendors.length ? '<button type="button" class="btn sm" data-act="clear-ven-filt">Clear filters</button>' : '<button type="button" class="btn pri" data-act="add-vendor">+ Add your first vendor</button>') + '</div>';
+  }
+
+  $('#v-vendors').innerHTML = h;
+}
+
+/* ======================= QUICK FACTS VIEW ======================= */
+function renderFacts(){
+  var d = D();
+  var q = factFilt.q.trim().toLowerCase();
+  var list = d.facts.filter(function(f){
+    if (factFilt.cat !== 'all' && f.category !== factFilt.cat) return false;
+    if (q){
+      var hay = [f.category, f.area, f.label, f.value, f.code, f.notes].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  var h = '<div class="row-between" style="margin-bottom:10px"><div><p class="kick">Hardware-store &amp; house specs</p><h2 style="margin:0">Room, Paint &amp; Filter Quick Facts'+(isSample()?' <span class="pill warn">Sample</span>':'')+'</h2></div>';
+  h += '<button type="button" class="btn pri" data-act="add-fact">+ Add quick fact</button></div>';
+
+  // House Profile summary box
+  var pr = d.profile;
+  h += '<div class="panel"><div class="row-between"><div><p class="kick">House profile</p><h3 style="margin:0">'+esc(pr.houseName || 'Address or house name not set')+'</h3><p class="small muted" style="margin:4px 0 0">'+esc([pr.yearBuilt ? ('Built '+pr.yearBuilt) : '', pr.style, pr.sqft].filter(Boolean).join(' · ') || 'Record year built, style, and basic house specs for your printable packet.')+'</p>'+(pr.notes ? '<p class="small" style="margin:6px 0 0">'+esc(pr.notes)+'</p>' : '')+'</div><button type="button" class="btn sm" data-act="edit-profile">Edit profile</button></div></div>';
+
+  h += '<div class="panel">';
+  h += '<div class="searchrow"><label class="sr" for="hrFactSearch">Search quick facts</label><input type="search" id="hrFactSearch" value="'+esc(factFilt.q)+'" placeholder="Search room, paint code or filter size"></div>';
+  h += '<p class="hint">Handy at the paint counter or hardware aisle — filter sizes, paint codes, finishes, and main valve locations.</p>';
+  h += '<div class="chips" role="group" aria-label="Quick fact category filter">' +
+    ['all'].concat(FACT_CATS).map(function(c){
+      return '<button type="button" data-fact-cat="'+esc(c)+'" aria-pressed="'+(factFilt.cat===c)+'">'+(c==='all'?'All ('+d.facts.length+')':esc(c))+'</button>';
+    }).join('') + '</div>';
+  h += '<p class="count">Showing '+list.length+' of '+d.facts.length+' quick fact'+(d.facts.length===1?'':'s')+'</p>';
+  h += '</div>';
+
+  if (list.length){
+    h += '<div class="cardgrid cols2">';
+    list.forEach(function(f){
+      h += '<article class="icard">';
+      h += '<div class="icard-hd"><div><h3 class="icard-title">'+esc(f.area || f.label)+'</h3><p class="icard-sub">'+esc(f.label)+'</p></div><span class="pill">'+esc(f.category||'Rooms & Other')+'</span></div>';
+      h += '<p style="margin:0;font-weight:700;color:var(--navy)">'+esc(f.value)+'</p>';
+      if (f.code) h += '<p class="small tn muted" style="margin:0"><b>Code / Spec:</b> '+esc(f.code)+'</p>';
+      if (f.notes) h += '<p class="note-line">'+esc(f.notes)+'</p>';
+      h += '<div class="row" style="margin-top:auto;padding-top:4px"><button type="button" class="btn sm" data-act="edit-fact" data-id="'+esc(f.id)+'">Edit</button></div>';
+      h += '</article>';
+    });
+    h += '</div>';
+  } else {
+    h += '<div class="panel"><p class="small muted" style="margin:0 0 10px">'+(d.facts.length ? 'No facts match that filter.' : 'No paint colors, filter sizes, or quick facts recorded yet.')+'</p>' +
+      (d.facts.length ? '<button type="button" class="btn sm" data-act="clear-fact-filt">Clear filters</button>' : '<button type="button" class="btn pri" data-act="add-fact">+ Add your first quick fact</button>') + '</div>';
+  }
+
+  $('#v-facts').innerHTML = h;
+}
+
+/* ======================= PRINT STUDIO + BACKUP/RESTORE VIEW ======================= */
+function effectivePview(){ return pref.pview === 'auto' ? (window.innerWidth < 720 ? 'read' : 'page') : pref.pview; }
+function blankRows(cols, count){
+  var h = '';
+  for (var i=0;i<count;i++){
+    h += '<tr>';
+    for (var c=0;c<cols;c++) h += '<td><div class="line"></div></td>';
+    h += '</tr>';
+  }
+  return h;
+}
+function printFooter(d, label){
+  return '<div class="foot">Printed '+esc(fmtDate(todayISO()))+(isSample()?' (Fictional sample house)':'')+' · '+esc(label)+' · Record-keeping tool only, not safety, repair, or legal advice. Made with Home Records &amp; Warranty Log by FiledAwayCo.</div>';
+}
+function buildPrintHTML(d){
+  var pgCls = 'pg' + (pref.paper === 'a4' ? ' a4' : '');
+  var costs = computeCosts(d);
+  var house = d.profile.houseName || 'Our Home';
+  var meta = [d.profile.yearBuilt ? ('Built '+d.profile.yearBuilt) : '', d.profile.style || '', d.profile.sqft || ''].filter(Boolean).join(' · ');
+  var itemMap = {};
+  d.items.forEach(function(it){ itemMap[it.id] = it; });
+
+  if (pref.pmode === 'warranties'){
+    var sorted = d.items.map(function(it){ return { it:it, w:warrantyInfo(it) }; })
+      .sort(function(a,b){
+        var ord = { soon:0, active:1, expired:2, nodate:3, none:4 };
+        if (ord[a.w.state] !== ord[b.w.state]) return ord[a.w.state] - ord[b.w.state];
+        return (a.w.expiry||'9999').localeCompare(b.w.expiry||'9999');
+      });
+    var h = '<div class="'+pgCls+'" data-page="warranties">';
+    h += '<p class="pk">Home Records &amp; Warranty Log · Warranty Schedule</p>';
+    h += '<h1>'+esc(house)+' — Warranty List</h1>';
+    if (meta) h += '<p style="margin:0 0 8px;color:#444">'+esc(meta)+'</p>';
+    h += '<table><thead><tr><th>Item / Brand &amp; Model</th><th>Serial</th><th>Installed</th><th>Term</th><th>Calculated Expiry</th><th>Status / Paperwork</th></tr></thead><tbody>';
+    if (sorted.length){
+      sorted.forEach(function(x){
+        var it = x.it, w = x.w;
+        h += '<tr><td><b>'+esc(it.name)+'</b><br>'+esc([it.brand, it.model].filter(Boolean).join(' '))+'</td>' +
+          '<td>'+esc(it.serial||'—')+'</td>' +
+          '<td style="white-space:nowrap">'+esc(fmtDate(it.installDate)||'—')+'</td>' +
+          '<td>'+(it.warrantyMonths ? (it.warrantyMonths+' mo') : '—')+'</td>' +
+          '<td style="white-space:nowrap"><b>'+esc(w.expiry ? fmtDate(w.expiry) : '—')+'</b></td>' +
+          '<td><b>'+esc(w.label)+'</b>'+(it.paperwork ? ('<br>'+esc(it.paperwork)) : '')+'</td></tr>';
+      });
+    }
+    h += blankRows(6, sorted.length ? 2 : 8);
+    h += '</tbody></table>';
+    h += printFooter(d, 'Warranty List ('+(pref.paper==='a4'?'A4':'US Letter')+')') + '</div>';
+    return h;
+  }
+
+  if (pref.pmode === 'vendors'){
+    var vlist = d.vendors.slice().sort(function(a,b){ return (a.trade||'').localeCompare(b.trade||'') || (a.name||'').localeCompare(b.name||''); });
+    var h = '<div class="'+pgCls+'" data-page="vendors">';
+    h += '<p class="pk">Home Records &amp; Warranty Log · Utility &amp; Kitchen Reference</p>';
+    h += '<h1>'+esc(house)+' — Who-to-Call Card</h1>';
+    if (meta) h += '<p style="margin:0 0 8px;color:#444">'+esc(meta)+'</p>';
+    h += '<table><thead><tr><th>Trade</th><th>Company &amp; Contact</th><th>Phone / Email</th><th>Last Job &amp; Rating</th><th>Notes</th></tr></thead><tbody>';
+    vlist.forEach(function(v){
+      var stv = costs.byVendor[v.id] || { lastDate:'', lastWork:'' };
+      h += '<tr><td><b>'+esc(v.trade||'Other')+'</b></td>' +
+        '<td><b>'+esc(v.name)+'</b>'+(v.contact ? ('<br>'+esc(v.contact)) : '')+'</td>' +
+        '<td style="white-space:nowrap"><b>'+esc(v.phone||'—')+'</b>'+(v.email ? ('<br>'+esc(v.email)) : '')+'</td>' +
+        '<td>'+(stv.lastDate ? esc(fmtDate(stv.lastDate)) : '—')+(v.rating ? ('<br>'+esc(starsText(v.rating))) : '')+'</td>' +
+        '<td>'+esc(v.notes||'')+'</td></tr>';
+    });
+    h += blankRows(5, vlist.length ? 3 : 8);
+    h += '</tbody></table>';
+    h += printFooter(d, 'Who-to-Call Card ('+(pref.paper==='a4'?'A4':'US Letter')+')') + '</div>';
+    return h;
+  }
+
+  if (pref.pmode === 'facts'){
+    var h = '<div class="'+pgCls+'" data-page="facts">';
+    h += '<p class="pk">Home Records &amp; Warranty Log · Hardware-Store Reference</p>';
+    h += '<h1>'+esc(house)+' — Filter &amp; Paint Quick Facts</h1>';
+    if (meta) h += '<p style="margin:0 0 8px;color:#444">'+esc(meta)+'</p>';
+    h += '<table><thead><tr><th>Category</th><th>Room / Area</th><th>Item</th><th>Size / Color / Spec</th><th>Code &amp; Notes</th></tr></thead><tbody>';
+    d.facts.forEach(function(f){
+      h += '<tr><td><b>'+esc(f.category)+'</b></td><td>'+esc(f.area)+'</td><td>'+esc(f.label)+'</td><td><b>'+esc(f.value)+'</b></td><td>'+esc([f.code, f.notes].filter(Boolean).join(' · '))+'</td></tr>';
+    });
+    h += blankRows(5, d.facts.length ? 3 : 9);
+    h += '</tbody></table>';
+    h += printFooter(d, 'Filter & Paint Quick Facts ('+(pref.paper==='a4'?'A4':'US Letter')+')') + '</div>';
+    return h;
+  }
+
+  // DEFAULT: FULL HOME HISTORY PACKET (for a home sale or family handoff)
+  var yrs = Object.keys(costs.byYear).sort(function(a,b){ return b.localeCompare(a); });
+  var h = '<div class="'+pgCls+'" data-page="packet-1">';
+  h += '<p class="pk">FiledAwayCo · Home History Packet</p>';
+  h += '<h1>'+esc(house)+'</h1>';
+  h += '<p style="margin:0 0 10px;color:#333">'+(meta ? esc(meta) : 'Home systems, warranties, service history, and vendor directory.')+'</p>';
+  h += '<div class="box"><div class="grid2"><div><b>Systems &amp; appliances logged:</b> '+d.items.length+'<br><b>Service visits recorded:</b> '+d.serviceLog.length+'<br><b>Trusted vendors listed:</b> '+d.vendors.length+'</div><div><b>'+esc(costs.curYear)+' service spend:</b> '+fmtMoney(costs.ytd)+'<br><b>All-time logged spend:</b> '+fmtMoney(costs.grand)+'<br><b>Quick facts recorded:</b> '+d.facts.length+'</div></div>'+(d.profile.notes ? ('<p style="margin:6px 0 0;font-size:9pt"><b>House notes:</b> '+esc(d.profile.notes)+'</p>') : '')+'</div>';
+
+  h += '<div class="band">1. Major Systems, Appliances &amp; Warranties</div>';
+  h += '<table><thead><tr><th>Item &amp; Location</th><th>Brand / Model / Serial</th><th>Installed</th><th>Warranty Expiry</th><th>Paperwork</th></tr></thead><tbody>';
+  if (d.items.length){
+    d.items.forEach(function(it){
+      var w = warrantyInfo(it);
+      h += '<tr><td><b>'+esc(it.name)+'</b><br>'+esc([it.category, it.room].filter(Boolean).join(' · '))+'</td>' +
+        '<td>'+esc([it.brand, it.model].filter(Boolean).join(' '))+(it.serial ? ('<br>S/N '+esc(it.serial)) : '')+'</td>' +
+        '<td style="white-space:nowrap">'+esc(fmtDate(it.installDate)||'—')+'</td>' +
+        '<td>'+(w.expiry ? ('<b>'+esc(fmtDate(w.expiry))+'</b><br>'+esc(w.label)) : esc(w.label))+'</td>' +
+        '<td>'+esc(it.paperwork||'—')+'</td></tr>';
+    });
+  } else {
+    h += blankRows(5, 5);
+  }
+  h += '</tbody></table>';
+  h += printFooter(d, 'Home History Packet · Page 1') + '</div>';
+
+  // Page 2: Service History + Annual Cost Summary + Vendors + Quick Facts
+  h += '<div class="'+pgCls+'" data-page="packet-2">';
+  h += '<div class="band" style="margin-top:0">2. Service &amp; Maintenance History</div>';
+  h += '<table><thead><tr><th>Date</th><th>System &amp; Work Performed</th><th>Vendor</th><th class="num">Cost</th></tr></thead><tbody>';
+  if (d.serviceLog.length){
+    d.serviceLog.slice().sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); }).forEach(function(ev){
+      var it = ev.itemId ? itemMap[ev.itemId] : null;
+      h += '<tr><td style="white-space:nowrap">'+esc(fmtDate(ev.date)||ev.date||'—')+'</td><td><b>'+esc(ev.work)+'</b>'+(it?(' ('+esc(it.name)+')'):'')+(ev.notes?('<br>'+esc(ev.notes)):'')+'</td><td>'+esc(ev.vendorName||'—')+'</td><td class="num">'+fmtMoney(ev.cost)+'</td></tr>';
+    });
+    h += '<tr><td colspan="3"><b>Total logged service spend ('+yrs.join(', ')+')</b></td><td class="num"><b>'+fmtMoney(costs.grand)+'</b></td></tr>';
+  } else {
+    h += blankRows(4, 5);
+  }
+  h += '</tbody></table>';
+
+  h += '<div class="grid2">';
+  h += '<div><div class="band">3. Who to Call (Vendors)</div><table><thead><tr><th>Trade &amp; Vendor</th><th>Phone</th></tr></thead><tbody>';
+  if (d.vendors.length){
+    d.vendors.forEach(function(v){ h += '<tr><td><b>'+esc(v.name)+'</b><br>'+esc(v.trade||'')+'</td><td style="white-space:nowrap">'+esc(v.phone||'—')+'</td></tr>'; });
+  } else h += blankRows(2, 4);
+  h += '</tbody></table></div>';
+
+  h += '<div><div class="band">4. Filter &amp; Paint Quick Facts</div><table><thead><tr><th>Area</th><th>Spec / Color</th></tr></thead><tbody>';
+  if (d.facts.length){
+    d.facts.forEach(function(f){ h += '<tr><td><b>'+esc(f.area)+'</b><br>'+esc(f.label)+'</td><td>'+esc(f.value)+(f.code?('<br>'+esc(f.code)):'')+'</td></tr>'; });
+  } else h += blankRows(2, 4);
+  h += '</tbody></table></div></div>';
+
+  h += printFooter(d, 'Home History Packet · Page 2') + '</div>';
+  return h;
+}
+
+function renderPrint(){
+  var d = D();
+  var vw = effectivePview();
+  var h = '<div class="noprint">';
+  h += '<p class="kick">Built live from your entries</p><h2>Print Studio &amp; Backup'+(isSample()?' <span class="pill warn">Sample</span>':'')+'</h2>';
+  h += '<p class="small">Choose a printable sheet below'+(isSample()?' — currently previewing the <b>fictional sample house</b>':'')+'. Switch cleanly between <b>US Letter</b> and <b>A4</b> paper.</p>';
+
+  h += '<div class="pick" role="group" aria-label="Choose printable sheet">' + [
+    ['packet','Home History Packet','Systems, warranties, service history, annual costs, vendors & paint/filter facts for a home sale or family handoff.'],
+    ['warranties','Warranty List','Sorted by expiry date with calculated days left, model/serial numbers, and where paperwork lives.'],
+    ['vendors','Who-to-Call Card','One-page utility room or kitchen reference of trusted service pros, phone numbers, and last job.'],
+    ['facts','Filter & Paint Quick-Facts','One-page hardware-store sheet of HVAC/fridge filter sizes, room paint codes, and utility locations.']
+  ].map(function(x){
+    return '<button type="button" data-pmode="'+x[0]+'" aria-pressed="'+(pref.pmode===x[0])+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>';
+  }).join('') + '</div>';
+
+  h += '<div class="pv-controls">';
+  h += '<div class="row"><button type="button" class="btn pri" data-act="print-now">Print / Save as PDF</button>';
+  h += '<div class="seg" role="group" aria-label="Paper size"><button type="button" data-paper="letter" aria-pressed="'+(pref.paper==='letter')+'">US Letter</button><button type="button" data-paper="a4" aria-pressed="'+(pref.paper==='a4')+'">A4</button></div></div>';
+  h += '<div class="seg" role="group" aria-label="Preview layout">' + [['read','Easy read'],['page','Page preview'],['zoom','Zoom 100%']].map(function(x){
+    return '<button type="button" data-pview="'+x[0]+'" aria-pressed="'+(vw===x[0])+'">'+x[1]+'</button>';
+  }).join('') + '</div></div></div>';
+
+  var pvCls = 'pv' + (vw==='read'?' read':(vw==='zoom'?' zoomed':' tapzoom'));
+  h += '<div class="'+pvCls+'" id="hrPv"><div class="pv-in'+(pref.paper==='a4'?' a4':'')+'" id="hrPrintStage">'+buildPrintHTML(d)+'</div></div>';
+
+  h += '<div class="noprint">';
+  h += '<p class="tiny" style="margin:0 0 14px">'+(vw==='read' ? 'Single-column reading view for phones. Printing uses exact '+(pref.paper==='a4'?'A4 (210 × 297 mm)':'US Letter (8.5 × 11 in)')+' layout.' : 'Previewing '+(pref.paper==='a4'?'A4':'US Letter')+' layout. Choose "Actual size" or 100% in your browser print dialog.')+'</p>';
+
+  // Bonus PDFs & Templates
+  h += '<div class="panel"><p class="kick">Included offline files</p><h3>Blank Fill-by-Hand Printables &amp; CSV Templates</h3><p class="small muted">Prefer paper for the utility binder, or starting from a spreadsheet? Download any file below.</p>';
+  h += '<div class="row">';
+  h += '<a class="btn sm" href="bonus/Home-Records-Warranty-Log-Start-Here.pdf" download>Start Here (PDF)</a>';
+  h += '<a class="btn sm" href="bonus/Home-History-Packet-Blank.pdf" download>Blank Home History Packet (PDF)</a>';
+  h += '<a class="btn sm" href="bonus/Warranty-and-Service-Log-Blank.pdf" download>Blank Warranty &amp; Service Log (PDF)</a>';
+  h += '<a class="btn sm" href="bonus/Who-to-Call-and-Quick-Facts-Blank.pdf" download>Blank Who-to-Call &amp; Facts (PDF)</a>';
+  h += '</div></div>';
+
+  // Backup & Restore Panel
+  h += '<div class="panel" id="hrBackupPanel"><p class="kick">On-device data safety</p><h3>Backup &amp; Restore</h3>';
+  h += '<p class="small">Everything you type stays in this browser on this device — nothing is uploaded and there is no account. Save a backup file (.json) after big updates so you can restore on a new phone or computer.</p>';
+  h += '<div class="row"><button type="button" class="btn pri" data-act="backup-json">Save backup file (.json)</button><button type="button" class="btn" data-act="restore-json">Restore from backup (.json)</button><button type="button" class="btn danger" data-act="erase-all">Delete my log…</button></div>';
+  h += '<input type="file" id="hrRestoreInput" accept=".json,application/json" hidden>';
+  h += '<p class="tiny" style="margin:10px 0 0">'+(isSample() ? 'Note: Backup always saves your own separate home log, never the fictional sample house.' : 'Your backup file includes your house profile, items, service schedule, service history, vendors, and quick facts.')+'</p>';
+  h += '</div></div>';
+
+  $('#v-print').innerHTML = h;
+  fitPreview();
+}
+function fitPreview(){
+  var wrap = $('#hrPv'), stage = $('#hrPrintStage');
+  if (!wrap || !stage) return;
+  var vw = effectivePview();
+  if (vw === 'read' || vw === 'zoom'){ stage.style.transform = ''; stage.style.margin = ''; wrap.style.height = ''; return; }
+  var baseW = pref.paper === 'a4' ? 794 : 816;
+  var sc = Math.min(1, wrap.clientWidth / baseW);
+  if (sc >= 0.999){
+    stage.style.transform = '';
+    stage.style.margin = '0 auto';
+    wrap.style.height = '';
+  } else {
+    stage.style.margin = '0';
+    stage.style.transform = 'scale('+sc+')';
+    wrap.style.height = Math.ceil(stage.offsetHeight * sc) + 'px';
+  }
+}
+
+/* ======================= HELP, WARRANTY EXPLAINER & SOURCES VIEW ======================= */
+var FAQ = [
+  ['How do I start my own home log?','start clear sample fresh empty','Tap Clear sample at the top of Home to switch to your own empty log. You can add items manually, or tap Import CSV / vCard to bring in an existing appliance spreadsheet, service log, or Google/Apple Contacts file. You can view the fictional sample house again anytime — your own entries stay separate and return when you tap Back to my data.'],
+  ['How is warranty expiry calculated?','warranty expiry date math days left months','Enter the install or purchase date and the warranty term in months (for example, 12 for 1 year, 60 for 5 years, 120 for 10 years). The app calculates the exact expiry date and counts days left automatically. Warranties ending within 60 days appear in Needs attention on Home.'],
+  ['How do I import appliances, service history, or vendors?','import csv vcard google contacts apple vcf mapper','Tap Import CSV / vCard on Home. Choose Appliances & Systems (.csv), Vendors (Google Contacts CSV or Apple Contacts .vcf), or Service History (.csv). Pick or paste your file, verify the auto-matched columns in the generic column mapper, choose which rows to bring in, and confirm. An Undo button appears right away if you want to revert the import.'],
+  ['How do I export service & warranty reminders to my phone calendar?','calendar ics reminders apple google outlook','Open Service and tap Calendar (.ics). The downloaded .ics file includes upcoming service due dates (with repeating intervals) plus 60-day warranty expiry alerts. Open it on iPhone, Android, Mac, or Windows to add the reminders to Apple Calendar, Google Calendar, or Outlook.'],
+  ['How do I print on US Letter or A4 paper?','print pdf letter a4 home history packet','Open Print, choose one of the four sheets (Home History Packet, Warranty List, Who-to-Call Card, or Filter & Paint Quick Facts), pick US Letter or A4, then tap Print / Save as PDF. Select Actual Size (100%) in your print dialog.'],
+  ['Where is my data stored? How do I move to a new phone?','privacy local storage backup restore json offline','Your entries live only in this browser on this device. Nothing is sent to a server and there is no account. Open Print › Backup & Restore to save a .json backup file, keep it on a USB stick or cloud folder you control, and restore it on any device.'],
+  ['Can I install this on my phone Home Screen?','install pwa home screen iphone android offline','Yes. On iPhone Safari, tap Share › Add to Home Screen. On Android Chrome, tap the menu (⋮) › Install app. It opens cleanly and works offline.'],
+  ['What is the difference between this and If Something Happens Binder?','binder emergency legacy difference scope','Home Records & Warranty Log is strictly about the house itself: appliances, systems, warranties, maintenance schedule, repair costs, vendors, and filter/paint specs. For family emergency contacts, legal document locators, or legacy wishes, use a separate household emergency binder.']
+];
+
+function renderHelp(){
+  var q = helpQ.trim().toLowerCase();
+  var list = FAQ.filter(function(f){ return !q || (f[0]+' '+f[1]+' '+f[2]).toLowerCase().indexOf(q) >= 0; });
+
+  var h = '<p class="kick">Guide, Warranty Basics &amp; Verified Sources</p><h2>Help &amp; About</h2>';
+
+  // Searchable FAQ
+  h += '<div class="panel"><h3 style="margin-bottom:8px">Frequently Asked Questions</h3>';
+  h += '<div class="searchrow"><label class="sr" for="hrHelpSearch">Search help</label><input type="search" id="hrHelpSearch" value="'+esc(helpQ)+'" placeholder="Search help (warranty, CSV, A4, backup)"></div>';
+  h += '<p class="count" style="margin-top:6px">Showing '+list.length+' of '+FAQ.length+'</p>';
+  h += list.map(function(f){ return '<details class="faq"><summary>'+esc(f[0])+'</summary><div>'+esc(f[2])+'</div></details>'; }).join('');
+  if (!list.length) h += '<p class="small muted">No matching help topic. Write to filedawayco@gmail.com if you need a hand.</p>';
+  h += '</div>';
+
+  // Plain-English Warranty Explainer (grounded strictly in verified 16 CFR Part 701 + USAGov)
+  h += '<div class="panel"><p class="kick">Plain-English Reference</p><h3>What to check on a written home warranty</h3>';
+  h += '<p class="small">Under federal disclosure rules for written consumer product warranties costing more than $15 (including appliances and systems intended to be installed in a home — <b>16 CFR Part 701</b>, Magnuson-Moss Warranty Act, checked 2026-12-06), a written warranty must state in plain language:</p>';
+  h += '<ul class="small" style="margin:0 0 10px;padding-left:20px">' +
+    '<li><b>Who is covered:</b> Check whether coverage is limited to the original purchaser — important when buying or selling a house.</li>' +
+    '<li><b>Parts vs. exclusions:</b> Which components are covered and which are excluded (for example, parts covered for 10 years while labor is only 1 year).</li>' +
+    '<li><b>What the warrantor will do:</b> Repair, replace, or refund — and what they will not pay for.</li>' +
+    '<li><b>Start date &amp; duration:</b> Whether coverage starts on purchase date or installation date, and whether product registration is required.</li>' +
+    '<li><b>How to make a claim:</b> Step-by-step claim instructions, authorized service requirements, and contact details.</li></ul>';
+  h += '<p class="small" style="margin:0"><b>Keep paperwork together (USAGov, checked 2026-12-06):</b> Before contacting a manufacturer or filing a complaint, gather your sales receipts, written warranties, contracts, work orders, and records of contact with the seller or installer. Use the "Paperwork" field on every item here so you always know which folder holds them.</p>';
+  h += '</div>';
+
+  // Scope & Safety Disclaimer
+  h += '<div class="notice"><b>Tool, not safety, repair, legal, or financial advice.</b> Home Records &amp; Warranty Log is an organizational record-keeping tool only. It does not diagnose problems, verify warranty eligibility, or provide safety, engineering, repair, legal, tax, or financial advice. Always follow your equipment owner\u2019s manual and hire a licensed professional for inspections, electrical, gas, plumbing, HVAC, or roof work. Cost totals reflect only the numbers you enter.</div>';
+
+  // Official Sources (every URL verified live 2026-12-06, or transparently marked)
+  h += '<div class="panel"><p class="kick">Verified Official Pages</p><h3>Official Sources</h3><p class="small muted">Every official fact or maintenance interval cited in this app comes from a live government page checked on 2026-12-06. Where no official source is cited, intervals are buyer-set starting suggestions labelled "Typical — check your manual".</p>';
+  h += '<ul class="src-list">' + OFFICIAL_SOURCES.map(function(s){
+    return '<li><b>'+esc(s.name)+'</b><br><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.url)+'</a> · <span class="tn"><b>checked '+esc(s.checked)+'</b></span><br><span class="muted">'+esc(s.summary)+'</span></li>';
+  }).join('') + '</ul></div>';
+
+  // Comfort + Backup + About + AI Disclosure
+  h += '<div class="panel"><p class="kick">Comfort &amp; About</p><h3>Display &amp; About This App</h3>';
+  h += '<div class="textsize-bar" role="group" aria-label="Text size comfort setting"><span class="small muted">Text size:</span><button type="button" data-act="text-size" data-sz="std" aria-pressed="'+(!pref.largeText)+'">Standard (16px)</button><button type="button" data-act="text-size" data-sz="lg" aria-pressed="'+(!!pref.largeText)+'">Larger (18px)</button></div>';
+  h += '<p class="small">Made by <b>FiledAwayCo</b>. Questions or need help? Email <a href="mailto:filedawayco@gmail.com">filedawayco@gmail.com</a> or message us through the shop where you bought it.</p>';
+  h += '<p class="small" id="hrAiDisclosure" style="margin:0"><b>How this app was built:</b> This app was designed and built with help from AI tools and checked by a person. All sample house items, dates, vendors, and dollar figures are fictional examples labelled as a sample.</p>';
+  h += '</div>';
+
+  $('#v-help').innerHTML = h;
+}
+
+function renderCurrent(){
+  updateBadges();
+  if (curTab === 'home') renderHome();
+  else if (curTab === 'items') renderItems();
+  else if (curTab === 'service') renderService();
+  else if (curTab === 'vendors') renderVendors();
+  else if (curTab === 'facts') renderFacts();
+  else if (curTab === 'print') renderPrint();
+  else if (curTab === 'help') renderHelp();
+}
+function renderAll(){ renderCurrent(); updateNavCue(); }
+
+/* ======================= OVERLAYS, MODALS & TOAST ======================= */
+function openLayer(html, onMount){
+  var t = $('#hrToast'); if (t) t.hidden = true;
+  var L = $('#hrLayer');
+  L.innerHTML = '<div class="ov" id="hrOv"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var ov = $('#hrOv');
+  ov.addEventListener('pointerdown', function(e){ if (e.isTrusted && e.target === ov) closeLayer(); });
+  if (onMount) onMount(ov);
+  var first = ov.querySelector('input:not([type=hidden]):not([type=file]),select,textarea,button');
+  if (first) try { first.focus({ preventScroll:true }); } catch(e){}
+}
+function closeLayer(){ $('#hrLayer').innerHTML = ''; }
+function ask(title, body, buttons){
+  openLayer(
+    '<div class="sheet-hd"><h2>'+esc(title)+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="small">'+body+'</div>' +
+    '<div class="sheet-foot">'+buttons.map(function(b,i){ return '<button type="button" class="btn'+(i===0?' pri':'')+'" data-ask="'+i+'">'+esc(b[0])+'</button>'; }).join('')+'</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        var t = e.target.closest('[data-ask],[data-x]');
+        if (!t) return;
+        if (t.hasAttribute('data-x')){ closeLayer(); return; }
+        var b = buttons[+t.getAttribute('data-ask')];
+        closeLayer();
+        if (b && b[1]) b[1]();
+      });
+    }
+  );
+}
+var toastTimer = null;
+function toast(msg, undoFn, ms){
+  var t = $('#hrToast');
+  t.innerHTML = '<span>'+esc(msg)+'</span>' + (undoFn ? '<button type="button" id="hrToastUndo">Undo</button>' : '');
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  if (undoFn){
+    $('#hrToastUndo').onclick = function(){ undoFn(); t.hidden = true; };
+  }
+  toastTimer = setTimeout(function(){ t.hidden = true; }, ms || (undoFn ? 10000 : 3800));
+}
+
+/* ======================= CRUD MODALS ======================= */
+function editProfileModal(){
+  guardEdit(function(){
+    var p = st.user.profile;
+    openLayer(
+      '<div class="sheet-hd"><h2>House Profile</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+      '<label class="fld" for="epName"><span>House name or street address</span><input id="epName" type="text" value="'+esc(p.houseName)+'" placeholder="e.g. 412 Maple Ridge Dr"></label>' +
+      '<div class="two">' +
+        '<label class="fld" for="epYear"><span>Year built</span><input id="epYear" type="text" inputmode="numeric" maxlength="4" value="'+esc(p.yearBuilt)+'" placeholder="e.g. 1998"></label>' +
+        '<label class="fld" for="epSqft"><span>Square footage (optional)</span><input id="epSqft" type="text" value="'+esc(p.sqft)+'" placeholder="e.g. 2,180 sq ft"></label>' +
+      '</div>' +
+      '<label class="fld" for="epStyle"><span>Home style</span><input id="epStyle" type="text" value="'+esc(p.style)+'" placeholder="e.g. Two-storey house, Ranch, Townhouse"></label>' +
+      '<label class="fld" for="epNotes"><span>General utility / system notes</span><textarea id="epNotes" placeholder="e.g. Natural gas heat, central AC, municipal water">'+esc(p.notes)+'</textarea></label>' +
+      '<div class="sheet-foot"><button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="epSave">Save profile</button></div>',
+      function(ov){
+        ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+        $('#epSave').onclick = function(){
+          st.user.profile = {
+            houseName: $('#epName').value.trim(),
+            yearBuilt: $('#epYear').value.trim(),
+            sqft: $('#epSqft').value.trim(),
+            style: $('#epStyle').value.trim(),
+            notes: $('#epNotes').value.trim()
+          };
+          saveState(); closeLayer(); renderAll(); toast('House profile saved.');
+        };
+      }
+    );
+  });
+}
+
+function openItemModal(id, viewOnlySample){
+  var d = D();
+  var isNew = !id || id === 'new';
+  var existing = isNew ? null : d.items.filter(function(x){ return x.id === id; })[0];
+  if (isSample() && !viewOnlySample){
+    // Allow viewing sample detail clearly, with button to start own log if they want to edit
+    if (!isNew && existing){ openItemModal(id, true); return; }
+    guardEdit(function(){ openItemModal('new', false); });
+    return;
+  }
+  var it = existing ? clone(existing) : { id:uid('it'), name:'', category:'Appliances', room:'', brand:'', model:'', serial:'', installDate:'', warrantyMonths:12, purchaseCost:'', paperwork:'', notes:'' };
+  var ro = !!viewOnlySample;
+  var relatedLogs = d.serviceLog.filter(function(ev){ return ev.itemId === it.id; }).sort(function(a,b){ return (b.date||'').localeCompare(a.date||''); });
+  var totalSpent = relatedLogs.reduce(function(a,ev){ return a + cents(ev.cost); }, 0) / 100;
+
+  var h = '<div class="sheet-hd"><h2>'+(ro ? esc(it.name) : (isNew ? 'Add an appliance or system' : 'Edit item &amp; warranty'))+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>';
+  if (ro) h += '<p class="notice" style="margin-bottom:10px">Viewing sample item (read-only). Tap <b>Edit in my own log</b> to start your own home log.</p>';
+  h += '<div class="calc-preview" id="eiCalc"></div>';
+  h += '<label class="fld" for="eiName"><span>Appliance or system name *</span><input id="eiName" type="text" value="'+esc(it.name)+'" placeholder="e.g. Gas Water Heater (50-gal)"'+(ro?' readonly':'')+'></label>';
+  h += '<div class="two">' +
+    '<label class="fld" for="eiCat"><span>Category</span><select id="eiCat"'+(ro?' disabled':'')+'>'+ITEM_CATS.map(function(c){ return '<option value="'+esc(c)+'"'+(c===it.category?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>' +
+    '<label class="fld" for="eiRoom"><span>Room or location</span><input id="eiRoom" type="text" value="'+esc(it.room)+'" placeholder="e.g. Kitchen, Basement"'+(ro?' readonly':'')+'></label>' +
+  '</div>';
+  h += '<div class="three">' +
+    '<label class="fld" for="eiBrand"><span>Brand</span><input id="eiBrand" type="text" value="'+esc(it.brand)+'" placeholder="e.g. Rheem"'+(ro?' readonly':'')+'></label>' +
+    '<label class="fld" for="eiModel"><span>Model number</span><input id="eiModel" type="text" value="'+esc(it.model)+'" placeholder="e.g. WRF535SWHZ"'+(ro?' readonly':'')+'></label>' +
+    '<label class="fld" for="eiSerial"><span>Serial number</span><input id="eiSerial" type="text" value="'+esc(it.serial)+'" placeholder="From rating plate"'+(ro?' readonly':'')+'></label>' +
+  '</div>';
+  h += '<div class="three">' +
+    '<label class="fld" for="eiDate"><span>Install / purchase date</span><input id="eiDate" type="date" value="'+esc(normISO(it.installDate))+'"'+(ro?' readonly':'')+'></label>' +
+    '<label class="fld" for="eiWarr"><span>Warranty term (months)</span><input id="eiWarr" type="number" min="0" max="600" inputmode="numeric" value="'+esc(it.warrantyMonths!=null?it.warrantyMonths:'')+'" placeholder="e.g. 12, 60, 120"'+(ro?' readonly':'')+'><small>12 = 1 yr · 60 = 5 yrs · 120 = 10 yrs</small></label>' +
+    '<label class="fld" for="eiCost"><span>Purchase / install cost ($)</span><input id="eiCost" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(it.purchaseCost!==''&&it.purchaseCost!=null?it.purchaseCost:'')+'" placeholder="Optional"'+(ro?' readonly':'')+'></label>' +
+  '</div>';
+  h += '<label class="fld" for="eiPaper"><span>Where the paperwork / receipt lives</span><input id="eiPaper" type="text" value="'+esc(it.paperwork)+'" placeholder="e.g. Kitchen drawer warranty folder, Closing binder Tab 3"'+(ro?' readonly':'')+'></label>';
+  h += '<label class="fld" for="eiNotes"><span>Notes (coverage limits, registration #, labor vs. parts)</span><textarea id="eiNotes"'+(ro?' readonly':'')+'>'+esc(it.notes)+'</textarea></label>';
+
+  if (!isNew){
+    h += '<div class="panel" style="margin:10px 0 0;padding:10px 12px"><p class="kick">Linked Service History</p><p class="small tn" style="margin:0 0 6px"><b>'+relatedLogs.length+'</b> visit'+(relatedLogs.length===1?'':'s')+' · Total spent: <b>'+fmtMoney(totalSpent)+'</b></p>';
+    relatedLogs.slice(0,5).forEach(function(ev){
+      h += '<p class="tiny tn" style="margin:3px 0;border-top:1px solid var(--hair-soft);padding-top:3px"><b>'+esc(fmtDate(ev.date)||ev.date)+'</b> — '+esc(ev.work)+' · '+esc(ev.vendorName||'')+' · <b>'+fmtMoney(ev.cost)+'</b></p>';
+    });
+    h += '</div>';
+  }
+  h += '<p class="err" id="eiErr" hidden>Please enter an item or system name.</p>';
+  h += '<div class="sheet-foot">';
+  if (ro){
+    h += '<button type="button" class="btn" data-x="1">Close</button><button type="button" class="btn pri" id="eiSwitchMine">Edit in my own log</button>';
+  } else {
+    if (!isNew) h += '<button type="button" class="btn danger" id="eiDel">Remove item</button>';
+    h += '<button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="eiSave">Save item</button>';
+  }
+  h += '</div>';
+
+  openLayer(h, function(ov){
+    ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+    function updateCalc(){
+      var tmp = { installDate: $('#eiDate').value, warrantyMonths: $('#eiWarr').value };
+      var w = warrantyInfo(tmp);
+      var age = fmtAge(tmp.installDate);
+      $('#eiCalc').innerHTML = '<b>Calculated warranty:</b> ' + esc(w.label) +
+        (w.expiry ? (' (expires <b>'+esc(fmtDate(w.expiry))+'</b>)') : '') +
+        (age ? (' · <b>Item age:</b> '+esc(age)) : '');
+    }
+    updateCalc();
+    $('#eiDate').addEventListener('input', updateCalc);
+    $('#eiWarr').addEventListener('input', updateCalc);
+
+    if (ro){
+      $('#eiSwitchMine').onclick = function(){ closeLayer(); guardEdit(function(){ goTab('items'); }); };
+      return;
+    }
+    $('#eiSave').onclick = function(){
+      var nm = $('#eiName').value.trim();
+      if (!nm){ $('#eiErr').hidden = false; $('#eiName').focus(); return; }
+      it.name = nm;
+      it.category = $('#eiCat').value;
+      it.room = $('#eiRoom').value.trim();
+      it.brand = $('#eiBrand').value.trim();
+      it.model = $('#eiModel').value.trim();
+      it.serial = $('#eiSerial').value.trim();
+      it.installDate = normISO($('#eiDate').value);
+      it.warrantyMonths = Math.max(0, parseInt($('#eiWarr').value, 10) || 0);
+      it.purchaseCost = $('#eiCost').value === '' ? '' : parseMoney($('#eiCost').value);
+      it.paperwork = $('#eiPaper').value.trim();
+      it.notes = $('#eiNotes').value.trim();
+      var idx = st.user.items.map(function(x){ return x.id; }).indexOf(it.id);
+      if (idx < 0) st.user.items.push(it); else st.user.items[idx] = it;
+      saveState(); closeLayer(); renderAll(); toast('Item saved.');
+    };
+    var del = $('#eiDel');
+    if (del) del.onclick = function(){
+      var before = clone(st.user.items);
+      st.user.items = st.user.items.filter(function(x){ return x.id !== it.id; });
+      saveState(); closeLayer(); renderAll();
+      toast('Item removed.', function(){ st.user.items = before; saveState(); renderAll(); });
+    };
+  });
+}
+
+function openTaskModal(id){
+  guardEdit(function(){
+    var isNew = !id || id === 'new';
+    var existing = isNew ? null : st.user.tasks.filter(function(x){ return x.id === id; })[0];
+    var tk = existing ? clone(existing) : { id:uid('tk'), itemId:'', title:'', intervalMonths:12, lastDone:'', nextDue:addMonths(todayISO(), 1), source:'Typical — check your manual', notes:'' };
+
+    var h = '<div class="sheet-hd"><h2>'+(isNew ? 'Add service schedule task' : 'Edit service task')+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>';
+    if (isNew){
+      h += '<label class="fld" for="etPreset"><span>Quick-pick a common starting suggestion (optional)</span><select id="etPreset"><option value="">— Write my own —</option>' +
+        SERVICE_PRESETS.map(function(p,i){ return '<option value="'+i+'">'+esc(p.title)+' (every '+p.months+' mo · '+esc(p.src)+')</option>'; }).join('') +
+        '</select><small>Suggestions labelled "Typical" are starting points — check your owner\u2019s manual.</small></label>';
+    }
+    h += '<label class="fld" for="etTitle"><span>Task name *</span><input id="etTitle" type="text" value="'+esc(tk.title)+'" placeholder="e.g. Check & replace furnace filter"></label>';
+    h += '<div class="two">' +
+      '<label class="fld" for="etItem"><span>Linked item / system</span><select id="etItem"><option value="">(General home)</option>' +
+        st.user.items.map(function(it){ return '<option value="'+esc(it.id)+'"'+(it.id===tk.itemId?' selected':'')+'>'+esc(it.name)+'</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="fld" for="etInt"><span>Repeat every (months) *</span><input id="etInt" type="number" min="1" max="120" inputmode="numeric" value="'+esc(tk.intervalMonths||12)+'"></label>' +
+    '</div>';
+    h += '<div class="two">' +
+      '<label class="fld" for="etLast"><span>Last done date (optional)</span><input id="etLast" type="date" value="'+esc(normISO(tk.lastDone))+'"></label>' +
+      '<label class="fld" for="etNext"><span>Next due date</span><input id="etNext" type="date" value="'+esc(normISO(tk.nextDue))+'"></label>' +
+    '</div>';
+    h += '<label class="fld" for="etSrc"><span>Interval source / note</span><input id="etSrc" type="text" value="'+esc(tk.source||'Your interval — check your manual')+'" placeholder="e.g. Owner\u2019s manual, ENERGY STAR"></label>';
+    h += '<label class="fld" for="etNotes"><span>Notes</span><textarea id="etNotes">'+esc(tk.notes)+'</textarea></label>';
+    h += '<p class="err" id="etErr" hidden>Please enter a task name and interval (at least 1 month).</p>';
+    h += '<div class="sheet-foot">' + (isNew ? '' : '<button type="button" class="btn danger" id="etDel">Remove</button>') + '<button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="etSave">Save schedule</button></div>';
+
+    openLayer(h, function(ov){
+      ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+      var pre = $('#etPreset');
+      if (pre) pre.addEventListener('change', function(){
+        if (this.value === '') return;
+        var p = SERVICE_PRESETS[+this.value];
+        if (!p) return;
+        $('#etTitle').value = p.title;
+        $('#etInt').value = p.months;
+        $('#etSrc').value = p.src;
+        $('#etNotes').value = p.note;
+        $('#etNext').value = addMonths(todayISO(), p.months);
+      });
+      $('#etLast').addEventListener('change', function(){
+        var iv = parseInt($('#etInt').value, 10) || 12;
+        if (this.value) $('#etNext').value = addMonths(this.value, iv);
+      });
+      $('#etSave').onclick = function(){
+        var ti = $('#etTitle').value.trim(), iv = parseInt($('#etInt').value, 10) || 0;
+        if (!ti || iv < 1){ $('#etErr').hidden = false; return; }
+        tk.title = ti;
+        tk.itemId = $('#etItem').value;
+        tk.intervalMonths = iv;
+        tk.lastDone = normISO($('#etLast').value);
+        tk.nextDue = normISO($('#etNext').value) || (tk.lastDone ? addMonths(tk.lastDone, iv) : addMonths(todayISO(), iv));
+        tk.source = $('#etSrc').value.trim() || 'Your interval — check your manual';
+        tk.notes = $('#etNotes').value.trim();
+        var idx = st.user.tasks.map(function(x){ return x.id; }).indexOf(tk.id);
+        if (idx < 0) st.user.tasks.push(tk); else st.user.tasks[idx] = tk;
+        saveState(); closeLayer(); renderAll(); toast('Service schedule saved.');
+      };
+      var del = $('#etDel');
+      if (del) del.onclick = function(){
+        var before = clone(st.user.tasks);
+        st.user.tasks = st.user.tasks.filter(function(x){ return x.id !== tk.id; });
+        saveState(); closeLayer(); renderAll();
+        toast('Service task removed.', function(){ st.user.tasks = before; saveState(); renderAll(); });
+      };
+    });
+  });
+}
+
+function markTaskDoneModal(taskId){
+  guardEdit(function(){
+    var tk = st.user.tasks.filter(function(x){ return x.id === taskId; })[0];
+    if (!tk) return;
+    var h = '<div class="sheet-hd"><h2>Mark service done</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+      '<p class="small"><b>'+esc(tk.title)+'</b> · Repeats every '+tk.intervalMonths+' month'+(tk.intervalMonths===1?'':'s')+'.</p>' +
+      '<div class="two">' +
+        '<label class="fld" for="mdDate"><span>Date completed</span><input id="mdDate" type="date" value="'+esc(todayISO())+'"></label>' +
+        '<label class="fld" for="mdCost"><span>Cost ($, optional)</span><input id="mdCost" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label>' +
+      '</div>' +
+      '<label class="fld" for="mdVen"><span>Vendor or DIY</span><select id="mdVen"><option value="">DIY / Self</option>' +
+        st.user.vendors.map(function(v){ return '<option value="'+esc(v.id)+'">'+esc(v.name)+' ('+esc(v.trade||'')+')</option>'; }).join('') +
+      '</select></label>' +
+      '<label class="fld" for="mdNotes"><span>Notes (optional)</span><input id="mdNotes" type="text" placeholder="e.g. Installed fresh 16x25x1 MERV 8 filter"></label>' +
+      '<label class="chk"><input type="checkbox" id="mdLog" checked> Also add this visit to my Service History Log</label>' +
+      '<div class="sheet-foot"><button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="mdSave">Save &amp; advance due date</button></div>';
+
+    openLayer(h, function(ov){
+      ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+      $('#mdSave').onclick = function(){
+        var beforeTasks = clone(st.user.tasks), beforeLog = clone(st.user.serviceLog);
+        var dt = normISO($('#mdDate').value) || todayISO();
+        tk.lastDone = dt;
+        tk.nextDue = addMonths(dt, tk.intervalMonths || 12);
+        if ($('#mdLog').checked){
+          var vid = $('#mdVen').value;
+          var vobj = st.user.vendors.filter(function(v){ return v.id === vid; })[0];
+          var it = st.user.items.filter(function(i){ return i.id === tk.itemId; })[0];
+          st.user.serviceLog.unshift({
+            id: uid('sv'),
+            date: dt,
+            itemId: tk.itemId || '',
+            category: it ? it.category : 'General Home',
+            work: tk.title,
+            vendorId: vid,
+            vendorName: vobj ? vobj.name : 'DIY',
+            cost: parseMoney($('#mdCost').value),
+            receipt: '',
+            notes: $('#mdNotes').value.trim()
+          });
+        }
+        saveState(); closeLayer(); renderAll();
+        toast('Marked done. Next due '+fmtDate(tk.nextDue)+'.', function(){
+          st.user.tasks = beforeTasks; st.user.serviceLog = beforeLog; saveState(); renderAll();
+        });
+      };
+    });
+  });
+}
+
+function openServiceModal(id, preItemId, preVendorId){
+  guardEdit(function(){
+    var isNew = !id || id === 'new';
+    var existing = isNew ? null : st.user.serviceLog.filter(function(x){ return x.id === id; })[0];
+    var preItem = preItemId ? st.user.items.filter(function(x){ return x.id===preItemId; })[0] : null;
+    var preVen = preVendorId ? st.user.vendors.filter(function(x){ return x.id===preVendorId; })[0] : null;
+    var ev = existing ? clone(existing) : {
+      id: uid('sv'),
+      date: todayISO(),
+      itemId: preItemId || '',
+      category: preItem ? preItem.category : 'HVAC',
+      work: '',
+      vendorId: preVendorId || '',
+      vendorName: preVen ? preVen.name : '',
+      cost: '',
+      receipt: '',
+      notes: ''
+    };
+
+    var h = '<div class="sheet-hd"><h2>'+(isNew ? 'Log a service visit or repair' : 'Edit service visit')+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+      '<div class="two">' +
+        '<label class="fld" for="esDate"><span>Date *</span><input id="esDate" type="date" value="'+esc(normISO(ev.date)||todayISO())+'"></label>' +
+        '<label class="fld" for="esCost"><span>Cost ($)</span><input id="esCost" type="number" step="0.01" min="0" inputmode="decimal" value="'+esc(ev.cost!==''&&ev.cost!=null?ev.cost:'')+'" placeholder="0.00"></label>' +
+      '</div>' +
+      '<label class="fld" for="esWork"><span>Work done / part bought *</span><input id="esWork" type="text" value="'+esc(ev.work)+'" placeholder="e.g. Annual fall furnace tune-up"></label>' +
+      '<div class="two">' +
+        '<label class="fld" for="esItem"><span>Linked item / system</span><select id="esItem"><option value="">(General home)</option>' +
+          st.user.items.map(function(it){ return '<option value="'+esc(it.id)+'"'+(it.id===ev.itemId?' selected':'')+'>'+esc(it.name)+'</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="fld" for="esCat"><span>System category</span><select id="esCat">'+ITEM_CATS.concat(['General Home']).map(function(c){ return '<option value="'+esc(c)+'"'+(c===ev.category?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld" for="esVen"><span>Saved vendor</span><select id="esVen"><option value="">(DIY or type name below)</option>' +
+          st.user.vendors.map(function(v){ return '<option value="'+esc(v.id)+'"'+(v.id===ev.vendorId?' selected':'')+'>'+esc(v.name)+'</option>'; }).join('') +
+        '</select></label>' +
+        '<label class="fld" for="esVenTxt"><span>Vendor / store name</span><input id="esVenTxt" type="text" value="'+esc(ev.vendorName)+'" placeholder="e.g. DIY or company name"></label>' +
+      '</div>' +
+      '<label class="fld" for="esRec"><span>Invoice or receipt reference (optional)</span><input id="esRec" type="text" value="'+esc(ev.receipt)+'" placeholder="e.g. INV-4408"></label>' +
+      '<label class="fld" for="esNotes"><span>Notes</span><textarea id="esNotes">'+esc(ev.notes)+'</textarea></label>' +
+      '<p class="err" id="esErr" hidden>Please enter the date and a short description of the work done.</p>' +
+      '<div class="sheet-foot">' + (isNew ? '' : '<button type="button" class="btn danger" id="esDel">Remove</button>') + '<button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="esSave">Save visit</button></div>';
+
+    openLayer(h, function(ov){
+      ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+      $('#esItem').addEventListener('change', function(){
+        var it = st.user.items.filter(function(x){ return x.id === $('#esItem').value; })[0];
+        if (it) $('#esCat').value = it.category;
+      });
+      $('#esVen').addEventListener('change', function(){
+        var v = st.user.vendors.filter(function(x){ return x.id === $('#esVen').value; })[0];
+        if (v) $('#esVenTxt').value = v.name;
+      });
+      $('#esSave').onclick = function(){
+        var dt = normISO($('#esDate').value), wk = $('#esWork').value.trim();
+        if (!dt || !wk){ $('#esErr').hidden = false; return; }
+        ev.date = dt;
+        ev.work = wk;
+        ev.itemId = $('#esItem').value;
+        ev.category = $('#esCat').value;
+        ev.vendorId = $('#esVen').value;
+        ev.vendorName = $('#esVenTxt').value.trim() || (ev.vendorId ? (st.user.vendors.filter(function(v){ return v.id===ev.vendorId; })[0]||{}).name || '' : 'DIY');
+        ev.cost = parseMoney($('#esCost').value);
+        ev.receipt = $('#esRec').value.trim();
+        ev.notes = $('#esNotes').value.trim();
+        var idx = st.user.serviceLog.map(function(x){ return x.id; }).indexOf(ev.id);
+        if (idx < 0) st.user.serviceLog.unshift(ev); else st.user.serviceLog[idx] = ev;
+        saveState(); closeLayer(); renderAll(); toast('Service visit saved.');
+      };
+      var del = $('#esDel');
+      if (del) del.onclick = function(){
+        var before = clone(st.user.serviceLog);
+        st.user.serviceLog = st.user.serviceLog.filter(function(x){ return x.id !== ev.id; });
+        saveState(); closeLayer(); renderAll();
+        toast('Service visit removed.', function(){ st.user.serviceLog = before; saveState(); renderAll(); });
+      };
+    });
+  });
+}
+
+function openVendorModal(id, viewOnlySample){
+  var d = D();
+  var isNew = !id || id === 'new';
+  var existing = isNew ? null : d.vendors.filter(function(x){ return x.id === id; })[0];
+  if (isSample() && !viewOnlySample){
+    if (!isNew && existing){ openVendorModal(id, true); return; }
+    guardEdit(function(){ openVendorModal('new', false); });
+    return;
+  }
+  var v = existing ? clone(existing) : { id:uid('vn'), name:'', trade:'HVAC', contact:'', phone:'', email:'', rating:5, notes:'' };
+  var ro = !!viewOnlySample;
+
+  var h = '<div class="sheet-hd"><h2>'+(ro ? esc(v.name) : (isNew ? 'Add a vendor' : 'Edit vendor'))+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>';
+  if (ro) h += '<p class="notice" style="margin-bottom:10px">Viewing sample vendor (read-only).</p>';
+  h += '<label class="fld" for="evName"><span>Company or pro name *</span><input id="evName" type="text" value="'+esc(v.name)+'" placeholder="e.g. Clearline Plumbing Co."'+(ro?' readonly':'')+'></label>';
+  h += '<div class="two">' +
+    '<label class="fld" for="evTrade"><span>Trade</span><select id="evTrade"'+(ro?' disabled':'')+'>'+TRADES.map(function(tr){ return '<option value="'+esc(tr)+'"'+(tr===v.trade?' selected':'')+'>'+esc(tr)+'</option>'; }).join('')+'</select></label>' +
+    '<label class="fld" for="evContact"><span>Contact person (optional)</span><input id="evContact" type="text" value="'+esc(v.contact)+'" placeholder="e.g. Mina Patel"'+(ro?' readonly':'')+'></label>' +
+  '</div>';
+  h += '<div class="two">' +
+    '<label class="fld" for="evPhone"><span>Phone</span><input id="evPhone" type="tel" value="'+esc(v.phone)+'" placeholder="(555) 234-4412"'+(ro?' readonly':'')+'></label>' +
+    '<label class="fld" for="evEmail"><span>Email</span><input id="evEmail" type="email" value="'+esc(v.email)+'" placeholder="service@example.com"'+(ro?' readonly':'')+'></label>' +
+  '</div>';
+  h += '<label class="fld" for="evRating"><span>Your rating</span><select id="evRating"'+(ro?' disabled':'')+'>' +
+    [[5,'5 / 5 — Would call first'],[4,'4 / 5 — Good'],[3,'3 / 5 — Okay'],[2,'2 / 5 — Hesitant'],[1,'1 / 5 — Do not call again'],[0,'Unrated']].map(function(r){
+      return '<option value="'+r[0]+'"'+(+v.rating===r[0]?' selected':'')+'>'+r[1]+'</option>';
+    }).join('') + '</select></label>';
+  h += '<label class="fld" for="evNotes"><span>Notes (hourly rate you paid, who to ask for, hours)</span><textarea id="evNotes"'+(ro?' readonly':'')+'>'+esc(v.notes)+'</textarea></label>';
+  h += '<p class="err" id="evErr" hidden>Please enter a company or vendor name.</p>';
+  h += '<div class="sheet-foot">';
+  if (ro){
+    h += '<button type="button" class="btn" data-x="1">Close</button><button type="button" class="btn pri" id="evSwitchMine">Edit in my own log</button>';
+  } else {
+    if (!isNew) h += '<button type="button" class="btn danger" id="evDel">Remove</button>';
+    h += '<button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="evSave">Save vendor</button>';
+  }
+  h += '</div>';
+
+  openLayer(h, function(ov){
+    ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+    if (ro){
+      $('#evSwitchMine').onclick = function(){ closeLayer(); guardEdit(function(){ goTab('vendors'); }); };
+      return;
+    }
+    $('#evSave').onclick = function(){
+      var nm = $('#evName').value.trim();
+      if (!nm){ $('#evErr').hidden = false; $('#evName').focus(); return; }
+      v.name = nm;
+      v.trade = $('#evTrade').value;
+      v.contact = $('#evContact').value.trim();
+      v.phone = $('#evPhone').value.trim();
+      v.email = $('#evEmail').value.trim();
+      v.rating = parseInt($('#evRating').value, 10) || 0;
+      v.notes = $('#evNotes').value.trim();
+      var idx = st.user.vendors.map(function(x){ return x.id; }).indexOf(v.id);
+      if (idx < 0) st.user.vendors.push(v); else st.user.vendors[idx] = v;
+      saveState(); closeLayer(); renderAll(); toast('Vendor saved.');
+    };
+    var del = $('#evDel');
+    if (del) del.onclick = function(){
+      var before = clone(st.user.vendors);
+      st.user.vendors = st.user.vendors.filter(function(x){ return x.id !== v.id; });
+      saveState(); closeLayer(); renderAll();
+      toast('Vendor removed.', function(){ st.user.vendors = before; saveState(); renderAll(); });
+    };
+  });
+}
+
+function openFactModal(id){
+  guardEdit(function(){
+    var isNew = !id || id === 'new';
+    var existing = isNew ? null : st.user.facts.filter(function(x){ return x.id === id; })[0];
+    var f = existing ? clone(existing) : { id:uid('fc'), category:'Filters', area:'', label:'', value:'', code:'', notes:'' };
+
+    var h = '<div class="sheet-hd"><h2>'+(isNew ? 'Add a quick fact' : 'Edit quick fact')+'</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+      '<div class="two">' +
+        '<label class="fld" for="efCat"><span>Category</span><select id="efCat">'+FACT_CATS.map(function(c){ return '<option value="'+esc(c)+'"'+(c===f.category?' selected':'')+'>'+esc(c)+'</option>'; }).join('')+'</select></label>' +
+        '<label class="fld" for="efArea"><span>Room or area *</span><input id="efArea" type="text" value="'+esc(f.area)+'" placeholder="e.g. Living room, Basement furnace"></label>' +
+      '</div>' +
+      '<label class="fld" for="efLabel"><span>What it is *</span><input id="efLabel" type="text" value="'+esc(f.label)+'" placeholder="e.g. Wall paint, HVAC air filter size"></label>' +
+      '<label class="fld" for="efVal"><span>Color, size, or exact detail *</span><input id="efVal" type="text" value="'+esc(f.value)+'" placeholder="e.g. 16 x 25 x 1 in · MERV 8"></label>' +
+      '<label class="fld" for="efCode"><span>Brand / color code / part # (optional)</span><input id="efCode" type="text" value="'+esc(f.code)+'" placeholder="e.g. SW 7008 · Eggshell"></label>' +
+      '<label class="fld" for="efNotes"><span>Notes (where extra paint or spares are kept)</span><textarea id="efNotes">'+esc(f.notes)+'</textarea></label>' +
+      '<p class="err" id="efErr" hidden>Please fill in room/area, label, and detail.</p>' +
+      '<div class="sheet-foot">' + (isNew ? '' : '<button type="button" class="btn danger" id="efDel">Remove</button>') + '<button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="efSave">Save quick fact</button></div>';
+
+    openLayer(h, function(ov){
+      ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); });
+      $('#efSave').onclick = function(){
+        var ar = $('#efArea').value.trim(), lb = $('#efLabel').value.trim(), vl = $('#efVal').value.trim();
+        if (!ar || !lb || !vl){ $('#efErr').hidden = false; return; }
+        f.category = $('#efCat').value;
+        f.area = ar; f.label = lb; f.value = vl;
+        f.code = $('#efCode').value.trim();
+        f.notes = $('#efNotes').value.trim();
+        var idx = st.user.facts.map(function(x){ return x.id; }).indexOf(f.id);
+        if (idx < 0) st.user.facts.push(f); else st.user.facts[idx] = f;
+        saveState(); closeLayer(); renderAll(); toast('Quick fact saved.');
+      };
+      var del = $('#efDel');
+      if (del) del.onclick = function(){
+        var before = clone(st.user.facts);
+        st.user.facts = st.user.facts.filter(function(x){ return x.id !== f.id; });
+        saveState(); closeLayer(); renderAll();
+        toast('Quick fact removed.', function(){ st.user.facts = before; saveState(); renderAll(); });
+      };
+    });
+  });
+}
+
+/* ======================= CSV & vCARD IMPORT + GENERIC MAPPER + UNDO ======================= */
+function parseCSV(text){
+  text = String(text||'').replace(/^\uFEFF/,'');
+  var first = text.split(/\r?\n/)[0] || '';
+  var cnt = {',':0,';':0,'\t':0}, inq = false;
+  for (var k=0;k<first.length;k++){
+    var ch = first[k];
+    if (ch==='"') inq = !inq;
+    else if (!inq && cnt[ch] !== undefined) cnt[ch]++;
+  }
+  var delim = cnt['\t']>cnt[','] && cnt['\t']>=cnt[';'] ? '\t' : (cnt[';']>cnt[','] ? ';' : ',');
+  var rows = [], row = [], f = '', q = false, i = 0;
+  while (i < text.length){
+    var c = text[i];
+    if (q){
+      if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"'){ q = true; }
+    else if (c === delim){ row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && text[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else { f += c; }
+    i++;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return String(x).trim(); }); });
+}
+function vUnesc(s){ return String(s||'').replace(/\\n/gi,' ').replace(/\\([,;:\\])/g,'$1').trim(); }
+function qpDecode(s){ try { return decodeURIComponent(s.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,'%$1')); } catch(e){ return s; } }
+function parseVCF(text){
+  var un = String(text||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n[ \t]/g,'').replace(/=\n/g,'');
+  var out = [];
+  un.split(/BEGIN:VCARD/i).slice(1).forEach(function(block){
+    block = block.split(/END:VCARD/i)[0];
+    var c = { name:'', contact:'', phone:'', email:'', trade:'', notes:'' };
+    var tels = [], emails = [], nParts = null, org = '', title = '', cats = '';
+    block.split('\n').forEach(function(line){
+      if (!line.trim()) return;
+      var ci = line.indexOf(':');
+      if (ci < 0) return;
+      var left = line.slice(0, ci), val = line.slice(ci+1);
+      var lp = left.split(';'), prop = lp[0];
+      if (prop.indexOf('.') >= 0) prop = prop.split('.')[1];
+      prop = prop.toUpperCase();
+      var params = lp.slice(1).join(';').toUpperCase();
+      if (/ENCODING=QUOTED-PRINTABLE/.test(params)) val = qpDecode(val);
+      if (prop === 'FN') c.contact = vUnesc(val);
+      else if (prop === 'N') nParts = val.split(';').map(vUnesc);
+      else if (prop === 'ORG') org = vUnesc(val.split(';')[0]);
+      else if (prop === 'TITLE') title = vUnesc(val);
+      else if (prop === 'TEL') tels.push({ v:vUnesc(val).replace(/^tel:/i,''), pref:/PREF/.test(params) });
+      else if (prop === 'EMAIL') emails.push({ v:vUnesc(val).trim(), pref:/PREF/.test(params) });
+      else if (prop === 'CATEGORIES') cats = vUnesc(val);
+      else if (prop === 'NOTE') c.notes = c.notes ? (c.notes + ' · ' + vUnesc(val)) : vUnesc(val);
+    });
+    if (!c.contact && nParts) c.contact = [nParts[3], nParts[1], nParts[2], nParts[0], nParts[4]].filter(Boolean).join(' ').trim();
+    c.name = org || c.contact;
+    if (org && c.contact && org.toLowerCase() === c.contact.toLowerCase()) c.contact = '';
+    var t = tels.filter(function(x){ return x.pref; })[0] || tels[0];
+    var e = emails.filter(function(x){ return x.pref; })[0] || emails[0];
+    c.phone = t ? t.v : '';
+    c.email = e ? e.v : '';
+    c.trade = guessTrade([cats, c.name, title].join(' '));
+    if (c.trade === 'Other') c.trade = guessTrade(c.notes);
+    if (title && c.notes.toLowerCase().indexOf(title.toLowerCase()) < 0) c.notes = [title, c.notes].filter(Boolean).join(' · ');
+    if (c.name) out.push(c);
+  });
+  return out;
+}
+function guessTrade(str){
+  var s = String(str||'').toLowerCase();
+  if (/\b(plumb\w*|water heat\w*|drain\w*|septic\w*|pipe\w*|rooter)\b/.test(s)) return 'Plumbing';
+  if (/\b(hvac|heating|cooling|furnace\w*|air cond\w*|ac repair|duct\w*|heat pump\w*)\b/.test(s)) return 'HVAC';
+  if (/\b(roof\w*|gutter\w*|siding|exterior|chimney\w*|window\w*|tree|mason\w*)\b/.test(s)) return 'Roofing / Exterior';
+  if (/\b(appliance\w*|fridge|refrigerator\w*|washer\w*|dryer\w*|dishwasher\w*|oven\w*|stove\w*|range)\b/.test(s)) return 'Appliances';
+  if (/\b(electr\w*|wiring|panel|generator\w*|solar|garage door)\b/.test(s)) return 'Electrical';
+  if (/\b(handyman|carpenter\w*|paint\w*|general|remodel\w*|contractor\w*)\b/.test(s)) return 'General / Handyman';
+  return 'Other';
+}
+function guessItemCat(str){
+  var s = String(str||'').toLowerCase();
+  if (/\b(furnace\w*|ac|air cond\w*|heat pump\w*|hvac|thermostat\w*|boiler\w*|duct\w*|dehumidifier\w*)\b/.test(s)) return 'HVAC';
+  if (/\b(water heat\w*|sump\w*|pump\w*|plumb\w*|softener\w*|septic\w*|faucet\w*|toilet\w*|disposal)\b/.test(s)) return 'Plumbing & Water';
+  if (/\b(fridge|refrigerator\w*|washer\w*|dryer\w*|dishwasher\w*|range|oven\w*|stove\w*|microwave\w*|freezer\w*|hood)\b/.test(s)) return 'Appliances';
+  if (/\b(roof\w*|shingle\w*|gutter\w*|siding|deck|window\w*|fence\w*|driveway|chimney\w*)\b/.test(s)) return 'Roof & Exterior';
+  if (/\b(panel|breaker\w*|garage\w*|generator\w*|electr\w*|alarm\w*|detector\w*|solar)\b/.test(s)) return 'Electrical & Garage';
+  return 'Other';
+}
+function hdrFind(headers, patterns, exclude){
+  for (var p=0;p<patterns.length;p++){
+    for (var i=0;i<headers.length;i++){
+      var h = String(headers[i]||'').trim();
+      if (exclude && exclude.test(h)) continue;
+      if (patterns[p].test(h)) return String(i);
+    }
+  }
+  return '-1';
+}
+
+var impState = null;
+
+var IMP_SCHEMAS = {
+  items: {
+    label: 'Appliances & Systems (.csv)',
+    fields: [
+      { k:'name', l:'Item / system name *', req:true, rx:[/^(item|name|appliance|system|equipment|product)$/i,/name|item|appliance/i] },
+      { k:'brand', l:'Brand / make', rx:[/^(brand|make|manufacturer|mfr)$/i,/brand|make/i] },
+      { k:'model', l:'Model #', rx:[/^model/i,/model/i] },
+      { k:'serial', l:'Serial #', rx:[/^serial|^s\/n/i,/serial/i] },
+      { k:'installDate', l:'Install / purchase date', rx:[/^(install|purchase).*date/i,/date|installed|purchased/i] },
+      { k:'warrantyMonths', l:'Warranty months', rx:[/warranty.*month|term.*month|months/i,/warranty/i] },
+      { k:'purchaseCost', l:'Purchase cost', rx:[/^(cost|price|purchase cost|amount)$/i,/cost|price/i] },
+      { k:'category', l:'Category', rx:[/^(category|system|type)$/i,/cat|type/i] },
+      { k:'room', l:'Room / location', rx:[/^(room|location|area)$/i,/room|loc/i] },
+      { k:'paperwork', l:'Paperwork location', rx:[/paperwork|receipt|folder|binder/i] },
+      { k:'notes', l:'Notes', rx:[/^notes?$/i,/note|comment/i] }
+    ]
+  },
+  vendors: {
+    label: 'Vendors (Google CSV or Apple .vcf)',
+    fields: [
+      { k:'name', l:'Company or Name *', req:true, rx:[/^(organization name|organization 1 - name|company|vendor|business|name|full name)$/i,/company|vendor|org|name/i], excl:/title|phonetic|file as|first|last/i },
+      { k:'contact', l:'Contact person', rx:[/^(contact|contact name|first name|given name)$/i,/contact/i] },
+      { k:'trade', l:'Trade / category', rx:[/^(trade|category|service|specialty|labels|group membership|organization title|job title)$/i,/trade|label|group|title/i] },
+      { k:'phone', l:'Phone', rx:[/^(phone 1 - value|phone|mobile|cell|telephone)$/i,/phone/i], excl:/label|type/i },
+      { k:'email', l:'Email', rx:[/^(e-?mail 1 - value|e-?mail|email address)$/i,/mail/i], excl:/label|type/i },
+      { k:'rating', l:'Rating (1–5)', rx:[/rating|stars/i] },
+      { k:'notes', l:'Notes', rx:[/^notes?$/i,/note|comment|memo/i] }
+    ]
+  },
+  service: {
+    label: 'Service History (.csv)',
+    fields: [
+      { k:'date', l:'Service date *', req:true, rx:[/^(date|service date|visit date)$/i,/date/i] },
+      { k:'itemName', l:'Item / system', rx:[/^(item|system|appliance|equipment)$/i,/item|system|appliance/i] },
+      { k:'work', l:'Work done / service *', req:true, rx:[/^(work|service|description|task|job|summary)$/i,/work|service|desc|task/i] },
+      { k:'vendorName', l:'Vendor / pro', rx:[/^(vendor|company|contractor|provider|plumber|tech)$/i,/vendor|company|provider/i] },
+      { k:'cost', l:'Cost ($)', rx:[/^(cost|amount|total|price|paid)$/i,/cost|amount|price/i] },
+      { k:'receipt', l:'Invoice / receipt #', rx:[/receipt|invoice|ref/i] },
+      { k:'notes', l:'Notes', rx:[/^notes?$/i,/note|comment/i] }
+    ]
+  }
+};
+
+function autoMapCSV(kind, headers){
+  var schema = IMP_SCHEMAS[kind];
+  var map = {};
+  if (kind === 'vendors'){
+    var fn = hdrFind(headers, [/^first name$/i, /^given name$/i]);
+    var ln = hdrFind(headers, [/^last name$/i, /^family name$/i]);
+    var org = hdrFind(headers, [/^organization name$/i, /^organization 1 - name$/i, /^company$/i, /^vendor$/i, /^business$/i]);
+    var full = hdrFind(headers, [/^name$/i, /^full name$/i, /^display name$/i]);
+    if (org !== '-1'){
+      map.name = org;
+      map.contact = (fn !== '-1' && ln !== '-1') ? ('join:'+fn+':'+ln) : (fn !== '-1' ? fn : (full !== '-1' ? full : '-1'));
+    } else if (fn !== '-1' && ln !== '-1'){
+      map.name = 'join:'+fn+':'+ln;
+      map.contact = '-1';
+    } else {
+      map.name = full !== '-1' ? full : hdrFind(headers, [/name/i]);
+      map.contact = '-1';
+    }
+  }
+  schema.fields.forEach(function(f){
+    if (map[f.k] !== undefined) return;
+    map[f.k] = hdrFind(headers, f.rx, f.excl);
+  });
+  return map;
+}
+
+function cellVal(row, spec){
+  if (!spec || spec === '-1') return '';
+  if (spec.indexOf('join:') === 0){
+    return spec.split(':').slice(1).map(function(ix){ return row[+ix] != null ? String(row[+ix]).trim() : ''; }).filter(Boolean).join(' ');
+  }
+  var ix = +spec;
+  return (ix >= 0 && row[ix] != null) ? String(row[ix]).trim() : '';
+}
+
+function parseWarrantyMonthsInput(raw){
+  var s = String(raw||'').trim().toLowerCase();
+  if (!s) return 0;
+  var yrM = /^(\d+(?:\.\d+)?)\s*(y|yr|yrs|year|years)$/.exec(s);
+  if (yrM) return Math.round(parseFloat(yrM[1]) * 12);
+  var num = parseFloat(s.replace(/[^0-9.]/g,''));
+  return isFinite(num) ? Math.round(num) : 0;
+}
+
+function buildImportPreview(){
+  var kind = impState.kind;
+  var rows = [];
+  if (impState.format === 'vcf'){
+    rows = impState.vcfCards.map(function(c, i){
+      var dup = st.user.vendors.some(function(v){
+        return v.name.toLowerCase() === c.name.toLowerCase() && (v.phone||'').replace(/\D/g,'') === (c.phone||'').replace(/\D/g,'');
+      });
+      return { i:i, on:!dup, dup:dup, obj:c, title:c.name, meta:[c.trade, c.contact, c.phone, c.email, c.notes].filter(Boolean).join(' · ') };
+    });
+  } else {
+    var m = impState.map;
+    var dataRows = impState.rows.slice(1);
+    dataRows.forEach(function(r, i){
+      if (kind === 'items'){
+        var nm = cellVal(r, m.name);
+        if (!nm) return;
+        var obj = {
+          name: nm,
+          brand: cellVal(r, m.brand),
+          model: cellVal(r, m.model),
+          serial: cellVal(r, m.serial),
+          installDate: normISO(cellVal(r, m.installDate)),
+          warrantyMonths: parseWarrantyMonthsInput(cellVal(r, m.warrantyMonths)),
+          purchaseCost: cellVal(r, m.purchaseCost) ? parseMoney(cellVal(r, m.purchaseCost)) : '',
+          category: cellVal(r, m.category) || guessItemCat(nm),
+          room: cellVal(r, m.room),
+          paperwork: cellVal(r, m.paperwork),
+          notes: cellVal(r, m.notes)
+        };
+        if (ITEM_CATS.indexOf(obj.category) < 0) obj.category = guessItemCat(obj.category + ' ' + nm);
+        var dup = st.user.items.some(function(x){
+          return x.name.toLowerCase()===obj.name.toLowerCase() && (x.serial||'').toLowerCase()===(obj.serial||'').toLowerCase();
+        });
+        var w = warrantyInfo(obj);
+        rows.push({ i:rows.length, on:!dup, dup:dup, obj:obj, title:obj.name, meta:[obj.brand, obj.model, obj.serial?('S/N '+obj.serial):'', obj.installDate?('Inst '+fmtDate(obj.installDate)):'', w.expiry?('Ends '+fmtDate(w.expiry)):w.label, obj.purchaseCost!==''?fmtMoney(obj.purchaseCost):''].filter(Boolean).join(' · ') });
+      } else if (kind === 'vendors'){
+        var vnm = cellVal(r, m.name);
+        var vct = cellVal(r, m.contact);
+        if (!vnm && vct){ vnm = vct; vct = ''; }
+        if (!vnm) return;
+        var ph = cellVal(r, m.phone).split(':::')[0].trim();
+        var em = cellVal(r, m.email).split(':::')[0].trim();
+        var trRaw = cellVal(r, m.trade).replace(/\*\s*myContacts|\*\s*starred/gi,'').replace(/:::/g,' ').trim();
+        var nt = cellVal(r, m.notes);
+        var tr = TRADES.indexOf(trRaw) >= 0 ? trRaw : guessTrade(trRaw + ' ' + vnm);
+        if (tr === 'Other') tr = guessTrade(nt);
+        var rat = parseInt(cellVal(r, m.rating), 10);
+        if (!isFinite(rat) || rat < 0 || rat > 5) rat = 0;
+        var vobj = { name:vnm, contact:vct, trade:tr, phone:ph, email:em, rating:rat, notes:nt };
+        var vdup = st.user.vendors.some(function(x){
+          return x.name.toLowerCase()===vobj.name.toLowerCase() && (x.phone||'').replace(/\D/g,'')===(vobj.phone||'').replace(/\D/g,'');
+        });
+        rows.push({ i:rows.length, on:!vdup, dup:vdup, obj:vobj, title:vobj.name, meta:[vobj.trade, vobj.contact, vobj.phone, vobj.email, vobj.notes].filter(Boolean).join(' · ') });
+      } else if (kind === 'service'){
+        var sdt = normISO(cellVal(r, m.date));
+        var swk = cellVal(r, m.work);
+        var sit = cellVal(r, m.itemName);
+        if (!swk && sit) swk = 'Service — ' + sit;
+        if (!swk) return;
+        var sven = cellVal(r, m.vendorName);
+        var scost = parseMoney(cellVal(r, m.cost));
+        var srec = cellVal(r, m.receipt);
+        var snt = cellVal(r, m.notes);
+        var sobj = { date:sdt||todayISO(), itemName:sit, work:swk, vendorName:sven||'DIY', cost:scost, receipt:srec, notes:snt };
+        var sdup = st.user.serviceLog.some(function(x){
+          return x.date===sobj.date && x.work.toLowerCase()===sobj.work.toLowerCase() && cents(x.cost)===cents(sobj.cost);
+        });
+        rows.push({ i:rows.length, on:!sdup, dup:sdup, obj:sobj, title:sobj.work, meta:[fmtDate(sobj.date), sobj.itemName, sobj.vendorName, fmtMoney(sobj.cost), sobj.receipt].filter(Boolean).join(' · ') });
+      }
+    });
+  }
+  impState.items = rows;
+}
+
+function openImportModal(){
+  impState = { step:1, kind:'items', format:'csv', rows:null, vcfCards:null, map:null, items:[], fname:'' };
+  openLayer(
+    '<div class="sheet-hd"><h2>Import CSV or Contacts</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="pledge"><b>Runs 100% on this device.</b> Import appliances (.csv), vendors (Google Contacts CSV or Apple vCard .vcf), or service history (.csv). Imported rows go into <b>your own home log</b> (never mixed with the sample) and can be undone in one tap.</div>' +
+    '<div id="hrImpBody"></div>',
+    function(ov){
+      ov.addEventListener('click', impClick);
+      ov.addEventListener('change', impChange);
+      drawImport();
+    }
+  );
+}
+
+function drawImport(){
+  var body = $('#hrImpBody');
+  if (!body) return;
+  var h = '';
+  if (impState.step === 1){
+    h += '<p class="small" style="font-weight:700;color:var(--navy);margin-bottom:6px">1. What are you importing?</p>';
+    h += '<div class="imp-kind" role="group" aria-label="Import type">' + [
+      ['items','Appliances & Systems','Spreadsheet CSV (name, brand, model, serial, install date, warranty months, cost)'],
+      ['vendors','Vendors (Who to Call)','Google Contacts CSV, Apple Contacts vCard (.vcf), or vendor CSV'],
+      ['service','Service History','Spreadsheet CSV (date, item, work done, vendor, cost)']
+    ].map(function(x){
+      return '<button type="button" data-ikind="'+x[0]+'" aria-pressed="'+(impState.kind===x[0])+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>';
+    }).join('') + '</div>';
+
+    h += '<p class="small" style="font-weight:700;color:var(--navy);margin-bottom:6px">2. Pick a file (or paste text)</p>';
+    h += '<label class="btn pri wide" for="hrImpFile" style="cursor:pointer">Choose CSV or vCard file (.csv, .vcf)</label>';
+    h += '<input type="file" id="hrImpFile" accept=".csv,.vcf,.txt,text/csv,text/vcard,text/x-vcard" class="sr">';
+    h += '<details class="faq" style="margin-top:10px"><summary>Or paste CSV / vCard text directly</summary><div><label class="fld" for="hrImpPaste"><span>Paste text here</span><textarea id="hrImpPaste" rows="5" placeholder="Name,Brand,Model,Serial,Install Date,Warranty Months,Cost"></textarea></label><button type="button" class="btn sm" data-imp="paste">Read pasted text</button></div></details>';
+    h += '<div class="row" style="margin-top:8px"><button type="button" class="btn link small" data-imp="tpl">Download blank '+esc(IMP_SCHEMAS[impState.kind].label.split(' (')[0])+' CSV template</button></div>';
+    h += '<p class="err" id="hrImpErr" hidden></p>';
+    h += '<div class="sheet-foot"><button type="button" class="btn" data-x="1">Cancel</button></div>';
+  } else {
+    h += '<div class="row-between" style="margin-bottom:8px"><div><p class="kick">Step 2 · Column mapper &amp; preview</p><h3 style="margin:0">'+esc(IMP_SCHEMAS[impState.kind].label)+'</h3></div><span class="pill">'+esc(impState.fname||'File loaded')+'</span></div>';
+    if (impState.format === 'csv'){
+      var hd = impState.rows[0];
+      var fn = hdrFind(hd, [/^first name$/i, /^given name$/i]);
+      var ln = hdrFind(hd, [/^last name$/i, /^family name$/i]);
+      var joinSpec = (fn !== '-1' && ln !== '-1') ? ('join:'+fn+':'+ln) : '';
+      var mkOpts = function(curVal, allowJoin){
+        var o = '<option value="-1"'+(curVal==='-1'?' selected':'')+'>(Skip column)</option>';
+        if (allowJoin && joinSpec) o += '<option value="'+joinSpec+'"'+(curVal===joinSpec?' selected':'')+'>First + Last name (joined)</option>';
+        return o + hd.map(function(col, idx){
+          return '<option value="'+idx+'"'+(String(idx)===curVal?' selected':'')+'>'+esc(col || ('Column '+(idx+1)))+'</option>';
+        }).join('');
+      };
+      h += '<p class="small muted">Auto-matched from your header row. Adjust any column below and the preview updates immediately.</p>';
+      h += '<div class="map">' + IMP_SCHEMAS[impState.kind].fields.map(function(f){
+        var allowJoin = impState.kind === 'vendors' && (f.k === 'name' || f.k === 'contact');
+        return '<label class="fld" for="mp_'+f.k+'"><span>'+esc(f.l)+'</span><select id="mp_'+f.k+'" data-map="'+f.k+'">'+mkOpts(impState.map[f.k], allowJoin)+'</select></label>';
+      }).join('') + '</div>';
+    } else {
+      h += '<p class="small"><b>Apple / standard vCard (.vcf) read directly</b> — company, contact name, phone, email, and notes extracted without column mapping.</p>';
+    }
+
+    var selCount = impState.items.filter(function(x){ return x.on && !x.dup; }).length;
+    var dupCount = impState.items.filter(function(x){ return x.dup; }).length;
+    h += '<div class="row-between" style="margin:8px 0 4px"><b>Preview ('+impState.items.length+' row'+(impState.items.length===1?'':'s')+(dupCount?(' · '+dupCount+' already in log'):'')+')</b><div class="row"><button type="button" class="btn sm" data-imp="all">Select all</button><button type="button" class="btn sm" data-imp="none">Clear</button></div></div>';
+    h += '<div class="prev" id="hrImpPrev">';
+    if (impState.items.length){
+      impState.items.forEach(function(it){
+        h += '<div class="prow"><input type="checkbox" data-pick="'+it.i+'" aria-label="Import '+esc(it.title)+'"'+(it.on?' checked':'')+(it.dup?' disabled':'')+'><div><b>'+esc(it.title)+'</b>'+(it.dup?' <span class="pill muted">Already in log</span>':'')+'<div class="pm">'+esc(it.meta)+'</div></div></div>';
+      });
+    } else {
+      h += '<p class="small muted" style="padding:12px;margin:0">No rows matched yet. Check the required column mapping above.</p>';
+    }
+    h += '</div>';
+    h += '<div class="sheet-foot"><button type="button" class="btn" data-imp="back">Choose another file</button><button type="button" class="btn" data-x="1">Cancel</button><button type="button" class="btn pri" id="hrImpCommit" data-imp="commit"'+(selCount?'':' disabled')+'>Import '+selCount+' row'+(selCount===1?'':'s')+'</button></div>';
+  }
+  body.innerHTML = h;
+}
+
+function readImportText(text, fname){
+  var err = $('#hrImpErr');
+  var showErr = function(m){ if (err){ err.textContent = m; err.hidden = false; } };
+  impState.fname = fname || 'pasted text';
+  if (/BEGIN:VCARD/i.test(text)){
+    var cards = parseVCF(text);
+    if (!cards.length){ showErr('No contacts found in that vCard file.'); return; }
+    impState.kind = 'vendors';
+    impState.format = 'vcf';
+    impState.vcfCards = cards;
+    buildImportPreview();
+    impState.step = 2;
+    drawImport();
+    return;
+  }
+  var rows = parseCSV(text);
+  if (rows.length < 2){ showErr('That file needs a header row plus at least one data row.'); return; }
+  // Auto-detect Google Contacts CSV even if user left default tab on Appliances
+  var hline = rows[0].join(' ').toLowerCase();
+  if (/phone 1 - value|e-?mail 1 - value|first name.*last name/.test(hline) && impState.kind !== 'vendors'){
+    impState.kind = 'vendors';
+  }
+  impState.format = 'csv';
+  impState.rows = rows;
+  impState.map = autoMapCSV(impState.kind, rows[0]);
+  buildImportPreview();
+  impState.step = 2;
+  drawImport();
+}
+
+function commitImport(){
+  var picked = impState.items.filter(function(x){ return x.on && !x.dup; });
+  if (!picked.length) return;
+  var prevUser = clone(st.user);
+  var prevMode = st.mode;
+  var kind = impState.kind;
+  var skipped = impState.items.length - picked.length;
+
+  // Always land into user's own data cleanly and switch view to mine so user sees their landed rows!
+  st.mode = 'mine';
+  if (kind === 'items'){
+    picked.forEach(function(p){
+      var o = Object.assign({ id: uid('it') }, p.obj);
+      st.user.items.push(o);
+    });
+  } else if (kind === 'vendors'){
+    picked.forEach(function(p){
+      var o = Object.assign({ id: uid('vn') }, p.obj);
+      st.user.vendors.push(o);
+    });
+  } else if (kind === 'service'){
+    picked.forEach(function(p){
+      var o = p.obj;
+      var matchedItem = o.itemName ? st.user.items.filter(function(it){ return it.name.toLowerCase() === o.itemName.toLowerCase(); })[0] : null;
+      var matchedVen = o.vendorName ? st.user.vendors.filter(function(v){ return v.name.toLowerCase() === o.vendorName.toLowerCase(); })[0] : null;
+      st.user.serviceLog.unshift({
+        id: uid('sv'),
+        date: o.date,
+        itemId: matchedItem ? matchedItem.id : '',
+        category: matchedItem ? matchedItem.category : guessItemCat(o.itemName + ' ' + o.work),
+        work: o.work,
+        vendorId: matchedVen ? matchedVen.id : '',
+        vendorName: o.vendorName,
+        cost: o.cost,
+        receipt: o.receipt,
+        notes: [(!matchedItem && o.itemName) ? ('Item: '+o.itemName) : '', o.notes].filter(Boolean).join(' · ')
+      });
+    });
+  }
+  saveState();
+  closeLayer();
+  goTab(kind === 'items' ? 'items' : kind === 'vendors' ? 'vendors' : 'service');
+  var noun = kind === 'items' ? 'item' : kind === 'vendors' ? 'vendor' : 'service visit';
+  toast('Imported '+picked.length+' '+noun+(picked.length===1?'':'s')+(skipped?(' ('+skipped+' skipped)'):'')+'.', function(){
+    st.user = prevUser;
+    st.mode = prevMode;
+    saveState();
+    renderAll();
+    toast('Import undone. Previous log restored.');
+  }, 12000);
+}
+
+function impClick(e){
+  if (e.target.closest('[data-x]')){ closeLayer(); return; }
+  var kb = e.target.closest('[data-ikind]');
+  if (kb){ impState.kind = kb.getAttribute('data-ikind'); drawImport(); return; }
+  var btn = e.target.closest('[data-imp]');
+  if (!btn) return;
+  var a = btn.getAttribute('data-imp');
+  if (a === 'paste') readImportText($('#hrImpPaste').value, 'pasted text');
+  else if (a === 'tpl'){
+    if (impState.kind === 'items') downloadFile('Home-Records-Items-Template.csv', 'Name,Category,Room,Brand,Model,Serial,Install Date,Warranty Months,Purchase Cost,Paperwork,Notes\r\n', 'text/csv');
+    else if (impState.kind === 'vendors') downloadFile('Home-Records-Vendors-Template.csv', 'Company,Contact,Trade,Phone,Email,Rating,Notes\r\n', 'text/csv');
+    else downloadFile('Home-Records-Service-History-Template.csv', 'Date,Item,Work Done,Vendor,Cost,Receipt,Notes\r\n', 'text/csv');
+    toast('Blank CSV template downloaded.');
+  } else if (a === 'all'){ impState.items.forEach(function(x){ if (!x.dup) x.on = true; }); drawImport(); }
+  else if (a === 'none'){ impState.items.forEach(function(x){ x.on = false; }); drawImport(); }
+  else if (a === 'back'){ impState.step = 1; drawImport(); }
+  else if (a === 'commit') commitImport();
+}
+function impChange(e){
+  var t = e.target;
+  if (t.id === 'hrImpFile' && t.files && t.files[0]){
+    var f = t.files[0], r = new FileReader();
+    r.onload = function(){ readImportText(String(r.result || ''), f.name); };
+    r.readAsText(f);
+    return;
+  }
+  if (t.hasAttribute('data-map')){
+    impState.map[t.getAttribute('data-map')] = t.value;
+    buildImportPreview();
+    drawImport();
+    return;
+  }
+  if (t.hasAttribute('data-pick')){
+    impState.items[+t.getAttribute('data-pick')].on = t.checked;
+    var sel = impState.items.filter(function(x){ return x.on && !x.dup; }).length;
+    var btn = $('#hrImpCommit');
+    if (btn){ btn.disabled = !sel; btn.textContent = 'Import '+sel+' row'+(sel===1?'':'s'); }
+  }
+}
+
+/* ======================= EXPORTS: CSV, .ICS CALENDAR, BACKUP JSON ======================= */
+function csvCell(v){
+  var s = String(v==null?'':v);
+  return /[",\r\n]/.test(s) ? ('"'+s.replace(/"/g,'""')+'"') : s;
+}
+function exportItemsCSV(){
+  var d = D();
+  var rows = [['Name','Category','Room','Brand','Model','Serial','Install Date','Warranty Months','Calculated Expiry','Warranty Status','Purchase Cost','Paperwork','Notes']];
+  d.items.forEach(function(it){
+    var w = warrantyInfo(it);
+    rows.push([it.name, it.category, it.room, it.brand, it.model, it.serial, it.installDate, it.warrantyMonths, w.expiry, w.label, it.purchaseCost, it.paperwork, it.notes]);
+  });
+  downloadFile('Home-Records-Items-'+todayISO()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n', 'text/csv');
+  toast('Exported '+d.items.length+' items to CSV.');
+}
+function exportServiceCSV(){
+  var d = D();
+  var itemMap = {}; d.items.forEach(function(it){ itemMap[it.id] = it.name; });
+  var rows = [['Date','Item','Category','Work Done','Vendor','Cost','Receipt','Notes']];
+  d.serviceLog.forEach(function(ev){
+    rows.push([ev.date, ev.itemId ? (itemMap[ev.itemId]||'') : '', ev.category, ev.work, ev.vendorName, (cents(ev.cost)/100).toFixed(2), ev.receipt, ev.notes]);
+  });
+  downloadFile('Home-Records-Service-History-'+todayISO()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n', 'text/csv');
+  toast('Exported '+d.serviceLog.length+' service visits to CSV.');
+}
+function exportVendorsCSV(){
+  var d = D();
+  var rows = [['Company','Contact','Trade','Phone','Email','Rating','Notes']];
+  d.vendors.forEach(function(v){
+    rows.push([v.name, v.contact, v.trade, v.phone, v.email, v.rating||'', v.notes]);
+  });
+  downloadFile('Home-Records-Vendors-'+todayISO()+'.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n', 'text/csv');
+  toast('Exported '+d.vendors.length+' vendors to CSV.');
+}
+function icsEsc(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function exportICS(){
+  var d = D();
+  var itemMap = {}; d.items.forEach(function(it){ itemMap[it.id] = it; });
+  var stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  var lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FiledAwayCo//Home Records Warranty Log//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Home Records & Warranty Reminders'];
+  var count = 0;
+
+  d.tasks.forEach(function(tk){
+    var ts = taskStatus(tk);
+    if (!ts.due) return;
+    var dt = ts.due.replace(/-/g,'');
+    var dtEnd = addDays(ts.due, 1).replace(/-/g,'');
+    var it = tk.itemId ? itemMap[tk.itemId] : null;
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:hr-task-'+tk.id+'-'+dt+'@filedawayco');
+    lines.push('DTSTAMP:'+stamp);
+    lines.push('DTSTART;VALUE=DATE:'+dt);
+    lines.push('DTEND;VALUE=DATE:'+dtEnd);
+    if (+tk.intervalMonths > 0) lines.push('RRULE:FREQ=MONTHLY;INTERVAL='+(+tk.intervalMonths));
+    lines.push('SUMMARY:'+icsEsc('Home service: '+tk.title));
+    lines.push('DESCRIPTION:'+icsEsc([it?('Item: '+it.name):'', tk.notes||'', tk.source?('Source: '+tk.source):''].filter(Boolean).join(' | ')));
+    lines.push('END:VEVENT');
+    count++;
+  });
+
+  d.items.forEach(function(it){
+    var w = warrantyInfo(it);
+    if (!w.expiry || w.state === 'expired') return;
+    var warnDate = addDays(w.expiry, -60);
+    if (warnDate >= todayISO()){
+      var wd = warnDate.replace(/-/g,''), wde = addDays(warnDate, 1).replace(/-/g,'');
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:hr-warr60-'+it.id+'-'+wd+'@filedawayco');
+      lines.push('DTSTAMP:'+stamp);
+      lines.push('DTSTART;VALUE=DATE:'+wd);
+      lines.push('DTEND;VALUE=DATE:'+wde);
+      lines.push('SUMMARY:'+icsEsc('Warranty ends in 60 days: '+it.name));
+      lines.push('DESCRIPTION:'+icsEsc('Expires '+fmtDate(w.expiry)+'. '+(it.paperwork?('Paperwork: '+it.paperwork):'')));
+      lines.push('END:VEVENT');
+      count++;
+    }
+    var ed = w.expiry.replace(/-/g,''), ede = addDays(w.expiry, 1).replace(/-/g,'');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:hr-warrexp-'+it.id+'-'+ed+'@filedawayco');
+    lines.push('DTSTAMP:'+stamp);
+    lines.push('DTSTART;VALUE=DATE:'+ed);
+    lines.push('DTEND;VALUE=DATE:'+ede);
+    lines.push('SUMMARY:'+icsEsc('Warranty expires today: '+it.name));
+    lines.push('DESCRIPTION:'+icsEsc([it.brand, it.model, it.serial?('S/N '+it.serial):'', it.paperwork?('Paperwork: '+it.paperwork):''].filter(Boolean).join(' | ')));
+    lines.push('END:VEVENT');
+    count++;
+  });
+
+  lines.push('END:VCALENDAR');
+  if (!count){ toast('No upcoming service dates or active warranties to export yet.'); return; }
+  downloadFile('Home-Records-Reminders-'+todayISO()+'.ics', lines.join('\r\n')+'\r\n', 'text/calendar;charset=utf-8');
+  toast('Downloaded calendar file with '+count+' reminder'+(count===1?'':'s')+'.');
+}
+
+function saveBackupJSON(){
+  var payload = {
+    format: 'filedawayco-home-records-backup',
+    version: 1,
+    app: 'home-records-warranty-log',
+    savedAt: new Date().toISOString(),
+    data: st.user
+  };
+  var fname = 'Home-Records-Warranty-Log-backup-'+todayISO()+'.json';
+  downloadFile(fname, JSON.stringify(payload, null, 2), 'application/json');
+  toast('Saved backup file: '+fname);
+}
+
+function handleRestoreFile(text){
+  var parsed = null;
+  try { parsed = JSON.parse(text); } catch(e){}
+  if (!parsed || parsed.format !== 'filedawayco-home-records-backup' || !parsed.data){
+    ask('Not a Home Records backup file', '<p>That file could not be read as a Home Records &amp; Warranty Log backup (.json). Nothing was changed.</p>', [['OK', null]]);
+    return;
+  }
+  var incoming = normalizeData(parsed.data);
+  var summary = incoming.items.length+' items · '+incoming.tasks.length+' scheduled tasks · '+incoming.serviceLog.length+' service logs · '+incoming.vendors.length+' vendors · '+incoming.facts.length+' quick facts';
+  ask('Restore this backup?',
+    '<p><b>Saved:</b> '+esc(parsed.savedAt ? fmtDate(parsed.savedAt.slice(0,10)) : 'Unknown date')+'</p>' +
+    '<p><b>Contents:</b> '+esc(summary)+'</p>' +
+    '<p>This will replace your current on-device log (you can Undo right after).</p>',
+    [
+      ['Restore backup', function(){
+        var beforeUser = clone(st.user), beforeMode = st.mode;
+        st.user = incoming;
+        st.mode = 'mine';
+        saveState();
+        goTab('home');
+        toast('Backup restored ('+incoming.items.length+' items).', function(){
+          st.user = beforeUser; st.mode = beforeMode; saveState(); renderAll(); toast('Restore undone.');
+        }, 12000);
+      }],
+      ['Cancel', null]
+    ]
+  );
+}
+
+function eraseMyLog(){
+  ask('Delete your home log from this device?',
+    '<p>This clears your saved items, warranties, service history, vendors, and quick facts in this browser. Save a backup file first if you want a copy.</p>',
+    [
+      ['Delete my log', function(){
+        var before = clone(st.user);
+        st.user = emptyUser();
+        st.mode = 'mine';
+        saveState();
+        renderAll();
+        toast('Your log was cleared.', function(){ st.user = before; saveState(); renderAll(); toast('Cleared log restored.'); }, 12000);
+      }],
+      ['Cancel', null]
+    ]
+  );
+}
+
+/* ======================= GLOBAL EVENT WIRING ======================= */
+document.addEventListener('click', function(e){
+  var tabBtn = e.target.closest('#hrNav button[role="tab"]');
+  if (tabBtn){ goTab(tabBtn.getAttribute('data-tab'), { fromNav:true }); return; }
+
+  var goBtn = e.target.closest('[data-go]');
+  if (goBtn){ goTab(goBtn.getAttribute('data-go')); return; }
+
+  var ist = e.target.closest('[data-item-st]');
+  if (ist){ itemFilt.status = ist.getAttribute('data-item-st'); renderItems(); return; }
+  var icat = e.target.closest('[data-item-cat]');
+  if (icat){ itemFilt.cat = icat.getAttribute('data-item-cat'); renderItems(); return; }
+
+  var cyr = e.target.closest('[data-cost-yr]');
+  if (cyr){ costYear = cyr.getAttribute('data-cost-yr'); renderService(); return; }
+  var syr = e.target.closest('[data-svc-yr]');
+  if (syr){ svcFilt.year = syr.getAttribute('data-svc-yr'); renderService(); return; }
+
+  var vtr = e.target.closest('[data-ven-trade]');
+  if (vtr){ venFilt.trade = vtr.getAttribute('data-ven-trade'); renderVendors(); return; }
+
+  var fcat = e.target.closest('[data-fact-cat]');
+  if (fcat){ factFilt.cat = fcat.getAttribute('data-fact-cat'); renderFacts(); return; }
+
+  var pm = e.target.closest('[data-pmode]');
+  if (pm){ pref.pmode = pm.getAttribute('data-pmode'); renderPrint(); return; }
+  var pap = e.target.closest('[data-paper]');
+  if (pap){ pref.paper = pap.getAttribute('data-paper'); savePrefs(); renderPrint(); return; }
+  var pv = e.target.closest('[data-pview]');
+  if (pv){ pref.pview = pv.getAttribute('data-pview'); renderPrint(); return; }
+
+  var pvBox = e.target.closest('#hrPv');
+  if (pvBox && !e.target.closest('button,a')){
+    var vw = effectivePview();
+    if (vw === 'page'){ pref.pview = 'zoom'; renderPrint(); return; }
+    if (vw === 'zoom'){ pref.pview = 'page'; renderPrint(); return; }
+  }
+
+  var act = e.target.closest('[data-act]');
+  if (!act) return;
+  var a = act.getAttribute('data-act');
+  if (a === 'sample') toggleSample();
+  else if (a === 'import') openImportModal();
+  else if (a === 'edit-profile') editProfileModal();
+  else if (a === 'add-item') openItemModal('new', false);
+  else if (a === 'view-item') openItemModal(act.getAttribute('data-id'), false);
+  else if (a === 'add-task') openTaskModal('new');
+  else if (a === 'edit-task') openTaskModal(act.getAttribute('data-id'));
+  else if (a === 'done-task') markTaskDoneModal(act.getAttribute('data-id'));
+  else if (a === 'log-service') openServiceModal('new', act.getAttribute('data-item')||'', act.getAttribute('data-vendor')||'');
+  else if (a === 'edit-service') openServiceModal(act.getAttribute('data-id'), '', '');
+  else if (a === 'add-vendor') openVendorModal('new', false);
+  else if (a === 'edit-vendor') openVendorModal(act.getAttribute('data-id'), false);
+  else if (a === 'add-fact') openFactModal('new');
+  else if (a === 'edit-fact') openFactModal(act.getAttribute('data-id'));
+  else if (a === 'clear-item-filt'){ itemFilt = { q:'', status:'all', cat:'all' }; renderItems(); }
+  else if (a === 'clear-ven-filt'){ venFilt = { q:'', trade:'all' }; renderVendors(); }
+  else if (a === 'clear-fact-filt'){ factFilt = { q:'', cat:'all' }; renderFacts(); }
+  else if (a === 'export-items-csv') exportItemsCSV();
+  else if (a === 'export-service-csv') exportServiceCSV();
+  else if (a === 'export-vendors-csv') exportVendorsCSV();
+  else if (a === 'export-ics') exportICS();
+  else if (a === 'print-now') window.print();
+  else if (a === 'backup-json') saveBackupJSON();
+  else if (a === 'restore-json'){ var ri = $('#hrRestoreInput'); if (ri){ ri.value = ''; ri.click(); } }
+  else if (a === 'erase-all') eraseMyLog();
+  else if (a === 'text-size'){
+    pref.largeText = act.getAttribute('data-sz') === 'lg';
+    savePrefs();
+    renderCurrent();
+    toast(pref.largeText ? 'Text size set to Larger (18px).' : 'Text size set to Standard (16px).');
+  }
+});
+
+document.addEventListener('input', function(e){
+  var id = e.target.id;
+  if (id === 'hrItemSearch'){
+    var p = e.target.selectionStart; itemFilt.q = e.target.value; renderItems();
+    var el = $('#hrItemSearch'); if (el){ el.focus(); try{ el.setSelectionRange(p,p); }catch(x){} }
+  } else if (id === 'hrSvcSearch'){
+    var p2 = e.target.selectionStart; svcFilt.q = e.target.value; renderService();
+    var el2 = $('#hrSvcSearch'); if (el2){ el2.focus(); try{ el2.setSelectionRange(p2,p2); }catch(x){} }
+  } else if (id === 'hrVenSearch'){
+    var p3 = e.target.selectionStart; venFilt.q = e.target.value; renderVendors();
+    var el3 = $('#hrVenSearch'); if (el3){ el3.focus(); try{ el3.setSelectionRange(p3,p3); }catch(x){} }
+  } else if (id === 'hrFactSearch'){
+    var p4 = e.target.selectionStart; factFilt.q = e.target.value; renderFacts();
+    var el4 = $('#hrFactSearch'); if (el4){ el4.focus(); try{ el4.setSelectionRange(p4,p4); }catch(x){} }
+  } else if (id === 'hrHelpSearch'){
+    var p5 = e.target.selectionStart; helpQ = e.target.value; renderHelp();
+    var el5 = $('#hrHelpSearch'); if (el5){ el5.focus(); try{ el5.setSelectionRange(p5,p5); }catch(x){} }
+  }
+});
+
+document.addEventListener('change', function(e){
+  if (e.target.id === 'hrItemCatSel'){ itemFilt.cat = e.target.value; renderItems(); return; }
+  if (e.target.id === 'hrVenTradeSel'){ venFilt.trade = e.target.value; renderVendors(); return; }
+  if (e.target.id === 'hrRestoreInput' && e.target.files && e.target.files[0]){
+    var r = new FileReader();
+    r.onload = function(){ handleRestoreFile(String(r.result||'')); };
+    r.readAsText(e.target.files[0]);
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && $('#hrOv')) closeLayer();
+});
+
+var navEl = $('#hrNav');
+if (navEl) navEl.addEventListener('scroll', updateNavCue, { passive:true });
+var lastWinW = window.innerWidth;
+window.addEventListener('resize', function(){
+  updateNavCue();
+  if (curTab === 'print') fitPreview();
+  lastWinW = window.innerWidth;
+});
+
+/* ======================= BOOT ======================= */
+loadState();
+renderAll();
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+window.__HR_READY = true;
+})();
+</script>
+</body>
+</html>
