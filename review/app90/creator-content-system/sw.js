@@ -1,12 +1,12 @@
-/* FiledAwayCo creator-content-system offline cache (app61b, v61b). Network-first for HTML, cache-first for icons/manifest. Nothing is sent anywhere. */
-var C = 'faa61-creator-content-system-v61b';
+/* FiledAwayCo creator-content-system offline cache (app90, v90). Network-first for HTML, cache-first for icons/manifest. Nothing is sent anywhere. */
+var C = 'faa90-creator-content-system-v90';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(C).then(function(c) { return c.addAll(F); }).then(function() { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e) {
   e.waitUntil(caches.keys().then(function(ks) {
-    return Promise.all(ks.filter(function(k) { return k.indexOf('faa61-creator-content-system-') === 0 && k !== C; }).map(function(k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function(k) { return (k.indexOf('faa90-creator-content-system-') === 0 || k.indexOf('faa61-creator-content-system-') === 0) && k !== C; }).map(function(k) { return caches.delete(k); }));
   }).then(function() { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function(e) {
