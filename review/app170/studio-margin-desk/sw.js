@@ -1,5 +1,5 @@
-/* FiledAwayCo studio-margin-desk offline cache (app128). Page: network first, cache fallback. Files: cache first. Nothing leaves your device. */
-var C = 'faa128-studio-margin-desk-v128a';
+/* FiledAwayCo studio-margin-desk offline cache (app170). Page: network first, cache fallback. Files: cache first. Nothing leaves your device. */
+var C = 'faa170-studio-margin-desk-v170a';
 var F = [
   './',
   'index.html',
