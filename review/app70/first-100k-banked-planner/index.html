@@ -532,10 +532,10 @@ function views(el, list, key){
 function move(arr, i, d){ var j = i + d; if (j < 0 || j >= arr.length) return false; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; return true; }
 /* printable sheet in a new window (falls back to in-page print frame) */
 function printSheet(title, bodyHtml){
-  var doc = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>body{font:14px/1.45 system-ui,"Segoe UI",sans-serif;color:#1B2A40;margin:28px}h1{font-size:22px;margin:0 0 4px}p.s{color:#5B6576;margin:0 0 16px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #CFC6B6;padding:7px 8px;text-align:left;vertical-align:top}th{background:#F3EEE4}td.n{text-align:right}.line td{height:26px}@page{margin:14mm}</style><' + '/head><body><h1>' + esc(title) + '</h1><p class="s">FiledAwayCo · printed ' + new Date().toLocaleDateString('en-US') + '</p>' + bodyHtml + '<' + '/body><' + '/html>';
+  var doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + '</title><style>*{box-sizing:border-box}body{font:13.5px/1.5 Verdana,Geneva,Arial,sans-serif;color:#22161A;background:#FFFDF9;margin:0;padding:22px 24px 28px;border-top:5px solid #4E1525}h1{font:700 22px/1.2 Georgia,"Times New Roman",serif;color:#4E1525;margin:0 0 4px}p.s{font-size:12px;color:#5C4950;margin:0 0 14px;padding-bottom:10px;border-bottom:3px double #B08135}p{margin:0 0 12px;color:#22161A}h2{font:700 15px/1.25 Georgia,"Times New Roman",serif;color:#4E1525;margin:18px 0 8px;padding-bottom:4px;border-bottom:1.5px solid #D5BD8E}table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-variant-numeric:tabular-nums;table-layout:auto}th,td{border:1px solid #D6C7BC;padding:7px 8px;text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal}th{background:#4E1525;color:#FFFDF9;font:700 11.5px/1.25 Verdana,Geneva,Arial,sans-serif;letter-spacing:.03em;border-color:#4E1525;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}tbody tr:nth-child(even):not(.line) td{background:#F7F1EA;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.n{text-align:right;white-space:nowrap}.line td{height:27px;background:#FFFFFF}@media screen and (max-width:600px){body{padding:14px 12px 20px}h1{font-size:18px}table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:12px}th,td{padding:6px 8px;white-space:nowrap}}@media print{body{background:#FFFFFF;padding:0;border-top:4px solid #4E1525;padding-top:14px}table{display:table;width:100%;overflow:visible}th,td{white-space:normal}td.n,th{white-space:nowrap}tr{break-inside:avoid}}@page{size:letter portrait;margin:13mm}</style><' + '/head><body><h1>' + esc(title) + '</h1><p class="s">FiledAwayCo · printed ' + new Date().toLocaleDateString('en-US') + '</p>' + bodyHtml + '<' + '/body><' + '/html>';
   var f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
-  (function(){ Array.prototype.forEach.call(document.querySelectorAll('[data-fa26pv]'), function(n){ if (n !== f) n.remove(); }); var bd = document.createElement('div'), bar = document.createElement('div'); bd.setAttribute('data-fa26pv', ''); bar.setAttribute('data-fa26pv', ''); f.setAttribute('data-fa26pv', ''); bd.style.cssText = 'position:fixed;inset:0;background:rgba(10,14,20,.62);z-index:2147483000'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Print preview'); bar.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;height:48px;display:flex;gap:8px;justify-content:flex-end;align-items:center;z-index:2147483002'; bar.innerHTML = '<span style="flex:1;color:#fff;font:700 15px system-ui,sans-serif">Print preview</span><button type="button" data-pp style="min-height:44px;padding:0 18px;border-radius:10px;border:0;background:#1F7A5A;color:#fff;font:700 15px system-ui,sans-serif">Print</button><button type="button" data-pc style="min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #CFC6B6;background:#fff;color:#1B2A40;font:700 15px system-ui,sans-serif">Close</button>'; f.removeAttribute('aria-hidden'); f.title = 'Print preview'; f.style.cssText = 'position:fixed;left:12px;right:12px;top:68px;bottom:12px;width:calc(100% - 24px);height:calc(100% - 80px);border:0;border-radius:10px;background:#fff;z-index:2147483001'; f.style.setProperty('display', 'block', 'important'); bd.style.setProperty('display', 'block', 'important'); bar.style.setProperty('display', 'flex', 'important'); document.body.appendChild(bd); document.body.appendChild(bar); var x = function(){ bd.remove(); bar.remove(); f.remove(); document.removeEventListener('keydown', k); }, k = function(e){ if (e.key === 'Escape') x(); }; document.addEventListener('keydown', k); bd.addEventListener('click', x); bar.querySelector('[data-pc]').addEventListener('click', x); bar.querySelector('[data-pp]').addEventListener('click', function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){} }); setTimeout(function(){ try { bar.querySelector('[data-pp]').focus(); } catch(e){} }, 50); })();
+  (function(){ Array.prototype.forEach.call(document.querySelectorAll('[data-fa26pv]'), function(n){ if (n !== f) n.remove(); }); var bd = document.createElement('div'), bar = document.createElement('div'); bd.setAttribute('data-fa26pv', ''); bar.setAttribute('data-fa26pv', ''); f.setAttribute('data-fa26pv', ''); bd.style.cssText = 'position:fixed;inset:0;background:rgba(10,14,20,.62);z-index:2147483000'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Print preview'); bar.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;height:52px;padding:0 12px;background:#4E1525;border:1.5px solid #E2BE8C;display:flex;gap:8px;justify-content:flex-end;align-items:center;z-index:2147483002;box-sizing:border-box'; bar.innerHTML = '<span style="flex:1;color:#FFFDF9;font:700 15px Georgia,serif">Print preview</span><button type="button" data-pp style="min-height:40px;padding:0 16px;border:1px solid #F3D5A5;background:#E2BE8C;color:#22161A;font:700 14px Verdana,sans-serif;cursor:pointer">Print</button><button type="button" data-pc style="min-height:40px;padding:0 16px;border:1px solid #E2BE8C;background:#FFFDF9;color:#4E1525;font:700 14px Verdana,sans-serif;cursor:pointer">Close</button>'; f.removeAttribute('aria-hidden'); f.title = 'Print preview'; f.style.cssText = 'position:fixed;left:12px;right:12px;top:64px;bottom:12px;width:calc(100% - 24px);height:calc(100% - 76px);border:1.5px solid #4E1525;border-top:0;background:#FFFDF9;z-index:2147483001'; f.style.setProperty('display', 'block', 'important'); bd.style.setProperty('display', 'block', 'important'); bar.style.setProperty('display', 'flex', 'important'); document.body.appendChild(bd); document.body.appendChild(bar); var x = function(){ bd.remove(); bar.remove(); f.remove(); document.removeEventListener('keydown', k); }, k = function(e){ if (e.key === 'Escape') x(); }; document.addEventListener('keydown', k); bd.addEventListener('click', x); bar.querySelector('[data-pc]').addEventListener('click', x); bar.querySelector('[data-pp]').addEventListener('click', function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){} }); setTimeout(function(){ try { bar.querySelector('[data-pp]').focus(); } catch(e){} }, 50); })();
   return doc;
 }
 function table(head, rows, blank){ var h = '<table><thead><tr>' + head.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td' + (typeof c === 'number' ? ' class="n"' : '') + '>' + esc(typeof c === 'number' ? c.toLocaleString('en-US', { maximumFractionDigits: 2 }) : c) + '</td>'; }).join('') + '</tr>'; }).join('');
@@ -3811,9 +3811,10 @@ function renderWallSheet(){
   }
   // Strictly ZERO FiledAwayCo branding/logo/email on printable wall chart (CLAUDE.md:14!)
   document.getElementById("milestonePrintSheet").innerHTML =
+    '<div class="wall-frame">' +
     '<h1>My Banked Milestone Chart — <span class="h-num">' + fmt$(wallTgt) + '</span></h1>' +
     '<p class="num" style="margin:0 0 8px">Each box = <b>' + fmt$(step) + '</b> (5%). Shade each box as your banked savings crosses the mark.</p>' +
-    '<div class="wall-grid">' + boxes + '</div>';
+    '<div class="wall-grid">' + boxes + '</div></div>';
 }
 
 function syncInputs(){
@@ -7342,15 +7343,16 @@ function buildPaceSvg(p){
     return '<text x="'+x+'" y="144" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="11" fill="#1A1814">'+esc(lbl)+'</text>';
   }).join('');
   return '<svg class="ar-pace-svg" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(p.title)+'">' +
-    '<line x1="42" y1="18" x2="42" y2="126" stroke="#16233F" stroke-width="1.5"/>' +
-    '<line x1="42" y1="126" x2="346" y2="126" stroke="#16233F" stroke-width="1.5"/>' +
-    '<line x1="42" y1="72" x2="346" y2="72" stroke="#CFC8B4" stroke-width="1" stroke-dasharray="3,3"/>' +
-    '<text x="38" y="23" text-anchor="end" font-family="Verdana,Arial,sans-serif" font-size="11" font-weight="700" fill="#16233F">'+esc(p.yTop)+'</text>' +
-    '<text x="38" y="128" text-anchor="end" font-family="Verdana,Arial,sans-serif" font-size="11" font-weight="700" fill="#16233F">'+esc(p.yBot)+'</text>' +
-    '<polyline fill="none" stroke="#4A463E" stroke-width="2" stroke-dasharray="6,4" points="'+tStr+'"/>' +
-    '<polyline fill="none" stroke="'+(CFG.spot || '#16233F')+'" stroke-width="3" points="'+aStr+'"/>' +
-    '<rect x="'+(p.todayX-5)+'" y="'+(p.todayY-5)+'" width="10" height="10" fill="#E79A28" stroke="#16233F" stroke-width="2"/>' +
-    '<text x="'+(p.todayX+9)+'" y="'+(p.todayY+4)+'" font-family="Verdana,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#141210">'+esc(p.todayLbl)+'</text>' +
+    '<line x1="46" y1="18" x2="46" y2="126" stroke="#4E1525" stroke-width="1.5"/>' +
+    '<line x1="46" y1="126" x2="346" y2="126" stroke="#4E1525" stroke-width="1.5"/>' +
+    '<line x1="46" y1="72" x2="346" y2="72" stroke="#D6C7BC" stroke-width="1" stroke-dasharray="3,3"/>' +
+    '<text x="41" y="23" text-anchor="end" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#4E1525">'+esc(p.yTop)+'</text>' +
+    '<text x="41" y="128" text-anchor="end" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#4E1525">'+esc(p.yBot)+'</text>' +
+    '<polyline fill="none" stroke="#8A5F2E" stroke-width="2" stroke-dasharray="6,4" points="'+tStr+'"/>' +
+    '<polyline fill="none" stroke="#4E1525" stroke-width="3" points="'+aStr+'"/>' +
+    '<rect x="'+(p.todayX-5)+'" y="'+(p.todayY-5)+'" width="10" height="10" fill="#E2BE8C" stroke="#4E1525" stroke-width="2"/>' +
+    '<rect x="'+(p.todayX-26)+'" y="'+(p.todayY-27)+'" width="54" height="17" fill="#FFFDF9" stroke="#B08135" stroke-width="1"/>' +
+    '<text x="'+(p.todayX+1)+'" y="'+(p.todayY-15)+'" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#4E1525">'+esc(p.todayLbl)+'</text>' +
     xs + '</svg>';
 }
 
@@ -12547,6 +12549,1254 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta button[data-k
 }
 html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not([data-kind="imp"]) {
   grid-column: 1 / -1 !important;
+}
+</style>
+
+<style id="fa70-100k-passbook-design">
+/* ==========================================================================
+   DESIGN WAVE A (4 of 4): First $100K Banked Planner — Burgundy Passbook System
+   DESIGN.md §10 presentation pass. Quiet pride: cloth-bound bank book,
+   oxblood burgundy (#4E1525), antique gilt/brass (#7A4B0E / #B08135 / #E2BE8C),
+   archival cotton paper (#FFFDF9 / #F5EFE7). Zero behaviour, data, or copy changes.
+   Figma header geometry (fa58-header-standard-css) preserved to the pixel.
+   ========================================================================== */
+:root {
+  /* Neutral warm cotton-rag passbook ramp */
+  --pb-canvas: #F5EFE7;
+  --pb-sheet: #FFFDF9;
+  --pb-inset: #F7F1EA;
+  --pb-inset-deep: #EFE6DC;
+  --pb-rule: #D6C7BC;
+  --pb-hair: #E8DDD3;
+  --pb-ink: #22161A;
+  --pb-muted: #5C4950;
+
+  /* Signature Burgundy Bookcloth ramp (anchor #4E1525) */
+  --pb-burg-950: #360D19;
+  --pb-burg-900: #4E1525;
+  --pb-burg-700: #6F2237;
+  --pb-burg-200: #DFC5CC;
+  --pb-burg-100: #F4E7EA;
+  --pb-burg-50: #FAF2F4;
+
+  /* Secondary Antique Brass & Gold-Leaf Foil ramp */
+  --pb-brass-ink: #7A4B0E;
+  --pb-brass-rule: #B08135;
+  --pb-gilt: #E2BE8C;
+  --pb-gilt-bright: #F3D5A5;
+  --pb-brass-wash: #FBF3E2;
+  --pb-brass-border: #D5BD8E;
+
+  /* Semantic & write-in roles */
+  --pb-input-bg: #FDF5DF;
+  --pb-input-border: #C4A86B;
+  --pb-good-ink: #17543B;
+  --pb-good-bg: #E7F3EC;
+  --pb-good-border: #9CC7B1;
+  --pb-warn-ink: #72440A;
+  --pb-warn-bg: #FBF1DA;
+  --pb-warn-border: #D6BA82;
+  --pb-alert-ink: #9E2A1C;
+  --pb-alert-bg: #FCECE8;
+  --pb-alert-border: #DCA398;
+
+  /* Re-bind legacy & Arrival variables to the Burgundy Passbook system */
+  --ar-niche-spot: #4E1525;
+  --ar-paper: var(--pb-canvas);
+  --ar-sheet: var(--pb-sheet);
+  --ar-ink: var(--pb-ink);
+  --ar-ink-strong: var(--pb-ink);
+  --ar-muted: var(--pb-muted);
+  --ar-hairline: var(--pb-rule);
+  --ar-hairline-soft: var(--pb-hair);
+  --ar-navy: var(--pb-burg-900);
+  --ar-navy-soft: var(--pb-burg-700);
+  --ar-gold: var(--pb-brass-ink);
+  --ar-amber-wash: var(--pb-input-bg);
+  --ar-auto-fill: var(--pb-inset);
+  --ar-auto-phone: var(--pb-inset);
+  --ar-auto-line: #9D8B82;
+  --ar-auto-ink: var(--pb-muted);
+
+  --pb-cream: var(--pb-canvas);
+  --pb-paper: var(--pb-sheet);
+  --pb-forest: var(--pb-burg-900);
+  --pb-gold: var(--pb-brass-ink);
+  --pb-foil: var(--pb-gilt);
+  --pb-rust: var(--pb-alert-ink);
+  --pb-rustbg: var(--pb-alert-bg);
+
+  --brand: var(--pb-burg-900);
+  --accent: var(--pb-burg-900);
+  --paper: var(--pb-inset);
+  --card: var(--pb-sheet);
+  --cream: var(--pb-inset-deep);
+  --ink: var(--pb-ink);
+  --muted: var(--pb-muted);
+  --line: var(--pb-rule);
+  --hairline: var(--pb-hair);
+  --input-bg: var(--pb-input-bg);
+  --input-border: var(--pb-input-border);
+  --input-ink: var(--pb-ink);
+  --auto-bg: var(--pb-inset);
+  --auto-ink: var(--pb-ink);
+  --good-ink: var(--pb-good-ink);
+  --good-bg: var(--pb-good-bg);
+  --warn-ink: var(--pb-warn-ink);
+  --warn-bg: var(--pb-warn-bg);
+  --alert-ink: var(--pb-alert-ink);
+  --alert-bg: var(--pb-alert-bg);
+
+  --th-bg: var(--pb-canvas);
+  --th-surface: var(--pb-sheet);
+  --th-ink: var(--pb-ink);
+  --th-muted: var(--pb-muted);
+  --th-primary: var(--pb-burg-900);
+  --th-c1: #4E1525;
+  --th-c2: #7A3B4E;
+  --th-c3: #9A6A00;
+  --fa4-acc: #4E1525;
+  --fa4-acc2: #7A3B4E;
+  --fa4-acc3: #9A6A00;
+  --faa-navy: var(--pb-burg-900);
+  --faa-green: var(--pb-burg-900);
+  --faa-paper: var(--pb-canvas);
+  --faa-slate: var(--pb-muted);
+  --faa-line: var(--pb-rule);
+  --dp-acc: #4E1525;
+  --dp-wash: #F5EFE7;
+  --dp-tint: #F4E7EA;
+  --fa58-tab-accent: #4E1525;
+  /* Double bookbinding rule (gilt hairline + deep burgundy spine) inside locked 64/70px header */
+  --fa46-motif-shadow: inset 0 -1px 0 #E2BE8C, inset 0 -3px 0 #4E1525;
+}
+
+/* Browser surfaces crafted to match the passbook */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 {
+  background-color: var(--pb-canvas) !important;
+  color: var(--pb-ink) !important;
+  accent-color: var(--pb-burg-900) !important;
+  caret-color: var(--pb-burg-900);
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body {
+  background-color: var(--pb-canvas) !important;
+  color: var(--pb-ink) !important;
+  overflow-x: clip !important;
+}
+::selection {
+  background: #4E1525 !important;
+  color: #FFFDF9 !important;
+}
+
+/* ---------- 1. HEADER & TAB STRIP (pixel-locked geometry, deepened passbook finish) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > .fa31-brand {
+  background: var(--pb-sheet) !important;
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-brand h1 {
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-brand small {
+  color: var(--pb-muted) !important;
+}
+/* Primary header action (+ Add / Add a deposit) in signature oxblood burgundy with crisp gilt focus */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-brand > button.fa31-add {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-burg-950) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-brand > button.fa31-add:hover {
+    background: var(--pb-burg-950) !important;
+    border-color: var(--pb-brass-rule) !important;
+  }
+}
+
+/* Clean passbook tab bar: replace chunky pixelated stairs behind text with refined archival sheet + hairline */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav {
+  background: var(--pb-sheet) !important;
+  background-image: none !important;
+  border-bottom: 1.5px solid var(--pb-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav button:not([hidden]):not(.fa43-hide):not(.fa46-hide-mob) {
+  color: #4D3A40 !important;
+  background: transparent !important;
+  border-right-color: var(--pb-hair) !important;
+  transition: background-color 140ms ease-out, color 140ms ease-out !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav button:not([hidden]):not([aria-current="page"]):hover {
+    background: var(--pb-burg-50) !important;
+    color: var(--pb-burg-900) !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav button:not([hidden]):is([aria-current="page"], [aria-selected="true"], .on, .active) {
+  background: var(--pb-burg-100) !important;
+  color: var(--pb-burg-900) !important;
+  font-weight: 700 !important;
+  border-bottom: 3px solid var(--pb-burg-900) !important;
+}
+/* Swipe cue on narrow phone: burgundy pill on archival sheet fade */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue {
+    background: linear-gradient(90deg, rgba(255,253,249,0) 0%, rgba(255,253,249,0.92) 38%, #FFFDF9 72%, #FFFDF9 100%) !important;
+    color: var(--pb-burg-900) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa .fa31-top > nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue .fa47-cue-pill {
+    background: var(--pb-burg-900) !important;
+    color: var(--pb-sheet) !important;
+    box-shadow: none !important;
+    border-radius: 999px !important;
+  }
+}
+
+/* ---------- 2. SAMPLE / IMPORT STRIP (passbook bookmark ribbon, fixed button widths intact) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap {
+  background: var(--pb-brass-wash) !important;
+  border: 1px solid var(--pb-brass-border) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  color: var(--pb-ink) !important;
+  padding: 10px 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap.is-real {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  padding: 10px 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > .faa-samp,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > .faa-samp *,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > #fa42Contract {
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > .faa-samp b {
+  color: var(--pb-burg-900) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap > #fa42Contract {
+  color: var(--pb-muted) !important;
+  padding-top: 2px !important;
+  border-top: 1px solid rgba(176, 129, 53, 0.28) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38SampleBtn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38ImportBtn {
+  background: var(--pb-sheet) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+  font-weight: 700 !important;
+  transition: background-color 140ms ease-out, color 140ms ease-out !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38ImportBtn {
+  border-color: var(--pb-brass-rule) !important;
+  color: var(--pb-ink) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38SampleBtn:hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38ImportBtn:hover {
+    background: var(--pb-burg-50) !important;
+    border-color: var(--pb-burg-900) !important;
+    color: var(--pb-burg-900) !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa38SampleBtn.is-back {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border-color: var(--pb-burg-950) !important;
+}
+/* Compact sample banner on workspace sub-tabs (Deposits / Goals / What-if / Charts / Runway / Print) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home) body #sampleBanner:not([hidden]) {
+  background: var(--pb-brass-wash) !important;
+  color: var(--pb-ink) !important;
+  border: 1px solid var(--pb-brass-border) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  padding: 8px 12px !important;
+  margin-bottom: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home) body #sampleBanner:not([hidden]) * {
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home) body #sampleBanner:not([hidden]) button {
+  background: var(--pb-sheet) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- 3. PASSBOOK COVER MAST (#arObjHero) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook {
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+  border-left: 0 !important;
+  margin: 0 0 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-art {
+  background: linear-gradient(180deg, #561729 0%, #4E1525 55%, #3C0F1C 100%) !important;
+  border-right: 3px solid var(--pb-gilt) !important;
+  padding: 8px 6px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-body {
+  padding: 10px 14px !important;
+  gap: 3px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-kicker {
+  color: var(--pb-burg-900) !important;
+  letter-spacing: 0.12em !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-val {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-pill {
+  background: var(--pb-brass-wash) !important;
+  border: 1.5px solid var(--pb-brass-rule) !important;
+  color: var(--pb-brass-ink) !important;
+  padding: 2px 8px !important;
+  letter-spacing: 0.04em !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-sub {
+  color: var(--pb-muted) !important;
+  border-top: 1px dashed var(--pb-rule) !important;
+  padding-top: 5px !important;
+  margin-top: 3px !important;
+}
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook {
+    margin: 0 0 8px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero.ar-obj-passbook .ar-obj-art {
+    width: 88px !important;
+  }
+}
+
+/* ---------- 4. THE OPEN PASSBOOK FOLIO (.faa-hero.fa31-page) + APP58 NIT FIX ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page {
+  background-color: var(--pb-sheet) !important;
+  /* Whisper-quiet authentic bank-book ledger ruling lines */
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 29px,
+    rgba(138, 95, 46, 0.065) 29px 30px
+  ) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  border-top: 4px solid var(--pb-burg-900) !important;
+  border-left: 5px solid var(--pb-burg-900) !important;
+  color: var(--pb-ink) !important;
+  /* Generous left gutter clear of stitched thread on BOTH 390px phone and desktop */
+  padding: 16px 14px 0 26px !important;
+  margin-top: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+/* Vertical bookbinding thread stitch — sits cleanly in the gutter with 14px+ air before BANKED SO FAR */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 10px !important;
+  right: auto !important;
+  top: 12px !important;
+  bottom: 54px !important;
+  width: 0 !important;
+  height: auto !important;
+  border: 0 !important;
+  border-left: 1.5px dashed #C7AC87 !important;
+  background: none !important;
+  opacity: 1 !important;
+  pointer-events: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-blank {
+  padding: 18px 16px 20px 26px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-blank::before {
+  bottom: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-blank .fa31-pgno {
+  color: var(--pb-brass-ink) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-style: italic !important;
+  right: 14px !important;
+  top: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-tinted {
+  background-color: #FDF5F0 !important;
+  border-color: var(--pb-alert-border) !important;
+  border-top-color: var(--pb-alert-ink) !important;
+  border-left-color: var(--pb-alert-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .fa31-pghd {
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+  border-bottom: 1px solid var(--pb-brass-border) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .k {
+  color: var(--pb-burg-900) !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .fa31-when {
+  color: var(--pb-muted) !important;
+}
+/* Hero balance figure: deep oxblood burgundy with antique-brass double ledger underline (replaces stray green!) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .big {
+  color: var(--pb-burg-900) !important;
+  border-bottom: 3px double var(--pb-brass-rule) !important;
+  display: inline-block !important;
+  padding-bottom: 3px !important;
+  margin-bottom: 8px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-blank .big {
+  border-bottom: 2px solid var(--pb-brass-border) !important;
+  padding-bottom: 6px !important;
+  margin-bottom: 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-fig {
+  gap: 8px 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ring .pc {
+  fill: #4E1525 !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ring .pl {
+  fill: #5C4950 !important;
+}
+/* Leader lines (This week / This month / Still to go) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-lines {
+  margin-top: 12px !important;
+  padding-top: 4px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-lines .ln {
+  padding: 5px 0 !important;
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-lines .ln i {
+  border-bottom: 1.5px dotted var(--pb-brass-border) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-lines .ln b {
+  color: var(--pb-burg-900) !important;
+}
+/* Two paces block inside open folio */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces {
+  margin-top: 12px !important;
+  padding-top: 10px !important;
+  border-top: 2px solid var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .hd {
+  color: var(--pb-burg-900) !important;
+  letter-spacing: 0.1em !important;
+  margin-bottom: 8px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .two {
+  gap: 8px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .pace {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-top: 2px solid var(--pb-brass-rule) !important;
+  padding: 9px 11px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .k {
+  color: var(--pb-brass-ink) !important;
+  letter-spacing: 0.06em !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .v {
+  color: var(--pb-burg-900) !important;
+  margin: 2px 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .v small {
+  color: var(--pb-muted) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .d {
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-paces .n,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ch-note {
+  color: var(--pb-muted) !important;
+}
+
+/* ---------- 5. THE 20-RUNG MILESTONE LADDER ON HOME ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladw {
+  padding-left: 8px !important;
+  border-left: 1px solid var(--pb-hair) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladh {
+  color: var(--pb-burg-900) !important;
+  letter-spacing: 0.09em !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladh span {
+  color: var(--pb-brass-ink) !important;
+  font-weight: 700 !important;
+  margin-top: 2px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .bar {
+  border-left: 3px solid var(--pb-burg-900) !important;
+  border-right: 3px solid var(--pb-burg-900) !important;
+  background: rgba(244, 231, 234, 0.35) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .bar i {
+  height: 2px !important;
+  background: #D8C9BC !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .major .bar i {
+  height: 3px !important;
+  background: #BEA79A !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-done .bar {
+  background: var(--pb-burg-100) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-done .bar i {
+  height: 6px !important;
+  background: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-next .bar {
+  background: var(--pb-brass-wash) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-next .bar i {
+  height: 6px !important;
+  background: var(--pb-brass-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .amt {
+  color: var(--pb-muted) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .amt em,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-done .amt,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .st.done {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .is-next .amt,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .st.next {
+  color: var(--pb-brass-ink) !important;
+}
+/* Remove stray heavy navy card border from .fa31-ladc and turn it into a refined stamped milestone line */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladc {
+  background: var(--pb-burg-100) !important;
+  border: 1px solid var(--pb-burg-200) !important;
+  border-top: 1px solid var(--pb-burg-200) !important;
+  border-left: 3px solid var(--pb-burg-900) !important;
+  color: var(--pb-burg-900) !important;
+  padding: 6px 8px !important;
+  margin-top: 8px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+/* Open passbook footer action bar (flush with folio padding) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .more {
+  width: calc(100% + 40px) !important;
+  margin: 14px -14px 0 -26px !important;
+  min-height: 46px !important;
+  background: var(--pb-inset) !important;
+  border-top: 1.5px solid var(--pb-rule) !important;
+  color: var(--pb-burg-900) !important;
+  font-weight: 700 !important;
+  transition: background-color 140ms ease-out !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .more:hover {
+    background: var(--pb-burg-100) !important;
+  }
+}
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-cols {
+    grid-template-columns: minmax(0, 1fr) 110px !important;
+    gap: 8px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladw {
+    padding-left: 6px !important;
+    padding-right: 2px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladder .amt {
+    font-size: 10.5px !important;
+  }
+}
+@media (min-width: 960px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page {
+    padding: 20px 22px 0 34px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page::before {
+    left: 13px !important;
+    top: 14px !important;
+    bottom: 58px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page.is-blank {
+    padding: 22px 24px 24px 34px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .more {
+    width: calc(100% + 56px) !important;
+    margin: 16px -22px 0 -34px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-cols {
+    grid-template-columns: minmax(0, 1fr) 236px !important;
+    gap: 20px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-ladw {
+    padding-left: 14px !important;
+  }
+}
+
+/* Home primary CTA + Quick-add + Side Slips */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-cta .faa-btn {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-burg-950) !important;
+  font-weight: 700 !important;
+  min-height: 48px !important;
+  transition: background-color 140ms ease-out !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-cta .faa-btn:hover {
+    background: var(--pb-burg-950) !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa11-qa {
+  border-bottom: 2px solid var(--pb-burg-900) !important;
+  color: var(--pb-muted) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa11-qa > span[aria-hidden]::before {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20How {
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  border-top: 3px solid var(--pb-burg-900) !important;
+  color: var(--pb-ink) !important;
+  padding: 15px 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20How > h2 {
+  color: var(--pb-burg-900) !important;
+  border-bottom: 1px solid var(--pb-hair) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb {
+  border: 1px solid var(--pb-rule) !important;
+  border-top: 2.5px solid var(--pb-burg-900) !important;
+  background: var(--pb-sheet) !important;
+  padding: 4px 8px 6px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb li.hd {
+  background: var(--pb-inset) !important;
+  color: var(--pb-burg-900) !important;
+  border-bottom: 2px solid var(--pb-brass-rule) !important;
+  padding: 6px 4px !important;
+  margin: -4px -8px 2px -8px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb li:not(.hd):nth-child(odd) {
+  background: rgba(247, 241, 234, 0.55) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb .am {
+  color: var(--pb-good-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb .am.neg {
+  color: var(--pb-alert-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa31-pb .bl {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card .faa-btn.ghost,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card .faa-btn.sec {
+  background: var(--pb-sheet) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+  min-height: 46px !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card .faa-btn.ghost:hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card .faa-btn.sec:hover {
+    background: var(--pb-burg-50) !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa11Wi output,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa11Wi b {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-trust,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-strip {
+  color: var(--pb-muted) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-trust button,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-trust a {
+  color: var(--pb-burg-900) !important;
+}
+/* Backup tip card in empty state */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-card .faa-btn:not(.sec):not(.ghost) {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-burg-950) !important;
+}
+
+/* ---------- 6. BELOW-FOLD PATTERN DECK (#arPatDeck — Burgundy & Antique Gilt) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pat-card {
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  border-top: 3.5px solid var(--pb-burg-900) !important;
+  color: var(--pb-ink) !important;
+  padding: 15px 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pat-card.ar-spot-accent {
+  border-left: 5px solid var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pat-head {
+  border-bottom: 1px solid var(--pb-brass-border) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pat-kicker {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pat-title {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-status-chip.is-ok {
+  background: var(--pb-burg-100) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+}
+/* Verdict band: deep oxblood burgundy with gold-leaf label and gilt pill */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-verdict-row {
+  background: linear-gradient(90deg, #4E1525 0%, #3E101D 100%) !important;
+  border-bottom: 2px solid var(--pb-gilt) !important;
+  color: var(--pb-sheet) !important;
+  padding: 12px 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-verdict-row .ar-vlbl {
+  color: var(--pb-gilt-bright) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-verdict-row .ar-vbig {
+  color: var(--pb-sheet) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-verdict-row .ar-vchip {
+  background: var(--pb-gilt) !important;
+  color: var(--pb-ink) !important;
+  border: 1px solid var(--pb-gilt-bright) !important;
+}
+/* Constrain pace SVG so it stays razor-sharp instead of blowing up to 500px tall on 1366px desktop */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-pace-svg {
+  display: block !important;
+  width: 100% !important;
+  max-width: 580px !important;
+  max-height: 230px !important;
+  background: var(--pb-inset) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  padding: 4px !important;
+}
+/* Stamped passbook history cells */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-hist-grid {
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)) !important;
+  gap: 8px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-hist-cell {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  padding: 9px 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-hist-cell .ar-hc-k {
+  color: var(--pb-muted) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-hist-cell .ar-hc-v {
+  color: var(--pb-burg-900) !important;
+  font-size: 15px !important;
+  margin-top: 3px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-hist-cell .ar-hc-st {
+  background: var(--pb-burg-100) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1px solid var(--pb-burg-200) !important;
+  padding: 2px 6px !important;
+  margin-top: 5px !important;
+}
+/* Start Here checklist + legend */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-legend {
+  border-top: 1px solid var(--pb-brass-border) !important;
+  border-bottom: 1px solid var(--pb-brass-border) !important;
+  background: var(--pb-inset) !important;
+  padding: 8px 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-swatch.is-type {
+  background: var(--pb-input-bg) !important;
+  border: 1.5px solid var(--pb-input-border) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-start-list li {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  padding: 9px 11px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck .ar-start-list input[type="checkbox"] {
+  accent-color: var(--pb-burg-900) !important;
+}
+
+/* ---------- 7. WORKSPACE TABS: CARDS, BUTTONS, INPUTS, TABLES ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell h1 {
+  color: var(--pb-burg-900) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .card {
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  border-top: 3.5px solid var(--pb-burg-900) !important;
+  box-shadow: inset 0 2px 0 var(--pb-gilt) !important;
+  padding: 18px 18px !important;
+  margin-bottom: 16px !important;
+}
+@media (max-width: 520px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .card {
+    padding: 15px 14px !important;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .card > h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .card h2 {
+  color: var(--pb-burg-900) !important;
+  border-bottom-color: var(--pb-brass-border) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .card h3 {
+  color: var(--pb-burg-900) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+/* Clean cream write-in fields (warm antique-brass border, crisp burgundy focus — replaces harsh dashed black) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .inp-wrap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20Q,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .gp-paste textarea {
+  background: var(--pb-input-bg) !important;
+  border: 1.5px solid var(--pb-input-border) !important;
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .inp-wrap:focus-within,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20Q:focus,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .gp-paste textarea:focus {
+  border-color: var(--pb-burg-900) !important;
+  outline: 2px solid rgba(78, 21, 37, 0.2) !important;
+  outline-offset: 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .field .l {
+  color: var(--pb-burg-900) !important;
+}
+/* Buttons & chips across workspace */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .btn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dep-kind-btn[aria-pressed="true"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chip-btn[aria-pressed="true"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .fa6-vt button[aria-selected="true"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .switch-btn[aria-checked="true"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-tbl tr.dl-sel .dl-rowbtn {
+  background: var(--pb-burg-900) !important;
+  border-color: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dep-kind-btn.wdr[aria-pressed="true"] {
+  background: var(--pb-alert-ink) !important;
+  border-color: var(--pb-alert-ink) !important;
+  color: var(--pb-sheet) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .btn.sec,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chip-btn:not([aria-pressed="true"]),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .fa6-vt button:not([aria-selected="true"]),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dep-kind-btn:not([aria-pressed="true"]),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .icon-btn,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-rowbtn {
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .btn.sec {
+  border-color: var(--pb-burg-900) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .btn:not(.sec):hover {
+    background: var(--pb-burg-950) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .btn.sec:hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chip-btn:not([aria-pressed="true"]):hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .fa6-vt button:not([aria-selected="true"]):hover,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .icon-btn:not(:disabled):hover {
+    background: var(--pb-burg-50) !important;
+    border-color: var(--pb-burg-900) !important;
+  }
+}
+
+/* ---------- 8. SAVINGS-LADDER SCREEN (GOALS TAB — 20 GILDED MILESTONE STAMPS + SINKING FUNDS) ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell #nextBoxTag {
+  background: var(--pb-brass-wash) !important;
+  color: var(--pb-brass-ink) !important;
+  border: 1.5px solid var(--pb-brass-rule) !important;
+  padding: 4px 10px !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mboxes {
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox {
+  height: 50px !important;
+  background: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-rule) !important;
+  position: relative !important;
+}
+/* In-progress box: rich soft claret rising fill + antique-brass bottom ledger bar (zero line across text) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox:has(.mbox-fill) {
+  border-color: var(--pb-brass-rule) !important;
+  border-bottom: 3px solid var(--pb-brass-rule) !important;
+  background: var(--pb-sheet) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox-fill {
+  background: #EBD6DC !important;
+  border-top: 0 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox-txt {
+  color: var(--pb-muted) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox:has(.mbox-fill) .mbox-txt {
+  color: var(--pb-burg-900) !important;
+  font-weight: 800 !important;
+}
+/* Reached milestone stamp: oxblood burgundy fill with recessed gold-leaf double frame */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox.full {
+  background: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-950) !important;
+  outline: 1px solid rgba(226, 190, 140, 0.58) !important;
+  outline-offset: -4px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .mbox.full .mbox-txt {
+  color: var(--pb-sheet) !important;
+  font-weight: 800 !important;
+}
+/* Savings goals summary & individual sinking-fund folio cards */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goals-sum > div {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 3px solid var(--pb-brass-rule) !important;
+  padding: 10px 12px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goals-sum > .goals-ring {
+  border-left: 4px solid var(--pb-burg-900) !important;
+  background: var(--pb-inset) !important;
+  padding: 12px 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goals-sum .v,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goals-ring .gr-txt b {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goal-card {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  padding: 14px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goal-name {
+  color: var(--pb-burg-900) !important;
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-size: 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .fa31-trio div {
+  background: var(--pb-sheet) !important;
+  border: 1px solid var(--pb-hair) !important;
+  padding: 8px 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .fa31-trio b {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goal-bar,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .auto-bar,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .src-bar-bg {
+  background: var(--pb-inset-deep) !important;
+  border: 1px solid var(--pb-hair) !important;
+  height: 10px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .goal-fill,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .auto-fill,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .src-bar-fill {
+  background: var(--pb-burg-900) !important;
+}
+
+/* ---------- 9. WHAT-IF, CHARTS, RUNWAY, DEPOSITS REFINEMENTS ---------- */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .brief-box {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 4px solid var(--pb-burg-900) !important;
+  padding: 14px 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-res {
+  background: var(--pb-burg-50) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+  border-left: 5px solid var(--pb-burg-900) !important;
+  padding: 14px 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-res .dl-main,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-res .dl-big {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-trio > div {
+  background: var(--pb-sheet) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-top: 2px solid var(--pb-brass-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-tbl thead th,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .wi-tbl thead th,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .yoy-tbl thead th {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border-bottom: 2px solid var(--pb-gilt) !important;
+  padding: 8px 6px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .dl-tbl tr.dl-sel td,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .wi-tbl tr.wi-hi td {
+  background: var(--pb-burg-100) !important;
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chart-axis-note {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 3px solid var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chart-stat {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-left: 3px solid var(--pb-brass-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .chart-stat .v {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l {
+  background: var(--pb-inset) !important;
+  border: 1px solid var(--pb-rule) !important;
+  border-top: 2.5px solid var(--pb-brass-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l .val {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main {
+  background: #F1F8F4 !important;
+  border: 2px solid var(--pb-good-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main .val {
+  color: var(--pb-good-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main.neutral {
+  background: var(--pb-inset) !important;
+  border-color: var(--pb-rule) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main.neutral .val {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main.deficit {
+  background: var(--pb-alert-bg) !important;
+  border-color: var(--pb-alert-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .kpi-l.main.deficit .val {
+  color: var(--pb-alert-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .row-card {
+  padding: 12px 6px !important;
+  border-bottom: 1px solid var(--pb-hair) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .row-card:nth-child(even) {
+  background: rgba(247, 241, 234, 0.5) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag {
+  background: var(--pb-inset-deep) !important;
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.good {
+  background: var(--pb-good-bg) !important;
+  color: var(--pb-good-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.warn {
+  background: var(--pb-warn-bg) !important;
+  color: var(--pb-warn-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.prio-high {
+  background: var(--pb-alert-bg) !important;
+  color: var(--pb-alert-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.prio-med {
+  background: var(--pb-brass-wash) !important;
+  color: var(--pb-brass-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.prio-low {
+  background: var(--pb-inset-deep) !important;
+  color: var(--pb-muted) !important;
+}
+
+/* Modals, Add Wizard, Import Modal, Help Sheet, Toasts */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-pan,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa2 .a2-pan,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa38ModalCard {
+  background: var(--pb-sheet) !important;
+  border: 2px solid var(--pb-burg-900) !important;
+  border-top: 5px solid var(--pb-burg-900) !important;
+  color: var(--pb-ink) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-pan h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa2 .a2-pan h2,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa38ModalCard h2 {
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa26-x,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa38-close-x {
+  background: var(--pb-sheet) !important;
+  color: var(--pb-burg-900) !important;
+  border: 1.5px solid var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa38-btn-pri,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa38-file-lbl,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa2 .a2-pan .a2-btn:not(.sec):not(.ghost) {
+  background: var(--pb-burg-900) !important;
+  border-color: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa38-btn-sec,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa2 .a2-pan .a2-btn.sec {
+  background: var(--pb-sheet) !important;
+  border-color: var(--pb-burg-900) !important;
+  color: var(--pb-burg-900) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .toast,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .faux-toast,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-toast {
+  background: var(--pb-burg-900) !important;
+  color: var(--pb-sheet) !important;
+  border: 1.5px solid var(--pb-gilt) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .toast button,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .faux-toast button {
+  background: var(--pb-gilt) !important;
+  color: var(--pb-ink) !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- 10. HEIRLOOM LOGO-FREE 1-PAGE MILESTONE WALL CHART (@media print) ---------- */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.55in;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body {
+    background: #FFFFFF !important;
+    color: #22161A !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  /* Strictly hide ALL app chrome, FiledAwayCo header/logo, tabs, sample banners, and buttons on the logo-free wall chart */
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa31-top,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa40StripWrap,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arPatDeck,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa31-up,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell-foot,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .topbar,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .tabbar,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .banner,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .pane,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .toast,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .no-print {
+    display: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell {
+    display: block !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    border: 0 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #milestonePrintSheet {
+    display: block !important;
+    background: #FFFFFF !important;
+  }
+  #milestonePrintSheet .wall-frame {
+    border: 2.5px solid #4E1525 !important;
+    outline: 1px solid #B08135 !important;
+    outline-offset: -7px !important;
+    padding: 28px 26px 26px !important;
+    background: #FFFDF9 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #milestonePrintSheet h1 {
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 25pt !important;
+    line-height: 1.15 !important;
+    color: #4E1525 !important;
+    text-align: center !important;
+    margin: 0 0 10px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 3px double #B08135 !important;
+  }
+  #milestonePrintSheet h1 .h-num {
+    font-family: Georgia, "Times New Roman", serif !important;
+    color: #4E1525 !important;
+  }
+  #milestonePrintSheet p {
+    font-family: Verdana, Geneva, Arial, sans-serif !important;
+    font-size: 10.5pt !important;
+    color: #5C4950 !important;
+    text-align: center !important;
+    margin: 0 0 22px !important;
+  }
+  #milestonePrintSheet p b {
+    color: #4E1525 !important;
+  }
+  #milestonePrintSheet .wall-grid {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 12px !important;
+    margin-top: 8px !important;
+  }
+  #milestonePrintSheet .wall-box {
+    border: 1.5px solid #4E1525 !important;
+    background: #FFFFFF !important;
+    padding: 22px 8px !important;
+    text-align: center !important;
+    position: relative !important;
+    min-height: 86px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #milestonePrintSheet .wall-box::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 0.75px solid #E2CEB8;
+    pointer-events: none;
+  }
+  #milestonePrintSheet .wall-box .num {
+    font-family: Verdana, Geneva, Arial, sans-serif !important;
+    font-size: 13pt !important;
+    font-weight: 700 !important;
+    color: #22161A !important;
+  }
+  #milestonePrintSheet .wall-box.done {
+    background: #F4E7EA !important;
+    border: 2px solid #4E1525 !important;
+    color: #4E1525 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #milestonePrintSheet .wall-box.done::before {
+    border-color: #B08135 !important;
+  }
+  #milestonePrintSheet .wall-box.done .num {
+    color: #4E1525 !important;
+  }
 }
 </style>
 
