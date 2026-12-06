@@ -5432,7 +5432,7 @@ FAA_P['first-100k-banked-planner'] = function(){ return {
   big: function(q){ return q.t('#outBanked'); },
   sub: function(q){ var nx = q.t('#nextBoxTag').replace(/^Next:\s*/, ''), m = q.t('#boxNote').match(/^(.+?) more fills/); /* v31: was a "$"-only match, so the line lost its second half under any other currency symbol */ return q.t('#outPct') + '.' + (nx && m ? ' Next milestone ' + nx + ': ' + m[1] + ' to go.' : ''); },
   stats: [['This week', function(q){ return q.t('#outWeek'); }], ['This month', function(q){ return q.t('#outMonth'); }], ['Still to go', function(q){ return q.t('#outLeft'); }]],
-  actions: [IMP('Import my savings account file', 'Bank CSV: only money coming in is offered'), WIZ('Log a deposit (2 questions)')],
+  actions: [IMP('Import my savings account file', 'Bank CSV: only money coming in is offered'), WIZ('Set goal & log a deposit (2 questions)')],
   more: [{ label: 'Burn rate and runway', tab: 'burn', icon: '⏳' }, { label: 'Print the milestone chart', tab: 'export', icon: '🖨' }],
   detailsGo: 'pace', moreLabel: 'See every deposit',
   wizard: { tab: 'pace', submit: '#depAmt', finish: 'Save and show my total', again: true, againLabel: 'Log another',
@@ -5648,7 +5648,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
-    '<p id="faAiDisclosure"><b>About this app:</b> Designed and built by FiledAwayCo with help from AI tools and checked by a person.</p>' +
+    '<p id="faAiDisclosure"><b>About this app:</b> This app was designed and built with help from AI tools and checked by a person.</p>' +
     '<div class="faa-list"><button type="button" class="faa-item" data-a="details" data-fa31="print"><span class="ic">☰</span><span>Print &amp; export<small>Wall chart, printable sheets, CSV, calendar reminder, currency</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See a sample savings plan<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
@@ -7231,13 +7231,15 @@ function paces(p, fmt, deps){
 function hero(a, isS, old){
   var A = api(); if (!A) return old;
   var p = A.pace(), list = attn(), tint = list.length > 0;
+  var trustHtml = '<p class="pb-trust-line" id="pbPageTrust"><svg class="pb-trust-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Stays private on this device \u00b7 No bank login \u00b7 Planning tool, not financial advice.</span></p>';
   if (a.empty && !isS) {
-    return '<div class="faa-hero fa31-page fa31-alert is-blank" data-faa="hero"><div class="fa31-pgno" aria-hidden="true">Page 1</div><div class="k" data-faa="kicker">Your passbook is empty</div><span class="big sm" data-faa="big">Your first line goes here</span><p class="sub" data-faa="sub">Log any deposit — 52-week, envelope, or irregular income — or import your savings account file. Your total, the ladder and your pace fill in from there. Nothing leaves this device.</p></div>';
+    return '<div class="faa-hero fa31-page fa31-alert is-blank" data-faa="hero"><div class="fa31-pgno" aria-hidden="true">Page 1</div><div class="k" data-faa="kicker">Your passbook is empty</div><span class="big sm" data-faa="big">Your first line goes here</span>' + trustHtml + '<p class="sub" data-faa="sub">Log any deposit \u2014 52-week, envelope, or irregular income \u2014 or import your savings account file. Your total, the ladder and your pace fill in from there. Nothing leaves this device.</p></div>';
   }
   var ao = A.asOf(), when = ao ? 'Figures as of ' + A.asOfLabel(ao) : '';
-  var stats = a.stats.map(function(x){ return '<div class="ln"><span>' + esc(x[0]) + '</span><i aria-hidden="true"></i><b>' + esc(x[1] || '–') + '</b></div>'; }).join('');
+  var stats = a.stats.map(function(x){ return '<div class="ln"><span>' + esc(x[0]) + '</span><i aria-hidden="true"></i><b>' + esc(x[1] || '\u2013') + '</b></div>'; }).join('');
   return '<div class="faa-hero fa31-page fa31-alert' + (tint ? ' is-tinted' : '') + '" data-faa="hero" data-attn="' + list.reduce(function(n, x){ return n + x.n; }, 0) + '">' +
     '<div class="fa31-pghd"><div class="k" data-faa="kicker">' + esc(a.k) + '</div>' + (when ? '<span class="fa31-when">' + esc(when) + '</span>' : '') + '</div>' +
+    trustHtml +
     (tint ? '<div class="fa31-look" role="status"><b>Needs a look (' + list.reduce(function(n, x){ return n + x.n; }, 0) + ')</b><ul>' + list.map(function(x){ return '<li>' + esc(x.text) + ' <button type="button" class="lk" data-a="details" data-fa31="' + esc(x.sec) + '">Open ' + esc(SEC[x.sec].title) + '</button></li>'; }).join('') + '</ul></div>' : '') +
     '<div class="fa31-cols"><div class="fa31-main">' +
       '<div class="fa31-fig">' + ring(p) + '<div class="fa31-num"><span class="big" data-faa="big">' + esc(a.big) + '</span>' + (a.sub ? '<p class="sub" data-faa="sub">' + esc(a.sub) + '</p>' : '') + '</div></div>' +
@@ -7301,8 +7303,8 @@ function boot(){
   border: 2px solid #16233F;
   background: #FFFDF7;
 }
-/* Ensure #fa20Q placeholders never overflow at 390px in Verdana, and SVG ring labels stay >= 11px */
-#fa20Q { font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; }
+/* Keep #fa20Q at 16px to prevent iOS auto-zoom, and SVG ring labels >= 11px */
+#fa20Q { font-size: 16px !important; padding-left: 10px !important; padding-right: 10px !important; }
 .fa31-ring svg text, svg text { min-height: 0; }
 .fa31-ring svg text { font-size: 11px !important; }
 .ar-pat-card {
@@ -7982,58 +7984,12 @@ function setT(id, val){
 }
 
 function mount(){
-  var host = null;
-  for (var i = 0; i < HOST_SELS.length; i++){
-    host = document.querySelector(HOST_SELS[i]);
-    if (host) break;
-  }
-  if (!host) return;
-  var box = document.getElementById('arObjHero');
-  if (!box){
-    box = document.createElement('section');
-    box.id = 'arObjHero';
-    box.className = 'ar-obj-hero ' + CLS;
-    box.setAttribute('aria-label', ARIA);
-    box.innerHTML =
-      '<div class="ar-obj-art" aria-hidden="true">' + ART_SVG + '</div>' +
-      '<div class="ar-obj-body">' +
-        '<span class="ar-obj-kicker" id="arObjKick">' + KICKER + '</span>' +
-        '<div class="ar-obj-main">' +
-          '<span class="ar-obj-val" id="arObjVal"></span>' +
-          '<span class="ar-obj-pill" id="arObjPill"></span>' +
-        '</div>' +
-        '<div class="ar-obj-sub" id="arObjSub"></div>' +
-      '</div>';
-    var ref = null;
-    for (var j = 0; j < BEFORE_SELS.length; j++){
-      ref = host.querySelector(BEFORE_SELS[j]);
-      if (ref && ref.parentNode === host) break;
-      ref = null;
-    }
-    if (ref) host.insertBefore(box, ref);
-    else if (host.firstChild) host.insertBefore(box, host.firstChild);
-    else host.appendChild(box);
-  }
-  sync();
+  /* app149 FIX-10(1): redundant #arObjHero retired so the real passbook + $10K/$5K ladder rungs sit above the 390x844 fold */
+  var old = document.getElementById('arObjHero');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
 }
 
-function sync(){ if (window.__fa34OwnsHero) return;
-  var d = readLive();
-  if (!d) return;
-  if (d.kicker) setT('arObjKick', d.kicker);
-  setT('arObjVal', d.val || '');
-  var p = document.getElementById('arObjPill');
-  if (p){
-    if (d.pill){
-      p.style.display = 'inline-flex';
-      if (p.textContent !== d.pill) p.textContent = d.pill;
-      if (p.classList.contains('is-attn') !== !!d.attn) p.classList.toggle('is-attn', !!d.attn);
-    } else {
-      p.style.display = 'none';
-    }
-  }
-  setT('arObjSub', d.sub || '');
-}
+function sync(){ return; }
 
 function boot(){
   mount();
@@ -12916,10 +12872,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
     padding: 0 8px 0 18px !important;
     background: linear-gradient(90deg, rgba(255,253,247,0) 0%, rgba(255,253,247,0.92) 38%, #FFFDF7 68%, #FFFDF7 100%) !important;
   }
-  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
-    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
-    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
-  ).fa58-can-scroll > .in,
+  /* app149 FIX-10(2): > .in is the actual horizontal scroller on phone, so keep flex:1/min-width:0 (never max-content) */
   html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
     #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
     .fa31-top > nav.faa-nav, #faa > nav.faa-nav
@@ -12980,7 +12933,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not(
 
   function findScroller(strip){
     var inn = strip.querySelector(':scope > .in');
-    if (inn && inn.scrollWidth > inn.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(inn).overflowX)) {
+    if (inn && /(auto|scroll)/.test(getComputedStyle(inn).overflowX)) {
       return inn;
     }
     return strip;
@@ -12989,11 +12942,14 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not(
   function syncStrip(strip){
     if (!isVisible(strip)) return;
     var sc = findScroller(strip);
+    var dockOuter = (sc !== strip);
+    var host = dockOuter ? strip : sc;
     var cs = getComputedStyle(sc);
     var isHoriz = cs.flexDirection !== 'column' && sc.clientHeight <= 80;
-    var cue = sc.querySelector(':scope > .fa47-swipe-cue');
+    var cue = host.querySelector(':scope > .fa47-swipe-cue') || sc.querySelector(':scope > .fa47-swipe-cue');
     var endSp = sc.querySelector(':scope > .fa58-scroll-end');
     if (!isHoriz || W.innerWidth >= 960) {
+      strip.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       if (cue) cue.style.display = 'none';
       if (endSp) endSp.style.display = 'none';
@@ -13001,6 +12957,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not(
     }
     var spW = (endSp && endSp.style.display !== 'none') ? (endSp.offsetWidth || 28) : 0;
     var baseOver = (sc.scrollWidth - spW) > (sc.clientWidth + 3);
+    strip.classList.toggle('fa58-can-scroll', baseOver);
     sc.classList.toggle('fa58-can-scroll', baseOver);
     if (baseOver) {
       if (!endSp) {
@@ -13017,6 +12974,8 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not(
     var over = sc.scrollWidth > sc.clientWidth + 3;
     var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 8);
     var moreL = over && (sc.scrollLeft > 4);
+    strip.classList.toggle('fa47-has-more-r', moreR);
+    strip.classList.toggle('fa47-has-more-l', moreL);
     sc.classList.toggle('fa47-has-more-r', moreR);
     sc.classList.toggle('fa47-has-more-l', moreL);
     if (moreR) {
@@ -13031,9 +12990,9 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-cta .faa-btn:not(
           try { sc.scrollBy({ left: 160, behavior: 'smooth' }); }
           catch(e){ sc.scrollLeft += 160; }
         });
-        sc.appendChild(cue);
+        host.appendChild(cue);
       } else {
-        if (sc.lastElementChild !== cue) sc.appendChild(cue);
+        if (cue.parentNode !== host || host.lastElementChild !== cue) host.appendChild(cue);
         cue.style.display = '';
       }
       if (!sc.__fa47Bound) {
@@ -14575,31 +14534,9 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa11-toast button {
     '</svg>';
 
   function enhancePassbookMast(){
+    /* app149 FIX-10(1): #arObjHero retired */
     var hero = D.getElementById('arObjHero');
-    if (!hero) return;
-    var art = hero.querySelector('.ar-obj-art');
-    if (art && !art.dataset.pbArtV2) {
-      art.innerHTML = PASSBOOK_SVG_V2;
-      art.dataset.pbArtV2 = '1';
-    }
-    var A = api();
-    var body = hero.querySelector('.ar-obj-body');
-    if (!A || !body) return;
-    var p = A.pace();
-    var meter = D.getElementById('pbObjMeter');
-    if (!meter) {
-      meter = D.createElement('div');
-      meter.id = 'pbObjMeter';
-      meter.className = 'pb-obj-meter';
-      meter.setAttribute('aria-hidden', 'true');
-      meter.innerHTML = '<i></i>';
-      body.appendChild(meter);
-    }
-    var step = p.step || 5000;
-    var doneRungs = Math.min(20, Math.floor((p.banked + 0.005) / step));
-    var inRung = doneRungs >= 20 ? 100 : Math.max(0, Math.min(100, ((p.banked - doneRungs * step) / step) * 100));
-    var fill = meter.firstElementChild;
-    if (fill) fill.style.width = inRung.toFixed(1) + '%';
+    if (hero && hero.parentNode) hero.parentNode.removeChild(hero);
   }
 
   /* 2. Warm open-book emblem inside Empty Passbook State */
@@ -14621,19 +14558,20 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa11-toast button {
       '<circle cx="31" cy="18" r="5.5" stroke="#4E1525" stroke-width="1.3" stroke-dasharray="2 1.5"/>' +
       '<path d="M29 18l1.5 1.5 3-3" stroke="#7D5112" stroke-width="1.4" stroke-linecap="square"/>' +
       '</svg>' +
-      '<div><strong>Ready for Page 1</strong><p>Use <em>Log a deposit</em> below or <em>Import CSV / file</em> above to stamp your opening balance. Everything stays private on this device.</p></div>';
+      '<div><strong>Ready for Page 1</strong><p>Use <em>Set goal &amp; log a deposit</em> below or <em>Import CSV / file</em> above to stamp your opening balance. Everything stays private on this device.</p></div>';
     blank.insertBefore(crest, sub);
   }
 
   /* 3. EXTRA 1: Passbook Keepsake Milestone Seals Strip (#pbStampShelf) */
   function sealSvg(pct, state){
-    var ring = state === 'done' ? '#4E1525' : (state === 'next' ? '#7D5112' : '#C7B6A4');
-    var fill = state === 'done' ? '#4E1525' : (state === 'next' ? '#FFFDF9' : '#FFFDF9');
-    var inner = state === 'done' ? '#E2BE8C' : (state === 'next' ? '#C7AF88' : '#DFD3C6');
-    var txt = state === 'done' ? '#F4D08B' : (state === 'next' ? '#4E1525' : '#7D6A70');
+    var ring = state === 'done' ? '#4E1525' : (state === 'next' ? '#7D5112' : '#A89484');
+    var fill = state === 'done' ? '#4E1525' : '#FFFDF9';
+    var inner = state === 'done' ? '#E2BE8C' : (state === 'next' ? '#C7AF88' : '#CFC0B0');
+    var txt = state === 'done' ? '#F4D08B' : (state === 'next' ? '#4E1525' : '#59454B');
+    var markFill = state === 'next' ? '#7D5112' : '#665057';
     var mark = state === 'done'
       ? '<path d="M21 37l3.2 3.2 6.8-6.8" stroke="#FFFDF9" stroke-width="2" fill="none" stroke-linecap="square"/>'
-      : '<text x="27" y="40" text-anchor="middle" font-family="Verdana,sans-serif" font-size="7.5" font-weight="700" fill="' + ring + '">' + (state === 'next' ? 'NEXT' : 'OPEN') + '</text>';
+      : '<text x="27" y="40" text-anchor="middle" font-family="Verdana,sans-serif" font-size="7.5" font-weight="700" fill="' + markFill + '">' + (state === 'next' ? 'NEXT' : 'OPEN') + '</text>';
     return '<svg viewBox="0 0 54 54" aria-hidden="true">' +
       '<circle cx="27" cy="27" r="24" fill="' + fill + '" stroke="' + ring + '" stroke-width="2"/>' +
       '<circle cx="27" cy="27" r="19.5" fill="none" stroke="' + inner + '" stroke-width="1" stroke-dasharray="2 2"/>' +
@@ -15100,5 +15038,171 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa11-toast button {
   W.FA_CSV_HELP.register("first-100k-banked-planner", {"id":"first-100k-banked-planner","storageKey":"first-100k-banked-planner","accent":"#4E1525","headColor":"#4E1525","radius":"0px","privacyBg":"#F8EEF0","firstLine":"A CSV is a simple spreadsheet file (rows and columns of plain text) that your bank or savings account exports — it's how saved deposits get into your passbook.","getFile":"Open your savings or bank account → Transactions → Export CSV (PayPal, Stripe, and Square CSVs also work) — pulling directly from your statement keeps every deposit date and dollar exact.","bringIn":["Choose your bank or savings CSV (or paste rows) — loads deposits without retyping each transfer.","Check Date, Description, and Amount — confirming Amount ensures only real savings deposits count toward $100K.","Review the preview total and tap Import — duplicates skip automatically and nothing saves until you confirm."],"checkLanded":"Compare the landed deposit count and total deposit dollars against your bank export — proving your passbook balance matches real savings before checking your pace to $100K.","staysHere":"Your file is read on this device only. Nothing is uploaded."});
 })();
 </script>
+<style id="fa149-charm-css">
+/* ==========================================================================
+   app149 FIX-10 Scoped Charm Fix (First $100K Banked Planner)
+   (1) Retire redundant #arObjHero + inline burgundy trust line in .fa31-page
+   (2) Unclipped phone tab bar (docked cue outside .in scroller + edge fade)
+   (3) Raise <16px inputs to 16px (prevents iOS Safari auto-zoom)
+   ========================================================================== */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #arObjHero {
+  display: none !important;
+}
+
+/* (1) Inline Passbook Burgundy trust strip inside .fa31-page */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .pb-trust-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 8px 0;
+  padding: 5px 8px;
+  background: var(--pb-claret-soft, #F5E9EC);
+  border: 1px solid var(--pb-claret-line, #D7BCC3);
+  border-left: 3px solid var(--pb-claret, #4E1525);
+  color: var(--pb-claret, #4E1525);
+  font-family: Verdana, Geneva, Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: normal;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .pb-trust-line .pb-trust-ico {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--pb-claret, #4E1525);
+}
+@media (min-width: 960px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .pb-trust-line {
+    align-items: center;
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-hero.fa31-page .pb-trust-line .pb-trust-ico {
+    margin-top: 0;
+  }
+}
+
+/* (2) Phone tab bar: .in is the horizontal scroller with alpha fade; .fa47-swipe-cue docks cleanly outside .in (0px text overlap) */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: clip !important;
+    overflow-y: hidden !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav::after,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav.more-r::after {
+    content: none !important;
+    display: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav > .in {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: 0 !important;
+    max-width: 100% !important;
+    height: 48px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 4px !important;
+    padding: 0 4px 0 8px !important;
+    scroll-padding-inline-end: 28px !important;
+    box-sizing: border-box !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav > .in::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav.fa47-has-more-r:not(.fa47-has-more-l) > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav.fa47-has-more-r:not(.fa47-has-more-l) > .in {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 28px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav.fa47-has-more-l:not(.fa47-has-more-r) > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav.fa47-has-more-l:not(.fa47-has-more-r) > .in {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav.fa47-has-more-l.fa47-has-more-r > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav.fa47-has-more-l.fa47-has-more-r > .in {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 28px), transparent 100%) !important;
+    mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 28px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa #fa31Side > nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    order: 2 !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--pb-paper, #FFFDF9) !important;
+    border-left: 1px solid var(--pb-hair, #EAE0D5) !important;
+    box-sizing: border-box !important;
+    z-index: 25 !important;
+  }
+}
+
+/* (3) Raise all inputs/selects/textareas to >= 16px so iOS Safari never auto-zooms */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20Q,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa11WiR,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #wiApyRange,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #f1tCard input,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .dep-filter-row select,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .fa38-imp-map select,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .gp-paste textarea,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="button"]):not([type="submit"]),
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body select,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body textarea {
+  font-size: 16px !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .faa-wz .fld input {
+  font-size: 26px !important;
+}
+/* Keep mobile Home grid symmetrically inset (12px/12px at 390px) with 16px #fa20Q input */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #fa20How .fa20-row #fa20Q {
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  min-width: 0 !important;
+}
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-grid > *,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-main,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa .fa4-side {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+</style>
 </body>
 </html>
