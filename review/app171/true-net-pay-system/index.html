@@ -828,6 +828,11 @@ main#tnpMain {
   color: var(--good-ink);
   border: 1px solid var(--good-bd);
 }
+.tnp-status-tag.unset {
+  background: var(--ar-paper);
+  color: var(--ar-muted);
+  border: 1px solid var(--ar-hairline);
+}
 .tnp-status-tag.watch {
   background: var(--warn-bg);
   color: var(--warn-ink);
@@ -2184,7 +2189,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
               <div class="tnp-form-grid two">
                 <div class="tnp-field span2">
                   <label for="vfName">Vehicle label</label>
-                  <input type="text" id="vfName" maxlength="50" placeholder="2016 Toyota Camry">
+                  <input type="text" id="vfName" maxlength="50" placeholder="Year, make &amp; model (e.g. 2018 Honda Civic)">
                 </div>
                 <div class="tnp-field">
                   <label for="vfStartOdo">Starting odometer (mi)</label>
@@ -2192,7 +2197,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
                 </div>
                 <div class="tnp-field">
                   <label for="vfValue">Vehicle market value ($)</label>
-                  <input type="number" id="vfValue" step="50" min="100" inputmode="decimal" required>
+                  <input type="number" id="vfValue" step="50" min="100" inputmode="decimal" placeholder="Enter current value" required>
                 </div>
                 <div class="tnp-field">
                   <label for="vfPct">Replace threshold (% of value)</label>
@@ -2833,9 +2838,9 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
   function blankConfig() {
     return {
       driverName: '',
-      vehicleName: 'My Vehicle',
+      vehicleName: '',
       startOdometer: 0,
-      vehicleValue: 6000,
+      vehicleValue: 0,
       replaceThresholdPct: 50,
       maintReservePerMile: 0.15,
       taxRatePct: 25,
@@ -2844,6 +2849,34 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       mileMode: 'irs',
       customRate: 0.70
     };
+  }
+
+  function configMatchesSampleVehicle(c) {
+    if (!c || typeof c !== 'object') return false;
+    var sc = CANON_SAMPLE.config;
+    return c.driverName === sc.driverName &&
+      c.vehicleName === sc.vehicleName &&
+      Math.round(Number(c.startOdometer) || 0) === sc.startOdometer &&
+      r2(Number(c.vehicleValue) || 0) === r2(sc.vehicleValue);
+  }
+
+  function hasBuyerVehicleConfig(c) {
+    if (!c || typeof c !== 'object' || configMatchesSampleVehicle(c)) return false;
+    return Boolean(
+      (c.vehicleName && String(c.vehicleName).trim()) ||
+      (c.driverName && String(c.driverName).trim()) ||
+      (Number(c.vehicleValue) || 0) > 0 ||
+      (Number(c.startOdometer) || 0) > 0
+    );
+  }
+
+  function resetUnsetVehicleConfig(cfg) {
+    var bc = blankConfig();
+    cfg.driverName = bc.driverName;
+    cfg.vehicleName = bc.vehicleName;
+    cfg.startOdometer = bc.startOdometer;
+    cfg.vehicleValue = bc.vehicleValue;
+    return cfg;
   }
 
   function blankUserData() {
@@ -2877,6 +2910,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       sampleActive: true,
       hasExitedSample: false,
       mixedMode: false,
+      ownVehicleSet: false,
       lastBackupAt: null,
       userData: blankUserData()
     };
@@ -2890,8 +2924,19 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     st.mixedMode = Boolean(raw.mixedMode);
     st.lastBackupAt = raw.lastBackupAt || null;
     var u = raw.userData && typeof raw.userData === 'object' ? raw.userData : blankUserData();
+    var cfg = Object.assign(blankConfig(), u.config || {});
+    if (typeof raw.ownVehicleSet === 'boolean') {
+      st.ownVehicleSet = raw.ownVehicleSet;
+    } else {
+      st.ownVehicleSet = hasBuyerVehicleConfig(cfg);
+    }
+    /* Never allow sample vehicle/driver residue to survive into own mode */
+    if (!st.sampleActive && (!st.ownVehicleSet || configMatchesSampleVehicle(cfg))) {
+      resetUnsetVehicleConfig(cfg);
+      st.ownVehicleSet = false;
+    }
     st.userData = {
-      config: Object.assign(blankConfig(), u.config || {}),
+      config: cfg,
       shifts: Array.isArray(u.shifts) ? u.shifts.map(function (s) { return Object.assign({ sample: false }, s); }) : [],
       repairs: Array.isArray(u.repairs) ? u.repairs.map(function (r) { return Object.assign({ sample: false }, r); }) : [],
       reserveTopups: Array.isArray(u.reserveTopups) ? u.reserveTopups.map(function (t) { return Object.assign({ sample: false }, t); }) : [],
@@ -2924,6 +2969,23 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
   function activeView() {
     if (state.sampleActive && !state.mixedMode) {
       return buildSampleData();
+    }
+    if (state.sampleActive && state.mixedMode && !state.ownVehicleSet) {
+      var uCfg = state.userData.config || blankConfig();
+      var mixedCfg = Object.assign(clone(CANON_SAMPLE.config), {
+        replaceThresholdPct: uCfg.replaceThresholdPct,
+        maintReservePerMile: uCfg.maintReservePerMile,
+        taxRatePct: uCfg.taxRatePct,
+        mileMode: uCfg.mileMode,
+        customRate: uCfg.customRate
+      });
+      return {
+        config: mixedCfg,
+        shifts: state.userData.shifts,
+        repairs: state.userData.repairs,
+        reserveTopups: state.userData.reserveTopups,
+        taxTransfers: state.userData.taxTransfers
+      };
     }
     return state.userData;
   }
@@ -3133,13 +3195,16 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
 
     if (choice === 'keep') {
       var smp = buildSampleData();
-      /* Merge existing own entries if any, plus sample flagged sample:true */
+      /* Merge existing own entries if any, plus sample flagged sample:true.
+         Keep userData.config free of sample vehicle/driver identity. */
       var ownShifts = state.userData.shifts.filter(function (x) { return x.sample !== true; });
       var ownRepairs = state.userData.repairs.filter(function (x) { return x.sample !== true; });
       var ownTopups = state.userData.reserveTopups.filter(function (x) { return x.sample !== true; });
       var ownTax = state.userData.taxTransfers.filter(function (x) { return x.sample !== true; });
+      var preservedCfg = clone(state.userData.config || blankConfig());
+      if (!state.ownVehicleSet) resetUnsetVehicleConfig(preservedCfg);
       state.userData = {
-        config: clone(smp.config),
+        config: preservedCfg,
         shifts: ownShifts.concat(smp.shifts),
         repairs: ownRepairs.concat(smp.repairs),
         reserveTopups: ownTopups.concat(smp.reserveTopups),
@@ -3148,7 +3213,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       state.sampleActive = true;
       state.mixedMode = true;
     } else {
-      /* Replace sample cleanly with buyer's own data */
+      /* Replace sample cleanly with buyer's own data and reset any unset vehicle config */
       var ownS = state.userData.shifts.filter(function (x) { return x.sample !== true; });
       var ownR = state.userData.repairs.filter(function (x) { return x.sample !== true; });
       var ownT = state.userData.reserveTopups.filter(function (x) { return x.sample !== true; });
@@ -3157,6 +3222,9 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       state.userData.repairs = ownR;
       state.userData.reserveTopups = ownT;
       state.userData.taxTransfers = ownX;
+      if (!state.ownVehicleSet) {
+        resetUnsetVehicleConfig(state.userData.config);
+      }
       state.sampleActive = false;
       state.mixedMode = false;
       state.hasExitedSample = true;
@@ -3208,6 +3276,9 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
         state.userData.reserveTopups = state.userData.reserveTopups.filter(function (x) { return x.sample !== true; });
         state.userData.taxTransfers = state.userData.taxTransfers.filter(function (x) { return x.sample !== true; });
         state.mixedMode = false;
+      }
+      if (!state.ownVehicleSet) {
+        resetUnsetVehicleConfig(state.userData.config);
       }
       state.sampleActive = false;
       state.hasExitedSample = true;
@@ -3270,6 +3341,15 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     switchTab('help');
     window.scrollTo(0, 0);
   });
+  document.getElementById('tnpMain').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-goto-vehicle]');
+    if (!btn) return;
+    switchTab('repairs');
+    var form = document.getElementById('vehicleForm');
+    if (form) form.scrollIntoView({ behavior: 'auto', block: 'start' });
+    var vf = document.getElementById('vfName');
+    if (vf) vf.focus();
+  });
 
   /* ---------- Odometer Drum HTML Builder ---------- */
   function odometerDrumHTML(odoNum) {
@@ -3289,21 +3369,24 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
 
   /* ---------- Threshold Block HTML Builder (Shared between Overview Cluster & Repairs Tab) ---------- */
   function thresholdBlockHTML(m, compact) {
-    var statusCls = m.thresholdCrossed ? 'crossed' : (m.thresholdWatch ? 'watch' : 'ok');
-    var statusTxt = m.thresholdCrossed
-      ? 'REPLACE SIGNAL · ' + m.repairShareOfValuePct.toFixed(1) + '%'
-      : (m.thresholdWatch
-          ? 'APPROACHING · ' + m.repairShareOfValuePct.toFixed(1) + '%'
-          : (m.cumulativeRepairs > 0 ? 'BELOW THRESHOLD · ' + m.repairShareOfValuePct.toFixed(1) + '%' : 'NO REPAIRS LOGGED'));
-    var resW = m.vehicleValue > 0 ? Math.min(100, (m.repairsFromReserve / m.vehicleValue) * 100) : 0;
-    var oopW = m.vehicleValue > 0 ? Math.min(100 - resW, (m.repairsOutOfPocket / m.vehicleValue) * 100) : 0;
+    var valueSet = m.vehicleValue > 0;
+    var statusCls = !valueSet ? 'unset' : (m.thresholdCrossed ? 'crossed' : (m.thresholdWatch ? 'watch' : 'ok'));
+    var statusTxt = !valueSet
+      ? 'VEHICLE NOT SET'
+      : (m.thresholdCrossed
+          ? 'REPLACE SIGNAL · ' + m.repairShareOfValuePct.toFixed(1) + '%'
+          : (m.thresholdWatch
+              ? 'APPROACHING · ' + m.repairShareOfValuePct.toFixed(1) + '%'
+              : (m.cumulativeRepairs > 0 ? 'BELOW THRESHOLD · ' + m.repairShareOfValuePct.toFixed(1) + '%' : 'NO REPAIRS LOGGED')));
+    var resW = valueSet ? Math.min(100, (m.repairsFromReserve / m.vehicleValue) * 100) : 0;
+    var oopW = valueSet ? Math.min(100 - resW, (m.repairsOutOfPocket / m.vehicleValue) * 100) : 0;
     var pinLeft = Math.min(98, Math.max(2, m.replaceThresholdPct));
 
-    var diffLine = m.thresholdCrossed
-      ? '<strong>Crossed by ' + fmtMoney(Math.abs(m.thresholdHeadroom)) + '</strong> above your ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ') signal.'
-      : (m.vehicleValue > 0
-          ? '<strong>' + fmtMoney(m.thresholdHeadroom) + ' below</strong> your ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ') Replace Signal.'
-          : 'Set your vehicle market value on the Repairs tab to activate the threshold ruler.');
+    var diffLine = !valueSet
+      ? 'Set your vehicle&rsquo;s value and starting odometer to activate your Repair / Replace Threshold.'
+      : (m.thresholdCrossed
+          ? '<strong>Crossed by ' + fmtMoney(Math.abs(m.thresholdHeadroom)) + '</strong> above your ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ') signal.'
+          : '<strong>' + fmtMoney(m.thresholdHeadroom) + ' below</strong> your ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ') Replace Signal.');
 
     var replaceBox = '';
     if (m.thresholdCrossed) {
@@ -3314,6 +3397,17 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
           '<p><strong>The decision in front of you:</strong> Cumulative repairs now exceed your own repair-vs-replace line. Compare your next repair estimate against replacement vehicle cost, insurance, and financing before committing more cash. This tool states your numbers only — it does not recommend buying or selling a vehicle.</p>' +
         '</div>';
     }
+
+    var scaleMid = valueSet
+      ? ('Threshold: ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ')')
+      : ('Threshold: ' + m.replaceThresholdPct + '% (set vehicle value)');
+    var scaleRight = valueSet ? ('Value: ' + fmtMoney(m.vehicleValue)) : 'Value: Not set';
+    var arithHtml = valueSet
+      ? ('Repairs to date <strong>' + fmtMoney(m.cumulativeRepairs) + '</strong> · Vehicle value <strong>' + fmtMoney(m.vehicleValue) + '</strong> · Share <strong>' + m.repairShareOfValuePct.toFixed(1) + '%</strong> · ' + diffLine)
+      : ('Repairs to date <strong>' + fmtMoney(m.cumulativeRepairs) + '</strong> · Vehicle value <strong>Not set</strong> · Share <strong>—</strong> · ' + diffLine);
+    var setupBtn = !valueSet
+      ? '<div style="margin-top:10px"><button type="button" class="btn sec sm" data-goto-vehicle="1">Set up your vehicle</button></div>'
+      : '';
 
     return (
       '<div class="tnp-threshold ' + statusCls + '">' +
@@ -3329,17 +3423,16 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
           '</div>' +
           '<div class="tnp-ruler-scale num">' +
             '<span>$0 (0%)</span>' +
-            '<span>Threshold: ' + m.replaceThresholdPct + '% (' + fmtMoney(m.replaceThresholdDollars) + ')</span>' +
-            '<span>Value: ' + fmtMoney(m.vehicleValue) + '</span>' +
+            '<span>' + scaleMid + '</span>' +
+            '<span>' + scaleRight + '</span>' +
           '</div>' +
           '<div class="tnp-ruler-legend num">' +
             '<span class="tnp-leg-item"><span class="tnp-leg-sw" style="background:var(--tnp-accent)"></span>Paid from reserve: <strong>' + fmtMoney(m.repairsFromReserve) + '</strong></span>' +
             '<span class="tnp-leg-item"><span class="tnp-leg-sw" style="background:var(--ar-terra)"></span>Paid out of pocket: <strong>' + fmtMoney(m.repairsOutOfPocket) + '</strong></span>' +
           '</div>' +
         '</div>' +
-        '<div class="tnp-th-arith num">' +
-          'Repairs to date <strong>' + fmtMoney(m.cumulativeRepairs) + '</strong> · Vehicle value <strong>' + fmtMoney(m.vehicleValue) + '</strong> · Share <strong>' + m.repairShareOfValuePct.toFixed(1) + '%</strong> · ' + diffLine +
-        '</div>' +
+        '<div class="tnp-th-arith num">' + arithHtml + '</div>' +
+        setupBtn +
         replaceBox +
       '</div>'
     );
@@ -3373,7 +3466,10 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     /* Desktop header meta pill */
     var hdrMeta = document.getElementById('tnpHdrMetaText');
     if (hdrMeta) {
-      hdrMeta.textContent = (m.cfg.vehicleName || 'My Vehicle') + ' · ' + fmtInt(m.currentOdometer) + ' mi · Offline';
+      var metaVeh = (m.cfg.vehicleName && m.cfg.vehicleName.trim())
+        ? m.cfg.vehicleName.trim()
+        : (m.vehicleValue > 0 ? 'My Vehicle' : 'Vehicle not set');
+      hdrMeta.textContent = metaVeh + ' · ' + fmtInt(m.currentOdometer) + ' mi · Offline';
     }
 
     /* Repairs tab attention badge only when threshold crossed */
@@ -3398,7 +3494,15 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     var crownBadge = isSample
       ? '<span class="tnp-crown-badge">' + (state.mixedMode ? 'SAMPLE + YOUR DATA' : 'SAMPLE · RAYMOND CHEN') + '</span>'
       : '<span class="tnp-crown-badge own">YOUR VEHICLE</span>';
-    var crownRight = esc(m.cfg.vehicleName || 'My Vehicle') + ' · Value ' + fmtMoney(m.vehicleValue);
+    var hasVehName = Boolean(m.cfg.vehicleName && m.cfg.vehicleName.trim());
+    var crownVehLabel = hasVehName
+      ? esc(m.cfg.vehicleName.trim())
+      : (m.vehicleValue > 0 ? 'My Vehicle' : 'Vehicle not set');
+    var crownValLabel = m.vehicleValue > 0 ? ('Value ' + fmtMoney(m.vehicleValue)) : 'Value not set';
+    var crownRight = crownVehLabel + ' · ' + crownValLabel;
+    var odoStartLabel = (!isSample && !state.ownVehicleSet && m.startOdometer === 0)
+      ? 'Start <strong>0 mi</strong> (not set)'
+      : 'Start <strong>' + fmtInt(m.startOdometer) + ' mi</strong>';
 
     var trueHrBig = m.totalHours > 0
       ? '<span class="tnp-pay-big num">' + fmtMoney(m.trueNetHourly) + '</span><span class="tnp-pay-unit">/ hr true net</span>'
@@ -3416,7 +3520,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
           '<div class="tnp-odo-block">' +
             '<span class="tnp-odo-label">Lifetime Vehicle Odometer</span>' +
             odometerDrumHTML(m.currentOdometer) +
-            '<div class="tnp-odo-sub num">Start <strong>' + fmtInt(m.startOdometer) + ' mi</strong> + <strong>' + fmtMiles(m.totalMiles) + ' mi</strong> logged (' + m.shiftCount + ' shifts · ' + m.deadheadPct.toFixed(1) + '% deadhead)</div>' +
+            '<div class="tnp-odo-sub num">' + odoStartLabel + ' + <strong>' + fmtMiles(m.totalMiles) + ' mi</strong> logged (' + m.shiftCount + ' shifts · ' + m.deadheadPct.toFixed(1) + '% deadhead)</div>' +
           '</div>' +
           '<div class="tnp-pay-block">' +
             '<span class="tnp-pay-kicker">True Net Hourly (After Gas, Shift Costs &amp; Car Reserve)</span>' +
@@ -3617,7 +3721,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     /* Populate vehicle settings form */
     document.getElementById('vfName').value = m.cfg.vehicleName || '';
     document.getElementById('vfStartOdo').value = m.startOdometer;
-    document.getElementById('vfValue').value = m.vehicleValue;
+    document.getElementById('vfValue').value = m.vehicleValue > 0 ? m.vehicleValue : '';
     document.getElementById('vfPct').value = m.replaceThresholdPct;
     document.getElementById('vfMpg').value = m.cfg.mpg || 28;
     document.getElementById('vfGas').value = m.cfg.gasPrice || 3.50;
@@ -3666,6 +3770,18 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
           ? 'Your Maintenance Reserve covers this quote, leaving <strong>' + fmtMoney(resAfter) + '</strong>.'
           : 'Your Maintenance Reserve (' + fmtMoney(m.maintReserveBalance) + ') falls short by <strong>' + fmtMoney(Math.abs(resAfter)) + '</strong> (out-of-pocket gap).')
       : 'Paid out of pocket: your Maintenance Reserve stays at <strong>' + fmtMoney(m.maintReserveBalance) + '</strong>.';
+
+    if (m.vehicleValue <= 0) {
+      box.innerHTML =
+        '<div class="num">' +
+          '<strong>Preview (nothing saved):</strong> Adding a <strong>' + fmtMoney(q) + '</strong> repair brings cumulative repairs to <strong>' + fmtMoney(newTot) + '</strong>. Vehicle value is not set yet.' +
+        '</div>' +
+        '<div style="margin-top:6px" class="num">' + resLine + '</div>' +
+        '<div style="margin-top:6px;font-weight:700;color:var(--ar-muted)">' +
+          'Set your vehicle market value in Vehicle settings to check this quote against your Replace Signal.' +
+        '</div>';
+      return;
+    }
 
     box.innerHTML =
       '<div class="num">' +
@@ -3734,10 +3850,18 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
   /* ---------- Print Surface Builder (Privacy-safe, Honored by Raw Ctrl+P) ---------- */
   function buildPrintHTML(m) {
     var driverLine = (m.cfg.driverName && m.cfg.driverName.trim()) ? esc(m.cfg.driverName.trim()) : 'Not set (optional — add in Repairs → Vehicle settings)';
+    var vehicleLine = (m.cfg.vehicleName && m.cfg.vehicleName.trim())
+      ? esc(m.cfg.vehicleName.trim())
+      : (m.vehicleValue > 0 ? 'My Vehicle' : 'Not set');
     var scopeTag = state.sampleActive ? 'SAMPLE DATA · RAYMOND CHEN (MADE-UP DRIVER)' : 'ON-DEVICE DRIVER RECORD';
-    var thText = m.thresholdCrossed
-      ? 'REPLACE SIGNAL CROSSED (' + m.repairShareOfValuePct.toFixed(1) + '% vs ' + m.replaceThresholdPct + '% / ' + fmtMoney(m.replaceThresholdDollars) + ')'
-      : 'Below threshold (' + m.repairShareOfValuePct.toFixed(1) + '% · ' + fmtMoney(m.thresholdHeadroom) + ' below ' + m.replaceThresholdPct + '%)';
+    var thText = m.vehicleValue <= 0
+      ? 'Vehicle value not set — threshold inactive'
+      : (m.thresholdCrossed
+          ? 'REPLACE SIGNAL CROSSED (' + m.repairShareOfValuePct.toFixed(1) + '% vs ' + m.replaceThresholdPct + '% / ' + fmtMoney(m.replaceThresholdDollars) + ')'
+          : 'Below threshold (' + m.repairShareOfValuePct.toFixed(1) + '% · ' + fmtMoney(m.thresholdHeadroom) + ' below ' + m.replaceThresholdPct + '%)');
+    var repValDisplay = m.vehicleValue > 0
+      ? (fmtMoney(m.cumulativeRepairs) + ' / ' + fmtMoney(m.vehicleValue))
+      : (fmtMoney(m.cumulativeRepairs) + ' / Not set');
 
     var pRows = m.periodList.map(function (p) {
       return '<tr><td>' + esc(p.label) + '</td><td>' + esc(p.citation || 'Custom / TBD') + '</td><td class="r">' + fmtMiles(p.miles) + '</td><td class="r">' + esc(p.rateDisplay) + '</td><td class="r">' + fmtMoney(p.deduction) + '</td></tr>';
@@ -3755,13 +3879,13 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       '<div class="tnp-pr-head">' +
         '<div class="tnp-pr-kicker">TRUE NET-PAY SYSTEM · ' + scopeTag + '</div>' +
         '<h1>Vehicle Risk, Maintenance Reserve &amp; Mileage Record</h1>' +
-        '<div class="tnp-pr-sub">Driver: <strong>' + driverLine + '</strong> · Vehicle: <strong>' + esc(m.cfg.vehicleName || 'My Vehicle') + '</strong> · Odometer: <strong>' + fmtInt(m.currentOdometer) + ' mi</strong> (Start ' + fmtInt(m.startOdometer) + ' mi) · Prepared: ' + todayISO() + '</div>' +
+        '<div class="tnp-pr-sub">Driver: <strong>' + driverLine + '</strong> · Vehicle: <strong>' + vehicleLine + '</strong> · Odometer: <strong>' + fmtInt(m.currentOdometer) + ' mi</strong> (Start ' + fmtInt(m.startOdometer) + ' mi) · Prepared: ' + todayISO() + '</div>' +
       '</div>' +
       '<div class="tnp-pr-grid">' +
         '<div class="tnp-pr-box"><span>True Net Hourly</span><strong class="num">' + fmtMoney(m.trueNetHourly) + '/hr</strong><span>Op. cost ' + fmtMoney(m.operatingCostPerMile) + '/mi</span></div>' +
         '<div class="tnp-pr-box"><span>Maint. Reserve (Car)</span><strong class="num">' + fmtMoney(m.maintReserveBalance) + '</strong><span>Accrued ' + fmtMoney(m.maintReserveAccrued) + ' · Drawn ' + fmtMoney(m.repairsFromReserve) + '</span></div>' +
         '<div class="tnp-pr-box"><span>Tax Set-Aside (IRS)</span><strong class="num">' + fmtMoney(m.taxTarget) + '</strong><span>Funded ' + fmtMoney(m.taxFunded) + ' · Gap ' + fmtMoney(m.taxGap) + '</span></div>' +
-        '<div class="tnp-pr-box"><span>Repairs vs Value</span><strong class="num">' + fmtMoney(m.cumulativeRepairs) + ' / ' + fmtMoney(m.vehicleValue) + '</strong><span>' + esc(thText) + '</span></div>' +
+        '<div class="tnp-pr-box"><span>Repairs vs Value</span><strong class="num">' + repValDisplay + '</strong><span>' + esc(thText) + '</span></div>' +
       '</div>' +
       '<div class="tnp-pr-sec">Dated IRS Mileage Summary (Priced by Shift Date)</div>' +
       '<table class="tnp-tbl"><thead><tr><th>Period</th><th>IRS Source</th><th class="r">Miles</th><th class="r">Rate</th><th class="r">Deduction</th></tr></thead><tbody>' + (pRows || '<tr><td colspan="5">No shifts logged.</td></tr>') + '<tr class="tot"><td colspan="2">Total</td><td class="r">' + fmtMiles(m.totalMiles) + '</td><td class="r">—</td><td class="r">' + fmtMoney(m.totalIrsDeduction) + '</td></tr></tbody></table>' +
@@ -4081,7 +4205,8 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     var pct = num(document.getElementById('vfPct').value, 0);
     var mpg = Math.max(1, num(document.getElementById('vfMpg').value, 28));
     var gas = Math.max(0, num(document.getElementById('vfGas').value, 3.50));
-    var drv = document.getElementById('vfDriver').value.trim();
+    var rawDrv = document.getElementById('vfDriver').value.trim();
+    var drv = (rawDrv === CANON_SAMPLE.config.driverName) ? '' : rawDrv;
 
     if (val < 100) { err.textContent = 'Enter a vehicle market value of at least $100.'; err.hidden = false; return; }
     if (pct < 5 || pct > 150) { err.textContent = 'Enter a replace threshold share between 5% and 150%.'; err.hidden = false; return; }
@@ -4095,6 +4220,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       state.userData.config.mpg = Math.round(mpg * 10) / 10;
       state.userData.config.gasPrice = r2(gas);
       state.userData.config.driverName = drv;
+      state.ownVehicleSet = true;
       showToast('Saved vehicle & threshold settings.');
     });
   });
@@ -4268,7 +4394,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
         var saved = obj.savedAt ? String(obj.savedAt).slice(0, 10) : 'Unknown date';
         document.getElementById('rmBody').innerHTML =
           '<p style="margin:0 0 8px"><strong>File:</strong> ' + esc(f.name) + ' · Saved ' + esc(saved) + '</p>' +
-          '<div class="tnp-note num"><strong>Contents:</strong> ' + shC + ' shifts · ' + rpC + ' repairs · ' + tuC + ' reserve top-ups · ' + txC + ' tax transfers · Vehicle: ' + esc((u.config && u.config.vehicleName) || 'My Vehicle') + '</div>' +
+          '<div class="tnp-note num"><strong>Contents:</strong> ' + shC + ' shifts · ' + rpC + ' repairs · ' + tuC + ' reserve top-ups · ' + txC + ' tax transfers · Vehicle: ' + esc((u.config && u.config.vehicleName && u.config.vehicleName.trim()) || ((u.config && Number(u.config.vehicleValue) > 0) ? 'My Vehicle' : 'Not set')) + '</div>' +
           '<p style="margin:8px 0 0;font-size:13px;color:var(--ar-muted)">This replaces your saved True Net-Pay data on this device. You can undo right after restoring.</p>';
         document.getElementById('tnpRestoreModal').hidden = false;
       } catch (err) {
@@ -4319,6 +4445,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       sampleActive: false,
       hasExitedSample: true,
       mixedMode: false,
+      ownVehicleSet: false,
       lastBackupAt: state.lastBackupAt,
       userData: blankUserData()
     });
