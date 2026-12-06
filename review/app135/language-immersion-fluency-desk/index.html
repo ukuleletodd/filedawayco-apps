@@ -1,0 +1,3044 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#245A9E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fluency Desk">
+<meta name="description" content="Offline language immersion tracker: log Listening, Reading, Speaking and Writing hours, track media comprehension %, import Anki plain-text/CSV decks, check official CEFR Can-Do descriptors, and print Letter or A4 study sheets. Stored only on this device.">
+<title>Language Fluency Desk · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style id="lfPageSizeCss">@page{size:letter;margin:0.45in}</style>
+<style>
+/* ==========================================================================
+   Language Fluency Desk (app135 · FiledAwayCo)
+   Arrival square-corner stationery · Cobalt Sapphire (#245A9E) + Study Folio
+   House rules: overflow-x:clip ONLY on html/body; natural vertical overscroll;
+   zero border-radius; zero card shadows; no fixed bottom tab bar; no floating +;
+   no per-screen light/dark toggle; shared 64/70px FiledAwayCo header geometry.
+   ========================================================================== */
+:root {
+  /* House Arrival Foundations (FIGMA-LIBRARY.md exact) */
+  --ar-paper: #FAF7F0;
+  --ar-sheet: #FFFDF7;
+  --ar-ink: #1A1814;
+  --ar-muted: #4A463E;
+  --ar-navy: #16233F;
+  --ar-navy-soft: #3A4A6B;
+  --ar-hairline: #CFC8B4;
+  --ar-hairline-soft: #E5DFCE;
+  --ar-input-bg: #FFF4D6;
+  --ar-input-border: #D9C79A;
+  --ar-auto-fill: #EDEDEA;
+  --ar-auto-bg: #F2EFE6;
+  --ar-co-light: #9C5F0E;
+  --ar-co-dark: #E2BE8C;
+  --ar-amber: #E79A28;
+
+  /* App135 Own Identity: Cobalt Sapphire + Study Folio */
+  --ac: #245A9E;
+  --ac-deep: #183E72;
+  --ac-mid: #3470BD;
+  --tint: #E9F1FA;
+  --tint-soft: #F3F7FC;
+  --tint-bd: #B6CCE8;
+  --folio: #EEF2F7;
+  --folio-bd: #C4D2E4;
+
+  /* Four-Skill Semantic Palette (all WCAG AA >= 7:1 contrast on chip bg) */
+  --sk-listen-ink: #183E72;
+  --sk-listen-bg: #E8F0FA;
+  --sk-listen-bd: #AEC7E6;
+  --sk-listen-bar: #245A9E;
+
+  --sk-read-ink: #124D47;
+  --sk-read-bg: #E6F3F1;
+  --sk-read-bd: #A1CCC7;
+  --sk-read-bar: #1B7269;
+
+  --sk-speak-ink: #7B3912;
+  --sk-speak-bg: #FBF0E6;
+  --sk-speak-bd: #DFBCA1;
+  --sk-speak-bar: #B4571E;
+
+  --sk-write-ink: #552D6E;
+  --sk-write-bg: #F3ECF8;
+  --sk-write-bd: #CBB3DB;
+  --sk-write-bar: #743F94;
+
+  /* House Semantic Status (FIGMA-LIBRARY.md exact) */
+  --good-ink: #16533C;
+  --good-bg: #E6F3EC;
+  --good-bd: #9CC7B1;
+  --warn-ink: #7A4700;
+  --warn-bg: #FFF4D6;
+  --warn-bd: #D9C79A;
+  --alert-ink: #962324;
+  --alert-bg: #FBEAEA;
+  --alert-bd: #E5B4B4;
+
+  /* Typography & Comfort Scale (>= 16px body) */
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Verdana, Geneva, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --body-sz: 16px;
+}
+
+html.lf-large { --body-sz: 18px; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  scroll-padding-block-start: 122px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--ar-paper);
+  color: var(--ar-ink);
+  font: var(--body-sz)/1.56 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body { padding-bottom: 48px; }
+
+h1, h2, h3, h4 { margin: 0; text-wrap: balance; }
+p { margin: 0 0 12px; text-wrap: pretty; }
+button, input, select, textarea { font: inherit; color: inherit; border-radius: 0; }
+button { cursor: pointer; }
+button, a, summary, label { touch-action: manipulation; }
+a { color: var(--ac-deep); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ac); outline-offset: 2px; }
+input::placeholder, textarea::placeholder { color: #59544A; opacity: 1; }
+.tn { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -64px; z-index: 900;
+  padding: 10px 14px; background: var(--ar-navy); color: #fff;
+  font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 8px; }
+
+/* ---- Shared FiledAwayCo Header Geometry (FIGMA-LIBRARY.md Page B exact) ----
+   Phone <900: height 64, pad 12/14, logo 34x34 at (14,15), gap 10,
+   name Georgia Bold 18/22 at x=58 y=12, byline Verdana 12/16 at y=36, tab row y=64 (48 tall)
+   Desktop >=900: height 70, pad 14/24, logo 36x36 at (24,17), gap 12,
+   name Georgia Bold 20/24 at x=72 y=14, byline y=40, tab row y=70 (48 tall) */
+#faa { min-height: 100%; position: relative; }
+
+.faa-hd {
+  display: flex; align-items: center; gap: 10px;
+  height: 64px; padding: 12px 14px; margin: 0;
+  background:
+    linear-gradient(var(--ac), var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--ac), var(--ac)) 0 calc(100% - 3px)/100% 1px no-repeat,
+    linear-gradient(var(--tint-bd), var(--tint-bd)) 0 calc(100% - 1px)/100% 1px no-repeat,
+    var(--ar-sheet);
+}
+.faa-mk { display: block; width: 34px; height: 34px; flex: 0 0 34px; }
+.faa-mk svg { display: block; width: 100%; height: 100%; }
+.faa-hd .t { min-width: 0; display: flex; flex-direction: column; flex: 1 1 auto; }
+.faa-hd h1 {
+  margin: 0; font: 700 18px/22px var(--serif); letter-spacing: -0.3px; color: var(--ar-navy);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.faa-hd small {
+  display: block; margin-top: 2px; font: 500 12px/16px var(--sans); color: var(--ar-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.faa-hd small b { color: var(--ar-co-light); font-weight: 700; }
+
+.hd-motif {
+  display: none; flex: 0 0 auto; align-items: center; gap: 9px;
+  padding-left: 14px; border-left: 1px solid var(--tint-bd);
+}
+.hd-motif span {
+  font: 700 10.5px/1.25 var(--mono); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ac-deep);
+}
+@media (min-width: 640px) { .hd-motif { display: flex; } }
+@media (min-width: 900px) {
+  .faa-hd { height: 70px; padding: 14px 24px; gap: 12px; }
+  .faa-mk { width: 36px; height: 36px; flex-basis: 36px; }
+  .faa-hd h1 { font-size: 20px; line-height: 24px; letter-spacing: -0.2px; }
+}
+
+/* ---- Shared Tab Row (identical phone & desktop, edge fade + > cue + scroll-end pad) ---- */
+.faa-navwrap {
+  position: relative; background: var(--ar-sheet);
+  border-bottom: 1px solid var(--ar-hairline);
+}
+.faa-nav {
+  display: flex; gap: 4px; height: 48px; padding: 2px 8px;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.faa-nav::-webkit-scrollbar { display: none; }
+.faa-nav::after { content: ""; flex: 0 0 56px; }
+@media (min-width: 1000px) {
+  .faa-nav { padding: 2px 18px; }
+  .faa-nav::after { flex-basis: 12px; }
+}
+.faa-nav button {
+  position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  height: 44px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent;
+  background: transparent; font: 700 13px/13px var(--sans); color: var(--ar-navy);
+  white-space: nowrap;
+}
+.faa-nav button:hover { background: var(--tint-soft); }
+.faa-nav button[aria-selected="true"] {
+  background: var(--tint); border-bottom-color: var(--ac); color: var(--ar-ink);
+}
+.faa-nav .badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--tint); color: var(--ac-deep); border: 1px solid var(--tint-bd);
+  font: 700 11px/1 var(--sans); font-variant-numeric: tabular-nums;
+}
+
+.fa47-swipe-cue {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 58px;
+  display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,253,247,0) 0%, rgba(255,253,247,0.92) 48%, var(--ar-sheet) 78%);
+}
+.fa47-swipe-cue-l {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 28px;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(255,253,247,0), var(--ar-sheet) 85%);
+}
+.fa47-cue-pill {
+  width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+  background: var(--ac); color: #fff; font: 700 16px/1 var(--sans);
+}
+
+/* ---- Main Shell ---- */
+main#lfMain {
+  max-width: 1120px; margin: 0 auto; padding: 14px 14px 36px;
+}
+@media (min-width: 900px) {
+  main#lfMain { padding: 20px 24px 48px; }
+}
+
+/* ---- Arrival Cards & Bands (0px radius, crisp borders, zero shadows) ---- */
+.card {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  padding: 14px; margin-bottom: 14px;
+}
+.card-strong {
+  background: var(--ar-sheet); border: 1.5px solid var(--ar-navy);
+  border-top: 4px solid var(--ac); padding: 16px 14px; margin-bottom: 14px;
+}
+.card-tint {
+  background: var(--tint-soft); border: 1px solid var(--tint-bd);
+  padding: 14px; margin-bottom: 14px;
+}
+.card-folio {
+  background: var(--ar-navy); color: var(--ar-paper);
+  border: 1.5px solid var(--ar-navy); border-top: 4px solid var(--ar-amber);
+  padding: 16px 14px; margin-bottom: 14px;
+}
+.card-hd {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 10px;
+}
+.eyebrow {
+  font: 700 12px/1.3 var(--mono); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ac-deep); margin-bottom: 4px;
+}
+.card-folio .eyebrow { color: var(--ar-co-dark); }
+.sec-title { font: 700 20px/1.28 var(--serif); color: var(--ar-navy); }
+.card-folio .sec-title { color: var(--ar-paper); }
+.card-title { font: 700 17px/1.3 var(--serif); color: var(--ar-navy); }
+.muted { color: var(--ar-muted); }
+.card-folio .muted { color: #CFD8E6; }
+.small { font-size: 14px; line-height: 1.5; }
+.xs { font-size: 13px; line-height: 1.45; }
+
+/* ---- Buttons (all >= 44px touch height) ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 8px 14px;
+  border: 1.5px solid var(--ar-navy); background: var(--ar-sheet); color: var(--ar-navy);
+  font: 700 14px/1.25 var(--sans); text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--tint-soft); }
+.btn-primary { background: var(--ar-navy); color: var(--ar-paper); border-color: var(--ar-navy); }
+.btn-primary:hover { background: var(--ar-navy-soft); border-color: var(--ar-navy-soft); }
+.btn-accent { background: var(--ac); color: #fff; border-color: var(--ac); }
+.btn-accent:hover { background: var(--ac-deep); border-color: var(--ac-deep); }
+.btn-soft { background: var(--tint); color: var(--ac-deep); border-color: var(--tint-bd); }
+.btn-soft:hover { background: #DCE8F6; }
+.btn-danger { background: var(--alert-bg); color: var(--alert-ink); border-color: var(--alert-bd); }
+.btn-sm { min-height: 44px; padding: 6px 12px; font-size: 13px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---- Sample Bar (Home, ALWAYS visible, FIXED WIDTH button, contract in all 4 states) ---- */
+.sample-bar {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  border-left: 4px solid var(--ac); padding: 12px 14px; margin-bottom: 14px;
+}
+.sample-bar.is-sample {
+  background: var(--tint-soft); border-color: var(--tint-bd); border-left-color: var(--ac);
+}
+.sample-bar-top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+}
+.sample-btn-fixed {
+  width: 204px; flex: 0 0 204px; min-height: 44px; padding: 8px 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--ar-navy); background: var(--ar-navy); color: var(--ar-paper);
+  font: 700 13.5px/1.2 var(--sans); text-align: center; white-space: nowrap;
+}
+.sample-btn-fixed.mode-own { background: var(--ar-sheet); color: var(--ar-navy); }
+.sample-btn-fixed:hover { opacity: 0.93; }
+.sample-imp-btn { margin-left: auto; }
+@media (max-width: 620px) {
+  .sample-btn-fixed { width: 180px; flex: 0 0 180px; font-size: 12.5px; padding: 8px 6px; }
+  .sample-imp-btn { margin-left: 0; padding: 6px 10px; font-size: 12.5px; }
+  .sample-meta { order: 3; flex: 1 0 100%; }
+}
+.sample-meta {
+  flex: 1 1 220px; min-width: 0;
+  font-size: 13.5px; line-height: 1.45; color: var(--ar-ink);
+}
+.sample-meta .contract {
+  display: block; font-size: 13px; color: var(--ar-muted); margin-top: 2px;
+}
+.sample-pill {
+  display: inline-block; padding: 2px 7px; margin-right: 6px;
+  font: 700 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.05em;
+  background: var(--tint); color: var(--ac-deep); border: 1px solid var(--tint-bd);
+}
+.sample-pill.own { background: var(--good-bg); color: var(--good-ink); border-color: var(--good-bd); }
+
+/* ---- Language Filter Strip ---- */
+.lang-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-bottom: 14px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 6px 12px;
+  border: 1px solid var(--ar-hairline); background: var(--ar-sheet); color: var(--ar-navy);
+  font: 700 13px/1.2 var(--sans); white-space: nowrap;
+}
+.chip:hover { background: var(--tint-soft); border-color: var(--tint-bd); }
+.chip[aria-pressed="true"], .chip.active {
+  background: var(--ac); color: #fff; border-color: var(--ac);
+}
+.chip .chip-sub {
+  font: 600 11.5px/1 var(--mono); opacity: 0.85;
+}
+
+/* ---- Hero First-Fact Plate (Projected Milestone Date + Weakest Skill) ---- */
+.hero-grid {
+  display: grid; grid-template-columns: 1fr; gap: 12px;
+}
+@media (min-width: 780px) {
+  .hero-grid { grid-template-columns: 1.45fr 1fr; gap: 16px; }
+}
+.hero-date {
+  font: 700 28px/1.18 var(--serif); color: #fff; margin: 4px 0 6px;
+}
+@media (min-width: 900px) { .hero-date { font-size: 32px; } }
+.hero-sub { font-size: 14px; line-height: 1.5; color: #D8E2F0; margin: 0 0 10px; }
+.hero-prog-track {
+  width: 100%; height: 12px; background: #263A5E; border: 1px solid #4A6594; margin: 8px 0 6px;
+}
+.hero-prog-fill { height: 100%; background: var(--ar-amber); transition: width 0.25s ease; }
+.hero-prog-labels {
+  display: flex; justify-content: space-between; gap: 8px;
+  font: 600 12.5px/1.3 var(--mono); color: #D8E2F0;
+}
+.hero-weak-box {
+  background: #1F3154; border: 1px solid #3C5682; border-left: 4px solid var(--ar-amber);
+  padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+}
+.hero-weak-title { font: 700 19px/1.25 var(--serif); color: #fff; margin-top: 2px; }
+.hero-caveat {
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid #2D436B;
+  font-size: 12.5px; line-height: 1.45; color: #C5D2E4;
+}
+
+/* ---- KPI Grid (4 stats) ---- */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  margin-bottom: 14px;
+}
+@media (min-width: 800px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  border-top: 3px solid var(--ac); padding: 12px; min-width: 0;
+}
+.kpi-lbl {
+  font: 700 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ar-muted);
+}
+.kpi-val {
+  font: 700 22px/1.2 var(--serif); color: var(--ar-navy); margin: 4px 0 3px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-sub { font-size: 12.5px; line-height: 1.4; color: var(--ar-muted); }
+
+/* ---- 4-Skill Balance Bar & Cards ---- */
+.skill-stack-bar {
+  display: flex; width: 100%; height: 22px; border: 1px solid var(--ar-navy);
+  background: var(--ar-auto-bg); overflow: hidden; margin: 10px 0 12px;
+}
+.skill-seg { height: 100%; min-width: 0; }
+.skill-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+@media (min-width: 760px) { .skill-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.skill-card {
+  border: 1px solid var(--ar-hairline); padding: 10px 12px; background: var(--ar-sheet);
+}
+.skill-card.is-weakest { border: 1.5px solid var(--warn-bd); background: var(--warn-bg); }
+.skill-tag {
+  display: inline-block; padding: 2px 7px; font: 700 11.5px/1.3 var(--sans);
+  border: 1px solid transparent; white-space: nowrap;
+}
+.sk-Listening { color: var(--sk-listen-ink); background: var(--sk-listen-bg); border-color: var(--sk-listen-bd); }
+.sk-Reading { color: var(--sk-read-ink); background: var(--sk-read-bg); border-color: var(--sk-read-bd); }
+.sk-Speaking { color: var(--sk-speak-ink); background: var(--sk-speak-bg); border-color: var(--sk-speak-bd); }
+.sk-Writing { color: var(--sk-write-ink); background: var(--sk-write-bg); border-color: var(--sk-write-bd); }
+
+.st-badge {
+  display: inline-block; padding: 2px 7px; font: 700 11.5px/1.3 var(--sans);
+  border: 1px solid var(--ar-hairline); background: var(--ar-auto-bg); color: var(--ar-ink);
+  white-space: nowrap;
+}
+.st-Known, .st-Completed, .st-Active, .st-done {
+  background: var(--good-bg); color: var(--good-ink); border-color: var(--good-bd);
+}
+.st-Learning, .st-Paused, .st-progress {
+  background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bd);
+}
+.st-New, .st-Queue, .st-notyet {
+  background: var(--tint); color: var(--ac-deep); border-color: var(--tint-bd);
+}
+
+/* ---- Two-Column Desktop Layouts ---- */
+.two-col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 860px) { .two-col { grid-template-columns: 1.25fr 1fr; } }
+.two-col-eq { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 860px) { .two-col-eq { grid-template-columns: 1fr 1fr; } }
+
+/* ---- Forms & Inputs (FIGMA-LIBRARY.md yellow input cells #FFF4D6 + #D9C79A border) ---- */
+.form-grid {
+  display: grid; grid-template-columns: 1fr; gap: 10px;
+}
+@media (min-width: 640px) { .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 780px) { .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); } }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font: 700 13px/1.3 var(--sans); color: var(--ar-navy); }
+.field input, .field select, .field textarea {
+  min-height: 44px; padding: 8px 10px; width: 100%;
+  background: var(--ar-input-bg); border: 1.5px solid var(--ar-input-border);
+  color: var(--ar-ink); font-size: 16px; line-height: 1.3;
+}
+.field textarea { min-height: 76px; resize: vertical; }
+.field-hint { font-size: 12.5px; color: var(--ar-muted); line-height: 1.4; }
+
+.search-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+}
+.search-bar input, .search-bar select {
+  min-height: 44px; padding: 8px 10px;
+  background: var(--ar-input-bg); border: 1.5px solid var(--ar-input-border);
+  font-size: 15px;
+}
+.search-bar input { flex: 1 1 200px; min-width: 0; }
+.search-bar select { flex: 0 1 auto; }
+.count-line {
+  font: 700 13px/1.4 var(--mono); color: var(--ar-muted); margin-bottom: 10px;
+}
+
+/* ---- Item Rows & Responsive Tables ---- */
+.list-stack { display: flex; flex-direction: column; gap: 10px; }
+.item-row {
+  background: var(--ar-sheet); border: 1px solid var(--ar-hairline);
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+}
+.item-row-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px;
+}
+.item-row-title { font: 700 16px/1.3 var(--serif); color: var(--ar-navy); }
+.item-row-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--ar-muted);
+}
+.item-row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.comp-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.comp-track {
+  flex: 1 1 120px; max-width: 220px; height: 10px;
+  background: var(--ar-auto-bg); border: 1px solid var(--ar-hairline);
+}
+.comp-fill { height: 100%; background: var(--ac); }
+.comp-fill.sweet { background: var(--good-ink); }
+.comp-fill.stretch { background: var(--warn-ink); }
+
+.tbl-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--ar-hairline); background: var(--ar-sheet); }
+table.lf-tbl { width: 100%; min-width: 540px; border-collapse: collapse; font-size: 14px; }
+table.lf-tbl th, table.lf-tbl td {
+  border-bottom: 1px solid var(--ar-hairline-soft); padding: 9px 10px; text-align: left; vertical-align: top;
+}
+table.lf-tbl th {
+  background: var(--ar-auto-bg); color: var(--ar-navy); font-weight: 700; font-size: 13px;
+  border-bottom: 1.5px solid var(--ar-hairline); white-space: nowrap;
+}
+
+/* ---- Landed Import Banner ---- */
+.landed-banner {
+  background: var(--good-bg); border: 1.5px solid var(--good-bd); border-left: 5px solid var(--good-ink);
+  padding: 12px 14px; margin-bottom: 14px; color: var(--good-ink);
+}
+.landed-banner strong { display: block; margin-bottom: 4px; }
+
+/* ---- Alert / Callout Boxes ---- */
+.callout-warn {
+  background: var(--warn-bg); border: 1px solid var(--warn-bd); border-left: 4px solid var(--warn-ink);
+  padding: 12px 14px; margin-bottom: 14px; color: var(--ar-ink); font-size: 14px; line-height: 1.5;
+}
+.callout-info {
+  background: var(--tint-soft); border: 1px solid var(--tint-bd); border-left: 4px solid var(--ac);
+  padding: 12px 14px; margin-bottom: 14px; color: var(--ar-ink); font-size: 14px; line-height: 1.5;
+}
+
+/* ---- Phone Home Visible Help Link ---- */
+.home-help-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 48px; padding: 12px 14px; margin-top: 10px;
+  background: var(--ar-sheet); border: 1.5px solid var(--ar-navy); color: var(--ar-navy);
+  font: 700 15px/1.3 var(--sans); text-align: left; text-decoration: none;
+}
+.home-help-link:hover { background: var(--tint-soft); }
+
+/* ---- CEFR Grid ---- */
+.cefr-level-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.cefr-row {
+  border: 1px solid var(--ar-hairline); background: var(--ar-sheet);
+  padding: 12px 14px; margin-bottom: 10px;
+}
+.cefr-row-hd {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 6px;
+}
+.cefr-status-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cefr-status-btns button {
+  min-height: 44px; padding: 6px 10px; border: 1px solid var(--ar-hairline);
+  background: var(--ar-sheet); font: 700 13px/1.2 var(--sans); color: var(--ar-navy);
+}
+.cefr-status-btns button[aria-pressed="true"].cs-notyet { background: var(--ar-auto-bg); border-color: var(--ar-navy); }
+.cefr-status-btns button[aria-pressed="true"].cs-progress { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
+.cefr-status-btns button[aria-pressed="true"].cs-done { background: var(--good-bg); color: var(--good-ink); border-color: var(--good-ink); }
+
+/* ---- SVG Chart Container ---- */
+.svg-wrap { width: 100%; overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; max-width: 100%; }
+
+/* ---- Modal (Strictly mounted inside #faa, never on body) ---- */
+.modal-scrim {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(22, 35, 63, 0.62);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 16px 12px 32px; overflow-y: auto;
+}
+.modal-box {
+  width: 100%; max-width: 720px; background: var(--ar-sheet);
+  border: 2px solid var(--ar-navy); border-top: 5px solid var(--ac);
+  padding: 16px; margin: auto 0;
+}
+.modal-hd {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--ar-hairline);
+}
+.modal-hd h2 { font: 700 19px/1.25 var(--serif); color: var(--ar-navy); }
+.map-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+@media (min-width: 600px) { .map-grid { grid-template-columns: 1fr 1fr; } }
+.map-row {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 10px; background: var(--ar-paper); border: 1px solid var(--ar-hairline);
+}
+.map-row strong { font-size: 13px; color: var(--ar-navy); }
+.map-row select {
+  min-height: 44px; padding: 6px 8px;
+  background: var(--ar-input-bg); border: 1.5px solid var(--ar-input-border);
+  font-size: 14px;
+}
+
+/* ---- Toast (Mounted inside #faa) ---- */
+.lf-toast {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  z-index: 850; max-width: calc(100vw - 28px);
+  padding: 10px 16px; background: var(--ar-navy); color: #fff;
+  border: 1.5px solid var(--ar-amber); font: 700 14px/1.35 var(--sans);
+}
+
+/* ---- Print Preview & @media print (Letter + A4 safe, zero FiledAwayCo branding on personal study sheet) ---- */
+.print-sheet {
+  background: #fff; border: 1.5px solid var(--ar-navy); padding: 18px 16px; color: #111;
+}
+.ps-hd {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+  gap: 8px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid #16233F;
+}
+.ps-hd h2 { font: 700 20px/1.2 var(--serif); color: #16233F; }
+.ps-meta { font: 600 12px/1.4 var(--mono); color: #4A463E; }
+.ps-sec { margin-bottom: 16px; }
+.ps-sec h3 {
+  font: 700 15px/1.3 var(--serif); color: #16233F;
+  border-bottom: 1px solid #CFC8B4; padding-bottom: 4px; margin-bottom: 8px;
+}
+.ps-kpi-row {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+}
+@media (min-width: 640px) { .ps-kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ps-kpi { border: 1px solid #CFC8B4; padding: 8px 10px; background: #FAF7F0; }
+.ps-kpi small { display: block; font: 700 11px/1.2 var(--mono); text-transform: uppercase; color: #4A463E; }
+.ps-kpi strong { display: block; font: 700 18px/1.25 var(--serif); color: #16233F; margin-top: 2px; }
+.ps-tbl-wrap { width: 100%; overflow-x: auto; }
+.ps-tbl { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 13px; }
+.ps-tbl th, .ps-tbl td {
+  border: 1px solid #CFC8B4; padding: 6px 8px; text-align: left; vertical-align: top;
+}
+.ps-tbl th { background: #F2EFE6; color: #16233F; font-weight: 700; }
+
+@media print {
+  html, body { background: #fff !important; color: #000 !important; padding: 0 !important; margin: 0 !important; font-size: 11pt !important; }
+  .faa-hd, .faa-navwrap, .no-print, .lf-toast, .modal-scrim, .skip-link { display: none !important; }
+  main#lfMain { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .view { display: none !important; }
+  #v-print { display: block !important; }
+  .print-sheet { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+  .ps-tbl-wrap { overflow: visible !important; }
+  .ps-tbl { min-width: 0 !important; }
+  .ps-sec, tr { break-inside: avoid; page-break-inside: avoid; }
+  a { color: #000 !important; text-decoration: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#lfMain">Skip to main content</a>
+<div id="faa">
+  <header class="faa-hd">
+    <span class="faa-mk" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/>
+        <g transform="translate(63,40) scale(1.14)">
+          <rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/>
+        </g>
+        <rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/>
+        <path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="t">
+      <h1>Language Fluency Desk</h1>
+      <small>by FiledAway<b>Co</b></small>
+    </div>
+    <div class="hd-motif" aria-hidden="true">
+      <!-- Soundwave & Open Study Folio motif: paper notebook + cobalt acoustic arcs (100% vegan objects) -->
+      <svg width="46" height="34" viewBox="0 0 46 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="7" width="13" height="21" fill="#E9F1FA" stroke="#183E72" stroke-width="1.6"/>
+        <rect x="15" y="7" width="13" height="21" fill="#FFFDF7" stroke="#183E72" stroke-width="1.6"/>
+        <line x1="5" y1="12" x2="12" y2="12" stroke="#245A9E" stroke-width="1.4"/>
+        <line x1="5" y1="16" x2="12" y2="16" stroke="#245A9E" stroke-width="1.4"/>
+        <line x1="5" y1="20" x2="10" y2="20" stroke="#B6CCE8" stroke-width="1.4"/>
+        <line x1="18" y1="12" x2="25" y2="12" stroke="#245A9E" stroke-width="1.4"/>
+        <line x1="18" y1="16" x2="25" y2="16" stroke="#245A9E" stroke-width="1.4"/>
+        <line x1="18" y1="20" x2="23" y2="20" stroke="#E79A28" stroke-width="1.8"/>
+        <path d="M33 13 C35.5 15.2 35.5 18.8 33 21" stroke="#245A9E" stroke-width="1.8" stroke-linecap="square"/>
+        <path d="M37 10 C41 13.8 41 20.2 37 24" stroke="#183E72" stroke-width="1.8" stroke-linecap="square"/>
+        <path d="M41 7 C45.5 12 45.5 22 41 27" stroke="#E79A28" stroke-width="1.8" stroke-linecap="square"/>
+      </svg>
+      <span>Study Folio<br>Immersion</span>
+    </div>
+  </header>
+
+  <div class="faa-navwrap">
+    <span class="fa47-swipe-cue-l" id="lfNavCueL" aria-hidden="true" hidden></span>
+    <nav class="faa-nav" role="tablist" aria-label="Language Fluency Desk screens" id="lfNav">
+      <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" data-tab="log" aria-selected="false">Log<span class="badge" id="navLogCnt">0</span></button>
+      <button type="button" role="tab" data-tab="media" aria-selected="false">Media<span class="badge" id="navMediaCnt">0</span></button>
+      <button type="button" role="tab" data-tab="vocab" aria-selected="false">Vocab<span class="badge" id="navVocabCnt">0</span></button>
+      <button type="button" role="tab" data-tab="cefr" aria-selected="false">CEFR &amp; Goals</button>
+      <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
+      <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+    </nav>
+    <span class="fa47-swipe-cue" id="lfNavCueR" aria-hidden="true" hidden><span class="fa47-cue-pill">&#8250;</span></span>
+  </div>
+
+  <main id="lfMain" tabindex="-1">
+    <section class="view" id="v-home" aria-label="Home"></section>
+    <section class="view" id="v-log" aria-label="Immersion Log" hidden></section>
+    <section class="view" id="v-media" aria-label="Media Library" hidden></section>
+    <section class="view" id="v-vocab" aria-label="Vocabulary and Anki Decks" hidden></section>
+    <section class="view" id="v-cefr" aria-label="CEFR and Goals" hidden></section>
+    <section class="view" id="v-print" aria-label="Printable Sheets" hidden></section>
+    <section class="view" id="v-help" aria-label="Help and Sources" hidden></section>
+  </main>
+
+  <div class="modal-scrim" id="lfModalScrim" hidden role="dialog" aria-modal="true" aria-labelledby="lfModalTitle">
+    <div class="modal-box" id="lfModalBox"></div>
+  </div>
+  <div class="lf-toast" id="lfToast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var USER_KEY = "faa135_user_v1";
+  var MODE_KEY = "faa135_mode_v1";
+  var SKILLS = ["Listening", "Reading", "Speaking", "Writing"];
+  var SKILL_BAR = {
+    Listening: "#245A9E",
+    Reading: "#1B7269",
+    Speaking: "#B4571E",
+    Writing: "#743F94"
+  };
+  var MEDIA_TYPES = ["Podcast", "YouTube", "Graded Reader", "Book", "Series / Film", "Audiobook", "Article / News", "Conversation"];
+  var MEDIA_STATUSES = ["Active", "Completed", "Paused", "Queue"];
+  var VOCAB_STATUSES = ["Known", "Learning", "New"];
+
+  /* Official U.S. Dept of State FSI Foreign Language Training timelines (checked 2026-12-06 at state.gov).
+     Timelines reflect typical classroom hours to ILR 3 (Speaking + Listening) assuming ~23 class hrs + 17 self-study hrs/wk. */
+  var FSI_REFS = [
+    { cat: "Category I", weeks: "24–30 wks", hours: 600, range: "552–690 class hrs", examples: "Spanish (30 wk), French (30 wk), Italian, Portuguese, Dutch, Danish, Norwegian, Romanian, Swedish (24 wk)" },
+    { cat: "Category II", weeks: "~36 wks", hours: 828, range: "828 class hrs", examples: "German, Haitian Creole, Indonesian, Malay, Swahili" },
+    { cat: "Category III", weeks: "~44 wks", hours: 1012, range: "1,012 class hrs", examples: "Russian, Polish, Greek, Finnish, Turkish, Vietnamese, Hindi, Hebrew, Thai, Ukrainian, Czech, etc." },
+    { cat: "Category IV", weeks: "88 wks", hours: 2200, range: "2,200 class hrs", examples: "Arabic, Cantonese, Mandarin, Japanese, Korean" }
+  ];
+
+  /* Official CEFR Self-Assessment Grid descriptors verified 2026-12-06 from EU Europass
+     (https://europass.europa.eu/en/common-european-framework-reference-language-skills) */
+  var CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  var CEFR_GRID = {
+    A1: [
+      { id: "A1-L", skill: "Listening", text: "I can recognise familiar words and very basic phrases concerning myself, my family and immediate concrete surroundings when people speak slowly and clearly." },
+      { id: "A1-R", skill: "Reading", text: "I can understand familiar names, words and very simple sentences, for example on notices and posters or in catalogues." },
+      { id: "A1-SI", skill: "Spoken Interaction", text: "I can interact in a simple way provided the other person is prepared to repeat or rephrase things at a slower rate of speech and help me formulate what I'm trying to say. I can ask and answer simple questions in areas of immediate need or on very familiar topics." },
+      { id: "A1-SP", skill: "Spoken Production", text: "I can use simple phrases and sentences to describe where I live and people I know." },
+      { id: "A1-W", skill: "Writing", text: "I can write a short, simple postcard, for example sending holiday greetings. I can fill in forms with personal details, for example entering my name, nationality and address on a hotel registration form." }
+    ],
+    A2: [
+      { id: "A2-L", skill: "Listening", text: "I can understand phrases and the highest frequency vocabulary related to areas of most immediate personal relevance (e.g. very basic personal and family information, shopping, local area, employment). I can catch the main point in short, clear, simple messages and announcements." },
+      { id: "A2-R", skill: "Reading", text: "I can read very short, simple texts. I can find specific, predictable information in simple everyday material such as advertisements, prospectuses, menus and timetables and I can understand short simple personal letters." },
+      { id: "A2-SI", skill: "Spoken Interaction", text: "I can communicate in simple and routine tasks requiring a simple and direct exchange of information on familiar topics and activities. I can handle very short social exchanges, even though I can't usually understand enough to keep the conversation going myself." },
+      { id: "A2-SP", skill: "Spoken Production", text: "I can use a series of phrases and sentences to describe in simple terms my family and other people, living conditions, my educational background and my present or most recent job." },
+      { id: "A2-W", skill: "Writing", text: "I can write short, simple notes and messages relating to matters in areas of immediate needs. I can write a very simple personal letter, for example thanking someone for something." }
+    ],
+    B1: [
+      { id: "B1-L", skill: "Listening", text: "I can understand the main points of clear standard speech on familiar matters regularly encountered in work, school, leisure, etc. I can understand the main point of many radio or TV programmes on current affairs or topics of personal or professional interest when the delivery is relatively slow and clear." },
+      { id: "B1-R", skill: "Reading", text: "I can understand texts that consist mainly of high frequency everyday or job-related language. I can understand the description of events, feelings and wishes in personal letters." },
+      { id: "B1-SI", skill: "Spoken Interaction", text: "I can deal with most situations likely to arise whilst travelling in an area where the language is spoken. I can enter unprepared into conversation on topics that are familiar, of personal interest or pertinent to everyday life (e.g. family, hobbies, work, travel and current events)." },
+      { id: "B1-SP", skill: "Spoken Production", text: "I can connect phrases in a simple way in order to describe experiences and events, my dreams, hopes and ambitions. I can briefly give reasons and explanations for opinions and plans. I can narrate a story or relate the plot of a book or film and describe my reactions." },
+      { id: "B1-W", skill: "Writing", text: "I can write simple connected text on topics which are familiar or of personal interest. I can write personal letters describing experiences and impressions." }
+    ],
+    B2: [
+      { id: "B2-L", skill: "Listening", text: "I can understand extended speech and lectures and follow even complex lines of argument provided the topic is reasonably familiar. I can understand most TV news and current affairs programmes. I can understand the majority of films in standard dialect." },
+      { id: "B2-R", skill: "Reading", text: "I can read articles and reports concerned with contemporary problems in which the writers adopt particular attitudes or viewpoints. I can understand contemporary literary prose." },
+      { id: "B2-SI", skill: "Spoken Interaction", text: "I can interact with a degree of fluency and spontaneity that makes regular interaction with native speakers quite possible. I can take an active part in discussion in familiar contexts, accounting for and sustaining my views." },
+      { id: "B2-SP", skill: "Spoken Production", text: "I can present clear, detailed descriptions on a wide range of subjects related to my field of interest. I can explain a viewpoint on a topical issue giving the advantages and disadvantages of various options." },
+      { id: "B2-W", skill: "Writing", text: "I can write clear, detailed text on a wide range of subjects related to my interests. I can write an essay or report, passing on information or giving reasons in support of or against a particular point of view. I can write letters highlighting the personal significance of events and experiences." }
+    ],
+    C1: [
+      { id: "C1-L", skill: "Listening", text: "I can understand extended speech even when it is not clearly structured and when relationships are only implied and not signalled explicitly. I can understand television programmes and films without too much effort." },
+      { id: "C1-R", skill: "Reading", text: "I can understand long and complex factual and literary texts, appreciating distinctions of style. I can understand specialised articles and longer technical instructions, even when they do not relate to my field." },
+      { id: "C1-SI", skill: "Spoken Interaction", text: "I can express myself fluently and spontaneously without much obvious searching for expressions. I can use language flexibly and effectively for social and professional purposes. I can formulate ideas and opinions with precision and relate my contribution skilfully to those of other speakers." },
+      { id: "C1-SP", skill: "Spoken Production", text: "I can present clear, detailed descriptions of complex subjects integrating sub-themes, developing particular points and rounding off with an appropriate conclusion." },
+      { id: "C1-W", skill: "Writing", text: "I can express myself in clear, well structured text, expressing points of view at some length. I can write about complex subjects in a letter, an essay or a report, underlining what I consider to be the salient issues. I can select style appropriate to the reader in mind." }
+    ],
+    C2: [
+      { id: "C2-L", skill: "Listening", text: "I have no difficulty in understanding any kind of spoken language, whether live or broadcast, even when delivered at fast native speed, provided I have some time to get familiar with the accent." },
+      { id: "C2-R", skill: "Reading", text: "I can read with ease virtually all forms of the written language, including abstract, structurally or linguistically complex texts such as manuals, specialised articles and literary works." },
+      { id: "C2-SI", skill: "Spoken Interaction", text: "I can take part effortlessly in any conversation or discussion and have a good familiarity with idiomatic expressions and colloquialisms. I can express myself fluently and convey finer shades of meaning precisely. If I do have a problem I can backtrack and restructure around the difficulty so smoothly that other people are hardly aware of it." },
+      { id: "C2-SP", skill: "Spoken Production", text: "I can present a clear, smoothly-flowing description or argument in a style appropriate to the context and with an effective logical structure which helps the recipient to notice and remember significant points." },
+      { id: "C2-W", skill: "Writing", text: "I can write clear, smoothly-flowing text in an appropriate style. I can write complex letters, reports or articles which present a case with an effective logical structure which helps the recipient to notice and remember significant points. I can write summaries and reviews of professional or literary works." }
+    ]
+  };
+
+  /* ---- Date Helpers (local calendar YYYY-MM-DD, timezone safe) ---- */
+  function toIsoDate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+  function parseIsoDate(str) {
+    if (!str || typeof str !== "string") return null;
+    var m = str.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) {
+      var m2 = str.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+      if (m2) {
+        var yr = Number(m2[3]); if (yr < 100) yr += 2000;
+        return new Date(yr, Number(m2[1]) - 1, Number(m2[2]));
+      }
+      return null;
+    }
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  function daysAgo(n) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - n);
+    return toIsoDate(d);
+  }
+  function addDaysFromToday(n) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + Math.round(n));
+    return d;
+  }
+  function fmtDateShort(d) {
+    if (!d) return "—";
+    var dt = d instanceof Date ? d : parseIsoDate(d);
+    if (!dt || isNaN(dt.getTime())) return String(d);
+    return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function fmtHours(min) {
+    var h = (Number(min) || 0) / 60;
+    return h.toFixed(1) + " h";
+  }
+  function fmtNum(n) {
+    return (Number(n) || 0).toLocaleString("en-US");
+  }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  }
+
+  /* ---- Realistic Fictional Sample Dataset (140.0 h exact = 8,400 min, 18 Media, 24 Vocab Cards, 100% vegan-safe) ---- */
+  function buildSampleData() {
+    /* Exact minute verification:
+       Spanish: Listening 2100, Reading 1440, Speaking 900, Writing 600 => 5040 min (84.0 h)
+       Japanese: Listening 1380, Reading 960, Speaking 600, Writing 420 => 3360 min (56.0 h)
+       Combined: Listening 3480 (58.0 h), Reading 2400 (40.0 h), Speaking 1500 (25.0 h), Writing 1020 (17.0 h) => 8400 min (140.0 h)
+       Last 14 days (daysAgo 0..13): Spanish 720 min (6.0 h/wk), Japanese 420 min (3.5 h/wk), Total 1140 min (9.5 h/wk) */
+    var sessions = [
+      /* Last 14 days — Spanish (720 min: 360 this wk + 360 prev wk; L 300, R 180, S 150, W 90) */
+      { id: "ss1", date: daysAgo(0), lang: "Spanish", skill: "Listening", minutes: 60, source: "Radio Ambulante — Un tren por los Andes", comp: 86, notes: "Followed fast dialogue cleanly on first pass; replayed two idioms." },
+      { id: "ss2", date: daysAgo(1), lang: "Spanish", skill: "Reading", minutes: 60, source: "Cuentos breves de la ciudad (Ch. 5)", comp: 89, notes: "Only four dictionary lookups across twelve pages." },
+      { id: "ss3", date: daysAgo(2), lang: "Spanish", skill: "Speaking", minutes: 75, source: "Weekly conversation exchange with Sofía", comp: 82, notes: "Discussed train travel and hiking trails without switching to English." },
+      { id: "ss4", date: daysAgo(4), lang: "Spanish", skill: "Listening", minutes: 90, source: "No Hay Tos Podcast — Ep. 142 & 143", comp: 84, notes: "Natural Mexican slang; jotted six phrases for deck review." },
+      { id: "ss5", date: daysAgo(5), lang: "Spanish", skill: "Writing", minutes: 45, source: "Journal: Weekend farmers market & park walk", comp: 80, notes: "Focused on preterite vs. imperfect narration." },
+      { id: "ss6", date: daysAgo(6), lang: "Spanish", skill: "Reading", minutes: 30, source: "El País — Ciencia y Clima feature", comp: 85, notes: "Long-form journalism feels smoother every week." },
+      { id: "ss7", date: daysAgo(8), lang: "Spanish", skill: "Listening", minutes: 75, source: "Easy Spanish Street Interviews (Playlist)", comp: 90, notes: "Zero subtitles needed on intermediate street clips." },
+      { id: "ss8", date: daysAgo(9), lang: "Spanish", skill: "Speaking", minutes: 75, source: "Shadowing + 1-on-1 community tutor", comp: 81, notes: "Practiced giving clear opinions and summarizing news." },
+      { id: "ss9", date: daysAgo(11), lang: "Spanish", skill: "Listening", minutes: 75, source: "Documental: Bosques de Niebla", comp: 87, notes: "Nature narration was clear and well-paced." },
+      { id: "ss10", date: daysAgo(12), lang: "Spanish", skill: "Reading", minutes: 90, source: "Relatos del puerto (Graded Reader B1)", comp: 91, notes: "Finished chapter smoothly before dinner." },
+      { id: "ss11", date: daysAgo(13), lang: "Spanish", skill: "Writing", minutes: 45, source: "Pen-pal letter reply to Diego (Valencia)", comp: 82, notes: "Wrote 280 words summarizing recent books read." },
+
+      /* Last 14 days — Japanese (420 min: 210 this wk + 210 prev wk; L 180, R 120, S 60, W 60) */
+      { id: "ss12", date: daysAgo(0), lang: "Japanese", skill: "Listening", minutes: 45, source: "Nihongo con Teppei — Ep. 201–205", comp: 78, notes: "Comfortable speed while walking to the station." },
+      { id: "ss13", date: daysAgo(2), lang: "Japanese", skill: "Reading", minutes: 60, source: "NHK News Web Easy (4 articles)", comp: 82, notes: "Read without furigana on familiar kanji compounds." },
+      { id: "ss14", date: daysAgo(3), lang: "Japanese", skill: "Speaking", minutes: 60, source: "Tutor session with Kenji (daily routines)", comp: 74, notes: "Practiced polite-to-casual transitions." },
+      { id: "ss15", date: daysAgo(6), lang: "Japanese", skill: "Listening", minutes: 45, source: "YUYU no Nihongo Podcast — Tea & Seasons", comp: 76, notes: "Caught main ideas; noted three new verb stems." },
+      { id: "ss16", date: daysAgo(8), lang: "Japanese", skill: "Reading", minutes: 60, source: "Tadoku Level 2 Graded Reader (Kyoto Walk)", comp: 85, notes: "Enjoyed the story flow with minimal pauses." },
+      { id: "ss17", date: daysAgo(10), lang: "Japanese", skill: "Listening", minutes: 90, source: "Shirokuma Cafe — Ep. 9 & 10 (JP subs)", comp: 73, notes: "Wordplay still tricky, everyday dialogue clear." },
+      { id: "ss18", date: daysAgo(12), lang: "Japanese", skill: "Writing", minutes: 60, source: "Handwritten notebook journal + kanji drill", comp: 72, notes: "Wrote 12 short sentences using -te miru and -nakereba." },
+
+      /* Weeks 3–12 Prior Immersion History — Spanish (4320 min: L 1800, R 1260, S 750, W 510) */
+      { id: "ss19", date: daysAgo(16), lang: "Spanish", skill: "Listening", minutes: 240, source: "Spanish immersion podcasts (Week 3 log)", comp: 83, notes: "Daily commute & cooking audio block." },
+      { id: "ss20", date: daysAgo(18), lang: "Spanish", skill: "Reading", minutes: 150, source: "Novela corta: La casa del faro", comp: 84, notes: "Read Chapters 1–4 across four evenings." },
+      { id: "ss21", date: daysAgo(20), lang: "Spanish", skill: "Speaking", minutes: 90, source: "Language exchange + read-aloud practice", comp: 78, notes: "Two 45-minute speaking sessions." },
+      { id: "ss22", date: daysAgo(23), lang: "Spanish", skill: "Writing", minutes: 90, source: "Weekly essays & corrections log", comp: 77, notes: "Reviewed connector phrases." },
+      { id: "ss23", date: daysAgo(25), lang: "Spanish", skill: "Listening", minutes: 240, source: "Audiobook: Crónicas viajeras (Part 1)", comp: 81, notes: "Listening while walking and tidying." },
+      { id: "ss24", date: daysAgo(27), lang: "Spanish", skill: "Reading", minutes: 180, source: "Short essays & graded B1 reader", comp: 82, notes: "Tracked recurring subjunctive triggers." },
+      { id: "ss25", date: daysAgo(30), lang: "Spanish", skill: "Speaking", minutes: 120, source: "Conversation club & tutor dialogs", comp: 76, notes: "Faster turn-taking this week." },
+      { id: "ss26", date: daysAgo(32), lang: "Spanish", skill: "Writing", minutes: 90, source: "Daily micro-journal entries", comp: 75, notes: "Short entries of 150 words each." },
+      { id: "ss27", date: daysAgo(36), lang: "Spanish", skill: "Listening", minutes: 240, source: "Latin American documentary series", comp: 79, notes: "Spanish captions only." },
+      { id: "ss28", date: daysAgo(39), lang: "Spanish", skill: "Reading", minutes: 180, source: "Bilingual short stories (Spanish side)", comp: 80, notes: "Stopped peeking at English column." },
+      { id: "ss29", date: daysAgo(44), lang: "Spanish", skill: "Speaking", minutes: 150, source: "Voice memos & exchange calls", comp: 74, notes: "Recorded 3-minute topic summaries." },
+      { id: "ss30", date: daysAgo(47), lang: "Spanish", skill: "Writing", minutes: 90, source: "Grammar-in-context reflection notes", comp: 73, notes: "Practiced por vs. para in real examples." },
+      { id: "ss31", date: daysAgo(51), lang: "Spanish", skill: "Listening", minutes: 240, source: "Comprehensible Spanish travel series", comp: 76, notes: "Steady evening listening routine." },
+      { id: "ss32", date: daysAgo(53), lang: "Spanish", skill: "Reading", minutes: 180, source: "Graded Reader A2-B1 bridge bundle", comp: 78, notes: "Built reading stamina to 45 min/sitting." },
+      { id: "ss33", date: daysAgo(62), lang: "Spanish", skill: "Listening", minutes: 840, source: "Earlier quarter listening archive (Weeks 9–12)", comp: 74, notes: "Foundation comprehensible-input listening archive." },
+      { id: "ss34", date: daysAgo(66), lang: "Spanish", skill: "Reading", minutes: 570, source: "Earlier quarter reading archive (Weeks 9–12)", comp: 75, notes: "Graded readers and short news articles." },
+      { id: "ss51", date: daysAgo(70), lang: "Spanish", skill: "Speaking", minutes: 390, source: "Earlier quarter tutor & shadowing archive", comp: 71, notes: "Focused on clear vowel rhythm." },
+      { id: "ss52", date: daysAgo(72), lang: "Spanish", skill: "Writing", minutes: 240, source: "Earlier quarter notebook summaries", comp: 70, notes: "Short written recaps after audio." },
+
+      /* Weeks 3–12 Prior Immersion History — Japanese (2940 min: L 1200, R 840, S 540, W 360) */
+      { id: "ss35", date: daysAgo(17), lang: "Japanese", skill: "Listening", minutes: 150, source: "Beginner-intermediate Japanese podcasts", comp: 74, notes: "Focused on natural pitch rhythm." },
+      { id: "ss36", date: daysAgo(19), lang: "Japanese", skill: "Reading", minutes: 120, source: "Satori-style annotated stories", comp: 78, notes: "Read aloud after silent comprehension." },
+      { id: "ss37", date: daysAgo(24), lang: "Japanese", skill: "Speaking", minutes: 90, source: "Tutor conversation + shadowing", comp: 70, notes: "Practiced ordering plant-based dishes and asking directions." },
+      { id: "ss38", date: daysAgo(26), lang: "Japanese", skill: "Writing", minutes: 60, source: "N4 diary notebook entries", comp: 68, notes: "Practiced common transitive/intransitive verbs." },
+      { id: "ss39", date: daysAgo(31), lang: "Japanese", skill: "Listening", minutes: 150, source: "Slice-of-life anime (JP subtitles)", comp: 71, notes: "Paused only when key plot words repeated." },
+      { id: "ss40", date: daysAgo(33), lang: "Japanese", skill: "Reading", minutes: 120, source: "Tadoku Level 1–2 readers", comp: 76, notes: "Completed four short booklets." },
+      { id: "ss41", date: daysAgo(37), lang: "Japanese", skill: "Speaking", minutes: 90, source: "Shadowing audio dialogs", comp: 67, notes: "Mimicked cadence line by line." },
+      { id: "ss42", date: daysAgo(40), lang: "Japanese", skill: "Writing", minutes: 60, source: "Sentence mining rewrite notebook", comp: 66, notes: "Handwrote 30 sentences from listening clips." },
+      { id: "ss43", date: daysAgo(45), lang: "Japanese", skill: "Listening", minutes: 180, source: "Comprehensible Japanese video stories", comp: 69, notes: "Visual context kept comprehension steady." },
+      { id: "ss44", date: daysAgo(46), lang: "Japanese", skill: "Reading", minutes: 120, source: "NHK News Web Easy archive", comp: 73, notes: "Built weather and transit vocabulary." },
+      { id: "ss45", date: daysAgo(50), lang: "Japanese", skill: "Speaking", minutes: 90, source: "Tutor dialogs & self-talk", comp: 65, notes: "Described room and daily schedule." },
+      { id: "ss46", date: daysAgo(52), lang: "Japanese", skill: "Writing", minutes: 60, source: "Kanji stroke-order & short messages", comp: 64, notes: "Reviewed 40 N4 core kanji." },
+      { id: "ss47", date: daysAgo(63), lang: "Japanese", skill: "Listening", minutes: 720, source: "Earlier quarter Japanese audio archive (Weeks 9–12)", comp: 65, notes: "Early immersion listening baseline." },
+      { id: "ss48", date: daysAgo(67), lang: "Japanese", skill: "Reading", minutes: 480, source: "Beginner manga (Yotsuba Vol. 1 & Tadoku L1)", comp: 70, notes: "Fun casual phrasing with furigana." },
+      { id: "ss49", date: daysAgo(71), lang: "Japanese", skill: "Speaking", minutes: 270, source: "Earlier quarter phrase shadowing archive", comp: 62, notes: "Focused on clear mora timing." },
+      { id: "ss50", date: daysAgo(73), lang: "Japanese", skill: "Writing", minutes: 180, source: "Earlier quarter daily reflection notebook", comp: 61, notes: "Started personal journal habit." }
+    ];
+
+    /* 18 Media Entries with comprehension % trajectory */
+    var media = [
+      { id: "m1", title: "Radio Ambulante (Selected Episodes)", lang: "Spanish", type: "Podcast", skill: "Listening", level: "B1–B2", minutes: 540, comp: 86, status: "Active", date: daysAgo(0), notes: "Narrative journalism across Latin America; transcript available when needed." },
+      { id: "m2", title: "No Hay Tos Podcast", lang: "Spanish", type: "Podcast", skill: "Listening", level: "B1", minutes: 480, comp: 84, status: "Active", date: daysAgo(4), notes: "Conversational Mexican Spanish; ideal 80–90% comprehension sweet spot." },
+      { id: "m3", title: "Easy Spanish Street Interviews", lang: "Spanish", type: "YouTube", skill: "Listening", level: "A2–B1", minutes: 420, comp: 90, status: "Active", date: daysAgo(8), notes: "Fast everyday answers from speakers across Spain and Latin America." },
+      { id: "m4", title: "Cuentos breves de la ciudad", lang: "Spanish", type: "Book", skill: "Reading", level: "B1", minutes: 390, comp: 89, status: "Active", date: daysAgo(1), notes: "Short contemporary stories; comfortable reading without constant lookup." },
+      { id: "m5", title: "El País — Ciencia y Clima", lang: "Spanish", type: "Article / News", skill: "Reading", level: "B1–B2", minutes: 270, comp: 85, status: "Active", date: daysAgo(6), notes: "Two articles per week on ecology and renewable transit." },
+      { id: "m6", title: "Relatos del puerto (Graded Reader)", lang: "Spanish", type: "Graded Reader", skill: "Reading", level: "B1", minutes: 320, comp: 91, status: "Completed", date: daysAgo(12), notes: "Finished entire volume with high enjoyment." },
+      { id: "m7", title: "Bosques de Niebla (Mini-Series)", lang: "Spanish", type: "Series / Film", skill: "Listening", level: "B1", minutes: 360, comp: 87, status: "Completed", date: daysAgo(11), notes: "Four nature episodes watched with Spanish captions only." },
+      { id: "m8", title: "Crónicas viajeras (Audiobook)", lang: "Spanish", type: "Audiobook", skill: "Listening", level: "B1", minutes: 420, comp: 81, status: "Active", date: daysAgo(25), notes: "Clear studio narration; great for long walks." },
+      { id: "m9", title: "La casa del faro (Novela corta)", lang: "Spanish", type: "Book", skill: "Reading", level: "B1", minutes: 240, comp: 84, status: "Completed", date: daysAgo(18), notes: "First full mystery novella read solo." },
+      { id: "m10", title: "Puente A2–B1 Short Stories", lang: "Spanish", type: "Graded Reader", skill: "Reading", level: "A2", minutes: 360, comp: 78, status: "Completed", date: daysAgo(50), notes: "Early bridge reader; helped drop bilingual crutches." },
+      { id: "m11", title: "Nihongo con Teppei (Beginner-Int)", lang: "Japanese", type: "Podcast", skill: "Listening", level: "N4", minutes: 450, comp: 78, status: "Active", date: daysAgo(0), notes: "Short 4–10 min episodes; high repetition builds effortless recall." },
+      { id: "m12", title: "NHK News Web Easy", lang: "Japanese", type: "Article / News", skill: "Reading", level: "N4", minutes: 390, comp: 82, status: "Active", date: daysAgo(2), notes: "Daily plain-Japanese articles with toggleable furigana." },
+      { id: "m13", title: "YUYU no Nihongo Podcast", lang: "Japanese", type: "Podcast", skill: "Listening", level: "N4–N3", minutes: 300, comp: 76, status: "Active", date: daysAgo(6), notes: "Relaxed monologues about daily life, tea, and seasons." },
+      { id: "m14", title: "Tadoku Level 2 Graded Readers", lang: "Japanese", type: "Graded Reader", skill: "Reading", level: "N4", minutes: 300, comp: 85, status: "Active", date: daysAgo(8), notes: "Smooth extensive reading without dictionary stops." },
+      { id: "m15", title: "Shirokuma Cafe (JP Subtitles)", lang: "Japanese", type: "Series / Film", skill: "Listening", level: "N4", minutes: 360, comp: 73, status: "Active", date: daysAgo(10), notes: "Gentle café slice-of-life dialogue; puns are a fun challenge." },
+      { id: "m16", title: "Comprehensible Japanese Stories", lang: "Japanese", type: "YouTube", skill: "Listening", level: "N5–N4", minutes: 330, comp: 69, status: "Completed", date: daysAgo(43), notes: "Illustrated storytelling videos that kicked off listening." },
+      { id: "m17", title: "Yotsuba&! Vol. 1 (Manga)", lang: "Japanese", type: "Book", skill: "Reading", level: "N4", minutes: 210, comp: 70, status: "Completed", date: daysAgo(55), notes: "Everyday spoken contractions with full furigana." },
+      { id: "m18", title: "Satori-Style Annotated Short Tales", lang: "Japanese", type: "Graded Reader", skill: "Reading", level: "N4", minutes: 180, comp: 78, status: "Paused", date: daysAgo(19), notes: "Will resume after finishing Tadoku Level 2 set." }
+    ];
+
+    /* 24 Sample Vocabulary Cards (3 decks) */
+    var vocab = [
+      { id: "v1", term: "sin embargo", meaning: "however, nevertheless", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 connectors", date: daysAgo(30), notes: "Used naturally in journal entries." },
+      { id: "v2", term: "darse cuenta", meaning: "to realize", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 reflexive", date: daysAgo(28), notes: "Me di cuenta tarde." },
+      { id: "v3", term: "cotidiano", meaning: "everyday, daily", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 reading", date: daysAgo(24), notes: "La vida cotidiana." },
+      { id: "v4", term: "desarrollar", meaning: "to develop, build out", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 verbs", date: daysAgo(22), notes: "Frequent in news articles." },
+      { id: "v5", term: "a menudo", meaning: "often, frequently", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 adverbs", date: daysAgo(20), notes: "Natural alternative to frecuentemente." },
+      { id: "v6", term: "lograr", meaning: "to manage to, achieve", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 verbs", date: daysAgo(18), notes: "Logramos llegar antes de la lluvia." },
+      { id: "v7", term: "imprescindible", meaning: "essential, indispensable", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Learning", tags: "b1-b2 reading", date: daysAgo(12), notes: "Spotted in El País climate piece." },
+      { id: "v8", term: "madrugar", meaning: "to wake up early", reading: "", deck: "Spanish Core B1", lang: "Spanish", status: "Known", tags: "b1 daily", date: daysAgo(14), notes: "No me cuesta madrugar en primavera." },
+      { id: "v9", term: "no tener ni idea", meaning: "to have no clue", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "Known", tags: "podcast spoken", date: daysAgo(10), notes: "Heard on No Hay Tos." },
+      { id: "v10", term: "valer la pena", meaning: "to be worth it", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "Known", tags: "podcast idiom", date: daysAgo(9), notes: "Vale la pena caminar por el sendero." },
+      { id: "v11", term: "echar de menos", meaning: "to miss (someone/place)", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "Learning", tags: "podcast spoken", date: daysAgo(6), notes: "Contrast with extrañar in Latin America." },
+      { id: "v12", term: "por si acaso", meaning: "just in case", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "Known", tags: "podcast daily", date: daysAgo(5), notes: "Llevo paraguas por si acaso." },
+      { id: "v13", term: "acostumbrarse", meaning: "to get used to", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "Learning", tags: "podcast reflexive", date: daysAgo(3), notes: "Se acostumbró al ritmo rápido." },
+      { id: "v14", term: "sobrellevar", meaning: "to cope with, endure", reading: "", deck: "Spanish Podcast Sentences", lang: "Spanish", status: "New", tags: "b2 podcast", date: daysAgo(1), notes: "From Radio Ambulante episode." },
+      { id: "v15", term: "習慣", meaning: "habit, custom", reading: "しゅうかん", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 daily", date: daysAgo(26), notes: "毎日の習慣 (daily habit)." },
+      { id: "v16", term: "経験", meaning: "experience", reading: "けいけん", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 noun", date: daysAgo(24), notes: "いい経験になった。" },
+      { id: "v17", term: "準備", meaning: "preparation", reading: "じゅんび", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 daily", date: daysAgo(21), notes: "旅行の準備をする。" },
+      { id: "v18", term: "説明する", meaning: "to explain", reading: "せつめいする", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 verbs", date: daysAgo(17), notes: "Used in tutor session." },
+      { id: "v19", term: "続ける", meaning: "to continue (transitive)", reading: "つづける", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 verbs", date: daysAgo(15), notes: "Pair with 続く (intransitive)." },
+      { id: "v20", term: "慣れる", meaning: "to get used to", reading: "なれる", deck: "Japanese Core N4", lang: "Japanese", status: "Learning", tags: "n4 verbs", date: daysAgo(9), notes: "速い日本語に慣れてきた。" },
+      { id: "v21", term: "確かめる", meaning: "to check, confirm", reading: "たしかめる", deck: "Japanese Core N4", lang: "Japanese", status: "Learning", tags: "n4 reading", date: daysAgo(7), notes: "Seen in NHK News Web Easy." },
+      { id: "v22", term: "比べる", meaning: "to compare", reading: "くらべる", deck: "Japanese Core N4", lang: "Japanese", status: "Learning", tags: "n4 verbs", date: daysAgo(4), notes: "去年と比べると分かりやすい。" },
+      { id: "v23", term: "予定", meaning: "plan, schedule", reading: "よてい", deck: "Japanese Core N4", lang: "Japanese", status: "Known", tags: "n4 daily", date: daysAgo(16), notes: "週末の予定。" },
+      { id: "v24", term: "景色", meaning: "scenery, view", reading: "けしき", deck: "Japanese Core N4", lang: "Japanese", status: "New", tags: "n4 travel", date: daysAgo(2), notes: "Tadoku Kyoto walk reader." }
+    ];
+
+    return {
+      learnerName: "Maya Lin (Sample Learner)",
+      languages: [
+        { id: "lang_es", name: "Spanish", currentLevel: "CEFR A2", targetMilestone: "CEFR B1", targetHours: 150, fsiCat: "Category I", notes: "Daily podcast + novel immersion toward comfortable B1 conversation." },
+        { id: "lang_ja", name: "Japanese", currentLevel: "Beginner (N5)", targetMilestone: "Personal N4 Target", targetHours: 150, fsiCat: "Category IV", notes: "Personal 150-hour N4 milestone (editable learner target — JLPT sets no official hour count)." }
+      ],
+      sessions: sessions,
+      media: media,
+      vocab: vocab,
+      cefr: {
+        Spanish: {
+          "A1-L": "done", "A1-R": "done", "A1-SI": "done", "A1-SP": "done", "A1-W": "done",
+          "A2-L": "done", "A2-R": "done", "A2-SI": "done", "A2-SP": "done", "A2-W": "done",
+          "B1-L": "done", "B1-R": "done", "B1-SI": "progress", "B1-SP": "progress", "B1-W": "progress"
+        },
+        Japanese: {
+          "A1-L": "done", "A1-R": "done", "A1-SI": "done", "A1-SP": "progress", "A1-W": "progress",
+          "A2-L": "progress", "A2-R": "progress", "A2-SI": "notyet", "A2-SP": "notyet", "A2-W": "notyet"
+        }
+      },
+      prefs: { activeLang: "all", paper: "letter", textLarge: false, printSheet: "progress" }
+    };
+  }
+
+  function buildEmptyUserData() {
+    return {
+      learnerName: "My Study Desk",
+      languages: [],
+      sessions: [],
+      media: [],
+      vocab: [],
+      cefr: {},
+      prefs: { activeLang: "all", paper: "letter", textLarge: false, printSheet: "progress" }
+    };
+  }
+
+  /* ---- State & Persistence (Strict Sample vs. Own Data Separation) ---- */
+  var sampleData = buildSampleData();
+  var userData = loadUser();
+  var modeState = loadMode();
+  var ui = {
+    tab: "home",
+    logSkill: "all",
+    logQ: "",
+    mediaType: "all",
+    mediaStatus: "all",
+    mediaQ: "",
+    vocabDeck: "all",
+    vocabStatus: "all",
+    vocabQ: "",
+    cefrLang: "",
+    cefrLevel: "B1",
+    lastImport: null,
+    importDraft: null
+  };
+
+  function loadUser() {
+    try {
+      var raw = localStorage.getItem(USER_KEY);
+      if (!raw) return buildEmptyUserData();
+      var parsed = JSON.parse(raw);
+      var base = buildEmptyUserData();
+      return {
+        learnerName: parsed.learnerName || base.learnerName,
+        languages: Array.isArray(parsed.languages) ? parsed.languages : [],
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+        media: Array.isArray(parsed.media) ? parsed.media : [],
+        vocab: Array.isArray(parsed.vocab) ? parsed.vocab : [],
+        cefr: parsed.cefr && typeof parsed.cefr === "object" ? parsed.cefr : {},
+        prefs: Object.assign({}, base.prefs, parsed.prefs || {})
+      };
+    } catch (e) {
+      return buildEmptyUserData();
+    }
+  }
+  function saveUser() {
+    try { localStorage.setItem(USER_KEY, JSON.stringify(userData)); } catch (e) {}
+  }
+  function loadMode() {
+    try {
+      var raw = localStorage.getItem(MODE_KEY);
+      if (!raw) return { mode: "sample", hasCleared: false };
+      var p = JSON.parse(raw);
+      return { mode: p.mode === "own" ? "own" : "sample", hasCleared: Boolean(p.hasCleared) };
+    } catch (e) {
+      return { mode: "sample", hasCleared: false };
+    }
+  }
+  function saveMode() {
+    try { localStorage.setItem(MODE_KEY, JSON.stringify(modeState)); } catch (e) {}
+  }
+  function isSample() { return modeState.mode === "sample"; }
+  function activeData() { return isSample() ? sampleData : userData; }
+
+  function applyPrefs() {
+    var prefs = userData.prefs || {};
+    document.documentElement.classList.toggle("lf-large", Boolean(prefs.textLarge));
+    var ps = document.getElementById("lfPageSizeCss");
+    if (ps) {
+      ps.textContent = prefs.paper === "a4"
+        ? "@page{size:A4;margin:12mm}"
+        : "@page{size:letter;margin:0.45in}";
+    }
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("lfToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.hidden = true; }, 3400);
+  }
+
+  /* ---- Ensure Language Exists in User Data when adding/importing ---- */
+  function ensureUserLanguage(langName) {
+    var clean = String(langName || "").trim() || "Target Language";
+    var exists = userData.languages.some(function (l) { return l.name.toLowerCase() === clean.toLowerCase(); });
+    if (!exists) {
+      userData.languages.push({
+        id: uid("lang"),
+        name: clean,
+        currentLevel: "CEFR A1",
+        targetMilestone: "CEFR B1",
+        targetHours: 150,
+        fsiCat: "Category I",
+        notes: "Personal editable target."
+      });
+    }
+    return userData.languages.find(function (l) { return l.name.toLowerCase() === clean.toLowerCase(); }).name;
+  }
+
+  /* ---- Core Analytics Engine (Reconciled to Exact Minutes) ---- */
+  function computeMetrics(data, langFilter) {
+    var lf = langFilter && langFilter !== "all" ? langFilter : null;
+    var langs = lf ? data.languages.filter(function (l) { return l.name === lf; }) : data.languages;
+    var sessions = lf ? data.sessions.filter(function (s) { return s.lang === lf; }) : data.sessions;
+    var media = lf ? data.media.filter(function (m) { return m.lang === lf; }) : data.media;
+    var vocab = lf ? data.vocab.filter(function (v) { return v.lang === lf; }) : data.vocab;
+
+    var totalMin = 0;
+    var bySkill = { Listening: 0, Reading: 0, Speaking: 0, Writing: 0 };
+    var cutoff14 = daysAgo(13);
+    var min14 = 0;
+
+    sessions.forEach(function (s) {
+      var mins = Math.max(0, Math.round(Number(s.minutes) || 0));
+      totalMin += mins;
+      if (bySkill.hasOwnProperty(s.skill)) bySkill[s.skill] += mins;
+      if (s.date && s.date >= cutoff14) min14 += mins;
+    });
+
+    var totalHrs = totalMin / 60;
+    var paceHrsPerWk = (min14 / 60) / 2; // rolling 14 days = 2 weeks
+    var targetHours = langs.reduce(function (acc, l) { return acc + (Number(l.targetHours) || 0); }, 0);
+    var remainingHrs = Math.max(0, targetHours - totalHrs);
+
+    var milestoneLabel = langs.length === 1
+      ? (langs[0].name + " " + (langs[0].targetMilestone || "Milestone"))
+      : (langs.length > 1 ? "Combined Language Milestones" : "Your First Milestone");
+
+    var projText = "Set a target & log hours";
+    var projDetail = "Add a language goal and recent study sessions to calculate a rolling 14-day pace projection.";
+    var projDateObj = null;
+
+    if (targetHours > 0) {
+      if (remainingHrs <= 0) {
+        projText = "Target reached";
+        projDetail = totalHrs.toFixed(1) + " h logged of " + targetHours.toFixed(0) + " h personal target. Raise your target in CEFR & Goals when ready.";
+      } else if (paceHrsPerWk > 0) {
+        var weeksNeeded = remainingHrs / paceHrsPerWk;
+        var daysNeeded = Math.ceil(weeksNeeded * 7);
+        projDateObj = addDaysFromToday(daysNeeded);
+        projText = fmtDateShort(projDateObj);
+        projDetail = totalHrs.toFixed(1) + " h logged · " + remainingHrs.toFixed(1) + " h remaining to " + targetHours.toFixed(0) + " h target at " + paceHrsPerWk.toFixed(1) + " h/wk (rolling 14-day pace · ~" + Math.ceil(weeksNeeded) + " wks).";
+      } else {
+        projText = "Paused (0.0 h in last 14d)";
+        projDetail = totalHrs.toFixed(1) + " h logged · " + remainingHrs.toFixed(1) + " h left to " + targetHours.toFixed(0) + " h target. Log a recent session to resume your projection.";
+      }
+    }
+
+    // Weakest of the 4 skills
+    var weakestSkill = null;
+    if (totalMin > 0) {
+      SKILLS.forEach(function (sk) {
+        if (!weakestSkill || bySkill[sk] < bySkill[weakestSkill]) weakestSkill = sk;
+      });
+    } else {
+      weakestSkill = "Listening";
+    }
+
+    // Media comprehension average
+    var compList = media.filter(function (m) { return Number(m.comp) > 0; });
+    var avgComp = compList.length
+      ? Math.round(compList.reduce(function (a, m) { return a + Number(m.comp); }, 0) / compList.length)
+      : null;
+
+    // Vocab status counts
+    var vocabKnown = vocab.filter(function (v) { return v.status === "Known"; }).length;
+    var vocabLearning = vocab.filter(function (v) { return v.status === "Learning"; }).length;
+    var vocabNew = vocab.filter(function (v) { return v.status === "New"; }).length;
+
+    // 8-week bucketed chart data (W-7 .. This Wk)
+    var weeks = [];
+    for (var w = 7; w >= 0; w--) {
+      var startStr = daysAgo(w * 7 + 6);
+      var endStr = daysAgo(w * 7);
+      var wMin = 0;
+      sessions.forEach(function (s) {
+        if (s.date && s.date >= startStr && s.date <= endStr) wMin += Math.max(0, Math.round(Number(s.minutes) || 0));
+      });
+      weeks.push({
+        label: w === 0 ? "This wk" : ("-" + w + "w"),
+        start: startStr,
+        end: endStr,
+        minutes: wMin,
+        hours: Number((wMin / 60).toFixed(1))
+      });
+    }
+
+    return {
+      langs: langs,
+      sessions: sessions,
+      media: media,
+      vocab: vocab,
+      totalMin: totalMin,
+      totalHrs: totalHrs,
+      min14: min14,
+      paceHrsPerWk: paceHrsPerWk,
+      targetHours: targetHours,
+      remainingHrs: remainingHrs,
+      pctTarget: targetHours > 0 ? Math.min(100, Math.round((totalHrs / targetHours) * 100)) : 0,
+      milestoneLabel: milestoneLabel,
+      projText: projText,
+      projDetail: projDetail,
+      bySkill: bySkill,
+      weakestSkill: weakestSkill,
+      avgComp: avgComp,
+      vocabKnown: vocabKnown,
+      vocabLearning: vocabLearning,
+      vocabNew: vocabNew,
+      weeks: weeks
+    };
+  }
+
+  /* ---- Sample Bar Renderer (Always visible on Home, fixed width, contract in ALL 4 states) ---- */
+  function renderSampleBarHtml() {
+    var sampleOn = isSample();
+    var btnLabel = sampleOn
+      ? (modeState.hasCleared ? "Back to my data" : "Clear sample")
+      : "See a sample learner";
+    var btnClass = "sample-btn-fixed" + (sampleOn ? "" : " mode-own");
+    var ownSummary = userData.sessions.length + " sessions · " + userData.media.length + " media · " + userData.vocab.length + " cards";
+    var badgeHtml = sampleOn
+      ? '<span class="sample-pill">Sample Data</span><strong>Maya Lin (fictional sample · 140.0 h)</strong>'
+      : '<span class="sample-pill own">My Data</span><strong>Your own study records</strong> (' + esc(ownSummary) + ')';
+
+    return (
+      '<section class="sample-bar ' + (sampleOn ? "is-sample" : "") + '" aria-label="Sample data controls">' +
+        '<div class="sample-bar-top">' +
+          '<button type="button" class="' + btnClass + '" id="lfSampleBtn">' + esc(btnLabel) + '</button>' +
+          '<div class="sample-meta">' +
+            badgeHtml +
+            '<span class="contract" id="lfContractLine">Your own entries stay separate from the sample.</span>' +
+          '</div>' +
+          '<button type="button" class="btn btn-soft btn-sm sample-imp-btn" data-action="open-import">Import CSV</button>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderLandedBannerHtml() {
+    if (!ui.lastImport) return "";
+    var li = ui.lastImport;
+    return (
+      '<div class="landed-banner" id="lfLandedBanner" role="status">' +
+        '<strong>Imported ' + esc(li.count) + ' ' + esc(li.targetLabel) + ' from ' + esc(li.fileName) +
+          (li.skipped ? ' (' + esc(li.skipped) + ' duplicate/blank skipped)' : '') + '.</strong>' +
+        '<div class="xs" style="margin-bottom:8px;">Landed safely into your own on-device records (sample untouched).</div>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-sm btn-primary" data-action="inspect-import">Inspect landed rows</button>' +
+          '<button type="button" class="btn btn-sm" data-action="undo-import">Undo import</button>' +
+          '<button type="button" class="btn btn-sm" data-action="dismiss-import">Dismiss</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /* ---- Language Filter Strip ---- */
+  function renderLangStripHtml(data, includeAdd) {
+    var active = userData.prefs.activeLang || "all";
+    if (active !== "all" && !data.languages.some(function (l) { return l.name === active; })) {
+      active = "all";
+    }
+    var html = '<div class="lang-strip" role="group" aria-label="Filter by language">';
+    html += '<button type="button" class="chip" data-lang-filter="all" aria-pressed="' + (active === "all" ? "true" : "false") + '">All Languages <span class="chip-sub">' + data.languages.length + '</span></button>';
+    data.languages.forEach(function (l) {
+      var mins = data.sessions.filter(function (s) { return s.lang === l.name; }).reduce(function (a, s) { return a + (Number(s.minutes) || 0); }, 0);
+      html += '<button type="button" class="chip" data-lang-filter="' + esc(l.name) + '" aria-pressed="' + (active === l.name ? "true" : "false") + '">' +
+        esc(l.name) + ' <span class="chip-sub">' + (mins / 60).toFixed(1) + 'h</span></button>';
+    });
+    if (includeAdd) {
+      html += '<button type="button" class="btn btn-sm" data-action="add-lang">+ Add language</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* ---- Weekly Rhythm SVG Chart ---- */
+  function renderWeeklySvg(weeks) {
+    var maxH = Math.max(4, Math.ceil(Math.max.apply(null, weeks.map(function (w) { return w.hours; }))));
+    var W = 520, H = 166, padL = 34, padR = 12, padT = 18, padB = 30;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+    var barW = Math.floor(plotW / weeks.length) - 10;
+    var parts = [];
+    parts.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Weekly immersion hours over the last 8 weeks">');
+    // Horizontal grid lines
+    [0, 0.5, 1].forEach(function (frac) {
+      var y = padT + plotH - frac * plotH;
+      var val = (maxH * frac).toFixed(0) + "h";
+      parts.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E5DFCE" stroke-width="1"/>');
+      parts.push('<text x="' + (padL - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="Verdana,sans-serif" font-size="10.5" fill="#4A463E">' + val + '</text>');
+    });
+    weeks.forEach(function (wk, i) {
+      var slotW = plotW / weeks.length;
+      var x = padL + i * slotW + (slotW - barW) / 2;
+      var h = maxH > 0 ? (wk.hours / maxH) * plotH : 0;
+      var y = padT + plotH - h;
+      var fill = i >= 6 ? "#245A9E" : "#8AAAD4";
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + Math.max(1, h).toFixed(1) + '" fill="' + fill + '"/>');
+      parts.push('<text x="' + (x + barW / 2).toFixed(1) + '" y="' + Math.max(12, y - 4).toFixed(1) + '" text-anchor="middle" font-family="Verdana,sans-serif" font-size="10.5" font-weight="700" fill="#16233F">' + wk.hours.toFixed(1) + '</text>');
+      parts.push('<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-family="Verdana,sans-serif" font-size="10.5" fill="#4A463E">' + esc(wk.label) + '</text>');
+    });
+    parts.push('</svg>');
+    return parts.join("");
+  }
+
+  /* ---- Comprehension Trend SVG (Media Tab) ---- */
+  function renderCompTrendSvg(mediaList) {
+    var pts = mediaList
+      .filter(function (m) { return Number(m.comp) > 0 && m.date; })
+      .slice()
+      .sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    if (pts.length < 2) {
+      return '<p class="small muted">Log comprehension % on at least two media entries to see your trend curve.</p>';
+    }
+    var W = 560, H = 160, padL = 38, padR = 16, padT = 16, padB = 26;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var minY = 50, maxY = 100;
+    function yFor(v) {
+      var clamped = Math.max(minY, Math.min(maxY, Number(v) || 50));
+      return padT + plotH - ((clamped - minY) / (maxY - minY)) * plotH;
+    }
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Media comprehension percentage over time">'];
+    // Sweet spot band 80-95% (explained in card eyebrow above so text never collides with data dots)
+    var y95 = yFor(95), y80 = yFor(80);
+    out.push('<rect x="' + padL + '" y="' + y95.toFixed(1) + '" width="' + plotW + '" height="' + (y80 - y95).toFixed(1) + '" fill="#E6F3EC"/>');
+    [50, 75, 100].forEach(function (v) {
+      var y = yFor(v);
+      out.push('<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#E5DFCE" stroke-width="1"/>');
+      out.push('<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#4A463E">' + v + '%</text>');
+    });
+    var poly = [];
+    pts.forEach(function (m, i) {
+      var x = padL + (pts.length === 1 ? plotW / 2 : (i / (pts.length - 1)) * plotW);
+      var y = yFor(m.comp);
+      poly.push(x.toFixed(1) + "," + y.toFixed(1));
+    });
+    out.push('<polyline fill="none" stroke="#245A9E" stroke-width="2.2" points="' + poly.join(" ") + '"/>');
+    pts.forEach(function (m, i) {
+      var x = padL + (i / (pts.length - 1)) * plotW;
+      var y = yFor(m.comp);
+      out.push('<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="#16233F" stroke="#FFFDF7" stroke-width="1.5"><title>' + esc(m.title + " (" + m.comp + "%)") + '</title></circle>');
+    });
+    out.push('<text x="' + padL + '" y="' + (H - 6) + '" font-family="Verdana,sans-serif" font-size="10" fill="#4A463E">Earlier (' + esc(pts[0].date) + ')</text>');
+    out.push('<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" font-family="Verdana,sans-serif" font-size="10" fill="#4A463E">Latest (' + esc(pts[pts.length - 1].date) + ')</text>');
+    out.push('</svg>');
+    return out.join("");
+  }
+
+  /* =========================================================================
+     VIEW 1: HOME
+     ========================================================================= */
+  function renderHome() {
+    var data = activeData();
+    var activeLang = userData.prefs.activeLang || "all";
+    if (activeLang !== "all" && !data.languages.some(function (l) { return l.name === activeLang; })) activeLang = "all";
+    var m = computeMetrics(data, activeLang);
+
+    var weakestMins = m.bySkill[m.weakestSkill] || 0;
+    var weakestPct = m.totalMin > 0 ? Math.round((weakestMins / m.totalMin) * 100) : 0;
+
+    // 4-skill stacked bar segments
+    var stackHtml = '<div class="skill-stack-bar" aria-label="Four-skill immersion split">';
+    if (m.totalMin > 0) {
+      SKILLS.forEach(function (sk) {
+        var pct = (m.bySkill[sk] / m.totalMin) * 100;
+        if (pct > 0) {
+          stackHtml += '<div class="skill-seg" style="width:' + pct.toFixed(2) + '%;background:' + SKILL_BAR[sk] + '" title="' + sk + ': ' + fmtHours(m.bySkill[sk]) + ' (' + pct.toFixed(1) + '%)"></div>';
+        }
+      });
+    }
+    stackHtml += '</div>';
+
+    var skillCardsHtml = '<div class="skill-grid">';
+    SKILLS.forEach(function (sk) {
+      var mins = m.bySkill[sk] || 0;
+      var pct = m.totalMin > 0 ? ((mins / m.totalMin) * 100).toFixed(1) : "0.0";
+      var isWeak = m.totalMin > 0 && sk === m.weakestSkill;
+      skillCardsHtml +=
+        '<div class="skill-card' + (isWeak ? ' is-weakest' : '') + '">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+            '<span class="skill-tag sk-' + sk + '">' + sk + '</span>' +
+            (isWeak ? '<span class="xs" style="font-weight:700;color:var(--warn-ink);">Weakest</span>' : '') +
+          '</div>' +
+          '<div class="tn" style="font:700 20px/1.2 var(--serif);color:var(--ar-navy);">' + fmtHours(mins) + '</div>' +
+          '<div class="xs muted tn">' + fmtNum(mins) + ' min · ' + pct + '%</div>' +
+        '</div>';
+    });
+    skillCardsHtml += '</div>';
+
+    // Quick-log form (1 calm card, works even when user starts empty)
+    var langChoices = data.languages.length
+      ? data.languages.map(function (l) {
+          var sel = (activeLang !== "all" && activeLang === l.name) ? " selected" : "";
+          return '<option value="' + esc(l.name) + '"' + sel + '>' + esc(l.name) + '</option>';
+        }).join("")
+      : '<option value="Spanish">Spanish</option><option value="Japanese">Japanese</option><option value="French">French</option><option value="German">German</option>';
+
+    var emptyNotice = (!isSample() && data.sessions.length === 0)
+      ? '<div class="callout-info"><strong>Ready for your own study desk.</strong> Add a language below or log your first immersion session (even 15 minutes counts). You can also use <em>Import CSV</em> in the top bar to bring in an Anki plain-text deck or study-hour CSV.</div>'
+      : '';
+
+    var html =
+      renderSampleBarHtml() +
+      renderLandedBannerHtml() +
+      renderLangStripHtml(data, true) +
+      emptyNotice +
+
+      /* Hero First-Fact Command Plate */
+      '<section class="card-folio" aria-label="Milestone projection and weakest skill">' +
+        '<div class="hero-grid">' +
+          '<div>' +
+            '<div class="eyebrow">Next Milestone Pace Projection · ' + esc(m.milestoneLabel) + '</div>' +
+            '<div class="hero-date tn" id="lfHeroDate">' + esc(m.projText) + '</div>' +
+            '<p class="hero-sub tn">' + esc(m.projDetail) + '</p>' +
+            '<div class="hero-prog-track" role="progressbar" aria-valuenow="' + m.pctTarget + '" aria-valuemin="0" aria-valuemax="100" aria-label="Progress toward personal hour target">' +
+              '<div class="hero-prog-fill" style="width:' + m.pctTarget + '%"></div>' +
+            '</div>' +
+            '<div class="hero-prog-labels tn">' +
+              '<span>' + m.totalHrs.toFixed(1) + ' h logged (' + m.pctTarget + '%)</span>' +
+              '<span>Target: ' + m.targetHours.toFixed(0) + ' h</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hero-weak-box">' +
+            '<div>' +
+              '<div class="eyebrow">Weakest of the 4 Skills</div>' +
+              '<div class="hero-weak-title">' + esc(m.weakestSkill) + (m.totalMin > 0 ? (' · ' + fmtHours(weakestMins) + ' (' + weakestPct + '%)') : ' · Start here') + '</div>' +
+              '<p class="xs muted" style="margin:6px 0 0;">' +
+                (m.totalMin > 0
+                  ? ('Lowest share across your ' + m.totalHrs.toFixed(1) + ' logged hours. Adding two short ' + m.weakestSkill.toLowerCase() + ' blocks this week balances active and passive recall.')
+                  : 'Log your first Listening, Reading, Speaking, or Writing session to surface your skill balance.') +
+              '</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn-accent btn-sm" data-action="quick-focus-skill" data-skill="' + esc(m.weakestSkill) + '">Log a ' + esc(m.weakestSkill) + ' session</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hero-caveat">Pace projection is simple arithmetic from your last 14 days of logged hours — not a fluency-by-date promise or exam guarantee. Edit your personal targets anytime in CEFR &amp; Goals.</div>' +
+      '</section>' +
+
+      /* 4 KPI Summary Cells */
+      '<section class="kpi-grid" aria-label="Study totals">' +
+        '<div class="kpi"><div class="kpi-lbl">Total Immersion</div><div class="kpi-val tn">' + m.totalHrs.toFixed(1) + ' h</div><div class="kpi-sub tn">' + fmtNum(m.totalMin) + ' min · ' + m.sessions.length + ' sessions</div></div>' +
+        '<div class="kpi"><div class="kpi-lbl">14-Day Pace</div><div class="kpi-val tn">' + m.paceHrsPerWk.toFixed(1) + ' h/wk</div><div class="kpi-sub tn">' + fmtHours(m.min14) + ' in last 14 days</div></div>' +
+        '<div class="kpi"><div class="kpi-lbl">Vocab Tracked</div><div class="kpi-val tn">' + fmtNum(m.vocab.length) + '</div><div class="kpi-sub tn">' + fmtNum(m.vocabKnown) + ' known · ' + fmtNum(m.vocabLearning) + ' learning</div></div>' +
+        '<div class="kpi"><div class="kpi-lbl">Media Comprehension</div><div class="kpi-val tn">' + (m.avgComp != null ? (m.avgComp + '%') : '—') + '</div><div class="kpi-sub tn">' + m.media.length + ' logged media titles</div></div>' +
+      '</section>' +
+
+      /* 4-Skill Balance */
+      '<section class="card-strong" aria-label="Four-skill immersion balance">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Reconciled to the Minute</div><h2 class="sec-title">Four-Skill Balance</h2></div>' +
+          '<button type="button" class="btn btn-sm" data-goto="log">Open full log ›</button>' +
+        '</div>' +
+        stackHtml +
+        skillCardsHtml +
+      '</section>' +
+
+      /* Weekly Rhythm Chart + Quick Log */
+      '<div class="two-col">' +
+        '<section class="card" aria-label="8-week immersion rhythm">' +
+          '<div class="eyebrow">Last 8 Weeks (Dark = Rolling 14-Day Window)</div>' +
+          '<h2 class="card-title" style="margin-bottom:8px;">Weekly Immersion Rhythm</h2>' +
+          '<div class="svg-wrap">' + renderWeeklySvg(m.weeks) + '</div>' +
+        '</section>' +
+        '<section class="card" aria-label="Quick log a study session">' +
+          '<div class="eyebrow">One-Card Quick Entry</div>' +
+          '<h2 class="card-title" style="margin-bottom:10px;">Quick-Log Session</h2>' +
+          '<form id="lfQuickLogForm">' +
+            '<div class="form-grid cols-2">' +
+              '<div class="field"><label for="qlLang">Language</label><select id="qlLang" name="lang">' + langChoices + '</select></div>' +
+              '<div class="field"><label for="qlSkill">Skill</label><select id="qlSkill" name="skill">' +
+                SKILLS.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join("") +
+              '</select></div>' +
+              '<div class="field"><label for="qlMins">Minutes</label><input id="qlMins" name="minutes" type="number" min="1" max="720" value="30" required></div>' +
+              '<div class="field"><label for="qlComp">Comprehension % (opt.)</label><input id="qlComp" name="comp" type="number" min="0" max="100" placeholder="e.g. 85"></div>' +
+            '</div>' +
+            '<div class="field" style="margin-top:8px;"><label for="qlSource">What did you listen to, read, speak, or write?</label><input id="qlSource" name="source" type="text" placeholder="e.g. Podcast Ep. 12, Graded Reader Ch. 3" required></div>' +
+            '<div class="btn-row" style="margin-top:10px;">' +
+              '<button type="submit" class="btn btn-primary">Save to my log</button>' +
+            '</div>' +
+          '</form>' +
+        '</section>' +
+      '</div>' +
+
+      /* Always-visible Help link on phone & desktop Home */
+      '<button type="button" class="home-help-link" data-goto="help" id="lfHomeHelpLink">' +
+        '<span>Open Help, CEFR Sources &amp; Device Backup</span><span aria-hidden="true">&#8250;</span>' +
+      '</button>';
+
+    document.getElementById("v-home").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 2: IMMERSION LOG
+     ========================================================================= */
+  function renderLog() {
+    var data = activeData();
+    var activeLang = userData.prefs.activeLang || "all";
+    if (activeLang !== "all" && !data.languages.some(function (l) { return l.name === activeLang; })) activeLang = "all";
+
+    var filtered = data.sessions.filter(function (s) {
+      if (activeLang !== "all" && s.lang !== activeLang) return false;
+      if (ui.logSkill !== "all" && s.skill !== ui.logSkill) return false;
+      if (ui.logQ) {
+        var q = ui.logQ.toLowerCase();
+        var blob = (s.source + " " + s.notes + " " + s.lang + " " + s.skill + " " + s.date).toLowerCase();
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+    var shownMin = filtered.reduce(function (a, s) { return a + Math.max(0, Math.round(Number(s.minutes) || 0)); }, 0);
+
+    var rowsHtml = filtered.length
+      ? filtered.map(function (s) {
+          return (
+            '<article class="item-row">' +
+              '<div class="item-row-top">' +
+                '<div>' +
+                  '<div class="item-row-title">' + esc(s.source || "(Untitled session)") + '</div>' +
+                  '<div class="item-row-meta">' +
+                    '<span class="tn" style="font-weight:700;color:var(--ar-navy);">' + esc(s.date) + '</span>' +
+                    '<span>·</span><span>' + esc(s.lang) + '</span>' +
+                    '<span class="skill-tag sk-' + esc(s.skill) + '">' + esc(s.skill) + '</span>' +
+                    '<strong class="tn" style="color:var(--ar-navy);">' + esc(s.minutes) + ' min (' + (Number(s.minutes) / 60).toFixed(2) + ' h)</strong>' +
+                    (Number(s.comp) > 0 ? ('<span class="st-badge tn">' + esc(s.comp) + '% comp</span>') : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="item-row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-edit-session="' + esc(s.id) + '">Edit</button>' +
+                  (!isSample() ? '<button type="button" class="btn btn-sm btn-danger" data-del-session="' + esc(s.id) + '">Delete</button>' : '') +
+                '</div>' +
+              '</div>' +
+              (s.notes ? '<div class="small muted">' + esc(s.notes) + '</div>' : '') +
+            '</article>'
+          );
+        }).join("")
+      : '<div class="card"><p class="muted" style="margin:0;">No immersion sessions match this filter yet. Use <strong>+ Add session</strong> above to record your study time.</p></div>';
+
+    var html =
+      renderLandedBannerHtml() +
+      '<section class="card-strong">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Every Minute Reconciled</div><h2 class="sec-title">Immersion Hours Log</h2></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="add-session">+ Add session</button>' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="open-import" data-import-target="sessions">Import study CSV</button>' +
+            '<button type="button" class="btn btn-sm" data-action="export-sessions-csv">Export CSV</button>' +
+          '</div>' +
+        '</div>' +
+        renderLangStripHtml(data, false) +
+        '<div class="search-bar">' +
+          '<input type="search" id="lfLogSearch" placeholder="Search title, source, or notes..." value="' + esc(ui.logQ) + '" aria-label="Search immersion log">' +
+          '<select id="lfLogSkill" aria-label="Filter by skill">' +
+            '<option value="all"' + (ui.logSkill === "all" ? " selected" : "") + '>All 4 skills</option>' +
+            SKILLS.map(function (sk) { return '<option value="' + sk + '"' + (ui.logSkill === sk ? " selected" : "") + '>' + sk + '</option>'; }).join("") +
+          '</select>' +
+        '</div>' +
+        '<div class="count-line tn">Showing ' + filtered.length + ' of ' + data.sessions.length + ' sessions · Shown total: ' + fmtHours(shownMin) + ' (' + fmtNum(shownMin) + ' min)</div>' +
+      '</section>' +
+      '<div class="list-stack">' + rowsHtml + '</div>';
+
+    document.getElementById("v-log").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 3: MEDIA & COMPREHENSION LIBRARY
+     ========================================================================= */
+  function renderMedia() {
+    var data = activeData();
+    var activeLang = userData.prefs.activeLang || "all";
+    if (activeLang !== "all" && !data.languages.some(function (l) { return l.name === activeLang; })) activeLang = "all";
+
+    var langScoped = data.media.filter(function (m) { return activeLang === "all" || m.lang === activeLang; });
+    var filtered = langScoped.filter(function (m) {
+      if (ui.mediaType !== "all" && m.type !== ui.mediaType) return false;
+      if (ui.mediaStatus !== "all" && m.status !== ui.mediaStatus) return false;
+      if (ui.mediaQ) {
+        var q = ui.mediaQ.toLowerCase();
+        var blob = (m.title + " " + m.notes + " " + m.type + " " + m.level + " " + m.lang).toLowerCase();
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).slice().sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+
+    var cardsHtml = filtered.length
+      ? filtered.map(function (m) {
+          var c = Math.max(0, Math.min(100, Number(m.comp) || 0));
+          var barCls = c >= 80 && c <= 95 ? "sweet" : (c < 75 ? "stretch" : "");
+          var sweetNote = c >= 80 && c <= 95 ? "Comprehensible sweet spot" : (c > 95 ? "Comfort / effortless" : "Intensive stretch");
+          return (
+            '<article class="item-row">' +
+              '<div class="item-row-top">' +
+                '<div>' +
+                  '<div class="item-row-title">' + esc(m.title) + '</div>' +
+                  '<div class="item-row-meta">' +
+                    '<strong>' + esc(m.lang) + '</strong>' +
+                    '<span>·</span><span>' + esc(m.type) + '</span>' +
+                    '<span class="skill-tag sk-' + esc(m.skill || "Listening") + '">' + esc(m.skill || "Listening") + '</span>' +
+                    (m.level ? '<span class="st-badge">' + esc(m.level) + '</span>' : '') +
+                    '<span class="st-badge st-' + esc(m.status) + '">' + esc(m.status) + '</span>' +
+                    '<span class="tn">' + fmtHours(m.minutes) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="item-row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-edit-media="' + esc(m.id) + '">Edit</button>' +
+                  (!isSample() ? '<button type="button" class="btn btn-sm btn-danger" data-del-media="' + esc(m.id) + '">Delete</button>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="comp-bar-wrap">' +
+                '<span class="xs tn" style="font-weight:700;color:var(--ar-navy);min-width:128px;">Comprehension: ' + c + '%</span>' +
+                '<div class="comp-track"><div class="comp-fill ' + barCls + '" style="width:' + c + '%"></div></div>' +
+                '<span class="xs muted">' + sweetNote + '</span>' +
+              '</div>' +
+              (m.notes ? '<div class="small muted">' + esc(m.notes) + '</div>' : '') +
+            '</article>'
+          );
+        }).join("")
+      : '<div class="card"><p class="muted" style="margin:0;">No media titles match this filter. Add a podcast, book, graded reader, or channel to track your comprehension over time.</p></div>';
+
+    var html =
+      renderLandedBannerHtml() +
+      '<section class="card-strong">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Comprehensible Input Tracker</div><h2 class="sec-title">Media &amp; Comprehension Library</h2></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="add-media">+ Add media</button>' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="open-import" data-import-target="media">Import media CSV</button>' +
+          '</div>' +
+        '</div>' +
+        renderLangStripHtml(data, false) +
+        '<div class="card-tint" style="margin-bottom:12px;">' +
+          '<div class="eyebrow">Comprehension % Trend (Green Band = 80–95% Sweet Spot)</div>' +
+          '<div class="svg-wrap">' + renderCompTrendSvg(langScoped) + '</div>' +
+        '</div>' +
+        '<div class="search-bar">' +
+          '<input type="search" id="lfMediaSearch" placeholder="Search title, level, or notes..." value="' + esc(ui.mediaQ) + '" aria-label="Search media library">' +
+          '<select id="lfMediaType" aria-label="Filter by media type">' +
+            '<option value="all">All formats</option>' +
+            MEDIA_TYPES.map(function (t) { return '<option value="' + esc(t) + '"' + (ui.mediaType === t ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") +
+          '</select>' +
+          '<select id="lfMediaStatus" aria-label="Filter by status">' +
+            '<option value="all">All statuses</option>' +
+            MEDIA_STATUSES.map(function (st) { return '<option value="' + esc(st) + '"' + (ui.mediaStatus === st ? " selected" : "") + '>' + esc(st) + '</option>'; }).join("") +
+          '</select>' +
+        '</div>' +
+        '<div class="count-line tn">Showing ' + filtered.length + ' of ' + data.media.length + ' media entries</div>' +
+      '</section>' +
+      '<div class="list-stack">' + cardsHtml + '</div>';
+
+    document.getElementById("v-media").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 4: VOCABULARY & ANKI DECK LEDGER
+     ========================================================================= */
+  function renderVocab() {
+    var data = activeData();
+    var activeLang = userData.prefs.activeLang || "all";
+    if (activeLang !== "all" && !data.languages.some(function (l) { return l.name === activeLang; })) activeLang = "all";
+
+    var langScoped = data.vocab.filter(function (v) { return activeLang === "all" || v.lang === activeLang; });
+    var decks = [];
+    langScoped.forEach(function (v) {
+      var dk = v.deck || "General Deck";
+      if (decks.indexOf(dk) === -1) decks.push(dk);
+    });
+    if (ui.vocabDeck !== "all" && decks.indexOf(ui.vocabDeck) === -1) ui.vocabDeck = "all";
+
+    var filtered = langScoped.filter(function (v) {
+      var dk = v.deck || "General Deck";
+      if (ui.vocabDeck !== "all" && dk !== ui.vocabDeck) return false;
+      if (ui.vocabStatus !== "all" && v.status !== ui.vocabStatus) return false;
+      if (ui.vocabQ) {
+        var q = ui.vocabQ.toLowerCase();
+        var blob = (v.term + " " + v.meaning + " " + (v.reading || "") + " " + (v.tags || "") + " " + dk + " " + (v.notes || "")).toLowerCase();
+        if (blob.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    var knownCnt = langScoped.filter(function (v) { return v.status === "Known"; }).length;
+    var learningCnt = langScoped.filter(function (v) { return v.status === "Learning"; }).length;
+    var newCnt = langScoped.filter(function (v) { return v.status === "New"; }).length;
+
+    var rowsHtml = filtered.length
+      ? filtered.map(function (v) {
+          return (
+            '<article class="item-row">' +
+              '<div class="item-row-top">' +
+                '<div>' +
+                  '<div class="item-row-title">' + esc(v.term) + (v.reading ? ' <span class="small muted" style="font-family:var(--sans);font-weight:400;">(' + esc(v.reading) + ')</span>' : '') + '</div>' +
+                  '<div style="font-size:15px;margin:3px 0 6px;">' + esc(v.meaning) + '</div>' +
+                  '<div class="item-row-meta">' +
+                    '<span class="st-badge st-' + esc(v.status || "Learning") + '">' + esc(v.status || "Learning") + '</span>' +
+                    '<span><strong>' + esc(v.lang) + '</strong> · ' + esc(v.deck || "General Deck") + '</span>' +
+                    (v.tags ? '<span class="xs" style="font-family:var(--mono);">#' + esc(v.tags) + '</span>' : '') +
+                    (v.date ? '<span class="tn">' + esc(v.date) + '</span>' : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="item-row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-edit-vocab="' + esc(v.id) + '">Edit / Detail</button>' +
+                  (!isSample() ? '<button type="button" class="btn btn-sm btn-danger" data-del-vocab="' + esc(v.id) + '">Delete</button>' : '') +
+                '</div>' +
+              '</div>' +
+              (v.notes ? '<div class="xs muted">' + esc(v.notes) + '</div>' : '') +
+            '</article>'
+          );
+        }).join("")
+      : '<div class="card"><p class="muted" style="margin:0;">No vocabulary cards match this filter. Add a word above or import an Anki plain-text (<code>.txt</code>/<code>.tsv</code>) or flashcard <code>.csv</code> export.</p></div>';
+
+    var html =
+      renderLandedBannerHtml() +
+      '<section class="card-strong">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Anki Plain-Text &amp; Flashcard CSV Ready</div><h2 class="sec-title">Vocabulary &amp; Deck Ledger</h2></div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="add-vocab">+ Add card</button>' +
+            '<button type="button" class="btn btn-soft btn-sm" data-action="open-import" data-import-target="vocab">Import Anki / CSV</button>' +
+            '<button type="button" class="btn btn-sm" data-action="export-anki-tsv">Export Anki TSV</button>' +
+          '</div>' +
+        '</div>' +
+        renderLangStripHtml(data, false) +
+        '<div class="kpi-grid" style="margin-bottom:12px;">' +
+          '<div class="kpi"><div class="kpi-lbl">Total Cards</div><div class="kpi-val tn">' + fmtNum(langScoped.length) + '</div><div class="kpi-sub">' + decks.length + ' deck' + (decks.length === 1 ? '' : 's') + '</div></div>' +
+          '<div class="kpi"><div class="kpi-lbl">Known / Mature</div><div class="kpi-val tn" style="color:var(--good-ink);">' + fmtNum(knownCnt) + '</div><div class="kpi-sub">' + (langScoped.length ? Math.round((knownCnt / langScoped.length) * 100) : 0) + '% of cards</div></div>' +
+          '<div class="kpi"><div class="kpi-lbl">Learning</div><div class="kpi-val tn" style="color:var(--warn-ink);">' + fmtNum(learningCnt) + '</div><div class="kpi-sub">Active review</div></div>' +
+          '<div class="kpi"><div class="kpi-lbl">New</div><div class="kpi-val tn" style="color:var(--ac-deep);">' + fmtNum(newCnt) + '</div><div class="kpi-sub">Queued words</div></div>' +
+        '</div>' +
+        '<div class="search-bar">' +
+          '<input type="search" id="lfVocabSearch" placeholder="Search term, meaning, reading, or tag..." value="' + esc(ui.vocabQ) + '" aria-label="Search vocabulary cards">' +
+          '<select id="lfVocabDeck" aria-label="Filter by deck">' +
+            '<option value="all">All decks (' + decks.length + ')</option>' +
+            decks.map(function (dk) { return '<option value="' + esc(dk) + '"' + (ui.vocabDeck === dk ? " selected" : "") + '>' + esc(dk) + '</option>'; }).join("") +
+          '</select>' +
+          '<select id="lfVocabStatus" aria-label="Filter by mastery status">' +
+            '<option value="all">All statuses</option>' +
+            VOCAB_STATUSES.map(function (st) { return '<option value="' + esc(st) + '"' + (ui.vocabStatus === st ? " selected" : "") + '>' + esc(st) + '</option>'; }).join("") +
+          '</select>' +
+        '</div>' +
+        '<div class="count-line tn">Showing ' + filtered.length + ' of ' + langScoped.length + ' vocabulary cards</div>' +
+      '</section>' +
+      '<div class="list-stack">' + rowsHtml + '</div>';
+
+    document.getElementById("v-vocab").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 5: CEFR CAN-DO & MILESTONE GOALS
+     ========================================================================= */
+  function renderCefr() {
+    var data = activeData();
+    if (!ui.cefrLang || !data.languages.some(function (l) { return l.name === ui.cefrLang; })) {
+      ui.cefrLang = data.languages.length ? data.languages[0].name : "";
+    }
+    var curLangObj = data.languages.find(function (l) { return l.name === ui.cefrLang; }) || null;
+    var langCefr = (curLangObj && data.cefr && data.cefr[curLangObj.name]) ? data.cefr[curLangObj.name] : {};
+
+    var langTargetsHtml = data.languages.length
+      ? data.languages.map(function (l) {
+          var m = computeMetrics(data, l.name);
+          return (
+            '<div class="item-row">' +
+              '<div class="item-row-top">' +
+                '<div>' +
+                  '<div class="item-row-title">' + esc(l.name) + ' · ' + esc(l.currentLevel) + ' &#8594; ' + esc(l.targetMilestone) + '</div>' +
+                  '<div class="item-row-meta tn">' +
+                    '<span><strong>' + m.totalHrs.toFixed(1) + ' h</strong> / ' + esc(l.targetHours) + ' h personal target (' + m.pctTarget + '%)</span>' +
+                    '<span>·</span><span>14d pace: ' + m.paceHrsPerWk.toFixed(1) + ' h/wk</span>' +
+                    '<span>·</span><span>Projected: <strong>' + esc(m.projText) + '</strong></span>' +
+                  '</div>' +
+                  (l.notes ? '<div class="xs muted" style="margin-top:4px;">' + esc(l.notes) + '</div>' : '') +
+                '</div>' +
+                '<div class="item-row-actions">' +
+                  '<button type="button" class="btn btn-sm" data-edit-lang="' + esc(l.id) + '">Edit goal</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("")
+      : '<div class="callout-info">Add your first language to set a personal hour target and check off official CEFR Can-Do descriptors.</div>';
+
+    // CEFR Level summary pills
+    var levelTabsHtml = '<div class="cefr-level-tabs" role="group" aria-label="Select CEFR level">';
+    CEFR_LEVELS.forEach(function (lv) {
+      var list = CEFR_GRID[lv];
+      var done = list.filter(function (item) { return langCefr[item.id] === "done"; }).length;
+      levelTabsHtml += '<button type="button" class="chip" data-cefr-level="' + lv + '" aria-pressed="' + (ui.cefrLevel === lv ? "true" : "false") + '">' +
+        lv + ' <span class="chip-sub">' + done + '/' + list.length + '</span></button>';
+    });
+    levelTabsHtml += '</div>';
+
+    var items = CEFR_GRID[ui.cefrLevel] || CEFR_GRID.B1;
+    var cefrRowsHtml = items.map(function (it) {
+      var st = langCefr[it.id] || "notyet";
+      var stLabel = st === "done" ? "I can do this" : (st === "progress" ? "In progress" : "Not yet");
+      return (
+        '<div class="cefr-row">' +
+          '<div class="cefr-row-hd">' +
+            '<strong>' + esc(ui.cefrLevel + " · " + it.skill) + '</strong>' +
+            '<span class="st-badge st-' + st + '">' + stLabel + '</span>' +
+          '</div>' +
+          '<div class="small">' + esc(it.text) + '</div>' +
+          (curLangObj ? (
+            '<div class="cefr-status-btns" role="group" aria-label="Self-assessment for ' + esc(it.skill) + '">' +
+              '<button type="button" class="cs-notyet" data-cefr-set="' + esc(it.id) + '" data-val="notyet" aria-pressed="' + (st === "notyet") + '">Not yet</button>' +
+              '<button type="button" class="cs-progress" data-cefr-set="' + esc(it.id) + '" data-val="progress" aria-pressed="' + (st === "progress") + '">In progress</button>' +
+              '<button type="button" class="cs-done" data-cefr-set="' + esc(it.id) + '" data-val="done" aria-pressed="' + (st === "done") + '">I can do this</button>' +
+            '</div>'
+          ) : '') +
+        '</div>'
+      );
+    }).join("");
+
+    // Official FSI Reference Table (verified state.gov 2026-12-06)
+    var fsiRows = FSI_REFS.map(function (f) {
+      return '<tr><td><strong>' + esc(f.cat) + '</strong></td><td class="tn">' + esc(f.weeks) + '</td><td class="tn"><strong>' + esc(f.range) + '</strong></td><td>' + esc(f.examples) + '</td></tr>';
+    }).join("");
+
+    var html =
+      '<section class="card-strong">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Editable Personal Targets</div><h2 class="sec-title">Language Milestone Goals</h2></div>' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="add-lang">+ Add language</button>' +
+        '</div>' +
+        '<div class="list-stack">' + langTargetsHtml + '</div>' +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Official EU Europass / Council of Europe CEFR Self-Assessment Grid</div><h2 class="sec-title">CEFR A1–C2 Can-Do Checklist</h2></div>' +
+          (data.languages.length ? (
+            '<div class="field" style="min-width:190px;"><label for="lfCefrLangSel" class="sr">Choose language</label><select id="lfCefrLangSel">' +
+              data.languages.map(function (l) { return '<option value="' + esc(l.name) + '"' + (l.name === ui.cefrLang ? " selected" : "") + '>' + esc(l.name) + '</option>'; }).join("") +
+            '</select></div>'
+          ) : '') +
+        '</div>' +
+        '<p class="xs muted">Descriptors verified 2026-12-06 from the official European Union Europass CEFR self-assessment grid (<em>europass.europa.eu</em>). Use this for personal reflection — it is not an official exam score.</p>' +
+        levelTabsHtml +
+        cefrRowsHtml +
+      '</section>' +
+
+      '<section class="card">' +
+        '<div class="eyebrow">Official U.S. Dept. of State FSI Reference (Checked 2026-12-06)</div>' +
+        '<h2 class="card-title" style="margin-bottom:6px;">FSI Classroom-Hour Benchmarks (ILR Level 3)</h2>' +
+        '<p class="small muted">Published by the Foreign Service Institute at <em>state.gov</em> for full-time U.S. government students (~23 class hours + 17 self-study hours/week) reaching ILR 3 (Speaking + Listening). Actual study time varies widely by learner; use these strictly as reference context when choosing your own personal hour targets.</p>' +
+        '<div class="xs muted" style="margin-bottom:6px;">Tip: Swipe the table sideways on small screens to view all listed languages.</div>' +
+        '<div class="tbl-wrap"><table class="lf-tbl"><thead><tr><th>FSI Category</th><th>Typical Weeks</th><th>Class Hours</th><th>Listed Languages</th></tr></thead><tbody>' + fsiRows + '</tbody></table></div>' +
+      '</section>';
+
+    document.getElementById("v-cefr").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 6: DAY-ONE PRINTABLES (Letter + A4, generated live from buyer data)
+     ========================================================================= */
+  function renderPrint() {
+    var data = activeData();
+    var paper = userData.prefs.paper === "a4" ? "a4" : "letter";
+    var sheet = userData.prefs.printSheet || "progress";
+    var activeLang = userData.prefs.activeLang || "all";
+    if (activeLang !== "all" && !data.languages.some(function (l) { return l.name === activeLang; })) activeLang = "all";
+    var m = computeMetrics(data, activeLang);
+
+    var sheetTitle = sheet === "progress"
+      ? "Immersion Progress & Four-Skill Study Sheet"
+      : (sheet === "media" ? "Comprehensible-Input Media & Comprehension Sheet" : "CEFR Can-Do & Vocabulary Study Snapshot");
+
+    var bodyHtml = "";
+    if (sheet === "progress") {
+      var recentRows = m.sessions.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 20).map(function (s) {
+        return '<tr><td class="tn">' + esc(s.date) + '</td><td>' + esc(s.lang) + '</td><td>' + esc(s.skill) + '</td><td class="tn">' + esc(s.minutes) + ' min</td><td>' + esc(s.source) + '</td><td class="tn">' + (Number(s.comp) > 0 ? (esc(s.comp) + '%') : '—') + '</td></tr>';
+      }).join("");
+      bodyHtml =
+        '<div class="ps-kpi-row">' +
+          '<div class="ps-kpi"><small>Total Immersion</small><strong class="tn">' + m.totalHrs.toFixed(1) + ' h (' + fmtNum(m.totalMin) + ' min)</strong></div>' +
+          '<div class="ps-kpi"><small>14-Day Pace</small><strong class="tn">' + m.paceHrsPerWk.toFixed(1) + ' h / wk</strong></div>' +
+          '<div class="ps-kpi"><small>Projected Milestone</small><strong>' + esc(m.projText) + '</strong></div>' +
+          '<div class="ps-kpi"><small>Weakest Skill</small><strong>' + esc(m.weakestSkill) + ' (' + fmtHours(m.bySkill[m.weakestSkill] || 0) + ')</strong></div>' +
+        '</div>' +
+        '<div class="ps-sec"><h3>Four-Skill Breakdown</h3>' +
+          '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Skill</th><th>Hours</th><th>Minutes</th><th>Share</th></tr></thead><tbody>' +
+            SKILLS.map(function (sk) {
+              var mn = m.bySkill[sk] || 0;
+              var pct = m.totalMin > 0 ? ((mn / m.totalMin) * 100).toFixed(1) + "%" : "0.0%";
+              return '<tr><td><strong>' + sk + '</strong></td><td class="tn">' + fmtHours(mn) + '</td><td class="tn">' + fmtNum(mn) + '</td><td class="tn">' + pct + '</td></tr>';
+            }).join("") +
+          '</tbody></table></div>' +
+        '</div>' +
+        '<div class="ps-sec"><h3>Recent Immersion Log (Latest 20 Sessions)</h3>' +
+          (recentRows
+            ? '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Date</th><th>Language</th><th>Skill</th><th>Duration</th><th>Source / Activity</th><th>Comp %</th></tr></thead><tbody>' + recentRows + '</tbody></table></div>'
+            : '<p class="small muted">No sessions logged yet.</p>') +
+        '</div>';
+    } else if (sheet === "media") {
+      var mRows = m.media.map(function (it) {
+        return '<tr><td><strong>' + esc(it.title) + '</strong></td><td>' + esc(it.lang) + '</td><td>' + esc(it.type) + '</td><td>' + esc(it.level || "—") + '</td><td class="tn">' + fmtHours(it.minutes) + '</td><td class="tn">' + esc(it.comp || 0) + '%</td><td>' + esc(it.status) + '</td></tr>';
+      }).join("");
+      bodyHtml =
+        '<div class="ps-sec"><h3>Comprehensible-Input Media Log (' + m.media.length + ' titles · Avg ' + (m.avgComp != null ? (m.avgComp + '%') : '—') + ')</h3>' +
+          (mRows
+            ? '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Title</th><th>Language</th><th>Format</th><th>Level</th><th>Time</th><th>Comp %</th><th>Status</th></tr></thead><tbody>' + mRows + '</tbody></table></div>'
+            : '<p class="small muted">No media entries logged yet.</p>') +
+        '</div>';
+    } else {
+      var targetLangs = activeLang !== "all" ? [activeLang] : data.languages.map(function (l) { return l.name; });
+      var cefrSummary = targetLangs.map(function (ln) {
+        var map = (data.cefr && data.cefr[ln]) || {};
+        var cells = CEFR_LEVELS.map(function (lv) {
+          var done = CEFR_GRID[lv].filter(function (x) { return map[x.id] === "done"; }).length;
+          return '<td class="tn">' + done + '/' + CEFR_GRID[lv].length + '</td>';
+        }).join("");
+        return '<tr><td><strong>' + esc(ln) + '</strong></td>' + cells + '</tr>';
+      }).join("");
+      var vRows = m.vocab.slice(0, 30).map(function (v) {
+        return '<tr><td><strong>' + esc(v.term) + '</strong>' + (v.reading ? ' (' + esc(v.reading) + ')' : '') + '</td><td>' + esc(v.meaning) + '</td><td>' + esc(v.lang) + '</td><td>' + esc(v.deck || "General") + '</td><td>' + esc(v.status) + '</td></tr>';
+      }).join("");
+      bodyHtml =
+        '<div class="ps-sec"><h3>CEFR Can-Do Self-Assessment Summary (Completed Skills per Level)</h3>' +
+          (cefrSummary
+            ? '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Language</th><th>A1</th><th>A2</th><th>B1</th><th>B2</th><th>C1</th><th>C2</th></tr></thead><tbody>' + cefrSummary + '</tbody></table></div>'
+            : '<p class="small muted">No languages configured yet.</p>') +
+        '</div>' +
+        '<div class="ps-sec"><h3>Vocabulary Study Snapshot (Latest 30 of ' + m.vocab.length + ' Cards)</h3>' +
+          (vRows
+            ? '<div class="ps-tbl-wrap"><table class="ps-tbl"><thead><tr><th>Term / Reading</th><th>Meaning</th><th>Language</th><th>Deck</th><th>Status</th></tr></thead><tbody>' + vRows + '</tbody></table></div>'
+            : '<p class="small muted">No vocabulary cards logged yet.</p>') +
+        '</div>';
+    }
+
+    var html =
+      '<section class="card-strong no-print">' +
+        '<div class="card-hd">' +
+          '<div><div class="eyebrow">Generated Live From Your Entries · Letter &amp; A4 Safe</div><h2 class="sec-title">Printable Study Sheets</h2></div>' +
+          '<button type="button" class="btn btn-primary" data-action="do-print">Print / Save PDF</button>' +
+        '</div>' +
+        renderLangStripHtml(data, false) +
+        '<div class="btn-row" style="margin-bottom:10px;">' +
+          '<button type="button" class="chip" data-print-sheet="progress" aria-pressed="' + (sheet === "progress") + '">1. Immersion &amp; 4-Skill Sheet</button>' +
+          '<button type="button" class="chip" data-print-sheet="media" aria-pressed="' + (sheet === "media") + '">2. Media &amp; Comprehension Sheet</button>' +
+          '<button type="button" class="chip" data-print-sheet="cefr" aria-pressed="' + (sheet === "cefr") + '">3. CEFR &amp; Vocab Sheet</button>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<span class="xs" style="font-weight:700;color:var(--ar-navy);">Paper size:</span>' +
+          '<button type="button" class="chip" data-paper="letter" aria-pressed="' + (paper === "letter") + '">US Letter (8.5 × 11 in)</button>' +
+          '<button type="button" class="chip" data-paper="a4" aria-pressed="' + (paper === "a4") + '">A4 (210 × 297 mm)</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<article class="print-sheet" id="lfPrintSheet">' +
+        '<div class="ps-hd">' +
+          '<div>' +
+            '<h2>' + esc(sheetTitle) + '</h2>' +
+            '<div class="ps-meta">' + esc(data.learnerName) + ' · Scope: ' + esc(activeLang === "all" ? "All Languages" : activeLang) + '</div>' +
+          '</div>' +
+          '<div class="ps-meta">Printed ' + esc(fmtDateShort(new Date())) + ' · ' + (paper === "a4" ? "A4" : "US Letter") + '</div>' +
+        '</div>' +
+        bodyHtml +
+        '<div class="ps-meta" style="margin-top:14px;padding-top:8px;border-top:1px solid #CFC8B4;">Personal study record — pace projections are arithmetic estimates from logged hours, not fluency guarantees.</div>' +
+      '</article>';
+
+    document.getElementById("v-print").innerHTML = html;
+  }
+
+  /* =========================================================================
+     VIEW 7: HELP, BACKUP/RESTORE, COMFORT TEXT SIZE, DISCLAIMERS & SOURCES
+     ========================================================================= */
+  function renderHelp() {
+    var largeOn = Boolean(userData.prefs.textLarge);
+    var html =
+      '<section class="card-strong">' +
+        '<div class="eyebrow">Calm Reference · On-Device Only</div>' +
+        '<h2 class="sec-title" style="margin-bottom:8px;">Help, Backup &amp; Official Sources</h2>' +
+        '<p class="small">Everything you log in Language Fluency Desk stays strictly inside your browser on this device. There is no account, no cloud sync, and no monthly fee. Save a JSON backup whenever you switch computers or clear browser data.</p>' +
+        '<div class="btn-row" style="margin-top:10px;">' +
+          '<span class="xs" style="font-weight:700;color:var(--ar-navy);">Reading text size:</span>' +
+          '<button type="button" class="chip" data-text-size="std" aria-pressed="' + (!largeOn) + '">Standard (16 px)</button>' +
+          '<button type="button" class="chip" data-text-size="lg" aria-pressed="' + (largeOn) + '">Large comfort (18 px)</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<div class="two-col-eq">' +
+        '<section class="card">' +
+          '<div class="eyebrow">Your Data Stays Yours</div>' +
+          '<h3 class="card-title" style="margin-bottom:8px;">Backup &amp; Restore (JSON File)</h3>' +
+          '<p class="small muted">Export a single <code>.json</code> backup of your own languages, immersion sessions, media library, vocabulary cards, and CEFR checkboxes. Sample data is never mixed into your backup.</p>' +
+          '<div class="btn-row" style="margin-bottom:10px;">' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="backup-json">Download JSON backup</button>' +
+            '<label class="btn btn-sm" for="lfRestoreInput" style="cursor:pointer;">Restore from JSON</label>' +
+            '<input type="file" id="lfRestoreInput" accept=".json,application/json" hidden>' +
+          '</div>' +
+          '<div class="xs muted">Saved on device: ' + userData.languages.length + ' languages · ' + userData.sessions.length + ' sessions · ' + userData.media.length + ' media · ' + userData.vocab.length + ' cards.</div>' +
+        '</section>' +
+
+        '<section class="card">' +
+          '<div class="eyebrow">Plain-English Study Glossary</div>' +
+          '<h3 class="card-title" style="margin-bottom:8px;">Key Terms Explained</h3>' +
+          '<ul class="small" style="padding-left:18px;margin:0;">' +
+            '<li style="margin-bottom:6px;"><strong>CEFR (A1–C2):</strong> The six-step Common European Framework of Reference describing what a learner can do in Listening, Reading, Speaking, and Writing.</li>' +
+            '<li style="margin-bottom:6px;"><strong>Comprehensible Input:</strong> Audio, video, or reading you mostly follow (often 80–95%) so new words stick from context.</li>' +
+            '<li style="margin-bottom:6px;"><strong>Rolling 14-Day Pace:</strong> Your logged minutes over the past 14 days divided by 2 weeks, used to project when you will reach your editable hour target.</li>' +
+            '<li><strong>Anki Plain-Text Export:</strong> In Anki Desktop, choose <em>File &gt; Export &gt; Notes in Plain Text (.txt)</em>. This app strips HTML tags and maps tab columns automatically.</li>' +
+          '</ul>' +
+        '</section>' +
+      '</div>' +
+
+      '<section class="card">' +
+        '<div class="eyebrow">Verified Primary Sources (Checked 2026-12-06)</div>' +
+        '<h3 class="card-title" style="margin-bottom:8px;">Official Language Standards &amp; Documentation</h3>' +
+        '<ul class="small" style="padding-left:18px;margin:0;">' +
+          '<li style="margin-bottom:6px;"><strong>European Union Europass — CEFR Self-Assessment Grid (A1–C2):</strong> <a href="https://europass.europa.eu/en/common-european-framework-reference-language-skills" target="_blank" rel="noopener noreferrer">europass.europa.eu/.../common-european-framework-reference-language-skills</a> (checked 2026-12-06; official source of the A1–C2 Can-Do descriptors used in this app).</li>' +
+          '<li style="margin-bottom:6px;"><strong>U.S. Department of State — Foreign Service Institute (FSI) Foreign Language Training:</strong> <a href="https://www.state.gov/national-foreign-affairs-training-center/foreign-language-training" target="_blank" rel="noopener noreferrer">state.gov/.../foreign-language-training</a> (checked 2026-12-06; official source of Category I–IV classroom-hour timelines: 552–690, 828, 1,012, and 2,200 class hours to ILR 3).</li>' +
+          '<li style="margin-bottom:6px;"><strong>Anki Desktop Manual — Exporting Notes in Plain Text:</strong> <a href="https://docs.ankiweb.net/manual/exporting" target="_blank" rel="noopener noreferrer">docs.ankiweb.net/manual/exporting</a> (checked 2026-12-06; tab-separated plain-text format supported by the importer).</li>' +
+          '<li style="margin-bottom:6px;"><strong>Cambridge English — International Language Standards (CEFR):</strong> <a href="https://www.cambridgeenglish.org/exams-and-tests/cefr/" target="_blank" rel="noopener noreferrer">cambridgeenglish.org/exams-and-tests/cefr/</a> (checked 2026-12-06).</li>' +
+          '<li style="margin-bottom:6px;"><strong>Instituto Cervantes — DELE Spanish Exams:</strong> <a href="https://cervantes.org/es/examenes/dele" target="_blank" rel="noopener noreferrer">cervantes.org/es/examenes/dele</a> (checked 2026-12-06).</li>' +
+          '<li class="muted"><em>Transparency notes (2026-12-06):</em> Council of Europe pages at <code>coe.int</code> returned a Cloudflare block and were not directly verified (EU Europass official CEFR grid was verified instead). The official JLPT site (<code>jlpt.jp</code>) was in scheduled maintenance on 2026-12-06; Japanese hour targets in the sample are strictly editable learner targets, not official JLPT estimates.</li>' +
+        '</ul>' +
+      '</section>' +
+
+      '<section class="callout-warn" aria-label="Tool disclaimer and AI disclosure">' +
+        '<strong>Important notice (tool, not professional or academic advice):</strong> Language Fluency Desk is a personal study organization and progress-tracking tool — not an accredited language test, academic/career advisor, or legal/financial/tax advice service. Milestone projections reflect simple math on your logged pace and carry no guarantee of exam scores or fluency by any date. Independent tool by FiledAwayCo — not affiliated with, endorsed by, or connected to Anki, Quizlet, LingQ, the Council of Europe, the U.S. Department of State, or any testing organization.' +
+        '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--warn-bd);"><strong>About this build:</strong> This app was designed and built with help from AI tools and checked by a person. Support: <a href="mailto:filedawayco@gmail.com">filedawayco@gmail.com</a></div>' +
+      '</section>';
+
+    document.getElementById("v-help").innerHTML = html;
+  }
+
+  /* =========================================================================
+     CSV / ANKI PLAIN-TEXT TSV PARSER & GENERIC COLUMN MAPPER
+     ========================================================================= */
+  function stripAnkiHtml(str) {
+    return String(str || "")
+      .replace(/\[sound:[^\]]+\]/gi, "")
+      .replace(/<br\s*\/?>/gi, " / ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function parseDelimitedText(rawText) {
+    var text = String(rawText || "").replace(/^\uFEFF/, "");
+    var rawLines = text.split(/\r?\n/);
+    var meta = { isAnki: false, separator: null, deck: "", tagsCol: -1, html: false };
+    var dataLines = [];
+
+    for (var i = 0; i < rawLines.length; i++) {
+      var ln = rawLines[i];
+      if (/^#(separator|html|notetype|deck|tags column|columns):/i.test(ln.trim())) {
+        meta.isAnki = true;
+        var mSep = ln.match(/^#separator\s*:\s*(.+)$/i);
+        if (mSep) {
+          var sv = mSep[1].trim().toLowerCase();
+          if (sv === "tab" || sv === "\\t") meta.separator = "\t";
+          else if (sv === "comma" || sv === ",") meta.separator = ",";
+          else if (sv === "semicolon" || sv === ";") meta.separator = ";";
+          else if (sv === "pipe" || sv === "|") meta.separator = "|";
+        }
+        var mDeck = ln.match(/^#deck\s*:\s*(.+)$/i);
+        if (mDeck) meta.deck = mDeck[1].trim();
+        var mHtml = ln.match(/^#html\s*:\s*(true|yes|1)/i);
+        if (mHtml) meta.html = true;
+        var mTags = ln.match(/^#tags column\s*:\s*(\d+)/i);
+        if (mTags) meta.tagsCol = Math.max(0, Number(mTags[1]) - 1);
+        continue;
+      }
+      if (ln.trim() !== "") dataLines.push(ln);
+    }
+
+    var body = dataLines.join("\n");
+    var delim = meta.separator;
+    if (!delim) {
+      var sample = dataLines.slice(0, 5).join("\n");
+      var tabs = (sample.match(/\t/g) || []).length;
+      var commas = (sample.match(/,/g) || []).length;
+      var semis = (sample.match(/;/g) || []).length;
+      delim = tabs >= commas && tabs >= semis && tabs > 0 ? "\t" : (semis > commas ? ";" : ",");
+    }
+
+    // RFC-4180 aware parser
+    var rows = [];
+    var row = [], field = "", inQ = false;
+    for (var idx = 0; idx < body.length; idx++) {
+      var ch = body[idx];
+      if (inQ) {
+        if (ch === '"') {
+          if (body[idx + 1] === '"') { field += '"'; idx++; }
+          else inQ = false;
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"' && field === "") {
+          inQ = true;
+        } else if (ch === delim) {
+          row.push(field.trim());
+          field = "";
+        } else if (ch === "\n") {
+          row.push(field.trim());
+          if (row.some(function (c) { return c !== ""; })) rows.push(row);
+          row = []; field = "";
+        } else if (ch !== "\r") {
+          field += ch;
+        }
+      }
+    }
+    row.push(field.trim());
+    if (row.some(function (c) { return c !== ""; })) rows.push(row);
+
+    var maxCols = rows.reduce(function (mx, r) { return Math.max(mx, r.length); }, 0);
+    // Determine if row 0 is a header row (Anki plain-text usually has NO header row)
+    var hasHeader = false;
+    if (rows.length > 0 && !meta.isAnki) {
+      var joined0 = rows[0].join(" ").toLowerCase();
+      if (/(date|language|skill|minutes|hours|term|word|front|back|definition|meaning|title|deck|source|comp|notes|tags)/.test(joined0)) {
+        hasHeader = true;
+      }
+    }
+
+    var headers = [];
+    var bodyRows = [];
+    if (hasHeader) {
+      headers = rows[0].map(function (h, k) { return h || ("Column " + (k + 1)); });
+      bodyRows = rows.slice(1);
+    } else {
+      for (var c = 0; c < maxCols; c++) headers.push("Column " + (c + 1));
+      bodyRows = rows;
+    }
+
+    // Auto-detect target (vocab vs sessions vs media)
+    var hBlob = headers.join(" ").toLowerCase();
+    var target = "vocab";
+    if (!meta.isAnki && /(minute|duration|hours|skill|session)/.test(hBlob)) target = "sessions";
+    else if (!meta.isAnki && /(format|media|episode|channel|comprehension)/.test(hBlob) && !/(minute|duration)/.test(hBlob)) target = "media";
+
+    return { meta: meta, delim: delim, hasHeader: hasHeader, headers: headers, rows: bodyRows, target: target };
+  }
+
+  var FIELD_OPTIONS = {
+    vocab: [
+      { v: "skip", l: "Skip column" },
+      { v: "term", l: "Term / Front *" },
+      { v: "meaning", l: "Meaning / Back *" },
+      { v: "reading", l: "Reading / Pronunciation" },
+      { v: "deck", l: "Deck name" },
+      { v: "lang", l: "Language" },
+      { v: "status", l: "Status (Known/Learning/New)" },
+      { v: "tags", l: "Tags" },
+      { v: "date", l: "Date added" },
+      { v: "notes", l: "Example / Notes" }
+    ],
+    sessions: [
+      { v: "skip", l: "Skip column" },
+      { v: "date", l: "Date *" },
+      { v: "lang", l: "Language *" },
+      { v: "skill", l: "Skill (Listen/Read/Speak/Write)" },
+      { v: "minutes", l: "Duration (Minutes) *" },
+      { v: "hours", l: "Duration (Hours)" },
+      { v: "source", l: "Source / Activity *" },
+      { v: "comp", l: "Comprehension %" },
+      { v: "notes", l: "Notes" }
+    ],
+    media: [
+      { v: "skip", l: "Skip column" },
+      { v: "title", l: "Media Title *" },
+      { v: "lang", l: "Language *" },
+      { v: "type", l: "Format (Podcast/Book/etc.)" },
+      { v: "skill", l: "Skill" },
+      { v: "level", l: "Level (A2/B1/N4)" },
+      { v: "minutes", l: "Minutes Logged" },
+      { v: "comp", l: "Comprehension %" },
+      { v: "status", l: "Status" },
+      { v: "date", l: "Date" },
+      { v: "notes", l: "Notes" }
+    ]
+  };
+
+  function autoMapColumns(parsed, target) {
+    var mapping = parsed.headers.map(function () { return "skip"; });
+    if (target === "vocab") {
+      if (parsed.meta.isAnki || !parsed.hasHeader) {
+        if (mapping.length > 0) mapping[0] = "term";
+        if (mapping.length > 1) mapping[1] = "meaning";
+        if (mapping.length > 2) mapping[2] = (parsed.meta.tagsCol === 2) ? "tags" : "reading";
+        if (mapping.length > 3) mapping[3] = (parsed.meta.tagsCol === 3) ? "tags" : "tags";
+        if (parsed.meta.tagsCol >= 0 && parsed.meta.tagsCol < mapping.length) mapping[parsed.meta.tagsCol] = "tags";
+      } else {
+        parsed.headers.forEach(function (h, i) {
+          var s = h.toLowerCase();
+          if (/(term|front|word|expression|kanji|vocab)/.test(s)) mapping[i] = "term";
+          else if (/(meaning|back|def|english|translation)/.test(s)) mapping[i] = "meaning";
+          else if (/(read|kana|pinyin|ipa|pronunc)/.test(s)) mapping[i] = "reading";
+          else if (/deck|set|list/.test(s)) mapping[i] = "deck";
+          else if (/lang/.test(s)) mapping[i] = "lang";
+          else if (/stat|state|mature/.test(s)) mapping[i] = "status";
+          else if (/tag/.test(s)) mapping[i] = "tags";
+          else if (/date/.test(s)) mapping[i] = "date";
+          else if (/note|example|sentence/.test(s)) mapping[i] = "notes";
+        });
+      }
+    } else if (target === "sessions") {
+      parsed.headers.forEach(function (h, i) {
+        var s = h.toLowerCase();
+        if (/date|day/.test(s)) mapping[i] = "date";
+        else if (/lang/.test(s)) mapping[i] = "lang";
+        else if (/skill|mode|type|area/.test(s)) mapping[i] = "skill";
+        else if (/min|dur/.test(s)) mapping[i] = "minutes";
+        else if (/hour|hrs/.test(s)) mapping[i] = "hours";
+        else if (/source|title|activity|media|desc/.test(s)) mapping[i] = "source";
+        else if (/comp|%/.test(s)) mapping[i] = "comp";
+        else if (/note/.test(s)) mapping[i] = "notes";
+      });
+    } else {
+      parsed.headers.forEach(function (h, i) {
+        var s = h.toLowerCase();
+        if (/title|name|show|book/.test(s)) mapping[i] = "title";
+        else if (/lang/.test(s)) mapping[i] = "lang";
+        else if (/type|format/.test(s)) mapping[i] = "type";
+        else if (/skill/.test(s)) mapping[i] = "skill";
+        else if (/level|cefr|jlpt/.test(s)) mapping[i] = "level";
+        else if (/min|dur/.test(s)) mapping[i] = "minutes";
+        else if (/comp|%/.test(s)) mapping[i] = "comp";
+        else if (/stat/.test(s)) mapping[i] = "status";
+        else if (/date/.test(s)) mapping[i] = "date";
+        else if (/note/.test(s)) mapping[i] = "notes";
+      });
+    }
+    return mapping;
+  }
+
+  function normalizeSkill(raw) {
+    var s = String(raw || "").trim().toLowerCase();
+    if (/read|book|article|manga|text/.test(s)) return "Reading";
+    if (/speak|talk|conv|tutor|shadow|call/.test(s)) return "Speaking";
+    if (/writ|journal|essay|diary|kanji/.test(s)) return "Writing";
+    return "Listening";
+  }
+  function normalizeVocabStatus(raw) {
+    var s = String(raw || "").trim().toLowerCase();
+    if (/known|mature|master|done|grad/.test(s)) return "Known";
+    if (/new|unseen|queue/.test(s)) return "New";
+    return "Learning";
+  }
+
+  /* =========================================================================
+     MODAL SYSTEM (Mounted inside #faa; Edit/Detail + Import + Add Forms)
+     ========================================================================= */
+  function openModal(html) {
+    var scrim = document.getElementById("lfModalScrim");
+    var box = document.getElementById("lfModalBox");
+    box.innerHTML = html;
+    scrim.hidden = false;
+    var first = box.querySelector("input, select, button, textarea");
+    if (first) first.focus();
+  }
+  function closeModal() {
+    document.getElementById("lfModalScrim").hidden = true;
+    document.getElementById("lfModalBox").innerHTML = "";
+    ui.importDraft = null;
+  }
+
+  function openImportModal(defaultTarget) {
+    ui.importDraft = {
+      fileName: "",
+      parsed: null,
+      target: defaultTarget || "vocab",
+      mapping: [],
+      defaultLang: (userData.prefs.activeLang && userData.prefs.activeLang !== "all") ? userData.prefs.activeLang : (userData.languages[0] ? userData.languages[0].name : "Spanish"),
+      defaultDeck: ""
+    };
+    renderImportModalBody();
+  }
+
+  function renderImportModalBody() {
+    var d = ui.importDraft;
+    if (!d) return;
+    var body = "";
+    if (!d.parsed) {
+      body =
+        '<div class="modal-hd"><h2 id="lfModalTitle">Import Anki Deck, Flashcards, or Study Log</h2>' +
+          '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+        '<p class="small">Choose an <strong>Anki Notes in Plain Text</strong> export (<code>.txt</code> / <code>.tsv</code>), a <strong>flashcard CSV</strong>, or a <strong>study-hours CSV</strong>. Everything is parsed privately in your browser — nothing is uploaded.</p>' +
+        '<div class="card-tint">' +
+          '<div class="field">' +
+            '<label for="lfImportFile">Choose a .txt, .tsv, or .csv file</label>' +
+            '<input type="file" id="lfImportFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">' +
+            '<span class="field-hint">Anki metadata lines (<code>#separator:tab</code>, <code>#html:true</code>, <code>#deck:...</code>) and HTML tags are detected and cleaned automatically.</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="xs muted">Importing adds rows straight into <strong>My Data</strong> and leaves the sample dataset untouched. You can undo any import with one tap.</div>';
+    } else {
+      var p = d.parsed;
+      var opts = FIELD_OPTIONS[d.target];
+      var previewRows = p.rows.slice(0, 3);
+      var mapHtml = p.headers.map(function (h, idx) {
+        var sampleCell = previewRows[0] && previewRows[0][idx] ? stripAnkiHtml(previewRows[0][idx]).slice(0, 42) : "—";
+        var selOpts = opts.map(function (o) {
+          return '<option value="' + o.v + '"' + (d.mapping[idx] === o.v ? " selected" : "") + '>' + esc(o.l) + '</option>';
+        }).join("");
+        return (
+          '<div class="map-row">' +
+            '<strong>' + esc(h) + ' <span class="xs muted" style="font-weight:400;">(e.g. ' + esc(sampleCell) + ')</span></strong>' +
+            '<select data-map-col="' + idx + '" aria-label="Map column ' + esc(h) + '">' + selOpts + '</select>' +
+          '</div>'
+        );
+      }).join("");
+
+      body =
+        '<div class="modal-hd"><h2 id="lfModalTitle">Map Columns · ' + esc(d.fileName) + '</h2>' +
+          '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+        '<div class="callout-info" style="margin-bottom:10px;">' +
+          'Detected <strong>' + p.rows.length + ' rows</strong> · Delimiter: <strong>' + (p.delim === "\t" ? "Tab (TSV)" : (p.delim === ";" ? "Semicolon" : "Comma (CSV)")) + '</strong>' +
+          (p.meta.isAnki ? ' · <strong>Anki Plain-Text export recognized</strong> (HTML tags will be stripped cleanly).' : '') +
+        '</div>' +
+        '<div class="form-grid cols-2" style="margin-bottom:10px;">' +
+          '<div class="field"><label for="lfImpTarget">Import into</label>' +
+            '<select id="lfImpTarget">' +
+              '<option value="vocab"' + (d.target === "vocab" ? " selected" : "") + '>Vocabulary &amp; Anki Cards</option>' +
+              '<option value="sessions"' + (d.target === "sessions" ? " selected" : "") + '>Immersion Hours Log</option>' +
+              '<option value="media"' + (d.target === "media" ? " selected" : "") + '>Media Library</option>' +
+            '</select>' +
+          '</div>' +
+          '<div class="field"><label for="lfImpDefLang">Default language (if no Language column)</label>' +
+            '<input id="lfImpDefLang" type="text" value="' + esc(d.defaultLang) + '">' +
+          '</div>' +
+        '</div>' +
+        (d.target === "vocab" ? (
+          '<div class="field" style="margin-bottom:10px;"><label for="lfImpDefDeck">Default deck name</label>' +
+            '<input id="lfImpDefDeck" type="text" value="' + esc(d.defaultDeck || p.meta.deck || d.fileName.replace(/\.[^.]+$/, "")) + '">' +
+          '</div>'
+        ) : '') +
+        '<div class="eyebrow">Column Mapping</div>' +
+        '<div class="map-grid">' + mapHtml + '</div>' +
+        '<div class="eyebrow" style="margin-top:8px;">Preview (First ' + previewRows.length + ' Rows)</div>' +
+        '<div class="tbl-wrap" style="margin-bottom:12px;"><table class="lf-tbl"><thead><tr>' +
+          p.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("") +
+        '</tr></thead><tbody>' +
+          previewRows.map(function (r) {
+            return '<tr>' + p.headers.map(function (_, k) { return '<td>' + esc(stripAnkiHtml(r[k] || "").slice(0, 60)) + '</td>'; }).join("") + '</tr>';
+          }).join("") +
+        '</tbody></table></div>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-primary" id="lfCommitImportBtn">Import ' + p.rows.length + ' rows into my data</button>' +
+          '<button type="button" class="btn" data-close-modal>Cancel</button>' +
+        '</div>';
+    }
+    openModal(body);
+  }
+
+  function commitImport() {
+    var d = ui.importDraft;
+    if (!d || !d.parsed) return;
+    var p = d.parsed;
+    var map = d.mapping;
+    var defLang = (document.getElementById("lfImpDefLang") ? document.getElementById("lfImpDefLang").value.trim() : d.defaultLang) || "Spanish";
+    var defDeckEl = document.getElementById("lfImpDefDeck");
+    var defDeck = defDeckEl ? defDeckEl.value.trim() : (p.meta.deck || "Imported Deck");
+
+    function getField(row, key) {
+      var idx = map.indexOf(key);
+      if (idx === -1 || idx >= row.length) return "";
+      return p.meta.html || p.meta.isAnki ? stripAnkiHtml(row[idx]) : String(row[idx] || "").trim();
+    }
+
+    var addedIds = [];
+    var skipped = 0;
+
+    // Switch cleanly to user's own data (never touch sample!)
+    modeState.mode = "own";
+    modeState.hasCleared = true;
+    saveMode();
+
+    if (d.target === "vocab") {
+      var existingKeys = {};
+      userData.vocab.forEach(function (v) { existingKeys[(v.term + "|" + v.lang).toLowerCase()] = true; });
+      p.rows.forEach(function (r) {
+        var term = getField(r, "term");
+        var meaning = getField(r, "meaning");
+        if (!term && !meaning) { skipped++; return; }
+        var lang = ensureUserLanguage(getField(r, "lang") || defLang);
+        var key = (term + "|" + lang).toLowerCase();
+        if (existingKeys[key]) { skipped++; return; }
+        existingKeys[key] = true;
+        var item = {
+          id: uid("v"),
+          term: term || meaning,
+          meaning: meaning || "—",
+          reading: getField(r, "reading"),
+          deck: getField(r, "deck") || defDeck || "Imported Deck",
+          lang: lang,
+          status: normalizeVocabStatus(getField(r, "status") || "Learning"),
+          tags: getField(r, "tags"),
+          date: getField(r, "date") || daysAgo(0),
+          notes: getField(r, "notes")
+        };
+        userData.vocab.unshift(item);
+        addedIds.push(item.id);
+      });
+    } else if (d.target === "sessions") {
+      p.rows.forEach(function (r) {
+        var minsRaw = Number(String(getField(r, "minutes")).replace(/[^0-9.]/g, ""));
+        var hrsRaw = Number(String(getField(r, "hours")).replace(/[^0-9.]/g, ""));
+        var mins = minsRaw > 0 ? Math.round(minsRaw) : (hrsRaw > 0 ? Math.round(hrsRaw * 60) : 0);
+        if (!mins) { skipped++; return; }
+        var lang = ensureUserLanguage(getField(r, "lang") || defLang);
+        var dtObj = parseIsoDate(getField(r, "date"));
+        var compNum = Number(String(getField(r, "comp")).replace(/[^0-9.]/g, ""));
+        var item = {
+          id: uid("s"),
+          date: dtObj ? toIsoDate(dtObj) : daysAgo(0),
+          lang: lang,
+          skill: normalizeSkill(getField(r, "skill")),
+          minutes: mins,
+          source: getField(r, "source") || "Imported study session",
+          comp: compNum > 0 ? Math.min(100, Math.round(compNum)) : 0,
+          notes: getField(r, "notes")
+        };
+        userData.sessions.unshift(item);
+        addedIds.push(item.id);
+      });
+    } else {
+      p.rows.forEach(function (r) {
+        var title = getField(r, "title");
+        if (!title) { skipped++; return; }
+        var lang = ensureUserLanguage(getField(r, "lang") || defLang);
+        var mins = Math.round(Number(String(getField(r, "minutes")).replace(/[^0-9.]/g, "")) || 0);
+        var comp = Math.min(100, Math.round(Number(String(getField(r, "comp")).replace(/[^0-9.]/g, "")) || 0));
+        var item = {
+          id: uid("m"),
+          title: title,
+          lang: lang,
+          type: getField(r, "type") || "Podcast",
+          skill: normalizeSkill(getField(r, "skill") || "Listening"),
+          level: getField(r, "level") || "",
+          minutes: mins,
+          comp: comp,
+          status: MEDIA_STATUSES.indexOf(getField(r, "status")) > -1 ? getField(r, "status") : "Active",
+          date: getField(r, "date") || daysAgo(0),
+          notes: getField(r, "notes")
+        };
+        userData.media.unshift(item);
+        addedIds.push(item.id);
+      });
+    }
+
+    saveUser();
+    ui.lastImport = {
+      target: d.target,
+      targetLabel: d.target === "vocab" ? "vocabulary cards" : (d.target === "sessions" ? "immersion sessions" : "media entries"),
+      fileName: d.fileName,
+      ids: addedIds,
+      count: addedIds.length,
+      skipped: skipped
+    };
+    userData.prefs.activeLang = "all";
+    saveUser();
+    closeModal();
+    setTab(d.target === "vocab" ? "vocab" : (d.target === "sessions" ? "log" : "media"));
+    showToast("Imported " + addedIds.length + " " + ui.lastImport.targetLabel + " into your data.");
+  }
+
+  function undoLastImport() {
+    if (!ui.lastImport) return;
+    var li = ui.lastImport;
+    var set = {};
+    li.ids.forEach(function (id) { set[id] = true; });
+    if (li.target === "vocab") userData.vocab = userData.vocab.filter(function (x) { return !set[x.id]; });
+    else if (li.target === "sessions") userData.sessions = userData.sessions.filter(function (x) { return !set[x.id]; });
+    else if (li.target === "media") userData.media = userData.media.filter(function (x) { return !set[x.id]; });
+    saveUser();
+    ui.lastImport = null;
+    renderAll();
+    showToast("Undid import (" + li.count + " rows removed).");
+  }
+
+  /* ---- Edit / Add Modals ---- */
+  function openSessionModal(id) {
+    var data = activeData();
+    var item = id ? data.sessions.find(function (s) { return s.id === id; }) : null;
+    var ro = Boolean(item && isSample());
+    var langOpts = (data.languages.length ? data.languages.map(function (l) { return l.name; }) : ["Spanish", "Japanese", "French", "German"]);
+    if (item && langOpts.indexOf(item.lang) === -1) langOpts.push(item.lang);
+    openModal(
+      '<div class="modal-hd"><h2 id="lfModalTitle">' + (item ? (ro ? "Sample Session Detail" : "Edit Immersion Session") : "Add Immersion Session") + '</h2>' +
+        '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+      (ro ? '<div class="callout-info">Viewing sample preview. Click <strong>Clear sample</strong> on Home to edit your own study log.</div>' : '') +
+      '<form id="lfSessionForm" data-id="' + esc(item ? item.id : "") + '">' +
+        '<div class="form-grid cols-2">' +
+          '<div class="field"><label for="sfDate">Date</label><input id="sfDate" name="date" type="date" value="' + esc(item ? item.date : daysAgo(0)) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="sfLang">Language</label><input id="sfLang" name="lang" list="lfLangList" value="' + esc(item ? item.lang : (langOpts[0] || "Spanish")) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="sfSkill">Skill</label><select id="sfSkill" name="skill" ' + (ro ? "disabled" : "") + '>' +
+            SKILLS.map(function (sk) { return '<option value="' + sk + '"' + (item && item.skill === sk ? " selected" : "") + '>' + sk + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field"><label for="sfMins">Duration (minutes)</label><input id="sfMins" name="minutes" type="number" min="1" max="720" value="' + esc(item ? item.minutes : 30) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="sfComp">Comprehension % (optional)</label><input id="sfComp" name="comp" type="number" min="0" max="100" value="' + esc(item && item.comp ? item.comp : "") + '" ' + (ro ? "disabled" : "") + '></div>' +
+        '</div>' +
+        '<div class="field" style="margin-top:8px;"><label for="sfSource">Source / Activity</label><input id="sfSource" name="source" type="text" value="' + esc(item ? item.source : "") + '" required ' + (ro ? "disabled" : "") + '></div>' +
+        '<div class="field" style="margin-top:8px;"><label for="sfNotes">Notes</label><textarea id="sfNotes" name="notes" ' + (ro ? "disabled" : "") + '>' + esc(item ? item.notes : "") + '</textarea></div>' +
+        '<datalist id="lfLangList">' + langOpts.map(function (l) { return '<option value="' + esc(l) + '">'; }).join("") + '</datalist>' +
+        '<div class="btn-row" style="margin-top:12px;">' +
+          (!ro ? '<button type="submit" class="btn btn-primary">Save session</button>' : '') +
+          '<button type="button" class="btn" data-close-modal>Close</button>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  function openMediaModal(id) {
+    var data = activeData();
+    var item = id ? data.media.find(function (m) { return m.id === id; }) : null;
+    var ro = Boolean(item && isSample());
+    var langOpts = (data.languages.length ? data.languages.map(function (l) { return l.name; }) : ["Spanish", "Japanese"]);
+    openModal(
+      '<div class="modal-hd"><h2 id="lfModalTitle">' + (item ? (ro ? "Sample Media Detail" : "Edit Media Entry") : "Add Media Entry") + '</h2>' +
+        '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+      (ro ? '<div class="callout-info">Viewing sample preview. Switch to your own data on Home to add or edit your personal library.</div>' : '') +
+      '<form id="lfMediaForm" data-id="' + esc(item ? item.id : "") + '">' +
+        '<div class="field" style="margin-bottom:8px;"><label for="mfTitle">Title</label><input id="mfTitle" name="title" type="text" value="' + esc(item ? item.title : "") + '" required ' + (ro ? "disabled" : "") + '></div>' +
+        '<div class="form-grid cols-2">' +
+          '<div class="field"><label for="mfLang">Language</label><input id="mfLang" name="lang" value="' + esc(item ? item.lang : (langOpts[0] || "Spanish")) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="mfType">Format</label><select id="mfType" name="type" ' + (ro ? "disabled" : "") + '>' +
+            MEDIA_TYPES.map(function (t) { return '<option value="' + esc(t) + '"' + (item && item.type === t ? " selected" : "") + '>' + esc(t) + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field"><label for="mfSkill">Primary Skill</label><select id="mfSkill" name="skill" ' + (ro ? "disabled" : "") + '>' +
+            SKILLS.map(function (sk) { return '<option value="' + sk + '"' + (item && item.skill === sk ? " selected" : "") + '>' + sk + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field"><label for="mfLevel">Level tag (e.g. B1, N4)</label><input id="mfLevel" name="level" type="text" value="' + esc(item ? item.level : "") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="mfMins">Minutes logged</label><input id="mfMins" name="minutes" type="number" min="0" value="' + esc(item ? item.minutes : 60) + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="mfComp">Comprehension % (0–100)</label><input id="mfComp" name="comp" type="number" min="0" max="100" value="' + esc(item ? item.comp : 82) + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="mfStatus">Status</label><select id="mfStatus" name="status" ' + (ro ? "disabled" : "") + '>' +
+            MEDIA_STATUSES.map(function (st) { return '<option value="' + st + '"' + (item && item.status === st ? " selected" : "") + '>' + st + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field"><label for="mfDate">Last date</label><input id="mfDate" name="date" type="date" value="' + esc(item && item.date ? item.date : daysAgo(0)) + '" ' + (ro ? "disabled" : "") + '></div>' +
+        '</div>' +
+        '<div class="field" style="margin-top:8px;"><label for="mfNotes">Notes</label><textarea id="mfNotes" name="notes" ' + (ro ? "disabled" : "") + '>' + esc(item ? item.notes : "") + '</textarea></div>' +
+        '<div class="btn-row" style="margin-top:12px;">' +
+          (!ro ? '<button type="submit" class="btn btn-primary">Save media</button>' : '') +
+          '<button type="button" class="btn" data-close-modal>Close</button>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  function openVocabModal(id) {
+    var data = activeData();
+    var item = id ? data.vocab.find(function (v) { return v.id === id; }) : null;
+    var ro = Boolean(item && isSample());
+    var langOpts = (data.languages.length ? data.languages.map(function (l) { return l.name; }) : ["Spanish", "Japanese"]);
+    openModal(
+      '<div class="modal-hd"><h2 id="lfModalTitle">' + (item ? (ro ? "Sample Vocabulary Detail" : "Edit Vocabulary Card") : "Add Vocabulary Card") + '</h2>' +
+        '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+      (ro ? '<div class="callout-info">Viewing sample card. Switch to your own data on Home (or import an Anki deck) to edit your personal vocabulary.</div>' : '') +
+      '<form id="lfVocabForm" data-id="' + esc(item ? item.id : "") + '">' +
+        '<div class="form-grid cols-2">' +
+          '<div class="field"><label for="vfTerm">Term / Front</label><input id="vfTerm" name="term" type="text" value="' + esc(item ? item.term : "") + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfMeaning">Meaning / Back</label><input id="vfMeaning" name="meaning" type="text" value="' + esc(item ? item.meaning : "") + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfReading">Reading / Pronunciation</label><input id="vfReading" name="reading" type="text" value="' + esc(item ? item.reading : "") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfDeck">Deck name</label><input id="vfDeck" name="deck" type="text" value="' + esc(item ? item.deck : "Core Deck") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfLang">Language</label><input id="vfLang" name="lang" value="' + esc(item ? item.lang : (langOpts[0] || "Spanish")) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfStatus">Status</label><select id="vfStatus" name="status" ' + (ro ? "disabled" : "") + '>' +
+            VOCAB_STATUSES.map(function (st) { return '<option value="' + st + '"' + (item && item.status === st ? " selected" : "") + '>' + st + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="field"><label for="vfTags">Tags</label><input id="vfTags" name="tags" type="text" value="' + esc(item ? item.tags : "") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="vfDate">Date added</label><input id="vfDate" name="date" type="date" value="' + esc(item && item.date ? item.date : daysAgo(0)) + '" ' + (ro ? "disabled" : "") + '></div>' +
+        '</div>' +
+        '<div class="field" style="margin-top:8px;"><label for="vfNotes">Example sentence / Notes</label><textarea id="vfNotes" name="notes" ' + (ro ? "disabled" : "") + '>' + esc(item ? item.notes : "") + '</textarea></div>' +
+        '<div class="btn-row" style="margin-top:12px;">' +
+          (!ro ? '<button type="submit" class="btn btn-primary">Save card</button>' : '') +
+          '<button type="button" class="btn" data-close-modal>Close</button>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  function openLangModal(id) {
+    var data = activeData();
+    var item = id ? data.languages.find(function (l) { return l.id === id; }) : null;
+    var ro = Boolean(item && isSample());
+    openModal(
+      '<div class="modal-hd"><h2 id="lfModalTitle">' + (item ? (ro ? "Sample Language Goal" : "Edit Language Goal") : "Add Target Language") + '</h2>' +
+        '<button type="button" class="btn btn-sm" data-close-modal>Close</button></div>' +
+      (ro ? '<div class="callout-info">Viewing sample language goal. Clear sample on Home to configure your own target languages.</div>' : '') +
+      '<form id="lfLangForm" data-id="' + esc(item ? item.id : "") + '">' +
+        '<div class="form-grid cols-2">' +
+          '<div class="field"><label for="lgName">Language name</label><input id="lgName" name="name" type="text" value="' + esc(item ? item.name : "") + '" placeholder="e.g. Spanish, Japanese, French" required ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="lgCur">Current level</label><input id="lgCur" name="currentLevel" type="text" value="' + esc(item ? item.currentLevel : "CEFR A1") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="lgNext">Next milestone label</label><input id="lgNext" name="targetMilestone" type="text" value="' + esc(item ? item.targetMilestone : "CEFR B1") + '" ' + (ro ? "disabled" : "") + '></div>' +
+          '<div class="field"><label for="lgHrs">Personal target hours</label><input id="lgHrs" name="targetHours" type="number" min="10" max="5000" value="' + esc(item ? item.targetHours : 150) + '" required ' + (ro ? "disabled" : "") + '></div>' +
+        '</div>' +
+        '<div class="field" style="margin-top:8px;"><label for="lgNotes">Goal notes</label><textarea id="lgNotes" name="notes" ' + (ro ? "disabled" : "") + '>' + esc(item ? item.notes : "") + '</textarea></div>' +
+        '<div class="btn-row" style="margin-top:12px;">' +
+          (!ro ? '<button type="submit" class="btn btn-primary">Save language</button>' : '') +
+          '<button type="button" class="btn" data-close-modal>Close</button>' +
+        '</div>' +
+      '</form>'
+    );
+  }
+
+  /* ---- CSV / JSON Downloads ---- */
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\r\n]/.test(s) ? ('"' + s.replace(/"/g, '""') + '"') : s;
+  }
+
+  /* ---- Navigation & Edge Swipe Cue ---- */
+  function updateNavCues() {
+    var nav = document.getElementById("lfNav");
+    var cueL = document.getElementById("lfNavCueL");
+    var cueR = document.getElementById("lfNavCueR");
+    if (!nav || !cueL || !cueR) return;
+    var tabs = nav.querySelectorAll("button[role=tab]");
+    var lastTab = tabs.length ? tabs[tabs.length - 1] : null;
+    var navRect = nav.getBoundingClientRect();
+    var lastHiddenRight = lastTab ? (lastTab.getBoundingClientRect().right > navRect.right - 2) : false;
+    cueL.hidden = !(nav.scrollLeft > 4);
+    cueR.hidden = !lastHiddenRight;
+  }
+
+  function setTab(tabName) {
+    ui.tab = tabName;
+    var btns = document.querySelectorAll("#lfNav button[data-tab]");
+    var activeBtn = null;
+    var lastBtn = btns.length ? btns[btns.length - 1] : null;
+    btns.forEach(function (b) {
+      var on = b.getAttribute("data-tab") === tabName;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      if (on) activeBtn = b;
+    });
+    var views = document.querySelectorAll("main#lfMain .view");
+    views.forEach(function (v) {
+      v.hidden = (v.id !== "v-" + tabName);
+    });
+    var nav = document.getElementById("lfNav");
+    if (nav && activeBtn) {
+      if (activeBtn === lastBtn) {
+        nav.scrollLeft = nav.scrollWidth;
+      } else {
+        activeBtn.scrollIntoView({ inline: "nearest", block: "nearest" });
+      }
+    }
+    renderAll();
+    updateNavCues();
+  }
+
+  function updateBadges() {
+    var d = activeData();
+    var c1 = document.getElementById("navLogCnt");
+    var c2 = document.getElementById("navMediaCnt");
+    var c3 = document.getElementById("navVocabCnt");
+    if (c1) c1.textContent = String(d.sessions.length);
+    if (c2) c2.textContent = String(d.media.length);
+    if (c3) c3.textContent = String(d.vocab.length);
+  }
+
+  function renderAll() {
+    applyPrefs();
+    updateBadges();
+    if (ui.tab === "home") renderHome();
+    else if (ui.tab === "log") renderLog();
+    else if (ui.tab === "media") renderMedia();
+    else if (ui.tab === "vocab") renderVocab();
+    else if (ui.tab === "cefr") renderCefr();
+    else if (ui.tab === "print") renderPrint();
+    else if (ui.tab === "help") renderHelp();
+    updateNavCues();
+  }
+
+  /* ---- Event Delegation (Single Clean Root Listener inside #faa) ---- */
+  var root = document.getElementById("faa");
+
+  root.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    // Tab switching
+    var tabBtn = t.closest("#lfNav button[data-tab]");
+    if (tabBtn) {
+      setTab(tabBtn.getAttribute("data-tab"));
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // In-page navigation shortcut (e.g., Home Help link, Open full log)
+    var gotoEl = t.closest("[data-goto]");
+    if (gotoEl) {
+      setTab(gotoEl.getAttribute("data-goto"));
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // Sample button cycle: Clear sample -> See a sample learner -> Back to my data -> See a sample learner
+    if (t.closest("#lfSampleBtn")) {
+      if (isSample()) {
+        modeState.mode = "own";
+        modeState.hasCleared = true;
+      } else {
+        modeState.mode = "sample";
+        modeState.hasCleared = true;
+      }
+      saveMode();
+      renderAll();
+      return;
+    }
+
+    // Language filter chip
+    var langChip = t.closest("[data-lang-filter]");
+    if (langChip) {
+      userData.prefs.activeLang = langChip.getAttribute("data-lang-filter");
+      saveUser();
+      renderAll();
+      return;
+    }
+
+    // Modal close
+    if (t.closest("[data-close-modal]") || t.id === "lfModalScrim") {
+      closeModal();
+      return;
+    }
+
+    // Actions
+    var actEl = t.closest("[data-action]");
+    if (actEl) {
+      var act = actEl.getAttribute("data-action");
+      if (act === "open-import") {
+        openImportModal(actEl.getAttribute("data-import-target") || "vocab");
+      } else if (act === "add-session") {
+        openSessionModal(null);
+      } else if (act === "add-media") {
+        openMediaModal(null);
+      } else if (act === "add-vocab") {
+        openVocabModal(null);
+      } else if (act === "add-lang") {
+        openLangModal(null);
+      } else if (act === "quick-focus-skill") {
+        var sk = actEl.getAttribute("data-skill") || "Writing";
+        var sel = document.getElementById("qlSkill");
+        var src = document.getElementById("qlSource");
+        if (sel) sel.value = sk;
+        if (src) { src.focus(); src.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      } else if (act === "undo-import") {
+        undoLastImport();
+      } else if (act === "dismiss-import") {
+        ui.lastImport = null;
+        renderAll();
+      } else if (act === "inspect-import") {
+        if (ui.lastImport) {
+          setTab(ui.lastImport.target === "vocab" ? "vocab" : (ui.lastImport.target === "sessions" ? "log" : "media"));
+        }
+      } else if (act === "export-sessions-csv") {
+        var d1 = activeData();
+        var lines = ["Date,Language,Skill,Minutes,Source,ComprehensionPct,Notes"];
+        d1.sessions.forEach(function (s) {
+          lines.push([s.date, s.lang, s.skill, s.minutes, s.source, s.comp || "", s.notes || ""].map(csvCell).join(","));
+        });
+        downloadText("language-fluency-immersion-log.csv", lines.join("\n"), "text/csv;charset=utf-8");
+        showToast("Downloaded immersion log CSV.");
+      } else if (act === "export-anki-tsv") {
+        var d2 = activeData();
+        var tLines = ["#separator:tab", "#html:false"];
+        d2.vocab.forEach(function (v) {
+          tLines.push([v.term, v.meaning, v.reading || "", v.tags || "", v.deck || "", v.status || ""].map(function (x) { return String(x).replace(/\t|\r|\n/g, " "); }).join("\t"));
+        });
+        downloadText("language-fluency-anki-export.txt", tLines.join("\n"), "text/tab-separated-values;charset=utf-8");
+        showToast("Downloaded Anki plain-text TSV.");
+      } else if (act === "do-print") {
+        window.print();
+      } else if (act === "backup-json") {
+        var payload = {
+          app: "language-immersion-fluency-desk",
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          userData: userData
+        };
+        downloadText("language-fluency-desk-backup-" + daysAgo(0) + ".json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        showToast("Saved JSON backup of your own study data.");
+      }
+      return;
+    }
+
+    // Edit & Delete buttons
+    var edSess = t.closest("[data-edit-session]");
+    if (edSess) { openSessionModal(edSess.getAttribute("data-edit-session")); return; }
+    var delSess = t.closest("[data-del-session]");
+    if (delSess) {
+      var sid = delSess.getAttribute("data-del-session");
+      userData.sessions = userData.sessions.filter(function (s) { return s.id !== sid; });
+      saveUser(); renderAll(); showToast("Session deleted."); return;
+    }
+
+    var edMed = t.closest("[data-edit-media]");
+    if (edMed) { openMediaModal(edMed.getAttribute("data-edit-media")); return; }
+    var delMed = t.closest("[data-del-media]");
+    if (delMed) {
+      var mid = delMed.getAttribute("data-del-media");
+      userData.media = userData.media.filter(function (m) { return m.id !== mid; });
+      saveUser(); renderAll(); showToast("Media entry deleted."); return;
+    }
+
+    var edVoc = t.closest("[data-edit-vocab]");
+    if (edVoc) { openVocabModal(edVoc.getAttribute("data-edit-vocab")); return; }
+    var delVoc = t.closest("[data-del-vocab]");
+    if (delVoc) {
+      var vid = delVoc.getAttribute("data-del-vocab");
+      userData.vocab = userData.vocab.filter(function (v) { return v.id !== vid; });
+      saveUser(); renderAll(); showToast("Vocabulary card deleted."); return;
+    }
+
+    var edLang = t.closest("[data-edit-lang]");
+    if (edLang) { openLangModal(edLang.getAttribute("data-edit-lang")); return; }
+
+    // CEFR Level Switch & Status Checkboxes
+    var cLv = t.closest("[data-cefr-level]");
+    if (cLv) { ui.cefrLevel = cLv.getAttribute("data-cefr-level"); renderCefr(); return; }
+    var cSet = t.closest("[data-cefr-set]");
+    if (cSet) {
+      var cid = cSet.getAttribute("data-cefr-set");
+      var cval = cSet.getAttribute("data-val");
+      if (isSample()) {
+        showToast("Switch to your own data on Home to save CEFR progress.");
+        return;
+      }
+      if (!userData.cefr[ui.cefrLang]) userData.cefr[ui.cefrLang] = {};
+      userData.cefr[ui.cefrLang][cid] = cval;
+      saveUser(); renderCefr(); return;
+    }
+
+    // Print options
+    var pSh = t.closest("[data-print-sheet]");
+    if (pSh) { userData.prefs.printSheet = pSh.getAttribute("data-print-sheet"); saveUser(); renderPrint(); return; }
+    var pSz = t.closest("[data-paper]");
+    if (pSz) { userData.prefs.paper = pSz.getAttribute("data-paper"); saveUser(); applyPrefs(); renderPrint(); return; }
+
+    // Comfort Text Size toggle (Help)
+    var tSz = t.closest("[data-text-size]");
+    if (tSz) {
+      userData.prefs.textLarge = (tSz.getAttribute("data-text-size") === "lg");
+      saveUser(); applyPrefs(); renderHelp();
+      showToast(userData.prefs.textLarge ? "Large 18 px reading size on." : "Standard 16 px reading size on.");
+      return;
+    }
+
+    // Commit import button
+    if (t.id === "lfCommitImportBtn") {
+      commitImport();
+      return;
+    }
+  });
+
+  // Form submissions
+  root.addEventListener("submit", function (e) {
+    var form = e.target;
+    if (!form || !form.id) return;
+    e.preventDefault();
+
+    if (form.id === "lfQuickLogForm") {
+      var fd = new FormData(form);
+      var mins = Math.max(1, Math.round(Number(fd.get("minutes")) || 0));
+      var lang = ensureUserLanguage(fd.get("lang") || "Spanish");
+      var wasSample = isSample();
+      modeState.mode = "own"; modeState.hasCleared = true; saveMode();
+      userData.sessions.unshift({
+        id: uid("s"),
+        date: daysAgo(0),
+        lang: lang,
+        skill: String(fd.get("skill") || "Listening"),
+        minutes: mins,
+        source: String(fd.get("source") || "").trim() || "Study session",
+        comp: Math.min(100, Math.max(0, Math.round(Number(fd.get("comp")) || 0))),
+        notes: ""
+      });
+      saveUser();
+      renderAll();
+      showToast(wasSample ? "Saved to your own log (sample stays untouched)." : "Session saved to your log.");
+      return;
+    }
+
+    if (form.id === "lfSessionForm") {
+      var fd2 = new FormData(form);
+      var id2 = form.getAttribute("data-id");
+      var lang2 = ensureUserLanguage(fd2.get("lang"));
+      modeState.mode = "own"; modeState.hasCleared = true; saveMode();
+      var rec2 = {
+        id: id2 || uid("s"),
+        date: String(fd2.get("date") || daysAgo(0)),
+        lang: lang2,
+        skill: String(fd2.get("skill") || "Listening"),
+        minutes: Math.max(1, Math.round(Number(fd2.get("minutes")) || 0)),
+        source: String(fd2.get("source") || "").trim(),
+        comp: Math.min(100, Math.max(0, Math.round(Number(fd2.get("comp")) || 0))),
+        notes: String(fd2.get("notes") || "").trim()
+      };
+      if (id2) {
+        userData.sessions = userData.sessions.map(function (s) { return s.id === id2 ? rec2 : s; });
+      } else {
+        userData.sessions.unshift(rec2);
+      }
+      saveUser(); closeModal(); renderAll(); showToast("Session saved.");
+      return;
+    }
+
+    if (form.id === "lfMediaForm") {
+      var fd3 = new FormData(form);
+      var id3 = form.getAttribute("data-id");
+      var lang3 = ensureUserLanguage(fd3.get("lang"));
+      modeState.mode = "own"; modeState.hasCleared = true; saveMode();
+      var rec3 = {
+        id: id3 || uid("m"),
+        title: String(fd3.get("title") || "").trim(),
+        lang: lang3,
+        type: String(fd3.get("type") || "Podcast"),
+        skill: String(fd3.get("skill") || "Listening"),
+        level: String(fd3.get("level") || "").trim(),
+        minutes: Math.max(0, Math.round(Number(fd3.get("minutes")) || 0)),
+        comp: Math.min(100, Math.max(0, Math.round(Number(fd3.get("comp")) || 0))),
+        status: String(fd3.get("status") || "Active"),
+        date: String(fd3.get("date") || daysAgo(0)),
+        notes: String(fd3.get("notes") || "").trim()
+      };
+      if (id3) userData.media = userData.media.map(function (m) { return m.id === id3 ? rec3 : m; });
+      else userData.media.unshift(rec3);
+      saveUser(); closeModal(); renderAll(); showToast("Media entry saved.");
+      return;
+    }
+
+    if (form.id === "lfVocabForm") {
+      var fd4 = new FormData(form);
+      var id4 = form.getAttribute("data-id");
+      var lang4 = ensureUserLanguage(fd4.get("lang"));
+      modeState.mode = "own"; modeState.hasCleared = true; saveMode();
+      var rec4 = {
+        id: id4 || uid("v"),
+        term: String(fd4.get("term") || "").trim(),
+        meaning: String(fd4.get("meaning") || "").trim(),
+        reading: String(fd4.get("reading") || "").trim(),
+        deck: String(fd4.get("deck") || "Core Deck").trim(),
+        lang: lang4,
+        status: String(fd4.get("status") || "Learning"),
+        tags: String(fd4.get("tags") || "").trim(),
+        date: String(fd4.get("date") || daysAgo(0)),
+        notes: String(fd4.get("notes") || "").trim()
+      };
+      if (id4) userData.vocab = userData.vocab.map(function (v) { return v.id === id4 ? rec4 : v; });
+      else userData.vocab.unshift(rec4);
+      saveUser(); closeModal(); renderAll(); showToast("Vocabulary card saved.");
+      return;
+    }
+
+    if (form.id === "lfLangForm") {
+      var fd5 = new FormData(form);
+      var id5 = form.getAttribute("data-id");
+      modeState.mode = "own"; modeState.hasCleared = true; saveMode();
+      var rec5 = {
+        id: id5 || uid("lang"),
+        name: String(fd5.get("name") || "").trim(),
+        currentLevel: String(fd5.get("currentLevel") || "CEFR A1").trim(),
+        targetMilestone: String(fd5.get("targetMilestone") || "CEFR B1").trim(),
+        targetHours: Math.max(10, Math.round(Number(fd5.get("targetHours")) || 150)),
+        fsiCat: "Personal",
+        notes: String(fd5.get("notes") || "").trim()
+      };
+      if (id5) userData.languages = userData.languages.map(function (l) { return l.id === id5 ? rec5 : l; });
+      else userData.languages.push(rec5);
+      saveUser(); closeModal(); renderAll(); showToast("Language goal saved.");
+      return;
+    }
+  });
+
+  // Search, filter, file upload & mapper change listeners
+  root.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "lfLogSearch") { ui.logQ = t.value; renderLog(); restoreFocus("lfLogSearch", t.value.length); }
+    else if (t.id === "lfMediaSearch") { ui.mediaQ = t.value; renderMedia(); restoreFocus("lfMediaSearch", t.value.length); }
+    else if (t.id === "lfVocabSearch") { ui.vocabQ = t.value; renderVocab(); restoreFocus("lfVocabSearch", t.value.length); }
+  });
+
+  function restoreFocus(id, pos) {
+    var el = document.getElementById(id);
+    if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
+  }
+
+  root.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === "lfLogSkill") { ui.logSkill = t.value; renderLog(); }
+    else if (t.id === "lfMediaType") { ui.mediaType = t.value; renderMedia(); }
+    else if (t.id === "lfMediaStatus") { ui.mediaStatus = t.value; renderMedia(); }
+    else if (t.id === "lfVocabDeck") { ui.vocabDeck = t.value; renderVocab(); }
+    else if (t.id === "lfVocabStatus") { ui.vocabStatus = t.value; renderVocab(); }
+    else if (t.id === "lfCefrLangSel") { ui.cefrLang = t.value; renderCefr(); }
+    else if (t.id === "lfImportFile" && t.files && t.files[0]) {
+      var file = t.files[0];
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed = parseDelimitedText(reader.result);
+        ui.importDraft.fileName = file.name;
+        ui.importDraft.parsed = parsed;
+        ui.importDraft.target = parsed.target;
+        ui.importDraft.mapping = autoMapColumns(parsed, parsed.target);
+        ui.importDraft.defaultDeck = parsed.meta.deck || file.name.replace(/\.[^.]+$/, "");
+        renderImportModalBody();
+      };
+      reader.readAsText(file);
+    }
+    else if (t.id === "lfImpTarget" && ui.importDraft && ui.importDraft.parsed) {
+      ui.importDraft.target = t.value;
+      ui.importDraft.mapping = autoMapColumns(ui.importDraft.parsed, t.value);
+      renderImportModalBody();
+    }
+    else if (t.hasAttribute("data-map-col") && ui.importDraft) {
+      ui.importDraft.mapping[Number(t.getAttribute("data-map-col"))] = t.value;
+    }
+    else if (t.id === "lfRestoreInput" && t.files && t.files[0]) {
+      var f2 = t.files[0];
+      var r2 = new FileReader();
+      r2.onload = function () {
+        try {
+          var parsed = JSON.parse(String(r2.result || ""));
+          var incoming = parsed.userData || parsed;
+          if (!incoming || !Array.isArray(incoming.sessions)) throw new Error("Invalid backup file");
+          userData = Object.assign(buildEmptyUserData(), incoming);
+          modeState.mode = "own"; modeState.hasCleared = true;
+          saveUser(); saveMode();
+          renderAll();
+          showToast("Restored backup: " + userData.sessions.length + " sessions, " + userData.vocab.length + " cards.");
+        } catch (err) {
+          showToast("Could not restore JSON file — check that it came from this app.");
+        }
+      };
+      r2.readAsText(f2);
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !document.getElementById("lfModalScrim").hidden) closeModal();
+  });
+
+  var navEl = document.getElementById("lfNav");
+  if (navEl) navEl.addEventListener("scroll", updateNavCues, { passive: true });
+  window.addEventListener("resize", updateNavCues);
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
