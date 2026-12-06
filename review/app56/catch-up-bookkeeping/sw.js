@@ -1,12 +1,12 @@
-/* FiledAwayCo catch-up-bookkeeping offline cache (app49, 2026-12-05). Page: network first, cache fallback. Assets: cache first. Nothing is sent anywhere. */
-var C = 'faa49-catch-up-bookkeeping-v49a';
+/* FiledAwayCo catch-up-bookkeeping offline cache (app56, 2026-12-05). Page: network first, cache fallback. Assets: cache first. Nothing is sent anywhere. */
+var C = 'faa56-catch-up-bookkeeping-v56a';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(C).then(function(c){ return c.addAll(F); }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(ks){
-    return Promise.all(ks.filter(function(x){ return x.indexOf('faa49-catch-up-bookkeeping-') === 0 && x !== C; }).map(function(x){ return caches.delete(x); }));
+    return Promise.all(ks.filter(function(x){ return /^faa\d+-catch-up-bookkeeping-/.test(x) && x !== C; }).map(function(x){ return caches.delete(x); }));
   }).then(function(){ return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function(e){
