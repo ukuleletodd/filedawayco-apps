@@ -5479,7 +5479,7 @@ var side, lastH = '';
 function render(){
   if (!side) return; var hero = $('#faa .faa-hero'); if (!hero) return;
   var empty = !$('[data-faa="kicker"]', hero), f = BLOCK[slug], blk = '';
-  if (empty && EMPTY[slug]) blk = '<section class="fa4-card" aria-label="What you will see"><h2>What you will see</h2><div class="fa4-empty"><div class="sk" aria-hidden="true"><i style="flex:5;background:var(--fa4-acc)"></i><i style="flex:3;background:var(--fa4-acc3)"></i><i style="flex:2;background:var(--fa4-acc2)"></i></div>' + esc(EMPTY[slug]) + ', worked out from your own numbers.<br><button type="button" data-a="a2try">See it with sample data</button></div></section>';
+  if (empty && EMPTY[slug]) blk = '<section class="fa4-card" aria-label="What you will see"><h2>What you will see</h2><div class="fa4-empty"><div class="sk" aria-hidden="true"><i style="flex:5;background:var(--fa4-acc)"></i><i style="flex:3;background:var(--fa4-acc3)"></i><i style="flex:2;background:var(--fa4-acc2)"></i></div>' + esc(EMPTY[slug]) + ', worked out from your own numbers.</div></section>';
   else { var f5 = BLOCK5[slug]; try { blk = (f ? f() || '' : '') + (f5 ? f5() || '' : ''); } catch(e){ blk = ''; } }
   var h = blk + tiles();
   if (h !== lastH) { side.innerHTML = h; lastH = h; }
@@ -6905,11 +6905,11 @@ html.fa31-empty #faa .faa-cta{order:-4}
   function attn1099(){ return rows1099('paid').filter(paidTodo).length; }
 
   /* ---------- masthead + numbered form tabs ---------- */
-  var TABS = [['estimate', '1', 'Estimate', 'home'], ['numbers', '2', 'Your numbers', 'details'], ['income', '3', 'Income', 'details'], ['writeoffs', '4', 'Write-offs', 'details'], ['payments', '5', 'Payments', 'details'], ['forms', '6', '1099s', 'home'], ['help', '?', 'Help', 'help']];
+  var TABS = [['estimate', '1', 'Estimate', 'home'], ['numbers', '2', 'Numbers', 'details'], ['income', '3', 'Income', 'details'], ['writeoffs', '4', 'Write-offs', 'details'], ['payments', '5', 'Payments', 'details'], ['forms', '6', '1099s', 'home'], ['help', '?', 'Help', 'help']];
   var cur = 'estimate', nav, navIn;
   function build(){ var root = $('#faa'); nav = root && $('nav.faa-nav', root); if (!root || !nav) return false; if ($('#fa31Side')) return true;
     var L = W.FAA_LOGO || {}, name = (W.FAUX_CFG || {}).name || '1099 Quarterly Tax Planner', side = D.createElement('div'); side.id = 'fa31Side';
-    side.innerHTML = '<div id="fa31Mast"><span class="faa-mk mk-lt" aria-hidden="true">' + (L.light || '') + '<\/span><span class="faa-mk mk-dk" aria-hidden="true">' + (L.dark || '') + '<\/span><div class="t"><h1>' + esc(name) + '<\/h1><small>by FiledAway<b>Co<\/b><\/small><\/div><\/div><button type="button" class="fa31-add" data-a="add">Add your numbers<\/button>';
+    side.innerHTML = '<div id="fa31Mast"><span class="faa-mk mk-lt" aria-hidden="true">' + (L.light || '') + '<\/span><span class="faa-mk mk-dk" aria-hidden="true">' + (L.dark || '') + '<\/span><div class="t"><h1>1099 Tax Planner<\/h1><small>by FiledAway<b>Co<\/b><\/small><\/div><\/div><button type="button" class="fa31-add" data-a="add">Add your numbers<\/button>';
     root.insertBefore(side, root.firstChild); side.insertBefore(nav, side.lastChild);
     nav.setAttribute('aria-label', 'Sections of this planner'); navIn = $('.in', nav);
     navIn.innerHTML = TABS.map(function(t){ return '<button type="button" data-a="' + t[3] + '" data-fa31="' + t[0] + '"><span class="no" aria-hidden="true">' + t[1] + '<\/span><span class="lb">' + t[2] + '<\/span><\/button>'; }).join('');
@@ -6946,7 +6946,14 @@ html.fa31-empty #faa .faa-cta{order:-4}
       vh.innerHTML = nx ? '<b>Payment voucher ' + nx.q + ' of 4<\/b><span>Covers ' + esc(nx.covers) + (p.est ? ' · *estimated date' : '') + ' · planner copy, not an IRS form<\/span>' : '<b>Payment vouchers, ' + p.r.year + '<\/b><span>All four dates have passed · planner copy, not an IRS form<\/span>';
       frag.appendChild(vh); }
     hero.insertBefore(frag, hero.firstChild);
-    if (!full || !p) return;
+    if (!full || !p) {
+      if (!$('#fa48HelpRoute', hero)) {
+        var actsE = D.createElement('div'); actsE.className = 'fa31-acts';
+        var hlpE = D.createElement('button'); hlpE.type = 'button'; hlpE.id = 'fa48HelpRoute'; hlpE.className = 'more fa48-help-route'; hlpE.setAttribute('data-a', 'help'); hlpE.textContent = 'Open Help & FAQ \u203a';
+        actsE.appendChild(hlpE); hero.appendChild(actsE);
+      }
+      return;
+    }
     var k = $('.k', hero), big = $('[data-faa="big"]', hero), more = $(':scope > .more', hero) || $('.fa31-acts .more', hero);
     if (nx && k) { var chip = D.createElement('span'); chip.id = 'fa31Chip'; chip.className = 'fa31-chip'; chip.textContent = nx.word; k.parentNode.insertBefore(chip, k.nextSibling); }
     if (rc && big) { var rcEl = D.createElement('p'); rcEl.id = 'fa31Recon'; rcEl.className = 'fa31-recon'; rcEl.innerHTML = [rc.safe, rc.full].map(function(t){ var i = t.indexOf(': '), j = t.lastIndexOf(' = '), lab = t.slice(0, i + 1), rest = t.slice(i + 2); if (j > i && /\u00f7 4 = \S+$/.test(t)) rest = esc(t.slice(i + 2, j + 3)) + '<b>' + esc(t.slice(j + 3)) + '<\/b>'; else rest = esc(rest); return '<span><i>' + esc(lab) + '<\/i> ' + rest + '<\/span>'; }).join(''); var rr39 = p && p.r; if (rr39 && !rr39.underMin && Math.abs(rr39.safeQ - Math.round(rr39.safeQ)) > 0.004) { rcEl.innerHTML += '<small id="fa39ExactNote" class="fa39-exact-note">Exact quarter: $' + Number(rr39.safeQ).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' (voucher rounds to whole $).</small>'; } var sub = $('.sub', hero); var anchor = (sub && !sub.closest('#fa40HowGot')) ? sub : big; anchor.parentNode.insertBefore(rcEl, anchor.nextSibling); }
@@ -14847,7 +14854,7 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 
 <style id="fa46-shared-css">
 /* ==========================================================================
-   app48 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
+   app58 SHARED HEADER SPACING TOKEN SET (Todd t339u) + FULL-WIDTH BUTTON ROW (Todd t338u)
    ONE token set for all 16 apps + Hub at 390px and 1366px.
    Each app keeps its own accent colour, art motif, corners, and fonts.
    ========================================================================== */
@@ -15744,8 +15751,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
 }
 </style>
 
-<style id="fa46-motif-css">:root{--fa46-motif-shadow:inset 0 -2px 0 #1F5C45;}
-@media (max-width:460px){:root{--fa46-name-sz:17px;}html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body :is(#fa31Mast,.fa31-brand,header.faa-hd) :is(h1,.t > :first-child){letter-spacing:-0.02em!important;}}</style>
+<style id="fa46-motif-css">:root{--fa46-motif-shadow:inset 0 -2px 0 #1F5C45;}</style>
 
 <style id="fa46-1099-muse-css">
 /* Muse #2: ONE clear-sample path on Home (#fa38SampleBtn); hide duplicate clear buttons on secondary sheets */
@@ -15858,7 +15864,7 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
       var k = b.getAttribute('data-fa31') || '';
       if (k === 'numbers') {
         var lb = b.querySelector('.lb');
-        var wantLb = mob ? 'Numbers' : 'Your numbers';
+        var wantLb = 'Numbers';
         if (lb && lb.textContent !== wantLb) lb.textContent = wantLb;
       }
       var hide = mob && (k === 'payments' || k === 'forms' || k === 'help');
@@ -16442,6 +16448,198 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
   }
 }
 </style>
+<style id="fa58-header-standard-css">
+/* app58 HEADER-STANDARD PASS (Figma Design Library EmVMYthrcMKqdxNPgnEk0H) */
+:root {
+  --fa58-tab-accent: #1D5A42;
+  --fa46-hdr-pt: 12px;
+  --fa46-hdr-pb: 12px;
+  --fa46-hdr-px: 14px;
+  --fa46-logo-sz: 34px;
+  --fa46-logo-name-gap: 10px;
+  --fa46-name-sz: 18px;
+  --fa46-name-lh: 22px;
+  --fa46-name-byline-gap: 2px;
+  --fa46-byline-sz: 12px;
+  --fa46-byline-lh: 16px;
+  --fa46-hdr-h: 64px;
+  --fa46-hdr-tab-gap: 0px;
+  --fa46-tab-h: 48px;
+}
+@media (min-width: 960px) {
+  :root {
+    --fa46-hdr-pt: 14px;
+    --fa46-hdr-pb: 14px;
+    --fa46-hdr-px: 24px;
+    --fa46-logo-sz: 36px;
+    --fa46-logo-name-gap: 12px;
+    --fa46-name-sz: 20px;
+    --fa46-name-lh: 24px;
+    --fa46-name-byline-gap: 2px;
+    --fa46-byline-sz: 12px;
+    --fa46-byline-lh: 16px;
+    --fa46-hdr-h: 70px;
+    --fa46-hdr-tab-gap: 0px;
+    --fa46-tab-h: 48px;
+  }
+}
+/* Lock header app name: Georgia Bold 18/22 (phone) & 20/24 (desktop), normal tracking, 1 line */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Mast, #v35HubBar > .v35-bar-top, header.fa31-brand, .fa31-top > .fa31-brand, #faa > header.faa-hd
+) :is(h1:not(#fa31Title), .v35-name, .n, .t > :first-child) {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 700 !important;
+  font-size: var(--fa46-name-sz) !important;
+  line-height: var(--fa46-name-lh) !important;
+  height: var(--fa46-name-lh) !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
+}
+/* Lock byline: Verdana 12/16, Co in #9C5F0E (light) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Mast, #v35HubBar > .v35-bar-top, header.fa31-brand, .fa31-top > .fa31-brand, #faa > header.faa-hd
+) :is(small, .fa45-wm) {
+  font-family: Verdana, Geneva, Arial, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  height: 16px !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Mast, #v35HubBar > .v35-bar-top, header.fa31-brand, .fa31-top > .fa31-brand, #faa > header.faa-hd
+) :is(small, .fa45-wm) :is(b, i, strong, .co) {
+  color: #9C5F0E !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+}
+/* Clean horizontal tab row: 3px accent underline on active tab at both widths, remove legacy desktop left-rail stripe */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+  .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+) {
+  box-shadow: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+  .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+) button:not([hidden]):not(.fa43-hide):not(.fa46-hide-mob):not([aria-current="page"]):not([aria-selected="true"]):not(.on):not(.active) {
+  border-left: 0 !important;
+  border-bottom: 3px solid transparent !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+  .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+) button:not([hidden]):not(.fa43-hide):not(.fa46-hide-mob):is([aria-current="page"], [aria-selected="true"], .on, .active) {
+  border-left: 0 !important;
+  border-bottom: 3px solid var(--fa58-tab-accent) !important;
+  box-shadow: none !important;
+  margin-left: 0 !important;
+}
+/* Count badges: exact 18px tall, Bold 11px */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+  #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+  .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+) button .fa31-badge:not([hidden]):not(:empty) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  min-height: 18px !important;
+  max-height: 18px !important;
+  min-width: 18px !important;
+  padding: 0 5px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+  position: static !important;
+  margin: 0 !important;
+}
+/* Part B(b) & B(c): Flush right-edge fade + chevron cue (0px right gap) and 28px scroll-end clearance */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+  ).fa58-can-scroll,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+  ).fa47-has-more-r {
+    padding-left: 8px !important;
+    padding-right: 0 !important;
+    scroll-padding-inline-end: 28px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+  ).fa47-has-more-r > .fa47-swipe-cue {
+    position: sticky !important;
+    right: 0 !important;
+    top: 0 !important;
+    order: 9999 !important;
+    z-index: 25 !important;
+    flex: 0 0 48px !important;
+    width: 48px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 0 0 -48px !important;
+    padding: 0 8px 0 18px !important;
+    background: linear-gradient(90deg, rgba(255,253,247,0) 0%, rgba(255,253,247,0.92) 38%, #FFFDF7 68%, #FFFDF7 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+  ).fa58-can-scroll > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body :is(
+    #fa31Side > nav.faa-nav, #v35HubBar > nav.v35-tabs, .fa31-rail > .fa31-tabs,
+    .fa31-top > nav.faa-nav, #faa > nav.faa-nav
+  ).fa58-can-scroll > .in > .fa31-rail {
+    flex: 0 0 auto !important;
+    width: max-content !important;
+    min-width: max-content !important;
+  }
+  .fa58-scroll-end {
+    display: block !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 1px !important;
+    pointer-events: none !important;
+    order: 9000 !important;
+  }
+}
+@media (min-width: 960px) {
+  .fa58-scroll-end { display: none !important; }
+}
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #fa31Side > nav.faa-nav {
+    padding: 2px 8px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #fa31Side > nav.faa-nav button:not([hidden]):not(.fa43-hide):not(.fa46-hide-mob) {
+    justify-content: center !important;
+    padding: 0 3px !important;
+    gap: 3px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #fa31Side > nav.faa-nav button .no {
+    width: auto !important;
+    min-width: 10px !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+}
+html.faa-on.faa-home body > #fa38ModalScrim#fa38ModalScrim#fa38ModalScrim:not([hidden]),
+#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim:not([hidden]) {
+  display: flex !important;
+  visibility: visible !important;
+}
+html.faa-on.faa-home body > #fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
+#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden] {
+  display: none !important;
+}
+</style>
 
 <script id="fa47-tab-gate-js">
 (function(){
@@ -16485,13 +16683,30 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     var cs = getComputedStyle(sc);
     var isHoriz = cs.flexDirection !== 'column' && sc.clientHeight <= 80;
     var cue = sc.querySelector(':scope > .fa47-swipe-cue');
+    var endSp = sc.querySelector(':scope > .fa58-scroll-end');
     if (!isHoriz || W.innerWidth >= 960) {
-      sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l');
+      sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       if (cue) cue.style.display = 'none';
+      if (endSp) endSp.style.display = 'none';
       return;
     }
+    var spW = (endSp && endSp.style.display !== 'none') ? (endSp.offsetWidth || 28) : 0;
+    var baseOver = (sc.scrollWidth - spW) > (sc.clientWidth + 3);
+    sc.classList.toggle('fa58-can-scroll', baseOver);
+    if (baseOver) {
+      if (!endSp) {
+        endSp = D.createElement('span');
+        endSp.className = 'fa58-scroll-end';
+        endSp.setAttribute('aria-hidden', 'true');
+        sc.appendChild(endSp);
+      } else {
+        endSp.style.display = '';
+      }
+    } else if (endSp) {
+      endSp.style.display = 'none';
+    }
     var over = sc.scrollWidth > sc.clientWidth + 3;
-    var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4);
+    var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 8);
     var moreL = over && (sc.scrollLeft > 4);
     sc.classList.toggle('fa47-has-more-r', moreR);
     sc.classList.toggle('fa47-has-more-l', moreL);
@@ -16509,7 +16724,6 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
         });
         sc.appendChild(cue);
       } else {
-        /* Keep cue as last child so sticky right:0 works smoothly */
         if (sc.lastElementChild !== cue) sc.appendChild(cue);
         cue.style.display = '';
       }
@@ -16529,7 +16743,6 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
       for (var j = 0; j < list.length; j++) {
         var el = list[j];
         if (seen.indexOf(el) >= 0) continue;
-        /* Skip outer wrapper if an inner scroller matches too */
         if (el.tagName === 'NAV' && el.closest('.fa31-tabs, .fa31-trays, .fa31-rack')) continue;
         seen.push(el);
         syncStrip(el);

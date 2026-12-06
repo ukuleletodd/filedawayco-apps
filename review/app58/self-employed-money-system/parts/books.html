@@ -6352,7 +6352,7 @@ var side, lastH = '';
 function render(){
   if (!side) return; var hero = $('#faa .faa-hero'); if (!hero) return;
   var empty = !$('[data-faa="kicker"]', hero), f = BLOCK[slug], blk = '';
-  if (empty && EMPTY[slug]) blk = '<section class="fa4-card" aria-label="What you will see"><h2>What you will see</h2><div class="fa4-empty"><div class="sk" aria-hidden="true"><i style="flex:5;background:var(--fa4-acc)"></i><i style="flex:3;background:var(--fa4-acc3)"></i><i style="flex:2;background:var(--fa4-acc2)"></i></div>' + esc(EMPTY[slug]) + ', worked out from your own numbers.<br><button type="button" data-a="a2try">See it with sample data</button></div></section>';
+  if (empty && EMPTY[slug]) blk = '<section class="fa4-card" aria-label="What you will see"><h2>What you will see</h2><div class="fa4-empty"><div class="sk" aria-hidden="true"><i style="flex:5;background:var(--fa4-acc)"></i><i style="flex:3;background:var(--fa4-acc3)"></i><i style="flex:2;background:var(--fa4-acc2)"></i></div>' + esc(EMPTY[slug]) + ', worked out from your own numbers.</div></section>';
   else { var f5 = BLOCK5[slug]; try { blk = (f ? f() || '' : '') + (f5 ? f5() || '' : ''); } catch(e){ blk = ''; } }
   var h = blk + tiles();
   if (h !== lastH) { side.innerHTML = h; lastH = h; }
@@ -11785,13 +11785,30 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
     var cs = getComputedStyle(sc);
     var isHoriz = cs.flexDirection !== 'column' && sc.clientHeight <= 80;
     var cue = sc.querySelector(':scope > .fa47-swipe-cue');
+    var endSp = sc.querySelector(':scope > .fa58-scroll-end');
     if (!isHoriz || W.innerWidth >= 960) {
-      sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l');
+      sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       if (cue) cue.style.display = 'none';
+      if (endSp) endSp.style.display = 'none';
       return;
     }
+    var spW = (endSp && endSp.style.display !== 'none') ? (endSp.offsetWidth || 28) : 0;
+    var baseOver = (sc.scrollWidth - spW) > (sc.clientWidth + 3);
+    sc.classList.toggle('fa58-can-scroll', baseOver);
+    if (baseOver) {
+      if (!endSp) {
+        endSp = D.createElement('span');
+        endSp.className = 'fa58-scroll-end';
+        endSp.setAttribute('aria-hidden', 'true');
+        sc.appendChild(endSp);
+      } else {
+        endSp.style.display = '';
+      }
+    } else if (endSp) {
+      endSp.style.display = 'none';
+    }
     var over = sc.scrollWidth > sc.clientWidth + 3;
-    var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4);
+    var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 8);
     var moreL = over && (sc.scrollLeft > 4);
     sc.classList.toggle('fa47-has-more-r', moreR);
     sc.classList.toggle('fa47-has-more-l', moreL);
@@ -11809,7 +11826,6 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
         });
         sc.appendChild(cue);
       } else {
-        /* Keep cue as last child so sticky right:0 works smoothly */
         if (sc.lastElementChild !== cue) sc.appendChild(cue);
         cue.style.display = '';
       }
@@ -11829,7 +11845,6 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
       for (var j = 0; j < list.length; j++) {
         var el = list[j];
         if (seen.indexOf(el) >= 0) continue;
-        /* Skip outer wrapper if an inner scroller matches too */
         if (el.tagName === 'NAV' && el.closest('.fa31-tabs, .fa31-trays, .fa31-rack')) continue;
         seen.push(el);
         syncStrip(el);
