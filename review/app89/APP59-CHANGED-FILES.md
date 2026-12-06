@@ -1,0 +1,33 @@
+# APP59 Changed Files — Student OS Follow-Up + Showcase Filter Fix
+
+- **Branch / Worktree**: `neon-app59` in `D:\FiledAwayCo\wt-app59` (local commits only; never pushed).
+- **Baselines (no edits)**:
+  - `BASE1 663e0c6`: exact copy of `review/app48` (`2389bba`).
+  - `BASE2 a298876`: mirror of `review/app50` (`89c99a2`, Student OS + Showcase card). Working baseline for scope.
+- **Scope**: Strictly under `review/app59/**`. All 16 other apps, Self-Employed Hub, and every workbook/bonus remain 100% byte-identical to `BASE2 a298876`. Zero banned commits (`6b85fd7`, `a5bf258`, `216f206`, `ec1a44c`, `14ae767`).
+
+## Complete List of Changed Files (`git diff --name-only a298876..HEAD`)
+1. `review/app59/APP59-CHANGED-FILES.md` (new) — this change manifest and deferred TODOs.
+2. `review/app59/index.html` — Showcase fixes only (no restyling):
+   - **Fix 1 (Shared Showcase filter fix)**: Added `.card[hidden] { display: none !important; }` after the mobile `@media (max-width: 640px)` `.card { display: grid !important; }` rule inside `#fa47-showcase-css`, so every category chip (including Study) and the search box now actually hide non-matching cards at 390 px and 1366 px while agreeing with `#fa36Count`.
+   - **Fix 10 (Showcase tagline)**: Softened `p.fa45-tag` from `"Offline browser apps with matching spreadsheets."` to `"Offline browser apps, many with spreadsheets."` (fits 1 line at 360/390/412/1366 with 0 overflow; never claims a workbook for apps that do not have one).
+   - Updated Showcase build comments from `app50` to `app59`.
+3. `review/app59/sw.js` — bumped Showcase offline cache key to `fac-showcase-v59a` (`app59`).
+4. `review/app59/_shots/student-os.jpg` — re-captured crisp 880×550 (16:10) Today hero thumbnail reflecting the live app59 Today screen (`Current GPA 3.60`, `Spring GPA 3.55`, `Due this week 5 / 1 late · 1 award`).
+5. `review/app59/student-os/index.html` — Student OS Muse Fixes 2–9, Figma Design Library alignment, PART D polish, and `app59` build labels:
+   - **Fix 2 (Sample display separation)**: `getActiveData()` returns pure `sampleData` whenever `state.sampleActive` is true (never concatenating buyer's `state.userData`), so previewing the sample after adding real courses always shows Elena Park's pure sample figures (`3.60 UW / 3.85 W` Cumulative, `3.55 UW / 3.80 W` Spring · `6 classes`, `$5,000` sample scholarships, pure What-If baselines) while keeping buyer data stored separately and restoring it intact on `"Back to my data"`. Import deduplication checks `state.userData.assignments`.
+   - **Fix 3 (Contract line in own-data state)**: `#fa42Contract` now renders in EVERY state (fresh sample, cleared empty, sample preview with saved data, and restored own-data), showing `"Your entries live here — viewing the sample never replaces them."` in cleared/own-data states with `0px` drift on `#fa38HomeBar`.
+   - **Fix 4 (Today "Due this week" agreement)**: `computeAttention()` exposes `weekAppItems` and `weekDueCount = homeFeed.length`, and Today's `Due this week` stat tile counts overdue + 7-day assignments, scholarships, and college deadlines so the counter and the `"Next 7 days (assignments, exams & awards)"` list always agree (sample: `5` / `1 late · 1 award` matching 5 rows; scholarship-only +3d test: `1` / `1 award due` matching 1 row).
+   - **Fix 5 (ICS per-event course editing)**: Added editable per-event course inputs (`.sos-ics-course-inp` + `<datalist id="sosIcsCourseDatalist">`) directly in the ICS preview table (clean 2-column mobile-friendly layout with zero horizontal scroll at 390 px), updating live without focus loss while keeping `#icsDefCourse` as fallback for non-overridden events without `[Course]` brackets.
+   - **Fix 6 ("Imported" tag on Due rows)**: Tagged CSV and `.ics` imported assignments with `imported: true, importSource` and rendered `<span class="sos-pill imported">Imported</span>` (WCAG AA+ 6.82:1 contrast) on imported rows in the Due list while keeping manual rows untagged and preserving `done`/`imported` flags on Edit.
+   - **Fix 7 (Relative sample due dates)**: `buildSampleData(anchorISO)` anchors all sample deadlines relative to `todayLocalISO()` (`anchorDate` stored and refreshed automatically on day rollover), updated `#sosSampleTag` copy, and replaced the hardcoded `"Dec"` Due search hint with the live current month abbreviation (`fmtShortDate(todayLocalISO())`). All GPA, running-grade, final-exam, What-If, and scholarship dollar figures remain 100% invariant in any month.
+   - **Fix 8 (One rounding rule)**: Added `fmtRunningPct()` (`toFixed(2) + '%'`) and applied it uniformly across Today mini-table, Grades course cards, What-If rows, Final Calc dropdown/input/sentence, and Printable 1-Page Summary (`89.25%` everywhere, zero `89.3%` vs `89.25%` drift).
+   - **Fix 9 (Sticky tab row on scroll)**: Set `nav.faa-nav { position: sticky; top: 0; z-index: 30; }` directly under the header (0 px geometry change at `scrollY = 0`), with `scroll-padding-block-start: 68px` / `scroll-margin-top: 68px`, plus automatic unstick on `@media (max-height: 500px)` and on mobile input focus (`#faa.sos-input-focused` via `focusin`/`focusout` on `#sosMain`) so the tab row never covers inputs when a phone keyboard is open and passes `touch-scroll-test.mjs`.
+   - **Figma Design Library alignment**: Matched `surface/header = #FFFDF7` (`--ar-sheet`), semantic status ramps (`--st-good-* #16533C/#E6F3EC/#9CC7B1`, `--st-soon-* #7A4700/#FFF4D6/#D9C79A`, `--st-overdue-* #962324/#FBEAEA/#E5B4B4`), `18px` count badges, `44px` chips and `44x44` college stepper buttons, while preserving Chalkboard Teal `#0C5C5D` and the Ruled Report Card motif.
+   - **PART D polish**: Dismiss toasts (`hideToast()`) on modal open + lowered `.sos-toast` z-index to `350` below overlays (`400`) so toasts never obscure modal controls; shortened `#sosHomeHelpLink` to `"Open Help, GPA scale & FAQ ›"` (single line on 390 px, keeps strictly 1 import-worded button on Home); added `white-space: nowrap` on Grades disclosure cues (`Edit scores ▾`, `Customize ▾`) and What-If GPA transition pairs.
+   - Renamed build labels/ids to `app59` (`sos-app59-css`, `sos-app59-js`, `Student OS (app59)` in JSON backup metadata).
+6. `review/app59/student-os/sw.js` — bumped offline cache key to `faa59-student-os-v59a` (`app59`, cleaning older `faa50-student-os-*` caches on activate).
+
+## TODO (Explicitly Out of Scope for This Job)
+- **Start Here PDF (Todd's first-person voice)**: Not created in this run (no biography invented). Write in Todd's own words before Etsy listing.
+- **Companion Workbook Edition (`.xlsx`)**: Not part of this build (Student OS Showcase card makes zero workbook claims).
