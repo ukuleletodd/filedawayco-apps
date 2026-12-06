@@ -1403,7 +1403,7 @@ html.faa-on #faa .faa-samp[hidden],
   display: none !important;
 }
 html.faa-on #faa .faa-samp:not([hidden]),
-#sampleBanner:not([hidden]),
+#sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]):not([data-fa-sample-off="1"]),
 #suiteSamp:not([hidden]),
 .ar-example-banner {
   background: var(--ar-terra-deep) !important;
@@ -3076,15 +3076,17 @@ function computeWorksheet(){
   };
 }
 
-function buildComputeInput(){
+var __wiPreviewProfit = null;
+function buildComputeInput(ignorePreview){
   var vals = {};
   NUM_FIELDS.forEach(function(id){
     var v = parseMoney(state[id]);
     vals[id] = isNaN(v) ? 0 : v;
   });
+  var effProfit = (!ignorePreview && typeof __wiPreviewProfit === "number" && isFinite(__wiPreviewProfit)) ? __wiPreviewProfit : vals.profit;
   var hasPrior = String(state.priorTax || "").trim() !== "" && !isNaN(parseMoney(state.priorTax));
   return {
-    year: state.year, status: state.status, profit: vals.profit * state.stress,
+    year: state.year, status: state.status, profit: effProfit * state.stress,
     priorTax: hasPrior ? parseMoney(state.priorTax) : "",
     priorAGI: vals.priorAGI, statePct: vals.statePct,
     w2Self: vals.w2Self, w2Spouse: vals.w2Spouse, withholding: vals.withholding, paidYTD: vals.paidYTD,
@@ -3382,6 +3384,7 @@ function render(){
   syncDotMeals(); /* v31 */
   var sb = document.getElementById("sampleBanner");
   sb.style.display = state.sample ? "flex" : "none";
+  sb.setAttribute("data-fa-sample-off", state.sample ? "0" : "1");
   document.getElementById("loadSampleTopBtn").style.display = state.sample ? "none" : "inline-flex";
 
   NUM_FIELDS.forEach(function(id){
@@ -3747,7 +3750,7 @@ function downloadCsvFallback(filename, head, rows){
 }
 
 function exportSummaryCSV(){
-  var cinp = buildComputeInput();
+  var cinp = buildComputeInput(true);
   var res = compute(cinp);
   var R = RATES[res.year];
   var w = computeWorksheet();
@@ -3801,7 +3804,7 @@ function exportLedgerCSV(){
 
 function printCPAPacket(){
   if (!window.FA6 || !window.FA6.printSheet) { window.print(); return; }
-  var cinp = buildComputeInput();
+  var cinp = buildComputeInput(true);
   var res = compute(cinp);
   var R = RATES[res.year];
   var w = computeWorksheet();
@@ -4345,7 +4348,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "toastUndo") {
     if (undoSnapshot) { var fn = undoSnapshot; undoSnapshot = null; document.getElementById("toast").classList.remove("on"); fn(); }
   } else if (t.id === "icsBtn") {
-    var r = compute(buildComputeInput());
+    var r = compute(buildComputeInput(true));
     var blob = new Blob([buildICS(r.year, r.safeQ, r.fullQ)], { type:"text/calendar;charset=utf-8" });
     var u = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = u; a.download = "filedawayco-1099-quarterly-" + r.year + ".ics"; document.body.appendChild(a); a.click();
@@ -4526,7 +4529,9 @@ window.__TAX = { input: function(){ return buildComputeInput(); }, compute: comp
   dedToast: showToast, dedClone: clone, dedCats: DED_CATS, dedBkMap: DED_BK_MAP, dedCatMeta: dedCatMeta, dedMileageRate: dedMileageRateForDate, dedMileageTable: IRS_MILEAGE_RATES, dedManualRateMeta: dedManualRateMeta, dedCompliance: DED_COMPLIANCE_LINE,
   dedAllCats: allExpenseCats, dedExpCounted: expCounted, dedIsMeal50: isMeal50,
   /* v31: read-only views for the voucher strip and the 80% meal switch */
-  payments: function(yr){ return clone(getYearPayments(yr || state.year)); }, isSample: function(){ return !!state.sample; }, mealPct: mealPct, today: todayISO };
+  payments: function(yr){ return clone(getYearPayments(yr || state.year)); }, isSample: function(){ return !!state.sample; }, mealPct: mealPct, today: todayISO,
+  setPreviewProfit: function(v){ __wiPreviewProfit = (v != null && isFinite(Number(v))) ? Math.max(0, Number(v)) : null; render(); },
+  isPreview: function(){ return __wiPreviewProfit !== null; } };
 initStatePicker();
 function isSampleItem1099(x){
   return !!(x && (x.sample === true || (typeof x.id === "string" && x.id.indexOf("sample-") === 0)));
@@ -5755,7 +5760,25 @@ function render(){
   if (empty && EMPTY[slug]) blk = '<section class="fa4-card" aria-label="What you will see"><h2>What you will see</h2><div class="fa4-empty"><div class="sk" aria-hidden="true"><i style="flex:5;background:var(--fa4-acc)"></i><i style="flex:3;background:var(--fa4-acc3)"></i><i style="flex:2;background:var(--fa4-acc2)"></i></div>' + esc(EMPTY[slug]) + ', worked out from your own numbers.</div></section>';
   else { var f5 = BLOCK5[slug]; try { blk = (f ? f() || '' : '') + (f5 ? f5() || '' : ''); } catch(e){ blk = ''; } }
   var h = blk + tiles();
-  if (h !== lastH) { side.innerHTML = h; lastH = h; }
+  if (h !== lastH) {
+    var tpl = D.createElement('div');
+    tpl.innerHTML = h;
+    var keepIds = /^fa(11|12|13)/;
+    Array.prototype.slice.call(side.children).forEach(function(ch){
+      if (!ch.id || !keepIds.test(ch.id)) ch.remove();
+    });
+    var wiEl = side.querySelector('#fa11Wi');
+    var beforeEl = null;
+    for (var ci = 0; ci < side.children.length; ci++) {
+      var c0 = side.children[ci];
+      if (c0 !== wiEl && c0.id && /^fa1[23]/.test(c0.id)) { beforeEl = c0; break; }
+    }
+    while (tpl.firstChild) {
+      if (beforeEl) side.insertBefore(tpl.firstChild, beforeEl);
+      else side.appendChild(tpl.firstChild);
+    }
+    lastH = h;
+  }
 }
 function mount(){
   var hv = $('#faa .faa-homev'), hw = $('#faa .faa-heroW'); if (!hv || !hw || $('#faa .fa4-grid')) return !!hv;
@@ -5824,7 +5847,7 @@ function rings(){ $$('#faa .fa4-prog').forEach(function(pg, idx){ var tx = $('sv
   var arc = $$('svg circle', pg)[1]; if (arc && !RM) { arc.style.transition = 'none'; var da = arc.getAttribute('stroke-dasharray'); var full = da ? parseFloat(da.split(/[ ,]+/)[0]) + parseFloat(da.split(/[ ,]+/)[1] || 0) : 0;
     if (full) { arc.style.strokeDasharray = '0 ' + full; arc.getBoundingClientRect(); arc.style.transition = 'stroke-dasharray .65s cubic-bezier(.2,.8,.2,1)'; arc.style.strokeDasharray = da; } }
   countUp(tx, from, v, { suf: '%', ms: 650 });
-  if (v >= 100) { var ck = 'fa11_cf_' + SLUG + '_' + key; if (!lsG(ck) && !(W.FAA && W.FAA.isSample && W.FAA.isSample())) { lsS(ck, '1'); setTimeout(confetti, 300); } } }); }
+  if (v >= 100) { var ck = 'fa11_cf_' + SLUG + '_' + key; if (!lsG(ck) && !(W.FAA && W.FAA.isSample && W.FAA.isSample()) && !(W.__TAX && W.__TAX.isPreview && W.__TAX.isPreview())) { lsS(ck, '1'); setTimeout(confetti, 300); } } }); }
 /* ---------- quick add: per-app rules map one typed line onto the app's own wizard fields ---------- */
 var QA = {
  'small-business-bookkeeping': { ex: '$45 Etsy fees yesterday', noun: 'transaction', help: 'saves a $45 expense called "Etsy fees", dated yesterday.', amt: '#mAmt', date: '#mDate', text: '#mDesc', cat: '#mCat', type: { sel: '#mType', re: /\b(sale|sold|payout|income|deposit|paid me|client paid|refund)\b/, yes: 'Income', no: 'Expense' } },
@@ -6052,13 +6075,92 @@ function whatIf(){ var c = WI[SLUG]; if (!c) return; var el = $(c.input) || (c.a
   var card = D.createElement('section'); card.className = 'fa4-card fa11-wi' + (SLUG === 'freelancer-money-system' ? ' fa14-wait' : ''); card.id = 'fa11Wi'; card.setAttribute('aria-label', c.label);
   card.innerHTML = '<h2>' + esc(c.label) + '<\/h2><div class="fa11-wiv"><output id="fa11WiO" for="fa11WiR">' + (c.unit === '%' ? '+0%' : '+$0') + '<\/output><span id="fa11WiH"><\/span><\/div><input type="range" id="fa11WiR" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="0" aria-label="' + esc(c.label) + '"><p class="fa11-p">' + esc(c.note) + '<\/p>';
   side.insertBefore(card, side.firstChild); var r = $('#fa11WiR', card), o = $('#fa11WiO', card), hh = $('#fa11WiH', card);
-  if (WS.base != null) { r.value = WS.add; o.textContent = c.unit === '%' ? (WS.add < 0 ? '−' : '+') + Math.abs(WS.add) + '%' : (WS.add < 0 ? '−$' : '+$') + Math.abs(WS.add).toLocaleString('en-US'); }
+  if (WS.base != null) { r.value = WS.add; o.textContent = c.unit === '%' ? (WS.add < 0 ? '−' : '+') + Math.abs(WS.add) + '%' : (WS.add < 0 ? '−$' : '+$') + Math.abs(WS.add).toLocaleString('en-US'); if (WS.hint) hh.textContent = WS.hint; }
   function big(){ var k = $('#faa .faa-hero .big'); return k ? k.textContent.trim() : ''; }
-  r.addEventListener('input', function(){ var e = $(c.input) || el; if (WS.base == null) { WS.base = money(e.value) || 0; WS.big0 = big(); } var add = +r.value; WS.add = add; var u = c.unit === '%' ? '%' : ''; o.textContent = (add < 0 ? '−' : '+') + (u ? '' : '$') + Math.abs(add).toLocaleString('en-US') + u;
-    setF(c.input, String(c.abs ? add : Math.max(0, WS.base + add))); if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); var now = big(); var h2 = $('#fa11WiH'); if (h2) h2.textContent = add ? 'Now: ' + now + ' (was ' + WS.big0 + ')' : ''; });
-  r.addEventListener('change', function(){ clearTimeout(WS.t); WS.t = setTimeout(wiReset, 2500); }); }
-var WS = { base: null, add: 0 };
-function wiReset(){ var c = WI[SLUG]; if (!c || WS.base == null) return; setF(c.input, String(WS.base)); WS.base = null; WS.add = 0; if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); var r = $('#fa11WiR'); if (r) { r.value = 0; $('#fa11WiO').textContent = c.unit === '%' ? '+0%' : '+$0'; $('#fa11WiH').textContent = ''; } }
+  var isPureTax = (SLUG === '1099-quarterly-tax-planner' && W.__TAX && typeof W.__TAX.setPreviewProfit === 'function');
+  var wiKeyHold = false, wiPtrDown = false;
+  r.addEventListener('pointerdown', function(){ wiPtrDown = true; clearTimeout(WS.t); });
+  r.addEventListener('touchstart', function(){ wiPtrDown = true; clearTimeout(WS.t); }, { passive: true });
+  r.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape') { wiKeyHold = false; wiPtrDown = false; clearTimeout(WS.t); wiReset(); return; }
+    if (/^(Arrow|Home|End|Page)/.test(ev.key || '')) { wiKeyHold = true; clearTimeout(WS.t); }
+  });
+  r.addEventListener('keyup', function(){
+    if (wiKeyHold) { wiKeyHold = false; clearTimeout(WS.t); if (WS.base != null) WS.t = setTimeout(wiReset, 2500); }
+  });
+  r.addEventListener('input', function(){
+    clearTimeout(WS.t);
+    var e = $(c.input) || el;
+    if (WS.base == null) { WS.base = money(e.value) || 0; WS.big0 = big(); }
+    var add = +r.value; WS.add = add;
+    var u = c.unit === '%' ? '%' : '';
+    o.textContent = (add < 0 ? '−' : '+') + (u ? '' : '$') + Math.abs(add).toLocaleString('en-US') + u;
+    var nextVal = c.abs ? add : Math.max(0, WS.base + add);
+    if (isPureTax) {
+      /* Pure preview-only: ZERO #profit DOM mutation, ZERO state mutation, ZERO localStorage writes */
+      W.__TAX.setPreviewProfit(add === 0 ? null : nextVal);
+      if (W.FAA && W.FAA.refresh) W.FAA.refresh(true);
+      var now = big();
+      var hTxt = '';
+      if (add) {
+        try {
+          var pr = W.__TAX.compute(W.__TAX.input());
+          var safeTxt = '$' + Math.round(pr.safeQ).toLocaleString('en-US');
+          var fullTxt = '$' + Math.round(pr.fullQ).toLocaleString('en-US');
+          hTxt = (WS.big0 && WS.big0.charAt(0) === '$')
+            ? ('Now: ' + safeTxt + '/qtr · full ' + fullTxt + ' (was ' + WS.big0 + ')')
+            : ('Now: ' + safeTxt + '/qtr (full ' + fullTxt + ')');
+        } catch(ex) {
+          hTxt = (WS.big0 && WS.big0.charAt(0) === '$' && now) ? ('Now: ' + now + ' (was ' + WS.big0 + ')') : '';
+        }
+      }
+      WS.hint = hTxt;
+      var h2 = $('#fa11WiH'); if (h2) h2.textContent = hTxt;
+      if (add === 0) { WS.base = null; WS.hint = ''; }
+    } else {
+      setF(c.input, String(nextVal)); if (W.FAA && W.FAA.refresh) W.FAA.refresh(true);
+      var now0 = big(); WS.hint = add ? 'Now: ' + now0 + ' (was ' + WS.big0 + ')' : '';
+      var h3 = $('#fa11WiH'); if (h3) h3.textContent = WS.hint;
+    }
+  });
+  r.addEventListener('change', function(){
+    clearTimeout(WS.t);
+    if (isPureTax) {
+      if (!wiKeyHold && !wiPtrDown) WS.t = setTimeout(wiReset, 2500);
+    } else {
+      WS.t = setTimeout(wiReset, 2500);
+    }
+  });
+  function onRelease(){ if (wiPtrDown) { wiPtrDown = false; clearTimeout(WS.t); wiReset(); } }
+  r.addEventListener('pointerup', onRelease);
+  r.addEventListener('touchend', onRelease);
+  r.addEventListener('pointercancel', onRelease);
+  r.addEventListener('blur', function(){ wiKeyHold = false; wiPtrDown = false; clearTimeout(WS.t); wiReset(); });
+  if (isPureTax && !W.__FA101_WI_GUARDS) {
+    W.__FA101_WI_GUARDS = 1;
+    W.addEventListener('pointerup', function(){ if (wiPtrDown && WS.base != null) { wiPtrDown = false; clearTimeout(WS.t); wiReset(); } }, true);
+    W.addEventListener('touchend', function(){ if (wiPtrDown && WS.base != null) { wiPtrDown = false; clearTimeout(WS.t); wiReset(); } }, true);
+    try {
+      new MutationObserver(function(){
+        if (WS.base != null && !D.documentElement.classList.contains('faa-home')) {
+          wiKeyHold = false; wiPtrDown = false; clearTimeout(WS.t); wiReset();
+        }
+      }).observe(D.documentElement, { attributes: true, attributeFilter: ['class'] });
+    } catch(ex) {}
+  }
+}
+var WS = { base: null, add: 0, hint: '' };
+function wiReset(){ var c = WI[SLUG]; if (!c) return; var isPureTax = (SLUG === '1099-quarterly-tax-planner' && W.__TAX && typeof W.__TAX.setPreviewProfit === 'function');
+  if (WS.base == null && !(isPureTax && W.__TAX.isPreview && W.__TAX.isPreview())) return;
+  clearTimeout(WS.t);
+  var orig = WS.base; WS.base = null; WS.add = 0; WS.hint = '';
+  if (isPureTax) {
+    W.__TAX.setPreviewProfit(null);
+  } else if (orig != null) {
+    setF(c.input, String(orig));
+  }
+  if (W.FAA && W.FAA.refresh) W.FAA.refresh(true);
+  var r = $('#fa11WiR'); if (r) { r.value = 0; var o = $('#fa11WiO'); if (o) o.textContent = c.unit === '%' ? '+0%' : '+$0'; var h2 = $('#fa11WiH'); if (h2) h2.textContent = ''; } }
 W.addEventListener('pagehide', function(){ wiReset(); });
 /* ---------- v12 extras: wedding roadmap + guest paste, timer presets, QR paste-a-list ---------- */
 function card(id, title, html){ var side = $('#faa .fa4-side') || $('#faa .fa4-main'); if (!side || $('#' + id)) return null; var c = D.createElement('section'); c.className = 'fa4-card fa12-x'; c.id = id; c.setAttribute('aria-label', title);
@@ -9374,19 +9476,54 @@ function extractPresetRows(presetId, text, headers, rawRows){
   return null;
 }
 
-/* ---------- Generic column mapper (only auto-matches obvious standard headers; never invents vendor names) ---------- */
-function defaultColMap(headers, fields){
+/* ---------- Generic column mapper (word-boundary header match + column value-type guard; never maps text like Payer to Gross) ---------- */
+function defaultColMap(headers, fields, rawRows){
   var map = {};
   var norms = headers.map(normH);
+  var rows = Array.isArray(rawRows) ? rawRows.slice(0, 25) : [];
+  var profiles = headers.map(function(_, ci){
+    var nonEmpty = 0, dateHits = 0, moneyHits = 0, currHits = 0, textHits = 0;
+    for (var ri = 0; ri < rows.length; ri++) {
+      var v = String((rows[ri] && rows[ri][ci]) || '').trim();
+      if (!v) continue;
+      nonEmpty++;
+      var isDt = !!parseDate38(v);
+      if (isDt) {
+        dateHits++;
+      } else {
+        var mv = parseMoney38(v);
+        if (mv != null) {
+          moneyHits++;
+          if (/[$€£¥]|.d{2}/.test(v)) currHits++;
+        } else {
+          textHits++;
+        }
+      }
+    }
+    return { nonEmpty: nonEmpty, dateHits: dateHits, moneyHits: moneyHits, currHits: currHits, textHits: textHits };
+  });
+  var MONEY_F = { gross:1, fee:1, apr:1, min:1, hours:1, wage:1, cash:1, card:1, tipout:1, unpaid:1, otH:1, otP:1, mins:1, qty:1, nights:1, clean:1, size:1 };
+  var DATE_F = { date:1 };
+  function colTypeOk(fk, ci){
+    var p = profiles[ci];
+    if (!p || p.nonEmpty === 0) return true;
+    if (MONEY_F[fk]) return p.moneyHits > 0 && (p.moneyHits / p.nonEmpty) >= 0.5;
+    if (DATE_F[fk]) return p.dateHits > 0 && (p.dateHits / p.nonEmpty) >= 0.5;
+    return true;
+  }
+  function wordMatch(normStr, phrase){
+    if (!normStr || !phrase) return false;
+    return (' ' + normStr + ' ').indexOf(' ' + phrase + ' ') >= 0;
+  }
   var hints = {
-    date: ['date', 'sale date', 'check in', 'due date', 'created', 'paid date'],
-    desc: ['description', 'title', 'item title', 'product', 'cue', 'memo', 'details', 'scope', 'guest', 'name'],
+    date: ['date', 'sale date', 'check in', 'due date', 'created', 'paid date', 'when received', 'received date', 'payment date', 'transaction date'],
+    desc: ['description', 'title', 'item title', 'product', 'cue', 'memo', 'details', 'scope', 'guest', 'name', 'client', 'payer'],
     name: ['name', 'label', 'vendor', 'debt', 'guest'],
     client: ['client', 'brand', 'payer', 'customer', 'name'],
-    gross: ['gross', 'amount', 'sold for', 'balance', 'price', 'price each', 'gross earnings', 'total', 'pay', 'deposit'],
+    gross: ['gross', 'amount', 'sold for', 'balance', 'price', 'price each', 'gross earnings', 'total', 'how much', 'pay', 'deposit', 'income', 'earned'],
     fee: ['fee', 'fees', 'deductions', 'processing fee'],
     cat: ['category', 'type'],
-    source: ['platform', 'source', 'site'],
+    source: ['platform', 'source', 'site', 'payer'],
     extId: ['transaction id', 'order id', 'ref id', 'id', 'confirmation code', 'uid'],
     qty: ['quantity', 'qty'],
     sku: ['sku'],
@@ -9413,21 +9550,42 @@ function defaultColMap(headers, fields){
     url: ['url', 'link', 'website', 'payload', 'text'],
     note: ['note', 'notes', 'tier']
   };
-  fields.forEach(function(f){
+  var used = {};
+  /* Match required fields first so gross/date get priority over optional labels */
+  var ordered = fields.filter(function(f){ return !!f.req; }).concat(fields.filter(function(f){ return !f.req; }));
+  ordered.forEach(function(f){
     var want = hints[f.k] || [f.k];
     var hit = -1;
     for (var w = 0; w < want.length && hit < 0; w++) {
       for (var i = 0; i < norms.length; i++) {
-        if (norms[i] === want[w]) { hit = i; break; }
+        if (!used[i] && norms[i] === want[w] && colTypeOk(f.k, i)) { hit = i; break; }
       }
     }
     if (hit < 0) {
       for (var w2 = 0; w2 < want.length && hit < 0; w2++) {
         for (var j = 0; j < norms.length; j++) {
-          if (norms[j].indexOf(want[w2]) >= 0) { hit = j; break; }
+          if (!used[j] && wordMatch(norms[j], want[w2]) && colTypeOk(f.k, j)) { hit = j; break; }
         }
       }
     }
+    /* Unambiguous value-type fallback for required gross/date when header is non-standard */
+    if (hit < 0 && rows.length > 0 && (f.k === 'gross' || f.k === 'date')) {
+      var cands = [];
+      for (var k = 0; k < norms.length; k++) {
+        if (used[k]) continue;
+        var pk = profiles[k];
+        if (!pk || pk.nonEmpty === 0) continue;
+        if (f.k === 'gross' && (pk.moneyHits / pk.nonEmpty) >= 0.8) cands.push({ i: k, score: pk.currHits * 2 + pk.moneyHits });
+        if (f.k === 'date' && (pk.dateHits / pk.nonEmpty) >= 0.8) cands.push({ i: k, score: pk.dateHits });
+      }
+      if (cands.length === 1) {
+        hit = cands[0].i;
+      } else if (f.k === 'gross' && cands.length > 1) {
+        var withCurr = cands.filter(function(c){ return profiles[c.i].currHits > 0; });
+        if (withCurr.length === 1) hit = withCurr[0].i;
+      }
+    }
+    if (hit >= 0) used[hit] = true;
     map[f.k] = hit;
   });
   return map;
@@ -10052,7 +10210,7 @@ function openImportSheet(){
       stateUI.headers = parsed.headers;
       stateUI.rawRows = parsed.rows;
       stateUI.preset = detectVerifiedPreset(stateUI.text, parsed.headers, SPEC.presets);
-      stateUI.colMap = defaultColMap(parsed.headers, SPEC.fields);
+      stateUI.colMap = defaultColMap(parsed.headers, SPEC.fields, parsed.rows);
     }
     renderPreview();
   }
@@ -10623,7 +10781,16 @@ html[data-fa38-dark="1"] .fa26-x, html[data-fa38-dark="1"] .sh-x, html[data-fa38
 /* ===== Item 8: Never force hidden #sampleBanner visible when inline display:none is set ===== */
 #sampleBanner[style*="display: none"],
 #sampleBanner[style*="display:none"],
-#sampleBanner[hidden] {
+#sampleBanner[hidden],
+#sampleBanner[data-fa-sample-off="1"],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"],
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[data-fa-sample-off="1"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display: none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display:none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[hidden],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[data-fa-sample-off="1"] {
   display: none !important;
 }
 
@@ -10978,7 +11145,7 @@ html body .ar-example-banner.ar-example-banner:not([hidden]) button {
 <style id="fa40-s1-css">
 /* v40 S1+S2+S3: Single unified sample/import strip, identity-first phone header, compact non-Home sample strip */
 html.faa-home #sampleBanner { display: none !important; }
-html:not(.faa-home) #sampleBanner:not([hidden]) {
+html:not(.faa-home) #sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]):not([data-fa-sample-off="1"]) {
   padding: 5px 10px !important;
   min-height: 36px !important;
   font-size: 12.5px !important;
@@ -16570,6 +16737,37 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    /* State-driven #sampleBanner visibility sync (app97/app101 pattern):
+       renders iff sample state is actually on, without mutating .hidden
+       (preserving FAA.isSample() when re-entering sample). */
+    var sban101 = D.getElementById('sampleBanner');
+    if (sban101) {
+      var stSample101 = smpOn;
+      try {
+        var mk101 = W.FAA2_CFG && W.FAA2_CFG.main;
+        if (mk101 && mk101 !== 'fac_qr_none') {
+          var raw101 = localStorage.getItem(mk101);
+          if (raw101) {
+            var parsed101 = JSON.parse(raw101);
+            if (parsed101 && typeof parsed101 === 'object' && typeof parsed101.sample === 'boolean') {
+              stSample101 = parsed101.sample;
+            }
+          }
+        }
+      } catch(e){}
+      if (W.__TAX && typeof W.__TAX.isSample === 'function') {
+        try { stSample101 = !!W.__TAX.isSample(); } catch(e){}
+      }
+      var effOn101 = !!(smpOn && stSample101);
+      sban101.setAttribute('data-fa-sample-off', effOn101 ? '0' : '1');
+      if (!effOn101 && sban101.style && sban101.style.display !== 'none') {
+        sban101.style.display = 'none';
+      }
+      var samp101 = D.querySelector('#faa .faa-samp');
+      if (samp101 && !effOn101) {
+        samp101.hidden = true;
+      }
+    }
     if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
@@ -16641,6 +16839,13 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     D.addEventListener('click', function(ev){
       /* Detect Keep-sample choice in confirm modal so Hub records kept state */
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (t && t.id === 'clearSampleBtn') {
+        setTimeout(function(){
+          try { if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } catch(e){}
+          try { if (W.FA38 && W.FA38.syncHomeBar) W.FA38.syncHomeBar(); } catch(e){}
+          try { tick(); } catch(e){}
+        }, 60);
+      }
       if (t && SLUG === 'self-employed-money-system') {
         var r = D.querySelector('input[name="fa25smp"][value="keep"]:checked');
         if (r && /save|add|import|keep/i.test(t.textContent || '')) {
