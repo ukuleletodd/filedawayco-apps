@@ -3928,7 +3928,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "toastUndo") {
     if (undoFn) { var f = undoFn; undoFn = null; document.getElementById("toast").classList.remove("on"); f(); }
   } else if (t.dataset.strat) {
-    state.strategy = t.dataset.strat; persist(); renderAll();
+    v31SetStrategy(t.dataset.strat);
   } else if (t.dataset.epill != null) {
     state.extra = Number(t.dataset.epill); syncInputs(); persist(); renderAll();
   } else if (t.dataset.sview) {
@@ -4256,13 +4256,22 @@ function v31SetStart(ym){
   var snap = clone(state); state.startYM = ym; persist(); syncInputs(); renderAll();
   return { ok:true, undo:function(){ state = snap; persist(); syncInputs(); renderAll(); } };
 }
-function v31Plans(){
+function v31SetStrategy(k){
+  if (!STRAT_NAMES[k]) return { ok:false };
+  state.strategy = k;
+  persist();
+  renderAll();
+  if (window.FAA && window.FAA.refresh) { try { window.FAA.refresh(true); } catch(e){} }
+  return { ok:true, strategy:state.strategy };
+}
+function v31Plans(override){
+  var s = override ? Object.assign({}, state, override) : state;
   return {
-    active: simulatePlan(state.debts, state.budget, state.strategy, state.extra, state.windAmt, state.windMo, state.startYM, state.windfalls),
-    mins: simulatePlan(state.debts, state.budget, "minimums", 0, 0, 1, state.startYM, [])
+    active: simulatePlan(s.debts, s.budget, s.strategy, s.extra, s.windAmt, s.windMo, s.startYM, s.windfalls),
+    mins: simulatePlan(s.debts, s.budget, "minimums", 0, 0, 1, s.startYM, [])
   };
 }
-window.__DEBT = { getState:function(){ return state; }, plans:v31Plans, logPayment:v31LogPayment, removePayment:v31RemovePayment, setStart:v31SetStart, fmt:fmt$, fmt0:fmt$0, toast:showToast, stratLabel:stratLabel, freqText:freqText, addMonthsYM:addMonthsYM, addMonthsLabel:addMonthsLabel, todayISO:todayISO, TYPES:DEBT_TYPES, /* v31: the lines above */ payFreq:function(){ var k = PAY_FREQS[state.payFreq] ? state.payFreq : "monthly"; return { key:k, label:PAY_FREQS[k].label, base:PAY_FREQS[k].base, days:PAY_FREQS[k].days, anchor:state.payAnchor || "", payAmt:state.payAmt || 0 }; }, simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
+window.__DEBT = { getState:function(){ return state; }, plans:v31Plans, setStrategy:v31SetStrategy, logPayment:v31LogPayment, removePayment:v31RemovePayment, setStart:v31SetStart, fmt:fmt$, fmt0:fmt$0, toast:showToast, stratLabel:stratLabel, freqText:freqText, addMonthsYM:addMonthsYM, addMonthsLabel:addMonthsLabel, todayISO:todayISO, TYPES:DEBT_TYPES, /* v31: the lines above */ payFreq:function(){ var k = PAY_FREQS[state.payFreq] ? state.payFreq : "monthly"; return { key:k, label:PAY_FREQS[k].label, base:PAY_FREQS[k].base, days:PAY_FREQS[k].days, anchor:state.payAnchor || "", payAmt:state.payAmt || 0 }; }, simulatePlan:simulatePlan, solveTargetBudget:solveTargetBudget, parseNumStrict:parseNumStrict, buildMilestonesICS:buildMilestonesICS, buildDueRemindersICS:buildDueRemindersICS, csvText:csvText, sampleState:sampleState };
 syncInputs();
 renderAll();
 })();
@@ -7468,7 +7477,9 @@ function renderPatterns(){
     // 2. Solid-Navy Decision Surface (when applicable — THE ONE 6px AMBER SHADOW)
     if (CFG.decision) {
       var dec = CFG.decision;
-      var curPick = loadJSON(KEY_DEC, (dec.options.find(function(o){ return o.picked; }) || dec.options[0]).id);
+      var defPick = (dec.options.find(function(o){ return o.picked; }) || dec.options[0]).id;
+      var curPick = liveDebtStrategy(loadJSON(KEY_DEC, defPick));
+      if (loadJSON(KEY_DEC, null) !== curPick) saveJSON(KEY_DEC, curPick);
       html += '<div class="ar-pat-card" data-ar-pat="decision">' +
         '<div class="ar-pat-head"><span class="ar-pat-kicker">' + esc(dec.kicker) + '</span></div>' +
         '<h3 class="ar-pat-title">' + esc(dec.q) + '</h3>' +
@@ -7558,14 +7569,56 @@ function renderPatterns(){
       }
     }
     deck.innerHTML = html;
+    if (window.__fa34SyncDebt) { try { window.__fa34SyncDebt(); } catch(e){} }
+    if (window.__fa71SyncAll) { try { window.__fa71SyncAll(); } catch(e){} }
+  }
+
+  function liveDebtStrategy(fallback){
+    try {
+      if (window.__DEBT && window.__DEBT.getState) {
+        var st = window.__DEBT.getState();
+        if (st && st.strategy) return st.strategy;
+      }
+      var raw = localStorage.getItem('fac_debt_payoff_v2');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.strategy) return parsed.strategy;
+      }
+    } catch(e){}
+    return fallback;
+  }
+
+  function applyDecButtons(decCard, strat){
+    if (!decCard) return;
+    decCard.querySelectorAll('[data-ar-pick]').forEach(function(btn){
+      var isP = (btn.getAttribute('data-ar-pick') === strat);
+      btn.classList.toggle('ar-picked', isP);
+      btn.setAttribute('aria-pressed', isP ? 'true' : 'false');
+      var fl = btn.querySelector('.ar-pick-flag');
+      if (isP && !fl) {
+        fl = document.createElement('span');
+        fl.className = 'ar-pick-flag';
+        fl.textContent = 'Current pick';
+        btn.appendChild(fl);
+      } else if (!isP && fl) {
+        fl.remove();
+      }
+    });
   }
 
   deck.addEventListener('click', function(ev){
     var t = ev.target.closest('button, input');
     if (!t) return;
     if (t.hasAttribute('data-ar-pick')) {
-      saveJSON(KEY_DEC, t.getAttribute('data-ar-pick'));
-      draw();
+      var pick = t.getAttribute('data-ar-pick');
+      if (window.__DEBT && window.__DEBT.setStrategy) {
+        window.__DEBT.setStrategy(pick);
+      }
+      var eff = liveDebtStrategy(pick);
+      saveJSON(KEY_DEC, eff);
+      applyDecButtons(deck.querySelector('[data-ar-pat="decision"]'), eff);
+      if (window.__fa34SyncDebt) { try { window.__fa34SyncDebt(); } catch(e){} }
+      if (window.__fa71SyncAll) { try { window.__fa71SyncAll(); } catch(e){} }
     } else if (t.hasAttribute('data-ar-qok')) {
       var st = loadJSON(KEY_QUEUE, {}); st[t.getAttribute('data-ar-qok')] = true; saveJSON(KEY_QUEUE, st); draw();
     } else if (t.hasAttribute('data-ar-qundo')) {
@@ -8045,6 +8098,30 @@ function syncDebt(){
   var fmtC2 = function(n){ n = Number(n)||0; return sym + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var isEmpty = debts.length === 0 || !!(ans && ans.empty);
 
+  function syncDecPick(decEl, stratVal){
+    if (!decEl) return;
+    try {
+      var want = JSON.stringify(stratVal);
+      if (localStorage.getItem('fa32_dec_debt-payoff-planner') !== want) {
+        localStorage.setItem('fa32_dec_debt-payoff-planner', want);
+      }
+    } catch(e){}
+    decEl.querySelectorAll('[data-ar-pick]').forEach(function(btn){
+      var isP = (btn.getAttribute('data-ar-pick') === stratVal);
+      btn.classList.toggle('ar-picked', isP);
+      btn.setAttribute('aria-pressed', isP ? 'true' : 'false');
+      var fl = btn.querySelector('.ar-pick-flag');
+      if (isP && !fl) {
+        fl = document.createElement('span');
+        fl.className = 'ar-pick-flag';
+        fl.textContent = 'Current pick';
+        btn.appendChild(fl);
+      } else if (!isP && fl) {
+        fl.remove();
+      }
+    });
+  }
+
   var deck = document.getElementById('arPatDeck');
   if (isEmpty){
     fa34SetObj({ val: fmtC(0) + ' owed', pill: 'No debts added yet', sub: 'Add a debt above to build your payoff timeline', attn: false });
@@ -8063,6 +8140,7 @@ function syncDebt(){
       }
       var dec0 = deck.querySelector('[data-ar-pat="decision"]');
       if (dec0){
+        syncDecPick(dec0, st.strategy || 'avalanche');
         var ab = dec0.querySelector('[data-ar-pick="avalanche"] .ar-dec-sub');
         var sb = dec0.querySelector('[data-ar-pick="snowball"] .ar-dec-sub');
         if (ab) ab.textContent = 'Highest APR first (add debts to estimate interest)';
@@ -8090,28 +8168,43 @@ function syncDebt(){
 
   var totDebt = debts.reduce(function(a,d){ return a + (+d.bal||0); }, 0);
   var strat = st.strategy || 'avalanche';
-  var sorted = debts.slice().sort(function(a,b){ return strat === 'snowball' ? ((+a.bal||0)-(+b.bal||0)) : ((+b.apr||0)-(+a.apr||0)); });
-  var top = sorted[0];
-  var bigDate = (ans && ans.big) ? ans.big : 'On plan';
-  var moM = ans && ans.sub ? ans.sub.match(/(\d+)\s+months?/i) : null;
-  var fa31IntEl = document.getElementById('fa31Int');
-  var intStr = (fa31IntEl && fa31IntEl.textContent.trim()) ? fa31IntEl.textContent.trim() : '';
-  var planLabel = strat === 'snowball' ? 'Snowball' : 'Avalanche';
+  var planLabel = (window.__DEBT.stratLabel ? window.__DEBT.stratLabel(strat) : (strat === 'snowball' ? 'Snowball' : 'Avalanche'));
 
-  // Compute exact Avalanche & Snowball interest from live engine (never rounded whole-dollar "$1,564"!)
-  var avInt = null, snInt = null;
-  if (window.__DEBT.plans){
+  // Compute exact Avalanche, Snowball, and active plans under each option's own order (unmodified engine)
+  var avAct = null, snAct = null, curAct = null;
+  if (window.__DEBT.simulatePlan){
+    try {
+      avAct = window.__DEBT.simulatePlan(st.debts, st.budget, 'avalanche', st.extra, st.windAmt, st.windMo, st.startYM, st.windfalls);
+      snAct = window.__DEBT.simulatePlan(st.debts, st.budget, 'snowball', st.extra, st.windAmt, st.windMo, st.startYM, st.windfalls);
+      curAct = (strat === 'avalanche') ? avAct : (strat === 'snowball' ? snAct : window.__DEBT.simulatePlan(st.debts, st.budget, strat, st.extra, st.windAmt, st.windMo, st.startYM, st.windfalls));
+    } catch(e){}
+  } else if (window.__DEBT.plans){
     try {
       var avP = window.__DEBT.plans(Object.assign({}, st, { strategy: 'avalanche' }));
       var snP = window.__DEBT.plans(Object.assign({}, st, { strategy: 'snowball' }));
-      if (avP && avP.active && avP.active.totalInterest != null) avInt = avP.active.totalInterest;
-      if (snP && snP.active && snP.active.totalInterest != null) snInt = snP.active.totalInterest;
-      if (!intStr){
-        var curInt = (strat === 'snowball' ? snInt : avInt);
-        if (curInt != null) intStr = fmtC2(curInt);
-      }
+      var cuP = window.__DEBT.plans();
+      if (avP && avP.active) avAct = avP.active;
+      if (snP && snP.active) snAct = snP.active;
+      if (cuP && cuP.active) curAct = cuP.active;
     } catch(e){}
   }
+  var avInt = (avAct && !avAct.empty && !avAct.unpaid && avAct.totalInterest != null) ? avAct.totalInterest : null;
+  var snInt = (snAct && !snAct.empty && !snAct.unpaid && snAct.totalInterest != null) ? snAct.totalInterest : null;
+  var curInt = (curAct && !curAct.empty && !curAct.unpaid && curAct.totalInterest != null) ? curAct.totalInterest : null;
+
+  var sorted = debts.slice().sort(function(a,b){ return strat === 'snowball' ? ((+a.bal||0)-(+b.bal||0)) : ((+b.apr||0)-(+a.apr||0)); });
+  var top = sorted[0];
+  if (curAct && curAct.schedule && curAct.schedule.length && curAct.schedule[0].focus) {
+    var focName = curAct.schedule[0].focus;
+    var focMatch = debts.find(function(d){ return d.name === focName; });
+    if (focMatch) top = focMatch;
+  }
+
+  var bigDate = (curAct && !curAct.empty && !curAct.unpaid && curAct.endLabel) ? curAct.endLabel : ((ans && ans.big) ? ans.big : 'On plan');
+  var moCount = (curAct && !curAct.empty && !curAct.unpaid && curAct.months) ? curAct.months : null;
+  var moM = ans && ans.sub ? ans.sub.match(/(\d+)\s+months?/i) : null;
+  var fa31IntEl = document.getElementById('fa31Int');
+  var intStr = (curInt != null) ? fmtC2(curInt) : ((fa31IntEl && fa31IntEl.textContent.trim()) ? fa31IntEl.textContent.trim() : '');
 
   fa34SetObj({
     val: 'Debt-free ' + bigDate,
@@ -8122,20 +8215,29 @@ function syncDebt(){
   fa34SetVerdict({
     kicker: 'PAYOFF ROUTE VERDICT',
     title: 'On plan \u2014 next target: ' + top.name + ' (' + Number(top.apr||0).toFixed(2) + '% APR)',
-    big: bigDate + (moM ? (' \u00b7 ' + moM[1] + ' mo') : ''),
+    big: bigDate + (moCount ? (' \u00b7 ' + moCount + ' mo') : (moM ? (' \u00b7 ' + moM[1] + ' mo') : '')),
     band: 'ON PLAN',
     attn: false,
     why: planLabel + ' targets ' + top.name + ' first, across ' + debts.length + ' debt' + (debts.length===1?'':'s') + '. Estimate, not a promise.'
   });
 
-  // Update decision card interest copy from REAL computed plans (exact cents, zero stale "$2,119 est.")
+  // Sync decision card selection + per-option interest copy from REAL computed plans under each order
   if (deck){
     var decCard = deck.querySelector('[data-ar-pat="decision"]');
     if (decCard){
+      syncDecPick(decCard, strat);
       var avBtn = decCard.querySelector('[data-ar-pick="avalanche"] .ar-dec-sub');
       var snBtn = decCard.querySelector('[data-ar-pick="snowball"] .ar-dec-sub');
-      if (avBtn && avInt != null) avBtn.textContent = 'Highest APR first (' + fmtC2(avInt) + ' interest est.)';
-      if (snBtn && snInt != null) snBtn.textContent = 'Smallest balance first (' + fmtC2(snInt) + ' interest est.)';
+      if (avBtn) {
+        avBtn.textContent = (avInt != null)
+          ? ('Highest APR first (' + fmtC2(avInt) + ' interest est.)')
+          : (avAct && avAct.unpaid ? 'Highest APR first (raise budget above minimums to estimate)' : 'Highest APR first (add debts to estimate interest)');
+      }
+      if (snBtn) {
+        snBtn.textContent = (snInt != null)
+          ? ('Smallest balance first (' + fmtC2(snInt) + ' interest est.)')
+          : (snAct && snAct.unpaid ? 'Smallest balance first (raise budget above minimums to estimate)' : 'Smallest balance first (add debts to estimate interest)');
+      }
     }
   }
 
@@ -8169,7 +8271,7 @@ function syncDebt(){
     return { k: fa34DateShort(p.date) + ' \u00b7 ' + (p.debtName || 'Payment'), v: fmtC2(p.amount), st: 'PAID' };
   }) : [{ k: 'Marked payments', v: '0 yet', st: 'LOG PAYMENTS' }]);
 }
-fa34WireLifecycle(syncDebt);
+window.__fa34SyncDebt = fa34WireLifecycle(syncDebt);
 })();
 </script>
 <!--/fa34-live-verdicts-->
@@ -14846,6 +14948,7 @@ function syncAll(){
   syncLivePaceCurve(st, plans);
   syncFridgeChart(st, plans);
 }
+W.__fa71SyncAll = syncAll;
 
 var planObsAttached = false;
 function attachPlanObserver(){
