@@ -2639,6 +2639,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     <details class="card" id="fa30Src">
       <summary style="min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer">Where the rules and figures come from (checked Nov 30, 2026)</summary>
       <div id="fa30SrcBox" class="cap" style="margin-top:8px"></div>
+      <p class="cap fa-ai-disclosure" style="margin:8px 0 0">This app was designed and built with help from AI tools and checked by a person.</p>
     </details>
 
   </section>
@@ -3415,6 +3416,17 @@ function renderSummary(){
 
     if (fltBox) {
       var anyFlt = anyFltNow;
+      var empCounts = { all: 0 };
+      emps.forEach(function(em){ empCounts[em] = 0; });
+      state.entries.forEach(function(e){
+        var matchBase = (recFilter.year === "all" || entryYear(e) === recFilter.year) &&
+          (recFilter.month === "all" || entryMonth(e) === recFilter.month) &&
+          (fa31q === "" || (String(e.emp || "") + " " + String(e.date || "") + " " + fa31DayWords(e.date)).toLowerCase().indexOf(fa31q) >= 0);
+        if (!matchBase) return;
+        empCounts.all++;
+        var elbl = empLabel(e);
+        if (empCounts[elbl] != null) empCounts[elbl]++;
+      });
       var fHtml = '<div class="flt-box">';
       if (yrs.length > 1) {
         fHtml += '<div class="flt-grp"><span class="flt-lbl">Filter by year</span><div class="chips fa31-chips" role="group" aria-label="Filter by year">' +
@@ -3423,8 +3435,8 @@ function renderSummary(){
           '</div></div>';
       }
       fHtml += '<div class="flt-grp"><span class="flt-lbl">Filter by employer</span><div class="chips fa31-chips" role="group" aria-label="Filter by employer">' +
-        '<button type="button" class="chip" data-fltemp="all" aria-pressed="' + (recFilter.emp === "all") + '">All jobs</button>' +
-        emps.map(function(em){ return '<button type="button" class="chip" data-fltemp="' + esc(em) + '" aria-pressed="' + (recFilter.emp === em) + '">' + esc(em) + '</button>'; }).join("") +
+        '<button type="button" class="chip" data-fltemp="all" aria-pressed="' + (recFilter.emp === "all") + '">All jobs<span class="fa44-n"> (' + empCounts.all + ')</span></button>' +
+        emps.map(function(em){ return '<button type="button" class="chip" data-fltemp="' + esc(em) + '" aria-pressed="' + (recFilter.emp === em) + '">' + esc(em) + '<span class="fa44-n"> (' + (empCounts[em] || 0) + ')</span></button>'; }).join("") +
         '</div></div>';
       if (mos.length > 0) {
         fHtml += '<div class="flt-grp"><span class="flt-lbl">Filter by month</span><div class="chips fa31-chips" role="group" aria-label="Filter by month">' +
@@ -3627,6 +3639,9 @@ function renderAll(){ renderBanner(); syncInputs(); renderSummary(); renderFLSA(
 function switchTab(t){
   document.querySelectorAll(".pane").forEach(function(p){ p.classList.toggle("active", p.id === "pane-" + t); });
   document.querySelectorAll(".tabbar button").forEach(function(b){ b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"); });
+  if (t === "records" && !document.documentElement.getAttribute("data-tk-rec")) {
+    document.documentElement.setAttribute("data-tk-rec", "shifts");
+  }
 }
 
 /* ---------- Events ---------- */
@@ -3754,6 +3769,7 @@ document.getElementById("draftForm").addEventListener("submit", function(ev){
       if (VALID_YEARS.indexOf(dYr) >= 0 && dYr !== state.taxYear) { state.taxYear = dYr; switchedEditYr = true; }
       editingId = null; pendingPhoto = null; pendingOcr = false;
       document.getElementById("draftCard").style.display = "none";
+      document.documentElement.setAttribute("data-tk-rec", "shifts");
       persist(); renderAll(); switchTab("records");
       showToast(switchedEditYr ? ("Record updated (switched view to " + state.taxYear + ").") : "Record updated.", function(){ state = snapEdit; persist(); renderAll(); showToast("Edit undone."); });
       return;
@@ -3767,13 +3783,54 @@ document.getElementById("draftForm").addEventListener("submit", function(ev){
     otH:vals.dOtH, otP:vals.dOtP, gross:vals.dGross,
     photo:isHomeWizard ? null : pendingPhoto, ocr:isHomeWizard ? false : pendingOcr, sample:false
   };
-  state.entries.push(rec);
-  var switchedYr = false;
-  if (VALID_YEARS.indexOf(dYr) >= 0 && dYr !== state.taxYear) { state.taxYear = dYr; switchedYr = true; }
-  editingId = null; pendingPhoto = null; pendingOcr = false;
-  document.getElementById("draftCard").style.display = "none";
-  persist(); renderAll();
-  showToast(switchedYr ? ("Record saved — switched view to " + state.taxYear + ".") : "Record saved.");
+  function commitNewDraft(replaceSample){
+    var snapNew = clone(state);
+    if (replaceSample) {
+      state.sample = false;
+      state.entries = state.entries.filter(function(x){ return !x.sample; });
+      state.w2s = (state.w2s || []).filter(function(x){ return !x.sample; });
+      if (state.prevSettings) {
+        state.status = state.prevSettings.status || "single";
+        state.magi = Number(state.prevSettings.magi) || 0;
+        if (VALID_YEARS.indexOf(state.prevSettings.taxYear) >= 0) state.taxYear = state.prevSettings.taxYear;
+        state.bracket = VALID_BRACKETS.indexOf(String(state.prevSettings.bracket || "")) >= 0 ? String(state.prevSettings.bracket) : "";
+        var pe = state.prevSettings.elig || {};
+        state.elig = { tipped:Boolean(pe.tipped), voluntary:Boolean(pe.voluntary), halfTime:Boolean(pe.halfTime), filing:Boolean(pe.filing) };
+        state.prevSettings = null;
+      } else if (!state.entries.length) {
+        state.magi = 0; state.bracket = "";
+        state.elig = { tipped:false, voluntary:false, halfTime:false, filing:false };
+      }
+    }
+    state.entries.push(rec);
+    var switchedYr = false;
+    if (VALID_YEARS.indexOf(dYr) >= 0 && dYr !== state.taxYear) { state.taxYear = dYr; switchedYr = true; }
+    editingId = null; pendingPhoto = null; pendingOcr = false;
+    document.getElementById("draftCard").style.display = "none";
+    persist(); renderAll();
+    try { if (window.FAA && window.FAA.refresh) window.FAA.refresh(true); } catch(e){}
+    try { if (window.FA38 && window.FA38.syncHomeBar) window.FA38.syncHomeBar(); } catch(e){}
+    if (replaceSample) {
+      showToast(switchedYr ? ("Sample replaced and record saved — switched view to " + state.taxYear + ".") : "Sample replaced and record saved.", function(){
+        state = snapNew; persist(); renderAll();
+        try { if (window.FAA && window.FAA.refresh) window.FAA.refresh(true); if (window.FA38 && window.FA38.syncHomeBar) window.FA38.syncHomeBar(); } catch(e){}
+        showToast("Undone.");
+      });
+    } else {
+      showToast(switchedYr ? ("Record saved — switched view to " + state.taxYear + ".") : "Record saved.");
+    }
+  }
+  var hasSampleNow = Boolean(state.sample || state.entries.some(function(e){ return e.sample; }) || (state.w2s || []).some(function(w){ return w.sample; }));
+  if (!isHomeWizard && !window.FA26_KEEP && hasSampleNow && window.FA38 && typeof window.FA38.askKeepOrReplace === "function") {
+    window.FA38.askKeepOrReplace({
+      title: "Save shift record",
+      saveLabel: "Confirm & save record",
+      onKeep: function(){ commitNewDraft(false); },
+      onReplace: function(){ commitNewDraft(true); }
+    });
+    return;
+  }
+  commitNewDraft(false);
 });
 
 document.addEventListener("click", function(e){
@@ -3893,7 +3950,7 @@ document.addEventListener("click", function(e){
   } else if (t.id === "cancelDraftBtn") {
     var wasEd = Boolean(editingId);
     editingId = null; pendingPhoto = null; pendingOcr = false; document.getElementById("draftCard").style.display = "none";
-    if (wasEd) switchTab("records");
+    if (wasEd) { document.documentElement.setAttribute("data-tk-rec", "shifts"); switchTab("records"); }
   } else if (t.id === "loadOcrBtn") {
     if (ocrLoaded || window.Tesseract) { showToast("On-device photo reader is already ready."); return; }
     document.getElementById("ocrStatus").textContent = "Loading photo text reader...";
@@ -5097,6 +5154,7 @@ function helpSheet(){
     '<p><b>Put it on your home screen:</b> ' + (ios ? 'in Safari tap Share, then <b>Add to Home Screen</b>.' : 'in Chrome tap ⋮, then <b>Install app</b> or <b>Add to Home screen</b>. On iPhone: Safari, Share, Add to Home Screen.') + ' It then opens like an app and works offline.</p>' +
     (deferred ? '<button type="button" class="faa-btn" data-a="install">Install this app</button>' : '') +
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
+    '<p class="fa-ai-disclosure">This app was designed and built with help from AI tools and checked by a person.</p>' +
     '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>Shifts, checks and exports<small>Every shift, the W-2 check, the worksheet, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v4a2 2 0 0 0 0 6v4H4v-4a2 2 0 0 0 0-6V5z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="15" y2="15"/></svg></span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
     '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See sample shifts<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
@@ -6643,20 +6701,23 @@ H.classList.add('fa31');
 function $(s, r){ return (r || D).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
 var GO = {
-  shifts: { tab: 'records', el: '#fa31Shifts' },
+  shifts: { tab: 'records', el: '#fa31Shifts', rec: 'shifts' },
   ot:     { tab: 'flsa',    el: '#pane-flsa' },
-  pay:    { tab: 'records', el: '#fa30Pay' },
-  w2:     { tab: 'records', el: '#w2Card' },
+  pay:    { tab: 'records', el: '#fa30Pay', rec: 'pay' },
+  w2:     { tab: 'records', el: '#w2Card', rec: 'w2' },
   est:    { tab: 'capture', el: '#pane-capture' }
 };
 var wanted = null, wantedAt = 0;
+function setRecSec(sec){
+  if (sec === 'shifts' || sec === 'pay' || sec === 'w2') H.setAttribute('data-tk-rec', sec);
+}
 function counts(){ var T = W.__TIPS31 || {}, o = { w2: 0, ot: 0 }; try { o.w2 = T.w2Count ? T.w2Count() : 0; o.ot = T.weekCount ? T.weekCount() : 0; } catch(e){} return o; }
-function toTop(el){ if (!el) return; try { el.scrollIntoView({ block: 'start' }); } catch(e){ el.scrollIntoView(); } }
 function go(sec){
   var g = GO[sec]; if (!g) return;
   wanted = sec; wantedAt = Date.now();
+  if (g.rec) setRecSec(g.rec);
   if (W.FAA && W.FAA.show) W.FAA.show('details', g.tab);
-  setTimeout(function(){ toTop($(g.el)); sync(); }, 40);
+  setTimeout(function(){ try { W.scrollTo(0, 0); } catch(e){} sync(); }, 20);
 }
 /* which section is on screen */
 function current(){
@@ -6665,10 +6726,8 @@ function current(){
   if (id === 'pane-capture') return 'home';
   if (id === 'pane-flsa') return 'ot';
   if (id === 'pane-records') {
-    if (wanted && GO[wanted] && GO[wanted].tab === 'records' && Date.now() - wantedAt < 900) return wanted;
-    var line = (W.innerWidth < 900 ? 62 : 0) + 140, cur = 'shifts';
-    [['w2', '#w2Card'], ['pay', '#fa30Pay']].forEach(function(x){ var e = $(x[1]); if (e && e.getBoundingClientRect().top <= line) cur = x[0]; });
-    return cur;
+    var rs = H.getAttribute('data-tk-rec');
+    return (rs === 'pay' || rs === 'w2') ? rs : 'shifts';
   }
   return 'home';
 }
@@ -6676,7 +6735,16 @@ function sync(){
   var nav = $('#faa nav.faa-nav'); if (!nav) return; var cur = current(), c = counts();
   $$('[data-fa31]', nav).forEach(function(b){
     var k = b.getAttribute('data-fa31');
-    if (k === cur) { if (b.getAttribute('aria-current') !== 'page') { b.setAttribute('aria-current', 'page'); var r = b.parentNode; if (r && r.scrollWidth > r.clientWidth + 4) r.scrollLeft = Math.max(0, b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2); } }
+    if (k === cur) {
+      if (b.getAttribute('aria-current') !== 'page') {
+        b.setAttribute('aria-current', 'page');
+        var r = b.closest('#faa > nav.faa-nav > .in') || b.parentNode;
+        if (r && r.scrollWidth > r.clientWidth + 4) {
+          r.scrollLeft = Math.max(0, b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2);
+          try { r.dispatchEvent(new Event('scroll')); } catch(e){}
+        }
+      }
+    }
     else b.removeAttribute('aria-current');
     var n = k === 'w2' ? c.w2 : (k === 'ot' ? c.ot : 0), bd = $('.fa31-badge', b);
     if (n > 0) { if (!bd) { bd = D.createElement('span'); bd.className = 'fa31-badge'; b.appendChild(bd); } if (bd.textContent !== String(n)) bd.textContent = String(n); b.setAttribute('aria-label', (W.FA31ES ? W.FA31ES.en(b.firstElementChild) : b.firstElementChild.textContent) + ', ' + n + ' to check'); /* v31: English text so Spanish can be put back exactly */ }
@@ -6715,21 +6783,27 @@ function pad(){
 }
 function boot(){
   var root = $('#faa'), nav = $('#faa nav.faa-nav'); if (!root || !nav || !W.FAA) return false;
+  if (!H.getAttribute('data-tk-rec')) H.setAttribute('data-tk-rec', 'shifts');
   root.addEventListener('click', function(e){
-    var b = e.target.closest && e.target.closest('[data-fa31]'); if (!b) return; var k = b.getAttribute('data-fa31');
+    var b = e.target.closest && e.target.closest('[data-fa31]');
+    if (!b) {
+      var det = e.target.closest && e.target.closest('[data-a="details"]');
+      if (det) { setRecSec('shifts'); setTimeout(function(){ try { W.scrollTo(0, 0); } catch(err){} sync(); }, 20); }
+      return;
+    }
+    var k = b.getAttribute('data-fa31');
     if (k === 'home' || k === 'help') { wanted = null; setTimeout(sync, 30); return; }      /* the shell opens these */
-    if (k === 'shifts') { wanted = 'shifts'; wantedAt = Date.now(); setTimeout(function(){ toTop($('#fa31Shifts')); sync(); }, 40); return; } /* the shell opens the Records page */
+    if (k === 'shifts') { setRecSec('shifts'); wanted = 'shifts'; wantedAt = Date.now(); setTimeout(function(){ try { W.scrollTo(0, 0); } catch(err){} sync(); }, 20); return; } /* the shell opens the Records page */
     go(k);
   });
   /* the workspace's own page tabs and anything else that changes the page */
-  D.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.tabbar button, #faa .faa-hero .more, [data-more], [data-act]')) { wanted = null; setTimeout(sync, 60); } }, true);
-  var st = 0; W.addEventListener('scroll', function(){ if (st) return; st = setTimeout(function(){ st = 0; if (!H.classList.contains('faa-home')) sync(); }, 120); }, { passive: true });
-  new MutationObserver(function(){ setTimeout(sync, 0); }).observe(H, { attributes: true, attributeFilter: ['class'] });
+  D.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.tabbar button, #faa .faa-hero .more, [data-more], [data-act]')) { wanted = null; if (e.target.closest('#faa .faa-hero .more')) setRecSec('shifts'); setTimeout(sync, 60); } }, true);
+  new MutationObserver(function(){ setTimeout(sync, 0); }).observe(H, { attributes: true, attributeFilter: ['class', 'data-tk-rec'] });
   D.addEventListener('fa31:counts', function(){ setTimeout(sync, 0); });
   var hw = $('#faa .faa-heroW'); if (hw) new MutationObserver(function(){ hero(); }).observe(hw, { childList: true });
   var n = 0; (function tryPad(){ if (!pad() && ++n < 80) setTimeout(tryPad, 50); })();
   sync();
-  W.FA31 = { go: go, sync: sync, counts: counts, current: current };
+  W.FA31 = { go: go, sync: sync, counts: counts, current: current, setRecSec: setRecSec };
   return true;
 }
 var k = 0; (function wait(){ if (!boot() && ++k < 400) setTimeout(wait, 15); })();
@@ -11101,41 +11175,9 @@ html body #fa42Data#fa42Data .al,html body #fa42Data#fa42Data .al b,html body #f
 </style>
 
 <script id="fa44-chip-counts">
-/* app44: every filter chip row shows how many items it would show, e.g. "Overdue (2)". Counts are read from the same "Showing X of Y" line the list already prints, by trying each chip for an instant and putting the original one back (no repaint in between). */
+/* app156 (app110 4a88c66 pattern): employer filter chip counts are computed directly from state.entries inside renderSummary() with zero programmatic chip clicks and zero MutationObserver re-render loop. */
 (function(){
-  var PAIRS = [[".chips:has([data-fltemp])", "#fa31RecCount"]];
-  var busy = false, timer = 0, cache = {};
-  function q(s){ try { return document.querySelector(s); } catch(e){ return null; } }
-  function vis(e){ return !!(e && e.getClientRects().length); }
-  function isOn(b){ return b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true'; }
-  function shown(c){ var m = /Showing\s+(\d+)\s+of/i.exec(c.textContent || ''); return m ? +m[1] : null; }
-  function keyOf(b){ var a = b.attributes, k = ''; for (var i = 0; i < a.length; i++) if (/^data-/.test(a[i].name)) { k = a[i].name + '=' + a[i].value; break; } return k || ('t:' + base(b)); }
-  function base(b){ var c = b.cloneNode(true), n = c.querySelector('.fa44-n'); if (n) n.remove(); return (c.textContent || '').trim(); }
-  function decorate(g, id){ var m = cache[id] || {}; [].forEach.call(g.children, function(b){ if (b.tagName !== 'BUTTON') return; var k = keyOf(b), v = m[k], n = b.querySelector('.fa44-n'); if (v == null) return; if (n) { if (n.textContent !== ' (' + v + ')') n.textContent = ' (' + v + ')'; } else { n = document.createElement('span'); n.className = 'fa44-n'; n.textContent = ' (' + v + ')'; b.appendChild(n); } }); }
-  function run(){
-    if (busy) return; busy = true; window.__FA48_CHIP_BUSY = true; var act = document.activeElement, st = window.scrollY;
-    try {
-      PAIRS.forEach(function(p){
-        var g = q(p[0]), c = q(p[1]), id = p[0]; if (!g || !c || !vis(g)) return;
-        var btns = [].filter.call(g.children, function(b){ return b.tagName === 'BUTTON'; }); if (btns.length < 2) return;
-        var on = btns.filter(isOn)[0]; if (!on) return; var onKey = keyOf(on), keys = btns.map(keyOf), res = {}, ok = true;
-        keys.forEach(function(k, i){ if (!ok) return; var cur = q(p[0]); if (!cur) { ok = false; return; } var tgt = [].filter.call(cur.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === k; })[0]; if (!tgt) { ok = false; return; } tgt.click(); var v = shown(q(p[1]) || c); if (v == null) ok = false; else res[k] = v; });
-        var cur2 = q(p[0]); if (cur2) { var back = [].filter.call(cur2.children, function(b){ return b.tagName === 'BUTTON' && keyOf(b) === onKey; })[0]; if (back && !isOn(back)) back.click(); }
-        if (ok) { cache[id] = res; var gg = q(p[0]); if (gg) decorate(gg, id); }
-      });
-    } catch(e) {}
-    try { if (act && act.focus && document.contains(act)) act.focus({ preventScroll: true }); window.scrollTo(0, st); } catch(e) {}
-    window.__FA48_CHIP_BUSY = false; busy = false;
-  }
-  function soon(){ if (busy) return; clearTimeout(timer); timer = setTimeout(run, 320); }
-  function redecorate(){ if (busy) return; PAIRS.forEach(function(p){ var g = q(p[0]); if (g && cache[p[0]]) decorate(g, p[0]); }); }
-  var mo = new MutationObserver(function(){ if (busy) return; redecorate(); soon(); });
-  function wire(){ PAIRS.forEach(function(p){ [q(p[0]), q(p[1])].forEach(function(e){ if (e && !e.__fa44mo) { e.__fa44mo = 1; mo.observe(e, { childList: true, subtree: true, characterData: true }); } }); }); }
-  function tick(){ wire(); soon(); }
-  document.addEventListener('click', function(ev){ if (window.__FA48_CHIP_BUSY || window.__FAUX_PUB) return; if (ev && ev.target && ev.target.closest && ev.target.closest('.fa43-more, .fa46-more-btn, .fa47-more-btn, #fa43MoreMenu, #fa46MoreMenu, #fa47TaxMoreMenu')) return; setTimeout(tick, 60); }, true);
-  document.addEventListener('input', function(){ setTimeout(tick, 60); }, true);
-  window.addEventListener('hashchange', tick);
-  setTimeout(tick, 600); setTimeout(tick, 1600);
+  if (window.__TIPS) window.__TIPS.fa44Direct = true;
 })();
 </script>
 <style id="fa44-chip-counts-css">.fa31-chips button .fa44-n,.chips button .fa44-n,.pill-row button .fa44-n,.inv-pills button .fa44-n{font-weight:inherit;opacity:.85;white-space:nowrap}</style>
@@ -12878,11 +12920,14 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav
   function syncStrip(strip){
     if (!isVisible(strip)) return;
     var sc = findScroller(strip);
+    var docked = (sc !== strip);
+    var cueHost = docked ? strip : sc;
     var cs = getComputedStyle(sc);
     var isHoriz = cs.flexDirection !== 'column' && sc.clientHeight <= 80;
-    var cue = sc.querySelector(':scope > .fa47-swipe-cue');
+    var cue = cueHost.querySelector(':scope > .fa47-swipe-cue') || sc.querySelector(':scope > .fa47-swipe-cue');
     var endSp = sc.querySelector(':scope > .fa58-scroll-end');
     if (!isHoriz || W.innerWidth >= 960) {
+      strip.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       sc.classList.remove('fa47-has-more-r', 'fa47-has-more-l', 'fa58-can-scroll');
       if (cue) cue.style.display = 'none';
       if (endSp) endSp.style.display = 'none';
@@ -12890,6 +12935,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav
     }
     var spW = (endSp && endSp.style.display !== 'none') ? (endSp.offsetWidth || 28) : 0;
     var baseOver = (sc.scrollWidth - spW) > (sc.clientWidth + 3);
+    strip.classList.toggle('fa58-can-scroll', baseOver);
     sc.classList.toggle('fa58-can-scroll', baseOver);
     if (baseOver) {
       if (!endSp) {
@@ -12906,6 +12952,8 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav
     var over = sc.scrollWidth > sc.clientWidth + 3;
     var moreR = over && (sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 8);
     var moreL = over && (sc.scrollLeft > 4);
+    strip.classList.toggle('fa47-has-more-r', moreR);
+    strip.classList.toggle('fa47-has-more-l', moreL);
     sc.classList.toggle('fa47-has-more-r', moreR);
     sc.classList.toggle('fa47-has-more-l', moreL);
     if (moreR) {
@@ -12920,9 +12968,9 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav
           try { sc.scrollBy({ left: 160, behavior: 'smooth' }); }
           catch(e){ sc.scrollLeft += 160; }
         });
-        sc.appendChild(cue);
+        cueHost.appendChild(cue);
       } else {
-        if (sc.lastElementChild !== cue) sc.appendChild(cue);
+        if (cue.parentNode !== cueHost || cueHost.lastElementChild !== cue) cueHost.appendChild(cue);
         cue.style.display = '';
       }
       if (!sc.__fa47Bound) {
@@ -14515,6 +14563,317 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #tkPrintPreviewModal .tk-pr-hd-r b {
   }
 }
 </style>
+<style id="fa156-charm-css">
+/* ==========================================================================
+   APP156 SCOPED CHARM FIX (FIX-17) — TIPS & OVERTIME TRACKER
+   (1) Fold 2-line intro into Guest Check header on phone -> trust stub inside 844px.
+   (2) Hide redundant second inner .tabbar & route Shifts / Paycheck / W-2 directly.
+   (3) Fix 'Pay >' phone tab overlap via docked right-edge cue + alpha fade on .in.
+   ========================================================================== */
+
+/* (1) Guest Check header top row + folded phone-only tagline */
+.tk-check-hd {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.tk-check-hd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.tk-check-tagline {
+  display: none;
+}
+.tk-yr-lbl {
+  font-style: normal;
+}
+
+@media (max-width: 640px) {
+  /* Prevent grid/flex blowout on 360px/390px phone screens (symmetric 12px margins) */
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-homev {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .fa4-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-heroW,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .tk-trust-stub,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  /* Fold standalone .faa-one into Guest Check header on phone */
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-one {
+    display: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap.is-real {
+    margin: 6px 0 8px !important;
+    padding: 7px 10px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40StripWrap #fa42Contract {
+    font-size: 12px !important;
+    line-height: 1.32 !important;
+  }
+  .tk-check-hd {
+    padding: 7px 10px 6px !important;
+  }
+  .tk-check-hd-top {
+    gap: 6px !important;
+  }
+  .tk-check-hd-l {
+    gap: 8px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .tk-check-mark {
+    width: 28px !important;
+    height: 28px !important;
+    flex: 0 0 28px !important;
+  }
+  .tk-check-title b {
+    font-size: 14px !important;
+  }
+  .tk-check-title span {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  .tk-yr-lbl {
+    display: none !important;
+  }
+  .tk-stamp {
+    padding: 3px 6px !important;
+    font-size: 11px !important;
+    letter-spacing: 0.02em !important;
+  }
+  .tk-check-tagline {
+    display: block;
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(214, 234, 224, 0.30);
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: #E2F1EA;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .k {
+    padding: 7px 12px 0 !important;
+    font-size: 11.5px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .big {
+    padding: 1px 12px 0 !important;
+    font-size: 35px !important;
+    line-height: 1.04 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .big.sm {
+    font-size: 21px !important;
+    line-height: 1.18 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .sub {
+    padding: 3px 12px 6px !important;
+    font-size: 12px !important;
+    line-height: 1.32 !important;
+  }
+  .tk-caps {
+    margin: 0 12px 7px !important;
+    padding: 6px 9px !important;
+    gap: 4px !important;
+  }
+  .tk-cap-hd {
+    padding-bottom: 4px !important;
+    font-size: 11.5px !important;
+    line-height: 1.2 !important;
+    gap: 6px !important;
+  }
+  .tk-cap-hd span:last-child {
+    font-size: 11px !important;
+  }
+  .tk-cap-row {
+    gap: 2px !important;
+  }
+  .tk-cap-meta {
+    font-size: 11.5px !important;
+    line-height: 1.22 !important;
+    gap: 2px 8px !important;
+  }
+  .tk-cap-meta span {
+    font-size: 11px !important;
+  }
+  .tk-cap-track {
+    height: 6px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .st div {
+    padding: 6px 10px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .st b {
+    font-size: 15px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .st span {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero button.more {
+    min-height: 44px !important;
+    height: 44px !important;
+    font-size: 13.5px !important;
+  }
+  .tk-trust-stub {
+    padding: 8px 12px !important;
+  }
+  .tk-trust-row {
+    gap: 9px !important;
+  }
+  .tk-trust-ic {
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+  }
+  .tk-trust-copy b {
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+    margin-bottom: 2px !important;
+  }
+  .tk-trust-copy p {
+    font-size: 11.5px !important;
+    line-height: 1.32 !important;
+  }
+  .tk-trust-acts {
+    margin-top: 8px !important;
+    padding-top: 7px !important;
+    gap: 6px !important;
+  }
+}
+
+@media (min-width: 960px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-one {
+    margin: 0 0 6px !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #faa .faa-hero .sub {
+    padding-bottom: 7px !important;
+  }
+  .tk-caps {
+    margin: 0 16px 7px !important;
+  }
+  .tk-trust-stub {
+    padding: 7px 14px !important;
+  }
+  .tk-trust-acts {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+  }
+}
+
+/* (2) Remove redundant second inner .tabbar and route Shifts / Paycheck / W-2 directly */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite) body .shell .tabbar {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="shifts"] body #pane-records > #w2Card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="shifts"] body #pane-records > #fa30S1a,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="shifts"] body #pane-records > #fa30Pay,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite):not([data-tk-rec]) body #pane-records > #w2Card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite):not([data-tk-rec]) body #pane-records > #fa30S1a,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite):not([data-tk-rec]) body #pane-records > #fa30Pay {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > h1,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > p.cap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > #fa31Shifts,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > #fa31Export,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > #w2Card,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="pay"] body #pane-records > #fa30S1a {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="w2"] body #pane-records > h1,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="w2"] body #pane-records > p.cap,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="w2"] body #pane-records > #fa31Shifts,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="w2"] body #pane-records > #fa31Export,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-on:not(.in-suite)[data-tk-rec="w2"] body #pane-records > #fa30Pay {
+  display: none !important;
+}
+
+/* (3a) Fix 'Pay >' phone tab overlap: .in scrolls with smooth alpha edge fade; cue docks outside .in */
+@media (max-width: 959px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav {
+    overflow-x: clip !important;
+    overflow-y: hidden !important;
+    padding: 2px 0 2px 8px !important;
+    gap: 0 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav > .in,
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa58-can-scroll > .in {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    scroll-padding-inline-end: 24px !important;
+    padding: 0 !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav > .in::-webkit-scrollbar {
+    display: none !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa47-has-more-r:not(.fa47-has-more-l) > .in {
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 26px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa47-has-more-r.fa47-has-more-l > .in {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%) !important;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 calc(100% - 26px), transparent 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa47-has-more-l:not(.fa47-has-more-r) > .in {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 100%) !important;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 18px, #000 100%) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    order: 9999 !important;
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    margin: 0 !important;
+    padding: 0 8px 0 6px !important;
+    justify-content: center !important;
+    background: #FFFDF7 !important;
+    border-left: 1px solid rgba(31, 92, 69, 0.16) !important;
+  }
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa > nav.faa-nav.fa47-has-more-r > .fa47-swipe-cue .fa47-cue-pill {
+    background: #1F5C45 !important;
+    color: #FFFDF7 !important;
+  }
+}
+
+/* (3b) Calm AI disclosure line in Help */
+.fa-ai-disclosure {
+  color: var(--tk-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+</style>
 
 <script id="fa76-tips-design-js">
 /* ==========================================================================
@@ -14611,17 +14970,20 @@ function enhanceGuestCheckHero(){
     : (c.shifts === 0
       ? (isEs ? 'LISTO · 0 TURNOS' : 'PAD READY · 0 SHIFTS')
       : (c.shifts + (isEs ? (c.shifts === 1 ? ' TURNO' : ' TURNOS') : (c.shifts === 1 ? ' SHIFT LOGGED' : ' SHIFTS LOGGED'))));
-  var hdSig = c.yr + '|' + stampTxt + '|' + (c.w2Bad > 0 ? '1' : '0') + '|' + (isEs ? 'es' : 'en');
+  var hdSig = c.yr + '|' + stampTxt + '|' + (c.w2Bad > 0 ? '1' : '0') + '|' + (isEs ? 'es' : 'en') + '|v156b';
   if (chd.dataset.tkSig !== hdSig) {
     chd.dataset.tkSig = hdSig;
     chd.innerHTML =
-      '<div class="tk-check-hd-l">' + SPINDLE_SVG +
-        '<div class="tk-check-title">' +
-          '<b>' + (isEs ? 'COMANDA DE TURNOS' : 'GUEST CHECK') + '</b>' +
-          '<span>' + (isEs ? 'Anexo 1-A · Año ' : 'Schedule 1-A · Tax Year ') + c.yr + '</span>' +
+      '<div class="tk-check-hd-top">' +
+        '<div class="tk-check-hd-l">' + SPINDLE_SVG +
+          '<div class="tk-check-title">' +
+            '<b>' + (isEs ? 'COMANDA DE TURNOS' : 'GUEST CHECK') + '</b>' +
+            '<span>' + (isEs ? 'Anexo 1-A · <em class="tk-yr-lbl">Año </em>' : 'Schedule 1-A · <em class="tk-yr-lbl">Tax Year </em>') + c.yr + '</span>' +
+          '</div>' +
         '</div>' +
+        '<span class="tk-stamp' + (c.w2Bad > 0 ? ' is-warn' : '') + '">' + stampTxt + '</span>' +
       '</div>' +
-      '<span class="tk-stamp' + (c.w2Bad > 0 ? ' is-warn' : '') + '">' + stampTxt + '</span>';
+      '<div class="tk-check-tagline">' + (isEs ? 'Libreta de turnos — rápida a medianoche, exacta al declarar.' : 'Pocket notebook — quick at midnight, exact at tax time.') + '</div>';
   }
 
   // 3. Signature Live Schedule 1-A Annual Cap Meter right inside the Guest Check
