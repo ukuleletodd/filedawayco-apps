@@ -3801,10 +3801,12 @@ NUM_FIELDS.forEach(function(id){
     if (state.sample) {
       leaveSampleMode(id);
       state[id] = cleaned;
+      if (id === "profit") delete state._hubSyncedProfit;
       syncInputsFromState();
       el.value = typed;
     } else {
       state[id] = cleaned;
+      if (id === "profit") delete state._hubSyncedProfit;
     }
     saveState();
     if (__fa36NumTimer) { clearTimeout(__fa36NumTimer); __fa36NumTimer = null; }
@@ -4423,23 +4425,43 @@ window.__TAX = { input: function(){ return buildComputeInput(); }, compute: comp
   dedAllCats: allExpenseCats, dedExpCounted: expCounted, dedIsMeal50: isMeal50,
   /* v31: read-only views for the voucher strip and the 80% meal switch */
   payments: function(yr){ return clone(getYearPayments(yr || state.year)); }, isSample: function(){ return !!state.sample; }, mealPct: mealPct, today: todayISO,
-  reloadFromStorage: function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); syncInputsFromState(); render(); return true; } } } catch(e){} return false; },
+  reloadFromStorage: function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); syncInputsFromState(); render(); return true; } } else { state = clone(BLANK_STATE); syncInputsFromState(); render(); return true; } } catch(e){} return false; },
   syncProfitFromBooks: function(newNet){
     try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") state = normalizeState(o); } } catch(e){}
+    if (newNet == null) {
+      if (state._hubSyncedProfit) { state.profit = ""; delete state._hubSyncedProfit; syncInputsFromState(); saveState(); render(); return true; }
+      return false;
+    }
     var n = Number(newNet);
     if (!isFinite(n)) return false;
     var nextStr = n > 0 ? String(Math.round(n * 100) / 100) : "0";
-    if (String(state.profit || "").trim() === nextStr) { syncInputsFromState(); render(); return false; }
+    if (String(state.profit || "").trim() === nextStr && state._hubSyncedProfit) { syncInputsFromState(); render(); return false; }
     state.profit = nextStr;
+    state._hubSyncedProfit = true;
     syncInputsFromState(); saveState(); render();
     return true;
   }
 };
-window.addEventListener("storage", function(e){ if (e && (e.key === STORE_KEY || e.key === "sems:" + STORE_KEY)) { try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); syncInputsFromState(); render(); } } } catch(err){} } });
+window.addEventListener("storage", function(e){ if (e && (e.key === STORE_KEY || e.key === "sems:" + STORE_KEY)) { try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); syncInputsFromState(); render(); } } else { state = clone(BLANK_STATE); syncInputsFromState(); render(); } } catch(err){} } });
 initStatePicker();
 function doClearSample1099(){
   var snap = clone(state);
-  state = clone(BLANK_STATE);
+  var keep = function(a){ return (Array.isArray(a) ? a : []).filter(function(x){ return x && !x.sample; }); };
+  var next = clone(BLANK_STATE);
+  next.payments = keep(state.payments);
+  next.incomeItems = keep(state.incomeItems);
+  next.expenseItems = keep(state.expenseItems);
+  next.mileageTrips = keep(state.mileageTrips);
+  next.recurringExpenses = keep(state.recurringExpenses);
+  next.customCategories = Array.isArray(state.customCategories) ? state.customCategories.slice() : [];
+  next.savedPlans = keep(state.savedPlans);
+  next.streams = keep(state.streams);
+  next.reserve.moves = keep(state.reserve && state.reserve.moves);
+  if (next.payments.length) {
+    var py = next.payments.reduce(function(a, p){ return a + (Number(p && p.amount) || 0); }, 0);
+    if (py > 0) next.paidYTD = String(Math.round(py * 100) / 100);
+  }
+  state = next;
   editingPayQ = null; editingIncId = null; editingExpId = null; editingPlanId = null; stateRefOpen = false;
   syncInputsFromState(); saveState(); render();
   showToast("Sample cleared. Enter your own numbers.", function(){

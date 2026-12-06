@@ -5285,8 +5285,10 @@ window.__BK31 = {
   books:function(){ return lastBooks; }, allBooks:function(){ return computeBooks(state.txs, state.trips, state.customRate); },
   inPeriod:function(d){ return inPeriod(d, plPeriod); }, fmt:fmt$, sym:curSym, rcRow:fa30RcRowHtml, rcIdx:function(){ return fa30RcIdx; },
   draftSample:function(){ return draftIsSample; }, draftN:function(){ return draft.length; },
-  missing:function(){ return state.txs.filter(function(t){ return t.type === "Expense" && !hasRc(t); }).length; }
+  missing:function(){ return state.txs.filter(function(t){ return t.type === "Expense" && !hasRc(t); }).length; },
+  reloadFromStorage:function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); renderAll(); return true; } } else { state = defaultState(); renderAll(); return true; } } catch(e){} return false; }
 };
+window.addEventListener("storage", function(e){ if (e && (e.key === STORE_KEY || e.key === "sems:" + STORE_KEY)) { try { if (window.__BK31 && window.__BK31.reloadFromStorage) window.__BK31.reloadFromStorage(); } catch(err){} } });
 (function(){ var rl = renderLedger; renderLedger = function(){ rl.apply(this, arguments); try { if (window.FA31 && window.FA31.render) window.FA31.render(); } catch(e){} }; })();
 window.__BK = { normDate:normDate, guessDateOrder:guessDateOrder, prepBankRows:prepBankRows, fyOf:fyOf, fqOf:fqOf, periodLabel:periodLabel, inPeriod:inPeriod, state:function(){ return state; }, /* v30 */
   parseMoneyStrict:parseMoneyStrict, extractKeyTokens:extractKeyTokens, suggestCategory:suggestCategory, mileageRateForDate:mileageRateForDate, computeBooks:computeBooks, parseBankCSVRows:parseBankCSVRows, parseCSV:parseCSV, fmt$:fmt$, csvText:csvText, STARTER_RULES:STARTER_RULES, buildSampleCSV:buildSampleCSV, reconcileHomeSplit:reconcileHomeSplit };

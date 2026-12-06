@@ -4613,7 +4613,7 @@ document.getElementById("taxPctInp").addEventListener("input", function(e){
   state.taxPct = v; state.taxPctManual = true; persist(); renderAll();
 });
 document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("#taxSyncBtn"); if (!b) return; state.taxPctManual = false; persist(); renderAll(); });
-window.addEventListener("storage", function(e){ if (e.key === "suite_tax_rate_v1" || e.key === STORE_KEY) { try { if (e.key === STORE_KEY) { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") state = normalizeState(o); } } renderAll(); } catch(x){} } });
+window.addEventListener("storage", function(e){ if (e.key === "suite_tax_rate_v1" || e.key === STORE_KEY || e.key === "sems:" + STORE_KEY) { try { if (e.key === STORE_KEY || e.key === "sems:" + STORE_KEY) { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") state = normalizeState(o); } else state = defaultState(); } renderAll(); } catch(x){} } });
 document.getElementById("ccFlipChk").addEventListener("change", function(){ if (rawRows.length > 1) runMapping(); });
 
 document.getElementById("csvFile").addEventListener("change", function(ev){
@@ -4809,12 +4809,14 @@ document.addEventListener("click", function(e){
     var uExp = state.expenses.filter(function(x){ return !x.sample; });
     var uTri = state.trips.filter(function(x){ return !x.sample; });
     var uTpl = state.templates.filter(function(x){ return !x.sample; });
-    state.sample = true; state.samplePin = SAMPLE_ASOF; state.taxPct = s.taxPct; var tpInp = document.getElementById("taxPctInp"); if (tpInp) tpInp.value = state.taxPct; state.invoices = s.invoices.concat(uInv); state.expenses = s.expenses.concat(uExp); state.trips = s.trips.concat(uTri); state.templates = s.templates.concat(uTpl);
+    state.sample = true; state.samplePin = SAMPLE_ASOF; delete state.hubBooksProfit; state.taxPct = s.taxPct; var tpInp = document.getElementById("taxPctInp"); if (tpInp) tpInp.value = state.taxPct; state.invoices = s.invoices.concat(uInv); state.expenses = s.expenses.concat(uExp); state.trips = s.trips.concat(uTri); state.templates = s.templates.concat(uTpl);
     editState = { kind:null, id:null };
     persist(); renderAll();
   } else if (t.id === "clearSampleBtn") {
     var snap = clone(state);
     state.sample = false;
+    delete state.hubBooksProfit;
+    delete state.samplePin;
     state.invoices = state.invoices.filter(function(x){ return !x.sample; });
     state.expenses = state.expenses.filter(function(x){ return !x.sample; });
     state.trips = state.trips.filter(function(x){ return !x.sample; });
@@ -5221,7 +5223,7 @@ document.getElementById("restoreFile").addEventListener("change", function(ev){
 window.__FMS31 = { state:function(){ return state; }, save:function(){ persist(); renderAll(); }, render:function(){ renderAll(); }, compute:computeFreelancer, attention:fa31Attention, slip:fa31Slip, initials:fa31Initials,
   fmt:fmt$, fmt0:fmt$0, fmtRate:fmtRate, fmtHrs:fmtHrs, esc:esc, round2:round2, AGE:AGE, agKey:agKey, year:activeKpiYear, today:todayISO, refISO:refISO, ASOF:SAMPLE_ASOF, dateLong:fmtDateLong, days:daysBetween,
   toast:showToast, se:seEstimate, clone:clone, setFilter:function(k){ invFilter = k; listLimit.chase = PAGE.chase; listLimit.paid = PAGE.paid; renderAll(); }, filter:function(){ return invFilter; },
-  reloadFromStorage:function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); renderAll(); return true; } } } catch(e){} return false; },
+  reloadFromStorage:function(){ try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") { state = normalizeState(o); renderAll(); return true; } } else { state = defaultState(); renderAll(); return true; } } catch(e){} return false; },
   syncProfitFromBooks:function(newNet){
     try { var raw = localStorage.getItem(STORE_KEY); if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") state = normalizeState(o); } } catch(e){}
     var n = Number(newNet);
