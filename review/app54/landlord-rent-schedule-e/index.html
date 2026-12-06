@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#923222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Landlord">
+<meta name="description" content="Rent roll, late-rent, lease-end and deposit-return dates computed from your own entries, with every expense sorted onto the 2026 IRS Schedule E lines. Stored only on this device.">
+<title>Landlord Rent &amp; Schedule E System · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<style>
+:root{
+  --paper:#FAF7F0;--sheet:#FFFDF7;--ink:#1A1814;--muted:#4A463E;--navy:#16233F;--hair:#CFC8B4;
+  --in-bg:#FFF4D6;--in-bd:#D9C79A;--co:#9C5F0E;
+  --ac:#923222;--ac-deep:#742519;--tint:#FAF0EC;--tint-bd:#E3C3B8;
+  --iron:#2C3238;--iron-mid:#444C54;--iron-tint:#EEF0F2;--iron-bd:#C5CBD1;
+  --late:#9B1536;--late-bg:#FCEBEF;--late-bd:#E7B3C1;
+  --warn:#7A4700;--warn-bg:#FFF4D6;--warn-bd:#D9C79A;
+  --good:#16533C;--good-bg:#E6F3EC;--good-bd:#B4D6C4;
+  --serif:Georgia,"Times New Roman",serif;--sans:Verdana,Geneva,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+body{padding-bottom:28px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ac-deep)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.num,.money{font-variant-numeric:tabular-nums}
+
+/* ---- shared FiledAwayCo header geometry (app48 kit): phone logo 34 at 14,15 · name x=58 · byline y=36 · tabs y=64 ---- */
+.faa-hd{display:flex;align-items:center;gap:10px;height:64px;padding:12px 14px;margin:0;background:
+  linear-gradient(var(--ac),var(--ac)) top/100% 4px no-repeat,
+  linear-gradient(var(--iron),var(--iron)) 0 calc(100% - 2px)/100% 2px no-repeat, var(--sheet)}
+.faa-mk{display:block;width:34px;height:34px;flex:0 0 34px}
+.faa-mk svg{display:block;width:100%;height:100%}
+.faa-hd .t{min-width:0;display:flex;flex-direction:column}
+.faa-hd h1{margin:0;font:700 17px/22px var(--serif);letter-spacing:-.34px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faa-hd small{display:block;margin-top:2px;font:500 12px/16px var(--sans);color:var(--muted);white-space:nowrap}
+.faa-hd small b{color:var(--co);font-weight:700}
+.hd-mo{margin-left:auto;flex:0 0 auto}
+.faa-navwrap{position:relative;background:var(--sheet);border-bottom:1px solid var(--hair);box-shadow:0 1px 0 var(--ac-deep)}
+.faa-nav{display:flex;gap:4px;height:48px;padding:2px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav::after{content:"";flex:0 0 28px}
+.faa-nav button{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:transparent;font:700 13px/13px var(--sans);color:var(--navy);white-space:nowrap}
+.faa-nav button[aria-selected="true"]{background:var(--tint);border-bottom-color:var(--ac);color:var(--ink)}
+.faa-nav .badge{min-width:20px;height:20px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;background:var(--late);color:#fff;font:700 11px/1 var(--sans);font-variant-numeric:tabular-nums}
+.faa-nav .badge.w{background:var(--warn)}
+.fa47-swipe-cue{position:absolute;right:0;top:0;bottom:0;width:44px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;pointer-events:none;background:linear-gradient(90deg,rgba(255,253,247,0),var(--sheet) 60%)}
+.fa47-cue-pill{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--iron);color:#fff;font:700 16px/1 var(--sans)}
+@media (min-width:900px){
+  .faa-hd{height:70px;padding:14px 24px;gap:12px}
+  .faa-mk{width:36px;height:36px;flex-basis:36px}
+  .faa-hd h1{font-size:20px;line-height:24px;letter-spacing:-.2px}
+  .faa-nav{padding:2px 24px;gap:6px}
+}
+
+/* ---- layout ---- */
+main{max-width:1180px;margin:0 auto;padding:14px 14px 0}
+@media (min-width:900px){main{padding:22px 24px 0}}
+.panel{background:var(--sheet);border:1px solid var(--hair);padding:14px;margin:0 0 14px}
+.kick{font:700 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h2{font:700 21px/1.25 var(--serif);color:var(--navy);margin:0 0 6px}
+h3{font:700 17px/1.25 var(--serif);color:var(--navy);margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--iron);background:var(--sheet);color:var(--iron);font:700 14px/1.25 var(--sans);text-align:center;text-decoration:none}
+.btn:hover{background:#fff}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{background:var(--ac-deep)}
+.btn.link{border:0;background:transparent;color:var(--ac-deep);text-decoration:underline;padding:8px 0;justify-content:flex-start;min-height:44px}
+.btn.wide{width:100%}
+.btn.sm{font-size:13px;padding:6px 10px}
+.btn.danger{border-color:var(--late);color:var(--late)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:960px){.grid2{grid-template-columns:1.25fr 1fr;align-items:start}}
+
+/* ---- sample / import row (kit) ---- */
+#fa38HomeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fa38HomeBar .btn{width:100%;min-height:48px}
+.fa42-contract{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--ink)}
+.samplebar{border-left:4px solid var(--co)}
+.pinned{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+@media (min-width:900px){#fa38HomeBar{max-width:560px}}
+
+/* ---- needs attention (alert-first hero) ---- */
+.attn{border:1.5px solid var(--iron);border-left:6px solid var(--good);background:var(--sheet);padding:14px;margin:0 0 14px}
+.attn.late{border-left-color:var(--late)}
+.attn.warn{border-left-color:var(--warn)}
+.attn-h{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;margin:0 0 6px}
+.attn-h .kick{margin:0}
+.attn-h h2{margin:0;font-size:19px}
+.cnt{font:700 12px/1 var(--sans);font-variant-numeric:tabular-nums;padding:7px 9px;background:var(--iron);color:#fff;white-space:nowrap}
+.sample-tag{display:inline-block;font:700 11px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);padding:2px 6px;margin:0 0 8px}
+.al{display:grid;grid-template-columns:1fr;gap:6px;border-top:1px solid var(--hair);padding:12px 0 2px}
+.al-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.al-who{font:700 15px/1.3 var(--serif);color:var(--navy)}
+.al-what{font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+.al-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.st{display:inline-block;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border:1px solid;white-space:nowrap}
+.st.late{color:var(--late);background:var(--late-bg);border-color:var(--late-bd)}
+.st.warn{color:var(--warn);background:var(--warn-bg);border-color:var(--warn-bd)}
+.st.good{color:var(--good);background:var(--good-bg);border-color:var(--good-bd)}
+.st.iron{color:var(--iron);background:var(--iron-tint);border-color:var(--iron-bd)}
+.allclear{font-size:14px;color:var(--good);margin:6px 0 0}
+
+/* ---- totals ---- */
+.kpis{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px}
+@media (min-width:600px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--iron);padding:12px}
+.kpi .kick{margin:0 0 6px}
+.kpi b{display:block;font:700 22px/1.15 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+@media (max-width:599px){.kpi{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 10px}.kpi .kick{grid-column:1}.kpi b{grid-column:2;grid-row:1 / span 2;font-size:19px;text-align:right}.kpi span{grid-column:1;margin:0}}
+.snap{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--iron-tint);border:1px solid var(--iron-bd);padding:12px;min-height:52px;margin:0 0 8px;color:var(--iron);font:700 14px/1.35 var(--sans)}
+.snap span{font-weight:400;font-size:13px;color:var(--iron-mid)}
+.footstrip{border-top:1px solid var(--hair);padding:12px 0 0;margin:6px 0 0}
+.scope{font-size:12.5px;color:var(--muted)}
+.empty{border:1.5px dashed var(--iron-mid);background:var(--sheet);padding:16px;margin:0 0 14px}
+
+/* ---- units ---- */
+.monthbar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:0 0 12px}
+.monthbar button{min-height:44px;border:1.5px solid var(--iron);background:var(--sheet);font:700 18px/1 var(--sans);color:var(--iron)}
+.monthbar b{text-align:center;font:700 17px/1.2 var(--serif);color:var(--navy)}
+.ucard{background:var(--sheet);border:1px solid var(--hair);border-left:5px solid var(--iron);padding:14px;margin:0 0 12px}
+.ucard.late{border-left-color:var(--late)}
+.ucard.warn{border-left-color:var(--warn)}
+.ucard.good{border-left-color:var(--good)}
+.u-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin:0 0 10px}
+.u-name{font:700 16px/1.3 var(--serif);color:var(--navy)}
+.u-ten{font-size:13.5px;color:var(--muted)}
+.u-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--hair);margin:0 0 10px}
+.u-strip div{padding:8px;border-left:1px solid var(--hair);min-width:0}
+.u-strip div:first-child{border-left:0}
+.u-strip small{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.u-strip b{display:block;font:700 14px/1.3 var(--sans);font-variant-numeric:tabular-nums;word-break:break-word}
+.u-strip em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.u-line{font-size:13.5px;line-height:1.5;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.steps span{font-size:12px;padding:5px 7px;border:1px solid var(--hair);background:var(--paper);font-variant-numeric:tabular-nums}
+.steps span.done{border-color:var(--iron-bd);background:var(--iron-tint);color:var(--iron)}
+.steps span.next{border-color:var(--late-bd);background:var(--late-bg);color:var(--late);font-weight:700}
+details.drawer{border-top:1px solid var(--hair);margin:8px 0 0;padding:4px 0 0}
+details.drawer>summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--iron);cursor:pointer}
+.calc{background:var(--paper);border:1px solid var(--hair);padding:10px 12px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.calc .r{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}
+.calc .r.tot{border-top:1px solid var(--hair);margin-top:4px;padding-top:6px;font-weight:700}
+.prompt{display:block;font-size:12.5px;line-height:1.45;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);padding:6px 8px;margin:4px 0 0}
+.rules{background:var(--sheet);border:1px solid var(--iron-bd);padding:0 14px;margin:0 0 14px}
+.rules>summary{min-height:52px;display:flex;align-items:center;font:700 16px/1.3 var(--serif);color:var(--navy);cursor:pointer}
+.rules .rg{display:grid;grid-template-columns:1fr;gap:4px 14px;padding:0 0 14px}
+@media (min-width:700px){.rules .rg{grid-template-columns:1fr 1fr}}
+
+/* ---- forms ---- */
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-size:12.5px;color:var(--muted);margin:0 0 3px}
+.fld input,.fld textarea,.fld select{width:100%;min-height:44px;padding:9px 10px;font-size:16px;line-height:1.35;background:var(--in-bg);border:1px solid var(--in-bd);border-radius:0;color:var(--ink)}
+.fld input::placeholder{color:#6B6457}
+.fld textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--iron);margin:0 0 12px}
+.seg button{min-height:48px;border:0;background:var(--sheet);color:var(--iron);font:700 13.5px/1.25 var(--sans);padding:6px 8px}
+.seg button+button{border-left:1.5px solid var(--iron)}
+.seg button[aria-pressed="true"]{background:var(--iron);color:#fff}
+.seg.k4{grid-template-columns:1fr 1fr}
+@media (min-width:560px){.seg.k4{grid-template-columns:repeat(4,1fr)}}
+.seg.k4 button+button{border-left:0}
+.seg.k4 button{border:1px solid var(--iron-bd)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px}
+.chk input{width:22px;height:22px;accent-color:var(--ac)}
+
+/* ---- ledger ---- */
+.searchrow input{width:100%;min-height:44px;padding:9px 10px;font-size:16px;border:1px solid var(--iron);background:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.chips button{min-height:44px;padding:6px 11px;border:1px solid var(--iron-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--iron)}
+.chips button[aria-pressed="true"]{background:var(--iron);color:#fff;border-color:var(--iron)}
+.count{font-size:13px;color:var(--muted);margin:0 0 6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 10px}
+.toolbar select{min-height:44px;font-size:16px;border:1px solid var(--in-bd);background:var(--in-bg);padding:6px 8px}
+.ledger{background:var(--sheet);border:1px solid var(--hair)}
+.tx{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:10px 12px;border:0;border-top:1px solid var(--hair);background:transparent;min-height:56px}
+.tx:first-child{border-top:0}
+.tx:hover{background:#fff}
+.tx .d{font-size:14px;font-weight:700;color:var(--ink);word-break:break-word}
+.tx .m{grid-column:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tx .a{grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right;font:700 14.5px/1.2 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx .a.in{color:var(--good)}
+.tx .a.ex{color:var(--muted)}
+.ln{display:inline-block;font:700 11px/1 var(--sans);padding:4px 6px;border:1px solid var(--iron-bd);background:var(--iron-tint);color:var(--iron);white-space:nowrap}
+.ln.need{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
+.ln.inc{border-color:var(--good-bd);background:var(--good-bg);color:var(--good)}
+.up{display:inline-block;font:700 11px/1 var(--sans);padding:4px 6px;background:var(--tint);color:var(--ac-deep);border:1px solid var(--tint-bd);white-space:nowrap}
+@media (min-width:900px){
+  .tx{grid-template-columns:110px 1fr auto 130px;align-items:center;min-height:48px}
+  .tx .dt{grid-column:1;grid-row:1;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tx .d{grid-column:2}
+  .tx .m{grid-column:3;grid-row:1}
+  .tx .a{grid-column:4;grid-row:1}
+}
+@media (max-width:899px){.tx .dt{display:none}}
+
+/* ---- schedule E ---- */
+.se{width:100%;border-collapse:collapse;background:var(--sheet);border:1.5px solid var(--iron);font-variant-numeric:tabular-nums}
+.se th,.se td{padding:8px 10px;border-top:1px solid var(--hair);text-align:left;font-size:14px;vertical-align:top}
+.se thead th{background:var(--iron);color:#fff;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-top:0}
+.se td.n{width:44px;font-weight:700;color:var(--iron)}
+.se td.v{text-align:right;white-space:nowrap;font-weight:700}
+.se tr.zero td{color:#5F5A50}
+.se tr.zero td.v{font-weight:400}
+.se tr.tot td{background:var(--iron-tint);font-weight:700;border-top:2px solid var(--iron)}
+.se tr.net td{background:var(--tint);font-weight:700;color:var(--ac-deep)}
+.se .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.se input{width:120px;min-height:44px;font-size:16px;text-align:right;background:var(--in-bg);border:1px solid var(--in-bd);padding:6px 8px}
+.recon{background:var(--iron-tint);border:1px solid var(--iron-bd);padding:12px 14px;margin:14px 0}
+.recon .r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.checked{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+
+/* ---- help ---- */
+details.faq{border-top:1px solid var(--hair);padding:2px 0}
+details.faq summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--navy);cursor:pointer}
+details.faq div{padding:0 0 12px;font-size:14.5px}
+details.faq div p{margin:0 0 8px}
+.dnd{border:1.5px solid var(--iron);background:var(--sheet);padding:14px;margin:0 0 14px}
+.dnd ul{margin:6px 0 0;padding-left:20px}
+.dnd li{margin:0 0 6px}
+.cite{font-size:12.5px;color:var(--muted)}
+
+/* ---- sheets / modals (always inside #faa) ---- */
+.ov{position:fixed;inset:0;background:rgba(22,35,63,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--sheet);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-top:4px solid var(--ac);padding:16px}
+.sheet .x{float:right;min-width:44px;min-height:44px;border:1px solid var(--hair);background:var(--paper);font:700 18px/1 var(--sans)}
+.sheet h2{margin-right:54px}
+.map{display:grid;grid-template-columns:1fr;gap:0 10px}
+@media (min-width:560px){.map{grid-template-columns:1fr 1fr}}
+.prev{border:1px solid var(--hair);max-height:46vh;overflow-y:auto;margin:6px 0 10px}
+.prow{display:grid;grid-template-columns:40px 1fr;gap:4px 8px;align-items:center;padding:8px;border-top:1px solid var(--hair)}
+.prow:first-child{border-top:0}
+.prow input[type=checkbox]{width:22px;height:22px;margin:0 auto;accent-color:var(--ac)}
+.prow .pm{font-size:13px;color:var(--ink);word-break:break-word;font-variant-numeric:tabular-nums}
+.prow .pm small{display:block;color:var(--muted);font-size:12px}
+.prow select{grid-column:2;min-height:44px;font-size:16px;border:1px solid var(--in-bd);background:var(--in-bg);padding:6px}
+.flag{display:block;font-size:12px;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);padding:4px 6px;margin-top:4px}
+.sumline{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;background:var(--iron);color:#fff;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 28px)}
+.toast button{min-height:40px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;padding:4px 10px}
+
+/* ---- print ---- */
+#llPrint{display:none}
+.pg{width:8.5in;min-height:11in;background:#fff;padding:.5in;color:#111;font:10pt/1.4 var(--sans)}
+.pg h1{font:700 18pt/1.2 var(--serif);color:#16233F;margin:0 0 2pt}
+.pg h2{font:700 12.5pt/1.25 var(--serif);color:#16233F;margin:12pt 0 4pt}
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2pt solid #923222;padding-bottom:6pt;margin-bottom:8pt}
+.pg .ph small{font-size:8.5pt;color:#333}
+.pg table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pg th,.pg td{border:.75pt solid #9a9488;padding:3.5pt 5pt;font-size:9pt;text-align:left;vertical-align:top}
+.pg th{background:#2C3238;color:#fff;font-size:8pt;text-transform:uppercase;letter-spacing:.04em}
+.pg td.v{text-align:right;white-space:nowrap}
+.pg tr.tot td{font-weight:700;background:#EEF0F2}
+.pg .blank td{height:22pt}
+.pg .foot{margin-top:10pt;border-top:.75pt solid #999;padding-top:4pt;font-size:8pt;color:#333}
+.pg .note{font-size:8.5pt;color:#333}
+@media print{
+  @page{size:letter;margin:0}
+  html,body{background:#fff}
+  body{padding:0}
+  .faa-hd,.faa-navwrap,main,.toast,.ov,#llLayer{display:none!important}
+  #llPrint{display:block!important}
+  .pg{break-after:page;page-break-after:always;min-height:0}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (min-width:900px){.tx .mdt{display:none}}
+</style>
+<body>
+<div id="faa">
+<header class="faa-hd">
+  <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/><g transform="translate(63,40) scale(1.14)"><rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/><rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/><rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/></g><rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/><path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div class="t"><h1>Landlord Rent &amp; Schedule E</h1><small>by FiledAway<b>Co</b></small></div>
+  <span class="hd-mo" aria-hidden="true"><svg width="30" height="34" viewBox="0 0 30 34"><rect x="1" y="1" width="20" height="28" fill="#FFFDF7" stroke="#2C3238" stroke-width="1.5"/><rect x="1" y="1" width="20" height="6" fill="#923222"/><path d="M5 13h12M5 18h12M5 23h8" stroke="#2C3238" stroke-width="1.3"/><rect x="18" y="16" width="9" height="9" fill="#FFFDF7" stroke="#2C3238" stroke-width="1.8"/><path d="M22.5 25v8M22.5 29.5h3" stroke="#2C3238" stroke-width="1.8"/></svg></span>
+</header>
+<div class="faa-navwrap">
+  <nav class="faa-nav" role="tablist" aria-label="Landlord workspace" id="llNav">
+    <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+    <button type="button" role="tab" data-tab="units" aria-selected="false">Units<span class="badge" id="llUnitsBadge" hidden></span></button>
+    <button type="button" role="tab" data-tab="ledger" aria-selected="false">Ledger<span class="badge w" id="llLedgerBadge" hidden></span></button>
+    <button type="button" role="tab" data-tab="tax" aria-selected="false">Tax E</button>
+    <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+  </nav>
+  <span class="fa47-swipe-cue" id="llNavCue" aria-hidden="true" hidden><span class="fa47-cue-pill">›</span></span>
+</div>
+<main>
+  <section class="view" id="v-home" aria-label="Home"></section>
+  <section class="view" id="v-units" aria-label="Units" hidden></section>
+  <section class="view" id="v-ledger" aria-label="Ledger" hidden></section>
+  <section class="view" id="v-tax" aria-label="Tax E" hidden></section>
+  <section class="view" id="v-help" aria-label="Help" hidden></section>
+</main>
+<div id="llLayer"></div>
+<div id="llPrint" aria-hidden="true"></div>
+<div class="toast" id="llToast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="llRestoreFile" accept=".json,application/json" hidden>
+</div>
+<script>
+"use strict";
+(function(){
+/* ======================= helpers ======================= */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return [].slice.call((r||document).querySelectorAll(s)); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function isISO(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')); }
+/* calendar arithmetic on UTC day numbers: no time zones, no DST drift */
+function dn(iso){ var p=iso.split('-').map(Number); return Math.round(Date.UTC(p[0],p[1]-1,p[2])/86400000); }
+function iso(n){ var d=new Date(n*86400000); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); }
+function addDays(s,k){ return iso(dn(s)+k); }
+function diffDays(a,b){ return dn(b)-dn(a); }
+function dim(y,m){ return new Date(Date.UTC(y,m,0)).getUTCDate(); }
+function fmtDate(s){ if(!isISO(s)) return ''; var p=s.split('-'); return MON[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+function fmtShort(s){ if(!isISO(s)) return ''; var p=s.split('-'); return MON[+p[1]-1]+' '+(+p[2]); }
+function fmtMonth(ym){ var p=ym.split('-'); return MONL[+p[1]-1]+' '+p[0]; }
+function fmtMonS(ym){ var p=ym.split('-'); return MON[+p[1]-1]+' '+p[0]; }
+function ymOf(s){ return s.slice(0,7); }
+function ymAdd(ym,k){ var p=ym.split('-').map(Number); var t=p[0]*12+(p[1]-1)+k; return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0'); }
+function realToday(){ var t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function money(c){ c=Math.round(c||0); var neg=c<0; c=Math.abs(c); var s=String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,','); return (neg?'−':'')+'$'+s+'.'+String(c%100).padStart(2,'0'); }
+function moneyPlain(c){ c=Math.round(c||0); var neg=c<0; c=Math.abs(c); return (neg?'-':'')+Math.floor(c/100)+'.'+String(c%100).padStart(2,'0'); }
+/* strict money parser: "$1,234.56", "(45.00)", "-45", "1.234,56" is rejected */
+function parseMoney(s){
+ s=String(s==null?'':s).trim(); if(!s) return null;
+ var neg=false; if(/^\(.*\)$/.test(s)){ neg=true; s=s.slice(1,-1); }
+ s=s.replace(/^(USD|US\$)\s*/i,'').replace(/\s*(USD)$/i,'');
+ if(/^[-−–]/.test(s)){ neg=!neg; s=s.slice(1); } else if(/^\+/.test(s)) s=s.slice(1);
+ s=s.replace(/^\$\s*/,''); if(/^[-−–]/.test(s)){ neg=!neg; s=s.slice(1); }
+ if(/[-−–]$/.test(s)){ neg=!neg; s=s.slice(0,-1); }
+ if(!/^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$|^\.\d{1,2}$/.test(s)) return null;
+ var v=Math.round(parseFloat(s.replace(/,/g,''))*100); return neg?-v:v;
+}
+function sum(a,f){ var t=0; a.forEach(function(x){ t+= f?f(x):x; }); return t; }
+function plural(n,w,ws){ return n+' '+(n===1?w:(ws||w+'s')); }
+function dayWord(n){ return plural(Math.abs(n),'day'); }
+
+/* ======================= Schedule E (2026) ======================= */
+/* IRS Schedule E (Form 1040) 2026, Part I. Line 13 split into 13a Vehicle loan / 13b Other for 2026. */
+var LINES = [
+ {k:'5',  t:'Advertising'},
+ {k:'6',  t:'Auto and travel'},
+ {k:'7',  t:'Cleaning and maintenance'},
+ {k:'8',  t:'Commissions'},
+ {k:'9',  t:'Insurance'},
+ {k:'10', t:'Legal and other professional fees'},
+ {k:'11', t:'Management fees'},
+ {k:'12', t:'Mortgage interest paid to banks, etc.'},
+ {k:'13a',t:'Interest: vehicle loan (business-use part)'},
+ {k:'13b',t:'Interest: other'},
+ {k:'14', t:'Repairs'},
+ {k:'15', t:'Supplies'},
+ {k:'16', t:'Taxes'},
+ {k:'17', t:'Utilities'},
+ {k:'18', t:'Depreciation expense or depletion'},
+ {k:'19', t:'Other (list)'}
+];
+var LINE = {}; LINES.forEach(function(l){ LINE[l.k]=l; });
+var EXP_LINES = LINES.filter(function(l){ return l.k!=='18'; });
+function lineLabel(k){ return LINE[k] ? 'L'+k+' '+LINE[k].t.replace(/ paid to banks, etc\.| \(business-use part\)| \(list\)/,'') : ''; }
+/* IRS standard mileage rate for rental activities, 2026 Schedule E instructions (What's New):
+   72.5 cents Jan 1 - Jun 30, 2026; 76 cents Jul 1 - Dec 31, 2026. Stored as tenths of a cent. */
+var RATES = {'2026':[{to:'2026-06-30',r:725,lab:'72.5¢'},{to:'2026-12-31',r:760,lab:'76¢'}]};
+function rateFor(date, d){
+ var y=date.slice(0,4), tbl=RATES[y];
+ if (tbl){ for (var i=0;i<tbl.length;i++) if (date<=tbl[i].to) return {r:tbl[i].r,lab:tbl[i].lab,src:'irs'}; }
+ var cu = d && d.rates && d.rates[y]; if (cu) return {r:Math.round(cu*10),lab:cu+'¢',src:'you'};
+ return null;
+}
+function tripCents(t, d){ var r=rateFor(t.date,d); if(!r) return 0; return Math.round(t.m10*r.r/100); }
+
+/* ======================= data ======================= */
+var DEF_RULES = {grace:5, steps:[5,9,14], warn:60, depDays:30};
+function empty(){ return {v:1, year:+realToday().slice(0,4), props:[], units:[], tx:[], trips:[], l18:{}, rates:{}, rules:clone(DEF_RULES)}; }
+function normalize(d){ var e=empty(); Object.keys(e).forEach(function(k){ if (d[k]===undefined) d[k]=e[k]; }); if(!d.rules.steps||d.rules.steps.length!==3) d.rules.steps=[5,9,14]; ['grace','warn','depDays'].forEach(function(k){ if(typeof d.rules[k]!=='number') d.rules[k]=DEF_RULES[k]; }); d.units.forEach(function(u){ if(!u.log) u.log=[]; if(!u.ded) u.ded=[]; }); return d; }
+
+var SAMPLE_TODAY = '2026-06-12';
+function sample(){
+ var P='p-cedar';
+ var d = {v:1, year:2026, owner:'Martin Delgado', props:[{id:P,name:'Cedar Street Duplex',addr:'214–216 Cedar Street',type:'2',fair:'',personal:''}],
+  units:[
+   {id:'u-a',prop:P,label:'Unit A',addr:'214 Cedar St (downstairs)',tenant:'Elena Morales',rent:145000,due:1,start:'2025-11-01',end:'2026-10-31',since:'2026-01',deposit:145000,moveOut:'',settled:'',ded:[],
+    log:[{ym:'2026-06',date:'2026-06-07',note:'Text reminder sent; no reply yet.'},{ym:'2026-06',date:'2026-06-10',note:'Phone call. Elena expects to pay on her next payday.'}]},
+   {id:'u-b',prop:P,label:'Unit B',addr:'216 Cedar St (upstairs)',tenant:'Devon Brooks',rent:135000,due:1,start:'2025-08-01',end:'2026-07-31',since:'2026-01',deposit:135000,moveOut:'2026-07-31',settled:'',ded:[],log:[],
+    note:'Devon gave written notice on May 18 that he will not renew.'}
+  ],
+  tx:[], trips:[], l18:{}, rates:{}, rules:clone(DEF_RULES)};
+ var T=function(id,date,unit,kind,line,desc,amt,ym){ d.tx.push({id:id,date:date,prop:P,unit:unit||'',kind:kind,line:line||'',desc:desc,amt:amt,ym:ym||''}); };
+ T('ll-r01','2026-01-01','u-a','rent','','Rent — Jan 2026 (Elena Morales)',145000,'2026-01');
+ T('ll-r02','2026-01-01','u-b','rent','','Rent — Jan 2026 (Devon Brooks)',135000,'2026-01');
+ T('ll-r03','2026-02-01','u-a','rent','','Rent — Feb 2026 (Elena Morales)',145000,'2026-02');
+ T('ll-r04','2026-02-01','u-b','rent','','Rent — Feb 2026 (Devon Brooks)',135000,'2026-02');
+ T('ll-r05','2026-03-01','u-b','rent','','Rent — Mar 2026 (Devon Brooks)',135000,'2026-03');
+ T('ll-r06','2026-03-09','u-a','rent','','Rent — Mar 2026 (Elena Morales)',145000,'2026-03');
+ T('ll-r07','2026-03-09','u-a','fee','','Late fee — Mar 2026 (Elena Morales)',5000,'2026-03');
+ T('ll-r08','2026-04-01','u-a','rent','','Rent — Apr 2026 (Elena Morales)',145000,'2026-04');
+ T('ll-r09','2026-04-01','u-b','rent','','Rent — Apr 2026 (Devon Brooks)',135000,'2026-04');
+ T('ll-r10','2026-05-01','u-a','rent','','Rent — May 2026 (Elena Morales)',145000,'2026-05');
+ T('ll-r11','2026-05-01','u-b','rent','','Rent — May 2026 (Devon Brooks)',135000,'2026-05');
+ T('ll-r12','2026-06-01','u-b','rent','','Rent — Jun 2026 (Devon Brooks)',135000,'2026-06');
+ var E=function(id,date,unit,line,desc,amt){ T(id,date,unit,'exp',line,desc,amt); };
+ E('ll-e01','2026-01-05','','12','Mortgage interest — Jan (principal kept separate)',81240);
+ E('ll-e02','2026-01-12','','9','Landlord dwelling policy — first-half installment',94000);
+ E('ll-e03','2026-02-05','','12','Mortgage interest — Feb (principal kept separate)',81015);
+ E('ll-e04','2026-02-14','','7','Winter gutter clearing and walkway salt',16500);
+ E('ll-e05','2026-02-26','u-a','14','Oak City Plumbing — kitchen trap leak',28500);
+ E('ll-e06','2026-03-04','','15','Hardware store — smoke detectors and air filters',9645);
+ E('ll-e07','2026-03-05','','12','Mortgage interest — Mar (principal kept separate)',80788);
+ E('ll-e08','2026-03-15','','17','City Water & Sewer — Q1 (landlord-paid)',26400);
+ E('ll-e09','2026-03-22','','10','CPA fee — prior-year Schedule E prep',35000);
+ E('ll-e10','2026-04-02','','19','Municipal trash collection — first half',18000);
+ E('ll-e11','2026-04-05','','12','Mortgage interest — Apr (principal kept separate)',80560);
+ E('ll-e12','2026-04-10','','16','County Treasurer — first-half property tax',162000);
+ E('ll-e13','2026-04-18','','7','Spring lawn mowing and shrub trim (Apr–May)',24000);
+ E('ll-e14','2026-05-05','','12','Mortgage interest — May (principal kept separate)',80330);
+ E('ll-e15','2026-05-11','u-b','14','HVAC service call and capacitor replacement',22000);
+ E('ll-e16','2026-05-20','u-b','5','Rental listing ad — Unit B upcoming vacancy',3500);
+ E('ll-e17','2026-06-02','u-a','14','Apex Appliance — dishwasher pump repair',31000);
+ E('ll-e18','2026-06-05','','12','Mortgage interest — Jun (principal kept separate)',80098);
+ E('ll-e19','2026-06-08','','17','City Water & Sewer — Q2 (landlord-paid)',27850);
+ var PR=[['ll-p01','2026-01-05',32860],['ll-p02','2026-02-05',33085],['ll-p03','2026-03-05',33312],['ll-p04','2026-04-05',33540],['ll-p05','2026-05-05',33770],['ll-p06','2026-06-05',34002]];
+ PR.forEach(function(p){ T(p[0],p[1],'','prin','','Mortgage principal — '+MON[+p[1].slice(5,7)-1]+' (not a Schedule E expense)',p[2]); });
+ d.trips = [
+  {id:'ll-m01',date:'2026-02-26',prop:P,unit:'u-a',purpose:'Meet plumber at 214 Cedar St',m10:220},
+  {id:'ll-m02',date:'2026-04-18',prop:P,unit:'',purpose:'Spring inspection and lawn walk',m10:280},
+  {id:'ll-m03',date:'2026-05-20',prop:P,unit:'u-b',purpose:'Unit B pre-move-out walkthrough and photos',m10:340}
+ ];
+ return d;
+}
+var SAMPLE = sample();
+var LS = 'fac_landlord_rent_schedule_e_v1';
+var st = load();
+function load(){
+ var raw=null; try{ raw=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ raw=null; }
+ if (!raw || !raw.user) return {mode:'sample',origin:'first',user:empty()};
+ raw.user = normalize(raw.user); return raw;
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){ toast('Could not save on this device (storage is full or blocked).'); } }
+function isSample(){ return st.mode==='sample'; }
+function D(){ return isSample() ? SAMPLE : st.user; }
+function TODAY(){ return isSample() ? SAMPLE_TODAY : realToday(); }
+function hasUserData(d){ d=d||st.user; return d.props.length>0 || d.units.length>0 || d.tx.length>0 || d.trips.length>0; }
+function sampleLabel(){ return isSample() ? (st.origin==='first' ? 'Clear sample' : 'Back to my data') : 'See a sample duplex'; }
+function propOf(d,id){ for(var i=0;i<d.props.length;i++) if(d.props[i].id===id) return d.props[i]; return null; }
+function unitOf(d,id){ for(var i=0;i<d.units.length;i++) if(d.units[i].id===id) return d.units[i]; return null; }
+function unitName(d,id){ var u=unitOf(d,id); return u ? u.label : ''; }
+/* ======================= deadline engine ======================= */
+function dueDateOf(u, ym){ var p=ym.split('-').map(Number); var day=Math.min(Math.max(1,+u.due||1), dim(p[0],p[1])); return ym+'-'+String(day).padStart(2,'0'); }
+function monthEnd(ym){ var p=ym.split('-').map(Number); return ym+'-'+String(dim(p[0],p[1])).padStart(2,'0'); }
+function paidFor(d, u, ym){ return sum(d.tx.filter(function(t){ return t.kind==='rent' && t.unit===u.id && t.ym===ym; }), function(t){ return t.amt; }); }
+function lastPayDate(d,u,ym){ var ds=d.tx.filter(function(t){ return t.kind==='rent' && t.unit===u.id && t.ym===ym; }).map(function(t){ return t.date; }).sort(); return ds[ds.length-1]||''; }
+function rentActive(u, ym){
+ if (!u.tenant || !(u.rent>0)) return false;
+ if (u.since && ym < u.since) return false;
+ if (u.start && u.start > monthEnd(ym)) return false;
+ var due = dueDateOf(u, ym);
+ if (u.moveOut && u.moveOut < due) return false;
+ return true;
+}
+function rentStatus(d, u, ym, today){
+ var R = d.rules, due = dueDateOf(u, ym), graceEnd = addDays(due, R.grace);
+ var o = {ym:ym, due:due, graceEnd:graceEnd, rent:u.rent||0, paid:0, owed:0, s:'none', steps:R.steps.map(function(k){ return addDays(due,k); })};
+ if (!rentActive(u, ym)) return o;
+ o.paid = paidFor(d, u, ym); o.owed = Math.max(0, o.rent - o.paid); o.last = lastPayDate(d,u,ym);
+ if (o.owed===0) { o.s='paid'; o.lateP = o.last && o.last > graceEnd; return o; }
+ if (today < due) { o.s='upcoming'; return o; }
+ if (today <= graceEnd) { o.s='grace'; return o; }
+ o.s='late'; o.pastDue = diffDays(due, today); o.pastGrace = diffDays(graceEnd, today);
+ o.reached = o.steps.filter(function(x){ return x <= today; }).length;
+ o.next = o.steps.filter(function(x){ return x > today; })[0] || '';
+ return o;
+}
+function arrears(d, u, today){
+ var cur = ymOf(today), out=[]; if (!u.tenant) return out;
+ var from = u.since || (u.start ? ymOf(u.start) : cur); if (u.start && ymOf(u.start) > from) from = ymOf(u.start);
+ var guard=0; for (var ym=from; ym<=cur && guard<60; ym=ymAdd(ym,1), guard++){ var r=rentStatus(d,u,ym,today); if (r.s==='late') out.push(r); }
+ return out;
+}
+function attention(d, today){
+ var R=d.rules, items=[];
+ d.units.forEach(function(u){
+  var ar = arrears(d,u,today);
+  if (ar.length){ var last=ar[ar.length-1], first=ar[0];
+   items.push({k:'late',rank:0,sort:first.due,u:u,owed:sum(ar,function(r){ return r.owed; }),months:ar,last:last,first:first}); }
+  if (u.end){ var left = diffDays(today, u.end);
+   if (left>=0 && left<=R.warn) items.push({k:'lease',rank:3,sort:u.end,u:u,left:left});
+   else if (left<0 && !u.moveOut && u.tenant) items.push({k:'leaseover',rank:2,sort:u.end,u:u,left:left}); }
+  if (u.moveOut && (u.deposit||0)>0 && !u.settled){ var by=addDays(u.moveOut,R.depDays), dl=diffDays(today,by);
+   items.push({k: dl<0?'depover':'dep', rank: dl<0?1:4, sort:by, u:u, by:by, left:dl}); }
+ });
+ items.sort(function(a,b){ return a.rank-b.rank || (a.sort<b.sort?-1:a.sort>b.sort?1:0); });
+ return items;
+}
+/* ======================= Schedule E rollup ======================= */
+function inYear(s,y){ return s && s.slice(0,4)===String(y); }
+function l18Of(d, pid, y){ return (d.l18 && d.l18[pid+'|'+y]) || 0; }
+var INC_KINDS = {rent:1,fee:1,kept:1,inc:1};
+function rollup(d, y, pid){
+ var L = {'3':0}; LINES.forEach(function(l){ L[l.k]=0; });
+ var x = {prin:0, mort:0, mortN:0, unk:0, unkN:0, dep:0, ret:0, need:0, needN:0};
+ var l19 = {}, big=[], l6cash=0, inc={rent:0,fee:0,kept:0,inc:0};
+ d.tx.forEach(function(t){
+  if (!inYear(t.date,y) || (pid && t.prop!==pid)) return;
+  if (INC_KINDS[t.kind]) { L['3'] += t.amt; inc[t.kind]+=t.amt; return; }
+  if (t.kind==='exp'){
+   if (!t.line || !LINE[t.line] || t.line==='18' || !t.prop){ x.need+=t.amt; x.needN++; return; }
+   L[t.line] += t.amt;
+   if (t.line==='6') l6cash += t.amt;
+   if (t.line==='19'){ var k=(t.desc||'Other').replace(/\s+—.*$/,'').trim()||'Other'; l19[k]=(l19[k]||0)+t.amt; }
+   if (t.line==='14' && t.amt>=250000) big.push(t);
+   return;
+  }
+  if (t.kind==='prin') x.prin += t.amt;
+  else if (t.kind==='mort'){ x.mort += t.amt; x.mortN++; }
+  else if (t.kind==='unk'){ x.unk += t.amt; x.unkN++; }
+  else if (t.kind==='dep') x.dep += t.amt;
+  else if (t.kind==='ret') x.ret += t.amt;
+ });
+ var trips = d.trips.filter(function(t){ return inYear(t.date,y) && (!pid || t.prop===pid); });
+ var mc = sum(trips, function(t){ return tripCents(t,d); }), m10 = sum(trips, function(t){ return t.m10; });
+ var noRate = trips.filter(function(t){ return !rateFor(t.date,d); }).length;
+ L['6'] += mc;
+ var props = pid ? [pid] : d.props.map(function(p){ return p.id; });
+ L['18'] = sum(props, function(p){ return l18Of(d,p,y); });
+ var tot = 0; LINES.forEach(function(l){ tot += L[l.k]; });
+ L['20'] = tot; L['21'] = L['3'] - tot;
+ var held = sum(d.units.filter(function(u){ return (!pid || u.prop===pid) && !u.settled; }), function(u){ return u.deposit||0; });
+ return {L:L, x:x, l19:l19, big:big, l6cash:l6cash, l6miles:mc, m10:m10, trips:trips, noRate:noRate, held:held, inc:inc};
+}
+function needsCount(d, y){ return d.tx.filter(function(t){ return inYear(t.date,y) && ((t.kind==='exp' && (!t.line || !t.prop)) || t.kind==='mort' || t.kind==='unk'); }).length; }
+function yearsOf(d){ var s={}; s[d.year]=1; d.tx.forEach(function(t){ s[t.date.slice(0,4)]=1; }); d.trips.forEach(function(t){ s[t.date.slice(0,4)]=1; }); return Object.keys(s).sort(); }
+/* pure calculation entry point (used by the verification script) */
+window.LL_CALC = {sample:function(){ return clone(SAMPLE); }, rollup:rollup, attention:attention, rentStatus:rentStatus, arrears:arrears, addDays:addDays, diffDays:diffDays, tripCents:tripCents};
+/* ======================= art ======================= */
+function keyLedger(sz){
+ sz = sz||56;
+ return '<svg width="'+sz+'" height="'+Math.round(sz*48/56)+'" viewBox="0 0 56 48" aria-hidden="true"><rect x="2" y="2" width="34" height="44" fill="#FFFDF7" stroke="#2C3238" stroke-width="1.6"/><rect x="2" y="2" width="34" height="8" fill="#923222"/><path d="M8 17h22M8 23h22M8 29h22M8 35h14" stroke="#2C3238" stroke-width="1.3"/><path d="M27 2v8" stroke="#FFFDF7" stroke-width="1.2"/><g transform="translate(30 14)"><rect x="6" y="2" width="14" height="14" fill="#FFFDF7" stroke="#2C3238" stroke-width="2.4"/><rect x="10.5" y="6.5" width="5" height="5" fill="#923222"/><path d="M13 16v16M13 24h5M13 29h4" stroke="#2C3238" stroke-width="2.6" stroke-linecap="square"/></g></svg>';
+}
+/* ======================= routing ======================= */
+var TABS=['home','units','ledger','tax','help'];
+var cur='home';
+var view = {ym:null, prop:'all', q:'', chip:'all', lprop:'all', tprop:'all', hq:''};
+function go(tab, opts){
+ opts=opts||{}; if (TABS.indexOf(tab)<0) tab='home'; cur=tab;
+ $$('#llNav button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab')===tab?'true':'false'); });
+ TABS.forEach(function(t){ $('#v-'+t).hidden = t!==tab; });
+ render();
+ if (location.hash!=='#'+tab){ try{ history.replaceState(null,'','#'+tab); }catch(e){} }
+ if (!opts.keepScroll) window.scrollTo(0,0);
+ var b=$('#llNav button[data-tab="'+tab+'"]'), nav=$('#llNav'); if (b && opts.fromNav!==true){ var r=b.getBoundingClientRect(), nr=nav.getBoundingClientRect(); if (r.right>nr.right||r.left<nr.left) nav.scrollLeft += r.left-nr.left-8; }
+ navCue();
+}
+function render(){
+ if (cur==='home') renderHome(); else if (cur==='units') renderUnits(); else if (cur==='ledger') renderLedger(); else if (cur==='tax') renderTax(); else renderHelp();
+ badges();
+}
+function navCue(){ var n=$('#llNav'), c=$('#llNavCue'); if(!n||!c) return; c.hidden = !(n.scrollWidth > n.clientWidth+2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 30); }
+function badges(){
+ var d=D(), a=attention(d,TODAY()).length, n=needsCount(d,d.year);
+ var ub=$('#llUnitsBadge'), lb=$('#llLedgerBadge');
+ ub.hidden = !a; ub.textContent = a; ub.setAttribute('aria-label', a+' deadline items');
+ lb.hidden = !n; lb.textContent = n; lb.setAttribute('aria-label', n+' entries need a Schedule E line');
+}
+/* ======================= home ======================= */
+function sampleRow(){
+ var lab = sampleLabel();
+ return '<div class="panel samplebar"><div id="fa38HomeBar"><button type="button" class="btn" id="fa38SampleBtn" data-act="sample">'+esc(lab)+'</button><button type="button" class="btn" id="fa38ImportBtn" data-act="import">Import CSV</button></div>'+
+  '<p class="fa42-contract" id="fa42Contract">Sample = made-up entries to look around. Anything you add is yours and stays when you tap '+esc(lab)+'.</p>'+
+  (isSample()?'<p class="pinned">Sample dates are pinned to Fri, Jun 12, 2026 so the day counts stay steady. Your own data always uses today’s date.</p>':'')+'</div>';
+}
+function alertRow(it, d, today){
+ var u=it.u, who='<span class="al-who">'+esc(u.label)+(u.tenant?' · '+esc(u.tenant):'')+'</span>', R=d.rules, h='';
+ if (it.k==='late'){
+  var L=it.last, mo=it.months.length;
+  var what = mo>1 ? money(it.owed)+' unpaid across '+mo+' months (oldest: '+fmtMonth(it.first.ym)+')' : money(it.owed)+' unpaid for '+MONL[+L.ym.slice(5)-1];
+  what += ' · '+dayWord(L.pastDue)+' past due · '+dayWord(L.pastGrace)+' past your '+R.grace+'-day grace (ended '+fmtShort(L.graceEnd)+')';
+  var steps = L.steps.map(function(s,i){ var lg=(u.log||[]).filter(function(x){ return x.ym===L.ym; }).length>i; return s<=today ? fmtShort(s)+(lg?' ✓ logged':' reached') : fmtShort(s)+' (in '+dayWord(diffDays(today,s))+')'; });
+  h='<div class="al"><div class="al-top"><span class="st late">Late rent</span>'+who+'</div><p class="al-what">'+what+'</p><p class="al-what small">Your check dates: '+steps.join(' · ')+'</p>'+
+   '<div class="al-act"><button type="button" class="btn pri" data-pay="'+u.id+'" data-ym="'+L.ym+'">Log payment</button><button type="button" class="btn link" data-unit="'+u.id+'">Open unit ›</button></div></div>';
+ } else if (it.k==='lease'){
+  h='<div class="al"><div class="al-top"><span class="st warn">Lease ending</span>'+who+'</div><p class="al-what">Ends '+fmtDate(u.end)+' · '+dayWord(it.left)+' left, inside your '+R.warn+'-day window'+(u.moveOut?' · move-out set for '+fmtShort(u.moveOut):' · no renewal or move-out logged yet')+'</p><div class="al-act"><button type="button" class="btn link" data-unit="'+u.id+'">Open unit ›</button></div></div>';
+ } else if (it.k==='leaseover'){
+  h='<div class="al"><div class="al-top"><span class="st warn">Lease end passed</span>'+who+'</div><p class="al-what">Lease end date was '+fmtDate(u.end)+' ('+dayWord(it.left)+' ago). Log a renewal date or a move-out so the dates stay right.</p><div class="al-act"><button type="button" class="btn link" data-unit="'+u.id+'">Open unit ›</button></div></div>';
+ } else {
+  var over = it.k==='depover';
+  h='<div class="al"><div class="al-top"><span class="st '+(over?'late':'warn')+'">'+(over?'Deposit date passed':'Deposit due back by')+'</span>'+who+'</div><p class="al-what">'+(over?'Your return-by date was ':'Return the deposit or your itemized statement by ')+fmtDate(it.by)+(over?' ('+dayWord(it.left)+' ago)':' · '+dayWord(it.left)+' left')+' — '+fmtShort(u.moveOut)+' move-out + your '+R.depDays+'-day entry. Check your state’s rule.</p><div class="al-act"><button type="button" class="btn link" data-unit="'+u.id+'" data-open-dep="1">Open deposit ›</button></div></div>';
+ }
+ return h;
+}
+function renderHome(){
+ var d=D(), today=TODAY(), items=attention(d,today), h=sampleRow();
+ if (!isSample() && !d.units.length){
+  h+='<div class="empty"><p class="kick">Start here</p><h2>Add your first rental unit</h2><p>Enter each unit once: tenant, rent, due day, lease dates and the deposit you hold. The app then works out late-rent, lease-end and deposit-return dates for you, and every receipt you log lands on its Schedule E line.</p><button type="button" class="btn pri" data-act="addunit">Add a unit</button><p class="small muted" style="margin:10px 0 0">Coming from a spreadsheet or your bank? Use Import CSV above. It takes a tenants and units list, or a bank or card export.</p></div>';
+ } else {
+  var cls = items.some(function(i){ return i.k==='late'||i.k==='depover'; }) ? 'late' : (items.length?'warn':'');
+  h+='<section class="attn '+cls+'" aria-labelledby="llAttnH"><div class="attn-h">'+keyLedger(56)+'<div><p class="kick">Needs attention · deadline engine</p><h2 id="llAttnH">'+(items.length?'What needs you now':'All clear')+'</h2></div><span class="cnt">'+plural(items.length,'item')+'</span></div>';
+  if (isSample()) h+='<span class="sample-tag">Sample · '+esc(d.props[0].name)+'</span>';
+  if (!items.length) h+='<p class="allclear">No late rent, lease end or deposit date inside your windows as of '+fmtDate(today)+'.</p>';
+  items.forEach(function(it){ h+=alertRow(it,d,today); });
+  h+='</section>';
+  var ym=ymOf(today), act=d.units.filter(function(u){ return rentActive(u,ym); });
+  var st0=act.map(function(u){ return rentStatus(d,u,ym,today); });
+  var col=sum(st0,function(r){ return Math.min(r.paid,r.rent); }), paidN=st0.filter(function(r){ return r.s==='paid'; }).length;
+  var R=rollup(d,d.year), held=R.held, heldN=d.units.filter(function(u){ return !u.settled && (u.deposit||0)>0; }).length;
+  h+='<div class="kpis"><div class="kpi"><p class="kick">'+MONL[+ym.slice(5)-1]+' collected</p><b>'+money(col)+'</b><span>'+paidN+' of '+plural(act.length,'unit')+' paid in full</span></div>'+
+   '<div class="kpi"><p class="kick">'+d.year+' Schedule E net</p><b>'+money(R.L['21'])+'</b><span>Line 21 · '+(R.L['18']?'after your Line 18 entry':'before depreciation')+'</span></div>'+
+   '<div class="kpi"><p class="kick">Deposits held</p><b>'+money(held)+'</b><span>'+plural(heldN,'unit')+' · not rent income</span></div></div>';
+  d.props.forEach(function(p){ var us=d.units.filter(function(u){ return u.prop===p.id; }); var ss=us.map(function(u){ return rentActive(u,ym)?rentStatus(d,u,ym,today).s:'none'; });
+   var pd=ss.filter(function(s){ return s==='paid'; }).length, lt=ss.filter(function(s){ return s==='late'; }).length, vac=us.filter(function(u){ return !u.tenant; }).length;
+   h+='<button type="button" class="snap" data-go="units" data-prop="'+p.id+'"><b>'+esc(p.name)+'<br><span>'+plural(us.length,'unit')+' · '+pd+' paid'+(lt?' · '+lt+' late':'')+(vac?' · '+vac+' vacant':'')+'</span></b><span aria-hidden="true">›</span></button>'; });
+ }
+ h+='<div class="footstrip"><button type="button" class="btn link" id="llHomeHelpLink" data-go="help">Open Help, CSV guides &amp; legal scope ›</button>'+
+  '<p class="small">Saved only on this device, in this browser. Nothing is uploaded. <button type="button" class="btn link" data-go="help" data-anchor="backup" style="display:inline;min-height:0;padding:0">Save a backup file ›</button></p>'+
+  '<p class="scope">Record-keeping, deadline math and a Schedule E organizer only. Not legal, tax or accounting advice. Check your state’s landlord-tenant rules and confirm Schedule E with your CPA.</p></div>';
+ $('#v-home').innerHTML=h;
+}
+/* ======================= units ======================= */
+var openDep = {};
+function statusBadge(r, u){
+ if (!u.tenant) return '<span class="st iron">Vacant</span>';
+ if (r.s==='paid') return '<span class="st good">Paid'+(r.lateP?' late':'')+' ✓</span>';
+ if (r.s==='late') return '<span class="st late">'+(r.paid?'Partial · ':'')+'Late · '+dayWord(r.pastGrace)+' past grace</span>';
+ if (r.s==='grace') return '<span class="st warn">'+(r.paid?'Partial · ':'')+'In grace to '+fmtShort(r.graceEnd)+'</span>';
+ if (r.s==='upcoming') return '<span class="st iron">Due '+fmtShort(r.due)+'</span>';
+ return '<span class="st iron">Not due this month</span>';
+}
+function unitCard(d,u,ym,today){
+ var r=rentStatus(d,u,ym,today), R=d.rules, ar=arrears(d,u,today), p=propOf(d,u.prop);
+ var cls = r.s==='late'||ar.length ? 'late' : (r.s==='paid'?'good':(r.s==='grace'?'warn':''));
+ var left = u.end ? diffDays(today,u.end) : null;
+ var h='<article class="ucard '+cls+'" id="unit-'+u.id+'"><div class="u-top"><div><div class="u-name">'+esc(u.label)+(u.addr?' · '+esc(u.addr):'')+'</div><div class="u-ten">'+(u.tenant?esc(u.tenant):'No tenant')+(p&&d.props.length>1?' · '+esc(p.name):'')+'</div></div>'+statusBadge(r,u)+'</div>';
+ h+='<div class="u-strip"><div><small>Monthly rent</small><b>'+money(u.rent)+'</b><em>due day '+(u.due||1)+'</em></div><div><small>Lease ends</small><b>'+(u.end?fmtShort(u.end)+', '+u.end.slice(0,4):'Not set')+'</b><em>'+(left==null?'month to month':(left>=0?dayWord(left)+' left':'ended '+dayWord(left)+' ago'))+'</em></div><div><small>Deposit held</small><b>'+money(u.settled?0:u.deposit)+'</b><em>'+(u.settled?'settled '+fmtShort(u.settled):'liability')+'</em></div></div>';
+ if (rentActive(u,ym)){
+  var mn=MONL[+ym.slice(5)-1];
+  if (r.s==='paid') h+='<p class="u-line">'+mn+': paid '+money(r.paid)+(r.last?' on '+fmtShort(r.last):'')+(r.lateP?' (after your grace date of '+fmtShort(r.graceEnd)+')':'')+'.</p>';
+  else h+='<p class="u-line">'+mn+': '+money(r.paid)+' paid of '+money(r.rent)+' · due '+fmtShort(r.due)+' · your grace ends '+fmtShort(r.graceEnd)+'.</p>';
+  if (r.s==='late'){
+   var lg=(u.log||[]).filter(function(x){ return x.ym===ym; });
+   h+='<div class="steps" aria-label="Your late-rent check dates">'+r.steps.map(function(s,i){ var c = i<lg.length?'done':(s<=today?'done':(s===r.next?'next':'')); return '<span class="'+c+'">Check '+(i+1)+': '+fmtShort(s)+(i<lg.length?' · logged':'')+'</span>'; }).join('')+'</div>';
+  }
+ } else if (u.tenant) h+='<p class="u-line muted">No rent expected for '+fmtMonth(ym)+(u.moveOut && u.moveOut<dueDateOf(u,ym)?' (after the move-out date)':'')+'.</p>';
+ if (ar.length>1 || (ar.length===1 && ar[0].ym!==ym)) h+='<p class="u-line"><span class="st late">Owed overall</span> '+money(sum(ar,function(x){ return x.owed; }))+' across '+ar.map(function(x){ return fmtMonS(x.ym); }).join(', ')+'.</p>';
+ h+='<div class="row">'+(u.tenant?'<button type="button" class="btn sm'+(r.s==='late'?' pri':'')+'" data-pay="'+u.id+'" data-ym="'+ym+'">Log payment</button>':'')+(r.s==='late'||ar.length?'<button type="button" class="btn sm" data-logc="'+u.id+'" data-ym="'+(r.s==='late'?ym:ar[ar.length-1].ym)+'">Log a contact</button>':'')+'<button type="button" class="btn sm" data-editunit="'+u.id+'">Edit unit</button></div>';
+ var lgAll=(u.log||[]).slice().sort(function(a,b){ return a.date<b.date?1:-1; });
+ if (lgAll.length) h+='<details class="drawer"><summary>Contact log ('+lgAll.length+')</summary>'+lgAll.map(function(x){ return '<p class="small"><b>'+fmtDate(x.date)+'</b> · for '+fmtMonS(x.ym)+' rent · '+esc(x.note)+'</p>'; }).join('')+'<p class="small muted">Your own notes of what you did and when. This app writes no notices.</p></details>';
+ /* lease, move-out & deposit */
+ var dop = !!(u.moveOut && !u.settled) || openDep[u.id];
+ h+='<details class="drawer" data-dep="'+u.id+'"'+(dop?' open':'')+'><summary>Lease, move-out &amp; deposit</summary>';
+ h+='<div class="calc"><div class="r"><span>Lease</span><b>'+(u.start?fmtShort(u.start)+', '+u.start.slice(0,4):'?')+' → '+(u.end?fmtShort(u.end)+', '+u.end.slice(0,4):'open')+'</b></div>';
+ if (u.end){ h+='<div class="r"><span>Your lease-end warning starts</span><b>'+fmtDate(addDays(u.end,-R.warn))+'</b></div>'; }
+ if (u.moveOut){
+  var by=addDays(u.moveOut,R.depDays), dedT=sum(u.ded||[],function(x){ return x.amt; });
+  h+='<div class="r"><span>Move-out</span><b>'+fmtDate(u.moveOut)+'</b></div><div class="r"><span>+ your deposit window</span><b>'+R.depDays+' days</b></div><div class="r tot"><span>Return deposit or itemized statement by</span><b>'+fmtDate(by)+'</b></div>';
+  h+='<div class="r"><span>Deposit held</span><b>'+money(u.deposit)+'</b></div>';
+  (u.ded||[]).forEach(function(x){ h+='<div class="r"><span>Less: '+esc(x.desc)+'</span><b>−'+money(x.amt).slice(1)+'</b></div>'; });
+  h+='<div class="r tot"><span>Refund to tenant</span><b>'+money(Math.max(0,(u.deposit||0)-dedT))+'</b></div>';
+ }
+ h+='</div>';
+ if (u.moveOut) h+='<span class="prompt">Computed from your '+R.depDays+'-day entry. Check your state and city deposit-return deadline and itemized-statement rules; this app computes calendar dates only.</span>';
+ h+='<div class="row" style="margin-top:10px">'+(u.moveOut?(u.settled?'<span class="st good">Deposit settled '+fmtShort(u.settled)+'</span>':'<button type="button" class="btn sm" data-ded="'+u.id+'">Add a deduction</button><button type="button" class="btn sm" data-settle="'+u.id+'">Mark deposit settled</button>'):'<button type="button" class="btn sm" data-moveout="'+u.id+'">Set a move-out date</button>')+'<button type="button" class="btn sm" data-renew="'+u.id+'">Log a renewal</button></div>';
+ if (u.note) h+='<p class="small muted" style="margin:8px 0 0">'+esc(u.note)+'</p>';
+ h+='</details></article>';
+ return h;
+}
+function rulesPanel(d){
+ var R=d.rules, ro=isSample()?' readonly':'';
+ var P='<span class="prompt">Entered by you. Check your state and local landlord-tenant law and your lease. This app computes calendar dates only and does not state legal rules.</span>';
+ var f=function(id,lab,v,extra){ return '<label class="fld"><span>'+lab+'</span><input type="number" inputmode="numeric" min="0" max="365" id="'+id+'" data-rule="'+id+'" value="'+v+'"'+ro+'>'+(extra||'')+'</label>'; };
+ return '<details class="rules" id="llRules"><summary>Your deadline rules</summary>'+(isSample()?'<p class="small" style="margin:0 0 10px">Example day counts for the demo only. Replace them with your lease terms and your state’s rules.</p>':'')+'<div class="rg">'+
+  f('grace','Grace period (days after the due date)',R.grace,P)+
+  f('warn','Lease-end warning window (days before the end)',R.warn)+
+  '<div><div class="three">'+f('s1','Check 1 (days after due)',R.steps[0])+f('s2','Check 2',R.steps[1])+f('s3','Check 3',R.steps[2])+'</div><span class="prompt">Your own follow-up dates for late rent. The app shows the dates and keeps your contact log; it never writes notices.</span></div>'+
+  f('depDays','Deposit return window (days after move-out)',R.depDays,P)+
+  '</div></details>';
+}
+function renderUnits(){
+ var d=D(), today=TODAY(); if (!view.ym) view.ym=ymOf(today);
+ var ym=view.ym, h='';
+ h+='<div class="toolbar"><div><p class="kick">Rent roll</p><h2 style="margin:0">'+plural(d.units.length,'unit')+(d.props.length?' · '+plural(d.props.length,'property','properties'):'')+'</h2></div><button type="button" class="btn" data-act="addunit">+ Add unit</button></div>';
+ h+='<div class="monthbar"><button type="button" data-mon="-1" aria-label="Previous month">‹</button><b>'+fmtMonth(ym)+(ym===ymOf(today)?' <span class="small muted">(this month)</span>':'')+'</b><button type="button" data-mon="1" aria-label="Next month">›</button></div>';
+ if (d.props.length>1){ h+='<div class="chips" role="group" aria-label="Filter by property"><button type="button" data-uprop="all" aria-pressed="'+(view.prop==='all')+'">All</button>'+d.props.map(function(p){ return '<button type="button" data-uprop="'+p.id+'" aria-pressed="'+(view.prop===p.id)+'">'+esc(p.name)+'</button>'; }).join('')+'</div>'; }
+ var us=d.units.filter(function(u){ return view.prop==='all'||u.prop===view.prop; });
+ if (!us.length) h+='<div class="empty"><p>No units yet. Add one, or use Import CSV on Home to bring in a tenants and units list.</p><button type="button" class="btn pri" data-act="addunit">Add a unit</button></div>';
+ us.forEach(function(u){ h+=unitCard(d,u,ym,today); });
+ h+=rulesPanel(d);
+ $('#v-units').innerHTML=h;
+}
+/* ======================= ledger ======================= */
+var KIND = {
+ rent:{b:'L3 Rent',c:'inc',grp:'in'}, fee:{b:'L3 Late fee',c:'inc',grp:'in'}, kept:{b:'L3 Deposit kept',c:'inc',grp:'in'}, inc:{b:'L3 Other rental income',c:'inc',grp:'in'},
+ exp:{b:'',c:'',grp:'exp'}, prin:{b:'Not on Sch E · principal',c:'',grp:'x'}, dep:{b:'Deposit received · held',c:'',grp:'x'}, ret:{b:'Deposit returned',c:'',grp:'x'},
+ mort:{b:'Split needed · mortgage',c:'need',grp:'need'}, unk:{b:'Needs a decision',c:'need',grp:'need'}
+};
+function txBadge(t){
+ if (t.kind==='exp'){ if (!t.line||!LINE[t.line]) return '<span class="ln need">Needs a line</span>'; return '<span class="ln">'+esc(lineLabel(t.line))+'</span>'; }
+ var k=KIND[t.kind]||{b:t.kind,c:''}; return '<span class="ln '+k.c+'">'+esc(k.b)+'</span>';
+}
+function txNeeds(t){ return (t.kind==='exp' && (!t.line||!LINE[t.line]||!t.prop)) || t.kind==='mort' || t.kind==='unk'; }
+function txMatch(t, d){
+ var c=view.chip, k=KIND[t.kind]||{};
+ if (c==='in' && k.grp!=='in') return false;
+ if (c==='exp' && t.kind!=='exp') return false;
+ if (c==='x' && k.grp!=='x') return false;
+ if (c==='need' && !txNeeds(t)) return false;
+ var q=view.q.trim().toLowerCase(); if (!q) return true;
+ var hay=[t.date,t.desc,unitName(d,t.unit),(propOf(d,t.prop)||{}).name,t.line?('line '+t.line+' '+(LINE[t.line]||{}).t):'',(KIND[t.kind]||{}).b,moneyPlain(t.amt)].join(' ').toLowerCase();
+ return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; });
+}
+function yearSel(d, id){ return '<label class="small">Tax year <select id="'+id+'" data-year="1">'+yearsOf(d).map(function(y){ return '<option'+(String(d.year)===y?' selected':'')+'>'+y+'</option>'; }).join('')+'</select></label>'; }
+function propSel(d, id, v){ if (d.props.length<2) return ''; return '<label class="small">Property <select id="'+id+'"><option value="all">All properties</option>'+d.props.map(function(p){ return '<option value="'+p.id+'"'+(v===p.id?' selected':'')+'>'+esc(p.name)+'</option>'; }).join('')+'</select></label>'; }
+function renderLedger(){
+ var d=D(), y=d.year, h='';
+ var all=d.tx.filter(function(t){ return inYear(t.date,y) && (view.lprop==='all'||t.prop===view.lprop); }).sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1); });
+ var shown=all.filter(function(t){ return txMatch(t,d); });
+ var cnt={all:all.length,in:0,exp:0,x:0,need:0}; all.forEach(function(t){ var g=(KIND[t.kind]||{}).grp; if (g==='in') cnt['in']++; if (t.kind==='exp') cnt.exp++; if (g==='x') cnt.x++; if (txNeeds(t)) cnt.need++; });
+ h+='<div class="toolbar"><div><p class="kick">Rent &amp; expenses</p><h2 style="margin:0">Ledger '+y+'</h2></div><button type="button" class="btn" data-act="addtx">+ Add entry</button></div>';
+ h+='<div class="toolbar">'+yearSel(d,'llLedYear')+propSel(d,'llLedProp',view.lprop)+'</div>';
+ h+='<div class="searchrow"><label class="sr" for="llLedSearch">Search the ledger</label><input type="search" id="llLedSearch" value="'+esc(view.q)+'" placeholder="Search entries" autocomplete="off"></div><p class="hint">Try a tenant, a vendor, a month like 2026-05, or a Schedule E line like repairs.</p>';
+ var chip=function(k,l){ return '<button type="button" data-chip="'+k+'" aria-pressed="'+(view.chip===k)+'">'+l+' '+cnt[k]+'</button>'; };
+ h+='<div class="chips" role="group" aria-label="Filter entries">'+chip('all','All')+chip('in','Rent in (L3)')+chip('exp','Expenses')+chip('x','Not on Sch E')+chip('need','Needs a line')+'</div>';
+ h+='<p class="count" role="status">Showing '+shown.length+' of '+all.length+'</p>';
+ if (!all.length) h+='<div class="empty"><p>No entries for '+y+' yet. Log rent from the Units tab, add an expense here, or use Import CSV on Home with your bank or card export.</p></div>';
+ else { h+='<div class="ledger">';
+  shown.forEach(function(t){ var k=KIND[t.kind]||{}, inc=k.grp==='in', ex=k.grp==='x'||k.grp==='need'||(t.kind==='exp'&&txNeeds(t));
+   var big = t.kind==='exp' && t.line==='14' && t.amt>=250000;
+   h+='<button type="button" class="tx" data-tx="'+t.id+'"><span class="dt">'+fmtDate(t.date)+'</span><span class="d">'+esc(t.desc||'(no description)')+'</span><span class="m"><span class="mdt">'+fmtShort(t.date)+'</span>'+(t.unit?'<span class="up">'+esc(unitName(d,t.unit))+'</span>':'')+txBadge(t)+(big?'<span class="ln need">Ask your CPA: repair or improvement?</span>':'')+'</span><span class="a '+(inc?'in':(ex?'ex':''))+'">'+(inc?'+':'')+money(t.amt)+'</span></button>'; });
+  if (!shown.length) h+='<p class="small" style="padding:12px">Nothing matches. Clear the search or pick All.</p>';
+  h+='</div>'; }
+ /* mileage */
+ var R=rollup(d,y,view.lprop==='all'?null:view.lprop);
+ h+='<details class="drawer panel" id="llMiles" style="margin-top:14px"'+(view.milesOpen?' open':'')+'><summary>Line 6 mileage log · '+(R.m10/10).toFixed(1)+' mi · '+money(R.l6miles)+'</summary>';
+ h+='<p class="small">IRS standard mileage rate for rental activities in 2026: 72.5¢ a mile Jan 1–Jun 30, and 76¢ a mile Jul 1–Dec 31 (2026 Schedule E instructions). Parking and tolls go in as a Line 6 expense. If you deduct actual car costs instead, skip this log and ask your CPA.</p>';
+ if (R.noRate) h+='<p class="prompt">'+plural(R.noRate,'trip')+' in '+y+' has no built-in IRS rate. Add the rate for that year in the trip sheet.</p>';
+ R.trips.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(t){ var r=rateFor(t.date,d); h+='<button type="button" class="tx" data-trip="'+t.id+'"><span class="dt">'+fmtDate(t.date)+'</span><span class="d">'+esc(t.purpose)+'</span><span class="m"><span class="mdt">'+fmtShort(t.date)+'</span>'+(t.unit?'<span class="up">'+esc(unitName(d,t.unit))+'</span>':'')+'<span class="ln">'+(t.m10/10).toFixed(1)+' mi @ '+(r?r.lab:'no rate')+'</span></span><span class="a">'+money(tripCents(t,d))+'</span></button>'; });
+ h+='<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-act="addtrip">+ Add a trip</button></div></details>';
+ $('#v-ledger').innerHTML=h;
+}
+/* ======================= tax E ======================= */
+function renderTax(){
+ var d=D(), y=d.year, pid=view.tprop==='all'?null:view.tprop, R=rollup(d,y,pid), L=R.L, h='';
+ var single = pid || (d.props.length===1 ? d.props[0].id : null);
+ h+='<div class="toolbar"><div><p class="kick">IRS Schedule E (Form 1040) · Part I</p><h2 style="margin:0">Rental summary '+y+'</h2></div></div>';
+ h+='<div class="toolbar">'+yearSel(d,'llTaxYear')+propSel(d,'llTaxProp',view.tprop)+'</div>';
+ if (!d.props.length){ h+='<div class="empty"><p>Add a property and unit first (Units tab), then log rent and expenses. Every entry lands on its line here.</p></div>'; $('#v-tax').innerHTML=h; return; }
+ h+='<div class="kpis"><div class="kpi"><p class="kick">Line 3 rents received</p><b>'+money(L['3'])+'</b><span>rent, late fees, deposits kept</span></div><div class="kpi"><p class="kick">Line 20 total expenses</p><b>'+money(L['20'])+'</b><span>lines 5 through 19</span></div><div class="kpi"><p class="kick">Line 21 net</p><b>'+money(L['21'])+'</b><span>'+(L['18']?'after Line 18':'before depreciation')+'</span></div></div>';
+ h+='<table class="se"><thead><tr><th>Line</th><th>'+(pid?esc(propOf(d,pid).name):(d.props.length>1?'All properties':esc(d.props[0].name)))+'</th><th style="text-align:right">'+y+'</th></tr></thead><tbody>';
+ var row=function(n,t,v,sub,cls){ return '<tr class="'+(cls||'')+(v===0&&!cls?' zero':'')+'"><td class="n">'+n+'</td><td>'+t+(sub?'<span class="sub">'+sub+'</span>':'')+'</td><td class="v">'+v+'</td></tr>'; };
+ h+=row('3','Rents received',money(L['3']),R.inc.fee||R.inc.kept||R.inc.inc?('Rent '+money(R.inc.rent)+(R.inc.fee?' · late fees '+money(R.inc.fee):'')+(R.inc.kept?' · deposits kept '+money(R.inc.kept):'')+(R.inc.inc?' · other '+money(R.inc.inc):'')):'');
+ LINES.forEach(function(l){
+  var v=L[l.k], sub='';
+  if (l.k==='6' && (R.l6miles||R.l6cash)) sub=(R.m10/10).toFixed(1)+' mi = '+money(R.l6miles)+(R.l6cash?' · parking, tolls, travel '+money(R.l6cash):'');
+  if (l.k==='18'){
+   if (single){ var cv=l18Of(d,single,y); h+='<tr class="'+(cv?'':'zero')+'"><td class="n">18</td><td>'+l.t+'<span class="sub">Optional. Enter the yearly figure from your CPA or Form 4562. This app does not calculate depreciation.</span></td><td class="v"><label class="sr" for="llL18">Line 18 amount</label><input id="llL18" inputmode="decimal" value="'+(cv?moneyPlain(cv):'')+'" placeholder="0.00"'+(isSample()?' readonly':'')+'></td></tr>'; return; }
+   sub='Pick one property above to enter its figure.';
+  }
+  if (l.k==='19'){ var ks=Object.keys(R.l19); if (ks.length) sub=ks.map(function(k){ return esc(k)+' '+money(R.l19[k]); }).join(' · '); }
+  if (l.k==='13a') sub='New for 2026. Business-use part of vehicle loan interest.';
+  h+=row(l.k,l.t,money(v),sub);
+ });
+ h+=row('20','Total expenses',money(L['20']),'Add lines 5 through 19','tot');
+ h+=row('21','Lines 3 minus 20',money(L['21']),L['21']<0?'A loss. See the IRS instructions on Form 6198 and passive loss limits, and ask your CPA.':'','net');
+ h+='</tbody></table>';
+ h+='<div class="recon"><p class="kick">Kept off Schedule E (so your bank balance still makes sense)</p>'+
+  '<div class="r"><span>Mortgage principal paid</span><b>'+money(R.x.prin)+'</b></div>'+
+  '<div class="r"><span>Security deposits held (not income while you plan to return them)</span><b>'+money(R.held)+'</b></div>'+
+  (R.x.ret?'<div class="r"><span>Deposits returned to tenants</span><b>'+money(R.x.ret)+'</b></div>':'')+
+  '<div class="r"><span>Mortgage payments still to split</span><b>'+(R.x.mortN?plural(R.x.mortN,'payment')+' · '+money(R.x.mort):'none')+'</b></div>'+
+  '<div class="r"><span>Entries still needing a line</span><b>'+(R.x.needN+R.x.unkN?plural(R.x.needN+R.x.unkN,'entry','entries'):'none')+'</b></div>'+
+  '<div class="r"><span>Repairs of $2,500 or more to check with your CPA</span><b>'+(R.big.length||'none')+'</b></div></div>';
+ if (R.x.mortN||R.x.needN||R.x.unkN) h+='<p class="prompt">Entries that still need a line or a split are not counted above. Open the Ledger and tap “Needs a line”.</p>';
+ h+='<div class="panel"><h3>Print and export</h3><p class="small">For your CPA or your own files. Printing opens your browser’s print window; choose “Save as PDF” to keep a copy.</p><div class="row"><button type="button" class="btn pri" data-print="cpa">Print CPA summary</button><button type="button" class="btn" data-print="roll">Print rent roll</button><button type="button" class="btn" data-print="blank">Print blank logs</button><button type="button" class="btn" data-act="csvse">Export Schedule E CSV</button><button type="button" class="btn" data-act="csvled">Export ledger CSV</button></div></div>';
+ h+='<p class="checked">Lines match the IRS 2026 Schedule E (Form 1040), Part I, checked Dec 5, 2026 against the form and its instructions dated Nov 19, 2026. Organizer only — confirm with your CPA and the current IRS instructions before filing.</p>';
+ $('#v-tax').innerHTML=h;
+}
+/* ======================= help ======================= */
+var IRS_I='https://www.irs.gov/instructions/i1040se', IRS_F='https://www.irs.gov/pub/irs-pdf/f1040se.pdf', IRS_527='https://www.irs.gov/publications/p527';
+var FAQ = [
+ ['Getting started in three steps','<p>1. On the Units tab, add each unit once: tenant, monthly rent, due day, lease dates and the deposit you hold.</p><p>2. Open “Your deadline rules” on the Units tab and enter your grace period, follow-up check days, lease-end warning window and deposit-return window. Take these from your lease and your state’s rules.</p><p>3. Log rent with “Log payment”, and add expenses on the Ledger (or import your bank CSV). Home then shows what needs you, and Tax E fills itself in.</p>'],
+ ['How the deadline dates are worked out','<p>Everything is plain calendar math on the numbers you enter:</p><p><b>Grace ends</b> = due date + your grace days. Rent still short after that is shown as late.</p><p><b>Check dates</b> = due date + each of your three check days. They are reminders for your own follow-up. Log what you did with “Log a contact”.</p><p><b>Lease-end warning</b> starts your chosen number of days before the lease end date.</p><p><b>Deposit return-by</b> = move-out date + your deposit window days.</p><p>Day counts for grace periods, notices, late fees and deposit returns are set by state and local law and by your lease. This app does not know or state them. Check your state’s rule and enter it yourself.</p>'],
+ ['Import a bank or card CSV','<p>Most US banks and card issuers have a “Download” or “Export” button on the account activity page. Pick CSV (sometimes called “Comma delimited” or “Spreadsheet”).</p><p>Then tap Import CSV on Home, choose “Bank or card CSV”, and pick the file. The app finds the header row (it skips summary lines at the top that some banks add), and suggests the date, description and amount columns. Change any of them if needed.</p><p>If your file has separate Debit and Credit columns, pick both. If charges show as positive numbers (common on card exports), choose “Charges are positive”.</p><p>Each row gets a suggested type and Schedule E line from words in its description, for example rent, insurance, property tax, water, plumbing or repair. Untick rows that are personal. Rows already in your ledger (same date, amount and description) are skipped.</p>'],
+ ['Import a tenants and units list','<p>Coming from a spreadsheet or a property-management site? Save or export your rent roll as CSV. Tap Import CSV on Home and choose “Tenants & units CSV”.</p><p>Match the columns: property, unit, tenant, monthly rent, due day, lease start, lease end, deposit held and move-out date. Only unit and rent are required. A blank template is in the import sheet and in your download’s bonus folder.</p>'],
+ ['Mortgage payments: interest vs principal','<p>Only the interest part of a mortgage payment goes on Line 12. Principal is paying down the loan, not an expense (IRS Pub. 527 says you can’t simply deduct your mortgage or principal payments).</p><p>Use “Mortgage payment (split)” in Add entry: enter the payment and the interest from your lender’s statement, and the app files the interest on Line 12 and keeps the principal off Schedule E. Imported mortgage payments are marked “Split needed” until you do this.</p>'],
+ ['Security deposits','<p>IRS Pub. 527: don’t include a security deposit in income when you receive it if you plan to return it at the end of the lease. If you keep part or all of it because the tenant didn’t live up to the lease, include the amount you keep in income for that year. A “deposit” that will be used as the final month’s rent is advance rent and is income when you receive it.</p><p>The app tracks deposits as held, not as rent. When you mark a deposit settled, any amount you keep goes to Line 3.</p>'],
+ ['Repair or improvement?','<p>2026 Schedule E instructions: repairs keep the property in ordinarily efficient operating condition (examples: fixing a broken lock, painting a room). Improvements better or restore the property or adapt it to a new use (examples: adding substantial insulation, replacing an entire HVAC system) and are depreciated, not deducted on Line 14.</p><p>The app flags any single repair of $2,500 or more so you remember to ask your CPA which it is.</p>'],
+ ['Line 18 depreciation','<p>Depreciation depends on your basis, the land and building split, the date the property was placed in service and the method, and is figured on Form 4562. This app does not calculate it. If your CPA or last year’s return gives you the yearly figure, enter it on the Tax E tab and Lines 20 and 21 update.</p>'],
+ ['Mileage for rental trips','<p>2026 Schedule E instructions, What’s New: the standard mileage rate for miles driven in connection with your rental activities is 72.5¢ a mile from January 1 to June 30, 2026, and 76¢ a mile from July 1 to December 31, 2026. The app uses the rate for each trip’s date. Parking fees and tolls are added on Line 6 separately.</p><p>The instructions set conditions for using the standard rate (for example, you used it in the vehicle’s first year). Ask your CPA if you are unsure.</p>'],
+ ['Questions A and B: Forms 1099','<p>Schedule E asks whether you made payments in 2026 that require Forms 1099. The 2026 instructions note the information-reporting threshold rose from $600 to $2,000 for certain payments made on or after January 1, 2026 (see Pub. 1099). The app does not decide this for you; filter the Ledger by vendor to see what you paid each one.</p>'],
+ ['Line 1b and line 2: property type and days','<p>On each property you can record its type code (for example 1 single family, 2 multi-family) and the fair rental days and personal use days for the year. These print on the CPA summary. If you or family used the property yourselves, see the Line 2 rules in the instructions.</p>'],
+ ['Schedule E lines this app uses','<p>Line 3 rents received · 5 advertising · 6 auto and travel · 7 cleaning and maintenance · 8 commissions · 9 insurance · 10 legal and other professional fees · 11 management fees · 12 mortgage interest paid to banks · 13a vehicle loan interest (new for 2026) · 13b other interest · 14 repairs · 15 supplies · 16 taxes · 17 utilities · 18 depreciation (your figure) · 19 other (listed) · 20 total expenses · 21 net. Line 4 (royalties) and lines 22 onward are outside this app.</p>'],
+ ['Several properties','<p>Add each property when you add its first unit. Schedule E has three property columns (A, B, C) per page; the CPA summary prints three properties per page and continues on a second page when you have more.</p>'],
+ ['Is my data private?','<p>Yes. Everything stays in this browser on this device. There is no account and nothing is uploaded. Save a backup file now and then (below), because clearing your browser data also clears the app.</p>']
+];
+function renderHelp(){
+ var d=D(), q=view.hq.trim().toLowerCase(), h='';
+ h+='<p class="kick">Help</p><h2>Help, CSV guides &amp; legal scope</h2>';
+ h+='<div class="searchrow"><label class="sr" for="llHelpSearch">Search help</label><input type="search" id="llHelpSearch" value="'+esc(view.hq)+'" placeholder="Search help" autocomplete="off"></div><p class="hint">Try mortgage principal, security deposit, grace period, bank CSV or mileage.</p>';
+ var shown=FAQ.filter(function(f){ return !q || (f[0]+' '+f[1]).toLowerCase().replace(/<[^>]+>/g,' ').indexOf(q)>=0; });
+ h+='<div class="panel">'+(shown.length?shown.map(function(f,i){ return '<details class="faq"'+(q&&i<2?' open':'')+'><summary>'+f[0]+'</summary><div>'+f[1]+'</div></details>'; }).join(''):'<p class="small">No help topic matches. Try fewer words.</p>')+'</div>';
+ h+='<div class="dnd" id="llDnd"><h3>What this product does not do</h3><ul>'+
+  '<li>It does not give state or local landlord-tenant rules, notice periods or late-fee limits, and it does not write notices, demand letters or leases. Every day count is yours to enter.</li>'+
+  '<li>It does not calculate depreciation (Form 4562) or prepare or file your tax return.</li>'+
+  '<li>It does not connect to your bank, screen tenants or collect rent online. It is a private file on your device.</li>'+
+  '<li>It is not legal, tax or accounting advice. Check your state’s rules with an attorney or your local housing authority, and confirm Schedule E with your CPA.</li></ul></div>';
+ h+='<div class="panel" id="llBackup"><h3>Privacy &amp; backup</h3><p class="small">Your rent roll and ledger are saved only in this browser on this device. Save a backup file to keep a copy or to move to another device.</p><div class="row"><button type="button" class="btn" data-act="backup">Save backup file</button><button type="button" class="btn" data-act="restore">Restore from backup</button><button type="button" class="btn danger" data-act="erase">Delete my data</button></div></div>';
+ h+='<div class="panel"><h3>Sources</h3><p class="cite">IRS, 2026 Schedule E (Form 1040), Part I, form created 5/6/26: <a href="'+IRS_F+'" rel="noopener">irs.gov/pub/irs-pdf/f1040se.pdf</a><br>IRS, 2026 Instructions for Schedule E (Form 1040), dated Nov 19, 2026: <a href="'+IRS_I+'" rel="noopener">irs.gov/instructions/i1040se</a><br>IRS Publication 527, Residential Rental Property (for 2025 returns, the latest posted): <a href="'+IRS_527+'" rel="noopener">irs.gov/publications/p527</a><br>Lines and rates checked Dec 5, 2026.</p></div>';
+ h+='<div class="panel"><h3>About this app</h3><p class="small">Landlord Rent &amp; Schedule E System, made by FiledAwayCo. Questions or a problem? Write to filedawayco@gmail.com or message us through the shop where you bought it.</p><p class="small" id="llAiNote"><b>How this was made:</b> FiledAwayCo built this app with the help of AI tools for code, layout and draft wording. The sample duplex, its tenants and its figures are made up.</p></div>';
+ $('#v-help').innerHTML=h;
+}
+/* ======================= print ======================= */
+function pgHead(title, sub){ return '<div class="ph"><div><h1>'+title+'</h1><small>'+sub+'</small></div><small>FiledAwayCo · Landlord Rent &amp; Schedule E</small></div>'; }
+var PFOOT='<p class="foot">Organizer only — verify against your receipts and the current IRS instructions with your CPA. Not legal, tax or accounting advice. IRS Schedule E 2026 lines checked Dec 5, 2026.</p>';
+function printCPA(d){
+ var y=d.year, props=d.props, h='';
+ for (var c=0;c<Math.max(1,Math.ceil(props.length/3));c++){
+  var grp=props.slice(c*3,c*3+3), Rs=grp.map(function(p){ return rollup(d,y,p.id); }), RT=rollup(d,y);
+  h+='<section class="pg">'+pgHead('Schedule E summary · '+y, (d.owner?esc(d.owner)+' · ':'')+'Part I, rental real estate · page '+(c+1))+'<table><thead><tr><th>Line</th><th>Item</th>'+grp.map(function(p,i){ return '<th style="text-align:right">'+'ABC'[i]+': '+esc(p.name)+'</th>'; }).join('')+(props.length>1&&c===0?'<th style="text-align:right">All</th>':'')+'</tr></thead><tbody>';
+  var tr=function(n,t,k,cls){ return '<tr class="'+(cls||'')+'"><td>'+n+'</td><td>'+t+'</td>'+Rs.map(function(R){ return '<td class="v">'+money(R.L[k])+'</td>'; }).join('')+(props.length>1&&c===0?'<td class="v">'+money(RT.L[k])+'</td>':'')+'</tr>'; };
+  h+='<tr><td>1a</td><td>Address</td>'+grp.map(function(p){ return '<td>'+esc(p.addr||'')+'</td>'; }).join('')+(props.length>1&&c===0?'<td></td>':'')+'</tr>';
+  h+='<tr><td>1b · 2</td><td>Type · fair rental / personal days</td>'+grp.map(function(p){ return '<td>'+(p.type||'—')+' · '+(p.fair||'—')+' / '+(p.personal||'—')+'</td>'; }).join('')+(props.length>1&&c===0?'<td></td>':'')+'</tr>';
+  h+=tr('3','Rents received','3');
+  LINES.forEach(function(l){ h+=tr(l.k,l.t,l.k); });
+  h+=tr('20','Total expenses (lines 5–19)','20','tot')+tr('21','Line 3 minus line 20','21','tot')+'</tbody></table>';
+  grp.forEach(function(p,i){ var R=Rs[i], ks=Object.keys(R.l19);
+   h+='<h2>'+'ABC'[i]+': '+esc(p.name)+' — details</h2><p class="note">Line 19 list: '+(ks.length?ks.map(function(k){ return esc(k)+' '+money(R.l19[k]); }).join('; '):'none')+'. Line 6: '+(R.m10/10).toFixed(1)+' miles = '+money(R.l6miles)+(R.l6cash?'; parking, tolls, travel '+money(R.l6cash):'')+'. Late fees in line 3: '+money(R.inc.fee)+'. Deposits kept in line 3: '+money(R.inc.kept)+'.</p><p class="note">Kept off Schedule E: mortgage principal '+money(R.x.prin)+'; security deposits held '+money(R.held)+(R.x.mortN?'; '+R.x.mortN+' mortgage payments not yet split ('+money(R.x.mort)+')':'')+(R.x.needN+R.x.unkN?'; '+(R.x.needN+R.x.unkN)+' entries still need a line':'')+'. Repairs of $2,500+ to review: '+(R.big.length?R.big.map(function(t){ return fmtShort(t.date)+' '+esc(t.desc)+' '+money(t.amt); }).join('; '):'none')+'.</p>'; });
+  h+=PFOOT+'</section>';
+ }
+ /* detail page: expenses by line */
+ var ex=d.tx.filter(function(t){ return inYear(t.date,y) && t.kind==='exp' && t.line; }).sort(function(a,b){ return (parseFloat(a.line)-parseFloat(b.line))||(a.date<b.date?-1:1); });
+ h+='<section class="pg">'+pgHead('Expense detail · '+y,'Every expense entry by Schedule E line')+'<table><thead><tr><th>Line</th><th>Date</th><th>Property · unit</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+
+  ex.map(function(t){ return '<tr><td>'+t.line+'</td><td>'+fmtShort(t.date)+'</td><td>'+esc((propOf(d,t.prop)||{}).name||'')+(t.unit?' · '+esc(unitName(d,t.unit)):'')+'</td><td>'+esc(t.desc)+'</td><td class="v">'+money(t.amt)+'</td></tr>'; }).join('')+
+  '</tbody></table>'+(d.trips.filter(function(t){ return inYear(t.date,y); }).length?'<h2>Line 6 mileage log</h2><table><thead><tr><th>Date</th><th>Purpose</th><th style="text-align:right">Miles</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+d.trips.filter(function(t){ return inYear(t.date,y); }).map(function(t){ var r=rateFor(t.date,d); return '<tr><td>'+fmtShort(t.date)+'</td><td>'+esc(t.purpose)+'</td><td class="v">'+(t.m10/10).toFixed(1)+'</td><td class="v">'+(r?r.lab:'—')+'</td><td class="v">'+money(tripCents(t,d))+'</td></tr>'; }).join('')+'</tbody></table>':'')+PFOOT+'</section>';
+ return h;
+}
+function printRoll(d){
+ var y=d.year, ms=[]; for (var i=1;i<=12;i++) ms.push(y+'-'+String(i).padStart(2,'0'));
+ var h='<section class="pg">'+pgHead('Rent roll · '+y,'Rent received per unit and month (as logged)')+'<table><thead><tr><th>Unit · tenant</th>'+ms.map(function(m){ return '<th style="text-align:right">'+MON[+m.slice(5)-1]+'</th>'; }).join('')+'<th style="text-align:right">Total</th></tr></thead><tbody>';
+ d.units.forEach(function(u){ var tot=0; h+='<tr><td>'+esc(u.label)+(u.tenant?'<br>'+esc(u.tenant):'')+'</td>'+ms.map(function(m){ var p=paidFor(d,u,m); tot+=p; return '<td class="v">'+(p?moneyPlain(p):'')+'</td>'; }).join('')+'<td class="v">'+moneyPlain(tot)+'</td></tr>'; });
+ h+='</tbody></table><h2>Leases and deposits</h2><table><thead><tr><th>Unit</th><th>Rent</th><th>Due day</th><th>Lease</th><th>Move-out</th><th>Deposit held</th></tr></thead><tbody>'+d.units.map(function(u){ return '<tr><td>'+esc(u.label)+'</td><td class="v">'+money(u.rent)+'</td><td>'+(u.due||1)+'</td><td>'+(u.start?fmtDate(u.start):'')+' – '+(u.end?fmtDate(u.end):'')+'</td><td>'+(u.moveOut?fmtDate(u.moveOut):'')+'</td><td class="v">'+money(u.settled?0:u.deposit)+'</td></tr>'; }).join('')+'</tbody></table>'+PFOOT+'</section>';
+ return h;
+}
+function blankRows(n,cols){ var k=cols.length, cells='', r=''; for (var j=0;j<k;j++) cells+='<td></td>'; for (var i=0;i<n;i++) r+='<tr class="blank">'+cells+'</tr>'; return r; }
+function printBlank(){
+ var mm=MON.map(function(m){ return '<th>'+m+'</th>'; }).join('');
+ var h='<section class="pg">'+pgHead('Rent roll','Write the amount received each month · year: ________')+'<table><thead><tr><th style="width:1.6in">Unit · tenant · rent</th>'+mm+'</tr></thead><tbody>'+blankRows(18,new Array(13))+'</tbody></table><p class="note">Grace period ____ days · check days ____ / ____ / ____ · lease warning ____ days · deposit window ____ days. Take these from your lease and your state’s rules.</p>'+PFOOT+'</section>';
+ h+='<section class="pg">'+pgHead('Expense log','Write the Schedule E line for each receipt · year: ________')+'<table><thead><tr><th style="width:.8in">Date</th><th style="width:1.2in">Property · unit</th><th>Paid to · what for</th><th style="width:.6in">Line</th><th style="width:1in">Amount</th></tr></thead><tbody>'+blankRows(24,new Array(5))+'</tbody></table><p class="note">Lines: 5 advertising · 6 auto and travel · 7 cleaning and maintenance · 8 commissions · 9 insurance · 10 legal and professional · 11 management · 12 mortgage interest · 13a vehicle loan interest · 13b other interest · 14 repairs · 15 supplies · 16 taxes · 17 utilities · 19 other.</p>'+PFOOT+'</section>';
+ h+='<section class="pg">'+pgHead('Mileage log · Line 6','2026 IRS rate: 72.5¢ a mile Jan 1–Jun 30 · 76¢ a mile Jul 1–Dec 31')+'<table><thead><tr><th style="width:.8in">Date</th><th style="width:1.3in">Property · unit</th><th>Purpose of the trip</th><th style="width:.8in">Miles</th><th style="width:.8in">Rate</th><th style="width:.9in">Amount</th></tr></thead><tbody>'+blankRows(26,new Array(6))+'</tbody></table>'+PFOOT+'</section>';
+ h+='<section class="pg">'+pgHead('Move-out &amp; deposit worksheet','One per unit')+'<table><tbody><tr class="blank"><td style="width:2.4in">Unit · tenant</td><td></td></tr><tr class="blank"><td>Move-out date</td><td></td></tr><tr class="blank"><td>Your deposit window (days) — check your state’s rule</td><td></td></tr><tr class="blank"><td>Return deposit or itemized statement by</td><td></td></tr><tr class="blank"><td>Deposit held</td><td></td></tr></tbody></table><h2>Deductions you document</h2><table><thead><tr><th>What</th><th>Evidence (photo, invoice)</th><th style="width:1in">Amount</th></tr></thead><tbody>'+blankRows(8,new Array(3))+'</tbody></table><table style="margin-top:8pt"><tbody><tr class="blank"><td style="width:2.4in">Refund to tenant</td><td></td></tr><tr class="blank"><td>Date sent · how</td><td></td></tr></tbody></table><p class="note">Any amount you keep is rental income for that year (IRS Pub. 527). Check your state’s deposit rules before you deduct anything.</p>'+PFOOT+'</section>';
+ return h;
+}
+function doPrint(mode){
+ var d=D(), h = mode==='cpa'?printCPA(d):(mode==='roll'?printRoll(d):printBlank());
+ $('#llPrint').innerHTML=h; setTimeout(function(){ window.print(); }, 60);
+}
+window.LL_PRINT = function(mode, blank){ var d=blank?empty():D(); $('#llPrint').innerHTML = mode==='cpa'?printCPA(d):(mode==='roll'?printRoll(d):printBlank()); return $$('#llPrint .pg').length; };
+/* ======================= CSV out ======================= */
+function csvCell(v){ v=String(v==null?'':v); if (/^[=+\-@\t\r]/.test(v)) v="'"+v; return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function download(name, text, type){ var b=new Blob([text],{type:type||'text/plain'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function csvSE(d){
+ var y=d.year, Rs=d.props.map(function(p){ return rollup(d,y,p.id); }), RT=rollup(d,y);
+ var rows=[['Line','Item'].concat(d.props.map(function(p){ return p.name; })).concat(['All properties'])];
+ var add=function(n,t,k){ rows.push([n,t].concat(Rs.map(function(R){ return moneyPlain(R.L[k]); })).concat([moneyPlain(RT.L[k])])); };
+ add('3','Rents received','3'); LINES.forEach(function(l){ add(l.k,l.t,l.k); }); add('20','Total expenses','20'); add('21','Net (line 3 minus line 20)','21');
+ return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n';
+}
+function csvLedger(d){
+ var rows=[['Date','Property','Unit','Type','Schedule E line','Description','Amount']];
+ d.tx.slice().sort(function(a,b){ return a.date<b.date?-1:1; }).forEach(function(t){ rows.push([t.date,(propOf(d,t.prop)||{}).name||'',unitName(d,t.unit),(KIND[t.kind]||{}).b||'Expense',t.kind==='exp'?t.line:(INC_KINDS[t.kind]?'3':''),t.desc,moneyPlain(t.amt)]); });
+ d.trips.forEach(function(t){ rows.push([t.date,(propOf(d,t.prop)||{}).name||'',unitName(d,t.unit),'Mileage '+(t.m10/10).toFixed(1)+' mi','6',t.purpose,moneyPlain(tripCents(t,d))]); });
+ return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n')+'\r\n';
+}
+/* ======================= sheets ======================= */
+var toastT=null;
+function toast(msg, undo){
+ var t=$('#llToast'); t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="llUndo">Undo</button>':''); t.hidden=false;
+ if (undo) $('#llUndo').onclick=function(){ undo(); t.hidden=true; toast('Undone.'); };
+ clearTimeout(toastT); toastT=setTimeout(function(){ t.hidden=true; }, undo?7000:3200);
+}
+function closeSheet(){ $('#llLayer').innerHTML=''; }
+function sheet(title, body, mount){
+ $('#llLayer').innerHTML='<div class="ov" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheet"><button type="button" class="x" data-close aria-label="Close">×</button><h2>'+esc(title)+'</h2>'+body+'</div></div>';
+ var ov=$('#llLayer .ov'); ov.addEventListener('pointerdown', function(e){ if (e.target===ov && e.isTrusted) closeSheet(); });
+ $('#llLayer [data-close]').onclick=closeSheet;
+ if (mount) mount($('#llLayer .sheet'));
+ var f=$('#llLayer input:not([type=hidden]):not([readonly]),#llLayer select'); if (f && innerWidth>700) try{ f.focus(); }catch(e){}
+}
+function ask(title, html, btns){
+ sheet(title, html+'<div class="row" style="margin-top:12px">'+btns.map(function(b,i){ return '<button type="button" class="btn'+(i===0?' pri':'')+'" data-ask="'+i+'">'+esc(b[0])+'</button>'; }).join('')+'</div>', function(s){
+  $$('[data-ask]',s).forEach(function(b){ b.onclick=function(){ var fn=btns[+b.getAttribute('data-ask')][1]; closeSheet(); if (fn) fn(); }; });
+ });
+}
+function boundary(fn){
+ if (!isSample()) { if (fn) fn(); return; }
+ ask('This is the sample duplex', '<p>The sample is read-only, so you can look around without changing anything. Your own units and entries are kept separately. Go to your data to add your own.</p>', [['Go to my data', function(){ st.mode='mine'; save(); go(cur); toast('This is your own data.'); }],['Keep looking',null]]);
+}
+function fld(lab, id, val, type, extra){ return '<label class="fld"><span>'+lab+'</span><input id="'+id+'" type="'+(type||'text')+'" value="'+esc(val==null?'':val)+'"'+(type==='number'?' inputmode="numeric"':'')+(extra||'')+'></label>'; }
+function mfld(lab,id,cents,extra){ return '<label class="fld"><span>'+lab+'</span><input id="'+id+'" inputmode="decimal" value="'+(cents?moneyPlain(cents):'')+'" placeholder="0.00"'+(extra||'')+'></label>'; }
+function v(id){ var e=$('#'+id); return e?String(e.value||'').trim():''; }
+function mv(id){ var p=parseMoney(v(id)); return p==null?null:Math.abs(p); }
+function sel(lab,id,opts,cur0){ return '<label class="fld"><span>'+lab+'</span><select id="'+id+'">'+opts.map(function(o){ return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur0)?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select></label>'; }
+function err(msg){ var e=$('#llErr'); if (e){ e.textContent=msg; e.hidden=false; } }
+var ERR='<p class="prompt" id="llErr" hidden></p>';
+function unitOpts(d, blankLab){ var o=blankLab?[['',blankLab]]:[]; d.units.forEach(function(u){ o.push([u.id, u.label+(u.tenant?' · '+u.tenant:'')+(d.props.length>1?' ('+((propOf(d,u.prop)||{}).name||'')+')':'')]); }); return o; }
+function propOpts(d){ return d.props.map(function(p){ return [p.id,p.name]; }); }
+function monthOpts(today){ var o=[], c=ymOf(today); for (var k=-12;k<=1;k++){ var m=ymAdd(c,k); o.push([m,fmtMonth(m)]); } return o.reverse(); }
+var TYPE_OPTS=[['','Not set'],['1','1 · Single family residence'],['2','2 · Multi-family residence'],['3','3 · Vacation/short-term rental'],['4','4 · Commercial'],['5','5 · Land'],['7','7 · Self-rental'],['8','8 · Other']];
+
+/* ---- unit ---- */
+function editUnit(id){
+ var d=st.user, u=id?unitOf(d,id):null, p=u?propOf(d,u.prop):(d.props[0]||null), today=TODAY();
+ var po=propOpts(d).concat([['__new','+ New property']]);
+ var b='<label class="fld"><span>Property</span><select id="eu_prop">'+po.map(function(o){ return '<option value="'+o[0]+'"'+((p&&o[0]===p.id)||(!p&&o[0]==='__new')?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select></label>'+
+  '<div id="eu_pbox"><div class="two">'+fld('Property name','eu_pname',p?p.name:'',null,' placeholder="e.g. Maple Street Duplex"')+fld('Property address','eu_paddr',p?p.addr:'',null,' placeholder="Street, city, state, ZIP"')+'</div><div class="three">'+sel('Schedule E type (1b)','eu_ptype',TYPE_OPTS,p?p.type:'')+fld('Fair rental days (2)','eu_pfair',p?p.fair:'','number')+fld('Personal use days (2)','eu_ppers',p?p.personal:'','number')+'</div></div>'+
+  '<div class="two">'+fld('Unit name','eu_label',u?u.label:'',null,' placeholder="e.g. Unit A, Apt 2B"')+fld('Unit address or note','eu_addr',u?u.addr:'',null,' placeholder="optional"')+'</div>'+
+  fld('Tenant (leave blank if vacant)','eu_tenant',u?u.tenant:'')+
+  '<div class="two">'+mfld('Monthly rent','eu_rent',u?u.rent:0)+fld('Rent due day (1–31)','eu_due',u?u.due:1,'number',' min="1" max="31"')+'</div>'+
+  '<div class="two">'+fld('Lease start','eu_start',u?u.start:'','date')+fld('Lease end','eu_end',u?u.end:'','date')+'</div>'+
+  '<div class="two">'+mfld('Security deposit held','eu_dep',u?u.deposit:0)+fld('Track rent from (month)','eu_since',u?u.since:ymOf(today),'month')+'</div>'+
+  fld('Scheduled or actual move-out date','eu_move',u?u.moveOut:'','date')+
+  '<label class="fld"><span>Note (optional)</span><textarea id="eu_note">'+esc(u?u.note:'')+'</textarea></label>'+ERR+
+  '<div class="row"><button type="button" class="btn pri" id="eu_save">'+(u?'Save unit':'Add unit')+'</button>'+(u?'<button type="button" class="btn danger" id="eu_del">Delete unit</button>':'')+'</div>';
+ sheet(u?'Edit '+u.label:'Add a unit', b, function(s){
+  var sync=function(){ var nv=$('#eu_prop').value; var pp=propOf(d,nv); $('#eu_pname').value=pp?pp.name:''; $('#eu_paddr').value=pp?pp.addr:''; $('#eu_ptype').value=pp?pp.type:''; $('#eu_pfair').value=pp?pp.fair:''; $('#eu_ppers').value=pp?pp.personal:''; };
+  $('#eu_prop').onchange=sync;
+  $('#eu_save').onclick=function(){
+   var label=v('eu_label'), rent=mv('eu_rent'), pname=v('eu_pname');
+   if (!pname) return err('Give the property a name.'); if (!label) return err('Give the unit a name, like Unit A.');
+   if (rent==null) return err('Enter the monthly rent as a number, like 1450.00.');
+   var due=Math.max(1,Math.min(31,parseInt(v('eu_due'),10)||1)), dep=mv('eu_dep')||0;
+   if (v('eu_start') && v('eu_end') && v('eu_end')<v('eu_start')) return err('The lease end is before the lease start.');
+   var before=clone(st.user), pid=$('#eu_prop').value, pp=propOf(d,pid);
+   if (!pp){ pp={id:uid('p'),name:'',addr:'',type:'',fair:'',personal:''}; d.props.push(pp); }
+   pp.name=pname; pp.addr=v('eu_paddr'); pp.type=v('eu_ptype'); pp.fair=v('eu_pfair'); pp.personal=v('eu_ppers');
+   var nu=u||{id:uid('u'),log:[],ded:[],settled:''};
+   Object.assign(nu,{prop:pp.id,label:label,addr:v('eu_addr'),tenant:v('eu_tenant'),rent:rent,due:due,start:v('eu_start'),end:v('eu_end'),deposit:dep,since:v('eu_since')||ymOf(today),moveOut:v('eu_move'),note:v('eu_note')});
+   if (!u) d.units.push(nu);
+   save(); closeSheet(); render(); toast(u?'Unit saved.':'Unit added.', function(){ st.user=before; save(); render(); });
+  };
+  if (u) $('#eu_del').onclick=function(){ var before=clone(st.user); d.units=d.units.filter(function(x){ return x.id!==u.id; }); d.tx.forEach(function(t){ if (t.unit===u.id) t.unit=''; }); d.trips.forEach(function(t){ if (t.unit===u.id) t.unit=''; }); save(); closeSheet(); render(); toast('Unit deleted. Its ledger entries stay on the property.', function(){ st.user=before; save(); render(); }); };
+ });
+}
+/* ---- payment ---- */
+function payUnit(id, ym){
+ var d=st.user, u=unitOf(d,id), today=TODAY(); if(!u) return;
+ ym = ym || ymOf(today); var r=rentStatus(d,u,ym,today), owe=Math.max(0,(u.rent||0)-paidFor(d,u,ym));
+ var b='<p class="small">'+esc(u.label)+(u.tenant?' · '+esc(u.tenant):'')+' · rent '+money(u.rent)+'</p>'+sel('Rent for month','pay_ym',monthOpts(today),ym)+
+  '<div class="two">'+mfld('Amount received','pay_amt',owe||u.rent)+fld('Date received','pay_date',today,'date')+'</div>'+
+  mfld('Late fee received (optional)','pay_fee',0)+'<p class="small muted">Less than the rent? Enter what you received. The unit shows as partial until the rest comes in.</p>'+ERR+
+  '<div class="row"><button type="button" class="btn pri" id="pay_save">Save payment</button></div>';
+ sheet('Log a rent payment', b, function(){
+  $('#pay_ym').onchange=function(){ var o=Math.max(0,(u.rent||0)-paidFor(d,u,$('#pay_ym').value)); $('#pay_amt').value=moneyPlain(o||u.rent); };
+  $('#pay_save').onclick=function(){
+   var a=mv('pay_amt'), fee=mv('pay_fee')||0, dt=v('pay_date'), m=$('#pay_ym').value;
+   if (!a && !fee) return err('Enter the amount you received.'); if (!isISO(dt)) return err('Pick the date you received it.');
+   var before=clone(st.user), mn=fmtMonS(m);
+   if (a) d.tx.push({id:uid('t'),date:dt,prop:u.prop,unit:u.id,kind:'rent',line:'',desc:'Rent — '+mn+(u.tenant?' ('+u.tenant+')':''),amt:a,ym:m});
+   if (fee) d.tx.push({id:uid('t'),date:dt,prop:u.prop,unit:u.id,kind:'fee',line:'',desc:'Late fee — '+mn+(u.tenant?' ('+u.tenant+')':''),amt:fee,ym:m});
+   if (dt.slice(0,4)!==String(d.year) && yearsOf(d).indexOf(dt.slice(0,4))<0) {}
+   save(); closeSheet(); render(); toast('Payment logged on Line 3.', function(){ st.user=before; save(); render(); });
+  };
+ });
+}
+function logContact(id, ym){
+ var d=st.user, u=unitOf(d,id), today=TODAY(); if(!u) return;
+ sheet('Log a contact', '<p class="small">'+esc(u.label)+(u.tenant?' · '+esc(u.tenant):'')+' · '+fmtMonth(ym)+' rent</p>'+fld('Date','lc_date',today,'date')+'<label class="fld"><span>What you did</span><textarea id="lc_note" placeholder="e.g. Text reminder sent; tenant replied"></textarea></label><p class="small muted">Your own record of what you did and when. Use the notice your lease and your state’s law require; this app writes no notices.</p>'+ERR+'<div class="row"><button type="button" class="btn pri" id="lc_save">Save to log</button></div>', function(){
+  $('#lc_save').onclick=function(){ var dt=v('lc_date'), n=v('lc_note'); if (!isISO(dt)) return err('Pick a date.'); if (!n) return err('Write a few words about what you did.'); var before=clone(st.user); u.log.push({ym:ym,date:dt,note:n}); save(); closeSheet(); render(); toast('Logged.', function(){ st.user=before; save(); render(); }); };
+ });
+}
+function setMoveOut(id){ var d=st.user,u=unitOf(d,id); if(!u) return; sheet('Set a move-out date','<p class="small">'+esc(u.label)+(u.tenant?' · '+esc(u.tenant):'')+'</p>'+fld('Move-out date','mo_date',u.moveOut||u.end||'','date')+'<p class="small muted">The deposit return-by date is this date plus your deposit window ('+d.rules.depDays+' days). Check your state’s rule.</p>'+ERR+'<div class="row"><button type="button" class="btn pri" id="mo_save">Save</button></div>', function(){ $('#mo_save').onclick=function(){ var dt=v('mo_date'); if(!isISO(dt)) return err('Pick a date.'); var before=clone(st.user); u.moveOut=dt; openDep[u.id]=true; save(); closeSheet(); render(); toast('Move-out set. Deposit date added to Home.', function(){ st.user=before; save(); render(); }); }; }); }
+function renewLease(id){ var d=st.user,u=unitOf(d,id); if(!u) return; sheet('Log a lease renewal','<p class="small">'+esc(u.label)+(u.tenant?' · '+esc(u.tenant):'')+' · current end '+(u.end?fmtDate(u.end):'not set')+'</p>'+fld('New lease end date','rn_end','','date')+mfld('New monthly rent (leave blank to keep '+money(u.rent)+')','rn_rent',0)+ERR+'<div class="row"><button type="button" class="btn pri" id="rn_save">Save renewal</button></div>', function(){ $('#rn_save').onclick=function(){ var e=v('rn_end'); if(!isISO(e)) return err('Pick the new end date.'); var before=clone(st.user); u.end=e; var r=mv('rn_rent'); if (r) u.rent=r; u.moveOut=''; save(); closeSheet(); render(); toast('Renewal logged.', function(){ st.user=before; save(); render(); }); }; }); }
+function addDed(id){ var d=st.user,u=unitOf(d,id); if(!u) return; sheet('Add a deposit deduction','<p class="small">Only amounts your lease and your state’s law allow, with your own evidence (photos, invoices).</p>'+fld('What for','dd_desc','',null,' placeholder="e.g. Unpaid utility bill"')+mfld('Amount','dd_amt',0)+ERR+'<div class="row"><button type="button" class="btn pri" id="dd_save">Add</button></div>', function(){ $('#dd_save').onclick=function(){ var a=mv('dd_amt'), s=v('dd_desc'); if(!s) return err('Say what the deduction is for.'); if(!a) return err('Enter the amount.'); var before=clone(st.user); u.ded.push({desc:s,amt:a}); openDep[u.id]=true; save(); closeSheet(); render(); toast('Deduction added.', function(){ st.user=before; save(); render(); }); }; }); }
+function settleDep(id){
+ var d=st.user,u=unitOf(d,id); if(!u) return; var kept=Math.min(u.deposit||0, sum(u.ded||[],function(x){ return x.amt; })), refund=Math.max(0,(u.deposit||0)-kept);
+ sheet('Mark deposit settled','<div class="calc"><div class="r"><span>Deposit held</span><b>'+money(u.deposit)+'</b></div><div class="r"><span>Kept (your deductions)</span><b>'+money(kept)+'</b></div><div class="r tot"><span>Refund to tenant</span><b>'+money(refund)+'</b></div></div>'+fld('Date you sent the refund or statement','sd_date',TODAY(),'date')+'<p class="small muted">The refund is logged as returned (not on Schedule E). Any amount kept goes to Line 3 as income, per IRS Pub. 527.</p>'+ERR+'<div class="row"><button type="button" class="btn pri" id="sd_save">Mark settled</button></div>', function(){
+  $('#sd_save').onclick=function(){ var dt=v('sd_date'); if(!isISO(dt)) return err('Pick a date.'); var before=clone(st.user);
+   if (refund) d.tx.push({id:uid('t'),date:dt,prop:u.prop,unit:u.id,kind:'ret',line:'',desc:'Deposit returned'+(u.tenant?' — '+u.tenant:''),amt:refund});
+   if (kept) d.tx.push({id:uid('t'),date:dt,prop:u.prop,unit:u.id,kind:'kept',line:'',desc:'Deposit kept — '+(u.ded||[]).map(function(x){ return x.desc; }).join(', '),amt:kept});
+   u.settled=dt; save(); closeSheet(); render(); toast('Deposit settled.', function(){ st.user=before; save(); render(); }); };
+ });
+}
+/* ---- ledger entry ---- */
+var TXK=[['exp','Expense'],['rent','Rent or fee'],['mortgage','Mortgage (split)'],['other','Deposit / other']];
+function editTx(id){
+ var d=st.user, t=id?d.tx.filter(function(x){ return x.id===id; })[0]:null, today=TODAY();
+ if (!d.props.length) { ask('Add a property first','<p>Entries belong to a property. Add your first unit (and its property) on the Units tab.</p>',[['Add a unit',function(){ editUnit(null); }],['Not now',null]]); return; }
+ var mode = !t ? 'exp' : (t.kind==='exp'?'exp':(t.kind==='rent'||t.kind==='fee'||t.kind==='inc'?'rent':(t.kind==='mort'?'mortgage':'other')));
+ if (t && t.kind==='unk') mode='other';
+ var draw=function(){
+  var b='<div class="seg k4" role="group" aria-label="Entry type">'+TXK.map(function(k){ return '<button type="button" data-k="'+k[0]+'" aria-pressed="'+(mode===k[0])+'">'+k[1]+'</button>'; }).join('')+'</div>';
+  if (t && t.kind==='unk') b+='<p class="prompt">Imported money in: '+esc(t.desc)+' '+money(t.amt)+'. Tell the app what it is.</p>';
+  if (t && t.kind==='mort') b+='<p class="prompt">Imported mortgage payment. Enter the interest part from your lender’s statement; the rest is principal and stays off Schedule E.</p>';
+  var dt=t?t.date:today, amt=t?t.amt:0, pr=t?t.prop:(d.props[0].id), un=t?t.unit:'';
+  b+='<div class="two">'+fld('Date','tx_date',dt,'date')+sel('Property','tx_prop',propOpts(d),pr)+'</div>';
+  if (mode==='exp'){
+   b+=sel('Schedule E line','tx_line',[['','Choose a line…']].concat(EXP_LINES.map(function(l){ return [l.k,'Line '+l.k+' · '+l.t]; })),t&&t.kind==='exp'?t.line:'')+sel('Unit (optional)','tx_unit',unitOpts(d,'Whole property'),un)+fld('Paid to / what for','tx_desc',t?t.desc:'',null,' placeholder="e.g. Plumber — kitchen leak"')+mfld('Amount','tx_amt',amt);
+  } else if (mode==='rent'){
+   b+=sel('Type','tx_rk',[['rent','Rent (Line 3)'],['fee','Late fee (Line 3)'],['inc','Other rental income (Line 3)']],t&&(t.kind==='fee'||t.kind==='inc')?t.kind:'rent')+sel('Unit','tx_unit',unitOpts(d,'No unit'),un)+sel('Rent for month','tx_ym',monthOpts(today),t&&t.ym?t.ym:ymOf(dt))+mfld('Amount received','tx_amt',amt)+fld('Description (optional)','tx_desc',t?t.desc:'');
+  } else if (mode==='mortgage'){
+   var tot = t ? (t.kind==='mort'?t.amt:t.amt) : 0;
+   b+=mfld('Total payment (interest + principal; leave escrow out)','tx_tot',tot)+mfld('Interest part (from your lender’s statement)','tx_int',0)+'<p class="small muted">Interest goes to Line 12. Principal is recorded but kept off Schedule E. If your payment includes escrow for taxes or insurance, log those as Line 16 and Line 9 when the lender pays them.</p>'+fld('Lender or note','tx_desc',t?t.desc.replace(/^Mortgage (interest|principal|payment)\s*—\s*/,''):'',null,' placeholder="e.g. First Bank mortgage — Jul"');
+  } else {
+   b+=sel('What is it?','tx_ok',[['dep','Security deposit received (held, not income)'],['ret','Security deposit returned to tenant'],['kept','Security deposit kept (Line 3 income)'],['rent','Rent (Line 3)'],['inc','Other rental income (Line 3)'],['prin','Mortgage principal (not on Schedule E)'],['skip','Not rental — remove it']],t&&KIND[t.kind]&&t.kind!=='unk'?t.kind:'dep')+sel('Unit (optional)','tx_unit',unitOpts(d,'No unit'),un)+mfld('Amount','tx_amt',amt)+fld('Description','tx_desc',t?t.desc:'');
+  }
+  b+=ERR+'<div class="row"><button type="button" class="btn pri" id="tx_save">'+(t?'Save entry':'Add entry')+'</button>'+(t?'<button type="button" class="btn danger" id="tx_del">Delete</button>':'')+'</div>';
+  return b;
+ };
+ sheet(t?'Edit entry':'Add an entry', '<div id="tx_body">'+draw()+'</div>', function(s){
+  var wire=function(){
+   $$('[data-k]',s).forEach(function(bn){ bn.onclick=function(){ mode=bn.getAttribute('data-k'); $('#tx_body').innerHTML=draw(); wire(); }; });
+   $('#tx_save').onclick=function(){
+    var dt=v('tx_date'), pr=v('tx_prop'), before=clone(st.user); if(!isISO(dt)) return err('Pick a date.');
+    var drop=function(){ if (t) d.tx=d.tx.filter(function(x){ return x.id!==t.id; }); };
+    if (mode==='exp'){ var a=mv('tx_amt'), ln=v('tx_line'); if(!ln) return err('Choose the Schedule E line.'); if(!a) return err('Enter the amount.');
+     var o={id:t?t.id:uid('t'),date:dt,prop:pr,unit:v('tx_unit'),kind:'exp',line:ln,desc:v('tx_desc')||LINE[ln].t,amt:a}; drop(); d.tx.push(o); }
+    else if (mode==='rent'){ var a2=mv('tx_amt'), k=v('tx_rk'), u=v('tx_unit'), m=v('tx_ym'); if(!a2) return err('Enter the amount.'); if (k==='rent'&&!u) return err('Pick the unit this rent is for.');
+     var un2=unitOf(d,u); if (un2) pr=un2.prop; drop(); d.tx.push({id:t?t.id:uid('t'),date:dt,prop:pr,unit:u,kind:k,line:'',desc:v('tx_desc')||((k==='rent'?'Rent':k==='fee'?'Late fee':'Rental income')+' — '+fmtMonS(m)+(un2&&un2.tenant?' ('+un2.tenant+')':'')),amt:a2,ym:m}); }
+    else if (mode==='mortgage'){ var tt=mv('tx_tot'), it=mv('tx_int'); if(!tt) return err('Enter the total payment.'); if(it==null) return err('Enter the interest part from your statement.'); if (it>tt) return err('Interest cannot be more than the total payment.');
+     var nm=v('tx_desc'); drop();
+     d.tx.push({id:uid('t'),date:dt,prop:pr,unit:'',kind:'exp',line:'12',desc:'Mortgage interest'+(nm?' — '+nm:''),amt:it,ik:t&&t.ik?t.ik:undefined});
+     if (tt-it>0) d.tx.push({id:uid('t'),date:dt,prop:pr,unit:'',kind:'prin',line:'',desc:'Mortgage principal'+(nm?' — '+nm:'')+' (not a Schedule E expense)',amt:tt-it}); }
+    else { var ok=v('tx_ok'), a3=mv('tx_amt'); if (ok==='skip'){ drop(); save(); closeSheet(); render(); toast('Removed from the ledger.', function(){ st.user=before; save(); render(); }); return; }
+     if(!a3) return err('Enter the amount.'); var u3=v('tx_unit'), un3=unitOf(d,u3); if (un3) pr=un3.prop;
+     var lab={dep:'Security deposit received',ret:'Security deposit returned',kept:'Security deposit kept',rent:'Rent',inc:'Rental income',prin:'Mortgage principal'}[ok];
+     drop(); d.tx.push({id:t?t.id:uid('t'),date:dt,prop:pr,unit:u3,kind:ok,line:'',desc:v('tx_desc')||lab,amt:a3,ym:ok==='rent'?ymOf(dt):''}); }
+    save(); closeSheet(); render(); toast(t?'Entry saved.':'Entry added.', function(){ st.user=before; save(); render(); });
+   };
+   if (t) $('#tx_del').onclick=function(){ var before=clone(st.user); d.tx=d.tx.filter(function(x){ return x.id!==t.id; }); save(); closeSheet(); render(); toast('Entry deleted.', function(){ st.user=before; save(); render(); }); };
+  };
+  wire();
+ });
+}
+/* ---- mileage trip ---- */
+function editTrip(id){
+ var d=st.user, t=id?d.trips.filter(function(x){ return x.id===id; })[0]:null, today=TODAY();
+ if (!d.props.length) { ask('Add a property first','<p>Trips belong to a property. Add your first unit on the Units tab.</p>',[['Add a unit',function(){ editUnit(null); }],['Not now',null]]); return; }
+ var b='<div class="two">'+fld('Date','tr_date',t?t.date:today,'date')+sel('Property','tr_prop',propOpts(d),t?t.prop:d.props[0].id)+'</div>'+sel('Unit (optional)','tr_unit',unitOpts(d,'Whole property'),t?t.unit:'')+fld('Purpose of the trip','tr_purp',t?t.purpose:'',null,' placeholder="e.g. Meet plumber at Unit A"')+'<div class="two">'+fld('Miles (round trip)','tr_mi',t?(t.m10/10).toFixed(1):'',null,' inputmode="decimal"')+fld('Rate ¢/mile (only for years other than 2026)','tr_rate','',null,' inputmode="decimal" placeholder="2026 is built in"')+'</div>'+ERR+
+  '<div class="row"><button type="button" class="btn pri" id="tr_save">'+(t?'Save trip':'Add trip')+'</button>'+(t?'<button type="button" class="btn danger" id="tr_del">Delete</button>':'')+'</div>';
+ sheet(t?'Edit trip':'Add a mileage trip', b, function(){
+  $('#tr_save').onclick=function(){ var dt=v('tr_date'), mi=parseFloat(v('tr_mi')), p=v('tr_purp'); if(!isISO(dt)) return err('Pick a date.'); if(!(mi>0)) return err('Enter the miles, like 12.5.'); if(!p) return err('Write the purpose of the trip.');
+   var y=dt.slice(0,4), rt=parseFloat(v('tr_rate')); if (!RATES[y]){ if (rt>0) d.rates[y]=rt; else if (!d.rates[y]) return err('Enter the IRS rate for '+y+' in cents a mile.'); }
+   var before=clone(st.user), o={id:t?t.id:uid('m'),date:dt,prop:v('tr_prop'),unit:v('tr_unit'),purpose:p,m10:Math.round(mi*10)};
+   if (t) d.trips=d.trips.filter(function(x){ return x.id!==t.id; }); d.trips.push(o); view.milesOpen=true; save(); closeSheet(); render(); toast('Trip saved on Line 6.', function(){ st.user=before; save(); render(); }); };
+  if (t) $('#tr_del').onclick=function(){ var before=clone(st.user); d.trips=d.trips.filter(function(x){ return x.id!==t.id; }); save(); closeSheet(); render(); toast('Trip deleted.', function(){ st.user=before; save(); render(); }); };
+ });
+}
+/* ======================= import (one entry, two file types) ======================= */
+function parseCSV(text){
+ text=String(text||'').replace(/^\uFEFF/,'');
+ var first=text.split(/\r?\n/).slice(0,8).join('\n'), dl=',';
+ var cc=(first.match(/,/g)||[]).length, sc=(first.match(/;/g)||[]).length, tc=(first.match(/\t/g)||[]).length;
+ if (tc>cc && tc>=sc) dl='\t'; else if (sc>cc) dl=';';
+ var rows=[], row=[], f='', q=false;
+ for (var i=0;i<text.length;i++){ var c=text[i];
+  if (q){ if (c==='"'){ if (text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; continue; }
+  if (c==='"'){ q=true; continue; }
+  if (c===dl){ row.push(f); f=''; continue; }
+  if (c==='\r') continue;
+  if (c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; continue; }
+  f+=c; }
+ if (f!==''||row.length){ row.push(f); rows.push(row); }
+ return rows.map(function(r){ return r.map(function(x){ return x.trim(); }); }).filter(function(r){ return r.some(function(x){ return x!==''; }); });
+}
+function normDate(s, order){
+ s=String(s||'').trim(); var m;
+ if ((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return fix(+m[1],+m[2],+m[3]);
+ if ((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))){ var a=+m[1], b=+m[2], y=+m[3]; if (y<100) y+=2000; return order==='dmy'?fix(y,b,a):fix(y,a,b); }
+ if ((m=s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/))){ var mi=MON.map(function(x){ return x.toLowerCase(); }).indexOf(m[1].slice(0,3).toLowerCase()); if (mi>=0) return fix(+m[3],mi+1,+m[2]); }
+ if ((m=s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})/))){ var mj=MON.map(function(x){ return x.toLowerCase(); }).indexOf(m[2].slice(0,3).toLowerCase()); if (mj>=0) return fix(+m[3],mj+1,+m[1]); }
+ return '';
+ function fix(y,mo,da){ if (mo<1||mo>12||da<1||da>dim(y,mo)) return ''; return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0'); }
+}
+function guessOrder(vals){ return vals.some(function(s){ var m=String(s).match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]\d{2,4}/); return m && +m[1]>12; }) ? 'dmy' : 'mdy'; }
+function findHeader(rows, need){ for (var i=0;i<Math.min(rows.length,15);i++){ var r=rows[i].map(function(x){ return x.toLowerCase(); }); if (need.every(function(re){ return r.some(function(x){ return re.test(x); }); })) return i; } return 0; }
+function pick(hdr, re){ for (var i=0;i<hdr.length;i++) if (re.test(hdr[i].toLowerCase())) return String(i); return ''; }
+function descKey(s){ return String(s||'').toUpperCase().replace(/[^A-Z0-9]+/g,'').slice(0,24); }
+var EXP_RULES=[
+ [/MORTGAGE|LOAN SERV|ESCROW|HOME LOAN|MTG PMT/,'mort'],
+ [/PROPERTY TAX|COUNTY TREAS|TAX COLLECTOR|TAX ASSESS|TREASURER/,'16'],
+ [/INSURANCE|INSUR|STATE FARM|ALLSTATE|GEICO|PROGRESSIVE|FARMERS|LIBERTY MUT|LEMONADE/,'9'],
+ [/TRASH|PEST|EXTERMIN|HOA|HOMEOWNERS ASS|ASSOCIATION DUES|CONDO ASS/,'19'],
+ [/WATER|SEWER|ELECTRIC CO|ELECTRIC BILL|POWER CO|GAS CO|GAS BILL|ENERGY|UTILIT/,'17'],
+ [/PLUMB|HVAC|APPLIANCE|REPAIR|ROOFING|ELECTRICIAN|HANDYMAN|LOCKSMITH|FURNACE/,'14'],
+ [/HOME DEPOT|LOWE'?S|HARDWARE|MENARDS|ACE HDW|SUPPLY/,'15'],
+ [/LAWN|CLEANING|CLEANERS|GUTTER|LANDSCAP|SNOW|JANITOR|MAID|MOWING/,'7'],
+ [/ZILLOW|APARTMENTS\.?COM|CRAIGSLIST|ADVERTIS|LISTING FEE|ZUMPER|RENT\.?COM/,'5'],
+ [/\bCPA\b|ACCOUNTING|ATTORNEY|LAW OFFICE|LEGAL|TAX PREP|BOOKKEEP/,'10'],
+ [/PROPERTY MGMT|PROPERTY MANAGEMENT|MGMT FEE|MANAGEMENT FEE/,'11'],
+ [/COMMISSION|LEASING FEE|REALTOR|BROKER/,'8'],
+ [/PARKING|TOLL/,'6']
+];
+function suggest(desc, cents, d){
+ var D_=String(desc||'').toUpperCase(), flag='';
+ if (cents>0){
+  if (/SECURITY DEP|DEPOSIT/.test(D_) && !/MOBILE DEPOSIT|ATM DEPOSIT|REMOTE DEPOSIT/.test(D_)) return {v:'dep',flag:'Security deposit? Filed as held, not income. Change it if you received rent or kept the deposit.'};
+  var hit=null; d.units.forEach(function(u){ if (hit||!u.tenant) return; var toks=u.tenant.toUpperCase().split(/\s+/).filter(function(x){ return x.length>=4; }); if (toks.some(function(tk){ return D_.indexOf(tk)>=0; }) || (u.label && u.label.length>3 && D_.indexOf(u.label.toUpperCase())>=0)) hit=u; });
+  if (hit) return {v:'rent:'+hit.id};
+  if (/RENT|ZELLE|VENMO|CASH APP|PAYPAL|ACH CREDIT|MOBILE DEPOSIT|REMOTE DEPOSIT/.test(D_)){ var act=d.units.filter(function(u){ return u.tenant; }); if (act.length===1) return {v:'rent:'+act[0].id}; return {v:'unk',flag:'Looks like rent. Pick the unit.'}; }
+  return {v:'unk',flag:'Money in that did not match a tenant. Pick what it is, or untick it.'};
+ }
+ for (var i=0;i<EXP_RULES.length;i++){ if (EXP_RULES[i][0].test(D_)){ var r=EXP_RULES[i][1];
+  if (r==='mort') return {v:'mort',flag:'Mortgage payment — split interest (Line 12) from principal (not deductible) after import so Schedule E stays right.'};
+  return {v:'exp:'+r,flag: r==='14' && -cents>=250000 ? 'Repair of $2,500 or more — ask your CPA whether it is a repair or an improvement.' : ''}; } }
+ return {v:'exp:',flag:'No line matched. Pick one, or untick it if it is personal.'};
+}
+var imp=null;
+function openImport(){ imp={type:'bank', step:1}; drawImport(); }
+function rowTypeOpts(d, cents){
+ var o=[];
+ if (cents>0){ d.units.forEach(function(u){ o.push(['rent:'+u.id,'Rent · '+u.label+(u.tenant?' · '+u.tenant:'')]); }); o.push(['fee','Late fee (Line 3)'],['inc','Other rental income (Line 3)'],['dep','Security deposit received (held)'],['unk','Not sure yet (needs a decision)']); }
+ else { EXP_LINES.forEach(function(l){ o.push(['exp:'+l.k,'Line '+l.k+' · '+l.t]); }); o.push(['mort','Mortgage payment (split later)'],['ret','Security deposit returned'],['prin','Mortgage principal only'],['exp:','Expense, line not chosen yet']); }
+ return o;
+}
+function drawImport(){
+ var d=st.user, h='';
+ var pledge='<p class="small">Your file is read here on this device. Nothing is uploaded. Your sample view and your own data stay separate: imports always land in your own data.</p>';
+ if (imp.step===1){
+  h+='<div class="seg" role="group" aria-label="File type"><button type="button" data-it="bank" aria-pressed="'+(imp.type==='bank')+'">Bank or card CSV<br><small>rent in, expenses out</small></button><button type="button" data-it="units" aria-pressed="'+(imp.type==='units')+'">Tenants &amp; units CSV<br><small>from a spreadsheet</small></button></div>'+pledge;
+  if (imp.type==='bank') h+='<p class="small">On your bank or card website, open the account activity, choose Download or Export, and pick CSV. Summary lines at the top of the file are skipped automatically.</p>';
+  else h+='<p class="small">Save your rent roll spreadsheet as CSV. Only unit and monthly rent are required. <button type="button" class="btn link" data-act="tpl" style="display:inline;min-height:0;padding:0">Download a blank template</button></p>';
+  h+='<label class="fld"><span>Choose the CSV file</span><input type="file" id="im_file" accept=".csv,.txt,text/csv"></label>'+ERR;
+ } else if (imp.step===2){
+  var hdr=imp.rows[imp.hi]||[], opts=[['','— not in this file —']].concat(hdr.map(function(x,i){ return [String(i), x||('Column '+(i+1))]; }));
+  h+='<p class="small"><b>'+esc(imp.name)+'</b> · '+plural(imp.rows.length-imp.hi-1,'row')+' after the header'+(imp.hi?' (skipped '+plural(imp.hi,'line')+' above it)':'')+'. Check the columns:</p>';
+  if (imp.type==='bank'){
+   h+='<div class="map">'+sel('Date','mp_date',opts,imp.map.date)+sel('Description','mp_desc',opts,imp.map.desc)+sel('Amount (one column)','mp_amt',opts,imp.map.amt)+sel('Or: Debit column','mp_deb',opts,imp.map.deb)+sel('Or: Credit column','mp_cred',opts,imp.map.cred)+sel('Signs','mp_sign',[['in','Money in is positive (most bank exports)'],['chg','Charges are positive (many card exports)']],imp.map.sign)+'</div>';
+   var po=propOpts(d).concat([['__new','+ New property']]); h+='<div class="two">'+sel('Put these entries on property','mp_prop',po,imp.map.prop||(d.props[0]?d.props[0].id:'__new'))+fld('New property name','mp_pname',imp.map.pname||'My rental property')+'</div>';
+   if (imp.hint) h+='<p class="prompt">'+esc(imp.hint)+'</p>';
+  } else {
+   h+='<div class="map">'+[['prop','Property'],['unit','Unit (required)'],['tenant','Tenant'],['rent','Monthly rent (required)'],['due','Rent due day'],['start','Lease start'],['end','Lease end'],['dep','Security deposit held'],['move','Move-out date']].map(function(f){ return sel(f[1],'mp_'+f[0],opts,imp.map[f[0]]); }).join('')+'</div>';
+   if (!imp.map.prop){ var po2=propOpts(d).concat([['__new','+ New property']]); h+='<div class="two">'+sel('No property column — put units on','mp_prop',po2,imp.map.tprop||(d.props[0]?d.props[0].id:'__new'))+fld('New property name','mp_pname',imp.map.pname||'My rental property')+'</div>'; }
+  }
+  h+=ERR+'<div class="row"><button type="button" class="btn pri" id="im_prev">Preview</button><button type="button" class="btn" id="im_back">Choose another file</button></div>';
+ } else {
+  var it=imp.items, inc=it.filter(function(x){ return x.on; });
+  if (imp.type==='bank'){
+   var mi=sum(inc.filter(function(x){ return x.amt>0; }),function(x){ return x.amt; }), mo=sum(inc.filter(function(x){ return x.amt<0; }),function(x){ return -x.amt; });
+   h+='<p class="sumline">Ready: '+plural(inc.length,'row')+' · money in '+money(mi)+' · money out '+money(mo)+' · already in ledger, skipped: '+imp.dup+(imp.bad?' · unreadable: '+imp.bad:'')+'</p><p class="small">Untick anything personal. Change a row’s type if the guess is wrong.</p><div class="prev">';
+   it.forEach(function(x,i){ h+='<div class="prow"><input type="checkbox" data-pi="'+i+'"'+(x.on?' checked':'')+' aria-label="Include row '+(i+1)+'"><div class="pm">'+fmtDate(x.date)+' · '+esc(x.desc)+' · <b>'+(x.amt>0?'+':'')+money(x.amt)+'</b>'+(x.flag?'<span class="flag">'+esc(x.flag)+'</span>':'')+'</div><select data-pt="'+i+'" aria-label="Type for row '+(i+1)+'">'+rowTypeOpts(d.units.length?d:imp.dview, x.amt).map(function(o){ return '<option value="'+esc(o[0])+'"'+(o[0]===x.v?' selected':'')+'>'+esc(o[1])+'</option>'; }).join('')+'</select></div>'; });
+  } else {
+   h+='<p class="sumline">Ready: '+plural(inc.length,'unit')+' · already here, skipped: '+imp.dup+(imp.bad?' · missing unit or rent: '+imp.bad:'')+'</p><div class="prev">';
+   it.forEach(function(x,i){ var left=x.end?diffDays(TODAY(),x.end):null; h+='<div class="prow"><input type="checkbox" data-pi="'+i+'"'+(x.on?' checked':'')+' aria-label="Include unit '+(i+1)+'"><div class="pm"><b>'+esc(x.pname)+' · '+esc(x.label)+'</b> · '+(x.tenant?esc(x.tenant):'Vacant')+' · '+money(x.rent)+'/mo<small>'+(x.end?'Lease ends '+fmtDate(x.end)+' ('+(left>=0?dayWord(left)+' left':'ended '+dayWord(left)+' ago')+')':'No lease end date')+(x.dep?' · deposit '+money(x.dep):'')+(x.move?' · move-out '+fmtDate(x.move):'')+'</small></div></div>'; });
+  }
+  h+='</div>'+ERR+'<div class="row"><button type="button" class="btn pri" id="im_go">Import '+plural(inc.length,imp.type==='bank'?'row':'unit')+'</button><button type="button" class="btn" id="im_back2">Back to columns</button></div>';
+ }
+ sheet('Import CSV', h, wireImport);
+}
+function wireImport(s){
+ $$('[data-it]',s).forEach(function(b){ b.onclick=function(){ imp.type=b.getAttribute('data-it'); drawImport(); }; });
+ var f=$('#im_file'); if (f) f.onchange=function(){ if(!f.files||!f.files[0]) return; var file=f.files[0], r=new FileReader(); r.onload=function(){ loadImportText(String(r.result), file.name); }; r.readAsText(file); };
+ var p=$('#im_prev'); if (p) p.onclick=buildPreview;
+ var b1=$('#im_back'); if (b1) b1.onclick=function(){ imp.step=1; drawImport(); };
+ var b2=$('#im_back2'); if (b2) b2.onclick=function(){ imp.step=2; drawImport(); };
+ $$('[data-pi]',s).forEach(function(c){ c.onchange=function(){ imp.items[+c.getAttribute('data-pi')].on=c.checked; var n=imp.items.filter(function(x){ return x.on; }).length; $('#im_go').textContent='Import '+plural(n,imp.type==='bank'?'row':'unit'); }; });
+ $$('[data-pt]',s).forEach(function(c){ c.onchange=function(){ imp.items[+c.getAttribute('data-pt')].v=c.value; }; });
+ var g=$('#im_go'); if (g) g.onclick=commitImport;
+}
+function loadImportText(text, name){
+ var rows=parseCSV(text); if (rows.length<2){ err('That file has no rows we could read. Is it a CSV export?'); return; }
+ imp.rows=rows; imp.name=name||'file.csv'; imp.map={};
+ if (imp.type==='bank'){
+  imp.hi=findHeader(rows,[/date/,/desc|payee|memo|detail|name|transaction/]); var hdr=rows[imp.hi];
+  imp.map={date:pick(hdr,/^(posting |post |transaction |trans\.? )?date|^date/), desc:pick(hdr,/desc|payee|memo|details|^name$/), amt:pick(hdr,/^amount|amount$/), deb:pick(hdr,/debit|withdraw|money out/), cred:pick(hdr,/credit|deposit|money in/), sign:'in', prop:'', pname:''};
+  if (imp.map.deb && imp.map.cred) imp.map.amt='';
+  if (imp.map.amt){ var vals=rows.slice(imp.hi+1).map(function(r){ return parseMoney(r[+imp.map.amt]); }).filter(function(x){ return x!=null; }); var pos=vals.filter(function(x){ return x>0; }).length;
+   if (vals.length>=4 && pos/vals.length>0.8){ imp.map.sign='chg'; imp.hint='Most amounts in this file are positive, which usually means charges are positive (card exports). We set Signs to match; change it if this is a bank account.'; } else imp.hint=''; }
+ } else {
+  imp.hi=findHeader(rows,[/unit|apt|apartment|suite/,/rent/]); var h2=rows[imp.hi];
+  imp.map={prop:pick(h2,/property|building|address/), unit:pick(h2,/unit|apt|apartment|suite/), tenant:pick(h2,/tenant|resident|lessee|occupant/), rent:pick(h2,/rent|monthly/), due:pick(h2,/due/), start:pick(h2,/start|begin|move.?in|commence/), end:pick(h2,/end|expir/), dep:pick(h2,/deposit/), move:pick(h2,/move.?out|vacat/)};
+  if (imp.map.rent===imp.map.due) imp.map.due='';
+ }
+ imp.step=2; drawImport();
+}
+function buildPreview(){
+ var d=st.user, rows=imp.rows.slice(imp.hi+1), m=imp.map;
+ if (imp.type==='bank'){
+  m.date=v('mp_date'); m.desc=v('mp_desc'); m.amt=v('mp_amt'); m.deb=v('mp_deb'); m.cred=v('mp_cred'); m.sign=v('mp_sign'); m.prop=v('mp_prop'); m.pname=v('mp_pname');
+  if (!m.date||!m.desc) return err('Pick the date and description columns.'); if (!m.amt && !(m.deb||m.cred)) return err('Pick the amount column, or the debit and credit columns.');
+  if (m.prop==='__new' && !m.pname) return err('Name the new property.');
+  var order=guessOrder(rows.map(function(r){ return r[+m.date]; })), seen={}, have={};
+  d.tx.forEach(function(t){ have[t.ik||(t.date+'|'+Math.abs(t.amt)+'|'+descKey(t.desc))]=1; });
+  imp.items=[]; imp.dup=0; imp.bad=0; imp.dview=d;
+  rows.forEach(function(r){
+   var dt=normDate(r[+m.date],order), ds=r[+m.desc]||'', a=null;
+   if (m.amt){ a=parseMoney(r[+m.amt]); if (a!=null && m.sign==='chg') a=-a; }
+   else { var db=m.deb?parseMoney(r[+m.deb]):null, cr=m.cred?parseMoney(r[+m.cred]):null; if (db||cr) a=(cr?Math.abs(cr):0)-(db?Math.abs(db):0); }
+   if (!dt || a==null || a===0){ imp.bad++; return; }
+   var ik=dt+'|'+Math.abs(a)+'|'+descKey(ds);
+   if (have[ik] || seen[ik]){ imp.dup++; return; } seen[ik]=1;
+   var sg=suggest(ds,a,d); imp.items.push({date:dt,desc:ds,amt:a,v:sg.v,flag:sg.flag,on:true,ik:ik});
+  });
+ } else {
+  ['prop','unit','tenant','rent','due','start','end','dep','move'].forEach(function(k){ m[k]=v('mp_'+k); });
+  if (!m.unit||!m.rent) return err('Pick the unit and monthly rent columns.');
+  if (!m.prop){ m.tprop=v('mp_prop'); m.pname=v('mp_pname'); if (m.tprop==='__new' && !m.pname) return err('Name the new property.'); }
+  var order2=guessOrder(rows.map(function(r){ return (m.end?r[+m.end]:'')||(m.start?r[+m.start]:''); })), have2={}, seen2={};
+  d.units.forEach(function(u){ have2[((propOf(d,u.prop)||{}).name||'').toLowerCase()+'|'+u.label.toLowerCase()]=1; });
+  imp.items=[]; imp.dup=0; imp.bad=0;
+  rows.forEach(function(r){
+   var g=function(k){ return m[k]?String(r[+m[k]]||'').trim():''; };
+   var label=g('unit'), rent=parseMoney(g('rent')); if (!label || rent==null){ imp.bad++; return; }
+   var pname = m.prop ? (g('prop')||'My rental property') : (m.tprop==='__new'?m.pname:((propOf(d,m.tprop)||{}).name||m.pname));
+   var key=pname.toLowerCase()+'|'+label.toLowerCase(); if (have2[key]||seen2[key]){ imp.dup++; return; } seen2[key]=1;
+   imp.items.push({pname:pname,label:label,tenant:g('tenant'),rent:Math.abs(rent),due:Math.max(1,Math.min(31,parseInt(g('due'),10)||1)),start:normDate(g('start'),order2),end:normDate(g('end'),order2),dep:Math.abs(parseMoney(g('dep'))||0),move:normDate(g('move'),order2),on:true});
+  });
+ }
+ if (!imp.items.length) return err(imp.dup? 'Every row is already in your data, so there is nothing new to import.' : 'No rows could be read with these columns. Check the date and amount columns.');
+ imp.step=3; drawImport();
+}
+function commitImport(){
+ var d=st.user, before=clone(st.user), wasSample=isSample(), today=TODAY(), n=0;
+ if (imp.type==='bank'){
+  var m=imp.map, pid=m.prop;
+  if (pid==='__new' || !propOf(d,pid)){ var np={id:uid('p'),name:m.pname||'My rental property',addr:'',type:'',fair:'',personal:''}; d.props.push(np); pid=np.id; }
+  imp.items.forEach(function(x){ if (!x.on) return; n++;
+   var t={id:uid('t'),date:x.date,prop:pid,unit:'',kind:'exp',line:'',desc:x.desc,amt:Math.abs(x.amt),ik:x.ik,ym:''};
+   if (x.v.indexOf('rent:')===0){ var u=unitOf(d,x.v.slice(5)); t.kind='rent'; t.unit=u?u.id:''; if (u) t.prop=u.prop; t.ym=ymOf(x.date); }
+   else if (x.v.indexOf('exp:')===0){ t.kind='exp'; t.line=x.v.slice(4); }
+   else t.kind=x.v;
+   d.tx.push(t); });
+ } else {
+  imp.items.forEach(function(x){ if (!x.on) return; n++;
+   var p=d.props.filter(function(pp){ return pp.name.toLowerCase()===x.pname.toLowerCase(); })[0];
+   if (!p){ p={id:uid('p'),name:x.pname,addr:'',type:'',fair:'',personal:''}; d.props.push(p); }
+   d.units.push({id:uid('u'),prop:p.id,label:x.label,addr:'',tenant:x.tenant,rent:x.rent,due:x.due,start:x.start,end:x.end,since:ymOf(today),deposit:x.dep,moveOut:x.move,settled:'',ded:[],log:[],note:''}); });
+ }
+ if (!n) return err('Tick at least one row.');
+ var yrs={}; if (imp.type==='bank') imp.items.forEach(function(x){ if (x.on) yrs[x.date.slice(0,4)]=(yrs[x.date.slice(0,4)]||0)+1; });
+ var top=Object.keys(yrs).sort(function(a,b){ return yrs[b]-yrs[a]; })[0]; if (top) d.year=+top;
+ st.mode='mine'; save(); closeSheet(); go(imp.type==='bank'?'ledger':'units');
+ toast((imp.type==='bank'?plural(n,'row'):plural(n,'unit'))+' imported into your own data'+(wasSample?'. The sample is untouched.':'.'), function(){ st.user=before; if (wasSample) st.mode='sample'; save(); render(); });
+}
+var TPL='Property,Unit,Tenant,Monthly rent,Rent due day,Lease start,Lease end,Security deposit,Move-out date\r\n';
+/* ======================= events ======================= */
+function toggleSample(){
+ var lab=sampleLabel();
+ if (lab==='Clear sample' || lab==='Back to my data'){ st.mode='mine'; save(); view.ym=null; render(); toast(lab==='Clear sample'?'Sample cleared. This is your own data.':'Back to your own data.'); }
+ else { st.mode='sample'; st.origin='view'; save(); view.ym=null; render(); toast('Showing the sample duplex. Your own data is kept separately.'); }
+}
+var root=$('#faa');
+root.addEventListener('click', function(e){
+ var t=e.target.closest('button,[data-go]'); if (!t || !root.contains(t) || t.closest('#llLayer')) return;
+ var tab=t.getAttribute('data-tab'); if (tab && t.closest('#llNav')){ go(tab,{fromNav:true}); return; }
+ if (t.hasAttribute('data-prop') && t.getAttribute('data-go')==='units'){ view.prop=D().props.length>1?t.getAttribute('data-prop'):'all'; }
+ var g=t.getAttribute('data-go'); if (g){ go(g); if (t.getAttribute('data-anchor')==='backup'){ var b=$('#llBackup'); if (b) b.scrollIntoView(); } return; }
+ var act=t.getAttribute('data-act');
+ if (act==='sample'){ toggleSample(); return; }
+ if (act==='import'){ openImport(); return; }
+ if (act==='addunit'){ boundary(function(){ editUnit(null); }); return; }
+ if (act==='addtx'){ boundary(function(){ editTx(null); }); return; }
+ if (act==='addtrip'){ boundary(function(){ editTrip(null); }); return; }
+ if (act==='csvse'){ var d=D(); download('Schedule-E-'+d.year+(isSample()?'-SAMPLE':'')+'.csv', csvSE(d), 'text/csv'); toast('Schedule E CSV saved.'); return; }
+ if (act==='csvled'){ var d2=D(); download('Landlord-Ledger'+(isSample()?'-SAMPLE':'')+'.csv', csvLedger(d2), 'text/csv'); toast('Ledger CSV saved.'); return; }
+ if (act==='backup'){ download('Landlord-Rent-Schedule-E-backup-'+realToday()+'.json', JSON.stringify({app:'landlord-rent-schedule-e',v:1,savedAt:new Date().toISOString(),data:st.user},null,1), 'application/json'); toast('Backup file saved. Keep it somewhere safe.'); return; }
+ if (act==='restore'){ $('#llRestoreFile').click(); return; }
+ if (act==='erase'){ ask('Delete your data from this device?','<p>This removes your own units and entries from this browser. Save a backup file first if you might want them back. The sample is not affected.</p>',[['Keep my data',null],['Delete it',function(){ st.user=empty(); st.mode='mine'; save(); render(); toast('Your data was deleted from this device.'); }]]); return; }
+ var pr=t.getAttribute('data-print'); if (pr){ doPrint(pr); return; }
+ var ch=t.getAttribute('data-chip'); if (ch){ view.chip=ch; renderLedger(); return; }
+ var up=t.getAttribute('data-uprop'); if (up){ view.prop=up; renderUnits(); return; }
+ var mo=t.getAttribute('data-mon'); if (mo){ view.ym=ymAdd(view.ym||ymOf(TODAY()),+mo); renderUnits(); return; }
+ var id;
+ if ((id=t.getAttribute('data-unit'))){ view.prop='all'; if (t.getAttribute('data-open-dep')) openDep[id]=true; go('units'); var el=$('#unit-'+id); if (el){ el.scrollIntoView(); } return; }
+ if ((id=t.getAttribute('data-pay'))){ var ym=t.getAttribute('data-ym'); boundary(function(){ payUnit(id,ym); }); return; }
+ if ((id=t.getAttribute('data-logc'))){ var ym2=t.getAttribute('data-ym'); boundary(function(){ logContact(id,ym2); }); return; }
+ if ((id=t.getAttribute('data-editunit'))){ boundary(function(){ editUnit(id); }); return; }
+ if ((id=t.getAttribute('data-moveout'))){ boundary(function(){ setMoveOut(id); }); return; }
+ if ((id=t.getAttribute('data-renew'))){ boundary(function(){ renewLease(id); }); return; }
+ if ((id=t.getAttribute('data-ded'))){ boundary(function(){ addDed(id); }); return; }
+ if ((id=t.getAttribute('data-settle'))){ boundary(function(){ settleDep(id); }); return; }
+ if ((id=t.getAttribute('data-tx'))){ boundary(function(){ editTx(id); }); return; }
+ if ((id=t.getAttribute('data-trip'))){ boundary(function(){ editTrip(id); }); return; }
+});
+$('#llLayer').addEventListener('click', function(e){ var t=e.target.closest('[data-act="tpl"]'); if (t){ download('Tenants-and-Units-Import-Template.csv', TPL, 'text/csv'); toast('Blank template saved.'); } });
+root.addEventListener('toggle', function(e){ var t=e.target; if (t.matches && t.matches('details[data-dep]')) openDep[t.getAttribute('data-dep')]=t.open; if (t.id==='llMiles') view.milesOpen=t.open; }, true);
+root.addEventListener('focusin', function(e){ var t=e.target; if (!isSample() || t.closest('#llLayer')) return; if (t.matches('input[readonly]')){ t.blur(); boundary(); } });
+root.addEventListener('input', function(e){
+ var t=e.target;
+ if (t.id==='llLedSearch'){ view.q=t.value; var pos=t.selectionStart; renderLedger(); var s=$('#llLedSearch'); s.focus(); try{ s.setSelectionRange(pos,pos); }catch(x){} return; }
+ if (t.id==='llHelpSearch'){ view.hq=t.value; var p2=t.selectionStart; renderHelp(); var s2=$('#llHelpSearch'); s2.focus(); try{ s2.setSelectionRange(p2,p2); }catch(x){} return; }
+});
+root.addEventListener('change', function(e){
+ var t=e.target;
+ if (t.id==='llRestoreFile' && t.files && t.files[0]){ var r=new FileReader(); r.onload=function(){ try{ var j=JSON.parse(String(r.result)); if (!j || j.app!=='landlord-rent-schedule-e' || !j.data) throw 0; ask('Restore this backup?','<p>Backup from '+esc(fmtDate(String(j.savedAt||'').slice(0,10))||'an earlier date')+'. It replaces your own data on this device. The sample is not affected.</p>',[['Restore it',function(){ st.user=normalize(j.data); st.mode='mine'; save(); view.ym=null; render(); toast('Backup restored.'); }],['Cancel',null]]); }catch(x){ toast('That file is not a Landlord Rent & Schedule E backup.'); } }; r.readAsText(t.files[0]); t.value=''; return; }
+ if (t.getAttribute('data-year')){ D().year=+t.value; if (!isSample()) save(); render(); return; }
+ if (t.id==='llLedProp'){ view.lprop=t.value; renderLedger(); return; }
+ if (t.id==='llTaxProp'){ view.tprop=t.value; renderTax(); return; }
+ if (isSample()) return;
+ var d=st.user;
+ if (t.getAttribute('data-rule')){ var k=t.getAttribute('data-rule'), n=Math.max(0,Math.min(365,parseInt(t.value,10)||0));
+  if (k==='s1'||k==='s2'||k==='s3') d.rules.steps[+k.slice(1)-1]=n; else d.rules[k]=n; save(); badges(); toast('Deadline rule saved. Dates updated.'); return; }
+ if (t.id==='llL18'){ var pid=view.tprop!=='all'?view.tprop:(d.props.length===1?d.props[0].id:null); if (!pid) return; var c=parseMoney(t.value); if (t.value.trim() && c==null){ toast('Enter Line 18 as a number, like 4545.00.'); return; } d.l18[pid+'|'+d.year]=Math.abs(c||0); save(); renderTax(); badges(); toast('Line 18 saved. Lines 20 and 21 updated.'); return; }
+});
+root.addEventListener('keydown', function(e){ if (e.key==='Escape' && $('#llLayer .ov')) closeSheet(); });
+$('#llNav').addEventListener('scroll', navCue, {passive:true});
+window.addEventListener('resize', navCue);
+/* boot */
+var h0=(location.hash||'').replace('#',''); go(TABS.indexOf(h0)>=0?h0:'home',{fromNav:true});
+if ('serviceWorker' in navigator && location.protocol==='https:') { try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+})();
+</script>
+</body>
+</html>
