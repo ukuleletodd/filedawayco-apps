@@ -8,12 +8,12 @@
 <meta name="description" content="Quote it right, on the driveway. Offline quote builder with trade presets, minimum-job floor, deposit split, and a customer PDF that hides your costs.">
 <title>Trades &amp; Service Quote Desk · FiledAwayCo</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect x='6' y='6' width='228' height='228' rx='48' fill='%2316283C'/%3E%3Cg transform='translate(58,38) scale(1.1)'%3E%3Crect x='0' y='0' width='28' height='140' rx='4' fill='%23F5F0E4'/%3E%3Crect x='0' y='0' width='100' height='26' rx='4' fill='%23F5F0E4'/%3E%3Crect x='0' y='54' width='72' height='24' rx='4' fill='%23F5F0E4'/%3E%3C/g%3E%3Crect x='138' y='138' width='86' height='86' rx='18' fill='%23E79A28' stroke='%23F5F0E4' stroke-width='4'/%3E%3Cpath d='M160.36,182.72 L175.84,198.20 L203.36,163.80' fill='none' stroke='%2316283C' stroke-width='16.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style id="qd-arrival-css">
 /* ==========================================================================
-   Trades & Service Quote Desk (app52) — Single-Source Arrival Build
-   Shared app48 header geometry (--fa46-*), Arrival tokens, Workshop Teal
+   Trades & Service Quote Desk (app63) — Single-Source Arrival Build
+   Shared suite header geometry (--fa46-*), Arrival tokens, Workshop Teal
    (#0C5D5B) + Tape-Measure Yellow (#F0BD1A on navy / non-text only).
    Strict touch-scroll guard: overflow-x:clip only, 0 overscroll-behavior locks.
    ========================================================================== */
@@ -50,13 +50,13 @@
   --alert-bg: #FBEAEA;
   --alert-border: #DCA6A6;
 
-  /* Shared app48 header spacing tokens (exact match within <=1px) */
+  /* Shared suite header spacing tokens (FIGMA-LIBRARY exact match within <=1px) */
   --fa46-hdr-pt: 12px;
   --fa46-hdr-pb: 12px;
   --fa46-hdr-px: 14px;
   --fa46-logo-sz: 34px;
   --fa46-logo-name-gap: 10px;
-  --fa46-name-sz: 17px;
+  --fa46-name-sz: 18px;
   --fa46-name-lh: 22px;
   --fa46-name-byline-gap: 2px;
   --fa46-byline-sz: 12px;
@@ -138,7 +138,7 @@ button, [role="tab"], .qd-chip {
   background: var(--ar-paper);
 }
 
-/* ---------- Shared App48 Header Geometry ---------- */
+/* ---------- Shared Suite Header Geometry ---------- */
 header.faa-hd {
   display: flex;
   align-items: center;
@@ -179,10 +179,10 @@ h1.fa31-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 @media (max-width: 375px) {
-  h1.fa31-name { font-size: 15.5px; }
+  h1.fa31-name { font-size: 16px; letter-spacing: -0.02em; }
 }
 .pby {
   margin: var(--fa46-name-byline-gap) 0 0;
@@ -226,19 +226,25 @@ nav.faa-nav.has-more { padding-right: 32px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-height: var(--fa46-tab-h);
-  padding: 0 8px;
+  padding: 0 7px;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--ar-muted);
   font-family: var(--sans);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
+}
+@media (max-width: 375px) {
+  .faa-tab { padding: 0 5px; font-size: 12px; gap: 3px; }
+}
+@media (min-width: 410px) {
+  .faa-tab { padding: 0 9px; font-size: 13px; gap: 5px; }
 }
 @media (min-width: 960px) {
   .faa-tab { padding: 0 14px; font-size: 13.5px; }
@@ -252,12 +258,12 @@ nav.faa-nav.has-more { padding-right: 32px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   background: var(--alert-ink);
   color: #FFFFFF;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -802,6 +808,202 @@ input::placeholder, textarea::placeholder { color: #554F42; opacity: 1; }
   cursor: pointer;
 }
 
+/* ---------- Sticky Mini-Total (Phone) & Two-Column Quote Builder (Desktop) ---------- */
+.qd-mini-total {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--ar-navy);
+  color: #FFFFFF;
+  border-top: 3px solid var(--qd-tape);
+  border-bottom: 1px solid #3A4A6B;
+  padding: 8px 12px;
+  margin: 0 0 12px;
+}
+.qd-mini-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.qd-mini-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.qd-mini-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #DCE5F2;
+}
+.qd-mini-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.qd-mini-meta {
+  font-size: 11.5px;
+  color: #E2BE8C;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qd-mini-meta.is-warn {
+  color: var(--qd-tape);
+  font-weight: 700;
+}
+.qd-mini-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--qd-tape);
+  background: var(--qd-tape);
+  color: var(--ar-navy);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qd-builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.qd-builder-main, .qd-builder-aside {
+  min-width: 0;
+}
+.qd-builder-aside .qd-internal-strip {
+  margin: 0 0 12px;
+}
+.qd-aside-summary {
+  background: var(--ar-sheet);
+  border: 1.5px solid var(--ar-navy);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.qd-aside-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--ar-ink);
+  border-bottom: 1px solid var(--ar-hairline-soft);
+}
+.qd-aside-row:last-of-type { border-bottom: 0; }
+.qd-aside-row.total {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ar-navy);
+  border-top: 1.5px solid var(--ar-navy);
+  border-bottom: 0;
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.qd-aside-acts {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (min-width: 960px) {
+  .qd-mini-total { display: none; }
+  .qd-builder-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .qd-builder-aside {
+    position: sticky;
+    top: 14px;
+  }
+  .qd-builder-aside .qd-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qd-builder-main .qd-panel:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* ---------- First-Time Floor & Business Details Nudge ---------- */
+.qd-nudge {
+  background: var(--warn-bg);
+  border: 1.5px solid var(--warn-ink);
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qd-nudge.calm {
+  background: var(--qd-tint);
+  border: 1px solid var(--qd-tint-border);
+}
+.qd-nudge-txt {
+  min-width: 0;
+  flex: 1 1 220px;
+  font-size: 13px;
+  color: var(--ar-ink);
+  line-height: 1.4;
+}
+.qd-nudge-txt b { color: var(--warn-ink); display: block; margin-bottom: 2px; }
+.qd-nudge.calm .qd-nudge-txt b { color: var(--qd-accent); }
+.qd-inline-floor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+}
+.qd-inline-floor input {
+  width: 132px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--ar-input-border);
+  background: #FFFFFF;
+  color: var(--ar-ink);
+  font-family: var(--sans);
+  font-size: 16px;
+}
+
+/* ---------- Help Pack Links List ---------- */
+.qd-pack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.qd-pack-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--ar-paper);
+  border: 1px solid var(--ar-hairline-soft);
+  font-size: 13px;
+}
+.qd-pack-list a {
+  color: var(--qd-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
 /* ---------- Floor Guard Banner ---------- */
 .qd-floor-box {
   padding: 12px;
@@ -1137,7 +1339,7 @@ details.qd-details[open] > summary::after { content: "▴"; }
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 16px 12px;
+  padding: 16px 12px 72px;
   overflow-y: auto;
 }
 .qd-modal {
@@ -1236,7 +1438,7 @@ details.qd-details[open] > summary::after { content: "▴"; }
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <div id="faa">
-  <!-- Shared App48 Header Geometry -->
+  <!-- Shared Suite Header Geometry -->
   <header class="faa-hd">
     <span class="faa-mk" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="34" height="34">
@@ -1261,7 +1463,7 @@ details.qd-details[open] > summary::after { content: "▴"; }
     <nav class="faa-nav" id="qdNav" role="tablist" aria-label="Quote Desk views">
       <button type="button" class="faa-tab" role="tab" id="tab-desk" data-tab="desk" aria-selected="true" aria-controls="panel-desk">Desk</button>
       <button type="button" class="faa-tab" role="tab" id="tab-quote" data-tab="quote" aria-selected="false" aria-controls="panel-quote">Quote</button>
-      <button type="button" class="faa-tab" role="tab" id="tab-jobs" data-tab="jobs" aria-selected="false" aria-controls="panel-jobs">Jobs <span class="tab-badge" id="tabJobsBadge" hidden>0</span></button>
+      <button type="button" class="faa-tab" role="tab" id="tab-jobs" data-tab="jobs" aria-selected="false" aria-controls="panel-jobs">Jobs <span class="tab-badge" id="tabJobsBadge" hidden></span></button>
       <button type="button" class="faa-tab" role="tab" id="tab-rates" data-tab="rates" aria-selected="false" aria-controls="panel-rates">Rates</button>
       <button type="button" class="faa-tab" role="tab" id="tab-clients" data-tab="clients" aria-selected="false" aria-controls="panel-clients">Clients</button>
       <button type="button" class="faa-tab" role="tab" id="tab-help" data-tab="help" aria-selected="false" aria-controls="panel-help">Help</button>
@@ -1313,6 +1515,7 @@ details.qd-details[open] > summary::after { content: "▴"; }
   <div id="qdSaveBoundaryModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="sbTitle" hidden></div>
   <div id="qdClientModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="clModTitle" hidden></div>
   <div id="qdPrintModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="prModTitle" hidden></div>
+  <div id="qdBizModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="bizModTitle" hidden></div>
 
   <!-- Hidden file input for JSON restore -->
   <input type="file" id="qdRestoreInput" accept=".json,application/json" hidden>
@@ -1422,7 +1625,8 @@ function localISO(d) {
 function todayISO() { return localISO(new Date()); }
 function addDaysISO(iso, days) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
-  var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  var d = m ? new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0) : new Date();
+  if (!m) d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + (Number(days) || 0));
   return localISO(d);
 }
@@ -1609,9 +1813,36 @@ function calcQuote(q) {
   };
 }
 
+/* Relative local-calendar date offsets so sample data is ALWAYS current on any date:
+   quotes dated 1-4 days ago, valid 14 days, Q-104 follow-up 1 day overdue, Q-105 & Q-106 upcoming. */
+var SAMPLE_DATE_OFFSETS = {
+  "sq-104": { dateOffset: -4, validDays: 14, followUpOffset: -1 },
+  "sq-105": { dateOffset: -2, validDays: 14, followUpOffset: 3 },
+  "sq-106": { dateOffset: -1, validDays: 14, followUpOffset: 5 },
+  "sq-103": { dateOffset: -7, validDays: 14, followUpOffset: null },
+  "sq-102": { dateOffset: -14, validDays: 14, followUpOffset: null },
+  "sq-101": { dateOffset: -19, validDays: 14, followUpOffset: null }
+};
+
+function applyRelativeSampleDates(sd, baseIso) {
+  if (!sd || !Array.isArray(sd.quotes)) return sd;
+  var td = baseIso || todayISO();
+  sd.seedDay = td;
+  sd.quotes.forEach(function(q) {
+    var off = SAMPLE_DATE_OFFSETS[q.id];
+    if (!off) return;
+    q.date = addDaysISO(td, off.dateOffset);
+    q.validUntil = addDaysISO(q.date, off.validDays);
+    q.followUp = off.followUpOffset == null ? "" : addDaysISO(td, off.followUpOffset);
+  });
+  return sd;
+}
+
 /* ---------- Sample Business Data (Tessa Kowalski — Clearview Home & Exterior) ---------- */
-function buildSampleData() {
-  return {
+function buildSampleData(baseIso) {
+  var td = baseIso || todayISO();
+  var sd = {
+    seedDay: td,
     biz: {
       name: "Clearview Home & Exterior",
       owner: "Tessa Kowalski",
@@ -1774,6 +2005,7 @@ function buildSampleData() {
       }
     ]
   };
+  return applyRelativeSampleDates(sd, td);
 }
 
 function defaultUserData() {
@@ -1833,12 +2065,14 @@ function loadState() {
     var p = JSON.parse(raw);
     if (!p || typeof p !== "object") return defaultState();
     var d = defaultState();
+    var sd = (p.sampleData && Array.isArray(p.sampleData.quotes)) ? p.sampleData : d.sampleData;
+    if (sd.seedDay !== todayISO()) applyRelativeSampleDates(sd, todayISO());
     return {
       version: 1,
       sampleActive: typeof p.sampleActive === "boolean" ? p.sampleActive : true,
       sampleMode: p.sampleMode === "preview" ? "preview" : "overlay",
       hasClearedOnce: !!p.hasClearedOnce,
-      sampleData: (p.sampleData && Array.isArray(p.sampleData.quotes)) ? p.sampleData : d.sampleData,
+      sampleData: sd,
       userData: (p.userData && Array.isArray(p.userData.quotes)) ? Object.assign(defaultUserData(), p.userData, {
         biz: Object.assign(defaultUserData().biz, p.userData.biz || {})
       }) : d.userData
@@ -1853,7 +2087,7 @@ function saveState() {
 
 function hasUserData() {
   var u = state.userData;
-  return (u.quotes.length > 0 || u.clients.length > 0 || u.rates.length > 0 || !!(u.biz && u.biz.name));
+  return (u.quotes.length > 0 || u.clients.length > 0 || u.rates.length > 0 || !!(u.biz && (u.biz.name || u.biz.minJobFloor > 0)));
 }
 function activeBiz() {
   if (state.sampleActive && state.sampleMode === "preview") return state.sampleData.biz;
@@ -2114,13 +2348,41 @@ function syncSampleBar() {
   btn.textContent = label;
 }
 
-/* ---------- Sync Nav Tab Badges & Overflow Cue (B4, B10) ---------- */
+/* ---------- Phone Header Shrink-to-Fit (FIGMA-LIBRARY 18px target, min 16px, 1 line) ---------- */
+function fitHeaderName() {
+  var el = document.querySelector("h1.fa31-name");
+  if (!el) return;
+  if (window.innerWidth >= 960) {
+    el.style.fontSize = "";
+    el.style.letterSpacing = "";
+    return;
+  }
+  var startSz = window.innerWidth <= 375 ? 16.5 : 18;
+  el.style.letterSpacing = "-0.015em";
+  var sz = startSz;
+  el.style.fontSize = sz + "px";
+  while (sz > 16 && el.scrollWidth > el.clientWidth + 0.5) {
+    sz = Math.max(16, sz - 0.5);
+    el.style.fontSize = sz + "px";
+  }
+  if (el.scrollWidth > el.clientWidth + 0.5) {
+    el.style.letterSpacing = "-0.028em";
+  }
+}
+
+/* ---------- Sync Nav Tab Badges & Overflow Cue (B4, B10, Muse Fix 5) ---------- */
 function syncNavChrome(m) {
   var jb = document.getElementById("tabJobsBadge");
+  var jTab = document.getElementById("tab-jobs");
+  var cnt = m.attention.length;
   if (jb) {
-    var cnt = m.attention.length;
-    jb.textContent = String(cnt);
+    jb.textContent = cnt > 0 ? (cnt + " due") : "";
     jb.hidden = cnt === 0;
+    jb.title = cnt > 0 ? (cnt + (cnt === 1 ? " quote needs attention (follow-up, floor, or deposit)" : " quotes need attention (follow-up, floor, or deposit)")) : "";
+  }
+  if (jTab) {
+    jTab.setAttribute("aria-label", cnt > 0 ? ("Jobs — " + cnt + (cnt === 1 ? " item needs attention" : " items need attention")) : "Jobs");
+    jTab.title = cnt > 0 ? (cnt + (cnt === 1 ? " item needs attention" : " items need attention")) : "";
   }
   var nav = document.getElementById("qdNav");
   var cue = document.getElementById("qdNavCue");
@@ -2182,6 +2444,22 @@ function renderDesk(m) {
       '<div class="qd-empty" style="margin-bottom:14px">' +
         '<h3>Your quote desk is clear</h3>' +
         '<p>Set your minimum-job floor below, load a trade preset in <b>Rates</b> with your own prices, or tap <b>+ New quote</b> to price your first job.</p>' +
+      '</div>';
+  }
+
+  var floorFirstRunHtml = "";
+  if (!state.sampleActive && !(state.userData.biz.minJobFloor > 0)) {
+    floorFirstRunHtml =
+      '<div class="qd-nudge calm" id="deskFloorPrompt">' +
+        '<div class="qd-nudge-txt">' +
+          '<b>Set your minimum-job floor (currently ' + esc(curSym()) + '0 / off)</b>' +
+          '<span>Enter your minimum service call amount so every new quote starts protected and warns you automatically if a job prices too low.</span>' +
+        '</div>' +
+        '<div class="qd-inline-floor">' +
+          '<label for="deskQuickFloorIn" class="skip-link">Minimum-job floor amount</label>' +
+          '<input id="deskQuickFloorIn" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Your minimum">' +
+          '<button type="button" class="btn navy sm" id="deskQuickFloorSave">Save floor</button>' +
+        '</div>' +
       '</div>';
   }
 
@@ -2262,9 +2540,72 @@ function renderDesk(m) {
       '</div>' +
     '</div>' +
     attnHtml +
+    floorFirstRunHtml +
     pipeHtml +
     bizDetails +
     footHtml;
+}
+
+/* ---------- Helper: Build Floor Guard / First-Time $0 Prompt ---------- */
+function buildFloorWrapHtml(d, c, biz) {
+  if (c.isUnderFloor) {
+    return '<div class="qd-floor-box" id="qdFloorBox">' +
+      '<div><b>Under minimum-job floor (' + esc(fmt$(c.floor)) + ')</b>' +
+      '<div style="font-size:13px;color:#1A1814;margin-top:2px">This quote totals <b class="num">' + esc(fmt$(c.preFloor)) + '</b> — short of your minimum by <b class="num">' + esc(fmt$(c.gap)) + '</b>.</div></div>' +
+      '<button type="button" class="btn warn" id="qdRaiseFloorBtn">Raise to minimum (+' + esc(fmt$(c.gap)) + ')</button>' +
+    '</div>';
+  }
+  if (d.raiseToMin && c.floorAdj > 0) {
+    return '<div class="qd-floor-box raised" id="qdFloorBox">' +
+      '<div><b>Minimum-job floor applied (+' + esc(fmt$(c.floorAdj)) + ')</b>' +
+      '<div style="font-size:13px;color:#1A1814;margin-top:2px">Raised from ' + esc(fmt$(c.preFloor)) + ' to your ' + esc(fmt$(c.floor)) + ' minimum.</div></div>' +
+      '<button type="button" class="btn sm" id="qdUnraiseFloorBtn">Remove adjustment</button>' +
+    '</div>';
+  }
+  if (!state.sampleActive && !(Number(d.minFloor) > 0) && !(biz.minJobFloor > 0)) {
+    return '<div class="qd-nudge calm" id="qdZeroFloorPrompt" style="margin-top:10px">' +
+      '<div class="qd-nudge-txt">' +
+        '<b>Minimum-job floor is off (' + esc(curSym()) + '0)</b>' +
+        '<span>Set your minimum service call amount to protect this quote and seed every new quote automatically.</span>' +
+      '</div>' +
+      '<div class="qd-inline-floor">' +
+        '<label for="qdQuickFloorIn" class="skip-link">Minimum-job floor amount</label>' +
+        '<input id="qdQuickFloorIn" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Your minimum">' +
+        '<button type="button" class="btn navy sm" id="qdQuickFloorSave">Set default floor</button>' +
+      '</div>' +
+    '</div>';
+  }
+  if (!state.sampleActive && Number(d.minFloor) > 0 && !(state.userData.biz.minJobFloor > 0)) {
+    return '<div class="qd-nudge calm" style="margin-top:10px">' +
+      '<div class="qd-nudge-txt"><span>Want every new quote to start with a <b>' + esc(fmt$(Number(d.minFloor))) + '</b> minimum-job floor?</span></div>' +
+      '<button type="button" class="btn sm navy" id="qdSaveFloorDefaultBtn">Save as default floor</button>' +
+    '</div>';
+  }
+  return "";
+}
+
+/* ---------- Helper: Build Live Breakdown Rows for Sticky Aside ---------- */
+function buildAsideBreakdownHtml(d, c) {
+  var h =
+    '<div class="qd-aside-row"><span>Services</span><b class="num">' + esc(fmt$(c.srvSub)) + '</b></div>';
+  if (c.addSub > 0) h += '<div class="qd-aside-row"><span>Add-ons</span><b class="num">' + esc(fmt$(c.addSub)) + '</b></div>';
+  if (c.matBilled > 0) h += '<div class="qd-aside-row"><span>Supplies &amp; materials</span><b class="num">' + esc(fmt$(c.matBilled)) + '</b></div>';
+  if (c.travelFee > 0) h += '<div class="qd-aside-row"><span>Travel / trip fee</span><b class="num">' + esc(fmt$(c.travelFee)) + '</b></div>';
+  if (c.discAmt > 0) h += '<div class="qd-aside-row"><span>Discount</span><b class="num">−' + esc(fmt$(c.discAmt)) + '</b></div>';
+  if (c.floorAdj > 0) h += '<div class="qd-aside-row"><span>Minimum floor adj.</span><b class="num">+' + esc(fmt$(c.floorAdj)) + '</b></div>';
+  if (c.taxAmt > 0) h += '<div class="qd-aside-row"><span>Sales tax (' + esc(fmtNum(c.taxPct)) + '%)</span><b class="num">' + esc(fmt$(c.taxAmt)) + '</b></div>';
+  h += '<div class="qd-aside-row total"><span>Quote Total</span><span class="num">' + esc(fmt$(c.total)) + '</span></div>';
+  if (c.depAmt > 0) {
+    h += '<div class="qd-aside-row" style="color:var(--qd-accent);font-weight:700"><span>Deposit' + (d.depositPaid ? ' (paid)' : '') + ' · Bal ' + esc(fmt$(c.balanceDue)) + '</span><span class="num">' + esc(fmt$(c.depAmt)) + '</span></div>';
+  }
+  return h;
+}
+
+/* ---------- Helper: Build Mini-Total Meta Text (Phone Sticky Bar) ---------- */
+function miniTotalMetaText(c) {
+  if (c.isUnderFloor) return "Under floor by " + fmt$(c.gap);
+  if (c.total > 0) return "Profit " + fmt$(c.grossProfit) + " · " + fmtPct(c.marginPct);
+  return "Enter qty & rate to calculate";
 }
 
 /* ---------- Render Tab 2: QUOTE BUILDER + CUSTOMER QUOTE VIEW ---------- */
@@ -2289,6 +2630,24 @@ function renderQuote() {
     return;
   }
 
+  /* Compact sticky running total bar for phone (<960px; hidden on desktop where sticky right column shows) */
+  var miniTotalBar =
+    '<div class="qd-mini-total no-print" id="qdMiniTotalBar">' +
+      '<div class="qd-mini-left">' +
+        '<div class="qd-mini-top"><span class="qd-mini-lbl">Quote total</span><span class="qd-mini-val" id="qdMiniTotal">' + esc(fmt$(c.total)) + '</span></div>' +
+        '<span class="qd-mini-meta' + (c.isUnderFloor ? ' is-warn' : '') + '" id="qdMiniMeta">' + esc(miniTotalMetaText(c)) + '</span>' +
+      '</div>' +
+      '<button type="button" class="qd-mini-btn" id="qdMiniToCustBtn">Customer view</button>' +
+    '</div>';
+
+  /* Business details nudge when own-data business name is still blank (Muse Fix 10) */
+  var bizNudgeHtml = (!state.sampleActive && !biz.name)
+    ? '<div class="qd-nudge" id="qdBuilderBizNudge">' +
+        '<div class="qd-nudge-txt"><b>Add your business name before sending</b><span>Your customer quote will show a placeholder heading until you set your business details.</span></div>' +
+        '<button type="button" class="btn warn sm" id="qdOpenBizModalBtn">Set business details</button>' +
+      '</div>'
+    : '';
+
   /* Trade selector pills */
   var tradeBar =
     '<div class="qd-trade-bar" role="group" aria-label="Trade preset">' +
@@ -2305,7 +2664,7 @@ function renderQuote() {
         '<span class="qd-muted" style="width:100%;font-size:12px">Tap a saved ' + esc(d.trade) + ' rate to add it' + (state.sampleActive ? ' (sample rates — edit in Rates)' : '') + ':</span>' +
         tradeRates.map(function(r) {
           var rTxt = (r.rate !== "" && r.rate != null && isFinite(Number(r.rate))) ? (" · " + fmt$(r.rate) + "/" + r.unit) : (" · " + r.unit + " (set rate)");
-          return '<button type="button" class="qd-rate-pick" data-add-rate="' + esc(r.id) + '">+ ' + esc(r.service) + esc(rTxt) + '</button>';
+          return '<button type="button" class="qd-rate-pick" data-add-rate="' + esc(r.id) + '">+ ' + esc(r.service) + esc(rTxt) + (r.isAddon ? ' (Add-on)' : '') + '</button>';
         }).join("") +
       '</div>';
   } else {
@@ -2353,25 +2712,9 @@ function renderQuote() {
     '</div>';
   }).join("");
 
-  /* Minimum-job floor box */
-  var floorHtml = "";
-  if (c.isUnderFloor) {
-    floorHtml =
-      '<div class="qd-floor-box" id="qdFloorBox">' +
-        '<div><b>Under minimum-job floor (' + esc(fmt$(c.floor)) + ')</b>' +
-        '<div style="font-size:13px;color:#1A1814;margin-top:2px">This quote totals <b class="num">' + esc(fmt$(c.preFloor)) + '</b> — short of your minimum by <b class="num">' + esc(fmt$(c.gap)) + '</b>.</div></div>' +
-        '<button type="button" class="btn warn" id="qdRaiseFloorBtn">Raise to minimum (+' + esc(fmt$(c.gap)) + ')</button>' +
-      '</div>';
-  } else if (d.raiseToMin && c.floorAdj > 0) {
-    floorHtml =
-      '<div class="qd-floor-box raised" id="qdFloorBox">' +
-        '<div><b>Minimum-job floor applied (+' + esc(fmt$(c.floorAdj)) + ')</b>' +
-        '<div style="font-size:13px;color:#1A1814;margin-top:2px">Raised from ' + esc(fmt$(c.preFloor)) + ' to your ' + esc(fmt$(c.floor)) + ' minimum.</div></div>' +
-        '<button type="button" class="btn sm" id="qdUnraiseFloorBtn">Remove adjustment</button>' +
-      '</div>';
-  }
+  var floorHtml = buildFloorWrapHtml(d, c, biz);
 
-  /* Internal profit strip */
+  /* Internal profit strip (lives in sticky right column on desktop, full-width below inputs on phone) */
   var internalStrip =
     '<div class="qd-internal-strip" id="qdInternalStrip">' +
       '<div class="qd-internal-kicker"><span>Internal numbers — your eyes only</span><span>Hidden from customer PDF</span></div>' +
@@ -2379,109 +2722,126 @@ function renderQuote() {
         '<div class="qd-kpi"><span class="k-l">Quote total</span><span class="k-v" id="kTotal">' + esc(fmt$(c.total)) + '</span><span class="k-s" id="kBal">' + (c.depAmt > 0 ? ('Dep ' + esc(fmt$(c.depAmt)) + ' · Bal ' + esc(fmt$(c.balanceDue))) : 'No deposit split') + '</span></div>' +
         '<div class="qd-kpi"><span class="k-l">Internal cost</span><span class="k-v" id="kCost">' + esc(fmt$(c.intCost)) + '</span><span class="k-s">Lines + mat + travel</span></div>' +
         '<div class="qd-kpi"><span class="k-l">Gross profit</span><span class="k-v" id="kProfit">' + esc(fmt$(c.grossProfit)) + '</span><span class="k-s" id="kMargin">Margin ' + esc(fmtPct(c.marginPct)) + '</span></div>' +
-        '<div class="qd-kpi"><span class="k-l">Profit / hour</span><span class="k-v" id="kPph">' + (c.profitPerHr != null ? esc(fmt$(c.profitPerHr)) + '/hr' : '—') + '</span><span class="k-s">' + (c.estHours > 0 ? (fmtNum(c.estHours) + ' est. hrs') : 'Enter est. hours') + '</span></div>' +
+        '<div class="qd-kpi"><span class="k-l">Profit / hour</span><span class="k-v" id="kPph">' + (c.profitPerHr != null ? esc(fmt$(c.profitPerHr)) + '/hr' : '—') + '</span><span class="k-s" id="kHrs">' + (c.estHours > 0 ? (fmtNum(c.estHours) + ' est. hrs') : 'Enter est. hours') + '</span></div>' +
+      '</div>' +
+    '</div>';
+
+  var asidePanel =
+    '<aside class="qd-builder-aside" aria-label="Live quote totals and internal margins">' +
+      internalStrip +
+      '<div id="qdFloorWrap">' + floorHtml + '</div>' +
+      '<div class="qd-aside-summary">' +
+        '<div class="qd-panel-head" style="margin-bottom:8px;padding-bottom:6px"><h3 class="qd-h3">Quote summary</h3><span class="qd-muted" style="font-size:12px">' + esc(d.num) + '</span></div>' +
+        '<div id="qdAsideBreakdown">' + buildAsideBreakdownHtml(d, c) + '</div>' +
+        '<div class="qd-aside-acts">' +
+          '<button type="button" class="btn primary" id="qdSaveQuoteBtn">Save quote</button>' +
+          '<button type="button" class="btn" id="qdToCustBtn">Preview customer quote / PDF</button>' +
+          (d.id ? '<button type="button" class="btn danger" id="qdDeleteQuoteBtn">Delete quote</button>' : '') +
+        '</div>' +
+      '</div>' +
+    '</aside>';
+
+  var mainCol =
+    '<div class="qd-builder-main">' +
+      '<div class="qd-panel">' +
+        '<div class="qd-panel-head">' +
+          '<div><p class="qd-kicker">' + (d.id ? 'Editing ' + esc(d.num) : 'New driveway quote') + '</p><h2 class="qd-h2">' + esc(d.num) + (d.customerName ? ' — ' + esc(d.customerName) : '') + '</h2></div>' +
+          '<div style="display:flex;gap:6px"><button type="button" class="btn sm" id="qdNewBlankBtn">+ New blank</button>' + (d.id ? '<button type="button" class="btn sm" id="qdDupBtn">Duplicate</button>' : '') + '</div>' +
+        '</div>' +
+        '<p class="qd-lbl" style="margin:0 0 6px">Trade preset</p>' +
+        tradeBar +
+        '<div class="qd-grid-3" style="margin-top:8px">' +
+          '<div class="qd-field"><label for="qNum">Quote #</label><input id="qNum" type="text" data-df="num" value="' + esc(d.num) + '"></div>' +
+          '<div class="qd-field"><label for="qStage">Stage</label><select id="qStage" data-df="stage">' +
+            STAGES.map(function(s){ return '<option value="' + s.id + '"' + (s.id === d.stage ? " selected" : "") + '>' + esc(s.label) + '</option>'; }).join("") +
+          '</select></div>' +
+          '<div class="qd-field"><label for="qFollowUp">Follow-up date</label><input id="qFollowUp" type="date" data-df="followUp" value="' + esc(d.followUp || "") + '"></div>' +
+        '</div>' +
+        '<div class="qd-grid-2" style="margin-top:8px">' +
+          '<div class="qd-field"><label for="qDate">Quote date</label><input id="qDate" type="date" data-df="date" value="' + esc(d.date || "") + '"></div>' +
+          '<div class="qd-field"><label for="qValid">Valid until</label><input id="qValid" type="date" data-df="validUntil" value="' + esc(d.validUntil || "") + '"></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="qd-panel">' +
+        '<div class="qd-panel-head"><h2 class="qd-h2">Customer</h2></div>' +
+        '<div class="qd-field" style="margin-bottom:8px"><label for="qPickClient">Pick saved customer (or type new below)</label>' +
+          '<select id="qPickClient"><option value="">— Type new customer —</option>' +
+            clients.map(function(cl){ return '<option value="' + esc(cl.id) + '"' + (cl.id === d.clientId ? " selected" : "") + '>' + esc(cl.name) + (cl.address ? ' · ' + esc(cl.address) : '') + '</option>'; }).join("") +
+          '</select>' +
+        '</div>' +
+        '<div class="qd-grid-2-md">' +
+          '<div class="qd-field"><label for="qCustName">Customer name *</label><input id="qCustName" type="text" data-df="customerName" value="' + esc(d.customerName) + '" placeholder="e.g. Jordan Rivera"></div>' +
+          '<div class="qd-field"><label for="qCustPhone">Phone</label><input id="qCustPhone" type="tel" data-df="customerPhone" value="' + esc(d.customerPhone) + '" placeholder="(555) 010-2000"></div>' +
+          '<div class="qd-field"><label for="qCustEmail">Email</label><input id="qCustEmail" type="email" data-df="customerEmail" value="' + esc(d.customerEmail) + '" placeholder="name@example.com"></div>' +
+          '<div class="qd-field"><label for="qCustAddr">Service address</label><input id="qCustAddr" type="text" data-df="customerAddress" value="' + esc(d.customerAddress) + '" placeholder="Street, City"></div>' +
+        '</div>' +
+        '<div id="qCustErr" class="qd-err" hidden></div>' +
+      '</div>' +
+
+      '<div class="qd-panel">' +
+        '<div class="qd-panel-head"><h2 class="qd-h2">Line items &amp; add-ons</h2><span class="qd-muted num" id="qLinesSubLbl">Services ' + esc(fmt$(c.srvSub)) + ' · Add-ons ' + esc(fmt$(c.addSub)) + '</span></div>' +
+        quickRatesHtml +
+        linesHtml +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
+          '<button type="button" class="btn sm" id="qdAddLineBtn">+ Add service line</button>' +
+          '<button type="button" class="btn sm" id="qdAddAddonBtn">+ Add extra / add-on</button>' +
+        '</div>' +
+        (d.addons.length ? '<h3 class="qd-h3" style="margin:8px 0">Add-ons</h3>' + addonsHtml : '') +
+      '</div>' +
+
+      '<div class="qd-panel">' +
+        '<div class="qd-panel-head"><h2 class="qd-h2">Materials, travel, floor &amp; deposit</h2></div>' +
+        '<div class="qd-grid-3">' +
+          '<div class="qd-field"><label for="qMatCost">Materials cost (what you pay)</label><input id="qMatCost" type="number" step="0.01" min="0" inputmode="decimal" data-df="materialsCost" value="' + esc(d.materialsCost) + '" placeholder="0.00"></div>' +
+          '<div class="qd-field"><label for="qMatMk">Materials markup (%)</label><input id="qMatMk" type="number" step="1" min="0" inputmode="decimal" data-df="materialsMarkupPct" value="' + esc(d.materialsMarkupPct) + '" placeholder="25"></div>' +
+          '<div class="qd-field"><label>Customer pays (materials)</label><input type="text" class="qd-readonly num" id="qMatBilledRo" readonly value="' + esc(fmt$(c.matBilled)) + (c.matMkAmt > 0 ? ' (+' + esc(fmt$(c.matMkAmt)) + ' markup)' : '') + '"></div>' +
+        '</div>' +
+        '<div class="qd-grid-3" style="margin-top:10px">' +
+          '<div class="qd-field"><label for="qTravFee">Travel / trip fee (billed)</label><input id="qTravFee" type="number" step="0.01" min="0" inputmode="decimal" data-df="travelFee" value="' + esc(d.travelFee) + '" placeholder="0.00"></div>' +
+          '<div class="qd-field"><label for="qTravCost">Your travel cost (internal)</label><input id="qTravCost" type="number" step="0.01" min="0" inputmode="decimal" data-df="travelCost" value="' + esc(d.travelCost) + '" placeholder="0.00"></div>' +
+          '<div class="qd-field"><label for="qHours">Estimated hours (internal)</label><input id="qHours" type="number" step="0.25" min="0" inputmode="decimal" data-df="estHours" value="' + esc(d.estHours) + '" placeholder="e.g. 3.5"></div>' +
+        '</div>' +
+        '<div class="qd-grid-3" style="margin-top:10px">' +
+          '<div class="qd-field"><label for="qDiscType">Discount</label><select id="qDiscType" data-df="discountType">' +
+            '<option value="none"' + (d.discountType === "none" ? " selected" : "") + '>No discount</option>' +
+            '<option value="pct"' + (d.discountType === "pct" ? " selected" : "") + '>Percent (%)</option>' +
+            '<option value="fixed"' + (d.discountType === "fixed" ? " selected" : "") + '>Fixed (' + esc(curSym()) + ')</option>' +
+          '</select></div>' +
+          '<div class="qd-field"><label for="qDiscVal">Discount amount</label><input id="qDiscVal" type="number" step="0.01" min="0" inputmode="decimal" data-df="discountValue" value="' + esc(d.discountValue) + '" placeholder="0"' + (d.discountType === "none" ? " disabled" : "") + '></div>' +
+          '<div class="qd-field"><label for="qMinFloor">Minimum-job floor (' + esc(curSym()) + ')</label><input id="qMinFloor" type="number" step="0.01" min="0" inputmode="decimal" data-df="minFloor" value="' + esc(d.minFloor) + '" placeholder="0 (off)"></div>' +
+        '</div>' +
+        '<div class="qd-grid-3" style="margin-top:10px">' +
+          '<div class="qd-field"><label for="qDepType">Deposit due on acceptance</label><select id="qDepType" data-df="depositType">' +
+            '<option value="none"' + (d.depositType === "none" ? " selected" : "") + '>No deposit</option>' +
+            '<option value="pct"' + (d.depositType === "pct" ? " selected" : "") + '>Percent (%)</option>' +
+            '<option value="fixed"' + (d.depositType === "fixed" ? " selected" : "") + '>Fixed (' + esc(curSym()) + ')</option>' +
+          '</select></div>' +
+          '<div class="qd-field"><label for="qDepVal">Deposit value</label><input id="qDepVal" type="number" step="0.01" min="0" inputmode="decimal" data-df="depositValue" value="' + esc(d.depositValue) + '" placeholder="25"' + (d.depositType === "none" ? " disabled" : "") + '></div>' +
+          '<div class="qd-field"><label for="qTaxPct">Sales tax % (optional)</label><input id="qTaxPct" type="number" step="0.01" min="0" inputmode="decimal" data-df="taxRatePct" value="' + esc(d.taxRatePct) + '" placeholder="0"></div>' +
+        '</div>' +
+        (c.depAmt > 0 ?
+          '<div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--qd-tint);border:1px solid var(--qd-tint-border)">' +
+            '<span class="num" style="font-size:13.5px;color:#0C5D5B"><b>Deposit: ' + esc(fmt$(c.depAmt)) + '</b> · Balance due: <b>' + esc(fmt$(c.balanceDue)) + '</b></span>' +
+            '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#16233F;cursor:pointer"><input type="checkbox" id="qDepPaid" ' + (d.depositPaid ? 'checked' : '') + ' style="width:18px;height:18px"> Deposit paid</label>' +
+          '</div>' : '') +
+      '</div>' +
+
+      '<div class="qd-panel">' +
+        '<div class="qd-grid-2-md">' +
+          '<div class="qd-field"><label for="qTerms">Customer-visible terms (quote only, not a contract)</label><textarea id="qTerms" data-df="terms">' + esc(d.terms || "") + '</textarea></div>' +
+          '<div class="qd-field"><label for="qNotes">Internal notes (hidden from customer)</label><textarea id="qNotes" data-df="internalNotes" placeholder="Gate code, spigot location, crew reminders...">' + esc(d.internalNotes || "") + '</textarea></div>' +
+        '</div>' +
       '</div>' +
     '</div>';
 
   root.innerHTML =
     switcher +
-    '<div class="qd-panel">' +
-      '<div class="qd-panel-head">' +
-        '<div><p class="qd-kicker">' + (d.id ? 'Editing ' + esc(d.num) : 'New driveway quote') + '</p><h2 class="qd-h2">' + esc(d.num) + (d.customerName ? ' — ' + esc(d.customerName) : '') + '</h2></div>' +
-        '<div style="display:flex;gap:6px"><button type="button" class="btn sm" id="qdNewBlankBtn">+ New blank</button>' + (d.id ? '<button type="button" class="btn sm" id="qdDupBtn">Duplicate</button>' : '') + '</div>' +
-      '</div>' +
-      '<p class="qd-lbl" style="margin:0 0 6px">Trade preset</p>' +
-      tradeBar +
-      '<div class="qd-grid-3" style="margin-top:8px">' +
-        '<div class="qd-field"><label for="qNum">Quote #</label><input id="qNum" type="text" data-df="num" value="' + esc(d.num) + '"></div>' +
-        '<div class="qd-field"><label for="qStage">Stage</label><select id="qStage" data-df="stage">' +
-          STAGES.map(function(s){ return '<option value="' + s.id + '"' + (s.id === d.stage ? " selected" : "") + '>' + esc(s.label) + '</option>'; }).join("") +
-        '</select></div>' +
-        '<div class="qd-field"><label for="qFollowUp">Follow-up date</label><input id="qFollowUp" type="date" data-df="followUp" value="' + esc(d.followUp || "") + '"></div>' +
-      '</div>' +
-      '<div class="qd-grid-2" style="margin-top:8px">' +
-        '<div class="qd-field"><label for="qDate">Quote date</label><input id="qDate" type="date" data-df="date" value="' + esc(d.date || "") + '"></div>' +
-        '<div class="qd-field"><label for="qValid">Valid until</label><input id="qValid" type="date" data-df="validUntil" value="' + esc(d.validUntil || "") + '"></div>' +
-      '</div>' +
-    '</div>' +
-
-    '<div class="qd-panel">' +
-      '<div class="qd-panel-head"><h2 class="qd-h2">Customer</h2></div>' +
-      '<div class="qd-field" style="margin-bottom:8px"><label for="qPickClient">Pick saved customer (or type new below)</label>' +
-        '<select id="qPickClient"><option value="">— Type new customer —</option>' +
-          clients.map(function(cl){ return '<option value="' + esc(cl.id) + '"' + (cl.id === d.clientId ? " selected" : "") + '>' + esc(cl.name) + (cl.address ? ' · ' + esc(cl.address) : '') + '</option>'; }).join("") +
-        '</select>' +
-      '</div>' +
-      '<div class="qd-grid-2-md">' +
-        '<div class="qd-field"><label for="qCustName">Customer name *</label><input id="qCustName" type="text" data-df="customerName" value="' + esc(d.customerName) + '" placeholder="e.g. Jordan Rivera"></div>' +
-        '<div class="qd-field"><label for="qCustPhone">Phone</label><input id="qCustPhone" type="tel" data-df="customerPhone" value="' + esc(d.customerPhone) + '" placeholder="(555) 010-2000"></div>' +
-        '<div class="qd-field"><label for="qCustEmail">Email</label><input id="qCustEmail" type="email" data-df="customerEmail" value="' + esc(d.customerEmail) + '" placeholder="name@example.com"></div>' +
-        '<div class="qd-field"><label for="qCustAddr">Service address</label><input id="qCustAddr" type="text" data-df="customerAddress" value="' + esc(d.customerAddress) + '" placeholder="Street, City"></div>' +
-      '</div>' +
-      '<div id="qCustErr" class="qd-err" hidden></div>' +
-    '</div>' +
-
-    '<div class="qd-panel">' +
-      '<div class="qd-panel-head"><h2 class="qd-h2">Line items &amp; add-ons</h2><span class="qd-muted num">Services ' + esc(fmt$(c.srvSub)) + ' · Add-ons ' + esc(fmt$(c.addSub)) + '</span></div>' +
-      quickRatesHtml +
-      linesHtml +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">' +
-        '<button type="button" class="btn sm" id="qdAddLineBtn">+ Add service line</button>' +
-        '<button type="button" class="btn sm" id="qdAddAddonBtn">+ Add extra / add-on</button>' +
-      '</div>' +
-      (d.addons.length ? '<h3 class="qd-h3" style="margin:8px 0">Add-ons</h3>' + addonsHtml : '') +
-    '</div>' +
-
-    '<div class="qd-panel">' +
-      '<div class="qd-panel-head"><h2 class="qd-h2">Materials, travel, floor &amp; deposit</h2></div>' +
-      '<div class="qd-grid-3">' +
-        '<div class="qd-field"><label for="qMatCost">Materials cost (what you pay)</label><input id="qMatCost" type="number" step="0.01" min="0" inputmode="decimal" data-df="materialsCost" value="' + esc(d.materialsCost) + '" placeholder="0.00"></div>' +
-        '<div class="qd-field"><label for="qMatMk">Materials markup (%)</label><input id="qMatMk" type="number" step="1" min="0" inputmode="decimal" data-df="materialsMarkupPct" value="' + esc(d.materialsMarkupPct) + '" placeholder="25"></div>' +
-        '<div class="qd-field"><label>Customer pays (materials)</label><input type="text" class="qd-readonly num" id="qMatBilledRo" readonly value="' + esc(fmt$(c.matBilled)) + (c.matMkAmt > 0 ? ' (+' + esc(fmt$(c.matMkAmt)) + ' markup)' : '') + '"></div>' +
-      '</div>' +
-      '<div class="qd-grid-3" style="margin-top:10px">' +
-        '<div class="qd-field"><label for="qTravFee">Travel / trip fee (billed)</label><input id="qTravFee" type="number" step="0.01" min="0" inputmode="decimal" data-df="travelFee" value="' + esc(d.travelFee) + '" placeholder="0.00"></div>' +
-        '<div class="qd-field"><label for="qTravCost">Your travel cost (internal)</label><input id="qTravCost" type="number" step="0.01" min="0" inputmode="decimal" data-df="travelCost" value="' + esc(d.travelCost) + '" placeholder="0.00"></div>' +
-        '<div class="qd-field"><label for="qHours">Estimated hours (internal)</label><input id="qHours" type="number" step="0.25" min="0" inputmode="decimal" data-df="estHours" value="' + esc(d.estHours) + '" placeholder="e.g. 3.5"></div>' +
-      '</div>' +
-      '<div class="qd-grid-3" style="margin-top:10px">' +
-        '<div class="qd-field"><label for="qDiscType">Discount</label><select id="qDiscType" data-df="discountType">' +
-          '<option value="none"' + (d.discountType === "none" ? " selected" : "") + '>No discount</option>' +
-          '<option value="pct"' + (d.discountType === "pct" ? " selected" : "") + '>Percent (%)</option>' +
-          '<option value="fixed"' + (d.discountType === "fixed" ? " selected" : "") + '>Fixed (' + esc(curSym()) + ')</option>' +
-        '</select></div>' +
-        '<div class="qd-field"><label for="qDiscVal">Discount amount</label><input id="qDiscVal" type="number" step="0.01" min="0" inputmode="decimal" data-df="discountValue" value="' + esc(d.discountValue) + '" placeholder="0"' + (d.discountType === "none" ? " disabled" : "") + '></div>' +
-        '<div class="qd-field"><label for="qMinFloor">Minimum-job floor (' + esc(curSym()) + ')</label><input id="qMinFloor" type="number" step="0.01" min="0" inputmode="decimal" data-df="minFloor" value="' + esc(d.minFloor) + '" placeholder="0 (off)"></div>' +
-      '</div>' +
-      '<div class="qd-grid-3" style="margin-top:10px">' +
-        '<div class="qd-field"><label for="qDepType">Deposit due on acceptance</label><select id="qDepType" data-df="depositType">' +
-          '<option value="none"' + (d.depositType === "none" ? " selected" : "") + '>No deposit</option>' +
-          '<option value="pct"' + (d.depositType === "pct" ? " selected" : "") + '>Percent (%)</option>' +
-          '<option value="fixed"' + (d.depositType === "fixed" ? " selected" : "") + '>Fixed (' + esc(curSym()) + ')</option>' +
-        '</select></div>' +
-        '<div class="qd-field"><label for="qDepVal">Deposit value</label><input id="qDepVal" type="number" step="0.01" min="0" inputmode="decimal" data-df="depositValue" value="' + esc(d.depositValue) + '" placeholder="25"' + (d.depositType === "none" ? " disabled" : "") + '></div>' +
-        '<div class="qd-field"><label for="qTaxPct">Sales tax % (optional)</label><input id="qTaxPct" type="number" step="0.01" min="0" inputmode="decimal" data-df="taxRatePct" value="' + esc(d.taxRatePct) + '" placeholder="0"></div>' +
-      '</div>' +
-      (c.depAmt > 0 ?
-        '<div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--qd-tint);border:1px solid var(--qd-tint-border)">' +
-          '<span class="num" style="font-size:13.5px;color:#0C5D5B"><b>Deposit: ' + esc(fmt$(c.depAmt)) + '</b> · Balance due: <b>' + esc(fmt$(c.balanceDue)) + '</b></span>' +
-          '<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#16233F;cursor:pointer"><input type="checkbox" id="qDepPaid" ' + (d.depositPaid ? 'checked' : '') + ' style="width:18px;height:18px"> Deposit paid</label>' +
-        '</div>' : '') +
-      '<div id="qdFloorWrap">' + floorHtml + '</div>' +
-    '</div>' +
-
-    internalStrip +
-
-    '<div class="qd-panel">' +
-      '<div class="qd-grid-2-md">' +
-        '<div class="qd-field"><label for="qTerms">Customer-visible terms (quote only, not a contract)</label><textarea id="qTerms" data-df="terms">' + esc(d.terms || "") + '</textarea></div>' +
-        '<div class="qd-field"><label for="qNotes">Internal notes (hidden from customer)</label><textarea id="qNotes" data-df="internalNotes" placeholder="Gate code, spigot location, crew reminders...">' + esc(d.internalNotes || "") + '</textarea></div>' +
-      '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">' +
-        '<button type="button" class="btn primary" id="qdSaveQuoteBtn">Save quote</button>' +
-        '<button type="button" class="btn" id="qdToCustBtn">Preview customer quote / PDF</button>' +
-        (d.id ? '<button type="button" class="btn danger" id="qdDeleteQuoteBtn">Delete quote</button>' : '') +
-      '</div>' +
+    miniTotalBar +
+    bizNudgeHtml +
+    '<div class="qd-builder-layout">' +
+      mainCol +
+      asidePanel +
     '</div>';
 }
 
@@ -2525,7 +2885,7 @@ function buildCustomerQuoteInnerHtml(d, c, biz) {
   return '<div class="qd-cust-doc" id="qdCustomerQuoteSheet">' +
     '<div class="qd-cust-top">' +
       '<div class="qd-cust-biz">' +
-        '<b>' + esc(biz.name || "Your Business Name (set on Desk)") + '</b>' +
+        '<b>' + esc(biz.name || "Your Business Name") + '</b>' +
         (biz.owner ? '<div>' + esc(biz.owner) + '</div>' : '') +
         (biz.phone ? '<div>' + esc(biz.phone) + '</div>' : '') +
         (biz.email ? '<div>' + esc(biz.email) + '</div>' : '') +
@@ -2554,9 +2914,16 @@ function buildCustomerQuoteInnerHtml(d, c, biz) {
 }
 
 function renderCustomerQuotePanel(d, c, biz) {
+  var bizMissingNudge = (!biz.name)
+    ? '<div class="qd-nudge no-print" id="qdCustBizNudge">' +
+        '<div class="qd-nudge-txt"><b>Add your business name before sending</b><span>This quote currently shows "Your Business Name". Set your business details right here so your real name and phone appear on the PDF.</span></div>' +
+        '<button type="button" class="btn warn sm" id="qdOpenBizModalBtn">Set business details</button>' +
+      '</div>'
+    : '';
   return '<div class="qd-panel no-print" style="background:var(--good-bg);border-color:var(--good-border);padding:10px 14px">' +
       '<b style="color:var(--good-ink);font-size:13.5px">Customer-safe view: internal costs, materials markup, margin %, and internal notes are hidden.</b>' +
     '</div>' +
+    bizMissingNudge +
     buildCustomerQuoteInnerHtml(d, c, biz) +
     '<div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">' +
       '<button type="button" class="btn primary" id="qdPrintPdfBtn">Print / Save as PDF</button>' +
@@ -2565,7 +2932,63 @@ function renderCustomerQuotePanel(d, c, biz) {
     '</div>';
 }
 
+/* ---------- Business Details Modal (accessible from Quote tab too — Muse Fix 10) ---------- */
+function openBizModal() {
+  hideToast();
+  var host = document.getElementById("qdBizModal");
+  if (!host) return;
+  var biz = state.sampleActive ? state.userData.biz : activeBiz();
+  host.innerHTML =
+    '<div class="qd-modal">' +
+      '<div class="qd-modal-head">' +
+        '<h2 id="bizModTitle">Business details &amp; minimum floor</h2>' +
+        '<button type="button" class="btn sm" id="bizModClose">Cancel</button>' +
+      '</div>' +
+      '<p class="qd-muted" style="margin:0 0 10px">Shown on your customer quotes and PDFs. Your minimum-job floor automatically seeds every new quote.</p>' +
+      '<div class="qd-grid-2">' +
+        '<div class="qd-field"><label for="bmName">Business name</label><input id="bmName" type="text" value="' + esc(biz.name || "") + '" placeholder="e.g. Ridgeway Lawn &amp; Wash"></div>' +
+        '<div class="qd-field"><label for="bmOwner">Your name</label><input id="bmOwner" type="text" value="' + esc(biz.owner || "") + '" placeholder="Your name"></div>' +
+        '<div class="qd-field"><label for="bmPhone">Phone</label><input id="bmPhone" type="tel" value="' + esc(biz.phone || "") + '" placeholder="(555) 010-2000"></div>' +
+        '<div class="qd-field"><label for="bmEmail">Email</label><input id="bmEmail" type="email" value="' + esc(biz.email || "") + '" placeholder="quotes@yourbusiness.example"></div>' +
+      '</div>' +
+      '<div class="qd-grid-3" style="margin-top:10px">' +
+        '<div class="qd-field"><label for="bmFloor">Minimum-job floor (' + esc(curSym()) + ')</label><input id="bmFloor" type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(biz.minJobFloor || "") + '" placeholder="Your minimum"></div>' +
+        '<div class="qd-field"><label for="bmMarkup">Default materials markup (%)</label><input id="bmMarkup" type="number" step="1" min="0" inputmode="decimal" value="' + esc(biz.defaultMarkupPct != null ? biz.defaultMarkupPct : "") + '" placeholder="20"></div>' +
+        '<div class="qd-field"><label for="bmAddr">City / address</label><input id="bmAddr" type="text" value="' + esc(biz.address || "") + '" placeholder="City, State"></div>' +
+      '</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' +
+        '<button type="button" class="btn primary" id="bmSaveBtn">Save &amp; update quote</button>' +
+      '</div>' +
+    '</div>';
+  host.hidden = false;
+  host.querySelector("#bizModClose").onclick = function(){ host.hidden = true; };
+  host.querySelector("#bmSaveBtn").onclick = function() {
+    var patch = {
+      name: host.querySelector("#bmName").value.trim(),
+      owner: host.querySelector("#bmOwner").value.trim(),
+      phone: host.querySelector("#bmPhone").value.trim(),
+      email: host.querySelector("#bmEmail").value.trim(),
+      address: host.querySelector("#bmAddr").value.trim(),
+      minJobFloor: Math.max(0, round2(Number(host.querySelector("#bmFloor").value) || 0)),
+      defaultMarkupPct: Math.max(0, Number(host.querySelector("#bmMarkup").value) || 0)
+    };
+    host.hidden = true;
+    runWithSaveBoundary("save your business details", function() {
+      state.userData.biz = Object.assign(defaultUserData().biz, state.userData.biz, patch);
+      if (ui.draft && !ui.draft.id) {
+        if (patch.minJobFloor > 0 && !(Number(ui.draft.minFloor) > 0)) ui.draft.minFloor = patch.minJobFloor;
+        else if (patch.minJobFloor > 0) ui.draft.minFloor = patch.minJobFloor;
+      }
+      saveState();
+      renderAll();
+      showToast("Business details saved.");
+    });
+  };
+  setTimeout(function(){ try { host.querySelector("#bmName").focus(); } catch(e){} }, 20);
+}
+
 function openPrintModal(d) {
+  hideToast();
   var c = calcQuote(d);
   var biz = activeBiz();
   var inner = buildCustomerQuoteInnerHtml(d, c, biz);
@@ -2605,7 +3028,33 @@ function openPrintModal(d) {
   };
 }
 
-function copyCustomerQuoteText(d) {
+/* Deduplicate qty in Copy Quote Text when description already states qty + unit (Muse Fix 6) */
+function descAlreadyHasQty(desc, qty, unit) {
+  var d = String(desc || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!d) return false;
+  var qFmt = fmtNum(qty).toLowerCase();
+  var qRaw = String(Number(qty)).toLowerCase();
+  var qForms = qFmt === qRaw ? [qFmt] : [qFmt, qRaw];
+  var u = String(unit || "").toLowerCase().trim();
+  var uAlts = [u];
+  if (u === "sq ft") uAlts.push("sqft", "sf", "sq. ft.");
+  else if (u === "linear ft") uAlts.push("lf", "lin ft", "ft");
+  else if (u === "hours") uAlts.push("hour", "hrs", "hr");
+  else if (u === "rooms") uAlts.push("room");
+  else if (u === "panes") uAlts.push("pane");
+  else if (u === "visits") uAlts.push("visit");
+  for (var i = 0; i < qForms.length; i++) {
+    for (var j = 0; j < uAlts.length; j++) {
+      var escQ = qForms[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      var escU = uAlts[j].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      var re = new RegExp("(^|[^0-9])" + escQ + "\\s*" + escU + "(\\b|$)", "i");
+      if (re.test(d)) return true;
+    }
+  }
+  return false;
+}
+
+function formatCustomerQuoteText(d) {
   var c = calcQuote(d);
   var biz = activeBiz();
   var out = [];
@@ -2615,11 +3064,19 @@ function copyCustomerQuoteText(d) {
   out.push("");
   c.lineCalcs.forEach(function(l) {
     if (!l.desc && l.total === 0) return;
-    out.push("- " + l.desc + " (" + fmtNum(l.qty) + " " + l.unit + "): " + fmt$(l.total));
+    if (descAlreadyHasQty(l.desc, l.qty, l.unit)) {
+      out.push("- " + l.desc + ": " + fmt$(l.total));
+    } else {
+      out.push("- " + l.desc + " (" + fmtNum(l.qty) + " " + l.unit + "): " + fmt$(l.total));
+    }
   });
   c.addonCalcs.forEach(function(a) {
     if (!a.desc && a.total === 0) return;
-    out.push("- " + a.desc + " (Add-on): " + fmt$(a.total));
+    if (a.qty !== 1 && !descAlreadyHasQty(a.desc, a.qty, a.unit)) {
+      out.push("- " + a.desc + " (" + fmtNum(a.qty) + " " + a.unit + ", Add-on): " + fmt$(a.total));
+    } else {
+      out.push("- " + a.desc + " (Add-on): " + fmt$(a.total));
+    }
   });
   if (c.matBilled > 0) out.push("- Supplies & materials: " + fmt$(c.matBilled));
   if (c.travelFee > 0) out.push("- Travel & setup fee: " + fmt$(c.travelFee));
@@ -2633,7 +3090,11 @@ function copyCustomerQuoteText(d) {
     out.push("Balance due on completion: " + fmt$(c.balanceDue));
   }
   if (d.terms) out.push("\n" + d.terms);
-  var str = out.join("\n");
+  return out.join("\n");
+}
+
+function copyCustomerQuoteText(d) {
+  var str = formatCustomerQuoteText(d);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(str).then(function(){ showToast("Customer quote copied (costs hidden)."); }, function(){ showToast("Copied to clipboard unavailable — use Print / Save PDF."); });
   } else {
@@ -2769,15 +3230,18 @@ function renderRates() {
     return '<article class="qd-item-card">' +
       '<div class="qd-card-top">' +
         '<div><h3 class="qd-card-title">' + esc(r.service) + '</h3><p class="qd-card-sub">' + esc(r.trade) + ' · per ' + esc(r.unit) + (r.isAddon ? ' · Add-on' : '') + '</p></div>' +
-        '<div class="qd-badges">' + (r.sample ? '<span class="qd-pill warn">Sample rate</span>' : '<span class="qd-pill teal">Your rate</span>') + '</div>' +
+        '<div class="qd-badges">' + (r.isAddon ? '<span class="qd-pill">Add-on</span>' : '') + (r.sample ? '<span class="qd-pill warn">Sample rate</span>' : '<span class="qd-pill teal">Your rate</span>') + '</div>' +
       '</div>' +
       '<div class="qd-grid-2" style="margin-bottom:8px;align-items:end">' +
         '<div class="qd-field"><label>Rate (' + esc(curSym()) + '/' + esc(r.unit) + ')</label><input type="number" step="0.01" min="0" inputmode="decimal" data-er="' + esc(r.id) + '|rate" value="' + esc(r.rate === "" || r.rate == null ? "" : r.rate) + '" placeholder="Your rate"></div>' +
         '<div class="qd-field"><label>Your cost (' + esc(curSym()) + '/' + esc(r.unit) + ')</label><input type="number" step="0.01" min="0" inputmode="decimal" data-er="' + esc(r.id) + '|cost" value="' + esc(r.cost === "" || r.cost == null ? "" : r.cost) + '" placeholder="Optional"></div>' +
       '</div>' +
-      '<div style="display:flex;align-items:center;gap:6px">' +
-        '<button type="button" class="btn sm teal-soft" data-save-rate="' + esc(r.id) + '">Save rate</button>' +
-        '<button type="button" class="btn sm danger" data-del-rate="' + esc(r.id) + '">Delete</button>' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">' +
+        '<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#16233F;cursor:pointer"><input type="checkbox" data-er="' + esc(r.id) + '|addon" ' + (r.isAddon ? 'checked' : '') + ' style="width:18px;height:18px"> Add-on</label>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<button type="button" class="btn sm teal-soft" data-save-rate="' + esc(r.id) + '">Save rate</button>' +
+          '<button type="button" class="btn sm danger" data-del-rate="' + esc(r.id) + '">Delete</button>' +
+        '</div>' +
       '</div>' +
     '</article>';
   }).join("") : '<div class="qd-empty"><h3>No ' + esc(tr) + ' rates saved yet</h3><p>Load the blank ' + esc(tr) + ' preset below (units pre-filled, rates left blank for your own numbers) or add a custom item.</p></div>';
@@ -2890,6 +3354,7 @@ function renderClients() {
 }
 
 function openClientModal(clientObj) {
+  hideToast();
   var host = document.getElementById("qdClientModal");
   if (!host) return;
   var c = clientObj || { id: "", name: "", phone: "", email: "", address: "", notes: "" };
@@ -2943,7 +3408,7 @@ var FAQS = [
   { q: "How does the Customer Quote hide my costs and markup?", a: "Switch the Quote tab to Customer quote (hides costs), then tap Print / Save as PDF. The customer document shows only your business details, service lines, combined supplies & materials total (never your raw cost or markup %), travel fee, discounts, total, deposit, balance due, and your editable terms. Internal costs, margin %, profit per hour, and internal notes never appear on the customer view." },
   { q: "How does the minimum-job floor work?", a: "Set your minimum-job floor on Desk (under Business details & minimum-job floor) or directly inside any quote. Whenever a quote's pre-tax total falls below your minimum, an alert shows the exact shortfall and offers a one-tap Raise to minimum button that adds a clean minimum-service adjustment." },
   { q: "Why do trade presets start with blank rates when I clear the sample?", a: "Every market, truck cost, insurance bill, and crew setup is different. Trades & Service Quote Desk never invents real-world pricing claims. Sample mode shows clearly marked demo rates for Tessa's fictional business so you can test the math; your own price book starts with blank rates for you to enter your real numbers." },
-  { q: "How do I import a Price list or Customer list CSV?", a: "Tap Import CSV at the top of Desk. Choose Price list (service, unit, rate, cost, trade) or Customer list (name, phone, email, address, notes), pick your CSV file or paste CSV text, confirm the auto-mapped columns in the preview table, and import. You get an exact landed/skipped count and a one-tap Undo." },
+  { q: "How do I import a Price list or Customer list CSV?", a: "Tap Import CSV at the top of Desk. Choose Price list (service, unit, rate, cost, trade, optional add-on yes/no) or Customer list (name, phone, email/mail, address, notes), pick your CSV file or paste CSV text, confirm the auto-mapped columns in the preview table, and import. You get an exact landed/skipped count and a one-tap Undo." },
   { q: "How are deposits and balances calculated?", a: "Pick a % deposit (for example 25%) or a fixed dollar deposit due on acceptance. Balance due equals Quote Total minus Deposit. When an accepted or completed job still has an unpaid deposit, Jobs shows a Deposit unpaid badge until you tap Mark deposit paid." },
   { q: "Where is my data stored? Does it work offline?", a: "Everything is saved locally in your browser on this device. There is no account, no cloud server, and nothing leaves your phone or computer. Use Save backup file below to keep a JSON copy whenever you want to move devices." },
   { q: "Is the Customer Quote a legal contract?", a: "No. Customer quotes are estimates only, not legal contracts, and this app is not legal, tax, or accounting advice. Use the editable Terms box on Desk or inside each quote to write your own business terms." }
@@ -2981,14 +3446,29 @@ function renderHelp() {
       '</div>' +
     '</div>' +
     '<div class="qd-panel">' +
-      '<h3 class="qd-h3" style="margin-bottom:6px">Scope &amp; support</h3>' +
+      '<div class="qd-panel-head"><h3 class="qd-h3">Included pack files (PDFs, CSV templates &amp; Excel)</h3></div>' +
+      '<p class="qd-muted" style="margin:0 0 10px">Download the printables, CSV import templates, or matching Excel workbooks anytime (also included in your purchase ZIP).</p>' +
+      '<ul class="qd-pack-list">' +
+        '<li><span><b>Start Here</b> (1-page quick setup PDF)</span><a href="bonus/Trades-Quote-Desk-Start-Here.pdf" target="_blank" rel="noopener">Open PDF</a></li>' +
+        '<li><span><b>First 10 minutes checklist</b> (step-by-step PDF)</span><a href="bonus/Trades-Quote-Desk-First-10-Minutes.pdf" target="_blank" rel="noopener">Open PDF</a></li>' +
+        '<li><span><b>On-site quote sheet</b> (blank printable walk-around PDF)</span><a href="bonus/Trades-Quote-Desk-On-Site-Quote-Sheet.pdf" target="_blank" rel="noopener">Open PDF</a></li>' +
+        '<li><span><b>Price list import template</b> (CSV with Add-on column)</span><a href="bonus/Trades-Quote-Desk-Import-Template-price-list.csv" download>Download CSV</a></li>' +
+        '<li><span><b>Customer list import template</b> (CSV)</span><a href="bonus/Trades-Quote-Desk-Import-Template-customers.csv" download>Download CSV</a></li>' +
+        '<li><span><b>Matching Excel workbook — SAMPLE</b> (made-up data)</span><a href="workbook/Trades-Quote-Desk-SAMPLE.xlsx" download>Download .xlsx</a></li>' +
+        '<li><span><b>Matching Excel workbook — BLANK</b> (ready for yours)</span><a href="workbook/Trades-Quote-Desk-BLANK.xlsx" download>Download .xlsx</a></li>' +
+      '</ul>' +
+    '</div>' +
+    '<div class="qd-panel">' +
+      '<h3 class="qd-h3" style="margin-bottom:6px">Scope, AI disclosure &amp; support</h3>' +
       '<p style="margin:0 0 8px;font-size:13.5px;line-height:1.5">Trades &amp; Service Quote Desk is an offline quoting and job-tracking tool by FiledAwayCo. Pricing decisions are always your own call — this tool makes no earnings or income claims and provides no legal, tax, or accounting advice. Customer quotes are estimates, not contracts.</p>' +
-      '<p style="margin:0;font-size:13.5px">Need a hand? Email <a href="mailto:filedawayco@gmail.com" style="color:var(--qd-accent);font-weight:700">filedawayco@gmail.com</a>.</p>' +
+      '<p style="margin:0 0 8px;font-size:13.5px;line-height:1.5">FiledAwayCo built this app with AI tools. The sample business, customers, and rates are made up, and the sample math was checked to the cent by software.</p>' +
+      '<p style="margin:0;font-size:13.5px">Need a hand? Message through the shop where you bought this, or email <a href="mailto:filedawayco@gmail.com" style="color:var(--qd-accent);font-weight:700">filedawayco@gmail.com</a>.</p>' +
     '</div>';
 }
 
 /* ---------- Single CSV Import Modal (Price List OR Customer List + Mapper + Undo) ---------- */
 function openImportSheet() {
+  hideToast();
   ui.imp = { kind: "rates", rows: [], headers: [], map: {}, fileName: "" };
   renderImportSheet();
   var host = document.getElementById("qdImportSheet");
@@ -2998,22 +3478,62 @@ function openImportSheet() {
   }
 }
 
+function detectEmailCol(low) {
+  var exact = ["email", "email address", "e-mail", "e-mail address", "mail", "mail address", "contact email", "client email", "customer email"];
+  for (var j = 0; j < exact.length; j++) {
+    for (var i = 0; i < low.length; i++) {
+      if (low[i] === exact[j]) return i;
+    }
+  }
+  for (var i2 = 0; i2 < low.length; i2++) {
+    if (low[i2].indexOf("email") >= 0 || low[i2].indexOf("e-mail") >= 0) return i2;
+  }
+  for (var i3 = 0; i3 < low.length; i3++) {
+    if (/\bmail\b/.test(low[i3]) && !/\b(mailing|street|postal|zip)\b/.test(low[i3])) return i3;
+  }
+  return -1;
+}
+
+function parseAddonFlag(raw) {
+  var s = String(raw == null ? "" : raw).trim().toLowerCase();
+  return s === "yes" || s === "y" || s === "true" || s === "1" || s === "add-on" || s === "addon" || s === "add on" || s === "extra" || s === "x" || s === "checked" || s === "✓";
+}
+
 function autoMapImport(kind, headers) {
   var low = headers.map(function(h){ return String(h || "").trim().toLowerCase(); });
   if (kind === "rates") {
+    var addonIdx = detectCol(low, ["add-on", "addon", "add on", "is add-on", "is_addon", "is addon", "extra", "is extra", "optional"]);
+    var tradeIdx = detectCol(low, ["trade", "category", "service group", "group", "type"]);
+    if (tradeIdx === addonIdx) tradeIdx = -1;
     return {
       service: detectCol(low, ["service", "item", "name", "description", "task", "line"]),
       unit: detectCol(low, ["unit", "uom", "per", "measure"]),
       rate: detectCol(low, ["rate", "price", "customer rate", "charge", "unit price"]),
       cost: detectCol(low, ["cost", "internal cost", "unit cost", "expense"]),
-      trade: detectCol(low, ["trade", "category", "type"])
+      trade: tradeIdx,
+      isAddon: addonIdx
     };
+  }
+  var emailIdx = detectEmailCol(low);
+  var addrIdx = -1;
+  var addrNames = ["address", "service address", "mailing address", "street", "location"];
+  for (var aj = 0; aj < addrNames.length && addrIdx < 0; aj++) {
+    for (var ai = 0; ai < low.length; ai++) {
+      if (ai !== emailIdx && low[ai] === addrNames[aj]) { addrIdx = ai; break; }
+    }
+  }
+  if (addrIdx < 0) {
+    for (var aj2 = 0; aj2 < addrNames.length && addrIdx < 0; aj2++) {
+      for (var ai2 = 0; ai2 < low.length; ai2++) {
+        if (ai2 !== emailIdx && low[ai2].indexOf(addrNames[aj2]) >= 0) { addrIdx = ai2; break; }
+      }
+    }
   }
   return {
     name: detectCol(low, ["name", "client name", "customer name", "customer", "client", "full name"]),
     phone: detectCol(low, ["phone", "mobile", "cell", "tel", "telephone"]),
-    email: detectCol(low, ["email", "email address", "e-mail"]),
-    address: detectCol(low, ["address", "service address", "street", "location"]),
+    email: emailIdx,
+    address: addrIdx,
     notes: detectCol(low, ["notes", "note", "memo", "comments"])
   };
 }
@@ -3041,10 +3561,12 @@ function parseImportPreview() {
       if (costRaw !== "" && (cost == null || cost < 0)) cost = "";
       var trRaw = imp.map.trade >= 0 ? String(row[imp.map.trade] || "").trim() : "";
       var trade = TRADES.find(function(t){ return t.toLowerCase() === trRaw.toLowerCase(); }) || ui.ratesTrade;
+      var addonRaw = imp.map.isAddon >= 0 ? String(row[imp.map.isAddon] || "").trim() : "";
+      var isAddon = parseAddonFlag(addonRaw);
       var k = (trade + "|" + svc + "|" + unit).toLowerCase();
       if (seenKeys[k]) { dupes++; return; }
       seenKeys[k] = 1;
-      ready.push({ id: uid("rt"), trade: trade, service: svc, unit: unit, rate: rate === "" ? "" : round2(rate), cost: cost === "" ? "" : round2(cost), isAddon: false, sample: false });
+      ready.push({ id: uid("rt"), trade: trade, service: svc, unit: unit, rate: rate === "" ? "" : round2(rate), cost: cost === "" ? "" : round2(cost), isAddon: isAddon, sample: false });
     });
   } else {
     activeClients().forEach(function(cl){
@@ -3083,7 +3605,7 @@ function renderImportSheet() {
   if (hasRows) {
     var prev = parseImportPreview();
     var fields = imp.kind === "rates"
-      ? [["service", "Service / item *"], ["unit", "Unit"], ["rate", "Customer rate ($)"], ["cost", "Internal cost ($)"], ["trade", "Trade (optional)"]]
+      ? [["service", "Service / item *"], ["unit", "Unit"], ["rate", "Customer rate ($)"], ["cost", "Internal cost ($)"], ["trade", "Trade (optional)"], ["isAddon", "Add-on? (yes/no, optional)"]]
       : [["name", "Customer name *"], ["phone", "Phone"], ["email", "Email"], ["address", "Address"], ["notes", "Notes (optional)"]];
     mapperHtml =
       '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--ar-hairline)">' +
@@ -3099,12 +3621,12 @@ function renderImportSheet() {
         (prev.ready.length ?
           '<div class="qd-prev-tbl-wrap"><table class="qd-prev-tbl"><thead><tr>' +
             (imp.kind === "rates"
-              ? '<th>Trade</th><th>Service</th><th>Unit</th><th>Rate</th><th>Cost</th>'
+              ? '<th>Trade</th><th>Service</th><th>Unit</th><th>Rate</th><th>Cost</th><th>Add-on</th>'
               : '<th>Name</th><th>Phone</th><th>Email</th><th>Address</th>') +
           '</tr></thead><tbody>' +
             prev.ready.slice(0, 8).map(function(r){
               return imp.kind === "rates"
-                ? '<tr><td>' + esc(r.trade) + '</td><td>' + esc(r.service) + '</td><td>' + esc(r.unit) + '</td><td class="num">' + (r.rate === "" ? "Blank" : esc(fmt$(r.rate))) + '</td><td class="num">' + (r.cost === "" ? "—" : esc(fmt$(r.cost))) + '</td></tr>'
+                ? '<tr><td>' + esc(r.trade) + '</td><td>' + esc(r.service) + '</td><td>' + esc(r.unit) + '</td><td class="num">' + (r.rate === "" ? "Blank" : esc(fmt$(r.rate))) + '</td><td class="num">' + (r.cost === "" ? "—" : esc(fmt$(r.cost))) + '</td><td>' + (r.isAddon ? "Yes" : "No") + '</td></tr>'
                 : '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.address) + '</td></tr>';
             }).join("") +
           '</tbody></table></div>' : '') +
@@ -3131,7 +3653,7 @@ function renderImportSheet() {
       '</div>' +
       '<details class="qd-details" style="margin-top:10px"><summary>Or paste CSV text directly / download blank template</summary>' +
         '<div class="qd-details-body">' +
-          '<div class="qd-field" style="margin-top:8px"><label for="impPasteArea">Paste CSV rows (header row first)</label><textarea id="impPasteArea" placeholder="' + (imp.kind === "rates" ? "Service,Unit,Rate,Cost,Trade" : "Name,Phone,Email,Address,Notes") + '"></textarea></div>' +
+          '<div class="qd-field" style="margin-top:8px"><label for="impPasteArea">Paste CSV rows (header row first)</label><textarea id="impPasteArea" placeholder="' + (imp.kind === "rates" ? "Service,Unit,Rate,Cost,Trade,Add-on" : "Name,Phone,Email,Address,Notes") + '"></textarea></div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' +
             '<button type="button" class="btn sm navy" id="impParsePasteBtn">Preview pasted CSV</button>' +
             '<button type="button" class="btn sm" id="impDlTplBtn">Download blank CSV template</button>' +
@@ -3178,7 +3700,7 @@ function renderImportSheet() {
   var dlBtn = host.querySelector("#impDlTplBtn");
   if (dlBtn) dlBtn.onclick = function() {
     var csv = ui.imp.kind === "rates"
-      ? "Service,Unit,Rate,Cost,Trade\n"
+      ? "Service,Unit,Rate,Cost,Trade,Add-on\n"
       : "Name,Phone,Email,Address,Notes\n";
     downloadText(ui.imp.kind === "rates" ? "quote-desk-price-list-template.csv" : "quote-desk-customers-template.csv", csv, "text/csv");
   };
@@ -3299,15 +3821,18 @@ function refreshQuoteLiveNumbers() {
   var kp = document.getElementById("kProfit"); if (kp) kp.textContent = fmt$(c.grossProfit);
   var km = document.getElementById("kMargin"); if (km) km.textContent = "Margin " + fmtPct(c.marginPct);
   var kph = document.getElementById("kPph"); if (kph) kph.textContent = c.profitPerHr != null ? (fmt$(c.profitPerHr) + "/hr") : "—";
+  var khrs = document.getElementById("kHrs"); if (khrs) khrs.textContent = c.estHours > 0 ? (fmtNum(c.estHours) + " est. hrs") : "Enter est. hours";
+  var lsub = document.getElementById("qLinesSubLbl"); if (lsub) lsub.textContent = "Services " + fmt$(c.srvSub) + " · Add-ons " + fmt$(c.addSub);
+  var mt = document.getElementById("qdMiniTotal"); if (mt) mt.textContent = fmt$(c.total);
+  var mm = document.getElementById("qdMiniMeta");
+  if (mm) {
+    mm.textContent = miniTotalMetaText(c);
+    mm.classList.toggle("is-warn", !!c.isUnderFloor);
+  }
+  var ab = document.getElementById("qdAsideBreakdown"); if (ab) ab.innerHTML = buildAsideBreakdownHtml(d, c);
   var fw = document.getElementById("qdFloorWrap");
   if (fw) {
-    if (c.isUnderFloor) {
-      fw.innerHTML = '<div class="qd-floor-box" id="qdFloorBox"><div><b>Under minimum-job floor (' + esc(fmt$(c.floor)) + ')</b><div style="font-size:13px;color:#1A1814;margin-top:2px">This quote totals <b class="num">' + esc(fmt$(c.preFloor)) + '</b> — short of your minimum by <b class="num">' + esc(fmt$(c.gap)) + '</b>.</div></div><button type="button" class="btn warn" id="qdRaiseFloorBtn">Raise to minimum (+' + esc(fmt$(c.gap)) + ')</button></div>';
-    } else if (d.raiseToMin && c.floorAdj > 0) {
-      fw.innerHTML = '<div class="qd-floor-box raised" id="qdFloorBox"><div><b>Minimum-job floor applied (+' + esc(fmt$(c.floorAdj)) + ')</b><div style="font-size:13px;color:#1A1814;margin-top:2px">Raised from ' + esc(fmt$(c.preFloor)) + ' to your ' + esc(fmt$(c.floor)) + ' minimum.</div></div><button type="button" class="btn sm" id="qdUnraiseFloorBtn">Remove adjustment</button></div>';
-    } else {
-      fw.innerHTML = "";
-    }
+    fw.innerHTML = buildFloorWrapHtml(d, c, activeBiz());
   }
 }
 
@@ -3357,7 +3882,7 @@ function wireEvents() {
     }
   });
   nav.addEventListener("scroll", function(){ syncNavChrome(computeMetrics()); });
-  window.addEventListener("resize", function(){ syncNavChrome(computeMetrics()); });
+  window.addEventListener("resize", function(){ fitHeaderName(); syncNavChrome(computeMetrics()); });
 
   /* Fixed Home Bar: Sample toggle + Single Import entry */
   document.getElementById("fa38SampleBtn").addEventListener("click", function() {
@@ -3371,6 +3896,7 @@ function wireEvents() {
     } else {
       state.sampleActive = true;
       state.sampleMode = "preview";
+      if (state.sampleData.seedDay !== todayISO()) applyRelativeSampleDates(state.sampleData, todayISO());
       ui.draft = makeBlankDraft();
       saveState();
       renderAll();
@@ -3412,7 +3938,7 @@ function wireEvents() {
   /* Escape closes any open modal */
   document.addEventListener("keydown", function(ev) {
     if (ev.key !== "Escape") return;
-    ["qdImportSheet", "qdSaveBoundaryModal", "qdClientModal", "qdPrintModal"].forEach(function(id) {
+    ["qdImportSheet", "qdSaveBoundaryModal", "qdClientModal", "qdPrintModal", "qdBizModal"].forEach(function(id) {
       var el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -3441,6 +3967,48 @@ function wireEvents() {
     if (t.closest("#deskBackupBtn") || t.closest("#helpBackupBtn")) { exportBackupJSON(); return; }
     if (t.closest("#deskRestoreBtn") || t.closest("#helpRestoreBtn")) { document.getElementById("qdRestoreInput").click(); return; }
     if (t.closest("#helpExportCsvBtn")) { exportQuotesCSV(); return; }
+
+    if (t.closest("#deskQuickFloorSave")) {
+      var flIn = document.getElementById("deskQuickFloorIn");
+      var flVal = flIn ? Math.max(0, round2(Number(flIn.value) || 0)) : 0;
+      if (!(flVal > 0)) { showToast("Enter a minimum-job floor amount above 0."); if (flIn) flIn.focus(); return; }
+      var snapFl = clone(state);
+      state.userData.biz.minJobFloor = flVal;
+      if (ui.draft && !ui.draft.id) ui.draft.minFloor = flVal;
+      saveState();
+      renderAll();
+      showToast("Minimum-job floor set to " + fmt$(flVal) + ". Every new quote starts with this floor.", function(){ state = snapFl; saveState(); renderAll(); hideToast(); });
+      return;
+    }
+
+    if (t.closest("#qdQuickFloorSave")) {
+      var qflIn = document.getElementById("qdQuickFloorIn");
+      var qflVal = qflIn ? Math.max(0, round2(Number(qflIn.value) || 0)) : 0;
+      if (!(qflVal > 0)) { showToast("Enter a minimum-job floor amount above 0."); if (qflIn) qflIn.focus(); return; }
+      var snapQfl = clone(state);
+      state.userData.biz.minJobFloor = qflVal;
+      if (ui.draft) ui.draft.minFloor = qflVal;
+      saveState();
+      renderAll();
+      showToast("Default minimum-job floor set to " + fmt$(qflVal) + ".", function(){ state = snapQfl; saveState(); renderAll(); hideToast(); });
+      return;
+    }
+
+    if (t.closest("#qdSaveFloorDefaultBtn")) {
+      var curFl = ui.draft ? Math.max(0, round2(Number(ui.draft.minFloor) || 0)) : 0;
+      if (!(curFl > 0)) return;
+      var snapDf = clone(state);
+      state.userData.biz.minJobFloor = curFl;
+      saveState();
+      renderAll();
+      showToast("Saved " + fmt$(curFl) + " as your default minimum-job floor.", function(){ state = snapDf; saveState(); renderAll(); hideToast(); });
+      return;
+    }
+
+    if (t.closest("#qdOpenBizModalBtn")) {
+      openBizModal();
+      return;
+    }
 
     if (t.closest("#saveBizBtn")) {
       var bizPatch = {
@@ -3528,7 +4096,7 @@ function wireEvents() {
       renderQuote();
       return;
     }
-    if (t.closest("#qdToCustBtn")) { ui.builderMode = "customer"; renderQuote(); window.scrollTo(0, 0); return; }
+    if (t.closest("#qdToCustBtn") || t.closest("#qdMiniToCustBtn")) { ui.builderMode = "customer"; renderQuote(); window.scrollTo(0, 0); return; }
     if (t.closest("#qdPrintPdfBtn")) { openPrintModal(ui.draft); return; }
     if (t.closest("#qdCopyTextBtn")) { copyCustomerQuoteText(ui.draft); return; }
 
@@ -3694,8 +4262,10 @@ function wireEvents() {
       var ridS = svRate.getAttribute("data-save-rate");
       var rIn = document.querySelector('[data-er="' + ridS + '|rate"]');
       var cIn = document.querySelector('[data-er="' + ridS + '|cost"]');
+      var aIn = document.querySelector('[data-er="' + ridS + '|addon"]');
       var rVal = rIn && rIn.value.trim() !== "" ? Math.max(0, round2(Number(rIn.value) || 0)) : "";
       var cVal = cIn && cIn.value.trim() !== "" ? Math.max(0, round2(Number(cIn.value) || 0)) : "";
+      var aVal = aIn ? !!aIn.checked : false;
       var target = activeRates().find(function(x){ return x.id === ridS; });
       if (!target) return;
       runWithSaveBoundary("update rate for " + target.service, function() {
@@ -3704,8 +4274,9 @@ function wireEvents() {
         if (uIdx >= 0) {
           state.userData.rates[uIdx].rate = rVal;
           state.userData.rates[uIdx].cost = cVal;
+          state.userData.rates[uIdx].isAddon = aVal;
         } else {
-          state.userData.rates.unshift({ id: uid("rt"), trade: target.trade, service: target.service, unit: target.unit, rate: rVal, cost: cVal, isAddon: !!target.isAddon, sample: false });
+          state.userData.rates.unshift({ id: uid("rt"), trade: target.trade, service: target.service, unit: target.unit, rate: rVal, cost: cVal, isAddon: aVal, sample: false });
         }
         saveState();
         renderAll();
@@ -3844,6 +4415,8 @@ window.QD_APP = {
   calcQuote: calcQuote,
   parseMoneyStrict: parseMoneyStrict,
   parseCSV: parseCSV,
+  autoMapImport: autoMapImport,
+  formatCustomerQuoteText: formatCustomerQuoteText,
   getState: function(){ return clone(state); },
   getMetrics: computeMetrics,
   setTab: setTab
@@ -3852,6 +4425,7 @@ window.QD_APP = {
 function boot() {
   ensureDraft();
   wireEvents();
+  fitHeaderName();
   var h = String(location.hash || "").replace(/^#/, "");
   if (["desk", "quote", "jobs", "rates", "clients", "help"].indexOf(h) >= 0) setTab(h);
   else renderAll();

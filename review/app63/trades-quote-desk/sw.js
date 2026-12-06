@@ -1,12 +1,12 @@
-/* FiledAwayCo trades-quote-desk offline cache (app52). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
-var C = 'faa52-trades-quote-desk-v52a';
+/* FiledAwayCo trades-quote-desk offline cache (app63). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
+var C = 'faa63-trades-quote-desk-v63a';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(C).then(function(c){ return c.addAll(F); }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(k){
-    return Promise.all(k.filter(function(x){ return x.indexOf('faa52-trades-quote-desk-') === 0 && x !== C; }).map(function(x){ return caches.delete(x); }));
+    return Promise.all(k.filter(function(x){ return /^faa\d+-trades-quote-desk-/.test(x) && x !== C; }).map(function(x){ return caches.delete(x); }));
   }).then(function(){ return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function(e){
