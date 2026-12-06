@@ -1,5 +1,5 @@
-/* FiledAwayCo catch-up-bookkeeping offline cache (app106 Full Design Pass, 2026-12-06). Page: network first, cache fallback. Assets: cache first. Nothing is sent anywhere. */
-var C = 'faa106-catch-up-bookkeeping-v106a';
+/* FiledAwayCo catch-up-bookkeeping offline cache (app118 CSV how-to panel port on app106, 2026-12-06). Page: network first, cache fallback. Assets: cache first. Nothing is sent anywhere. */
+var C = 'faa118-catch-up-bookkeeping-v118a';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(C).then(function(c){ return c.addAll(F); }).then(function(){ return self.skipWaiting(); }));
