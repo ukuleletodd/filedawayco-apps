@@ -34,10 +34,16 @@
 
   /* App identity: Workshop Teal + Tape-Measure Yellow (non-text / on-navy only) */
   --qd-accent: #0C5D5B;
-  --qd-accent-deep: #084645;
-  --qd-tint: #E6F3F2;
-  --qd-tint-border: #9CC8C6;
+  --qd-accent-deep: #084443;
+  --qd-tint: #E4F2F0;
+  --qd-tint-soft: #F0F7F6;
+  --qd-tint-border: #94C4C1;
+  --qd-board: #132238;
+  --qd-board-card: #1C304E;
+  --qd-board-edge: #354D70;
+  --qd-brass: #E79A28;
   --qd-tape: #F0BD1A;
+  --qd-rule-line: #E8E2D2;
 
   /* Semantic status only (never reused for brand chrome) */
   --good-ink: #16533C;
@@ -104,6 +110,10 @@ body {
   overflow-x: clip;
 }
 ::selection { background: var(--qd-tint); color: var(--ar-navy); }
+input, textarea, select { caret-color: var(--qd-accent); }
+a { text-underline-offset: 0.16em; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 a, button, summary, label { touch-action: manipulation; }
 button, [role="tab"], .qd-chip {
   -webkit-user-select: none;
@@ -966,7 +976,8 @@ input::placeholder, textarea::placeholder { color: #554F42; opacity: 1; }
   flex: 0 1 auto;
 }
 .qd-inline-floor input {
-  width: 132px;
+  width: 164px;
+  max-width: 100%;
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--ar-input-border);
@@ -1335,12 +1346,13 @@ details.qd-details[open] > summary::after { content: "▴"; }
   position: fixed;
   inset: 0;
   z-index: 500;
-  background: rgba(22, 35, 63, 0.58);
+  background: rgba(19, 34, 56, 0.62);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding: 16px 12px 72px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .qd-modal {
   width: 100%;
@@ -1383,19 +1395,19 @@ details.qd-details[open] > summary::after { content: "▴"; }
 }
 .qd-prev-tbl th { background: var(--ar-paper); color: var(--ar-navy); font-weight: 700; }
 
-/* ---------- Live Toast with Undo ---------- */
+/* ---------- Live Toast with Undo (non-blocking, crisp dismiss) ---------- */
 #qdToast {
   position: fixed;
   left: 14px;
   right: 14px;
   bottom: 14px;
   z-index: 700;
-  max-width: 560px;
+  max-width: 520px;
   margin: 0 auto;
-  background: var(--ar-navy);
+  background: var(--qd-board);
   color: #FFFFFF;
   border: 1.5px solid var(--qd-tape);
-  padding: 10px 14px;
+  padding: 9px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1424,11 +1436,666 @@ details.qd-details[open] > summary::after { content: "▴"; }
 .qd-empty h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 1.05rem; color: var(--ar-navy); }
 .qd-empty p { margin: 0 0 10px; font-size: 13.5px; color: var(--ar-muted); }
 
+/* ==========================================================================
+   fa87-trades-design-pass — Tradesman's Quote Pad System (Workshop Teal +
+   Steel/Brass Clipboard + Tape-Measure Pipeline Ruler + Cost-Shield Plaque)
+   Cleanly additive, 0px Arrival corners, zero drop-shadows, zero calc changes.
+   ========================================================================== */
+
+/* Move 1: Clipped Tradesman's Estimate Pad Cover */
+.qd-pad-cover {
+  background: var(--ar-sheet);
+  border: 1.5px solid var(--qd-board);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.qd-pad-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--qd-board);
+  color: #FAF7F0;
+  border-bottom: 3px solid var(--qd-accent);
+}
+.qd-pad-rail-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #FAF7F0;
+}
+.qd-pad-rail-txt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 375px) {
+  .qd-pad-rail { padding: 5px 10px; gap: 6px; }
+  .qd-pad-rail-left { font-size: 10.5px; gap: 6px; }
+  .qd-pad-clip { font-size: 10px; padding: 2px 6px; letter-spacing: 0.04em; }
+}
+.qd-pad-clip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 9px;
+  background: var(--qd-brass);
+  color: var(--qd-board);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex: 0 0 auto;
+}
+.qd-pad-clip-rivet {
+  width: 5px;
+  height: 5px;
+  background: var(--qd-board);
+  display: inline-block;
+}
+.qd-pad-ticks {
+  display: none;
+  flex: 0 0 auto;
+  height: 14px;
+}
+@media (min-width: 560px) {
+  .qd-pad-ticks { display: block; }
+}
+.qd-pad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgba(207, 200, 180, 0.24) 31px,
+      rgba(207, 200, 180, 0.24) 32px
+    ),
+    var(--ar-sheet);
+}
+@media (min-width: 960px) {
+  .qd-pad-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(350px, 0.95fr);
+    align-items: stretch;
+  }
+}
+.qd-pad-lead {
+  padding: 16px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .qd-pad-lead {
+    padding: 20px 22px 18px;
+    border-right: 1.5px solid var(--ar-hairline);
+  }
+}
+.qd-pad-top {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.qd-pad-top .qd-hero-svg {
+  width: 76px;
+  height: 80px;
+  flex: 0 0 76px;
+}
+.qd-pad-lead .qd-angle {
+  margin: 0 0 4px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--qd-accent);
+  font-weight: 700;
+}
+.qd-pad-lead .qd-first-fact {
+  margin: 0 0 6px;
+  font-family: var(--serif);
+  font-size: 1.38rem;
+  line-height: 1.2;
+  color: var(--qd-board);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 960px) {
+  .qd-pad-lead .qd-first-fact { font-size: 1.68rem; }
+}
+.qd-pad-lead .qd-hero-actions {
+  grid-column: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--ar-hairline);
+}
+
+/* Move 2: Signature Designed Element — Tape-Measure Job Pipeline Ruler */
+.qd-pad-ruler-col {
+  background: var(--qd-board);
+  color: #FAF7F0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  border-top: 1.5px solid var(--qd-board);
+}
+@media (min-width: 960px) {
+  .qd-pad-ruler-col { border-top: 0; }
+}
+.qd-tape-flange {
+  background: var(--qd-tape);
+  color: var(--qd-board);
+  padding: 5px 14px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1.5px solid var(--qd-board);
+}
+.qd-tape-flange-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--qd-board);
+  white-space: nowrap;
+}
+.qd-tape-flange svg {
+  height: 14px;
+  width: auto;
+  max-width: 190px;
+  display: block;
+}
+.qd-tape-body {
+  padding: 13px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 960px) {
+  .qd-tape-body { padding: 16px 18px 16px; gap: 12px; }
+}
+.qd-tape-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qd-tape-title {
+  font-size: 12px;
+  color: #DCE5F2;
+  font-weight: 700;
+}
+.qd-tape-sum {
+  font-family: var(--serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.qd-tape-track {
+  display: flex;
+  width: 100%;
+  height: 22px;
+  background: var(--qd-board-card);
+  border: 1.5px solid var(--qd-board-edge);
+  overflow: hidden;
+}
+.qd-tape-seg {
+  border: 0;
+  padding: 0;
+  height: 100%;
+  min-width: 14px;
+  cursor: pointer;
+  display: block;
+  position: relative;
+}
+.qd-tape-seg + .qd-tape-seg { border-left: 1.5px solid var(--qd-board); }
+.qd-tape-seg.s-quote { background: #138582; }
+.qd-tape-seg.s-accepted { background: #3E7CB1; }
+.qd-tape-seg.s-job_done { background: #D98C16; }
+.qd-tape-seg.s-paid { background: #2D8A62; }
+.qd-tape-seg.s-empty { background: #263B5C; cursor: default; width: 100%; }
+.qd-tape-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qd-tape-legend li button {
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #EDF2F8;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.qd-tape-dot {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex: 0 0 9px;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.qd-tape-dot.s-quote { background: #138582; }
+.qd-tape-dot.s-accepted { background: #3E7CB1; }
+.qd-tape-dot.s-job_done { background: #D98C16; }
+.qd-tape-dot.s-paid { background: #2D8A62; }
+.qd-floor-stop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--qd-board-card);
+  border: 1px solid var(--qd-board-edge);
+  border-left: 3px solid var(--qd-tape);
+  font-size: 12.5px;
+  color: #FAF7F0;
+}
+.qd-floor-stop.is-ok { border-left-color: #36B589; }
+.qd-floor-stop strong { color: var(--qd-tape); }
+.qd-floor-stop.is-ok strong { color: #8DE0C0; }
+.qd-floor-stop-btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--qd-tape);
+  background: var(--qd-tape);
+  color: var(--qd-board);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Move 4: Designed Jobsite Privacy & Cost-Shield Plaque on First Screen */
+.qd-trust-plaque {
+  background: var(--qd-tint-soft);
+  border: 1px solid var(--qd-tint-border);
+  border-top: 3px solid var(--qd-accent);
+  padding: 13px 14px;
+  margin-bottom: 14px;
+}
+@media (min-width: 960px) {
+  .qd-trust-plaque { padding: 14px 18px; }
+}
+.qd-trust-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+}
+.qd-trust-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--qd-accent);
+  color: #FAF7F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+}
+.qd-trust-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: var(--qd-board);
+  font-weight: 700;
+}
+.qd-trust-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ar-ink);
+}
+.qd-trust-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--qd-tint-border);
+}
+@media (min-width: 720px) {
+  .qd-trust-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+.qd-trust-point {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--ar-ink);
+}
+.qd-trust-point b {
+  color: var(--qd-accent);
+  display: inline;
+}
+.qd-trust-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--qd-tint-border);
+}
+.qd-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+}
+.qd-trust-links button,
+.qd-trust-links a {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--qd-accent);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.qd-trust-scope {
+  font-size: 12px;
+  color: var(--ar-muted);
+}
+
+/* Extra #1: Visual Cost-vs-Profit Split & Floor Guard Gauge inside Internal Strip */
+.qd-margin-gauge {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--qd-board-edge);
+  display: grid;
+  gap: 8px;
+}
+.qd-mg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.qd-mg-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #DCE5F2;
+  font-variant-numeric: tabular-nums;
+}
+.qd-mg-top strong { color: #FFFFFF; }
+.qd-mg-top strong.is-warn { color: var(--qd-tape); }
+.qd-mg-top strong.is-good { color: #8DE0C0; }
+.qd-mg-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+  background: var(--qd-board-card);
+  border: 1px solid var(--qd-board-edge);
+  overflow: hidden;
+}
+.qd-mg-cost { background: #647CA3; height: 100%; }
+.qd-mg-profit { background: #2EA39B; height: 100%; }
+.qd-mg-floor-fill { background: var(--qd-tape); height: 100%; }
+.qd-mg-floor-fill.is-met { background: #2D9A6F; }
+
+/* Builder status badge & Internal-only field cue */
+.qd-status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: var(--qd-tint);
+  border: 1px solid var(--qd-tint-border);
+  color: var(--qd-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.qd-int-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  background: var(--qd-board);
+  color: var(--qd-tape);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}
+.qd-internal-kicker {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+.qd-internal-kicker .qd-ik-sub {
+  color: #DCE5F2;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-weight: 400;
+}
+
+/* Rates per-unit margin preview & Client property note */
+.qd-rate-margin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--good-ink);
+  background: var(--good-bg);
+  border: 1px solid var(--good-border);
+  padding: 3px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.qd-rate-margin.is-blank {
+  color: var(--ar-muted);
+  background: var(--ar-paper);
+  border-color: var(--ar-hairline);
+  font-weight: 400;
+}
+.qd-client-note {
+  margin: 6px 0 0;
+  padding: 6px 9px;
+  background: var(--qd-tint-soft);
+  border-left: 3px solid var(--qd-accent);
+  font-size: 12.5px;
+  color: var(--ar-ink);
+  line-height: 1.4;
+}
+.qd-client-note b { color: var(--qd-accent); }
+
+/* Extra #3: Suite-Standard CSV Import Instructions Component */
+.qd-csv-guide {
+  background: var(--qd-tint-soft);
+  border: 1px solid var(--qd-tint-border);
+  border-top: 3px solid var(--qd-accent);
+  padding: 11px 12px;
+  margin: 0 0 12px;
+}
+.qd-csv-guide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.qd-csv-guide-toggle {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  min-height: 36px;
+  color: var(--qd-accent);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+.qd-csv-what {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ar-ink);
+}
+.qd-csv-steps {
+  margin: 9px 0 0;
+  padding: 9px 0 0;
+  border-top: 1px solid var(--qd-tint-border);
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.qd-csv-steps li {
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: var(--ar-ink);
+}
+.qd-csv-steps li b {
+  color: var(--qd-board);
+  display: block;
+  margin-bottom: 1px;
+}
+.qd-csv-stay {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--qd-tint-border);
+  font-size: 12px;
+  color: var(--qd-accent);
+  font-weight: 700;
+}
+.qd-imp-blank-warn {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-ink);
+  color: var(--warn-ink);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* Extra #2: Follow-Up SMS Modal */
+.qd-fu-tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+.qd-fu-safe {
+  padding: 8px 10px;
+  background: var(--good-bg);
+  border: 1px solid var(--good-border);
+  color: var(--good-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* Presentation-Grade Customer Quote Document (Brand-free, hides ALL internals) */
+.qd-cust-doc {
+  border-top: 5px solid var(--qd-accent);
+  padding: 20px;
+}
+.qd-cust-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--qd-accent);
+  color: #FFFFFF;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.qd-cust-for {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: #FAF7F0;
+  border-left: 3px solid var(--qd-accent);
+}
+.qd-cust-table tbody tr:nth-child(even) td {
+  background: #FCFBF7;
+}
+.qd-cust-sign {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed #CFC8B4;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+  font-size: 12px;
+  color: #4A463E;
+}
+.qd-cust-sign-line {
+  padding-top: 18px;
+  border-bottom: 1px solid #4A463E;
+  font-size: 11.5px;
+  color: #4A463E;
+}
+
+/* Empty State Upgrade */
+.qd-empty {
+  background: var(--ar-sheet);
+  border: 1.5px solid var(--qd-tint-border);
+  border-left: 4px solid var(--qd-accent);
+  padding: 16px;
+}
+.qd-empty-steps {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+  font-size: 13.5px;
+  color: var(--ar-ink);
+  line-height: 1.5;
+}
+.qd-empty-steps li { margin-bottom: 4px; }
+
+/* Hover-capable pointer upgrades only (better-ui + mobile-native) */
+@media (hover: hover) and (pointer: fine) {
+  .qd-pipe-cell:hover { background: var(--qd-tint-soft); border-color: var(--qd-accent); }
+  .qd-tape-seg:hover:not(.s-empty) { filter: brightness(1.12); }
+  .qd-tape-legend li button:hover { text-decoration: underline; }
+  .qd-floor-stop-btn:hover { background: #FFD147; }
+}
+
 /* ---------- Print Styles (clean customer quote only) ---------- */
 @media print {
   header.faa-hd, .faa-nav-wrap, #fa40StripWrap, .no-print, #qdToast { display: none !important; }
   body, html, #faa, main#main { background: #FFFFFF !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
-  .qd-cust-doc { border: 0 !important; padding: 0 !important; }
+  .qd-cust-doc { border: 0 !important; border-top: 4px solid #0C5D5B !important; padding: 12px 0 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
@@ -1516,6 +2183,7 @@ details.qd-details[open] > summary::after { content: "▴"; }
   <div id="qdClientModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="clModTitle" hidden></div>
   <div id="qdPrintModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="prModTitle" hidden></div>
   <div id="qdBizModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="bizModTitle" hidden></div>
+  <div id="qdFollowUpModal" class="qd-overlay no-print" role="dialog" aria-modal="true" aria-labelledby="fuModTitle" hidden></div>
 
   <!-- Hidden file input for JSON restore -->
   <input type="file" id="qdRestoreInput" accept=".json,application/json" hidden>
@@ -1535,6 +2203,13 @@ details.qd-details[open] > summary::after { content: "▴"; }
 "use strict";
 
 var STORE_KEY = "fac_trades_quote_desk_v1";
+var CSV_GUIDE_KEY = "fac_trades_csv_imported_v1";
+function hasCompletedCsvImport() {
+  try { return localStorage.getItem(CSV_GUIDE_KEY) === "1"; } catch (e) { return false; }
+}
+function markCsvImportDone() {
+  try { localStorage.setItem(CSV_GUIDE_KEY, "1"); } catch (e) {}
+}
 var UNITS = ["sq ft", "rooms", "panes", "hours", "visits", "linear ft", "each"];
 var TRADES = [
   "House Cleaning",
@@ -2055,7 +2730,8 @@ var ui = {
   toastTimer: null,
   undoFn: null,
   pendingBoundaryAction: null,
-  imp: { kind: "rates", rows: [], headers: [], map: {}, fileName: "" }
+  imp: { kind: "rates", rows: [], headers: [], map: {}, fileName: "", guideOpen: true },
+  fu: { quoteId: "", tone: "checkin" }
 };
 
 function loadState() {
@@ -2183,7 +2859,7 @@ function showToast(msg, undoCallback) {
   if (uBtn) uBtn.hidden = !ui.undoFn;
   box.hidden = false;
   if (!ui.undoFn) {
-    ui.toastTimer = setTimeout(function(){ box.hidden = true; }, 4200);
+    ui.toastTimer = setTimeout(function(){ box.hidden = true; }, 3800);
   }
 }
 function hideToast() {
@@ -2394,6 +3070,55 @@ function syncNavChrome(m) {
   }
 }
 
+/* ---------- Authored Jobsite SVGs (Tape-Measure Ruler Ticks + Cost-Shield Emblem) ---------- */
+function padClipTicksSVG() {
+  return '<svg class="qd-pad-ticks" viewBox="0 0 144 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<line x1="0" y1="13" x2="144" y2="13" stroke="#F0BD1A" stroke-width="1"/>' +
+    '<line x1="6" y1="4" x2="6" y2="13" stroke="#F0BD1A" stroke-width="1.3"/>' +
+    '<line x1="18" y1="8" x2="18" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+    '<line x1="30" y1="6" x2="30" y2="13" stroke="#F0BD1A" stroke-width="1.2"/>' +
+    '<line x1="42" y1="8" x2="42" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+    '<line x1="54" y1="3" x2="54" y2="13" stroke="#F0BD1A" stroke-width="1.4"/>' +
+    '<line x1="66" y1="8" x2="66" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+    '<line x1="78" y1="6" x2="78" y2="13" stroke="#F0BD1A" stroke-width="1.2"/>' +
+    '<line x1="90" y1="8" x2="90" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+    '<line x1="102" y1="3" x2="102" y2="13" stroke="#F0BD1A" stroke-width="1.4"/>' +
+    '<line x1="114" y1="8" x2="114" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+    '<line x1="126" y1="6" x2="126" y2="13" stroke="#F0BD1A" stroke-width="1.2"/>' +
+    '<line x1="138" y1="8" x2="138" y2="13" stroke="#E2BE8C" stroke-width="1"/>' +
+  '</svg>';
+}
+
+function tapeRulerTicksSVG() {
+  return '<svg viewBox="0 0 180 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<line x1="4" y1="0" x2="4" y2="11" stroke="#132238" stroke-width="1.6"/>' +
+    '<line x1="14" y1="0" x2="14" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="24" y1="0" x2="24" y2="9" stroke="#132238" stroke-width="1.3"/>' +
+    '<line x1="34" y1="0" x2="34" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="44" y1="0" x2="44" y2="12" stroke="#132238" stroke-width="1.7"/>' +
+    '<line x1="54" y1="0" x2="54" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="64" y1="0" x2="64" y2="9" stroke="#132238" stroke-width="1.3"/>' +
+    '<line x1="74" y1="0" x2="74" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="84" y1="0" x2="84" y2="12" stroke="#132238" stroke-width="1.7"/>' +
+    '<line x1="94" y1="0" x2="94" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="104" y1="0" x2="104" y2="9" stroke="#132238" stroke-width="1.3"/>' +
+    '<line x1="114" y1="0" x2="114" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="124" y1="0" x2="124" y2="12" stroke="#132238" stroke-width="1.7"/>' +
+    '<line x1="134" y1="0" x2="134" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="144" y1="0" x2="144" y2="9" stroke="#132238" stroke-width="1.3"/>' +
+    '<line x1="154" y1="0" x2="154" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+    '<line x1="164" y1="0" x2="164" y2="12" stroke="#132238" stroke-width="1.7"/>' +
+    '<line x1="174" y1="0" x2="174" y2="6" stroke="#132238" stroke-width="1.1"/>' +
+  '</svg>';
+}
+
+function trustShieldSVG() {
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M12 2.5L4.5 5.8V11.6C4.5 16.5 7.7 20.6 12 22C16.3 20.6 19.5 16.5 19.5 11.6V5.8L12 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter"/>' +
+    '<path d="M8.8 12.2L11 14.4L15.6 9.8" stroke="#F0BD1A" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/>' +
+  '</svg>';
+}
+
 /* ---------- Render Tab 1: DESK (HOME) ---------- */
 function renderDesk(m) {
   var root = document.getElementById("deskRoot");
@@ -2408,6 +3133,119 @@ function renderDesk(m) {
     fuLine = "Next follow-up: " + fmtDateShort(fDate) + " — " + m.nextFollowUp.q.customerName + (fuDue ? " (overdue)" : "");
   }
 
+  /* Move 2: Signature Designed Element — Tape-Measure Job Pipeline Ruler */
+  var stageDefs = [
+    { id: "quote", cls: "s-quote", label: "Open", cnt: m.openQuotes.length, val: m.openWorth },
+    { id: "accepted", cls: "s-accepted", label: "Accepted", cnt: m.accepted.length, val: m.acceptedWorth },
+    { id: "job_done", cls: "s-job_done", label: "Done", cnt: m.jobDone.length, val: m.jobDoneWorth },
+    { id: "paid", cls: "s-paid", label: "Paid", cnt: m.paid.length, val: m.paidWorth }
+  ];
+  var activePipeSum = round2(m.openWorth + m.acceptedWorth + m.jobDoneWorth + m.paidWorth);
+  var rulerSegsHtml = "";
+  if (activePipeSum > 0) {
+    rulerSegsHtml = stageDefs.filter(function(s){ return s.val > 0; }).map(function(s){
+      var flexW = Math.max(8, Math.round((s.val / activePipeSum) * 100));
+      return '<button type="button" class="qd-tape-seg ' + s.cls + '" style="flex:' + flexW + ' 1 0%" data-go-jobs="' + s.id + '" title="' + esc(s.label + ': ' + s.cnt + (s.cnt === 1 ? ' job' : ' jobs')) + '" aria-label="View ' + esc(s.label) + ' jobs (' + s.cnt + ')"></button>';
+    }).join("");
+  } else {
+    rulerSegsHtml = '<span class="qd-tape-seg s-empty" aria-hidden="true"></span>';
+  }
+  var underFloorCnt = m.attention.filter(function(a){ return a.kind === "floor"; }).length;
+  var floorStopHtml = "";
+  if (underFloorCnt > 0) {
+    floorStopHtml =
+      '<div class="qd-floor-stop">' +
+        '<span><strong>Floor guard:</strong> ' + underFloorCnt + (underFloorCnt === 1 ? ' quote below minimum' : ' quotes below minimum') + '</span>' +
+        '<button type="button" class="qd-floor-stop-btn" data-go-jobs="floor">Review floor</button>' +
+      '</div>';
+  } else if (biz.minJobFloor > 0) {
+    floorStopHtml =
+      '<div class="qd-floor-stop is-ok">' +
+        '<span><strong>Floor guard active:</strong> every open quote meets your minimum</span>' +
+      '</div>';
+  } else {
+    floorStopHtml =
+      '<div class="qd-floor-stop">' +
+        '<span><strong>Floor guard off:</strong> set your minimum service call below</span>' +
+      '</div>';
+  }
+  var tapeRulerHtml =
+    '<div class="qd-pad-ruler-col" id="qdTapeRuler" aria-label="Job pipeline ruler">' +
+      '<div class="qd-tape-flange">' +
+        '<span class="qd-tape-flange-lbl">Job Pipeline Scale</span>' +
+        tapeRulerTicksSVG() +
+      '</div>' +
+      '<div class="qd-tape-body">' +
+        '<div class="qd-tape-head">' +
+          '<span class="qd-tape-title">' + m.quotes.length + (m.quotes.length === 1 ? ' job on the board' : ' jobs on the board') + '</span>' +
+          '<span class="qd-tape-sum">' + esc(fmt$(m.grandTotal)) + '</span>' +
+        '</div>' +
+        '<div class="qd-tape-track" role="group" aria-label="Proportional job stages">' + rulerSegsHtml + '</div>' +
+        '<ul class="qd-tape-legend">' +
+          stageDefs.map(function(s){
+            return '<li><button type="button" data-go-jobs="' + s.id + '"><span class="qd-tape-dot ' + s.cls + '" aria-hidden="true"></span>' + esc(s.label) + ' ' + s.cnt + '</button></li>';
+          }).join("") +
+        '</ul>' +
+        floorStopHtml +
+      '</div>' +
+    '</div>';
+
+  /* Move 1: Clipped Tradesman's Estimate Pad Cover */
+  var railLabel = state.sampleActive
+    ? (biz.name || "Clearview Home & Exterior")
+    : (biz.name ? biz.name : "Your Driveway Quote Pad");
+  var padCoverHtml =
+    '<div class="qd-pad-cover" id="qdPadCover">' +
+      '<div class="qd-pad-rail">' +
+        '<span class="qd-pad-rail-left">' +
+          '<span class="qd-pad-clip" aria-hidden="true"><span class="qd-pad-clip-rivet"></span>Estimate Pad<span class="qd-pad-clip-rivet"></span></span>' +
+          '<span class="qd-pad-rail-txt">' + esc(railLabel) + '</span>' +
+        '</span>' +
+        padClipTicksSVG() +
+      '</div>' +
+      '<div class="qd-pad-grid">' +
+        '<div class="qd-pad-lead qd-hero-zone">' +
+          '<div class="qd-pad-top">' +
+            clipboardHeroSVG() +
+            '<div class="qd-hero-body">' +
+              '<p class="qd-angle">Quote it right, on the driveway.</p>' +
+              '<p class="qd-first-fact">Open quotes: ' + m.openQuotes.length + ', worth ' + esc(fmt$(m.openWorth)) + '</p>' +
+              '<p class="qd-followup-line' + (fuDue ? ' is-due' : '') + '">' + esc(fuLine) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="qd-hero-actions">' +
+            '<button type="button" class="btn primary" id="deskNewQuoteBtn">+ New quote</button>' +
+            '<button type="button" class="btn" data-go-tab="jobs">View jobs (' + m.quotes.length + ')</button>' +
+          '</div>' +
+        '</div>' +
+        tapeRulerHtml +
+      '</div>' +
+    '</div>';
+
+  /* Move 4: Jobsite Privacy & Cost-Shield Plaque Designed Into the First Screen */
+  var trustPlaqueHtml =
+    '<div class="qd-trust-plaque no-print" id="qdTrustPlaque">' +
+      '<div class="qd-trust-head">' +
+        '<span class="qd-trust-icon" aria-hidden="true">' + trustShieldSVG() + '</span>' +
+        '<div>' +
+          '<p class="qd-trust-title">Your prices &amp; customers stay on this device — costs stay off every customer quote.</p>' +
+          '<p class="qd-trust-sub">Built like a quote pad for the truck: private, offline, and ready to hand to a homeowner without exposing your margins.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="qd-trust-cols">' +
+        '<div class="qd-trust-point"><b>Customer PDF shield:</b> Internal costs, materials markup, profit, and private notes never print or copy to customers.</div>' +
+        '<div class="qd-trust-point"><b>Offline truck storage:</b> Saved only in this browser — no account, no cloud server, nothing uploaded, zero monthly fee.</div>' +
+      '</div>' +
+      '<div class="qd-trust-bar">' +
+        '<div class="qd-trust-links">' +
+          '<button type="button" id="deskBackupBtn">Save backup file</button>' +
+          '<button type="button" id="deskRestoreBtn">Restore backup</button>' +
+          '<a href="bonus/Trades-Quote-Desk-On-Site-Quote-Sheet.pdf" target="_blank" rel="noopener">On-site walk-around PDF</a>' +
+        '</div>' +
+        '<span class="qd-trust-scope">Pricing is your own call · Quotes are estimates, not contracts.</span>' +
+      '</div>' +
+    '</div>';
+
   var attnHtml = "";
   if (m.attention.length > 0) {
     attnHtml =
@@ -2415,20 +3253,22 @@ function renderDesk(m) {
         '<h2 class="qd-alert-title"><span>Needs attention (' + m.attention.length + ')</span></h2>' +
         '<ul class="qd-attn-list">' +
           m.attention.map(function(a) {
-            var actBtn = "";
+            var actBtns = "";
             if (a.kind === "floor") {
-              actBtn = '<button type="button" class="btn sm warn" data-raise-floor="' + esc(a.quoteId) + '">Raise to minimum (+' + esc(fmt$(a.c.gap)) + ')</button>';
+              actBtns = '<button type="button" class="btn sm warn" data-raise-floor="' + esc(a.quoteId) + '">Raise to minimum (+' + esc(fmt$(a.c.gap)) + ')</button>';
             } else if (a.kind === "deposit") {
-              actBtn = '<button type="button" class="btn sm" data-mark-dep="' + esc(a.quoteId) + '">Mark deposit paid</button>';
+              actBtns = '<button type="button" class="btn sm" data-mark-dep="' + esc(a.quoteId) + '">Mark deposit paid</button>' +
+                '<button type="button" class="btn sm teal-soft" data-draft-followup="' + esc(a.quoteId) + '">Draft SMS</button>';
             } else {
-              actBtn = '<button type="button" class="btn sm" data-open-quote="' + esc(a.quoteId) + '">Open quote</button>';
+              actBtns = '<button type="button" class="btn sm" data-open-quote="' + esc(a.quoteId) + '">Open quote</button>' +
+                '<button type="button" class="btn sm teal-soft" data-draft-followup="' + esc(a.quoteId) + '">Draft SMS</button>';
             }
             return '<li class="qd-attn-item">' +
               '<div class="qd-attn-info">' +
                 '<div><span class="qd-attn-tag ' + esc(a.kind) + '">' + esc(a.label) + '</span><span class="qd-attn-main">' + esc(a.q.num) + ' · ' + esc(a.q.customerName) + '</span></div>' +
                 '<div class="qd-attn-sub">' + esc(a.detail) + '</div>' +
               '</div>' +
-              '<div style="display:flex;gap:6px">' + actBtn + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px">' + actBtns + '</div>' +
             '</li>';
           }).join("") +
         '</ul>' +
@@ -2442,8 +3282,15 @@ function renderDesk(m) {
   } else {
     attnHtml =
       '<div class="qd-empty" style="margin-bottom:14px">' +
-        '<h3>Your quote desk is clear</h3>' +
-        '<p>Set your minimum-job floor below, load a trade preset in <b>Rates</b> with your own prices, or tap <b>+ New quote</b> to price your first job.</p>' +
+        '<h3>Clean pad — ready for your first real job</h3>' +
+        '<ol class="qd-empty-steps">' +
+          '<li>Set your minimum-job floor below so small jobs never underprice your truck roll.</li>' +
+          '<li>Pick your trade in <b>Rates</b> to load blank starter lines with your own prices (or tap <b>Import CSV</b> above).</li>' +
+          '<li>Tap <b>+ New quote</b> to price a driveway estimate and print a customer-safe PDF.</li>' +
+        '</ol>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+          '<button type="button" class="btn sm teal-soft" data-go-tab="rates">Pick my trade in Rates</button>' +
+        '</div>' +
       '</div>';
   }
 
@@ -2500,7 +3347,7 @@ function renderDesk(m) {
           '<div class="qd-field"><label for="bizEmail">Email</label><input id="bizEmail" type="email" value="' + esc(biz.email || "") + '" placeholder="quotes@yourbusiness.example"></div>' +
         '</div>' +
         '<div class="qd-grid-3" style="margin-top:10px">' +
-          '<div class="qd-field"><label for="bizFloor">Minimum-job floor (' + esc(curSym()) + ')</label><input id="bizFloor" type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(biz.minJobFloor || "") + '" placeholder="e.g. 150"></div>' +
+          '<div class="qd-field"><label for="bizFloor">Minimum-job floor (' + esc(curSym()) + ')</label><input id="bizFloor" type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(biz.minJobFloor || "") + '" placeholder="Your minimum"></div>' +
           '<div class="qd-field"><label for="bizMarkup">Default materials markup (%)</label><input id="bizMarkup" type="number" step="1" min="0" inputmode="decimal" value="' + esc(biz.defaultMarkupPct != null ? biz.defaultMarkupPct : "") + '" placeholder="20"></div>' +
           '<div class="qd-field"><label for="bizCurrency">Currency</label><select id="bizCurrency">' +
             CURRENCIES.map(function(c){ return '<option value="' + c[0] + '"' + (c[0] === (biz.currency || "USD") ? " selected" : "") + '>' + c[0] + ' (' + c[2] + ')</option>'; }).join("") +
@@ -2517,28 +3364,13 @@ function renderDesk(m) {
 
   var footHtml =
     '<div class="qd-home-foot no-print">' +
-      '<button type="button" id="qdHomeHelpLink" class="qd-help-link" data-go-tab="help"><span>Open Help &amp; FAQ</span><span aria-hidden="true">&rsaquo;</span></button>' +
-      '<div class="qd-foot-meta">' +
-        '<span>Saved only on this device.</span>' +
-        '<button type="button" id="deskBackupBtn">Save backup file</button>' +
-        '<button type="button" id="deskRestoreBtn">Restore backup</button>' +
-      '</div>' +
+      '<button type="button" id="qdHomeHelpLink" class="qd-help-link" data-go-tab="help"><span>Open Help, FAQ &amp; Included Pack Files</span><span aria-hidden="true">&rsaquo;</span></button>' +
       '<p class="qd-disclaimer">Quote builder and job tracker — pricing is your own call. Customer quotes are estimates, not legal contracts. Not affiliated with any third-party software.</p>' +
     '</div>';
 
   root.innerHTML =
-    '<div class="qd-hero">' +
-      clipboardHeroSVG() +
-      '<div class="qd-hero-body">' +
-        '<p class="qd-angle">Quote it right, on the driveway.</p>' +
-        '<p class="qd-first-fact">Open quotes: ' + m.openQuotes.length + ', worth ' + esc(fmt$(m.openWorth)) + '</p>' +
-        '<p class="qd-followup-line' + (fuDue ? ' is-due' : '') + '">' + esc(fuLine) + '</p>' +
-      '</div>' +
-      '<div class="qd-hero-actions">' +
-        '<button type="button" class="btn primary" id="deskNewQuoteBtn">+ New quote</button>' +
-        '<button type="button" class="btn" data-go-tab="jobs">View jobs (' + m.quotes.length + ')</button>' +
-      '</div>' +
-    '</div>' +
+    padCoverHtml +
+    trustPlaqueHtml +
     attnHtml +
     floorFirstRunHtml +
     pipeHtml +
@@ -2582,6 +3414,36 @@ function buildFloorWrapHtml(d, c, biz) {
     '</div>';
   }
   return "";
+}
+
+/* ---------- Extra #1 Helper: Visual Cost-vs-Profit Split & Floor Guard Gauge ---------- */
+function buildMarginGaugeHtml(c) {
+  var net = Math.max(0, c.netSub);
+  var costPct = net > 0 ? Math.min(100, Math.max(0, Math.round((c.intCost / net) * 100))) : 0;
+  var profPct = net > 0 ? Math.max(0, 100 - costPct) : 0;
+  var splitRow =
+    '<div class="qd-mg-row">' +
+      '<div class="qd-mg-top"><span>Cost vs. Profit split</span><strong>' + (net > 0 ? ('Cost ' + costPct + '% · Profit ' + profPct + '%') : 'Add rates to preview') + '</strong></div>' +
+      '<div class="qd-mg-bar" aria-hidden="true">' +
+        (net > 0
+          ? '<span class="qd-mg-cost" style="width:' + costPct + '%"></span><span class="qd-mg-profit" style="width:' + profPct + '%"></span>'
+          : '') +
+      '</div>' +
+    '</div>';
+  var floorRow = "";
+  if (c.floor > 0) {
+    var pctFloor = Math.min(100, Math.max(0, Math.round((c.netSub / c.floor) * 100)));
+    var met = !c.isUnderFloor && c.netSub >= c.floor;
+    var statusTxt = c.isUnderFloor
+      ? (fmt$(c.preFloor) + ' / ' + fmt$(c.floor) + ' floor (−' + fmt$(c.gap) + ')')
+      : (c.netSub > 0 ? ('Meets ' + fmt$(c.floor) + ' floor') : ('Minimum floor ' + fmt$(c.floor)));
+    floorRow =
+      '<div class="qd-mg-row">' +
+        '<div class="qd-mg-top"><span>Minimum-job floor</span><strong class="' + (c.isUnderFloor ? 'is-warn' : (met ? 'is-good' : '')) + '">' + esc(statusTxt) + '</strong></div>' +
+        '<div class="qd-mg-bar" aria-hidden="true"><span class="qd-mg-floor-fill' + (met ? ' is-met' : '') + '" style="width:' + pctFloor + '%"></span></div>' +
+      '</div>';
+  }
+  return '<div class="qd-margin-gauge" id="qdMarginGauge">' + splitRow + floorRow + '</div>';
 }
 
 /* ---------- Helper: Build Live Breakdown Rows for Sticky Aside ---------- */
@@ -2686,7 +3548,7 @@ function renderQuote() {
           UNITS.map(function(u){ return '<option value="' + esc(u) + '"' + (u === l.unit ? " selected" : "") + '>' + esc(u) + '</option>'; }).join("") +
         '</select></div>' +
         '<div class="qd-field"><label for="lrate-' + idx + '">Rate (' + esc(curSym()) + ')</label><input id="lrate-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="lines|' + idx + '|rate" value="' + esc(l.rate) + '" placeholder="Your rate"></div>' +
-        '<div class="qd-field"><label for="lcost-' + idx + '">Your cost / unit</label><input id="lcost-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="lines|' + idx + '|cost" value="' + esc(l.cost) + '" placeholder="Optional"></div>' +
+        '<div class="qd-field"><label for="lcost-' + idx + '">Your cost / unit <span class="qd-int-badge">Internal</span></label><input id="lcost-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="lines|' + idx + '|cost" value="' + esc(l.cost) + '" placeholder="Optional"></div>' +
         '<div class="qd-line-tot"><span>Line total</span><b data-ltot="lines|' + idx + '">' + esc(fmt$(lc.total)) + '</b></div>' +
       '</div>' +
     '</div>';
@@ -2706,7 +3568,7 @@ function renderQuote() {
           UNITS.map(function(u){ return '<option value="' + esc(u) + '"' + (u === a.unit ? " selected" : "") + '>' + esc(u) + '</option>'; }).join("") +
         '</select></div>' +
         '<div class="qd-field"><label for="arate-' + idx + '">Rate (' + esc(curSym()) + ')</label><input id="arate-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="addons|' + idx + '|rate" value="' + esc(a.rate) + '" placeholder="Your rate"></div>' +
-        '<div class="qd-field"><label for="acost-' + idx + '">Your cost / unit</label><input id="acost-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="addons|' + idx + '|cost" value="' + esc(a.cost) + '" placeholder="Optional"></div>' +
+        '<div class="qd-field"><label for="acost-' + idx + '">Your cost / unit <span class="qd-int-badge">Internal</span></label><input id="acost-' + idx + '" type="number" step="0.01" min="0" inputmode="decimal" data-lf="addons|' + idx + '|cost" value="' + esc(a.cost) + '" placeholder="Optional"></div>' +
         '<div class="qd-line-tot"><span>Add-on total</span><b data-ltot="addons|' + idx + '">' + esc(fmt$(ac.total)) + '</b></div>' +
       '</div>' +
     '</div>';
@@ -2717,13 +3579,14 @@ function renderQuote() {
   /* Internal profit strip (lives in sticky right column on desktop, full-width below inputs on phone) */
   var internalStrip =
     '<div class="qd-internal-strip" id="qdInternalStrip">' +
-      '<div class="qd-internal-kicker"><span>Internal numbers — your eyes only</span><span>Hidden from customer PDF</span></div>' +
+      '<div class="qd-internal-kicker"><span>Internal — your eyes only</span><span class="qd-ik-sub">Hidden from customer PDF</span></div>' +
       '<div class="qd-kpi-grid">' +
         '<div class="qd-kpi"><span class="k-l">Quote total</span><span class="k-v" id="kTotal">' + esc(fmt$(c.total)) + '</span><span class="k-s" id="kBal">' + (c.depAmt > 0 ? ('Dep ' + esc(fmt$(c.depAmt)) + ' · Bal ' + esc(fmt$(c.balanceDue))) : 'No deposit split') + '</span></div>' +
         '<div class="qd-kpi"><span class="k-l">Internal cost</span><span class="k-v" id="kCost">' + esc(fmt$(c.intCost)) + '</span><span class="k-s">Lines + mat + travel</span></div>' +
         '<div class="qd-kpi"><span class="k-l">Gross profit</span><span class="k-v" id="kProfit">' + esc(fmt$(c.grossProfit)) + '</span><span class="k-s" id="kMargin">Margin ' + esc(fmtPct(c.marginPct)) + '</span></div>' +
         '<div class="qd-kpi"><span class="k-l">Profit / hour</span><span class="k-v" id="kPph">' + (c.profitPerHr != null ? esc(fmt$(c.profitPerHr)) + '/hr' : '—') + '</span><span class="k-s" id="kHrs">' + (c.estHours > 0 ? (fmtNum(c.estHours) + ' est. hrs') : 'Enter est. hours') + '</span></div>' +
       '</div>' +
+      buildMarginGaugeHtml(c) +
     '</div>';
 
   var asidePanel =
@@ -2745,7 +3608,7 @@ function renderQuote() {
     '<div class="qd-builder-main">' +
       '<div class="qd-panel">' +
         '<div class="qd-panel-head">' +
-          '<div><p class="qd-kicker">' + (d.id ? 'Editing ' + esc(d.num) : 'New driveway quote') + '</p><h2 class="qd-h2">' + esc(d.num) + (d.customerName ? ' — ' + esc(d.customerName) : '') + '</h2></div>' +
+          '<div><h2 class="qd-h2">' + esc(d.num) + (d.customerName ? ' — ' + esc(d.customerName) : '') + '<span class="qd-status-tag">' + (d.id ? 'Editing saved quote' : 'New driveway draft') + '</span></h2></div>' +
           '<div style="display:flex;gap:6px"><button type="button" class="btn sm" id="qdNewBlankBtn">+ New blank</button>' + (d.id ? '<button type="button" class="btn sm" id="qdDupBtn">Duplicate</button>' : '') + '</div>' +
         '</div>' +
         '<p class="qd-lbl" style="margin:0 0 6px">Trade preset</p>' +
@@ -2892,17 +3755,18 @@ function buildCustomerQuoteInnerHtml(d, c, biz) {
         (biz.address ? '<div>' + esc(biz.address) + '</div>' : '') +
       '</div>' +
       '<div class="qd-cust-meta">' +
+        '<span class="qd-cust-stamp">Service Estimate</span>' +
         '<h3>QUOTE</h3>' +
         '<div><b>' + esc(d.num) + '</b></div>' +
         '<div>Date: ' + esc(fmtDateShort(d.date)) + '</div>' +
         (d.validUntil ? '<div>Valid until: <b>' + esc(fmtDateShort(d.validUntil)) + '</b></div>' : '') +
       '</div>' +
     '</div>' +
-    '<div style="margin-bottom:12px">' +
-      '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#4A463E">Prepared for</div>' +
-      '<div style="font-weight:700;font-size:15px;color:#16233F">' + esc(d.customerName || "Customer Name") + '</div>' +
-      (d.customerAddress ? '<div style="font-size:13px;color:#4A463E">' + esc(d.customerAddress) + '</div>' : '') +
-      ((d.customerPhone || d.customerEmail) ? '<div style="font-size:13px;color:#4A463E">' + esc([d.customerPhone, d.customerEmail].filter(Boolean).join(" · ")) + '</div>' : '') +
+    '<div class="qd-cust-for">' +
+      '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#0C5D5B">Prepared for</div>' +
+      '<div style="font-weight:700;font-size:15.5px;color:#16233F;margin-top:2px">' + esc(d.customerName || "Customer Name") + '</div>' +
+      (d.customerAddress ? '<div style="font-size:13px;color:#4A463E;margin-top:1px">' + esc(d.customerAddress) + '</div>' : '') +
+      ((d.customerPhone || d.customerEmail) ? '<div style="font-size:13px;color:#4A463E;margin-top:1px">' + esc([d.customerPhone, d.customerEmail].filter(Boolean).join(" · ")) + '</div>' : '') +
     '</div>' +
     '<table class="qd-cust-table">' +
       '<thead><tr><th>Service</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>' +
@@ -2910,6 +3774,10 @@ function buildCustomerQuoteInnerHtml(d, c, biz) {
     '</table>' +
     '<div class="qd-cust-totals">' + totRows + '</div>' +
     '<div class="qd-cust-terms"><b>Terms &amp; notes</b>\n' + esc(d.terms || "This is a quote, not a binding contract.") + '</div>' +
+    '<div class="qd-cust-sign">' +
+      '<div class="qd-cust-sign-line">Customer ok to proceed (estimate only, not a contract)</div>' +
+      '<div class="qd-cust-sign-line">Date</div>' +
+    '</div>' +
   '</div>';
 }
 
@@ -2994,14 +3862,17 @@ function openPrintModal(d) {
   var inner = buildCustomerQuoteInnerHtml(d, c, biz);
   var fullDoc = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Quote ' + esc(d.num) + '</title>' +
     '<style>@page{size:letter;margin:14mm}*{box-sizing:border-box}body{font:14px/1.45 Verdana,Geneva,Arial,sans-serif;color:#1A1814;margin:20px;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-    '.qd-cust-doc{border:0;padding:0}.qd-cust-top{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #16233F;padding-bottom:12px;margin-bottom:14px}' +
+    '.qd-cust-doc{border:0;border-top:4px solid #0C5D5B;padding:12px 0 0}.qd-cust-top{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #16233F;padding-bottom:12px;margin-bottom:14px}' +
     '.qd-cust-biz b{font:700 20px Georgia,serif;color:#16233F;display:block}.qd-cust-biz div,.qd-cust-meta div{font-size:13px;color:#4A463E}' +
+    '.qd-cust-stamp{display:inline-block;padding:3px 10px;background:#0C5D5B;color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}' +
     '.qd-cust-meta{text-align:right}.qd-cust-meta h3{margin:0 0 2px;font:700 24px Georgia,serif;color:#16233F}' +
+    '.qd-cust-for{margin-bottom:14px;padding:10px 12px;background:#FAF7F0;border-left:3px solid #0C5D5B}' +
     '.qd-cust-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}.qd-cust-table th,.qd-cust-table td{padding:8px 6px;border-bottom:1px solid #DDD6C5;text-align:left}' +
-    '.qd-cust-table th{background:#FAF7F0;color:#16233F;font-size:11.5px;text-transform:uppercase}.qd-cust-table .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.qd-cust-table th{background:#FAF7F0;color:#16233F;font-size:11.5px;text-transform:uppercase}.qd-cust-table tbody tr:nth-child(even) td{background:#FCFBF7}.qd-cust-table .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.qd-cust-totals{margin-left:auto;max-width:340px;border-top:2px solid #16233F;padding-top:8px}.qd-tot-row{display:flex;justify-content:space-between;padding:4px 0}' +
     '.qd-tot-row.grand{font-size:16px;font-weight:700;color:#16233F;border-top:1px solid #CFC8B4;margin-top:4px;padding-top:8px}' +
-    '.qd-tot-row.dep{background:#E6F3F2;padding:6px 8px;margin-top:4px;font-weight:700;color:#0C5D5B}.qd-cust-terms{margin-top:16px;padding-top:10px;border-top:1px solid #CFC8B4;font-size:12.5px;color:#4A463E;white-space:pre-wrap}' +
+    '.qd-tot-row.dep{background:#E4F2F0;padding:6px 8px;margin-top:4px;font-weight:700;color:#0C5D5B}.qd-cust-terms{margin-top:16px;padding-top:10px;border-top:1px solid #CFC8B4;font-size:12.5px;color:#4A463E;white-space:pre-wrap}' +
+    '.qd-cust-sign{margin-top:18px;padding-top:12px;border-top:1px dashed #CFC8B4;display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.qd-cust-sign-line{padding-top:18px;border-bottom:1px solid #4A463E;font-size:11.5px;color:#4A463E}' +
     '</style></head><body>' + inner + '</body></html>';
 
   var host = document.getElementById("qdPrintModal");
@@ -3102,6 +3973,86 @@ function copyCustomerQuoteText(d) {
   }
 }
 
+/* ---------- Extra #2: Customer-Safe One-Tap Follow-Up SMS Generator (read-only, zero internal leaks) ---------- */
+function buildFollowUpSms(q, tone) {
+  var c = calcQuote(q);
+  var biz = activeBiz();
+  var first = String(q.customerName || "there").trim().split(/\s+/)[0] || "there";
+  var svcDesc = (q.lines && q.lines[0] && q.lines[0].desc) ? q.lines[0].desc : (q.trade || "your service");
+  var sig = biz.name ? ("— " + (biz.owner ? (biz.owner + ", ") : "") + biz.name + (biz.phone ? (" · " + biz.phone) : "")) : (biz.owner ? ("— " + biz.owner) : "");
+  var validBit = q.validUntil ? (", valid through " + fmtDateShort(q.validUntil)) : "";
+  if (tone === "deposit" && c.depAmt > 0) {
+    return "Hi " + first + ", thanks for approving quote " + q.num + " for " + svcDesc + " (" + fmt$(c.total) + " total). Whenever you're ready, the " + fmt$(c.depAmt) + " deposit locks in your service date, with the remaining " + fmt$(c.balanceDue) + " due once the job is finished." + (sig ? "\n" + sig : "");
+  }
+  if (tone === "balance" && q.stage === "job_done") {
+    return "Hi " + first + ", thanks again for having us out for " + svcDesc + " (quote " + q.num + "). Just checking in on the remaining balance of " + fmt$(c.balanceDue) + " — let me know if you need anything else or another copy of the quote." + (sig ? "\n" + sig : "");
+  }
+  if (tone === "spot") {
+    return "Hi " + first + ", checking in on quote " + q.num + " for " + svcDesc + " (" + fmt$(c.total) + validBit + "). I have a couple of openings coming up on the schedule — reply here if you'd like me to hold a spot for you." + (sig ? "\n" + sig : "");
+  }
+  return "Hi " + first + ", just following up on quote " + q.num + " for " + svcDesc + " (" + fmt$(c.total) + validBit + "). Happy to answer any questions or adjust the scope if anything changed." + (sig ? "\n" + sig : "");
+}
+
+function openFollowUpModal(q) {
+  hideToast();
+  var host = document.getElementById("qdFollowUpModal");
+  if (!host || !q) return;
+  var c = calcQuote(q);
+  var defaultTone = c.depositUnpaid ? "deposit" : (q.stage === "job_done" ? "balance" : "checkin");
+  ui.fu = { quoteId: q.id, tone: defaultTone };
+  var renderBody = function() {
+    var tones = [
+      ["checkin", "Friendly check-in"],
+      ["spot", "Hold a spot this week"]
+    ];
+    if (c.depAmt > 0 && !q.depositPaid) tones.push(["deposit", "Deposit reminder"]);
+    if (q.stage === "job_done") tones.push(["balance", "Balance check-in"]);
+    var msg = buildFollowUpSms(q, ui.fu.tone);
+    host.innerHTML =
+      '<div class="qd-modal">' +
+        '<div class="qd-modal-head">' +
+          '<h2 id="fuModTitle">Follow-up text — <span style="white-space:nowrap">' + esc(q.num) + '</span> (' + esc(q.customerName) + ')</h2>' +
+          '<button type="button" class="btn sm" id="fuCloseBtn">Close</button>' +
+        '</div>' +
+        '<div class="qd-fu-safe">Customer-safe draft: uses only customer-visible totals &amp; dates. Zero internal costs, margins, or notes. Nothing is sent automatically.</div>' +
+        '<div class="qd-fu-tones" role="group" aria-label="Message tone">' +
+          tones.map(function(tn){
+            return '<button type="button" class="qd-chip" data-futone="' + tn[0] + '" aria-pressed="' + (ui.fu.tone === tn[0] ? "true" : "false") + '">' + esc(tn[1]) + '</button>';
+          }).join("") +
+        '</div>' +
+        '<div class="qd-field">' +
+          '<label for="fuTextArea">Ready to copy into SMS or email (editable)</label>' +
+          '<textarea id="fuTextArea" rows="6" style="min-height:152px">' + esc(msg) + '</textarea>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' +
+          '<button type="button" class="btn primary" id="fuCopyBtn">Copy follow-up text</button>' +
+          '<button type="button" class="btn" id="fuOpenQuoteBtn">Open quote</button>' +
+        '</div>' +
+      '</div>';
+    host.querySelector("#fuCloseBtn").onclick = function(){ host.hidden = true; };
+    host.querySelectorAll("[data-futone]").forEach(function(b){
+      b.onclick = function(){ ui.fu.tone = b.getAttribute("data-futone"); renderBody(); };
+    });
+    host.querySelector("#fuCopyBtn").onclick = function(){
+      var val = host.querySelector("#fuTextArea").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function(){ host.hidden = true; showToast("Follow-up text copied (costs hidden)."); }, function(){ showToast("Select and copy the text box above."); });
+      } else {
+        showToast("Select and copy the text box above.");
+      }
+    };
+    host.querySelector("#fuOpenQuoteBtn").onclick = function(){
+      host.hidden = true;
+      ui.draft = clone(q);
+      ui.builderMode = "internal";
+      setTab("quote");
+    };
+  };
+  renderBody();
+  host.hidden = false;
+  setTimeout(function(){ try { host.querySelector("#fuCopyBtn").focus(); } catch(e){} }, 20);
+}
+
 /* ---------- Render Tab 3: JOBS PIPELINE ---------- */
 function renderJobs() {
   var root = document.getElementById("jobsRoot");
@@ -3175,6 +4126,7 @@ function renderJobs() {
       '<div class="qd-card-acts">' +
         '<button type="button" class="btn sm" data-open-quote="' + esc(q.id) + '">Edit quote</button>' +
         '<button type="button" class="btn sm" data-open-pdf="' + esc(q.id) + '">Customer PDF</button>' +
+        ((q.stage === "quote" || q.stage === "accepted" || q.stage === "job_done") ? '<button type="button" class="btn sm" data-draft-followup="' + esc(q.id) + '">Draft SMS</button>' : '') +
         (stMeta.next ? '<button type="button" class="btn sm teal-soft" data-adv-stage="' + esc(q.id) + '|' + esc(stMeta.next) + '">' + esc(stMeta.nextLabel) + ' &rsaquo;</button>' : '') +
         (c.depositUnpaid ? '<button type="button" class="btn sm" data-mark-dep="' + esc(q.id) + '">Mark deposit paid</button>' : '') +
         (c.isUnderFloor ? '<button type="button" class="btn sm warn" data-raise-floor="' + esc(q.id) + '">Raise to ' + esc(fmt$(c.floor)) + '</button>' : '') +
@@ -3225,13 +4177,22 @@ function renderRates() {
     '</div>';
 
   var rowsHtml = rates.length ? rates.map(function(r) {
-    var rateStr = (r.rate !== "" && r.rate != null && isFinite(Number(r.rate))) ? fmt$(r.rate) : "Blank (set rate)";
-    var costStr = (r.cost !== "" && r.cost != null && isFinite(Number(r.cost))) ? fmt$(r.cost) : "—";
+    var hasRate = (r.rate !== "" && r.rate != null && isFinite(Number(r.rate)) && Number(r.rate) > 0);
+    var hasCost = (r.cost !== "" && r.cost != null && isFinite(Number(r.cost)) && Number(r.cost) >= 0);
+    var unitMarginHtml = "";
+    if (hasRate && hasCost) {
+      var uProf = round2(Number(r.rate) - Number(r.cost));
+      var uMarg = round2((uProf / Number(r.rate)) * 100);
+      unitMarginHtml = '<span class="qd-rate-margin">Unit profit ' + esc(fmt$(uProf)) + '/' + esc(r.unit) + ' · ' + esc(fmtPct(uMarg)) + '</span>';
+    } else if (!hasRate) {
+      unitMarginHtml = '<span class="qd-rate-margin is-blank">Blank rate — enter your own price</span>';
+    }
     return '<article class="qd-item-card">' +
       '<div class="qd-card-top">' +
         '<div><h3 class="qd-card-title">' + esc(r.service) + '</h3><p class="qd-card-sub">' + esc(r.trade) + ' · per ' + esc(r.unit) + (r.isAddon ? ' · Add-on' : '') + '</p></div>' +
         '<div class="qd-badges">' + (r.isAddon ? '<span class="qd-pill">Add-on</span>' : '') + (r.sample ? '<span class="qd-pill warn">Sample rate</span>' : '<span class="qd-pill teal">Your rate</span>') + '</div>' +
       '</div>' +
+      (unitMarginHtml ? '<div style="margin:0 0 8px">' + unitMarginHtml + '</div>' : '') +
       '<div class="qd-grid-2" style="margin-bottom:8px;align-items:end">' +
         '<div class="qd-field"><label>Rate (' + esc(curSym()) + '/' + esc(r.unit) + ')</label><input type="number" step="0.01" min="0" inputmode="decimal" data-er="' + esc(r.id) + '|rate" value="' + esc(r.rate === "" || r.rate == null ? "" : r.rate) + '" placeholder="Your rate"></div>' +
         '<div class="qd-field"><label>Your cost (' + esc(curSym()) + '/' + esc(r.unit) + ')</label><input type="number" step="0.01" min="0" inputmode="decimal" data-er="' + esc(r.id) + '|cost" value="' + esc(r.cost === "" || r.cost == null ? "" : r.cost) + '" placeholder="Optional"></div>' +
@@ -3314,10 +4275,10 @@ function renderClients() {
         '<div>' +
           '<h3 class="qd-card-title">' + esc(cl.name) + '</h3>' +
           '<p class="qd-card-sub">' + esc([cl.address, cl.phone, cl.email].filter(Boolean).join(" · ") || "No contact info yet") + '</p>' +
-          (cl.notes ? '<p class="qd-card-sub" style="margin-top:4px;color:var(--ar-ink)">Note: ' + esc(cl.notes) + '</p>' : '') +
         '</div>' +
         '<div class="qd-badges">' + (cl.sample ? '<span class="qd-pill">Sample</span>' : '<span class="qd-pill teal">Saved</span>') + '</div>' +
       '</div>' +
+      (cl.notes ? '<p class="qd-client-note" style="margin:0 0 8px"><b>Property note (internal):</b> ' + esc(cl.notes) + '</p>' : '') +
       '<div class="qd-stats-3">' +
         '<div><span class="st-l">Quotes</span><span class="st-v">' + x.qCount + '</span></div>' +
         '<div><span class="st-l">Total quoted</span><span class="st-v">' + esc(fmt$(x.totalQuoted)) + '</span></div>' +
@@ -3469,7 +4430,7 @@ function renderHelp() {
 /* ---------- Single CSV Import Modal (Price List OR Customer List + Mapper + Undo) ---------- */
 function openImportSheet() {
   hideToast();
-  ui.imp = { kind: "rates", rows: [], headers: [], map: {}, fileName: "" };
+  ui.imp = { kind: "rates", rows: [], headers: [], map: {}, fileName: "", guideOpen: !hasCompletedCsvImport() };
   renderImportSheet();
   var host = document.getElementById("qdImportSheet");
   if (host) {
@@ -3541,7 +4502,7 @@ function autoMapImport(kind, headers) {
 function parseImportPreview() {
   var imp = ui.imp;
   var dataRows = imp.rows.slice(1);
-  var ready = [], skipped = 0, dupes = 0;
+  var ready = [], skipped = 0, dupes = 0, blankRates = 0;
   var seenKeys = {};
 
   if (imp.kind === "rates") {
@@ -3566,6 +4527,7 @@ function parseImportPreview() {
       var k = (trade + "|" + svc + "|" + unit).toLowerCase();
       if (seenKeys[k]) { dupes++; return; }
       seenKeys[k] = 1;
+      if (rate === "") blankRates++;
       ready.push({ id: uid("rt"), trade: trade, service: svc, unit: unit, rate: rate === "" ? "" : round2(rate), cost: cost === "" ? "" : round2(cost), isAddon: isAddon, sample: false });
     });
   } else {
@@ -3585,7 +4547,7 @@ function parseImportPreview() {
       ready.push({ id: uid("cl"), name: name, phone: phone, email: email, address: address, notes: notes, sample: false });
     });
   }
-  return { ready: ready, skipped: skipped, dupes: dupes };
+  return { ready: ready, skipped: skipped, dupes: dupes, blankRates: blankRates };
 }
 
 function renderImportSheet() {
@@ -3618,6 +4580,9 @@ function renderImportSheet() {
         '<div style="margin-top:10px;padding:10px;background:var(--qd-tint);border:1px solid var(--qd-tint-border);font-size:13.5px;color:#0C5D5B" id="impSummary">' +
           '<b>Ready to import: ' + prev.ready.length + ' rows</b> · Skipped invalid: ' + prev.skipped + ' · Duplicates skipped: ' + prev.dupes +
         '</div>' +
+        (imp.kind === "rates" && prev.blankRates > 0
+          ? '<div class="qd-imp-blank-warn" id="impBlankRateWarn"><b>' + prev.blankRates + (prev.blankRates === 1 ? ' row has no rate' : ' rows have no rate') + ':</b> Blank rates are allowed for starter items, so they will still import — double-check above if you meant to include prices.</div>'
+          : '') +
         (prev.ready.length ?
           '<div class="qd-prev-tbl-wrap"><table class="qd-prev-tbl"><thead><tr>' +
             (imp.kind === "rates"
@@ -3636,17 +4601,43 @@ function renderImportSheet() {
       '</div>';
   }
 
+  /* Extra #3: Suite-Standard CSV Import Instructions Component (open by default until 1st completed import) */
+  var guideOpen = !!imp.guideOpen;
+  var step1Txt = imp.kind === "rates"
+    ? "Export your price list from Excel, Google Sheets, or Numbers as CSV — plain columns let Quote Desk read your services, units, rates, costs, and add-ons cleanly."
+    : "Export your customer list from your invoicing app, spreadsheet, or Google Contacts as CSV — so you never retype names, phones, emails, or addresses by hand.";
+  var step3Txt = imp.kind === "rates"
+    ? "Compare the Ready-to-import count against the rows you exported (watch for any blank-rate note), then check your trade in Rates — one-tap Undo reverses the batch."
+    : "Compare the Ready-to-import count against the customers you exported, then check Clients — duplicates skip automatically and one-tap Undo reverses the batch.";
+  var csvGuideHtml =
+    '<div class="qd-csv-guide" id="qdCsvGuide">' +
+      '<div class="qd-csv-guide-bar">' +
+        '<button type="button" class="qd-csv-guide-toggle" id="qdCsvGuideToggle" aria-expanded="' + (guideOpen ? "true" : "false") + '" aria-controls="qdCsvGuideBody">' +
+          '<span>How importing works</span><span aria-hidden="true">' + (guideOpen ? '▴' : '▾') + '</span>' +
+        '</button>' +
+      '</div>' +
+      '<p class="qd-csv-what" id="qdCsvWhat">A CSV is a simple spreadsheet file (rows and columns of plain text) that your spreadsheet, invoicing app, or phone contacts can export — it’s how your price list or customer list gets into this tool.</p>' +
+      '<div id="qdCsvGuideBody"' + (guideOpen ? '' : ' hidden') + '>' +
+        '<ol class="qd-csv-steps">' +
+          '<li><b>1 · Get your file</b>' + esc(step1Txt) + '</li>' +
+          '<li><b>2 · Bring it in</b>Choose your CSV file below (or paste CSV text), check the auto-matched columns so every field lands in the right slot, and confirm Import.</li>' +
+          '<li><b>3 · Check it landed</b>' + esc(step3Txt) + '</li>' +
+        '</ol>' +
+        '<p class="qd-csv-stay"><b>Your file stays here:</b> Your file is read on this device only. Nothing is uploaded.</p>' +
+      '</div>' +
+    '</div>';
+
   host.innerHTML =
     '<div class="qd-modal">' +
       '<div class="qd-modal-head">' +
         '<h2 id="impTitle">Import CSV</h2>' +
         '<button type="button" class="btn sm" id="impCloseBtn">Close</button>' +
       '</div>' +
-      '<p class="qd-muted" style="margin:0 0 10px">Choose what your CSV contains, pick a file (or paste CSV), verify the mapped columns, and confirm.</p>' +
       '<div class="qd-seg" role="group" aria-label="Import file type">' +
         '<button type="button" data-ikind="rates" aria-pressed="' + (imp.kind === "rates" ? "true" : "false") + '">Price list (service / unit / rate / cost)</button>' +
         '<button type="button" data-ikind="clients" aria-pressed="' + (imp.kind === "clients" ? "true" : "false") + '">Customer list (name / phone / email / address)</button>' +
       '</div>' +
+      csvGuideHtml +
       '<div class="qd-field">' +
         '<label for="impFileInput">Choose CSV file (runs offline on this device)</label>' +
         '<input id="impFileInput" type="file" accept=".csv,.tsv,.txt,text/csv" style="min-height:44px;padding:8px;background:var(--ar-input-bg);border:1px solid var(--ar-input-border);font-size:15px">' +
@@ -3664,6 +4655,11 @@ function renderImportSheet() {
     '</div>';
 
   host.querySelector("#impCloseBtn").onclick = function(){ host.hidden = true; };
+  var gTog = host.querySelector("#qdCsvGuideToggle");
+  if (gTog) gTog.onclick = function() {
+    ui.imp.guideOpen = !ui.imp.guideOpen;
+    renderImportSheet();
+  };
   host.querySelectorAll("[data-ikind]").forEach(function(b) {
     b.onclick = function() {
       ui.imp.kind = b.getAttribute("data-ikind");
@@ -3726,6 +4722,7 @@ function renderImportSheet() {
         state.userData.clients = items.concat(state.userData.clients);
       }
       saveState();
+      markCsvImportDone();
       setTab(kind === "rates" ? "rates" : "clients");
       showToast(items.length + " landed" + (skipTotal ? ", " + skipTotal + " skipped (" + prev.skipped + " invalid, " + prev.dupes + " duplicates)" : "") + ".", function() {
         state = snap;
@@ -3830,6 +4827,8 @@ function refreshQuoteLiveNumbers() {
     mm.classList.toggle("is-warn", !!c.isUnderFloor);
   }
   var ab = document.getElementById("qdAsideBreakdown"); if (ab) ab.innerHTML = buildAsideBreakdownHtml(d, c);
+  var mg = document.getElementById("qdMarginGauge");
+  if (mg) mg.outerHTML = buildMarginGaugeHtml(c);
   var fw = document.getElementById("qdFloorWrap");
   if (fw) {
     fw.innerHTML = buildFloorWrapHtml(d, c, activeBiz());
@@ -3938,7 +4937,7 @@ function wireEvents() {
   /* Escape closes any open modal */
   document.addEventListener("keydown", function(ev) {
     if (ev.key !== "Escape") return;
-    ["qdImportSheet", "qdSaveBoundaryModal", "qdClientModal", "qdPrintModal", "qdBizModal"].forEach(function(id) {
+    ["qdImportSheet", "qdSaveBoundaryModal", "qdClientModal", "qdPrintModal", "qdBizModal", "qdFollowUpModal"].forEach(function(id) {
       var el = document.getElementById(id);
       if (el && !el.hidden) el.hidden = true;
     });
@@ -4086,6 +5085,14 @@ function wireEvents() {
         ui.builderMode = "customer";
         setTab("quote");
       }
+      return;
+    }
+
+    /* Extra #2: Open Customer-Safe Follow-Up SMS Modal */
+    var fuBtn = t.closest("[data-draft-followup]");
+    if (fuBtn) {
+      var locF = findQuoteLoc(fuBtn.getAttribute("data-draft-followup"));
+      if (locF) openFollowUpModal(locF.q);
       return;
     }
 
@@ -4417,6 +5424,7 @@ window.QD_APP = {
   parseCSV: parseCSV,
   autoMapImport: autoMapImport,
   formatCustomerQuoteText: formatCustomerQuoteText,
+  buildFollowUpSms: buildFollowUpSms,
   getState: function(){ return clone(state); },
   getMetrics: computeMetrics,
   setTab: setTab
