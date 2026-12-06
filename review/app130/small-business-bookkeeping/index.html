@@ -4914,6 +4914,7 @@ document.addEventListener("click", function(e){
     download("fac-bridge-bookkeeping-" + todayISO() + ".json", payload, "application/json");
     showToast("1099 Tax Planner file (.json) for " + bYear + " downloaded." + (curCode() !== "USD" ? " Note: the 1099 planner works in US dollars." : ""));
   } else if (t.id === "backupBtn") {
+    if (window.FAA2 && typeof window.FAA2.save === "function") { window.FAA2.save(); return; }
     download("bookkeeping-backup-" + todayISO() + ".json", JSON.stringify({ app:"fac-bookkeeping", exported:todayISO(), state:state }, null, 2), "application/json");
     showToast("Backup JSON saved.");
   } else if (t.id === "confirmBridgeInBtn") {
@@ -4952,11 +4953,18 @@ document.getElementById("bridgeInFile").addEventListener("change", function(ev){
 
 document.getElementById("restoreFile").addEventListener("change", function(ev){
   var f = ev.target.files && ev.target.files[0]; if (!f) return;
+  if (!window.__FAA2_LEGACY_COMMIT && window.FAA2 && typeof window.FAA2.readFile === "function") {
+    window.FAA2.readFile(f);
+    try { ev.target.value = ""; } catch(x){}
+    return;
+  }
   var rd = new FileReader();
   rd.onload = function(){
     try {
       var o = JSON.parse(String(rd.result || ""));
-      var s = o && o.state ? o.state : o;
+      var s = (o && o.format === "filedawayco-backup" && o.data && typeof o.data["fac_bookkeeping_v2"] === "string")
+        ? JSON.parse(o.data["fac_bookkeeping_v2"])
+        : (o && o.state ? o.state : o);
       if (!s || !Array.isArray(s.txs)) throw new Error("Invalid");
       state = normalizeState(s);
       document.getElementById("miCustomRate").value = Number(state.customRate || 0.70).toFixed(2);
@@ -5462,7 +5470,7 @@ function fa30RcBackupChoice(inc){
     if (fa30RcList().length && !fa30RcBkPass) { e.preventDefault(); e.stopImmediatePropagation(); var ic = document.getElementById("a2Inc"); fa30RcBackupChoice(!!(ic && ic.checked)); }
   }, true);
   window.addEventListener("change", function(e){
-    var t = e.target; if (!t || t.id !== "faa2File" || !t.files || !t.files[0]) return;
+    var t = e.target; if (!t || (t.id !== "faa2File" && t.id !== "restoreFile") || !t.files || !t.files[0]) return;
     var rd = new FileReader(); rd.onload = function(){
       var f = null; try { f = JSON.parse(String(rd.result || "")); } catch(x){}
       var ph = f && f.format === "filedawayco-backup" && Array.isArray(f.receiptPhotos) ? f.receiptPhotos.filter(function(p){ return p && p.id && /^data:image\/jpeg;base64,/.test(String(p.data || "")); }) : [];
@@ -6427,14 +6435,34 @@ function fa28Strip(p, o){ var fp = J(g(FPK + p.slug), null), cur = J(o[p.main], 
   var refsOf = function(v, R){ if (typeof v === 'string' && v.length > 2) R[v] = 1; else if (v && typeof v === 'object') Object.keys(v).forEach(function(k){ refsOf(v[k], R); }); return R; };
   var refs = {}, x; for (var i = 0; i < 3; i++) { var acc = {}; x = cut(cur, fp, refs, acc); refs = acc; }
   if (x.sample === true) x.sample = false; var n = {}; Object.keys(o).forEach(function(k){ n[k] = o[k]; }); n[p.main] = JSON.stringify(x); return n; }
+function hasMixedOwn(p){
+  if (!isS(p) || snap(p)) return false;
+  var o = readPart(p); if (!hasData(p, o)) return false;
+  var m = J(o[p.main], null);
+  if (m && typeof m === 'object') {
+    var lists = [m.txs, m.trips, m.invoices];
+    for (var i = 0; i < lists.length; i++) {
+      if (Array.isArray(lists[i]) && lists[i].some(function(x){ return x && typeof x === 'object' && x.sample !== true; })) return true;
+    }
+  }
+  var fp = g(FPK + p.slug);
+  return fp != null && fp !== o[p.main];
+}
 function backupObj(inc){ var data = {}, parts = [], any = false, mix = false, cut = false;
-  PARTS.forEach(function(p){ var o = realOf(p); if (!o) { o = mixedOf(p); if (o) { if (inc) mix = true; else { o = fa28Strip(p, o); cut = true; } } } if (o) { any = true; parts.push(p.slug); Object.keys(o).forEach(function(k){ if (k === BR && data[BR]) { var a = J(data[BR], {}), b = J(o[BR], {}); Object.keys(b).forEach(function(x){ a[x] = b[x]; }); data[BR] = JSON.stringify(a); } else data[k] = o[k]; }); } });
+  PARTS.forEach(function(p){ var o = realOf(p); if (!o && inc && hasMixedOwn(p)) { o = readPart(p); mix = true; } if (o) { any = true; parts.push(p.slug); Object.keys(o).forEach(function(k){ if (k === BR && data[BR]) { var a = J(data[BR], {}), b = J(o[BR], {}); Object.keys(b).forEach(function(x){ a[x] = b[x]; }); data[BR] = JSON.stringify(a); } else data[k] = o[k]; }); } });
   if (!any) return null;
   return { format: 'filedawayco-backup', version: 1, app: SL, appName: C.name, parts: parts, includesSample: mix, sampleLeftOut: cut, savedAt: new Date().toISOString(),
     howToUse: 'Keep this file somewhere safe (email it to yourself or save it to your cloud drive). To bring your data back: open ' + C.name + ', tap Save a backup file / Restore, then Restore from backup and pick this file.', data: data }; }
 function saveBackup(inc){
   var f = backupObj(inc === true);
-  if (!f) { toast(isAnyS() ? 'Nothing to back up yet: sample numbers are never saved in a backup. Add your own info first.' : 'Nothing to back up yet. Add your own info first.'); return null; }
+  if (!f) {
+    var msg = !isAnyS()
+      ? 'Nothing to back up yet. Add your own info first.'
+      : (PARTS.some(hasMixedOwn)
+          ? 'Backups open once the sample is cleared \u2014 your own entries are never saved alongside sample numbers.'
+          : 'Nothing to back up yet: sample numbers are never saved in a backup. Add your own info first.');
+    toast(msg); return null;
+  }
   var txt = JSON.stringify(f, null, 1), name = 'FiledAwayCo-' + SL + '-backup-' + ymd() + '.json';
   try { var a = D.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; a.rel = 'noopener'; D.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch(e){}
   s(K.bk, Date.now()); W.__FAA2_LAST = txt; renderNudge();
@@ -6474,7 +6502,7 @@ function commit(){
   if (!pending) return; var undo = { at: Date.now(), parts: {} };
   PARTS.forEach(function(p){ undo.parts[p.slug] = { data: readPart(p), real: g(K.real + p.slug) }; });
   s(K.undo, JSON.stringify(undo));
-  PARTS.forEach(function(p){ var o = {}; Object.keys(pending).forEach(function(k){ if (k === BR || p.keys.indexOf(k) >= 0) o[k] = pending[k]; }); if (o[p.main] == null) return; writePart(p, o); r(K.real + p.slug); });
+  PARTS.forEach(function(p){ var o = {}; Object.keys(pending).forEach(function(k){ if (k === BR || p.keys.indexOf(k) >= 0) o[k] = pending[k]; }); if (o[p.main] == null) return; writePart(p, o); r(K.real + p.slug); r(FPK + p.slug); });
   pending = null; reload('restored'); }
 var lpend = null;
 /* an older file counts as this app's own only when this app's code names its 'app' value (an fac- name) */
@@ -6488,7 +6516,7 @@ function legacyPreview(txt, fname, f){ lpend = { txt: txt, name: fname || 'backu
 function legacyCommit(){ if (!lpend) return; var inp = D.getElementById('restoreFile'); if (!inp) return;
   var undo = { at: Date.now(), parts: {} }; PARTS.forEach(function(p){ undo.parts[p.slug] = { data: readPart(p), real: g(K.real + p.slug) }; });
   s(K.undo, JSON.stringify(undo)); var before = JSON.stringify(readPart(PARTS[0]));
-  try { var dt = new DataTransfer(); dt.items.add(new File([lpend.txt], lpend.name, { type: 'application/json' })); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); } catch(e){ lpend = null; return showErr('This browser could not read that file. Try another browser.'); }
+  try { var dt = new DataTransfer(); dt.items.add(new File([lpend.txt], lpend.name, { type: 'application/json' })); inp.files = dt.files; W.__FAA2_LEGACY_COMMIT = true; try { inp.dispatchEvent(new Event('change', { bubbles: true })); } finally { W.__FAA2_LEGACY_COMMIT = false; } } catch(e){ lpend = null; return showErr('This browser could not read that file. Try another browser.'); }
   lpend = null; closeSheet();
   /* v30 (Bookkeeping L5): wait for the app's own reader instead of a fixed 1.5 s, so a slow phone still gets "Backup restored" with Undo */
   var tries = 0; (function chk(){ var now = JSON.stringify(readPart(PARTS[0])); if (now !== before) { toast('Backup restored.', undoRestore); return; } if (++tries < 14) { setTimeout(chk, 150); return; } r(K.undo); toast('Done. That backup file matched what is already here, so nothing changed.'); })(); }
@@ -6517,7 +6545,7 @@ function ui(){ if (root) return; root = D.createElement('div'); root.id = 'faa2'
     else if (a === 'bring') { closeSheet(); backToReal(null); } else if (a === 'drop') dropSnap(b); else if (a === 'data') openData(); });
   D.getElementById('faa2File').addEventListener('change', function(e){ readFile(e.target.files && e.target.files[0]); try { e.target.value = ''; } catch(x){} });
   D.addEventListener('keydown', function(e){ if (e.key === 'Escape' && sh && !sh.hidden) closeSheet(); }); }
-function openSheet(html, label){ ui(); sh.innerHTML = '<div class="a2-pan" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><div class="grab"></div>' + html + '</div>'; sh.hidden = false; var f = sh.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch(e){} }
+function openSheet(html, label){ ui(); var ot = root.querySelector('.a2-toast'); if (ot) ot.remove(); sh.innerHTML = '<div class="a2-pan" role="dialog" aria-modal="true" aria-label="' + esc(label) + '"><div class="grab"></div>' + html + '</div>'; sh.hidden = false; var f = sh.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch(e){} }
 function closeSheet(){ if (sh) { sh.hidden = true; sh.innerHTML = ''; } }
 function showErr(m){ openSheet('<h2>Can’t restore that file</h2><p class="a2-err">' + m + '</p><button type="button" class="a2-btn" data-a2="pick">Pick another file</button><button type="button" class="a2-btn ghost" data-a2="close">Close</button>', 'Restore'); }
 function toast(m, undo){ ui(); var o = root.querySelector('.a2-toast'); if (o) o.remove(); clearTimeout(tT);
