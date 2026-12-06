@@ -10,14 +10,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style id="sos-app50-css">
+<style id="sos-app59-css">
 /* ==========================================================================
-   Student OS (app50) — FiledAwayCo Arrival System + Chalkboard Teal & Report Card
-   Shared app48 header geometry, square 0px corners, zero gradients,
+   Student OS (app59) — FiledAwayCo Arrival System + Chalkboard Teal & Report Card
+   Shared Figma Design Library header geometry, square 0px corners, zero gradients,
    overflow-x:clip only on html/body (clean native vertical touch scroll).
    ========================================================================== */
 :root {
-  /* Arrival house tokens */
+  /* Arrival house tokens (matched to FiledAwayCo Design Library) */
   --ar-paper: #FAF7F0;
   --ar-sheet: #FFFDF7;
   --ar-ink: #1A1814;
@@ -39,18 +39,18 @@
   --sos-accent-tint: #E6F3F2;
   --sos-accent-line: #9AC5C4;
 
-  /* Semantic status ramps (strictly for deadline / reachability meaning, always paired with text) */
-  --st-overdue-ink: #8F2D14;
-  --st-overdue-bg: #FDF0E8;
-  --st-overdue-line: #C9765A;
-  --st-soon-ink: #7A4900;
+  /* Semantic status ramps (matched to FiledAwayCo Design Library status/* tokens; always paired with text) */
+  --st-overdue-ink: #962324;
+  --st-overdue-bg: #FBEAEA;
+  --st-overdue-line: #E5B4B4;
+  --st-soon-ink: #7A4700;
   --st-soon-bg: #FFF4D6;
-  --st-soon-line: #D4A94E;
-  --st-good-ink: #14532D;
-  --st-good-bg: #E6F4EA;
-  --st-good-line: #7BB18F;
+  --st-soon-line: #D9C79A;
+  --st-good-ink: #16533C;
+  --st-good-bg: #E6F3EC;
+  --st-good-line: #9CC7B1;
 
-  /* Shared app48 header spacing tokens */
+  /* Shared header spacing tokens (Figma Design Library page B) */
   --fa46-hdr-pt: 12px;
   --fa46-hdr-pb: 12px;
   --fa46-hdr-px: 14px;
@@ -99,7 +99,11 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-padding-block-start: 124px;
+  scroll-padding-block-start: 68px;
+}
+
+.sos-card, section[id], details[id], input, select, textarea {
+  scroll-margin-top: 68px;
 }
 
 body {
@@ -151,7 +155,7 @@ button, [role="tab"], summary {
   top: 10px;
 }
 
-/* ---------- SHARED HEADER (exact app48 geometry: 64px phone / 70px desktop) ---------- */
+/* ---------- SHARED HEADER (exact Figma Design Library geometry: 64px phone / 70px desktop) ---------- */
 #faa {
   min-height: 100dvh;
   background: var(--ar-paper);
@@ -165,7 +169,7 @@ header.fa31-brand.sos-hdr {
   height: var(--fa46-hdr-h);
   min-height: var(--fa46-hdr-h);
   padding: var(--fa46-hdr-pt) var(--fa46-hdr-px) var(--fa46-hdr-pb);
-  background: var(--ar-paper);
+  background: var(--ar-sheet);
   box-shadow: inset 0 -2px 0 var(--sos-accent);
   position: relative;
   z-index: 20;
@@ -241,9 +245,10 @@ header.fa31-brand.sos-hdr {
   }
 }
 
-/* ---------- SHARED TAB BAR (identical 5 tabs at 390 & 1366, y=64 / 70, h=48) ---------- */
+/* ---------- SHARED TAB BAR (identical 5 tabs at 390 & 1366, y=64 / 70, h=48, sticky on scroll) ---------- */
 nav.faa-nav {
-  position: relative;
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: stretch;
   height: var(--fa46-tab-h);
@@ -255,7 +260,20 @@ nav.faa-nav {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
-  z-index: 19;
+  z-index: 30;
+}
+
+/* Unstick when phone keyboard opens or viewport height is cramped so tabs never cover inputs */
+@media (max-height: 500px) {
+  nav.faa-nav {
+    position: relative;
+  }
+}
+
+@media (max-width: 959px) {
+  #faa.sos-input-focused nav.faa-nav {
+    position: relative;
+  }
 }
 
 nav.faa-nav::-webkit-scrollbar {
@@ -309,8 +327,8 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   background: var(--st-overdue-ink);
   color: #FFFFFF;
@@ -852,6 +870,7 @@ main.sos-main {
 .sos-pill.soon { background: var(--st-soon-bg); border-color: var(--st-soon-line); color: var(--st-soon-ink); }
 .sos-pill.good { background: var(--st-good-bg); border-color: var(--st-good-line); color: var(--st-good-ink); }
 .sos-pill.accent { background: var(--sos-accent-tint); border-color: var(--sos-accent-line); color: var(--sos-accent); }
+.sos-pill.imported { background: var(--sos-accent-tint); border-color: var(--sos-accent-line); color: var(--sos-accent); }
 .sos-pill.sample { background: var(--ar-navy); border-color: var(--ar-navy); color: #FFFFFF; }
 
 /* Ruled transcript mini table on Home */
@@ -999,7 +1018,7 @@ main.sos-main {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 11px;
   border: 1.5px solid var(--ar-hairline);
   background: var(--ar-sheet);
@@ -1362,14 +1381,21 @@ main.sos-main {
 
 .sos-details > summary {
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--sos-accent);
   list-style: none;
+}
+
+.sos-details > summary > span,
+#sosScaleDetails > summary > span {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sos-details > summary::-webkit-details-marker { display: none; }
@@ -1439,13 +1465,13 @@ main.sos-main {
 }
 
 .sos-step-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--ar-navy);
   background: var(--ar-sheet);
   color: var(--ar-navy);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -1571,9 +1597,28 @@ main.sos-main {
 }
 
 .sos-preview-wrap {
-  overflow-x: auto;
+  overflow: auto;
+  max-height: 320px;
   border: 1px solid var(--ar-hairline);
   margin-top: 10px;
+}
+
+.sos-ics-course-inp {
+  width: 100%;
+  min-width: 120px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 16px;
+}
+
+.sos-preview-table.is-ics td {
+  white-space: normal;
+  vertical-align: middle;
+}
+
+.sos-preview-table.is-ics td.ics-course-col {
+  width: 44%;
+  min-width: 132px;
 }
 
 .sos-preview-table {
@@ -1629,13 +1674,13 @@ main.sos-main {
   accent-color: var(--sos-accent);
 }
 
-/* Toast bar inside #faa */
+/* Toast bar inside #faa (sits below modals at z-index 400 so it never covers modal controls) */
 .sos-toast {
   position: fixed;
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
-  z-index: 500;
+  z-index: 350;
   max-width: calc(100% - 28px);
   width: max-content;
   background: var(--ar-navy);
@@ -1790,7 +1835,7 @@ main.sos-main {
 <a class="skip-link" href="#sosMain">Skip to content</a>
 
 <div id="faa" class="sos-app">
-  <!-- SHARED APP48 HEADER GEOMETRY (64px phone / 70px desktop) -->
+  <!-- SHARED HEADER GEOMETRY (64px phone / 70px desktop) -->
   <header class="fa31-brand sos-hdr" id="sosHdr">
     <span class="fa31-mk" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="34" height="34">
@@ -1839,7 +1884,7 @@ main.sos-main {
           <button type="button" id="fa38SampleBtn" class="sos-bar-btn">Clear sample</button>
           <button type="button" id="fa38ImportBtn" class="sos-bar-btn">Import CSV / .ics</button>
         </div>
-        <p id="sosSampleTag" class="sos-sample-tag"><span class="sos-samp-pill">SAMPLE</span> Elena Park · 11th Grade · 2026–2027 · Fictional grades, due dates, colleges &amp; scholarship amounts.</p>
+        <p id="sosSampleTag" class="sos-sample-tag"><span class="sos-samp-pill">SAMPLE</span> Elena Park · 11th Grade · Fictional grades, colleges &amp; awards (due dates anchored to today).</p>
         <p id="fa42Contract" class="sos-contract">Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.</p>
       </section>
 
@@ -1847,7 +1892,7 @@ main.sos-main {
 
       <!-- Visible Help Link on Phone Home (B6) -->
       <div class="sos-home-help-bar">
-        <button type="button" id="sosHomeHelpLink" class="sos-home-help" data-go-tab="help">Open Help, GPA scale &amp; CSV / .ics guide &rsaquo;</button>
+        <button type="button" id="sosHomeHelpLink" class="sos-home-help" data-go-tab="help">Open Help, GPA scale &amp; FAQ &rsaquo;</button>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button type="button" class="btn-ghost btn-sm" id="sosHomePrintBtn">Print 1-page summary</button>
           <button type="button" class="btn-ghost btn-sm" id="sosHomeBackupBtn">Save backup</button>
@@ -1907,7 +1952,7 @@ main.sos-main {
         </label>
         <label class="sos-choice-opt">
           <input type="radio" name="sosBoundaryChoice" value="keep">
-          <span><strong>Keep sample on screen + save my entry</strong><br><small style="color:var(--ar-muted);">Saves your entry separately while keeping sample items visible so you can compare. Tapping Back to my data later keeps your entry safe.</small></span>
+          <span><strong>Keep sample open &amp; save to My Data</strong><br><small style="color:var(--ar-muted);">Saves your entry separately in My Data while keeping Elena Park’s pure sample semester on screen. Tap Back to my data anytime to view your entries.</small></span>
         </label>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
@@ -1957,7 +2002,7 @@ main.sos-main {
   <section id="sosPrintSheet" aria-label="Printable semester summary"></section>
 </div>
 
-<script id="sos-app50-js">
+<script id="sos-app59-js">
 (function () {
   'use strict';
 
@@ -2058,6 +2103,11 @@ main.sos-main {
     return '$' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
   }
 
+  /* Single consistent rounding rule for course running grades across Today, Grades, What-If, Final Calc & Print */
+  function fmtRunningPct(pct) {
+    return (Number(pct) || 0).toFixed(2) + '%';
+  }
+
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -2066,10 +2116,11 @@ main.sos-main {
     return (prefix || 'id') + '-' + Math.random().toString(36).slice(2, 9);
   }
 
-  /* ---------- FICTIONAL SAMPLE SEMESTER (ELENA PARK, 11TH GRADE, GOLDEN MATH) ---------- */
-  function buildSampleData() {
-    var base = todayLocalISO();
+  /* ---------- FICTIONAL SAMPLE SEMESTER (ELENA PARK, 11TH GRADE, GOLDEN MATH; DATES ANCHORED TO TODAY) ---------- */
+  function buildSampleData(anchorISO) {
+    var base = anchorISO || todayLocalISO();
     return {
+      anchorDate: base,
       studentName: 'Elena Park',
       academicYear: '2026–2027 · 11th Grade',
       courses: [
@@ -2267,18 +2318,10 @@ main.sos-main {
     return (u.courses.length + u.assignments.length + u.colleges.length + u.scholarships.length) > 0;
   }
 
-  /* Active dataset helper: keeps buyer data cleanly separated from sample data! */
+  /* Active dataset helper: strict display & storage separation — sample view shows ONLY sample figures */
   function getActiveData() {
-    if (!state.sampleActive) return state.userData;
-    if (!hasAnyUserData()) return sampleData;
-    return {
-      studentName: state.userData.studentName || sampleData.studentName,
-      academicYear: state.userData.academicYear || sampleData.academicYear,
-      courses: state.userData.courses.concat(sampleData.courses),
-      assignments: state.userData.assignments.concat(sampleData.assignments),
-      colleges: state.userData.colleges.concat(sampleData.colleges),
-      scholarships: state.userData.scholarships.concat(sampleData.scholarships)
-    };
+    if (state.sampleActive) return sampleData;
+    return state.userData;
   }
 
   /* ---------- GRADE & GPA ENGINE (VERIFIED TO 0.01) ---------- */
@@ -2457,10 +2500,12 @@ main.sos-main {
     else if (overdueItems.length) nextDue = overdueItems[0];
     else if (activeApps.length) nextDue = activeApps[0];
 
-    /* Home 7-day combined feed (overdue + <=7d assignments + <=7d scholarships/colleges) */
+    /* Home 7-day combined feed (overdue + <=7d assignments + overdue/<=7d scholarships/colleges) */
+    var weekAppItems = urgentApps.filter(function (x) { return x.days <= 7; });
+    var overdueApps = weekAppItems.filter(function (x) { return x.days < 0; });
     var feed = overdueItems
       .concat(thisWeekItems)
-      .concat(urgentApps.filter(function (x) { return x.days <= 7; }))
+      .concat(weekAppItems)
       .sort(function (a, b) { return a.days - b.days; });
 
     return {
@@ -2469,7 +2514,10 @@ main.sos-main {
       thisWeekItems: thisWeekItems,
       dueBadge: overdueItems.length + thisWeekItems.length,
       urgentApps: urgentApps,
+      weekAppItems: weekAppItems,
+      overdueApps: overdueApps,
       appsBadge: urgentApps.length,
+      weekDueCount: feed.length,
       nextDue: nextDue,
       homeFeed: feed
     };
@@ -2580,6 +2628,7 @@ main.sos-main {
           events.push({
             uid: cur.uid.trim(),
             course: course,
+            courseOverride: null,
             title: title || rawTitle,
             dueDate: dueDate,
             category: 'Calendar',
@@ -2682,9 +2731,13 @@ main.sos-main {
     wrap.classList.toggle('is-sample', state.sampleActive);
     wrap.classList.toggle('is-real', !state.sampleActive);
     tag.hidden = !state.sampleActive;
-    ct.hidden = !state.sampleActive;
+    ct.hidden = false;
     if (state.sampleActive) {
-      ct.textContent = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap ' + btnLabel + '.';
+      ct.textContent = state.hasClearedOrOwned
+        ? 'Sample = made-up entries to look around (shown separately from your saved data). Anything you add is yours and stays when you tap ' + btnLabel + '.'
+        : 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap ' + btnLabel + '.';
+    } else {
+      ct.textContent = 'Your entries live here — viewing the sample never replaces them.';
     }
 
     updateTabSwipeCue();
@@ -2740,10 +2793,25 @@ main.sos-main {
     var springSub = curCourses.length
       ? curCourses.length + (curCourses.length === 1 ? ' class' : ' classes')
       : 'No active term';
-    var weekMain = String(attn.dueBadge);
-    var weekSub = attn.overdueItems.length
-      ? attn.overdueItems.length + ' overdue'
-      : (attn.thisWeekItems.length ? attn.thisWeekItems.length + ' due soon' : 'All clear');
+    var weekMain = String(attn.weekDueCount);
+    var weekApps = attn.weekAppItems.length;
+    var weekScholCount = attn.weekAppItems.filter(function (x) { return x.kind === 'scholarship'; }).length;
+    var weekColCount = attn.weekAppItems.filter(function (x) { return x.kind === 'college'; }).length;
+    var totalOverdue = attn.overdueItems.length + attn.overdueApps.length;
+    var totalAssignWeek = attn.overdueItems.length + attn.thisWeekItems.length;
+    var appNoun = weekScholCount > 0 && weekColCount === 0
+      ? (weekScholCount === 1 ? 'award' : 'awards')
+      : (weekColCount > 0 && weekScholCount === 0
+          ? (weekColCount === 1 ? 'college' : 'colleges')
+          : (weekApps === 1 ? 'app' : 'apps'));
+    var weekSub = 'All clear';
+    if (attn.weekDueCount > 0) {
+      if (totalOverdue > 0 && weekApps > 0) weekSub = totalOverdue + ' late · ' + weekApps + ' ' + appNoun;
+      else if (totalOverdue > 0) weekSub = totalOverdue + ' overdue';
+      else if (totalAssignWeek > 0 && weekApps > 0) weekSub = totalAssignWeek + (totalAssignWeek === 1 ? ' task' : ' tasks') + ' · ' + weekApps + ' ' + appNoun;
+      else if (weekApps > 0) weekSub = weekApps + ' ' + appNoun + ' due';
+      else weekSub = totalAssignWeek + ' due soon';
+    }
 
     /* Alert-first strip: tinted ONLY when attention is needed (B9) */
     var alertCls = 'is-clear';
@@ -2751,26 +2819,35 @@ main.sos-main {
     var alertSub = 'No overdue assignments and no scholarships or college deadlines due inside 7 days.';
     var alertActionHtml = '';
 
-    var urgentSchol = attn.urgentApps.filter(function (x) { return x.kind === 'scholarship' && x.days <= 7; });
+    var urgentSchol = attn.weekAppItems.filter(function (x) { return x.kind === 'scholarship'; });
+    var urgentColWeek = attn.weekAppItems.filter(function (x) { return x.kind === 'college'; });
     var urgentCol = attn.urgentApps.filter(function (x) { return x.kind === 'college' && x.days <= 14; });
 
-    if (attn.overdueItems.length > 0) {
+    if (totalOverdue > 0) {
       alertCls = 'is-urgent';
-      var parts = [attn.overdueItems.length + (attn.overdueItems.length === 1 ? ' overdue assignment' : ' overdue assignments')];
+      var parts = [];
+      if (attn.overdueItems.length) parts.push(attn.overdueItems.length + (attn.overdueItems.length === 1 ? ' overdue assignment' : ' overdue assignments'));
+      if (attn.overdueApps.length) parts.push(attn.overdueApps.length + (attn.overdueApps.length === 1 ? ' overdue application deadline' : ' overdue application deadlines'));
       if (urgentSchol.length) parts.push(urgentSchol.length + ' scholarship closing within 7 days');
       else if (urgentCol.length) parts.push(urgentCol.length + ' college deadline within 14 days');
+      var firstLate = attn.overdueItems[0] || attn.overdueApps[0];
       alertHead = 'Needs attention: ' + parts.join(' · ');
-      alertSub = attn.overdueItems[0].title + ' (' + fmtCountdown(attn.overdueItems[0].days) + ')' +
-        (urgentSchol.length ? ' · ' + urgentSchol[0].title + ' ' + fmtCountdown(urgentSchol[0].days) : '');
-      alertActionHtml = '<button type="button" class="btn-secondary btn-sm" data-go-tab="due" data-due-filter="overdue">Review Due</button>';
-    } else if (urgentSchol.length > 0 || attn.thisWeekItems.length > 0) {
+      alertSub = firstLate.title + ' (' + fmtCountdown(firstLate.days) + ')' +
+        (urgentSchol.length && urgentSchol[0] !== firstLate ? ' · ' + urgentSchol[0].title + ' ' + fmtCountdown(urgentSchol[0].days) : '');
+      alertActionHtml = attn.overdueItems.length
+        ? '<button type="button" class="btn-secondary btn-sm" data-go-tab="due" data-due-filter="overdue">Review Due</button>'
+        : '<button type="button" class="btn-secondary btn-sm" data-go-tab="apps">Open Apps</button>';
+    } else if (attn.weekAppItems.length > 0 || attn.thisWeekItems.length > 0) {
       alertCls = 'is-warn';
       var wParts = [];
       if (attn.thisWeekItems.length) wParts.push(attn.thisWeekItems.length + ' due this week');
-      if (urgentSchol.length) wParts.push(urgentSchol.length + ' scholarship closing soon');
+      if (urgentSchol.length) wParts.push(urgentSchol.length + (urgentSchol.length === 1 ? ' scholarship closing soon' : ' scholarships closing soon'));
+      if (urgentColWeek.length) wParts.push(urgentColWeek.length + (urgentColWeek.length === 1 ? ' college deadline closing soon' : ' college deadlines closing soon'));
       alertHead = 'Coming up soon: ' + wParts.join(' · ');
-      alertSub = (attn.thisWeekItems[0] ? attn.thisWeekItems[0].title + ' ' + fmtCountdown(attn.thisWeekItems[0].days) : '') +
-        (urgentSchol[0] ? (attn.thisWeekItems[0] ? ' · ' : '') + urgentSchol[0].title + ' ' + fmtCountdown(urgentSchol[0].days) : '');
+      var subBits = [];
+      if (attn.thisWeekItems[0]) subBits.push(attn.thisWeekItems[0].title + ' ' + fmtCountdown(attn.thisWeekItems[0].days));
+      if (attn.weekAppItems[0]) subBits.push(attn.weekAppItems[0].title + ' ' + fmtCountdown(attn.weekAppItems[0].days));
+      alertSub = subBits.join(' · ');
       alertActionHtml = '<button type="button" class="btn-secondary btn-sm" data-go-tab="' + (attn.thisWeekItems.length ? 'due' : 'apps') + '">Open list</button>';
     } else if (!hasAnything) {
       alertCls = 'is-clear';
@@ -2818,10 +2895,10 @@ main.sos-main {
       return;
     }
 
-    /* 7-day combined feed HTML */
+    /* 7-day combined feed HTML (matches Due this week counter 1:1) */
     var feedHtml = '';
     if (attn.homeFeed.length) {
-      feedHtml = '<ul class="sos-feed-list">' + attn.homeFeed.slice(0, 6).map(function (f) {
+      feedHtml = '<ul class="sos-feed-list">' + attn.homeFeed.map(function (f) {
         var rowCls = f.days < 0 ? 'is-overdue' : (f.kind !== 'assignment' ? 'is-app' : 'is-soon');
         var pillCls = f.days < 0 ? 'overdue' : (f.days <= 5 ? 'soon' : 'accent');
         var meta = f.kind === 'assignment'
@@ -2850,7 +2927,7 @@ main.sos-main {
       var targetTag = !need || !need.valid ? '—' : (need.reachable ? 'Need ' + need.needed.toFixed(0) + '%' : 'Above 100');
       return '<tr>' +
         '<td><strong>' + esc(c.name) + '</strong>' + (c.level !== 'Regular' ? ' <span class="sos-pill accent">' + esc(c.level) + '</span>' : '') + '</td>' +
-        '<td class="r">' + res.runningPct.toFixed(1) + '%</td>' +
+        '<td class="r">' + fmtRunningPct(res.runningPct) + '</td>' +
         '<td class="r"><strong>' + esc(res.letter) + '</strong></td>' +
         '<td class="r"><button type="button" class="btn-ghost btn-sm' + (unreach ? ' btn-unreach' : '') + '" data-open-final="' + esc(c.id) + '">' + esc(targetTag) + '</button></td>' +
       '</tr>';
@@ -2954,14 +3031,14 @@ main.sos-main {
     } else if (!finalRes.reachable) {
       finalBoxCls += ' is-unreachable';
       finalHeadline = 'Not reachable — needs ' + finalRes.needed.toFixed(1) + '% (above 100%)';
-      finalSentence = 'With ' + calcCur.toFixed(1) + '% going in and a ' + calcW + '% final, even a 100% on the final finishes at ' + finalRes.maxPossible.toFixed(1) + '% (' + pctToGrade(finalRes.maxPossible).letter + '). Reaching ' + calcTarget.toFixed(1) + '% (' + targetLetter + ') requires ' + finalRes.needed.toFixed(1) + '% without extra credit.';
+      finalSentence = 'With ' + fmtRunningPct(calcCur) + ' going in and a ' + calcW + '% final, even a 100% on the final finishes at ' + finalRes.maxPossible.toFixed(1) + '% (' + pctToGrade(finalRes.maxPossible).letter + '). Reaching ' + calcTarget.toFixed(1) + '% (' + targetLetter + ') requires ' + finalRes.needed.toFixed(1) + '% without extra credit.';
     } else if (finalRes.alreadyLocked) {
       finalBoxCls += ' is-locked';
       finalHeadline = '0% needed — target already secured';
-      finalSentence = 'With ' + calcCur.toFixed(1) + '% going in and a ' + calcW + '% final, even a 0% keeps you at ' + finalRes.minPossible.toFixed(1) + '% (' + pctToGrade(finalRes.minPossible).letter + '), at or above ' + calcTarget.toFixed(1) + '%.';
+      finalSentence = 'With ' + fmtRunningPct(calcCur) + ' going in and a ' + calcW + '% final, even a 0% keeps you at ' + finalRes.minPossible.toFixed(1) + '% (' + pctToGrade(finalRes.minPossible).letter + '), at or above ' + calcTarget.toFixed(1) + '%.';
     } else {
       finalHeadline = finalRes.needed.toFixed(1) + '% needed on the final';
-      finalSentence = 'With ' + calcCur.toFixed(1) + '% going in and a ' + calcW + '% final, you need at least ' + finalRes.needed.toFixed(1) + '% on the final to finish with ' + calcTarget.toFixed(1) + '% (' + targetLetter + ').';
+      finalSentence = 'With ' + fmtRunningPct(calcCur) + ' going in and a ' + calcW + '% final, you need at least ' + finalRes.needed.toFixed(1) + '% on the final to finish with ' + calcTarget.toFixed(1) + '% (' + targetLetter + ').';
     }
 
     var scenHtml = [100, 90, 80, 70].map(function (sc) {
@@ -2998,7 +3075,7 @@ main.sos-main {
           return '<option value="' + esc(s.letter) + '"' + (picked === s.letter ? ' selected' : '') + '>' + esc(s.letter) + ' (' + s.gpa.toFixed(1) + ')</option>';
         }).join('');
       return '<div class="sos-wi-row">' +
-        '<div><strong>' + esc(c.name) + '</strong><br><small style="color:var(--ar-muted);">' + esc(c.level) + ' · ' + res.runningPct.toFixed(1) + '% · ' + c.credits.toFixed(1) + ' cr</small></div>' +
+        '<div><strong>' + esc(c.name) + '</strong><br><small style="color:var(--ar-muted);">' + esc(c.level) + ' · ' + fmtRunningPct(res.runningPct) + ' · ' + c.credits.toFixed(1) + ' cr</small></div>' +
         '<select class="sos-select" style="min-height:40px;padding:4px 8px;" aria-label="What-if grade for ' + esc(c.name) + '" data-whatif-course="' + esc(c.id) + '">' + opts + '</select>' +
       '</div>';
     }).join('');
@@ -3035,7 +3112,7 @@ main.sos-main {
               wWarn +
             '</div>' +
             '<div class="sos-3up">' +
-              '<div><span class="k">Running grade</span><span class="v">' + res.runningPct.toFixed(2) + '%</span></div>' +
+              '<div><span class="k">Running grade</span><span class="v">' + fmtRunningPct(res.runningPct) + '</span></div>' +
               '<div><span class="k">Letter</span><span class="v">' + esc(res.letter) + '</span></div>' +
               '<div><span class="k">GPA points</span><span class="v">' + res.uwGpa.toFixed(1) + (state.showWeighted ? ' UW / ' + res.wGpa.toFixed(1) + ' W' : ' UW') + '</span></div>' +
             '</div>' +
@@ -3093,7 +3170,7 @@ main.sos-main {
               '<select id="sosFinalCourseSel" class="sos-select">' +
                 springCourses.map(function (c) {
                   var r = computeCourse(c);
-                  return '<option value="' + esc(c.id) + '"' + (ui.finalCourseId === c.id ? ' selected' : '') + '>' + esc(c.name) + ' (' + r.runningPct.toFixed(1) + '%)</option>';
+                  return '<option value="' + esc(c.id) + '"' + (ui.finalCourseId === c.id ? ' selected' : '') + '>' + esc(c.name) + ' (' + fmtRunningPct(r.runningPct) + ')</option>';
                 }).join('') +
                 '<option value="__custom"' + (ui.finalCourseId === '__custom' || !selCourse ? ' selected' : '') + '>Custom course / my own numbers</option>' +
               '</select>' +
@@ -3123,10 +3200,10 @@ main.sos-main {
             ? '<p style="margin:0 0 8px;font-size:12.5px;color:var(--ar-muted);">Pick any hypothetical letter grade below. Your saved grades do not change.</p>' +
               '<div class="sos-wi-list">' + wiRowsHtml + '</div>' +
               '<div class="sos-wi-summary" id="sosWhatIfSummary">' +
-                '<div><strong>Spring GPA:</strong> ' + gpa.springUw.toFixed(2) + ' &rarr; <strong>' + wiGpa.springUw.toFixed(2) + ' UW</strong> (' + fmtDelta(dSprUw) + ')' +
-                (state.showWeighted ? ' · ' + gpa.springW.toFixed(2) + ' &rarr; <strong>' + wiGpa.springW.toFixed(2) + ' W</strong> (' + fmtDelta(dSprW) + ')' : '') + '</div>' +
-                '<div style="margin-top:4px;"><strong>Cumulative GPA:</strong> ' + gpa.cumUw.toFixed(2) + ' &rarr; <strong>' + wiGpa.cumUw.toFixed(2) + ' UW</strong> (' + fmtDelta(dCumUw) + ')' +
-                (state.showWeighted ? ' · ' + gpa.cumW.toFixed(2) + ' &rarr; <strong>' + wiGpa.cumW.toFixed(2) + ' W</strong> (' + fmtDelta(dCumW) + ')' : '') + '</div>' +
+                '<div><strong>Spring GPA:</strong> <span style="white-space:nowrap;">' + gpa.springUw.toFixed(2) + ' &rarr; <strong>' + wiGpa.springUw.toFixed(2) + ' UW</strong> (' + fmtDelta(dSprUw) + ')</span>' +
+                (state.showWeighted ? ' · <span style="white-space:nowrap;">' + gpa.springW.toFixed(2) + ' &rarr; <strong>' + wiGpa.springW.toFixed(2) + ' W</strong> (' + fmtDelta(dSprW) + ')</span>' : '') + '</div>' +
+                '<div style="margin-top:4px;"><strong>Cumulative GPA:</strong> <span style="white-space:nowrap;">' + gpa.cumUw.toFixed(2) + ' &rarr; <strong>' + wiGpa.cumUw.toFixed(2) + ' UW</strong> (' + fmtDelta(dCumUw) + ')</span>' +
+                (state.showWeighted ? ' · <span style="white-space:nowrap;">' + gpa.cumW.toFixed(2) + ' &rarr; <strong>' + wiGpa.cumW.toFixed(2) + ' W</strong> (' + fmtDelta(dCumW) + ')</span>' : '') + '</div>' +
               '</div>'
             : '<p style="margin:0;color:var(--ar-muted);font-size:13px;">Add at least one current-term course to run GPA What-If scenarios.</p>') +
         '</section>' +
@@ -3156,7 +3233,7 @@ main.sos-main {
       /* Editable Grading Scale & Boosts */
       '<section class="sos-card">' +
         '<details id="sosScaleDetails">' +
-          '<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ar-navy);list-style:none;">Edit GPA grading scale &amp; Honors / AP boosts <span style="font-family:var(--sans);font-size:12.5px;color:var(--sos-accent);">Customize &#9662;</span></summary>' +
+          '<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--serif);font-size:16px;font-weight:700;color:var(--ar-navy);list-style:none;">Edit GPA grading scale &amp; Honors / AP boosts <span style="font-family:var(--sans);font-size:12.5px;color:var(--sos-accent);white-space:nowrap;flex-shrink:0;">Customize &#9662;</span></summary>' +
           '<p style="margin:6px 0 10px;font-size:12.5px;color:var(--ar-muted);">GPA scales differ by school — edit any percentage cut-off, grade point value, or Honors/AP boost below to match your school handbook.</p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
             '<button type="button" class="btn-ghost btn-sm" id="sosScalePresetPlusMinus">US Plus/Minus 4.0 (default)</button>' +
@@ -3209,6 +3286,11 @@ main.sos-main {
           var d = daysUntil(a.dueDate);
           var pillCls = a.done ? 'good' : (d < 0 ? 'overdue' : (d <= 7 ? 'soon' : ''));
           var pillTxt = a.done ? 'Done' : fmtBadgeCountdown(d);
+          var isImported = !a.sample && !!(a.imported || a.icsUid || /^(imp|ics)-/.test(a.id || ''));
+          var footTags = '';
+          if (a.sample) footTags += '<span class="sos-pill sample">SAMPLE</span>';
+          if (isImported) footTags += '<span class="sos-pill imported">Imported</span>';
+          if (!a.sample && a.weight) footTags += '<span class="sos-pill">Weight ' + a.weight + '%</span>';
           return '<article class="sos-item-card' + (a.done ? ' is-done' : '') + '">' +
             '<div class="sos-due-top">' +
               '<label class="sos-chk-label"><input type="checkbox" aria-label="Mark ' + esc(a.title) + ' done" data-toggle-due="' + esc(a.id) + '"' + (a.done ? ' checked' : '') + '></label>' +
@@ -3223,7 +3305,7 @@ main.sos-main {
                   '<div><span class="k">Details</span><span class="v">' + esc((a.category || 'Task') + (a.points ? ' · ' + a.points + ' pts' : '')) + '</span></div>' +
                 '</div>' +
                 '<div class="sos-card-foot">' +
-                  '<span>' + (a.sample ? '<span class="sos-pill sample">SAMPLE</span>' : (a.weight ? '<span class="sos-pill">Weight ' + a.weight + '%</span>' : '')) + '</span>' +
+                  '<span style="display:inline-flex;flex-wrap:wrap;gap:5px;">' + footTags + '</span>' +
                   '<div style="display:flex;gap:6px;">' +
                     '<button type="button" class="btn-ghost btn-sm" data-edit-due="' + esc(a.id) + '">Edit</button>' +
                     (!a.sample ? '<button type="button" class="btn-danger btn-sm" data-del-due="' + esc(a.id) + '">Delete</button>' : '') +
@@ -3245,7 +3327,7 @@ main.sos-main {
           '<div class="sos-search-input-wrap">' +
             '<label for="sosDueSearch" style="display:block;font-size:12.5px;font-weight:700;color:var(--ar-navy);margin-bottom:4px;">Search due list</label>' +
             '<input id="sosDueSearch" type="search" class="sos-input search-white" placeholder="Search assignments or exams…" value="' + esc(ui.dueSearch) + '">' +
-            '<p class="sos-search-hint">Try a course like Chemistry, a keyword like Essay or Quiz, or a month like Dec.</p>' +
+            '<p class="sos-search-hint">Try a course like Chemistry, a keyword like Essay or Quiz, or a month like ' + esc(fmtShortDate(todayLocalISO()).split(' ')[0]) + '.</p>' +
           '</div>' +
           '<div style="flex:0 1 200px;min-width:150px;">' +
             '<label for="sosDueCourseSel" style="display:block;font-size:12.5px;font-weight:700;color:var(--ar-navy);margin-bottom:4px;">Course</label>' +
@@ -3326,7 +3408,7 @@ main.sos-main {
               '<div class="sos-stepper"><button type="button" class="sos-step-btn" aria-label="Decrease rec letters for ' + esc(c.name) + '" data-col-step="' + esc(c.id) + '" data-field="recsDone" data-delta="-1">&minus;</button><button type="button" class="sos-step-btn" aria-label="Increase rec letters for ' + esc(c.name) + '" data-col-step="' + esc(c.id) + '" data-field="recsDone" data-delta="1">+</button></div>' +
             '</div>' +
             '<div><span class="k">Test scores</span><span class="v">' + esc(c.scoresSent) + '</span>' +
-              '<div class="sos-stepper"><button type="button" class="btn-ghost btn-sm" style="min-height:34px;" data-col-cycle-scores="' + esc(c.id) + '">Cycle</button></div>' +
+              '<div class="sos-stepper"><button type="button" class="btn-ghost btn-sm" style="min-height:44px;" data-col-cycle-scores="' + esc(c.id) + '">Cycle</button></div>' +
             '</div>' +
           '</div>' +
           (c.notes ? '<p style="margin:0 0 8px;font-size:12.5px;color:var(--ar-muted);">' + esc(c.notes) + '</p>' : '') +
@@ -3456,7 +3538,7 @@ main.sos-main {
     {
       q: 'How do "Clear sample" and "Back to my data" protect my entries?',
       kw: 'sample clear back to my data elena park save boundary separate',
-      a: 'Your own entries are stored separately from Elena Park’s fictional sample semester. You can clear the sample anytime, add your real classes and deadlines, preview the sample again later, and tap "Back to my data" without losing anything you added.'
+      a: 'Your own entries are stored and shown separately from Elena Park’s fictional sample semester. Viewing the sample always shows Elena Park’s sample numbers on their own, never mixed with yours, and tapping "Back to my data" returns you to your saved entries untouched.'
     },
     {
       q: 'Does Student OS work offline without Notion or an account?',
@@ -3520,7 +3602,7 @@ main.sos-main {
       var r = computeCourse(c);
       var nd = c.finalWeight > 0 ? computeNeededOnFinal(r.runningPct, c.finalWeight, c.targetPct || 90) : null;
       var ndStr = !nd || !nd.valid ? '—' : (nd.reachable ? nd.needed.toFixed(1) + '%' : 'Not reachable (' + nd.needed.toFixed(1) + '%)');
-      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.level) + '</td><td class="r">' + Number(c.credits).toFixed(1) + '</td><td class="r">' + r.runningPct.toFixed(2) + '%</td><td class="r"><strong>' + esc(r.letter) + '</strong></td><td class="r">' + r.uwGpa.toFixed(1) + (state.showWeighted ? ' / ' + r.wGpa.toFixed(1) : '') + '</td><td class="r">' + esc(ndStr) + '</td></tr>';
+      return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.level) + '</td><td class="r">' + Number(c.credits).toFixed(1) + '</td><td class="r">' + fmtRunningPct(r.runningPct) + '</td><td class="r"><strong>' + esc(r.letter) + '</strong></td><td class="r">' + r.uwGpa.toFixed(1) + (state.showWeighted ? ' / ' + r.wGpa.toFixed(1) : '') + '</td><td class="r">' + esc(ndStr) + '</td></tr>';
     }).join('') || '<tr><td colspan="7">No current-semester courses recorded yet.</td></tr>';
 
     var deadRows = data.assignments.filter(function (a) { return !a.done; })
@@ -3558,6 +3640,7 @@ main.sos-main {
   }
 
   function openPrintPreview() {
+    hideToast();
     var data = getActiveData();
     var gpa = computeGpaSummary(data.courses);
     var attn = computeAttention(data);
@@ -3569,6 +3652,7 @@ main.sos-main {
 
   /* ---------- IMPORT SHEET RENDER & ACTIONS (CSV + .ICS) ---------- */
   function openImportSheet() {
+    hideToast();
     ui.importRaw = '';
     ui.importFilename = '';
     ui.importCsvRows = [];
@@ -3578,9 +3662,9 @@ main.sos-main {
     document.getElementById('sosImportOverlay').hidden = false;
   }
 
-  function buildImportPreview(data) {
+  function buildImportPreview() {
     var existingKeys = {};
-    data.assignments.forEach(function (a) { existingKeys[dedupeKey(a)] = true; });
+    state.userData.assignments.forEach(function (a) { existingKeys[dedupeKey(a)] = true; });
     var seenInFile = {};
     var ready = [];
     var dupes = 0;
@@ -3607,7 +3691,9 @@ main.sos-main {
           weight: weight,
           category: category || 'Assignment',
           done: false,
-          sample: false
+          sample: false,
+          imported: true,
+          importSource: 'csv'
         };
         var k = dedupeKey(item);
         if (existingKeys[k] || seenInFile[k]) { dupes++; continue; }
@@ -3615,19 +3701,25 @@ main.sos-main {
         ready.push(item);
       }
     } else {
-      ui.importIcsItems.forEach(function (ev) {
+      ui.importIcsItems.forEach(function (ev, idx) {
         if (!ev.title) { invalid++; return; }
+        var hasOv = ev.courseOverride !== null && ev.courseOverride !== undefined;
+        var rawCourse = hasOv ? String(ev.courseOverride).trim() : (ev.course || '');
+        var finalCourse = rawCourse || (ui.importDefaultCourse || '').trim() || 'General';
         var item = {
           id: uid('ics'),
           icsUid: ev.uid || '',
-          course: ev.course || ui.importDefaultCourse || 'Calendar',
+          icsIdx: idx,
+          course: finalCourse,
           title: ev.title,
           dueDate: ev.dueDate || addDaysISO(todayLocalISO(), 7),
           points: 0,
           weight: 0,
           category: ev.category || 'Calendar',
           done: false,
-          sample: false
+          sample: false,
+          imported: true,
+          importSource: 'ics'
         };
         var k = dedupeKey(item);
         if (existingKeys[k] || seenInFile[k]) { dupes++; return; }
@@ -3638,10 +3730,29 @@ main.sos-main {
     return { ready: ready, dupes: dupes, invalid: invalid };
   }
 
+  function updateImportBannerAndBtn() {
+    var preview = buildImportPreview();
+    var bannerEl = document.getElementById('sosImportSummaryBanner');
+    var btnEl = document.getElementById('sosConfirmImportBtn');
+    if (bannerEl) {
+      bannerEl.textContent = 'Ready to import: ' + preview.ready.length + ' · Duplicates skipped: ' + preview.dupes + ' · Invalid skipped: ' + preview.invalid;
+    }
+    if (btnEl) {
+      btnEl.disabled = !preview.ready.length;
+      btnEl.textContent = 'Import ' + preview.ready.length + (preview.ready.length === 1 ? ' item' : ' items');
+    }
+  }
+
   function renderImportSheet() {
     var body = document.getElementById('sosImportBody');
-    var data = getActiveData();
-    var preview = buildImportPreview(data);
+    var preview = buildImportPreview();
+
+    var knownCourses = [];
+    state.userData.courses.forEach(function (c) { if (c.name && knownCourses.indexOf(c.name) < 0) knownCourses.push(c.name); });
+    state.userData.assignments.forEach(function (a) { if (a.course && knownCourses.indexOf(a.course) < 0) knownCourses.push(a.course); });
+    if (!knownCourses.length) {
+      sampleData.courses.forEach(function (c) { if (c.name && knownCourses.indexOf(c.name) < 0) knownCourses.push(c.name); });
+    }
 
     var colOpts = function (selectedIdx) {
       return '<option value="-1">— Skip / not in file —</option>' +
@@ -3667,21 +3778,41 @@ main.sos-main {
     } else if (ui.importMode === 'ics' && ui.importIcsItems.length) {
       mapperHtml =
         '<div style="margin-top:12px;padding:10px;background:var(--ar-paper);border:1px solid var(--ar-hairline);">' +
-          '<div class="sos-field"><label for="icsDefCourse">Default course when [Course] bracket is missing</label><input id="icsDefCourse" type="text" class="sos-input" value="' + esc(ui.importDefaultCourse) + '"></div>' +
-          '<p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);">Generic calendar file (.ics — RFC 5545 VEVENT SUMMARY / DTSTART / DUE). Works with Canvas Calendar feed and Google Calendar/Classroom exports. Not affiliated with Canvas or Google.</p>' +
+          '<div class="sos-field"><label for="icsDefCourse">Default course (when [Course] bracket is missing — edit any event below)</label><input id="icsDefCourse" type="text" class="sos-input" value="' + esc(ui.importDefaultCourse) + '"></div>' +
+          '<p style="margin:6px 0 0;font-size:12px;color:var(--ar-muted);">Generic calendar file (.ics — RFC 5545 VEVENT SUMMARY / DTSTART / DUE). Set or change the course per event in the table below before importing. Works with Canvas Calendar feed and Google Calendar/Classroom exports. Not affiliated with Canvas or Google.</p>' +
         '</div>';
     }
 
     var previewHtml = '';
     if (ui.importRaw) {
       var banner = 'Ready to import: ' + preview.ready.length + ' · Duplicates skipped: ' + preview.dupes + ' · Invalid skipped: ' + preview.invalid;
-      var rowsPreview = preview.ready.slice(0, 10).map(function (r) {
-        return '<tr><td>' + esc(r.course) + '</td><td>' + esc(r.title) + '</td><td class="tabular">' + esc(r.dueDate) + '</td><td class="tabular">' + (r.points || '—') + '</td><td>' + esc(r.category) + '</td></tr>';
-      }).join('');
+      var rowsPreview = '';
+      if (ui.importMode === 'ics') {
+        rowsPreview = preview.ready.map(function (r) {
+          var ev = ui.importIcsItems[r.icsIdx] || {};
+          var val = (ev.courseOverride !== null && ev.courseOverride !== undefined) ? ev.courseOverride : r.course;
+          return '<tr>' +
+            '<td><strong style="color:var(--ar-navy);">' + esc(r.title) + '</strong><br><span class="tabular" style="font-size:11px;color:var(--ar-muted);">' + esc(fmtShortDate(r.dueDate)) + ' (' + esc(r.dueDate) + ') · ' + esc(r.category) + '</span></td>' +
+            '<td class="ics-course-col"><input type="text" class="sos-input sos-ics-course-inp" list="sosIcsCourseDatalist" data-ics-idx="' + r.icsIdx + '" aria-label="Course for ' + esc(r.title) + '" value="' + esc(val) + '" placeholder="' + esc(ui.importDefaultCourse || 'General') + '"></td>' +
+          '</tr>';
+        }).join('');
+      } else {
+        rowsPreview = preview.ready.slice(0, 20).map(function (r) {
+          return '<tr><td>' + esc(r.course) + '</td><td>' + esc(r.title) + '</td><td class="tabular">' + esc(r.dueDate) + '</td><td class="tabular">' + (r.points || '—') + '</td><td>' + esc(r.category) + '</td></tr>';
+        }).join('');
+      }
+      var tableCls = ui.importMode === 'ics' ? 'sos-preview-table is-ics' : 'sos-preview-table';
+      var tableHead = ui.importMode === 'ics'
+        ? '<thead><tr><th>Event &amp; due date</th><th>Course (editable)</th></tr></thead>'
+        : '<thead><tr><th>Course</th><th>Title</th><th>Due</th><th>Pts</th><th>Category</th></tr></thead>';
+      var datalistHtml = ui.importMode === 'ics'
+        ? '<datalist id="sosIcsCourseDatalist">' + knownCourses.map(function (cn) { return '<option value="' + esc(cn) + '">'; }).join('') + '</datalist>'
+        : '';
       previewHtml =
+        datalistHtml +
         '<div style="margin-top:12px;padding:10px 12px;background:var(--sos-accent-tint);border-left:4px solid var(--sos-accent);font-size:13px;font-weight:700;color:var(--sos-accent);" id="sosImportSummaryBanner">' + esc(banner) + '</div>' +
         (preview.ready.length
-          ? '<div class="sos-preview-wrap"><table class="sos-preview-table"><thead><tr><th>Course</th><th>Title</th><th>Due</th><th>Pts</th><th>Category</th></tr></thead><tbody>' + rowsPreview + '</tbody></table></div>'
+          ? '<div class="sos-preview-wrap"><table class="' + tableCls + '">' + tableHead + '<tbody>' + rowsPreview + '</tbody></table></div>'
           : '<p style="margin:8px 0 0;font-size:13px;color:var(--ar-muted);">No new rows ready to import. Check the file format or column mapping above.</p>');
     }
 
@@ -3731,6 +3862,7 @@ main.sos-main {
 
   /* ---------- ADD / EDIT FORMS (COURSE / ASSIGNMENT / COLLEGE / SCHOLARSHIP) ---------- */
   function openItemForm(kind, existingId) {
+    hideToast();
     var titleEl = document.getElementById('sosItemTitle');
     var body = document.getElementById('sosItemBody');
     var data = getActiveData();
@@ -3872,6 +4004,9 @@ main.sos-main {
 
   /* ---------- MASTER RENDER ---------- */
   function renderAll() {
+    if (state.sampleActive && sampleData.anchorDate !== todayLocalISO()) {
+      sampleData = buildSampleData();
+    }
     var data = getActiveData();
     var gpa = computeGpaSummary(data.courses);
     var attn = computeAttention(data);
@@ -3897,7 +4032,7 @@ main.sos-main {
   }
 
   function downloadBackup() {
-    var payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Student OS (app50)', state: state }, null, 2);
+    var payload = JSON.stringify({ exportedAt: new Date().toISOString(), app: 'Student OS (app59)', state: state }, null, 2);
     triggerDownload('student-os-backup-' + todayLocalISO() + '.json', payload, 'application/json;charset=utf-8');
     showToast('Backup saved to your downloads folder.');
   }
@@ -4164,15 +4299,21 @@ main.sos-main {
       return;
     }
     if (t.closest('#sosConfirmImportBtn')) {
-      var prev = buildImportPreview(getActiveData());
+      var prev = buildImportPreview();
       if (!prev.ready.length) return;
-      var itemsToLand = prev.ready;
+      var itemsToLand = prev.ready.map(function (it) {
+        var copy = Object.assign({}, it);
+        delete copy.icsIdx;
+        return copy;
+      });
       var dupCount = prev.dupes;
       document.getElementById('sosImportOverlay').hidden = true;
       runWithSaveBoundary(function () {
         var snap = deepClone(state.userData);
         state.userData.assignments = state.userData.assignments.concat(itemsToLand);
-        var msg = 'Imported ' + itemsToLand.length + (itemsToLand.length === 1 ? ' item' : ' items') + (dupCount ? ' (' + dupCount + ' duplicate' + (dupCount === 1 ? '' : 's') + ' skipped)' : '') + '.';
+        var msg = 'Imported ' + itemsToLand.length + (itemsToLand.length === 1 ? ' item' : ' items') +
+          (dupCount ? ' (' + dupCount + ' duplicate' + (dupCount === 1 ? '' : 's') + ' skipped)' : '') +
+          (state.sampleActive ? ' to My Data. Tap Back to my data to view.' : '.');
         showToast(msg, function () { state.userData = snap; saveState(); renderAll(); });
       });
       return;
@@ -4428,11 +4569,27 @@ main.sos-main {
       return;
     }
 
+    if (t.hasAttribute('data-ics-idx')) {
+      var eIdx = Number(t.getAttribute('data-ics-idx'));
+      if (ui.importIcsItems[eIdx]) {
+        ui.importIcsItems[eIdx].courseOverride = t.value;
+        updateImportBannerAndBtn();
+      }
+      return;
+    }
+
     if (t.id === 'icsDefCourse') {
       ui.importDefaultCourse = t.value;
-      renderImportSheet();
-      var elI = document.getElementById('icsDefCourse');
-      if (elI) elI.focus();
+      var fallback = t.value || 'General';
+      document.querySelectorAll('.sos-ics-course-inp').forEach(function (inp) {
+        var idx = Number(inp.getAttribute('data-ics-idx'));
+        var ev = ui.importIcsItems[idx];
+        inp.placeholder = fallback;
+        if (ev && !ev.course && (ev.courseOverride === null || ev.courseOverride === undefined)) {
+          inp.value = fallback;
+        }
+      });
+      updateImportBannerAndBtn();
       return;
     }
   });
@@ -4478,7 +4635,7 @@ main.sos-main {
         } else {
           state.userData.courses.push(obj);
         }
-        showToast('Saved course: ' + obj.name);
+        showToast('Saved course: ' + obj.name + (state.sampleActive ? ' (saved to My Data)' : ''));
       });
       return;
     }
@@ -4491,6 +4648,7 @@ main.sos-main {
       if (!aCourse) { showFormErr('Enter a course name.'); form.course.focus(); return; }
       if (!aDue) { showFormErr('Pick a due date.'); form.dueDate.focus(); return; }
       var aEditId = form.editId.value;
+      var existingA = aEditId ? state.userData.assignments.find(function (x) { return x.id === aEditId; }) : null;
       var aObj = {
         id: aEditId || uid('due'),
         title: aTitle,
@@ -4499,17 +4657,20 @@ main.sos-main {
         category: form.category.value.trim() || 'Homework',
         points: Math.max(0, parseFloat(form.points.value) || 0),
         weight: Math.max(0, Math.min(100, parseFloat(form.weight.value) || 0)),
-        done: false,
-        sample: false
+        done: existingA ? !!existingA.done : false,
+        sample: false,
+        imported: existingA ? !!existingA.imported : false,
+        importSource: existingA && existingA.importSource ? existingA.importSource : '',
+        icsUid: existingA && existingA.icsUid ? existingA.icsUid : ''
       };
       document.getElementById('sosItemOverlay').hidden = true;
       runWithSaveBoundary(function () {
         if (aEditId) {
-          state.userData.assignments = state.userData.assignments.map(function (x) { return x.id === aEditId ? Object.assign(x, aObj) : x; });
+          state.userData.assignments = state.userData.assignments.map(function (x) { return x.id === aEditId ? Object.assign({}, x, aObj) : x; });
         } else {
           state.userData.assignments.push(aObj);
         }
-        showToast('Saved due item: ' + aObj.title);
+        showToast('Saved due item: ' + aObj.title + (state.sampleActive ? ' (saved to My Data)' : ''));
       });
       return;
     }
@@ -4543,7 +4704,7 @@ main.sos-main {
         } else {
           state.userData.colleges.push(colObj);
         }
-        showToast('Saved college: ' + colObj.name);
+        showToast('Saved college: ' + colObj.name + (state.sampleActive ? ' (saved to My Data)' : ''));
       });
       return;
     }
@@ -4576,7 +4737,7 @@ main.sos-main {
         } else {
           state.userData.scholarships.push(sObj);
         }
-        showToast('Saved scholarship: ' + sObj.name);
+        showToast('Saved scholarship: ' + sObj.name + (state.sampleActive ? ' (saved to My Data)' : ''));
       });
       return;
     }
@@ -4591,6 +4752,31 @@ main.sos-main {
       });
     }
   });
+
+  /* Mobile keyboard guard: unstick top tab row while typing inside main so inputs are never covered */
+  var sosMainEl = document.getElementById('sosMain');
+  function isKeyboardField(el) {
+    if (!el || !el.tagName) return false;
+    var tag = el.tagName.toUpperCase();
+    if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (tag === 'INPUT') {
+      var tp = (el.type || 'text').toLowerCase();
+      return ['checkbox', 'radio', 'button', 'submit', 'reset', 'file'].indexOf(tp) < 0;
+    }
+    return false;
+  }
+  if (sosMainEl) {
+    sosMainEl.addEventListener('focusin', function (e) {
+      if (isKeyboardField(e.target)) faa.classList.add('sos-input-focused');
+    });
+    sosMainEl.addEventListener('focusout', function () {
+      setTimeout(function () {
+        if (!sosMainEl.contains(document.activeElement) || !isKeyboardField(document.activeElement)) {
+          faa.classList.remove('sos-input-focused');
+        }
+      }, 0);
+    });
+  }
 
   /* Keep swipe cue accurate on resize/scroll */
   var navEl = document.getElementById('sosTabs');
