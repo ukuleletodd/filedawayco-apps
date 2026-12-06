@@ -2581,7 +2581,7 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
   </div>
 
   <div class="banner no-print" id="sampleBanner" data-sample-banner="1" style="display:none">
-    <span><b>Sample wedding</b> — Maya &amp; Jordan example, not your numbers</span>
+    <span><b>Sample wedding</b> — Maya &amp; Jordan example, not your numbers · shown as of Nov 21, 2026</span>
     <button type="button" id="clearSampleBtn">Clear sample</button>
   </div>
 
@@ -3532,8 +3532,19 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 var OWN26 = STORE_KEY + "_own26", leave26T = 0, SQN26 = ["Willow Creek Barn", "Lakeside Pavilion", "The Grand Atrium"];
 var LP26 = [["savedQuotes"], ["budgetItems"], ["guests", "list"], ["tables"], ["checklist"], ["payments"], ["kit", "photos"], ["kit", "party"], ["kit", "packing"], ["kit", "vendors"], ["dayOf", "timeline"], ["dayOf", "contacts"]];
 function lp26(o, p){ return (p.length === 1 ? o[p[0]] : (o[p[0]] || {})[p[1]]) || []; }
+function setLp26(o, p, v){ if (p.length === 1) o[p[0]] = v; else { o[p[0]] = o[p[0]] || {}; o[p[0]][p[1]] = v; } }
 function smp26(x, p){ return !!(x && (x.sample || /-s\d+$/.test(String(x.id || "")) || (p[0] === "savedQuotes" && SQN26.indexOf(x.name) >= 0))); }
-function ownState26(){ var o = null; try { var r = JSON.parse(localStorage.getItem("faa2_real_clear-wedding-planner") || "null"); if (r && r.data && r.data[STORE_KEY]) o = JSON.parse(r.data[STORE_KEY]); } catch(e){} if (!o) { try { o = JSON.parse(localStorage.getItem(OWN26) || "null"); } catch(e){} } return o && !o.sample ? o : null; }
+function hasRealData26(o){
+  if (!o || typeof o !== "object" || o.sample) return false;
+  if (LP26.some(function(p){ return lp26(o, p).some(function(x){ return !smp26(x, p); }); })) return true;
+  var g = o.guests || {}, d = o.dayOf || {}, q = o.quote || {};
+  if (String(d.title || "").trim() || String(d.date || "").trim()) return true;
+  if (parseMoney(g.budget) > 0 || parseMoney(g.planned) > 0 || String(g.rsvpBy || "").trim()) return true;
+  if (String(q.name || "").trim() || parseMoney(q.base) > 0) return true;
+  try { var ex = JSON.parse(localStorage.getItem("fac_clear_wedding_extras_v1") || "null"); if (ex && typeof ex === "object" && Object.keys(ex).some(function(k){ return Array.isArray(ex[k]) && ex[k].length > 0; })) return true; } catch(e){}
+  return false;
+}
+function ownState26(){ var o = null; try { var r = JSON.parse(localStorage.getItem("faa2_real_clear-wedding-planner") || "null"); if (r && r.data && r.data[STORE_KEY]) o = JSON.parse(r.data[STORE_KEY]); } catch(e){} if (!o) { try { o = JSON.parse(localStorage.getItem(OWN26) || "null"); } catch(e){} } return o && !o.sample && hasRealData26(o) ? o : null; }
 function mergeOwn26(own, cur){ var nx = clone(own || defaultState()); nx.sample = false; nx.theme = cur.theme || nx.theme;
   LP26.forEach(function(p){ var v = lp26(nx, p).filter(function(x){ return !smp26(x, p); }).concat(lp26(cur, p).filter(function(x){ return !smp26(x, p); })); if (p[0] === "savedQuotes") v = v.slice(0, 6); if (p.length === 1) nx[p[0]] = v; else { nx[p[0]] = nx[p[0]] || {}; nx[p[0]][p[1]] = v; } });
   try { localStorage.removeItem(OWN26); localStorage.removeItem("faa2_real_clear-wedding-planner"); } catch(e){} return nx; }
@@ -3541,8 +3552,9 @@ function clearSampleSync38(){
   var snap = clone(state), own = ownState26();
   state.sample = false;
   LP26.forEach(function(p){ var cur = lp26(state, p), kept = cur.filter(function(x){ return !smp26(x, p); }); setLp26(state, p, kept); });
-  if (own && own.dayOf) { state.dayOf.title = own.dayOf.title || ''; state.dayOf.date = own.dayOf.date || ''; } else { state.dayOf.title = ''; }
-  if (own && own.guests) { state.guests.budget = own.guests.budget || 0; state.guests.planned = own.guests.planned || 0; }
+  if (own && own.dayOf) { state.dayOf.title = own.dayOf.title || ''; state.dayOf.date = own.dayOf.date || ''; } else { state.dayOf.title = ''; state.dayOf.date = ''; try { localStorage.removeItem("fa12_road_clear-wedding-planner"); } catch(e){} }
+  if (own && own.guests) { state.guests.budget = own.guests.budget || ''; state.guests.planned = own.guests.planned || ''; state.guests.fixed = own.guests.fixed || ''; state.guests.varCost = own.guests.varCost || ''; } else { state.guests.budget = ''; state.guests.planned = ''; state.guests.fixed = ''; state.guests.varCost = ''; state.guests.tierA = ''; state.guests.tierB = ''; state.guests.tierC = ''; }
+  try { localStorage.removeItem(OWN26); localStorage.removeItem("faa2_real_clear-wedding-planner"); } catch(e){}
   persist(); renderAll();
   return snap;
 }
@@ -4983,7 +4995,8 @@ document.addEventListener("click", function(e){
     var ukPt = (uk.party || []).filter(function(x){return !x.sample;});
     var ukPk = (uk.packing || []).filter(function(x){return !x.sample;});
     var ukVn = (uk.vendors || []).filter(function(x){return !x.sample;});
-    if (!state.sample) { try { localStorage.setItem(OWN26, JSON.stringify(state)); } catch(e){} }
+    if (!state.sample && hasRealData26(state)) { try { localStorage.setItem(OWN26, JSON.stringify(state)); } catch(e){} }
+    else if (!state.sample) { try { localStorage.removeItem(OWN26); } catch(e){} }
     uq = []; ub = []; ugl = []; utb = []; ucl = []; up = []; utl = []; uct = []; ukPh = []; ukPt = []; ukPk = []; ukVn = [];
     quoteEditIdx = -1; budgetEditIdx = -1; guestEditIdx = -1; tableEditIdx = -1; chkEditIdx = -1; payEditIdx = -1; tlEditIdx = -1; ctEditIdx = -1; kpEditIdx = -1; kptEditIdx = -1; kpkEditIdx = -1; kvEditIdx = -1;
     state = s; state.theme = keepTheme;
@@ -4997,7 +5010,7 @@ document.addEventListener("click", function(e){
     state.kit.packing = (s.kit.packing || []).concat(ukPk);
     state.kit.vendors = (s.kit.vendors || []).concat(ukVn);
     state.dayOf.timeline = s.dayOf.timeline.concat(utl); state.dayOf.contacts = s.dayOf.contacts.concat(uct);
-    persist(); renderAll();
+    renderBanner(); persist(); renderAll();
   } else if (t.id === "clearSampleBtn") {
     var snap = clone(state);
     var own26 = ownState26();
@@ -5026,7 +5039,8 @@ document.addEventListener("click", function(e){
     };
     state.dayOf.timeline = utl2; state.dayOf.contacts = uct2;
     if (snap.dayOf.title && snap.dayOf.title !== "Maya & Jordan" && snap.dayOf.title !== "Ana & Leo") state.dayOf.title = snap.dayOf.title;
-    if (snap.dayOf.date && snap.dayOf.date !== "2027-09-18") state.dayOf.date = snap.dayOf.date;
+    if (snap.dayOf.date && snap.dayOf.date !== "2027-09-18" && !(snap.dayOf.title === "Ana & Leo" && snap.dayOf.date === "2027-05-15")) state.dayOf.date = snap.dayOf.date;
+    if (!state.dayOf.date) { try { localStorage.removeItem("fa12_road_clear-wedding-planner"); } catch(e){} }
     persist(); renderAll();
     showToast("Sample wedding cleared.", function(){ state = snap; persist(); renderAll(); showToast("Sample restored."); });
   } else if (t.id === "toastUndo") {
@@ -6091,7 +6105,7 @@ window.__WED.st = function(){ return state; };
 window.__WED.setSt = function(s){ state = normalizeState(s); persist(); renderAll(); };
 window.__WED.save = function(){ persist(); renderAll(); };
 window.__WED.paid = { line: lineById30, linked: linkedPaid30, adj: adjLine30, parts: paidParts30, note: paidNote30, match: matchLines30, offers: linkOffers30, apply: applyLinks30, skip: skipLinks30, ids: ensureIds30 }; /* v30b */
-window.__WED.toast = showToast; window.__WED.clone = clone; window.__WED.heads = guestHeads; window.__WED.rsvp = guestRsvp; window.__WED.today = todayISO; window.__WED.asof = SAMPLE_ASOF31; window.__WED.daysBetween = daysBetween; /* v31 */
+window.__WED.toast = showToast; window.__WED.clone = clone; window.__WED.heads = guestHeads; window.__WED.rsvp = guestRsvp; window.__WED.today = todayISO; window.__WED.asof = SAMPLE_ASOF31; window.__WED.daysBetween = daysBetween; window.__WED.hasReal = hasRealData26; window.__WED.mergeOwn = mergeOwn26; /* v31 + app108 */
 renderAll();
 })();
 </script>
@@ -6725,7 +6739,7 @@ function onClick(e){
   else if (a === 'help') helpSheet();
   else if (a === 'a2save') { closeSheet(); if (window.FAA2) window.FAA2.save(); }
   else if (a === 'a2data') { closeSheet(); if (window.FAA2) window.FAA2.open(); }
-  else if (a === 'a2try') { closeSheet(); if (window.FAA2) { if (window.FAA2.stashForce) window.FAA2.stashForce(); window.FAA2.trySample(); } }
+  else if (a === 'a2try') { closeSheet(); if (window.FAA2) { window.FAA2.trySample(); } }
   else if (a === 'a38smp') { closeSheet(); if (window.FA38) window.FA38.onSampleClick(); }
   else if (a === 'mine' && window.FAA2 && window.FAA2.needsReal()) { closeSheet(); window.FAA2.backToReal(null); }
   else if (a === 'mine') { closeSheet(); clearSample(); lsSet(LS, '1'); refresh(true); toast('Sample cleared. Add your own numbers below.', function(){ loadSample(); refresh(true); }); }
@@ -6870,8 +6884,8 @@ function boot(){
   HK.trySample = function(){ loadSample(); lsSet(LS, '1'); show('home'); setTimeout(function(){ refresh(true); toast('Sample data loaded. It is made up and kept apart from your own data.'); }, 150); };
   HK.clearSample = function(){ clearSample(); lsSet(LS, '1'); refresh(true); toast('Sample data cleared.'); };
   HK.resume = function(r){ if (r.act != null) act((P.actions || [])[r.act]); else if (r.more != null) act((P.more || [])[r.more]); else if (r.auto) { show('details'); setTimeout(function(){ if (window.FAUX) window.FAUX.consume(); var u = $('#fauxAuto [data-auto="' + r.auto + '"]'); if (u) u.click(); }, 60); } };
-  if (!lsGet(LS) && !lsGet(X.key) && (X.sample || P.sampleSel || P.loadSample)) { loadSample(); lsSet(LS, '1'); }
-  else lsSet(LS, '1');
+  /* app108: Todd's ruling — Clear Wedding Planner starts at $0 on first open; sample loads ONLY on explicit opt-in tap. */
+  lsSet(LS, '1');
   restoreWizard();
   show('home');
   var t = null; new MutationObserver(function(m){ if (view !== 'home') return; if (m.every(function(r){ return root.contains(r.target); })) return; clearTimeout(t); t = setTimeout(function(){ refresh(false); }, 120); }).observe(D.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class', 'value'] });
@@ -6912,12 +6926,12 @@ function writePart(p, o, strict){ o = o || {};
   p.keys.forEach(function(k){ if (o[k] != null) s(k, o[k]); else r(k); });
   (p.extra || []).forEach(function(k){ if (o[k] != null) s(k, o[k]); else if (strict) r(k); });
   if (p.bridge.length) { var m = J(g(BR), {}), b = J(o[BR], {}); p.bridge.forEach(function(x){ if (b[x]) m[x] = b[x]; else delete m[x]; }); s(BR, JSON.stringify(m)); } }
-function hasData(p, o){ return o[p.main] != null && o[p.main] !== ''; }
+function hasData(p, o){ if (o[p.main] == null || o[p.main] === '') return false; if (p.main === 'fac_clear_wedding_v1' && W.__WED && W.__WED.hasReal) { try { return !!W.__WED.hasReal(JSON.parse(o[p.main])); } catch(e){} } return true; }
 function isS(p){ try { return !!(H.isSample && H.isSample(p.slug)); } catch(e){ return false; } }
 function snap(p){ return J(g(K.real + p.slug), null); }
 /* v25: the untouched sample is fingerprinted when it loads; once your own entries are added on top of it, Save backup keeps them (the file is marked as including the sample) instead of refusing */
 var FPK = 'faa2_smpfp_', fpT = {};
-function fpNote(k){ PARTS.forEach(function(p){ if (p.main !== k || !H.isSample) return; var fk = FPK + p.slug; if (!isS(p)) { r(fk); delete fpT[p.slug]; return; } if (g(fk) == null) fpT[p.slug] = Date.now(); if (fpT[p.slug] && Date.now() - fpT[p.slug] < 2500) s(fk, g(k)); }); }
+function fpNote(k){ PARTS.forEach(function(p){ if (p.main !== k || !H.isSample) return; var fk = FPK + p.slug; if (!isS(p)) { r(fk); delete fpT[p.slug]; return; } if (g(fk) == null) { fpT[p.slug] = Date.now(); s(fk, g(k)); } }); }
 setTimeout(function(){ PARTS.forEach(function(p){ try { if (isS(p) && g(FPK + p.slug) == null) s(FPK + p.slug, g(p.main)); } catch(e){} }); }, 2600);
 function mixedOf(p){ if (!isS(p) || snap(p)) return null; var o = readPart(p); if (!hasData(p, o)) return null; var fp = g(FPK + p.slug); if (fp == null) { s(FPK + p.slug, o[p.main]); return null; } return fp === o[p.main] ? null : o; }
 /* your own data, even while the sample is on screen (it is set aside, not mixed) */
@@ -6926,7 +6940,7 @@ function snapAllLS(){ var m = {}; try { for (var i = 0; i < LS.length; i++) { va
 function stash(slug, force){ var exact = snapAllLS(); PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; if (isS(p) || snap(p)) return; var o = readPart(p); if (hasData(p, o) || force) s(K.real + p.slug, JSON.stringify({ at: Date.now(), data: o, _fa38Exact: exact })); }); }
 function anySnap(){ return PARTS.some(function(p){ return !!snap(p); }); }
 function reload(msg){ if (msg) s(K.msg, msg); lock = true; setTimeout(function(){ try { (C.top ? W.top : W).location.reload(); } catch(e){ W.location.reload(); } }, 40); }
-function backToReal(resume, slug){ var hit = false, exact = null; PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; var x = snap(p); if (!x) return; writePart(p, x.data, true); if (x._fa38Exact && !exact) exact = x._fa38Exact; r(K.real + p.slug); r(FPK + p.slug); hit = true; });
+function backToReal(resume, slug){ var hit = false, exact = null; PARTS.forEach(function(p){ if (slug && p.slug !== slug) return; var x = snap(p); if (!x) return; var dataToWrite = x.data; if (p.main === 'fac_clear_wedding_v1' && W.__WED && W.__WED.mergeOwn && dataToWrite && dataToWrite[p.main]) { try { var curLive = J(g(p.main), null), ownSaved = J(dataToWrite[p.main], null); if (curLive && ownSaved) { var merged = JSON.stringify(W.__WED.mergeOwn(ownSaved, curLive)); dataToWrite = Object.assign({}, dataToWrite); dataToWrite[p.main] = merged; if (x._fa38Exact) { x._fa38Exact = Object.assign({}, x._fa38Exact); x._fa38Exact[p.main] = merged; } } } catch(e){} } writePart(p, dataToWrite, true); if (x._fa38Exact && !exact) exact = x._fa38Exact; r(K.real + p.slug); r(FPK + p.slug); hit = true; });
   if (!hit) return false;
   if (exact && !slug) { try { var curKeys = []; for (var i = 0; i < LS.length; i++) { var ck = LS.key(i); if (ck) curKeys.push(ck); } curKeys.forEach(function(ck){ if (/^faa2_(real_|undo_|msg_|resume_)/.test(ck)) return; if (/^faa2_smpfp_/.test(ck) || !Object.prototype.hasOwnProperty.call(exact, ck)) r(ck); }); Object.keys(exact).forEach(function(ek){ if (exact[ek] != null) s(ek, exact[ek]); }); } catch(e){} }
   if (resume) s(K.res, JSON.stringify(resume)); reload('real'); return true; }
@@ -7512,7 +7526,7 @@ function roadmap(){ var c = card('fa12Road', 'Your wedding roadmap', '<label cla
   function draw(){ var o = $('#fa12RoadOut', c); if (!di.value) { o.innerHTML = '<p class="fa11-p">Pick your date and we build the to-do list backwards from it.<\/p>'; return; } var wd = new Date(di.value + 'T12:00:00'), today = new Date(); try { var w31 = W.__WED; if (SLUG === 'clear-wedding-planner' && w31 && w31.st && w31.st().sample && w31.asof) today = new Date(w31.asof + 'T12:00:00'); } catch(e31){} /* v31: the sample is shown as of its stated date */ st.done = st.done || {};
     var items = ROAD.map(function(r, i){ var due = new Date(wd); due.setDate(due.getDate() - r[0]); return { i: i, t: r[1], due: due.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: due.getFullYear() === today.getFullYear() ? undefined : 'numeric' }), late: due < today && !st.done[i] && !roadDone(i) }; }); items.forEach(function(x){ if (roadDone(x.i)) st.done[x.i] = 1; }); var n = items.filter(function(x){ return st.done[x.i]; }).length, pct = Math.round(n * 100 / items.length);
     var next = items.filter(function(x){ return !st.done[x.i]; }).slice(0, 4), days = Math.round((wd - today) / 864e5);
-    o.innerHTML = '<p class="fa12-rd"><b>' + (days >= 0 ? days + ' days to go' : 'Married!') + '<\/b> · ' + n + ' of ' + items.length + ' done (' + pct + '%)<\/p><div class="fa12-bar"><i style="width:' + pct + '%"><\/i><\/div><ul class="fa12-tl">' +
+    o.innerHTML = '<p class="fa12-rd"><b>' + (days >= 0 ? days + ' days to go' : 'Married!') + '<\/b> · ' + n + ' of ' + items.length + ' roadmap milestones (' + pct + '%)<\/p><div class="fa12-bar"><i style="width:' + pct + '%"><\/i><\/div><ul class="fa12-tl">' +
       next.map(function(x){ return '<li><label><input type="checkbox" data-i="' + x.i + '"> <span>' + esc(x.t) + '<\/span><\/label><small' + (x.late ? ' class="late"' : '') + '>' + (x.late ? 'Overdue · ' : 'By ') + x.due + '<\/small><\/li>'; }).join('') + '<\/ul>';
     $$('input[data-i]', o).forEach(function(cb){ cb.addEventListener('change', function(){ st.done[cb.getAttribute('data-i')] = 1; lsS(k, JSON.stringify(st)); var all = ROAD.every(function(_, i){ return st.done[i]; }); draw(); if (all) confetti(); else if (!RM) { var b = $('.fa12-bar i', o); if (b) b.animate([{ transform: 'scaleY(1.6)' }, { transform: 'none' }], 300); } }); }); }
   di.addEventListener('change', function(){ st.date = di.value; lsS(k, JSON.stringify(st)); var cw = $('#cWedDate'); if (cw) { setF('#cWedDate', di.value); var rb = $('#cRecalcBtn'); if (rb) rb.click(); } draw(); });
@@ -10394,8 +10408,9 @@ function render(){
     copyEl.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;';
     stripEl.insertBefore(copyEl, stripEl.firstChild);
   }
+  var asOfTxt = fdShort((W.__WED && W.__WED.asof) || '2026-11-21');
   var stripCopyHtml = s.sample
-    ? '<span class="tagw">SAMPLE</span><span class="t">Made-up wedding with ' + esc(String(planned)) + ' guests.</span>'
+    ? '<span class="tagw">SAMPLE</span><span class="t">Made-up wedding with ' + esc(String(planned)) + ' guests · shown as of ' + esc(asOfTxt) + '.</span>'
     : '<span class="tagw">YOURS</span><span class="t">Your own wedding, saved only on this device.</span>';
   if (copyEl.innerHTML !== stripCopyHtml) copyEl.innerHTML = stripCopyHtml;
   stripEl.querySelectorAll('button.v35-strip-act').forEach(function(b){ b.remove(); });
@@ -10511,7 +10526,9 @@ function render(){
     var next4 = rItems.filter(function(x){ return !x.done; }).slice(0, 4);
     var nextHint = next4.length ? ' · next: ' + next4[0].dueTxt : ' · all done';
     var dWord = daysLeft > 0 ? pl(daysLeft, 'day', 'days') + ' to go' : (daysLeft === 0 ? 'Today' : 'Married');
-    roadHtml += '<div class="meta">' + esc(dWord + ' · ' + doneN + ' of ' + rItems.length + ' done (' + pct + '%)' + nextHint) + '</div>' +
+    var chkAll = s.checklist || [], chkDone = chkAll.filter(function(x){ return x && x.done; }).length;
+    var chkPart = chkAll.length ? (' · checklist: ' + chkDone + ' of ' + chkAll.length + ' done (' + Math.round(chkDone * 100 / chkAll.length) + '%)') : '';
+    roadHtml += '<div class="meta">' + esc(dWord + ' · ' + doneN + ' of ' + rItems.length + ' roadmap milestones (' + pct + '%)' + chkPart + nextHint) + '</div>' +
       '<div class="prog"><i style="width:' + pct + '%"></i></div><ul>' +
       next4.map(function(x, k){
         return '<li class="' + (k === 0 ? 'next' : '') + '"><label><input type="checkbox" data-v35road="' + x.i + '"><span>' +
@@ -10718,12 +10735,14 @@ function mount(){
     var act = b.getAttribute('data-v35');
     if (!act) return;
     if (act === 'clear') {
+      if (b.id === 'fa38SampleBtn') { setTimeout(function(){ lastSig = ''; render(); }, 120); return; }
       try { localStorage.removeItem(ROAD_KEY); } catch(x){}
       var realMine = $('#faa .faa-samp button[data-a="mine"]');
       if (realMine) realMine.click();
       else if (W.FAA2 && W.FAA2.mine) W.FAA2.mine();
       setTimeout(function(){ lastSig = ''; render(); }, 120);
     } else if (act === 'sample') {
+      if (b.id === 'fa38SampleBtn') { setTimeout(function(){ lastSig = ''; render(); }, 200); return; }
       if (W.FAA2 && W.FAA2.trySample) W.FAA2.trySample();
       setTimeout(function(){ lastSig = ''; render(); }, 200);
     } else if (act === 'start') {
@@ -12217,8 +12236,7 @@ function onSampleClick(){
     setTimeout(syncHomeBar, 250);
     return;
   }
-  if (W.FAA2.stashForce) W.FAA2.stashForce();
-  else if (W.FAA2.stash) W.FAA2.stash();
+  if (W.FAA2.stash) W.FAA2.stash();
   if (W.FAA2.trySample) W.FAA2.trySample();
   setTimeout(syncHomeBar, 300);
 }
