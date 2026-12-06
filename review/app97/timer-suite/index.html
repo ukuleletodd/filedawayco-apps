@@ -9597,7 +9597,16 @@ html[data-fa38-dark="1"] .fa26-x, html[data-fa38-dark="1"] .sh-x, html[data-fa38
 /* ===== Item 8: Never force hidden #sampleBanner visible when inline display:none is set ===== */
 #sampleBanner[style*="display: none"],
 #sampleBanner[style*="display:none"],
-#sampleBanner[hidden] {
+#sampleBanner[hidden],
+#sampleBanner[data-fa-sample-off="1"],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"],
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[data-fa-sample-off="1"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display: none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[style*="display:none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[hidden],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner#sampleBanner[data-fa-sample-off="1"] {
   display: none !important;
 }
 
@@ -11808,6 +11817,34 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
         if (ct2 && smpOn && !bar.hidden && ct2.parentNode !== wrap) wrap.appendChild(ct2);
       }
     }
+    /* Suite-wide state-driven #sampleBanner visibility sync (app97):
+       #sampleBanner renders iff sample state is actually on, without mutating .hidden
+       (preserving FAA.isSample() / Timer Suite's !sban.hidden check on sample reload). */
+    var sban97 = D.getElementById('sampleBanner');
+    if (sban97) {
+      var stSample97 = smpOn;
+      try {
+        var mk97 = W.FAA2_CFG && W.FAA2_CFG.main;
+        if (mk97 && mk97 !== 'fac_qr_none') {
+          var raw97 = localStorage.getItem(mk97);
+          if (raw97) {
+            var parsed97 = JSON.parse(raw97);
+            if (parsed97 && typeof parsed97 === 'object' && typeof parsed97.sample === 'boolean') {
+              stSample97 = parsed97.sample;
+            }
+          }
+        }
+      } catch(e){}
+      var effOn97 = !!(smpOn && stSample97);
+      sban97.setAttribute('data-fa-sample-off', effOn97 ? '0' : '1');
+      if (!effOn97 && sban97.style && sban97.style.display !== 'none') {
+        sban97.style.display = 'none';
+      }
+      var samp97 = D.querySelector('#faa .faa-samp');
+      if (samp97 && !effOn97) {
+        samp97.hidden = true;
+      }
+    }
     if (W.__FA48_SYNC_CONTRACT) { try { W.__FA48_SYNC_CONTRACT(); } catch(e){} }
   }
 
@@ -11879,6 +11916,13 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     D.addEventListener('click', function(ev){
       /* Detect Keep-sample choice in confirm modal so Hub records kept state */
       var t = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+      if (t && t.id === 'clearSampleBtn') {
+        setTimeout(function(){
+          try { if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } catch(e){}
+          try { if (W.FA38 && W.FA38.syncHomeBar) W.FA38.syncHomeBar(); } catch(e){}
+          try { tick(); } catch(e){}
+        }, 60);
+      }
       if (t && SLUG === 'self-employed-money-system') {
         var r = D.querySelector('input[name="fa25smp"][value="keep"]:checked');
         if (r && /save|add|import|keep/i.test(t.textContent || '')) {
