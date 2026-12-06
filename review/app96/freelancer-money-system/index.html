@@ -2092,7 +2092,7 @@ html body :is(button,.btn,[role="button"]):not(:disabled):not([aria-disabled="tr
     <button type="button" class="btn sec" id="topSampleBtn" style="min-height:44px;padding:0 14px;font-size:13.5px;flex:none;white-space:nowrap">Try sample</button>
   </div>
 
-  <div class="banner no-print" id="sampleBanner" data-sample-banner="1" style="display:none">
+  <div class="banner no-print" id="sampleBanner" data-sample-banner="1" hidden style="display:none">
     <span><b>Sample numbers</b> — made-up clients and invoices, not yours</span>
     <button type="button" id="clearSampleBtn">Clear sample</button>
   </div>
@@ -3259,7 +3259,7 @@ function computeQuarterlySummary(st, year){
     var inc = 0, costs = 0;
     d.idx.forEach(function(mi){ inc = round2(inc + pl.months[mi].income); costs = round2(costs + pl.months[mi].costs); });
     var net = round2(inc - costs);
-    var tax = round2(Math.max(0, net) * (pct / 100));
+    var tax = round2(net * (pct / 100));
     return { q:d.q, span:d.span, due:d.due, income:inc, costs:costs, net:net, tax:tax };
   });
   var salesTaxYear = round2((st.invoices || []).reduce(function(a, inv){
@@ -3502,7 +3502,11 @@ function showToast(msg, fn){
 function renderBanner(){
   var hasS = state.sample || state.invoices.some(function(x){return x.sample;}) || state.expenses.some(function(x){return x.sample;}) || state.trips.some(function(x){return x.sample;}) || state.templates.some(function(x){return x.sample;});
   state.sample = hasS;
-  document.getElementById("sampleBanner").style.display = hasS ? "flex" : "none";
+  var sb = document.getElementById("sampleBanner");
+  if (sb) {
+    sb.style.display = hasS ? "flex" : "none";
+    sb.hidden = !hasS;
+  }
   document.getElementById("topSampleBtn").style.display = hasS ? "none" : "inline-flex";
   var tb = document.querySelector(".shell .topbar");
   if (tb) tb.classList.toggle("is-empty", hasS);
@@ -3753,16 +3757,21 @@ function renderQuarterlyCard(){
   var stWrap = document.getElementById("salesTaxSummary");
   if (!wrap) return;
   var qd = computeQuarterlySummary(state, yr);
-  var totTax = round2(qd.quarters.reduce(function(a, q){ return a + q.tax; }, 0));
   var totNet = round2(qd.quarters.reduce(function(a, q){ return a + q.net; }, 0));
+  var totTax = round2(Math.max(0, totNet) * (qd.taxPct / 100));
+  var hasLossQ = qd.quarters.some(function(q){ return q.net < 0; });
+  var lossNote = hasLossQ
+    ? '<p class="cap" id="fa96QuarterLossNote" style="margin:8px 0 0">A loss quarter shows a negative set-aside so the year total (' + fmt$(totTax) + ') ties to your headline set-aside — it means the tax jar needs less topping up, not a refund.</p>'
+    : '';
   wrap.innerHTML = '<table class="pnl-tbl"><thead><tr><th>Quarter</th><th class="r">Net profit</th><th class="r">Set-aside (' + qd.taxPct + '%)</th></tr></thead><tbody>' +
     qd.quarters.map(function(q){
       var nc = q.net < 0 ? 'var(--alert-ink)' : (q.net > 0 ? 'var(--good-ink)' : 'var(--muted)');
+      var tc = q.tax < 0 ? 'var(--alert-ink)' : 'inherit';
       return '<tr><td><b>' + esc(q.q) + '</b> <span class="cap">' + esc(q.span) + ' · due ' + esc(q.due) + '</span></td>' +
         '<td class="r num" style="color:' + nc + '">' + fmt$(q.net) + '</td>' +
-        '<td class="r num" style="font-weight:700">' + fmt$(q.tax) + '</td></tr>';
+        '<td class="r num" style="font-weight:700;color:' + tc + '">' + fmt$(q.tax) + '</td></tr>';
     }).join("") +
-    '</tbody><tfoot><tr><td>Total (' + esc(yr) + ')</td><td class="r num">' + fmt$(totNet) + '</td><td class="r num" style="color:var(--good-ink)">' + fmt$(totTax) + '</td></tr></tfoot></table>';
+    '</tbody><tfoot><tr><td>Total (' + esc(yr) + ')</td><td class="r num">' + fmt$(totNet) + '</td><td class="r num" style="color:var(--good-ink)">' + fmt$(totTax) + '</td></tr></tfoot></table>' + lossNote;
   if (stWrap) {
     stWrap.innerHTML = qd.salesTaxYear > 0
       ? ('<div class="note-box num" style="margin:10px 0 0"><b>Sales tax collected (' + esc(yr) + '): ' + fmt$(qd.salesTaxYear) + '</b> — tracked separately from your service income so you can set it aside for your state.</div>')
@@ -4571,7 +4580,9 @@ document.getElementById("taxPctInp").addEventListener("input", function(e){
   if (!raw) return;
   var v = parseMoneyStrict(raw);
   if (v == null || v < 0 || v > 60) { showToast("Enter a tax set-aside rate between 0% and 60%."); return; }
-  state.taxPct = v; persist(); renderAll();
+  state.taxPct = v;
+  if (!window.__FA96_WHATIF_PREVIEW) persist();
+  renderAll();
 });
 document.getElementById("ccFlipChk").addEventListener("change", function(){ if (rawRows.length > 1) runMapping(); });
 
@@ -6548,13 +6559,39 @@ function whatIf(){ var c = WI[SLUG]; if (!c) return; var el = $(c.input) || (c.a
   var card = D.createElement('section'); card.className = 'fa4-card fa11-wi' + (SLUG === 'freelancer-money-system' ? ' fa14-wait' : ''); card.id = 'fa11Wi'; card.setAttribute('aria-label', c.label);
   card.innerHTML = '<h2>' + esc(c.label) + '<\/h2><div class="fa11-wiv"><output id="fa11WiO" for="fa11WiR">' + (c.unit === '%' ? '+0%' : '+$0') + '<\/output><span id="fa11WiH"><\/span><\/div><input type="range" id="fa11WiR" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="0" aria-label="' + esc(c.label) + '"><p class="fa11-p">' + esc(c.note) + '<\/p>';
   side.insertBefore(card, side.firstChild); var r = $('#fa11WiR', card), o = $('#fa11WiO', card), hh = $('#fa11WiH', card);
-  if (WS.base != null) { r.value = WS.add; o.textContent = c.unit === '%' ? (WS.add < 0 ? '−' : '+') + Math.abs(WS.add) + '%' : (WS.add < 0 ? '−$' : '+$') + Math.abs(WS.add).toLocaleString('en-US'); }
+  if (WS.base != null) { r.value = WS.add; o.textContent = c.unit === '%' ? (WS.add < 0 ? '−' : '+') + Math.abs(WS.add) + '%' : (WS.add < 0 ? '−$' : '+$') + Math.abs(WS.add).toLocaleString('en-US'); if (WS.hint) hh.textContent = WS.hint; }
   function big(){ var k = $('#faa .faa-hero .big'); return k ? k.textContent.trim() : ''; }
+  var wiKeyHold = false;
+  r.addEventListener('keydown', function(ev){ if (/^(Arrow|Home|End|Page)/.test(ev.key || '')) wiKeyHold = true; });
+  r.addEventListener('keyup', function(){ wiKeyHold = false; });
   r.addEventListener('input', function(){ var e = $(c.input) || el; if (WS.base == null) { WS.base = money(e.value) || 0; WS.big0 = big(); } var add = +r.value; WS.add = add; var u = c.unit === '%' ? '%' : ''; o.textContent = (add < 0 ? '−' : '+') + (u ? '' : '$') + Math.abs(add).toLocaleString('en-US') + u;
-    setF(c.input, String(c.abs ? add : Math.max(0, WS.base + add))); if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); var now = big(); var h2 = $('#fa11WiH'); if (h2) h2.textContent = add ? 'Now: ' + now + ' (was ' + WS.big0 + ')' : ''; });
-  r.addEventListener('change', function(){ clearTimeout(WS.t); WS.t = setTimeout(wiReset, 2500); }); }
-var WS = { base: null, add: 0 };
-function wiReset(){ var c = WI[SLUG]; if (!c || WS.base == null) return; setF(c.input, String(WS.base)); WS.base = null; WS.add = 0; if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); var r = $('#fa11WiR'); if (r) { r.value = 0; $('#fa11WiO').textContent = c.unit === '%' ? '+0%' : '+$0'; $('#fa11WiH').textContent = ''; } }
+    var nextVal = c.abs ? add : Math.max(0, c.unit === '%' ? Math.min(60, Math.round((WS.base + add) * 100) / 100) : (WS.base + add));
+    W.__FA96_WHATIF_PREVIEW = true;
+    try { setF(c.input, String(nextVal)); if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } finally { W.__FA96_WHATIF_PREVIEW = false; }
+    var hTxt = '';
+    if (c.input === '#taxPctInp' && add) {
+      var safeEl = D.querySelector('[data-fa74-hero="safe"]') || D.querySelector('[data-fa74="safe"]');
+      var taxEl = D.querySelector('[data-fa74-hero="tax"]') || D.querySelector('[data-fa31="setaside"]');
+      hTxt = 'Preview: ' + nextVal + '%' + (taxEl ? ' · Tax ' + taxEl.textContent.trim() : '') + (safeEl ? ' · Safe ' + safeEl.textContent.trim() : '');
+    } else if (add) {
+      hTxt = 'Now: ' + big() + ' (was ' + WS.big0 + ')';
+    }
+    WS.hint = hTxt;
+    var h2 = $('#fa11WiH'); if (h2) h2.textContent = hTxt;
+  });
+  r.addEventListener('change', function(){ clearTimeout(WS.t); if (!wiKeyHold) wiReset(); });
+  r.addEventListener('pointerup', function(){ clearTimeout(WS.t); wiReset(); });
+  r.addEventListener('touchend', function(){ clearTimeout(WS.t); wiReset(); });
+  r.addEventListener('pointercancel', function(){ clearTimeout(WS.t); wiReset(); });
+  r.addEventListener('blur', function(){ wiKeyHold = false; clearTimeout(WS.t); wiReset(); });
+  if (!W.__FA96_WI_WIN) {
+    W.__FA96_WI_WIN = 1;
+    W.addEventListener('pointerup', function(){ if (WS.base != null) wiReset(); }, true);
+    W.addEventListener('touchend', function(){ if (WS.base != null) wiReset(); }, true);
+  }
+}
+var WS = { base: null, add: 0, hint: '' };
+function wiReset(){ var c = WI[SLUG]; if (!c || WS.base == null) return; var orig = WS.base; WS.base = null; WS.add = 0; WS.hint = ''; W.__FA96_WHATIF_PREVIEW = true; try { setF(c.input, String(orig)); if (W.FAA && W.FAA.refresh) W.FAA.refresh(true); } finally { W.__FA96_WHATIF_PREVIEW = false; } var r = $('#fa11WiR'); if (r) { r.value = 0; var o = $('#fa11WiO'); if (o) o.textContent = c.unit === '%' ? '+0%' : '+$0'; var h2 = $('#fa11WiH'); if (h2) h2.textContent = ''; } }
 W.addEventListener('pagehide', function(){ wiReset(); });
 /* ---------- v12 extras: wedding roadmap + guest paste, timer presets, QR paste-a-list ---------- */
 function card(id, title, html){ var side = $('#faa .fa4-side') || $('#faa .fa4-main'); if (!side || $('#' + id)) return null; var c = D.createElement('section'); c.className = 'fa4-card fa12-x'; c.id = id; c.setAttribute('aria-label', title);
@@ -7230,7 +7267,7 @@ if (!A || W.__FA_APP_TEST) return;
 function $(s, r){ return (r || D).querySelector(s); }
 function $$(s, r){ return Array.prototype.slice.call((r || D).querySelectorAll(s)); }
 var esc = A.esc, fmt = A.fmt, fmt0 = A.fmt0, r2 = A.round2;
-var root, deskA, deskB, mounted = false, cliFilter = 'all', cliLimit = 25, lastF = null, lastYr = null;
+var root, deskA, deskB, deskC, mounted = false, cliFilter = 'all', cliLimit = 25, lastF = null, lastYr = null;
 var AGE_SHORT = { cur: 'Current', a30: '1–30', a60: '31–60', a90: '61–90', a90p: '90+' };
 
 /* ---------- 2026 federal income tax figures (IRS Rev. Proc. 2025-32, sections 4.01 and 4.14; read on irs.gov Nov 30, 2026) ---------- */
@@ -7309,7 +7346,7 @@ function renderDesk(f, yr, att){
       '<li><b>Tax set-aside</b><span>See what is safe to spend with zero guesswork.</span></li></ol>' +
       '<div class="fa74-empty-cta"><button type="button" class="faa-btn" data-a="add">New invoice</button>' +
       '<button type="button" class="faa-btn sec" data-fa31tab="expenses">Log an expense</button></div></section>';
-    deskA.innerHTML = a; deskB.innerHTML = ''; return;
+    deskA.innerHTML = a; deskB.innerHTML = ''; if (deskC) deskC.innerHTML = ''; return;
   }
   if (att.n > 0) {
     a += '<section class="fa31-alert is-tinted" aria-label="What needs attention"><span class="fa31-stamp is-late">Overdue</span><div class="k">Overdue &middot; chase these first</div>' +
@@ -7349,7 +7386,7 @@ function renderDesk(f, yr, att){
       '<span><b class="dot s-tax"></b>Tax jar ' + pTax + '%</span>' +
       '<span><b class="dot s-cost"></b>Costs ' + pCost + '%</span></div></div>';
   }
-  b += '<section class="fa31-card fa31-totals" aria-label="The year so far"><div class="hd"><h2>' + (yr === 'all' ? 'All years' : esc(yr) + ((yr === A.today().slice(0, 4) || !hasOwn()) ? ' so far' : '')) + '</h2><button type="button" class="fa31-link" data-fa31tab="tax">Profit &amp; tax &rsaquo;</button></div>' +
+  var cHtml = '<section class="fa31-card fa31-totals" aria-label="The year so far"><div class="hd"><h2>' + (yr === 'all' ? 'All years' : esc(yr) + ((yr === A.today().slice(0, 4) || !hasOwn()) ? ' so far' : '')) + '</h2><button type="button" class="fa31-link" data-fa31tab="tax">Profit &amp; tax &rsaquo;</button></div>' +
     splitBar +
     '<div class="r"><span>Billed</span><b class="num" data-fa31="billed">' + fmt(billed) + '</b></div>' +
     '<div class="r"><span>Collected</span><b class="num" data-fa31="collected">' + fmt(f.receivedTotal) + '</b></div>' +
@@ -7360,6 +7397,7 @@ function renderDesk(f, yr, att){
     (topC && billed > 0 ? '<div class="r note"><span>Biggest client: ' + esc(topC.client) + '</span><b class="num" data-fa31="topshare">' + (topC.billed / billed * 100).toFixed(1) + '% of billed</b></div>' : '') +
     '</section>';
   deskB.innerHTML = b;
+  if (deskC) deskC.innerHTML = cHtml; else deskB.innerHTML += cHtml;
   var tag = $('.faa-samp.fa31-tag>span', root);
   if (tag) tag.innerHTML = '<b>Sample studio</b> · as of ' + esc(A.dateLong(A.ASOF)) + '<small>Made-up clients and invoices' + (hasOwn() ? ', next to your own.' : '.') + '</small>';
 }
@@ -7566,7 +7604,7 @@ function mount(){
   root.insertBefore(top, root.firstChild);
   samp.classList.add('fa31-tag'); root.insertBefore(samp, top.nextSibling);
   ['fa31GoForm', 'fa31GoQuick', 'fa31GoExp'].forEach(function(id){ var x = D.createElement('button'); x.type = 'button'; x.id = id; x.hidden = true; x.tabIndex = -1; x.setAttribute('aria-hidden', 'true'); root.appendChild(x); });
-  deskA = D.createElement('div'); deskA.id = 'fa31DeskA'; deskB = D.createElement('div'); deskB.id = 'fa31DeskB'; main.insertBefore(deskA, main.firstChild); main.appendChild(deskB);
+  deskA = D.createElement('div'); deskA.id = 'fa31DeskA'; deskB = D.createElement('div'); deskB.id = 'fa31DeskB'; deskC = D.createElement('div'); deskC.id = 'fa31DeskC'; main.insertBefore(deskA, main.firstChild); main.appendChild(deskB); main.appendChild(deskC);
   D.addEventListener('click', onClick, true); D.addEventListener('change', onChange);
   new MutationObserver(sync).observe(H, { attributes: true, attributeFilter: ['class', 'data-fa31sec'] });
   /* the saved-clients card (email, terms, retainers) belongs on the Clients page */
@@ -10986,7 +11024,10 @@ html body .ar-example-banner.ar-example-banner:not([hidden]) button {
 <style id="fa40-s1-css">
 /* v40 S1+S2+S3: Single unified sample/import strip, identity-first phone header, compact non-Home sample strip */
 html.faa-home #sampleBanner { display: none !important; }
-html:not(.faa-home) #sampleBanner:not([hidden]) {
+html:not(.faa-home) #sampleBanner[hidden],
+html:not(.faa-home) #sampleBanner[style*="display: none"],
+html:not(.faa-home) #sampleBanner[style*="display:none"] { display: none !important; }
+html:not(.faa-home) #sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
   padding: 5px 10px !important;
   min-height: 36px !important;
   font-size: 12.5px !important;
@@ -14178,6 +14219,306 @@ else boot();
 })();
 </script>
 <!--/fa74-freelancer-design-pass-->
+
+<!--fa96-sample-banner-and-polish-fix-->
+<style id="fa96-fixes-css">
+/* ============================================================================
+   app96 TARGETED FIX PASS — Freelancer Money System
+   1. #sampleBanner strictly follows sample state on EVERY non-Desk tab.
+   2. In own state (sample:false), non-Desk tabs show the Desk's own-state row
+      (#fa96DetStrip: "See a sample studio" + "Import CSV / file") instead of
+      the stale sample banner, and hide duplicate empty-state CTA (#emptyHeroCta).
+   3. Start Here 3-step checklist sits above the year summary on phone (<960px).
+   ============================================================================ */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner[hidden],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner[style*="display: none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #sampleBanner[style*="display:none"],
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.faa-home body #sampleBanner,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.in-suite body #sampleBanner {
+  display: none !important;
+}
+
+/* Sample banner on non-Desk tabs when sample IS active: studio-desk parchment ribbon + 44px touch target */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #sampleBanner:not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  margin: 0 0 12px !important;
+  padding: 8px 12px !important;
+  background: #FAF5E8 !important;
+  background-color: #FAF5E8 !important;
+  border: 1px solid #DFD3BC !important;
+  border-left: 4px solid #8A5F2E !important;
+  border-radius: 8px !important;
+  color: var(--fl-ink, #1B2030) !important;
+  font: 500 13px/1.35 Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  box-shadow: 0 1px 2px rgba(27,32,48,.04) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #sampleBanner:not([hidden]) > span,
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #sampleBanner:not([hidden]) > span * {
+  color: var(--fl-ink, #1B2030) !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #sampleBanner:not([hidden]) > button#clearSampleBtn {
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border: 1.5px solid #8A5F2E !important;
+  color: var(--fl-ink, #1B2030) !important;
+  font: 700 13px/1.2 Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  touch-action: manipulation;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #sampleBanner:not([hidden]) > button#clearSampleBtn.is-back {
+  background: #F4B840 !important;
+  background-color: #F4B840 !important;
+  border-color: #B88016 !important;
+  color: #1B2030 !important;
+}
+
+/* Own-state row on non-Desk tabs (matches Desk's #fa40StripWrap.is-real token-for-token) */
+#fa96DetStrip[hidden],
+html.faa-home #fa96DetStrip,
+html.in-suite #fa96DetStrip {
+  display: none !important;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #fa96DetStrip:not([hidden]) {
+  display: block !important;
+  margin: 0 0 12px !important;
+  padding: 8px 10px !important;
+  background: var(--fl-paper, #FFFDF9) !important;
+  border: 1px solid var(--fl-rule, #D6CFC0) !important;
+  border-left: 4px solid var(--fl-cobalt, #1F3FB5) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 2px rgba(27,32,48,.04) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+.fa96-det-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+@media (min-width: 720px) {
+  .fa96-det-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #fa96DetStrip .fa96-det-btn {
+  appearance: none;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 44px !important;
+  padding: 8px 12px !important;
+  border-radius: 6px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #C5BCAE !important;
+  color: var(--fl-ink, #1B2030) !important;
+  font: 700 13px/1.2 Verdana, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  touch-action: manipulation;
+  user-select: none;
+}
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #fa96DetStrip .fa96-det-btn.is-imp {
+  border-color: var(--fl-cobalt-border, #B7C6EC) !important;
+  color: var(--fl-cobalt-deep, #162E87) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #fa96DetStrip .fa96-det-btn:hover {
+    background: var(--fl-paper-tint, #EEF2FA) !important;
+    border-color: var(--fl-cobalt, #1F3FB5) !important;
+    color: var(--fl-cobalt-deep, #162E87) !important;
+  }
+}
+@media (max-width: 420px) {
+  html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.faa-home):not(.in-suite) body #fa96DetStrip .fa96-det-btn {
+    padding: 8px 6px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Remove duplicate empty-state sample CTA on Invoices since #fa96DetStrip provides See a sample studio (keep #primarySampleBtn in DOM for FAUX_CFG) */
+html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #emptyHeroCta {
+  display: none !important;
+}
+
+/* Optional leftover 5: Place Start Here 3-step card above year summary (2026 so far) on phone (<960px) */
+#faa #fa31DeskC {
+  order: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 959px) {
+  #faa .fa4-main > #arPatDeck {
+    order: 6 !important;
+    margin: 0 !important;
+  }
+  #faa #fa31DeskC {
+    order: 7 !important;
+  }
+  #faa .fa4-side {
+    order: 8 !important;
+  }
+}
+</style>
+
+<script id="fa96-fixes-js">
+(function(){
+'use strict';
+if (window.__FA96_FIXES) return;
+window.__FA96_FIXES = 1;
+var D = document, W = window;
+
+function readSampleFlags(){
+  var st = (W.__FMS31 && W.__FMS31.state) ? W.__FMS31.state() : null;
+  var hasS = st
+    ? !!(st.sample || (st.invoices || []).some(function(x){ return x.sample; }) || (st.expenses || []).some(function(x){ return x.sample; }) || (st.trips || []).some(function(x){ return x.sample; }) || (st.templates || []).some(function(x){ return x.sample; }))
+    : !!(W.FA38 && W.FA38.isSampleNow && W.FA38.isSampleNow());
+  var hasOwn = st
+    ? !!((st.invoices || []).some(function(x){ return !x.sample; }) || (st.expenses || []).some(function(x){ return !x.sample; }) || (st.trips || []).some(function(x){ return !x.sample; }))
+    : false;
+  var nr = !!(W.FA38 && W.FA38.needsRealNow && W.FA38.needsRealNow());
+  return { hasS: hasS, hasOwn: hasOwn, nr: nr };
+}
+
+function ensureDetStrip(sb){
+  var det = D.getElementById('fa96DetStrip');
+  if (det) return det;
+  if (!sb || !sb.parentNode) return null;
+  det = D.createElement('div');
+  det.id = 'fa96DetStrip';
+  det.className = 'no-print';
+  det.setAttribute('role', 'region');
+  det.setAttribute('aria-label', 'Sample data and import');
+  det.innerHTML =
+    '<div class="fa96-det-bar">' +
+      '<button type="button" class="fa96-det-btn" id="fa96DetSampleBtn" data-fa96-sample="1">See a sample studio</button>' +
+      '<button type="button" class="fa96-det-btn is-imp" id="fa96DetImportBtn" data-fa96-import="1">Import CSV / file</button>' +
+    '</div>';
+  sb.parentNode.insertBefore(det, sb.nextSibling);
+  det.querySelector('#fa96DetSampleBtn').addEventListener('click', function(){
+    var curSec = D.documentElement.getAttribute('data-fa31sec');
+    var wasDet = !D.documentElement.classList.contains('faa-home');
+    if (W.FA38 && W.FA38.onSampleClick) W.FA38.onSampleClick();
+    if (wasDet && curSec && W.FA31 && W.FA31.go) {
+      W.FA31.go(curSec);
+      setTimeout(function(){ if (W.FA31 && W.FA31.go) W.FA31.go(curSec); syncNonDeskBanner(); }, 40);
+    }
+    setTimeout(syncNonDeskBanner, 120);
+  });
+  det.querySelector('#fa96DetImportBtn').addEventListener('click', function(){
+    if (W.FA38 && W.FA38.onImportClick) W.FA38.onImportClick();
+  });
+  return det;
+}
+
+function syncNonDeskBanner(){
+  if (D.documentElement.classList.contains('in-suite')) return;
+  var flags = readSampleFlags();
+  var sb = D.getElementById('sampleBanner');
+  if (sb) {
+    sb.hidden = !flags.hasS;
+    sb.style.display = flags.hasS ? 'flex' : 'none';
+    var sp = sb.querySelector(':scope > span');
+    if (sp && flags.hasS) {
+      var wantHtml = (flags.hasOwn && !flags.nr)
+        ? '<b>Sample numbers</b> — made-up clients and invoices, next to your own'
+        : '<b>Sample numbers</b> — made-up clients and invoices, not yours';
+      if (sp.innerHTML !== wantHtml) sp.innerHTML = wantHtml;
+    }
+    var cb = D.getElementById('clearSampleBtn');
+    if (cb) {
+      var wantTxt = flags.nr ? 'Back to my data' : 'Clear sample';
+      if (cb.textContent !== wantTxt) cb.textContent = wantTxt;
+      cb.classList.toggle('is-back', flags.nr);
+    }
+    var det = ensureDetStrip(sb);
+    if (det) {
+      det.hidden = !!flags.hasS;
+    }
+  }
+}
+
+function syncStartHerePlacement(){
+  var deck = D.getElementById('arPatDeck');
+  if (!deck) return;
+  var main = D.querySelector('#faa .fa4-main');
+  var hv = D.querySelector('#faa .faa-homev');
+  if (W.innerWidth < 960) {
+    if (main && deck.parentNode !== main) main.appendChild(deck);
+  } else {
+    if (hv && deck.parentNode !== hv) hv.appendChild(deck);
+  }
+}
+
+/* Trusted click on #clearSampleBtn when stashed real data exists ("Back to my data") restores stashed real data cleanly */
+D.addEventListener('click', function(ev){
+  var b = ev.target && ev.target.closest ? ev.target.closest('#clearSampleBtn') : null;
+  if (b && ev.isTrusted && W.FAA2 && W.FAA2.needsReal && W.FAA2.needsReal()) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    W.FAA2.backToReal(null);
+    return;
+  }
+}, true);
+
+function syncAll96(){
+  try { syncNonDeskBanner(); } catch(e){}
+  try { syncStartHerePlacement(); } catch(e){}
+}
+
+function hook96(){
+  if (W.FA31 && W.FA31.render && !W.FA31.__fa96Hooked) {
+    W.FA31.__fa96Hooked = true;
+    var orig31 = W.FA31.render;
+    W.FA31.render = function(){
+      var r = orig31.apply(this, arguments);
+      syncAll96();
+      return r;
+    };
+  }
+  if (W.FA38 && W.FA38.syncHomeBar && !W.FA38.__fa96Hooked) {
+    W.FA38.__fa96Hooked = true;
+    var orig38 = W.FA38.syncHomeBar;
+    W.FA38.syncHomeBar = function(){
+      var r = orig38.apply(this, arguments);
+      syncAll96();
+      return r;
+    };
+  }
+  syncAll96();
+}
+
+W.__FA96 = { sync: syncAll96, syncBanner: syncNonDeskBanner, syncStartHere: syncStartHerePlacement };
+function boot96(){
+  hook96();
+  setTimeout(hook96, 80);
+  setTimeout(hook96, 350);
+  setTimeout(hook96, 950);
+  D.addEventListener('click', function(){ setTimeout(syncAll96, 60); setTimeout(syncAll96, 220); }, true);
+  D.addEventListener('change', function(){ setTimeout(syncAll96, 80); }, true);
+  D.addEventListener('submit', function(){ setTimeout(syncAll96, 80); }, true);
+  W.addEventListener('storage', syncAll96);
+  W.addEventListener('resize', syncStartHerePlacement);
+}
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot96);
+else boot96();
+})();
+</script>
+<!--/fa96-sample-banner-and-polish-fix-->
 
 </body>
 </html>
