@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F5A5E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Med Schedule">
+<meta name="description" content="Enter each medication once from the bottle label. Get today's schedule, a given / not-given log with who gave it, refill run-out dates, a fridge sheet and a doctor-visit list. Stored only on this device.">
+<title>Medication Schedule Log · Caregiver Medication-Schedule Tool</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<style>
+:root{
+  --paper:#F4F7F6;--sheet:#FCFDFC;--well:#EDF4F3;--ink:#162020;--muted:#415050;--hair:#C6D3D1;
+  --in-bg:#FDF6E3;--in-bd:#C2AB74;
+  --ac:#0F5A5E;--ac-deep:#0B3F42;--ac-mid:#237478;--tint:#E6F2F1;--tint-bd:#9CC2C2;--head:#0B3F42;
+  --good:#14553D;--good-bg:#E5F3EC;--good-bd:#98C5B0;--warn:#734200;--warn-bg:#FDF4DF;--warn-bd:#D3B983;--urg:#8E1F24;--urg-bg:#FCECEC;--urg-bd:#DEAAB0;
+  --serif:Georgia,"Times New Roman",serif;--sans:Verdana,Geneva,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:16px/1.58 var(--sans);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-padding-block-start:116px}
+body{padding-bottom:34px;caret-color:var(--ac)}
+::selection{background:#CBE5E4;color:#0B3F42}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--ac-deep);text-underline-offset:3px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.tn{font-variant-numeric:tabular-nums}
+
+/* ---- shared header geometry (app48 kit): phone logo 34 at 14,15 · name x=58 · byline y=36 · tabs y=64 ---- */
+.faa-hd{display:flex;align-items:center;gap:10px;height:64px;padding:12px 14px;margin:0;background:
+  linear-gradient(var(--ac-deep),var(--ac-deep)) top/100% 4px no-repeat,
+  linear-gradient(var(--ac),var(--ac)) 0 calc(100% - 2px)/100% 2px no-repeat, var(--sheet)}
+.faa-mk{display:block;width:34px;height:34px;flex:0 0 34px}
+.faa-mk svg{display:block;width:100%;height:100%}
+.faa-hd .t{min-width:0;display:flex;flex-direction:column}
+.faa-hd h1{margin:0;font:700 18px/22px var(--serif);letter-spacing:-.34px;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.faa-hd small{display:block;margin-top:2px;font:500 12px/16px var(--sans);color:var(--muted);white-space:nowrap}
+.faa-navwrap{position:relative;background:var(--sheet);border-bottom:1px solid var(--hair)}
+.faa-nav{display:flex;gap:2px;height:48px;padding:2px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav button{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:5px;height:44px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:transparent;font:700 13px/13px var(--sans);color:var(--head);white-space:nowrap}
+.faa-nav button[aria-selected="true"]{background:var(--tint);border-bottom-color:var(--ac);color:var(--ink)}
+@media (hover:hover){.faa-nav button:not([aria-selected="true"]):hover{background:var(--well)}}
+.faa-nav .badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font:700 11px/1 var(--sans);font-variant-numeric:tabular-nums}
+.fa47-swipe-cue{position:absolute;right:0;top:0;bottom:0;width:40px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;pointer-events:none;background:linear-gradient(90deg,rgba(252,253,252,0),var(--sheet) 60%)}
+.fa47-cue-pill{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--ac-deep);color:#fff;font:700 16px/1 var(--sans)}
+@media (min-width:410px){
+  .faa-nav{gap:4px;padding:2px 10px}
+  .faa-nav button{padding:0 13px;gap:6px}
+}
+@media (min-width:900px){
+  .faa-hd{height:70px;padding:14px 24px;gap:12px}
+  .faa-mk{width:36px;height:36px;flex-basis:36px}
+  .faa-hd h1{font-size:20px;line-height:24px;letter-spacing:-.2px}
+  .faa-nav{padding:2px 24px;gap:6px}
+  .faa-nav button{padding:0 15px}
+}
+
+/* ---- layout ---- */
+main{max-width:1180px;margin:0 auto;padding:14px 14px 0}
+@media (min-width:900px){main{padding:18px 24px 0}}
+.panel{background:var(--sheet);border:1px solid var(--hair);padding:14px;margin:0 0 14px}
+.kick{font:700 11px/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+h2{font:700 21px/1.25 var(--serif);color:var(--head);margin:0 0 6px;text-wrap:balance}
+h3{font:700 17px/1.28 var(--serif);color:var(--head);margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;line-height:1.52}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ac-deep);background:var(--sheet);color:var(--ac-deep);font:700 14px/1.25 var(--sans);text-align:center;text-decoration:none}
+@media (hover:hover){.btn:hover{background:var(--well)}.btn.pri:hover{background:var(--ac-deep)}.btn.danger:hover{background:var(--urg-bg)}}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.link{border:0;background:transparent;color:var(--ac-deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0;justify-content:flex-start;text-align:left}
+@media (hover:hover){.btn.link:hover{background:transparent;color:var(--ink)}}
+.btn.wide{width:100%}
+.btn.sm{min-height:44px;font-size:13px;padding:6px 10px}
+.btn.danger{border-color:var(--urg);color:var(--urg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.two-col{display:grid;grid-template-columns:1fr;gap:0 18px}
+@media (min-width:1000px){.two-col{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+
+/* ---- sample / import ribbon (exact fixed button geometry across all 4 states) ---- */
+.samplebar{border:1px solid var(--hair);border-left:4px solid var(--warn);background:var(--sheet);padding:10px 14px;margin:0 0 10px}
+.sb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+#fa38HomeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fa38HomeBar .btn{width:100%;min-height:52px;padding:6px 10px;font-size:13.5px;line-height:1.2}
+.sb-copy{min-width:0}
+.fa42-contract{margin:0;font-size:12.5px;line-height:1.42;color:var(--ink)}
+.clocknote{margin:3px 0 0;font-size:12px;line-height:1.38;color:var(--muted)}
+@media (min-width:900px){
+  .samplebar{padding:10px 16px}
+  .sb-grid{grid-template-columns:560px minmax(0,1fr);gap:0 18px;align-items:center}
+  #fa38HomeBar{width:560px;max-width:560px}
+}
+
+/* ---- alert strip (Refill Watch) ---- */
+.alert{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px;align-items:start;border:1px solid var(--warn-bd);border-left:4px solid var(--warn);background:var(--warn-bg);color:var(--warn);padding:9px 12px;margin:0 0 10px;font-size:13.5px;line-height:1.44}
+.alert .al-ico{width:22px;height:22px;display:block;margin-top:1px}
+.alert .al-body{min-width:0}
+.alert .al-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.alert b{letter-spacing:.07em;font-size:12px}
+.alert .al-list{margin:3px 0 0;color:var(--ink);font-size:13px;line-height:1.42}
+.alert .al-link{margin:4px 0 0}
+.alert .btn.link{color:var(--warn);padding:2px 0;min-height:36px;font-size:13px}
+@media (min-width:760px){
+  .alert{padding:8px 14px}
+  .alert .al-body{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center}
+  .alert .al-link{grid-column:2;grid-row:1/span 2;margin:0;align-self:center}
+  .alert .btn.link{min-height:32px;white-space:nowrap}
+}
+
+/* ---- Signature Element: 4-Compartment Day Pill-Organizer Tray ---- */
+.hero.cg-tray{display:block;border:1.5px solid var(--ac-deep);background:var(--sheet);padding:0;margin:0 0 12px}
+.cg-tray-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:var(--ac-deep);color:#FCFDFC;padding:9px 13px}
+.cg-tray-id{display:flex;align-items:center;gap:8px;min-width:0}
+.cg-tray-emblem{width:24px;height:24px;flex:0 0 24px;display:block}
+.cg-tray-who{font:700 14.5px/1.2 var(--serif);color:#FCFDFC;margin:0}
+.cg-tray-date{font:500 11.5px/1.25 var(--sans);color:#CFE3E2;margin:1px 0 0;font-variant-numeric:tabular-nums}
+.cg-tray-badges{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
+@media (max-width:520px){.cg-tray-badges{width:100%;justify-content:space-between}}
+.cg-tray-sample{display:inline-block;font:700 10px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);padding:3px 6px;white-space:nowrap}
+.cg-tray-pill{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.03em;background:var(--tint);color:var(--ac-deep);border:1px solid var(--tint-bd);padding:3px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cg-tray-pill.done{background:var(--good-bg);color:var(--good);border-color:var(--good-bd)}
+.cg-tray-body{padding:11px 13px 12px}
+.cg-tray-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 7px}
+.hero .big{font:700 22px/1.18 var(--serif);font-variant-numeric:tabular-nums;color:var(--head);margin:0}
+.hero .sub{font-size:13px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+.cg-pips{display:flex;gap:4px;margin:0 0 10px}
+.cg-pip{flex:1 1 0;height:6px;background:var(--well);border:1px solid var(--tint-bd)}
+.cg-pip.g{background:var(--good);border-color:var(--good)}
+.cg-pip.ng{background:var(--urg);border-color:var(--urg)}
+.cg-pip.nx{background:var(--ac);border-color:var(--ac)}
+.cg-wells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px}
+@media (min-width:600px){.cg-wells{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+.cg-well{display:flex;flex-direction:column;text-align:left;padding:0;min-height:68px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--ink)}
+.cg-well .wl-lid{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 8px;background:var(--well);border-bottom:1px solid var(--tint-bd);font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ac-deep)}
+.cg-well .wl-in{padding:6px 8px 7px;display:flex;flex-direction:column;gap:1px}
+.cg-well .wl-st{font:700 12.5px/1.22 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cg-well .wl-tm{font:500 11px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.cg-well.is-done{border-color:var(--good-bd);background:var(--good-bg)}
+.cg-well.is-done .wl-lid{background:var(--good);color:#FCFDFC;border-bottom-color:var(--good)}
+.cg-well.is-done .wl-st{color:var(--good)}
+.cg-well.is-next{border:2px solid var(--ac);background:var(--tint)}
+.cg-well.is-next .wl-lid{background:var(--ac);color:#FCFDFC;border-bottom-color:var(--ac)}
+.cg-well.is-next .wl-st{color:var(--ac-deep)}
+.cg-well.is-ng{border-color:var(--urg-bd);background:var(--urg-bg)}
+.cg-well.is-ng .wl-lid{background:var(--urg);color:#FCFDFC;border-bottom-color:var(--urg)}
+.cg-well.is-empty{border-color:var(--hair);background:var(--paper)}
+.cg-well.is-empty .wl-lid{background:#E6ECEB;color:var(--muted);border-bottom-color:var(--hair)}
+.cg-well.is-empty .wl-st{color:var(--muted);font-weight:500}
+@media (hover:hover){.cg-well:not(:disabled):hover{border-color:var(--ac-deep)}}
+.cg-well:disabled{cursor:default}
+.cg-nextstrip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;background:var(--tint);border:1px solid var(--tint-bd);border-left:4px solid var(--ac);padding:7px 10px;margin:0 0 10px}
+.cg-nextstrip.done{background:var(--good-bg);border-color:var(--good-bd);border-left-color:var(--good)}
+.cg-nextstrip .ns-txt{min-width:0;font-size:13px;line-height:1.38;color:var(--ink)}
+.cg-nextstrip .ns-lab{display:inline-block;font:700 10.5px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--ac-deep);margin-right:6px}
+.cg-nextstrip.done .ns-lab{color:var(--good)}
+.cg-nextstrip .ns-jump{min-height:38px;padding:5px 10px;border:1px solid var(--ac-deep);background:var(--sheet);color:var(--ac-deep);font:700 12px/1.1 var(--sans);white-space:nowrap}
+.gvbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0;border-top:1px solid var(--hair);padding-top:8px}
+.gvbar .lab{flex:0 0 100%;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:1px}
+.gvbar button{min-height:44px;min-width:44px;padding:5px 11px;border:1.5px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep)}
+.gvbar button[aria-pressed="true"]{background:var(--ac);color:#FCFDFC;border-color:var(--ac)}
+.practice{font-size:12px;line-height:1.4;color:var(--muted);margin:7px 0 0;padding-top:6px;border-top:1px dashed var(--hair)}
+
+/* ---- Designed First-Screen Trust & Scope Plaque (Move #4) ---- */
+.cg-trust{background:var(--sheet);border:1px solid var(--tint-bd);border-top:3px solid var(--ac);padding:10px 13px;margin:0 0 12px}
+.cg-tp-top{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:start}
+.cg-tp-ico{width:32px;height:32px;display:block;margin-top:1px}
+.cg-tp-h{font:700 14px/1.25 var(--serif);color:var(--head);margin:0 0 2px}
+.cg-tp-p{font-size:12.5px;line-height:1.44;color:var(--ink);margin:0}
+.cg-tp-foot{margin:7px 0 0;padding:7px 0 0;border-top:1px solid var(--hair);font-size:12px;line-height:1.42;color:var(--muted)}
+.cg-tp-acts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:3px 0 0}
+.cg-tp-acts .btn.link{min-height:36px;padding:3px 0;font-size:12.5px}
+
+/* ---- Shift Handoff Card (Extra E2) ---- */
+.cg-handoff{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac-deep);padding:13px 14px;margin:0 0 14px}
+.cg-ho-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+.cg-ho-hd h3{margin:0;font-size:16px}
+.cg-ho-tag{font:700 11px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.cg-ho-dl{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);gap:5px 10px;font-size:13.5px;line-height:1.42;margin:0 0 11px;font-variant-numeric:tabular-nums}
+.cg-ho-dl dt{color:var(--muted);font-weight:700;font-size:12.5px}
+.cg-ho-dl dd{margin:0;color:var(--ink);word-break:break-word}
+.cg-ho-pre{margin:10px 0 0;padding:9px 10px;background:var(--paper);border:1px solid var(--hair);font:12.5px/1.5 var(--sans);white-space:pre-wrap;color:var(--ink)}
+
+/* ---- today grid: alert first, Tray + Trust + Schedule beside desktop right rail ---- */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"alert" "hero" "trust" "sched" "side"}
+.a-alert{grid-area:alert}.a-hero{grid-area:hero}.a-trust{grid-area:trust}.a-sched{grid-area:sched}.a-side{grid-area:side}
+@media (min-width:1000px){
+  .tgrid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);column-gap:22px;grid-template-areas:"alert alert" "hero side" "trust side" "sched side";align-items:start}
+  .tgrid.is-empty{grid-template-areas:"hero trust"}
+  .tgrid:not(.is-empty) .a-side{grid-row:2/span 3}
+  .a-side .prn{margin-top:0}
+}
+
+/* ---- dose cards ---- */
+.grp{font:700 12px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ac-deep);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;gap:8px;scroll-margin-top:124px}
+.grp:first-of-type{margin-top:2px}
+.dose{background:var(--sheet);border:1px solid var(--hair);border-left:4px solid var(--tint-bd);padding:12px 13px;margin:0 0 10px;scroll-margin-top:124px}
+.dose.next{border:1.5px solid var(--ac);border-left:5px solid var(--ac);background:var(--tint)}
+.dose.given{background:var(--good-bg);border-color:var(--good-bd);border-left:4px solid var(--good)}
+.dose.notgiven{background:var(--urg-bg);border-color:var(--urg-bd);border-left:4px solid var(--urg)}
+.dose.cg-flash{outline:3px solid var(--warn);outline-offset:2px}
+.dose .dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.dose .tm{font:700 15px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--head);white-space:nowrap}
+.dose .nm{font:700 16.5px/1.3 var(--serif);color:var(--ink);word-break:break-word;margin-top:2px}
+.dose .amt{font-size:14px;color:var(--ink);font-weight:500}
+.dose .note{font-size:13px;color:var(--muted);margin:4px 0 0}
+.dose .stamp{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;font:700 13px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:var(--good);letter-spacing:.01em}
+.dose.notgiven .stamp{color:var(--urg)}
+.dose .st{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--ac-deep);white-space:nowrap}
+.dose.next .st{background:var(--ac);color:#FCFDFC;border-color:var(--ac)}
+.dose .st.late{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
+.dose.compact{padding:9px 12px}
+.dose.compact .nm{font-size:15px;margin-top:0}
+.dose.compact .amt{font:400 13px/1.3 var(--sans);color:var(--muted)}
+.dose.compact .stamp{margin:0;text-align:right}
+.dose.compact .btn.link{min-height:44px;padding:0;white-space:nowrap}
+.dose.compact .dh+.dh{align-items:center}
+.dose .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin:11px 0 0}
+.dose .acts .btn{min-height:48px}
+.route{font-size:12.5px;line-height:1.45;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);padding:7px 9px;margin:8px 0 0}
+.prn{border:1px dashed var(--ac-mid);background:var(--sheet);padding:13px 14px;margin:0 0 14px}
+.prn .pi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px solid var(--hair);padding:9px 0 0;margin:9px 0 0}
+.prn .pi:first-of-type{border-top:0;margin-top:6px;padding-top:0}
+
+/* ---- Warm Empty State (Move #1 / #3) ---- */
+.empty{border:1.5px solid var(--tint-bd);border-top:4px solid var(--ac);background:var(--sheet);padding:18px 16px;margin:0 0 14px}
+.cg-em-top{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 12px}
+.cg-em-steps{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 14px;padding:10px 0 0;border-top:1px solid var(--hair)}
+@media (min-width:640px){.cg-em-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cg-em-st{background:var(--paper);border:1px solid var(--hair);padding:9px 10px}
+.cg-em-st b{display:block;font-size:13px;color:var(--head);margin:0 0 2px}
+.cg-em-st span{display:block;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.footstrip{border-top:1px solid var(--hair);padding:10px 0 0;margin:8px 0 0}
+.scope{font-size:12.5px;line-height:1.48;color:var(--muted)}
+.hist{border:1px solid var(--hair);background:var(--sheet);padding:4px 13px;margin:0 0 14px}
+.hist summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--head);cursor:pointer}
+.hist .hd{font:700 12.5px/1.3 var(--sans);color:var(--ac-deep);margin:10px 0 4px;letter-spacing:.04em;border-bottom:1px solid var(--paper);padding-bottom:2px}
+.hist .hl{font-size:13px;line-height:1.48;font-variant-numeric:tabular-nums;padding:2px 0}
+
+/* ---- meds ---- */
+.med-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;margin:0 0 12px;border-bottom:1.5px solid var(--tint-bd)}
+.searchrow input{width:100%;min-height:46px;padding:9px 12px;font-size:16px;border:1.5px solid var(--ac-deep);background:var(--sheet)}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.chips button{min-height:44px;padding:6px 12px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
+.count{font-size:13px;color:var(--muted);margin:0 0 10px}
+.medgrid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 16px}
+@media (min-width:760px){.medgrid{grid-template-columns:1fr 1fr}}
+.med{background:var(--sheet);border:1px solid var(--tint-bd);border-top:3px solid var(--ac);padding:13px 14px}
+.med.is-watch{border-color:var(--warn-bd);border-top-color:var(--warn)}
+.med.paused{border-top-color:var(--hair);opacity:.92}
+.med .nm{font:700 16.5px/1.28 var(--serif);color:var(--head);word-break:break-word;margin:0 0 3px}
+.med .sc{font-size:13.5px;color:var(--ink);margin:0 0 6px}
+.med .note{font-size:12.5px;color:var(--muted);margin:0 0 9px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hair);background:var(--paper);margin:0 0 10px}
+.stat3 div{padding:7px 8px;border-left:1px solid var(--hair);min-width:0}
+.stat3 div:first-child{border-left:0}
+.stat3 dt{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat3 dd{margin:2px 0 0;font:700 13.5px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);word-break:break-word}
+.pill{font:700 11px/1 var(--sans);padding:5px 7px;white-space:nowrap;border:1px solid var(--tint-bd);background:var(--tint);color:var(--ac-deep)}
+.pill.warn{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
+.hh{border:1px solid var(--tint-bd);border-left:4px solid var(--ac);background:var(--sheet);padding:4px 14px;margin:0 0 14px}
+.hh summary{min-height:48px;display:flex;align-items:center;font:700 15.5px/1.3 var(--serif);color:var(--head);cursor:pointer}
+.hh dl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:5px 12px;font-size:14px;margin:0 0 10px}
+.hh dt{color:var(--muted);font-weight:700}
+.hh dd{margin:0;word-break:break-word}
+
+/* ---- refills + Supply Runway Bar + Pharmacy Call-Slip (Extra E3) ---- */
+.rf-top{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac);padding:14px;margin:0 0 14px}
+.lead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 8px}
+.lead .lab{flex:0 0 100%;font-size:13.5px;font-weight:700;color:var(--ink)}
+.lead button{min-height:44px;min-width:54px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
+.lead button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
+.cg-slip{border:1px solid var(--warn-bd);border-left:4px solid var(--warn);background:var(--warn-bg);padding:4px 13px;margin:0 0 14px}
+.cg-slip summary{min-height:46px;display:flex;align-items:center;font:700 14px/1.35 var(--sans);color:var(--warn);cursor:pointer}
+.cg-slip-body{padding:4px 0 12px;color:var(--ink);font-size:13.5px;line-height:1.5}
+.cg-slip-box{background:var(--sheet);border:1px solid var(--warn-bd);padding:10px 12px;margin:0 0 10px;font-variant-numeric:tabular-nums}
+.cg-slip-box ul{margin:6px 0 0;padding-left:18px}
+.cg-slip-box li{margin:0 0 4px}
+.rfgrid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 12px}
+.rfgrid .rf{margin:0}
+@media (min-width:900px){.rfgrid{grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+.rf{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac);padding:13px 14px;margin:0 0 10px}
+.rf.watch{background:var(--warn-bg);border-color:var(--warn-bd);border-top-color:var(--warn)}
+.rf.low{background:var(--urg-bg);border-color:var(--urg-bd);border-top-color:var(--urg)}
+.rf .nm{font:700 16.5px/1.28 var(--serif);color:var(--head);word-break:break-word}
+.rf .big{font:700 20px/1.25 var(--serif);font-variant-numeric:tabular-nums;margin:5px 0 4px;color:var(--ink)}
+.rf .meta{font-size:13px;line-height:1.48;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-word;margin:0 0 4px}
+.rf .meta b{color:var(--ink)}
+.rf .flag{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid currentColor;background:var(--sheet);margin:0 0 6px}
+.rf.watch .flag{color:var(--warn)}
+.rf.low .flag{color:var(--urg)}
+.cg-runway{margin:8px 0 9px}
+.cg-rw-track{position:relative;height:10px;background:var(--paper);border:1px solid var(--hair)}
+.rf.watch .cg-rw-track{background:var(--sheet);border-color:var(--warn-bd)}
+.rf.low .cg-rw-track{background:var(--sheet);border-color:var(--urg-bd)}
+.cg-rw-fill{height:100%;background:var(--ac)}
+.rf.watch .cg-rw-fill{background:var(--warn)}
+.rf.low .cg-rw-fill{background:var(--urg)}
+.cg-rw-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.cg-rw-cap{position:relative;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.cg-rw-mid{position:absolute;top:0;transform:translateX(-50%);font-weight:700;color:var(--ink);white-space:nowrap}
+.rf .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 0}
+
+/* ---- print studio ---- */
+.pick{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
+@media (min-width:700px){.pick{grid-template-columns:1fr 1fr}}
+.pick button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;text-align:left;min-height:68px;padding:11px 12px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--head)}
+.pick button svg{width:34px;height:34px;display:block;margin-top:1px}
+.pick button b{display:block;font:700 15.5px/1.25 var(--serif);margin-bottom:2px}
+.pick button span{display:block;font-size:12.5px;line-height:1.42;color:var(--muted)}
+.pick button[aria-pressed="true"]{border:2px solid var(--ac);background:var(--tint)}
+.print-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+.print-acts .btn{width:100%;min-height:48px;padding:8px 10px;font-size:13.5px;line-height:1.2}
+@media (min-width:700px){.print-acts{display:flex;flex-wrap:wrap;gap:10px}.print-acts .btn{width:auto;padding:8px 16px;font-size:14px}}
+.pv{position:relative;overflow:hidden;border:1px solid var(--hair);background:#DDE5E4;margin:0 0 12px}
+.pv-in{width:816px;transform-origin:0 0;padding:16px 0}
+.pg{width:8.5in;height:11in;overflow:hidden;margin:0 auto 16px;background:#fff;padding:.42in .45in .4in;color:#162020;font:10pt/1.36 var(--sans);border-top:5px solid #0B3F42;box-shadow:0 1px 0 var(--hair)}
+.pg-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1.5px solid #0F5A5E;margin-bottom:8px}
+.pg-hd-l{display:flex;align-items:center;gap:10px;min-width:0}
+.pg-hd svg{width:30px;height:30px;flex:0 0 30px;display:block}
+.pg h1{font:700 19pt/1.15 var(--serif);color:#0B3F42;margin:0}
+.pg .pk{font:700 7.8pt/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#415050;margin:0 0 2px}
+.pg .pg-tag{font:700 8pt/1.25 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:#E6F2F1;color:#0B3F42;border:1px solid #9CC2C2;padding:4px 8px;white-space:nowrap}
+.pg .idbar{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;border:1.5px solid #0B3F42;background:#F7FAF9;padding:7px 10px;margin:0 0 9px;font-size:9.3pt}
+.pg .idbar b{font-weight:700;color:#0B3F42}
+.pg table{width:100%;border-collapse:collapse;font-size:9.4pt}
+.pg td,.pg th{border:1px solid #B6C5C3;padding:4px 5px;text-align:left;vertical-align:top}
+.pg th{font:700 7.6pt/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:#0B3F42;background:#E6F2F1}
+.pg tbody tr:nth-child(even) td:not(.off){background:#FAFDFC}
+.pg td.t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0B3F42}
+.pg td.bx{width:.46in;text-align:center;font-size:7pt;color:#556363}
+.pg td.off{background:#EAEFED}
+.pg .med-n{font-weight:700;color:#162020}
+.pg .band{background:#0B3F42;color:#fff;padding:5px 9px;font:700 8.6pt/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:9px 0 5px}
+.pg .box{border:1px solid #B6C5C3;padding:6px 9px;margin:0 0 8px;font-size:9pt}
+.pg .line{border-bottom:1px solid #6E7E7D;height:22px}
+.pg .foot{margin-top:8px;padding-top:6px;border-top:1px solid #9EB0AE;font-size:7.9pt;line-height:1.35;color:#334040}
+.pg .blank{color:#667474}
+.pg.dense{font-size:8.8pt}
+.pg.dense td,.pg.dense th{padding:2px 4px;font-size:8.3pt}
+
+/* ---- help ---- */
+.dnd{border:2px solid var(--ac-deep);border-top:5px solid var(--ac-deep);background:var(--sheet);padding:15px 16px;margin:0 0 14px}
+.dnd h2{font-size:18.5px;letter-spacing:.01em;margin-bottom:8px}
+.dnd ul{margin:0;padding-left:20px;font-size:14px;line-height:1.58}
+.dnd li{margin:0 0 7px}
+details.faq{border-top:1px solid var(--hair);padding:4px 0}
+details.faq summary{min-height:46px;display:flex;align-items:center;font-weight:700;color:var(--head);cursor:pointer}
+details.faq div{padding:0 0 12px;font-size:14.5px;line-height:1.56;max-width:72ch}
+.pledge{border:1.5px solid var(--ac-deep);border-left:4px solid var(--ac);background:var(--tint);padding:11px 13px;font-size:13.5px;line-height:1.52;margin:0 0 12px;color:var(--ink)}
+
+/* ---- sheets / modals (always inside #faa) ---- */
+.ov{position:fixed;inset:0;background:rgba(11,63,66,.48);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--sheet);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-top:4px solid var(--ac-deep);padding:16px}
+.sheet .x{float:right;min-width:44px;min-height:44px;margin:0 0 10px 8px;border:1px solid var(--hair);background:var(--paper);font:700 18px/1 var(--sans);color:var(--head)}
+.sheet h2{padding-right:52px;margin:0 0 12px}
+.sheet .seg,.sheet h3,.sheet .prev{clear:both}
+.fld{display:block;margin:0 0 11px}
+.fld>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.fld input,.fld textarea,.fld select{width:100%;min-height:46px;padding:9px 11px;font-size:16px;line-height:1.35;background:var(--in-bg);border:1.5px solid var(--in-bd);border-radius:0;color:var(--ink)}
+.fld textarea{min-height:72px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#665D4C}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 6px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.qchips button{min-height:44px;padding:6px 10px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 12.5px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.days label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--tint-bd);background:var(--sheet);font-size:14px}
+.days input{width:20px;height:20px;accent-color:var(--ac)}
+.err{color:var(--urg);font-size:13.5px;font-weight:700;margin:0 0 8px}
+.scopebox{font-size:13px;line-height:1.5;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);border-left:4px solid var(--warn);padding:9px 11px;margin:0 0 12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.seg button{min-height:48px;padding:6px 8px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 12.5px/1.2 var(--sans);color:var(--ac-deep)}
+.seg button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
+.map{display:grid;grid-template-columns:1fr;gap:0 10px}
+@media (min-width:560px){.map{grid-template-columns:1fr 1fr}}
+.prev{border:1px solid var(--hair);max-height:52vh;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 10px}
+.prow{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;align-items:start;padding:10px 8px;border-top:1px solid var(--hair)}
+.prow:first-child{border-top:0}
+.prow input[type=checkbox]{width:22px;height:22px;margin:20px auto 0;accent-color:var(--ac)}
+.prow .pf{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.prow .pfi{display:block;min-width:0}
+.prow .pfi>span{display:block;font-size:11.5px;font-weight:700;line-height:1.25;color:var(--muted);margin:0 0 4px}
+.prow .pf input{min-height:44px;font-size:16px;border:1.5px solid var(--in-bd);background:var(--in-bg);padding:6px 8px;width:100%;min-width:0}
+.prow .pf .w{grid-column:1/-1}
+.prow .pm{font-size:12.5px;color:var(--muted);grid-column:2}
+.prow .bad{color:var(--urg);font-weight:700}
+.prow .dup{color:var(--warn);font-weight:700}
+.toast{position:fixed;left:0;right:0;bottom:16px;z-index:60;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
+.toast .t-in{background:var(--ac-deep);color:#FCFDFC;padding:10px 14px;font-size:14px;display:inline-flex;gap:10px;align-items:center;max-width:100%;border:1px solid var(--ac);pointer-events:auto}
+.toast button{min-height:40px;border:1px solid #FCFDFC;background:transparent;color:#FCFDFC;font-weight:700;padding:4px 10px;white-space:nowrap}
+.toast .t-x{min-width:36px;min-height:36px;padding:2px 8px;border-color:rgba(252,253,252,.45)}
+textarea.copybox{width:100%;min-height:120px;font-size:14px;border:1.5px solid var(--in-bd);background:var(--in-bg);padding:8px}
+
+@media print{
+  @page{size:letter;margin:0}
+  html,body{background:#fff}
+  body{padding:0}
+  .faa-hd,.faa-navwrap,.noprint,.toast,.ov{display:none!important}
+  main{padding:0;max-width:none}
+  main>.view{display:none!important}
+  main>#v-print{display:block!important}
+  #v-print>*:not(.pv){display:none!important}
+  .pv{border:0;background:#fff;overflow:visible;height:auto!important;margin:0}
+  .pv-in{transform:none!important;width:auto;padding:0}
+  .pg{margin:0;box-shadow:none;break-after:auto;page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<body>
+<div id="faa">
+<header class="faa-hd">
+  <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" width="34" height="34"><rect x="0" y="0" width="34" height="34" fill="#125B5E"/><rect x="5" y="5" width="11" height="11" fill="#FFFDF7"/><rect x="18" y="5" width="11" height="11" fill="#FFFDF7"/><rect x="5" y="18" width="11" height="11" fill="none" stroke="#FFFDF7" stroke-width="1.6"/><rect x="18" y="18" width="11" height="11" fill="none" stroke="#FFFDF7" stroke-width="1.6"/><path d="M7.6 10.6 L9.9 12.8 L13.6 8.2" fill="none" stroke="#165A42" stroke-width="1.9" stroke-linecap="square"/><path d="M20.6 10.6 L22.9 12.8 L26.6 8.2" fill="none" stroke="#165A42" stroke-width="1.9" stroke-linecap="square"/><path d="M23.5 20.6 L23.5 23.5 L26.2 23.5" fill="none" stroke="#FFFDF7" stroke-width="1.6" stroke-linecap="square"/></svg></span>
+  <div class="t"><h1>Medication Schedule Log</h1><small id="cgByline" data-placeholder="shop-name">Offline caregiver organizer</small></div>
+</header>
+<div class="faa-navwrap">
+  <nav class="faa-nav" role="tablist" aria-label="Medication organizer" id="cgNav">
+    <button type="button" role="tab" data-tab="today" aria-selected="true">Today</button>
+    <button type="button" role="tab" data-tab="meds" aria-selected="false">Meds</button>
+    <button type="button" role="tab" data-tab="refills" aria-selected="false">Refills<span class="badge" id="cgRefBadge" hidden></span></button>
+    <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
+    <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+  </nav>
+  <span class="fa47-swipe-cue" id="cgNavCue" aria-hidden="true" hidden><span class="fa47-cue-pill">›</span></span>
+</div>
+<main>
+  <section class="view" id="v-today" aria-label="Today"></section>
+  <section class="view" id="v-meds" aria-label="Meds" hidden></section>
+  <section class="view" id="v-refills" aria-label="Refills" hidden></section>
+  <section class="view" id="v-print" aria-label="Print" hidden></section>
+  <section class="view" id="v-help" aria-label="Help" hidden></section>
+</main>
+<div id="cgLayer"></div>
+<input type="file" id="cgRestoreFile" accept=".json,application/json" hidden>
+<input type="file" id="cgImportFile" accept=".csv,.tsv,.txt,.xml,text/csv,text/xml,application/xml" hidden>
+<div class="toast" id="cgToast" role="status" aria-live="polite" hidden></div>
+</div>
+<script>
+"use strict";
+(function(){
+/* ======================= shop identity (one place to swap at launch) ======================= */
+var SHOP_CONFIG = {
+  byline: 'Offline caregiver organizer',          /* PLACEHOLDER: becomes "by <shop name>" once Todd names the new shop */
+  shopName: '',                                   /* PLACEHOLDER: empty until the new shop is named */
+  supportEmail: '',                               /* PLACEHOLDER: the new shop's support email, set at launch */
+  version: 'v1 (app92 design pass, 2026-12-05)'
+};
+var LS = 'cg_med_schedule_v1';
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS_L = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var DOW_L = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var UNITS = ['tablet','capsule','mL','drop','puff','patch','spray','packet','unit'];
+var ROUTE_LINE = 'Questions about a late, missed, or extra dose? Contact your pharmacist or prescribing clinician. This tool records entries only and cannot advise what to do.';
+var SCOPE_LINE = 'Medication organizer and schedule math only, not medical advice. Ask your pharmacist or clinician about any dose question.';
+var PRIVACY_LINE = 'Private, offline file on your device: no account, no cloud server, no subscription, and no company that can shut down and lock away your medication list. Save a backup file any time.';
+var CONTRACT = function(lab){ return 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap '+lab+'.'; };
+
+/* ======================= tiny helpers ======================= */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return [].slice.call((r||document).querySelectorAll(s)); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function isoOf(dt){ return dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate()); }
+function hmOf(dt){ return pad(dt.getHours())+':'+pad(dt.getMinutes()); }
+function utc(iso){ var p=iso.split('-').map(Number); return Date.UTC(p[0],p[1]-1,p[2]); }
+function addDays(iso,n){ var d=new Date(utc(iso)+n*86400000); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+function diffDays(a,b){ return Math.round((utc(b)-utc(a))/86400000); }
+function dowOf(iso){ return new Date(utc(iso)).getUTCDay(); }
+function validISO(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s||'')) && !isNaN(utc(s)); }
+function validHM(s){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s||'')); }
+function fmtDate(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+function fmtShort(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return DOW[dowOf(iso)]+', '+MONTHS[+p[1]-1]+' '+(+p[2]); }
+function fmtLong(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return DOW[dowOf(iso)]+', '+MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+function fmtDateCompact(iso, today){ return iso && today && iso.slice(0,4)===today.slice(0,4) ? fmtShort(iso) : fmtLong(iso); }
+function fmtTime(hm){ if(!validHM(hm)) return hm||''; var h=+hm.slice(0,2), m=hm.slice(3); return ((h%12)||12)+':'+m+' '+(h<12?'AM':'PM'); }
+function num(v){ var n=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(n)?n:NaN; }
+function fmtNum(n){ return (Math.round(n*100)/100).toString(); }
+function plural(n,w){ return fmtNum(n)+' '+w+(Math.abs(n)===1?'':'s'); }
+function unitWord(u,n){ if(u==='mL') return 'mL'; return plural(n,u).replace(/^[\d.]+ /,''); }
+function amountText(m){ return fmtNum(m.units)+' '+unitWord(m.unit,m.units); }
+function supplyText(m){ return fmtNum(m.supply)+' '+unitWord(m.unit,m.supply); }
+
+/* ======================= data ======================= */
+function emptyData(){ return {v:1,profile:{recipient:'',allergies:'',pharmacy:'',pharmacyPhone:'',clinician:'',clinicianPhone:''},caregivers:[],active:'',lead:7,meds:[],logs:{},prn:[],refills:[],touched:false}; }
+var SAMPLE_NOW = {iso:'2026-06-12', hm:'12:15'};
+function sampleData(){
+ var d = emptyData();
+ d.profile = {recipient:'Arthur Miller',allergies:'Sulfa drugs (entered from chart)',pharmacy:'Oak Street Pharmacy',pharmacyPhone:'555-0148',clinician:'Dr. Priya Patel, Oakridge Internal Medicine',clinicianPhone:'555-0192'};
+ d.caregivers = ['Sarah','Mark','Tessa'];
+ d.active = 'Sarah'; d.lead = 7;
+ function M(id,name,units,unit,freq,times,extra,start,supply,note,presc){ return Object.assign({id:id,name:name,units:units,unit:unit,freq:freq,times:times,weekdays:[],interval:1,start:start,end:'',supply:supply,countSet:supply>0,note:note,prescriber:presc||'Dr. Priya Patel',rx:'',paused:false,added:'2026-06-01'},extra||{}); }
+ d.meds = [
+  M('med-1','Levothyroxine 50 mcg',1,'tablet','daily',['07:00'],null,'2026-01-10',18,'Empty stomach per pharmacy label'),
+  M('med-2','Lisinopril 10 mg',1,'tablet','daily',['08:00'],null,'2026-01-15',5,'Morning per bottle label'),
+  M('med-3','Metformin ER 500 mg',1,'tablet','daily',['08:00','20:00'],null,'2026-02-01',25,'With morning and evening meal per label'),
+  M('med-4','Famotidine 20 mg',1,'tablet','daily',['12:30'],null,'2026-03-01',30,'Midday per bottle label'),
+  M('med-5','Atorvastatin 20 mg',1,'tablet','daily',['21:00'],null,'2026-01-15',4,'Evening per bottle label'),
+  M('med-6','Alendronate 70 mg',1,'tablet','weekly',['07:00'],{weekdays:[0]},'2026-01-04',3,'Sundays only per pharmacy label'),
+  M('med-7','Acetaminophen 500 mg',1,'tablet','prn',[],null,'2026-01-15',24,'As needed per bottle and prescriber instructions')
+ ];
+ // history: Jun 8-11 fully logged, rotating caregivers; Jun 12 morning per the plan
+ var who = {'07:00':'Tessa','08:00':'Sarah','12:30':'Mark','20:00':'Sarah','21:00':'Mark'};
+ var at = {'07:00':'7:04 AM','08:00':'8:06 AM','12:30':'12:34 PM','20:00':'8:03 PM','21:00':'9:05 PM'};
+ ['2026-06-07','2026-06-08','2026-06-09','2026-06-10','2026-06-11'].forEach(function(day){
+  var L = d.logs[day] = {};
+  d.meds.forEach(function(m){ if (!scheduledOn(m, day)) return; m.times.forEach(function(t){ L[m.id+'|'+t] = {s:'given',by:(m.id==='med-6'?'Sarah':who[t]),at:(m.id==='med-6'?'7:10 AM':at[t]),note:''}; }); });
+ });
+ d.logs['2026-06-10']['med-4|12:30'] = {s:'not_given',by:'Mark',at:'12:41 PM',note:'Out at a clinic visit over lunch; called the pharmacy'};
+ d.logs['2026-06-12'] = {'med-1|07:00':{s:'given',by:'Tessa',at:'7:02 AM',note:''},'med-2|08:00':{s:'given',by:'Sarah',at:'8:05 AM',note:''},'med-3|08:00':{s:'given',by:'Sarah',at:'8:05 AM',note:''}};
+ d.prn = [{id:'prn-1',med:'med-7',date:'2026-06-09',at:'9:40 AM',by:'Tessa',units:1,note:''},{id:'prn-2',med:'med-7',date:'2026-06-11',at:'4:20 PM',by:'Mark',units:1,note:''}];
+ d.touched = true;
+ return d;
+}
+
+/* ======================= schedule math (logs and arithmetic only) ======================= */
+function isPrn(m){ return m.freq==='prn'; }
+function activeOn(m, iso){ if (m.paused) return false; if (validISO(m.start) && iso < m.start) return false; if (validISO(m.end) && iso > m.end) return false; return true; }
+function scheduledOn(m, iso){
+ if (isPrn(m) || !activeOn(m, iso) || !m.times || !m.times.length) return false;
+ if (m.freq==='daily') return true;
+ if (m.freq==='weekly') return (m.weekdays||[]).indexOf(dowOf(iso))>=0;
+ if (m.freq==='every_n'){ var n = Math.max(1, Math.round(m.interval||1)); var base = validISO(m.start)?m.start:iso; var k = diffDays(base, iso); return k>=0 && k%n===0; }
+ return false;
+}
+function slotsFor(d, iso){
+ var out = [], L = d.logs[iso]||{};
+ d.meds.forEach(function(m){ if (!scheduledOn(m, iso)) return; m.times.slice().sort().forEach(function(t){ var k=m.id+'|'+t; out.push({med:m, t:t, key:k, log:L[k]||null}); }); });
+ out.sort(function(a,b){ return a.t<b.t?-1:a.t>b.t?1:(a.med.name<b.med.name?-1:1); });
+ return out;
+}
+function isCountUnset(m){ return !m.countSet && (+m.supply||0) <= 0; }
+/* Day-by-day forward projection from the entered count. Calendar-date stepping only, so DST never shifts a date. */
+function projectRefill(m, today, todayLogs){
+ if (isPrn(m)) return {prn:true, unset:isCountUnset(m)};
+ if (m.paused) return {paused:true, unset:isCountUnset(m)};
+ if (isCountUnset(m)) return {unset:true};
+ var u = m.units>0 ? m.units : 1, rem = +m.supply||0, last = '', lastTime = '', doses = 0, any = false;
+ for (var i=0;i<=730;i++){
+  var dd = addDays(today, i);
+  if (validISO(m.end) && dd > m.end) return {toEnd:true, last:last, lastTime:lastTime, doses:doses, days: last?diffDays(today,last):0, end:m.end};
+  if (!scheduledOn(m, dd)) continue;
+  var ts = m.times.slice().sort();
+  for (var j=0;j<ts.length;j++){
+   if (i===0 && todayLogs && todayLogs[m.id+'|'+ts[j]]) continue;
+   any = true;
+   if (rem >= u - 1e-9){ rem -= u; doses++; last = dd; lastTime = ts[j]; }
+   else {
+    var uncovered = ts.slice(j).filter(function(t){ return !(i===0 && todayLogs && todayLogs[m.id+'|'+t]); });
+    return {last:last, lastTime:lastTime, out:dd, outTime:ts[j], uncoveredTimes:uncovered, partial: !!(last && last===dd), doses:doses, days: last?diffDays(today,last):0, empty:!last};
+   }
+  }
+ }
+ if (!any) return {none:true};
+ return {beyond:true, last:last, lastTime:lastTime, doses:doses, days: diffDays(today,last)};
+}
+function refillRows(d, today){
+ var L = d.logs[today]||{};
+ return d.meds.map(function(m){ var r = projectRefill(m, today, L); r.med = m;
+  r.watch = !r.prn && !r.paused && !r.toEnd && !r.beyond && !r.none && !r.unset && r.days <= d.lead;
+  r.low = r.watch && r.days <= 2; return r; });
+}
+function watchCount(d, today){ return refillRows(d, today).filter(function(r){ return r.watch; }).length; }
+function scheduleText(m){
+ if (isPrn(m)) return 'As needed (log only)';
+ var t = m.times.slice().sort().map(fmtTime).join(', ');
+ if (m.freq==='daily') return (m.times.length===1?'Once':m.times.length===2?'Twice':m.times.length===3?'Three times':m.times.length+' times')+' daily · '+t;
+ if (m.freq==='weekly') return 'Weekly '+(m.weekdays||[]).slice().sort().map(function(w){ return DOW[w]; }).join(', ')+' · '+t;
+ if (m.freq==='every_n') return 'Every '+m.interval+' days from '+fmtDate(m.start)+' · '+t;
+ return t;
+}
+function nextScheduled(m, fromIso, fromHm, todayLogs){
+ if (isPrn(m) || m.paused) return null;
+ for (var i=0;i<=400;i++){ var dd = addDays(fromIso,i); if (!scheduledOn(m, dd)) continue; var ts=m.times.slice().sort(); for (var j=0;j<ts.length;j++){ if (i===0 && todayLogs && todayLogs[m.id+'|'+ts[j]]) continue; if (i===0 && !todayLogs && ts[j] < fromHm) continue; return {iso:dd,t:ts[j]}; } }
+ return null;
+}
+/* ======================= state ======================= */
+var SAMPLE = sampleData();
+var SBX = clone(SAMPLE);           /* sample practice copy: taps work, nothing is saved */
+var st = load();
+function load(){
+ var raw = null; try{ raw = JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ raw = null; }
+ if (!raw || !raw.user) return {mode:'sample',origin:'first',user:emptyData()};
+ raw.user = normalize(raw.user); if (raw.mode!=='sample' && raw.mode!=='mine') raw.mode='mine'; return raw;
+}
+function normalize(d){
+ var e = emptyData(); Object.keys(e).forEach(function(k){ if (d[k]===undefined || d[k]===null) d[k]=e[k]; });
+ Object.keys(e.profile).forEach(function(k){ if (d.profile[k]===undefined) d.profile[k]=''; });
+ d.meds = (d.meds||[]).filter(function(m){ return m && m.name; }).map(function(m){ var out = Object.assign({id:uid('m'),units:1,unit:'tablet',freq:'daily',times:[],weekdays:[],interval:1,start:'',end:'',supply:0,note:'',prescriber:'',rx:'',paused:false}, m); out.countSet = m.countSet !== undefined ? !!m.countSet : (+out.supply||0) > 0; return out; });
+ if ([3,5,7,10,14].indexOf(+d.lead)<0) d.lead = 7;
+ return d;
+}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(st)); }catch(e){ toast('Could not save on this device (storage is full or blocked).'); } }
+function isSample(){ return st.mode==='sample'; }
+function D(){ return isSample() ? SBX : st.user; }
+function commit(){ if (!isSample()) { st.user.touched = true; pruneLogs(st.user); save(); } }
+function pruneLogs(d){ var keep = addDays(todayISO(), -400); Object.keys(d.logs).forEach(function(k){ if (k < keep) delete d.logs[k]; }); d.prn = d.prn.filter(function(p){ return p.date >= keep; }); }
+function hasUserData(d){ d = d||st.user; return d.meds.length>0 || !!d.profile.recipient || d.caregivers.length>0; }
+function sampleLabel(){ return isSample() ? (st.origin==='first' ? 'Clear sample' : 'Back to my data') : 'See a sample schedule'; }
+/* Sample mode is pinned to a fixed clock so its states stay steady; your own data always uses this device's live clock. */
+function todayISO(){ return isSample() ? SAMPLE_NOW.iso : isoOf(new Date()); }
+function nowHM(){ return isSample() ? SAMPLE_NOW.hm : hmOf(new Date()); }
+function nowStamp(){ return fmtTime(nowHM()); }
+
+/* ======================= routing ======================= */
+var TABS = ['today','meds','refills','print','help'];
+var cur = 'today';
+function go(tab, opts){
+ opts = opts||{};
+ if (TABS.indexOf(tab)<0) tab='today';
+ cur = tab;
+ $$('#cgNav button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-tab')===tab ? 'true':'false'); });
+ TABS.forEach(function(t){ $('#v-'+t).hidden = t!==tab; });
+ render();
+ var h = '#'+tab;
+ if (location.hash!==h) { try{ history.replaceState(null,'',h); }catch(e){} }
+ if (!opts.keepScroll) window.scrollTo(0,0);
+ var b = $('#cgNav button[data-tab="'+tab+'"]'); if (b && opts.fromNav!==true) { var nav=$('#cgNav'); var r=b.getBoundingClientRect(), nr=nav.getBoundingClientRect(); if (r.right>nr.right||r.left<nr.left) nav.scrollLeft += r.left-nr.left-8; }
+ navCue();
+}
+function render(){
+ if (cur==='today') renderToday();
+ else if (cur==='meds') renderMeds();
+ else if (cur==='refills') renderRefills();
+ else if (cur==='print') renderPrint();
+ else if (cur==='help') renderHelp();
+ badge();
+}
+function navCue(){ var n=$('#cgNav'), c=$('#cgNavCue'); if(!n||!c) return; c.hidden = !(n.scrollWidth > n.clientWidth+2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 30); }
+function badge(){ var n = watchCount(D(), todayISO()), b=$('#cgRefBadge'); b.hidden = !n; b.textContent = n||''; b.setAttribute('aria-label', n ? n+(n===1?' medication':' medications')+' in the refill window' : ''); }
+
+/* ======================= today ======================= */
+var handoffOpen = false;
+function trayMarkSvg(size){
+ var s = size || 24;
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="0" width="34" height="34" fill="#0F5A5E"/><rect x="4" y="4" width="12" height="12" fill="#FCFDFC"/><rect x="18" y="4" width="12" height="12" fill="#FCFDFC"/><rect x="4" y="18" width="12" height="12" fill="none" stroke="#FCFDFC" stroke-width="1.6"/><rect x="18" y="18" width="12" height="12" fill="none" stroke="#FCFDFC" stroke-width="1.6"/><path d="M6.8 10.1 L9.3 12.5 L13.4 7.6" fill="none" stroke="#14553D" stroke-width="2" stroke-linecap="square"/><path d="M20.8 10.1 L23.3 12.5 L27.4 7.6" fill="none" stroke="#14553D" stroke-width="2" stroke-linecap="square"/><path d="M23.5 21 L23.5 24 L26.5 24" fill="none" stroke="#FCFDFC" stroke-width="1.6" stroke-linecap="square"/></svg>';
+}
+function trustIconSvg(){
+ return '<svg class="cg-tp-ico" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 2.5 L31 7.2 V17.4 C31 25.2 25.4 30.8 18 33.5 C10.6 30.8 5 25.2 5 17.4 V7.2 Z" fill="#E6F2F1" stroke="#0B3F42" stroke-width="1.8"/><rect x="13" y="16.5" width="10" height="8.5" fill="#0F5A5E"/><path d="M15 16.5 V13.6 C15 11.9 16.3 10.6 18 10.6 C19.7 10.6 21 11.9 21 13.6 V16.5" stroke="#0B3F42" stroke-width="2" fill="none"/><rect x="17" y="19.2" width="2" height="3.2" fill="#FCFDFC"/></svg>';
+}
+function alertIconSvg(){
+ return '<svg class="al-ico" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="4" y="5" width="14" height="15" fill="#FCFDFC" stroke="#734200" stroke-width="1.7"/><rect x="6.5" y="2" width="9" height="3.5" fill="#734200"/><path d="M11 8.5 V13 L14 14.5" stroke="#734200" stroke-width="1.8" stroke-linecap="square"/></svg>';
+}
+function emptyTraySvg(){
+ return '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="52" height="52" fill="#EDF4F3" stroke="#0B3F42" stroke-width="1.8"/><rect x="2" y="2" width="52" height="11" fill="#0B3F42"/><rect x="8" y="18" width="18" height="14" fill="#FCFDFC" stroke="#0F5A5E" stroke-width="1.5"/><rect x="30" y="18" width="18" height="14" fill="#FCFDFC" stroke="#0F5A5E" stroke-width="1.5"/><rect x="8" y="36" width="18" height="13" fill="#FCFDFC" stroke="#9CC2C2" stroke-width="1.4"/><rect x="30" y="36" width="18" height="13" fill="#FCFDFC" stroke="#9CC2C2" stroke-width="1.4"/><path d="M13 25 L16 28 L22 22" stroke="#14553D" stroke-width="2" fill="none"/><path d="M39 22 V25.5 H42.5" stroke="#0F5A5E" stroke-width="1.8" fill="none"/></svg>';
+}
+function wellIconSvg(kind){
+ if (kind==='done') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 L5.4 10.6 L11.8 3.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg>';
+ if (kind==='next') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 4.2 V7.2 L9.3 8.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+ if (kind==='ng') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7 H11" stroke="currentColor" stroke-width="2.2"/></svg>';
+ if (kind==='empty') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7 H10" stroke="currentColor" stroke-width="1.6"/></svg>';
+ return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+}
+function sampleRow(){
+ var lab = sampleLabel();
+ return '<div class="samplebar"><div class="sb-grid"><div id="fa38HomeBar"><button type="button" class="btn" id="fa38SampleBtn" data-act="sample">'+esc(lab)+'</button><button type="button" class="btn" id="fa38ImportBtn" data-act="import">Import list</button></div>'+
+  '<div class="sb-copy"><p class="fa42-contract" id="fa42Contract">'+esc(CONTRACT(lab))+'</p>'+
+  (isSample() ? '<p class="clocknote">Sample clock: Fri, Jun 12, 2026 · 12:15 PM. Your own data uses your device’s live clock.</p>' : '')+'</div></div></div>';
+}
+function trustPlaque(){
+ return '<div class="cg-trust a-trust" id="cgTrustPlaque"><div class="cg-tp-top">'+trustIconSvg()+'<div>'+
+  '<p class="cg-tp-h">Private on this device — no account, no cloud</p>'+
+  '<p class="cg-tp-p">Entries stay in this browser on your phone or computer. Save a backup file any time.</p>'+
+  '</div></div><div class="cg-tp-foot">Organizes and calculates only — not medical or pharmacy advice. Ask your pharmacist or clinician about any dose question.'+
+  '<div class="cg-tp-acts"><button type="button" class="btn link" id="cgHomeHelpLink" data-go="help">Open Help, privacy &amp; what this tool does not do ›</button><button type="button" class="btn link" data-act="backup">Save backup</button></div></div></div>';
+}
+function pillTrayCard(d, today, slots, given, notg, open, nextSlot){
+ var blocks = [
+  {win:'AM', a:0, b:12, grp:'Morning'},
+  {win:'Noon', a:12, b:17, grp:'Midday'},
+  {win:'PM', a:17, b:21, grp:'Evening'},
+  {win:'Night', a:21, b:24, grp:'Evening'}
+ ];
+ var allDone = slots.length > 0 && open === 0;
+ var pips = slots.length ? '<div class="cg-pips" aria-hidden="true">'+slots.map(function(s){
+  var c = s.log ? (s.log.s==='given'?'g':'ng') : (nextSlot && s.key===nextSlot.key ? 'nx' : '');
+  return '<span class="cg-pip'+(c?' '+c:'')+'"></span>';
+ }).join('')+'</div>' : '';
+ var wells = '<div class="cg-wells" role="group" aria-label="Today’s four medication windows">'+blocks.map(function(b){
+  var inb = slots.filter(function(s){ var hr=+s.t.slice(0,2); return hr>=b.a && hr<b.b; });
+  var gN = inb.filter(function(s){ return s.log && s.log.s==='given'; }).length;
+  var ngN = inb.filter(function(s){ return s.log && s.log.s==='not_given'; }).length;
+  var hasNext = !!(nextSlot && inb.some(function(s){ return s.key===nextSlot.key; }));
+  var kind = !inb.length ? 'empty' : (gN===inb.length ? 'done' : (hasNext ? 'next' : (ngN && gN+ngN===inb.length ? 'ng' : 'open')));
+  var cls = 'cg-well is-'+kind;
+  var stat = !inb.length ? 'No doses' : (gN===inb.length ? gN+'/'+inb.length+' given' : (ngN ? gN+'/'+inb.length+' · '+ngN+' not given' : gN+'/'+inb.length+' due'));
+  var ts = inb.map(function(s){ return s.t; });
+  var tm = !ts.length ? 'Nothing scheduled' : (ts.length===1 ? fmtTime(ts[0]) : fmtTime(ts[0])+'–'+fmtTime(ts[ts.length-1]));
+  var jumpSlot = inb.length ? inb[0].key : '';
+  return '<button type="button" class="'+cls+'" data-win="'+b.win+'"'+(jumpSlot?' data-jumpslot="'+esc(jumpSlot)+'"':' disabled')+' aria-label="'+b.win+': '+stat+', '+tm+'">'+
+   '<span class="wl-lid"><span>'+b.win+'</span>'+wellIconSvg(kind)+'</span>'+
+   '<span class="wl-in"><span class="wl-st">'+esc(stat)+'</span><span class="wl-tm">'+esc(tm)+'</span></span></button>';
+ }).join('')+'</div>';
+ var nextBar = nextSlot
+  ? '<div class="cg-nextstrip" id="cgTrayNext"><div class="ns-txt"><span class="ns-lab">Next to log</span><b class="tn">'+fmtTime(nextSlot.t)+'</b> · '+esc(nextSlot.med.name)+' <span class="muted">('+esc(amountText(nextSlot.med))+')</span></div><button type="button" class="ns-jump" data-jumpslot="'+esc(nextSlot.key)+'">Jump to dose ↓</button></div>'
+  : (slots.length ? '<div class="cg-nextstrip done" id="cgTrayNext"><div class="ns-txt"><span class="ns-lab">Today logged</span>All scheduled doses for today have a log entry.</div></div>' : '');
+ return '<div class="hero cg-tray a-hero" id="cgTrayCard">'+
+  '<div class="cg-tray-hd"><div class="cg-tray-id"><span class="cg-tray-emblem">'+trayMarkSvg(24)+'</span><div><p class="cg-tray-who">'+esc(d.profile.recipient||'Daily medication tray')+'</p><p class="cg-tray-date">'+esc(fmtLong(today))+'</p></div></div>'+
+  '<div class="cg-tray-badges">'+(isSample()?'<span class="cg-tray-sample">Sample household</span>':'')+
+  '<span class="cg-tray-pill'+(allDone?' done':'')+'">'+(allDone?'All '+slots.length+' logged':(given+notg)+' / '+slots.length+' logged')+'</span></div></div>'+
+  '<div class="cg-tray-body"><div class="cg-tray-top"><p class="big">'+given+' of '+slots.length+' doses given</p><p class="sub">'+(notg?notg+' marked not given · ':'')+open+' still to log'+(slots.length?'':' (nothing scheduled today)')+'</p></div>'+
+  pips + wells + nextBar + caregiverBar(d)+
+  (isSample()?'<p class="practice">Practice freely: taps on the sample work (try 12:30 PM Famotidine below) and are not saved.</p>':'')+
+  '</div></div>';
+}
+function shiftHandoffCard(d, today, slots, watch, nextSlot){
+ var logged = slots.filter(function(s){ return s.log; });
+ var lastSlot = logged.length ? logged[logged.length-1] : null;
+ var lastTxt = lastSlot ? fmtTime(lastSlot.t)+' '+lastSlot.med.name+' ('+(lastSlot.log.s==='given'?'given by ':'not given · ')+lastSlot.log.by+' · '+lastSlot.log.at+')' : 'Nothing logged yet today';
+ var nextTxt = nextSlot ? fmtTime(nextSlot.t)+' '+nextSlot.med.name+' ('+amountText(nextSlot.med)+')' : (slots.length ? 'All scheduled doses logged' : 'Nothing scheduled today');
+ var watchTxt = watch.length ? watch.map(function(r){ return r.med.name+' ('+(r.empty?'0 left':plural(r.days,'day'))+')'; }).join(' · ') : 'No bottles inside your '+d.lead+'-day window';
+ var prToday = d.prn.filter(function(p){ return p.date===today; }).map(function(p){ var m=findMed(d,p.med); return (m?m.name:'(removed)')+' at '+p.at+' ('+p.by+')'; });
+ return '<div class="cg-handoff" id="cgHandoffCard"><div class="cg-ho-hd"><h3>Shift handoff</h3><span class="cg-ho-tag">For the next caregiver</span></div>'+
+  '<dl class="cg-ho-dl"><dt>Last logged</dt><dd>'+esc(lastTxt)+'</dd><dt>Next due</dt><dd>'+esc(nextTxt)+'</dd><dt>Refill watch</dt><dd>'+esc(watchTxt)+'</dd>'+
+  (prToday.length?'<dt>As needed</dt><dd>'+esc(prToday.join('; '))+'</dd>':'')+'</dl>'+
+  '<div class="row"><button type="button" class="btn" data-act="copylog">Copy today’s log summary</button><button type="button" class="btn sm" id="cgHandoffPreviewToggle" data-act="togglehandoff" aria-expanded="'+handoffOpen+'">'+(handoffOpen?'Hide text':'Preview text')+'</button></div>'+
+  (handoffOpen?'<pre class="cg-ho-pre" id="cgHandoffPreview">'+esc(logSummary(d))+'</pre>':'')+
+  '<p class="small muted" style="margin:8px 0 0">A plain-text handoff to paste into a text to a sibling or aide. Nothing syncs; this file stays on this device.</p></div>';
+}
+function caregiverBar(d){
+ var h = '<div class="gvbar" role="group" aria-label="Logging as"><span class="lab">Logging as (tap your name first):</span>';
+ d.caregivers.forEach(function(n){ var on = n===d.active; h += '<button type="button" data-who="'+esc(n)+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(n)+'</button>'; });
+ h += '<button type="button" data-act="addname">+ Name</button></div>';
+ return h;
+}
+function groupOf(t){ var h=+t.slice(0,2); return h<12?'Morning':h<17?'Midday':'Evening'; }
+function doseCard(s, d, isNext, nowHm){
+ var m = s.med, lg = s.log, cls = 'dose', h = '';
+ if (lg && lg.s==='given'){
+  return '<div class="dose given compact" data-slot="'+esc(s.key)+'"><div class="dh"><span class="tm">'+fmtTime(s.t)+'</span><span class="stamp">GIVEN ✓ — '+esc(lg.by||'someone')+' · '+esc(lg.at)+'</span></div>'+
+   '<div class="dh"><span class="nm">'+esc(m.name)+' <span class="amt">· '+esc(amountText(m))+'</span></span><button type="button" class="btn link sm" data-undo="'+esc(s.key)+'">Edit / Undo</button></div></div>';
+ }
+ if (lg && lg.s==='not_given') cls += ' notgiven'; else if (isNext) cls += ' next';
+ h += '<div class="'+cls+'" data-slot="'+esc(s.key)+'"><div class="dh"><span class="tm">'+fmtTime(s.t)+'</span>';
+ if (!lg) h += (s.t < nowHm ? '<span class="st late">Not yet logged</span>' : (isNext ? '<span class="st">Next to log</span>' : '<span class="st">Later today</span>'));
+ h += '</div><div class="nm">'+esc(m.name)+'</div><div class="amt">'+esc(amountText(m))+'</div>';
+ if (m.note) h += '<p class="note">Label note (entered by you): '+esc(m.note)+'</p>';
+ if (lg && lg.s==='not_given'){
+  h += '<span class="stamp">NOT GIVEN — recorded by '+esc(lg.by||'someone')+' · '+esc(lg.at)+'</span>';
+  if (lg.note) h += '<p class="note">Note: '+esc(lg.note)+'</p>';
+  h += '<p class="route">'+esc(ROUTE_LINE)+'</p><div><button type="button" class="btn link" data-undo="'+esc(s.key)+'">Edit / Undo</button></div>';
+ } else {
+  if (s.t < nowHm) h += '<p class="route">Not yet logged (scheduled '+fmtTime(s.t)+'). '+esc(ROUTE_LINE)+'</p>';
+  h += '<div class="acts"><button type="button" class="btn'+(isNext?' pri':'')+'" data-give="'+esc(s.key)+'">Mark given'+(d.active?' (as '+esc(d.active)+')':'')+'</button><button type="button" class="btn" data-notgiven="'+esc(s.key)+'">Not given</button></div>';
+ }
+ return h+'</div>';
+}
+function renderToday(){
+ var d = D(), today = todayISO(), nowHm = nowHM(), slots = slotsFor(d, today);
+ var given = slots.filter(function(s){ return s.log && s.log.s==='given'; }).length;
+ var notg = slots.filter(function(s){ return s.log && s.log.s==='not_given'; }).length;
+ var open = slots.length - given - notg;
+ var rows = refillRows(d, today), watch = rows.filter(function(r){ return r.watch; }).sort(function(a,b){ return a.days-b.days; });
+ var h = sampleRow() + '<div class="tgrid'+(d.meds.length?'':' is-empty')+'">';
+ if (watch.length){
+  h += '<div class="alert a-alert" role="status">'+alertIconSvg()+'<div class="al-body"><div class="al-top"><span><b>REFILL WATCH</b> · '+watch.length+(watch.length===1?' medication':' medications')+' within your '+d.lead+'-day window</span></div>'+
+   '<p class="al-list">'+watch.map(function(r){ return esc(r.med.name)+' ('+(r.empty?'no doses left on your count':plural(r.days,'day')+(r.partial?' · runs out during '+esc(fmtShort(r.out)):' · last dose '+esc(fmtShort(r.last))))+')'; }).join(' · ')+'</p>'+
+   '<div class="al-link"><button type="button" class="btn link" data-go="refills">Open Refills ›</button></div></div></div>';
+ }
+ if (!d.meds.length){
+  h += '<div class="empty a-hero" id="cgEmptyWelcome"><div class="cg-em-top">'+emptyTraySvg()+'<div><h2 style="margin:0 0 4px">Start with one bottle at a time</h2><p class="small" style="margin:0">Type each medication once from the pharmacy label. This log builds today’s schedule, records who gave each dose, and calculates refill run-out dates on this device.</p></div></div>'+
+   '<div class="cg-em-steps"><div class="cg-em-st"><b>1. Copy one bottle</b><span>Name, dose, label times, and count (~30 sec)</span></div>'+
+   '<div class="cg-em-st"><b>2. Add caregiver names</b><span>Tap your name so each entry shows who gave it</span></div>'+
+   '<div class="cg-em-st"><b>3. Print for the fridge</b><span>1-page weekly chart and doctor-visit list</span></div></div>'+
+   '<button type="button" class="btn pri" data-act="addmed">+ Add medication</button><p class="small muted" style="margin:10px 0 0">Have a spreadsheet CSV, MyChart .xml, or text list? Use Import list above.</p></div>';
+  h += trustPlaque();
+ } else {
+  var nextSlot = null; for (var i=0;i<slots.length;i++){ if (!slots[i].log){ nextSlot = slots[i]; break; } }
+  h += pillTrayCard(d, today, slots, given, notg, open, nextSlot);
+  h += trustPlaque();
+  var g = ''; h += '<div class="a-sched">';
+  if (!slots.length) h += '<div class="panel"><p style="margin:0">Nothing is scheduled for today. As-needed medications are below.</p></div>';
+  slots.forEach(function(s){
+   var gg = groupOf(s.t);
+   if (gg!==g){ g = gg; var inG = slots.filter(function(x){ return groupOf(x.t)===gg; }); var ts = inG.map(function(x){ return x.t; }); h += '<p class="grp" data-grp="'+gg+'"><span>'+gg+'</span><span class="tn">'+fmtTime(ts[0])+(ts[ts.length-1]!==ts[0]?' – '+fmtTime(ts[ts.length-1]):'')+'</span></p>'; }
+   h += doseCard(s, d, !!(nextSlot && s.key===nextSlot.key), nowHm);
+  });
+  h += '</div><div class="a-side">';
+  h += shiftHandoffCard(d, today, slots, watch, nextSlot);
+  var prns = d.meds.filter(function(m){ return isPrn(m) && !m.paused; });
+  if (prns.length){
+   h += '<div class="prn"><h3>As needed · '+prns.length+(prns.length===1?' item':' items')+'</h3><p class="small muted" style="margin:0">Log each one when it is given. Check your bottle label or pharmacist for timing limits.</p>';
+   prns.forEach(function(m){ var last = d.prn.filter(function(p){ return p.med===m.id; }).sort(function(a,b){ return (a.date+a.at)<(b.date+b.at)?1:-1; })[0];
+    h += '<div class="pi"><div><b>'+esc(m.name)+'</b> · '+esc(amountText(m))+'<br><span class="small muted">'+(last?'Last logged: '+esc(fmtShort(last.date))+', '+esc(last.at)+' by '+esc(last.by):'Not logged yet')+'</span></div><button type="button" class="btn sm" data-prn="'+esc(m.id)+'">Log dose</button></div>'; });
+   h += '</div>';
+  }
+  h += historyBlock(d, today);
+  h += '</div>';
+ }
+ h += '</div>';
+ h += '<div class="footstrip"><p class="scope">'+esc(SCOPE_LINE)+'</p></div>';
+ $('#v-today').innerHTML = h;
+}
+function historyBlock(d, today){
+ var days = []; for (var i=1;i<=7;i++){ var dd = addDays(today,-i); var L = d.logs[dd]; var p = d.prn.filter(function(x){ return x.date===dd; }); if ((L && Object.keys(L).length) || p.length) days.push(dd); }
+ if (!days.length) return '';
+ var byId = {}; d.meds.forEach(function(m){ byId[m.id]=m; });
+ var h = '<details class="hist"><summary>Earlier this week ('+days.length+(days.length===1?' day':' days')+' logged)</summary>';
+ days.forEach(function(dd){
+  var L = d.logs[dd]||{}, items = [];
+  Object.keys(L).forEach(function(k){ var p=k.split('|'), m=byId[p[0]]; items.push({t:p[1], txt: fmtTime(p[1])+' '+(m?m.name:'(removed medication)')+' — '+(L[k].s==='given'?'given by '+L[k].by+' at '+L[k].at:'not given · '+L[k].by+(L[k].note?' · '+L[k].note:''))}); });
+  d.prn.filter(function(x){ return x.date===dd; }).forEach(function(x){ var m=byId[x.med]; items.push({t:'99', txt:'As needed: '+(m?m.name:'(removed)')+' — '+x.at+' by '+x.by}); });
+  items.sort(function(a,b){ return a.t<b.t?-1:1; });
+  h += '<p class="hd">'+esc(fmtShort(dd))+'</p>'+items.map(function(x){ return '<div class="hl">'+esc(x.txt)+'</div>'; }).join('');
+ });
+ return h+'</details>';
+}
+function logSummary(d){
+ var today = todayISO(), slots = slotsFor(d, today);
+ var g = slots.filter(function(s){ return s.log && s.log.s==='given'; }).map(function(s){ return fmtTime(s.t)+' '+s.med.name+' ('+s.log.by+' '+s.log.at+')'; });
+ var ng = slots.filter(function(s){ return s.log && s.log.s==='not_given'; }).map(function(s){ return fmtTime(s.t)+' '+s.med.name+' ('+s.log.by+')'; });
+ var open = slots.filter(function(s){ return !s.log; }).map(function(s){ return fmtTime(s.t)+' '+s.med.name; });
+ var pr = d.prn.filter(function(p){ return p.date===today; }).map(function(p){ var m=d.meds.filter(function(x){ return x.id===p.med; })[0]; return (m?m.name:'')+' '+p.at+' ('+p.by+')'; });
+ return (d.profile.recipient||'Medication log')+' · '+fmtLong(today)+'\nGiven: '+(g.join('; ')||'none yet')+(ng.length?'\nNot given: '+ng.join('; '):'')+'\nStill to log: '+(open.join('; ')||'none')+(pr.length?'\nAs needed today: '+pr.join('; '):'')+'\n(Copied from the caregiver log on our home device. Questions about any dose: call the pharmacist.)';
+}
+/* ======================= meds ======================= */
+var filt = {q:'', chip:'all'};
+function medKind(m){ if (m.paused) return 'paused'; if (isPrn(m)) return 'prn'; if (m.freq==='daily') return 'daily'; return 'custom'; }
+function medMatches(m, q){ if (!q) return true; var hay = [m.name, m.note, m.prescriber, m.rx, scheduleText(m), m.times.join(' '), m.times.map(fmtTime).join(' ')].join(' ').toLowerCase(); return q.toLowerCase().split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; }); }
+function renderMeds(){
+ var d = D(), today = todayISO(), nowHm = nowHM();
+ var chips = [['all','All'],['daily','Daily'],['custom','Weekly / custom'],['prn','As needed'],['paused','Paused']];
+ var cnt = {all:d.meds.length,daily:0,custom:0,prn:0,paused:0}; d.meds.forEach(function(m){ cnt[medKind(m)]++; });
+ var list = d.meds.filter(function(m){ return (filt.chip==='all' || medKind(m)===filt.chip) && medMatches(m, filt.q); });
+ var rows = {}; refillRows(d, today).forEach(function(r){ rows[r.med.id]=r; });
+ var h = '<div class="med-hd"><div><p class="kick">Medication cabinet</p><h2 style="margin:0">'+esc(d.profile.recipient||'Your medications')+'</h2></div><button type="button" class="btn pri" data-act="addmed">+ Add medication</button></div>';
+ h += '<p class="scopebox">Enter exact instructions from the pharmacy bottle or the prescriber. This tool organizes what you enter and does not check doses. Stored only on this device: no account, no cloud.</p>';
+ h += '<div class="searchrow"><label class="sr" for="cgMedSearch">Search medications</label><input type="search" id="cgMedSearch" placeholder="Search medications" value="'+esc(filt.q)+'" autocomplete="off"></div>';
+ h += '<p class="hint">Try a medication name, a time like 8:00, a prescriber, or a word from a label note</p>';
+ h += '<div class="chips" role="group" aria-label="Filter">'+chips.map(function(c){ return '<button type="button" data-chip="'+c[0]+'" aria-pressed="'+(filt.chip===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>'; }).join('')+'</div>';
+ h += '<p class="count" role="status">Showing '+list.length+' of '+d.meds.length+'</p>';
+ if (!d.meds.length) h += '<div class="empty"><h3>No medications yet</h3><p class="small" style="margin:0">Tap + Add medication and copy the first bottle’s label. Each one takes about 30 seconds.</p></div>';
+ else if (!list.length) h += '<div class="empty"><p style="margin:0">Nothing matches. <button type="button" class="btn link" data-act="clearfilt" style="display:inline;padding:0;min-height:0">Show all</button></p></div>';
+ h += '<div class="medgrid">';
+ var todayLogs = d.logs[today]||{};
+ list.forEach(function(m){
+  var r = rows[m.id], nx = nextScheduled(m, today, nowHm, todayLogs);
+  var out = r.prn ? 'As needed' : r.paused ? 'Paused' : r.none ? 'No schedule' : r.unset ? 'Set count' : r.toEnd ? 'Lasts to end date' : r.beyond ? '2+ years' : r.empty ? 'None left' : (r.partial ? fmtShort(r.last)+' ('+fmtTime(r.lastTime)+')' : fmtShort(r.last));
+  var tag = m.paused ? '<span class="pill">Paused</span>' : isPrn(m) ? '<span class="pill">As needed</span>' : r.watch ? '<span class="pill warn">Refill watch</span>' : '';
+  h += '<article class="med'+(m.paused?' paused':r.watch?' is-watch':'')+'"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><p class="nm">'+esc(m.name)+'</p>'+tag+'</div>'+
+   '<p class="sc">'+esc(amountText(m))+' · '+esc(scheduleText(m))+'</p>'+(m.note?'<p class="note">Label note: '+esc(m.note)+'</p>':'')+
+   '<dl class="stat3"><div><dt>On hand</dt><dd>'+esc(isCountUnset(m)?'Not set':supplyText(m))+'</dd></div><div><dt>Next</dt><dd>'+(nx?(nx.iso===today?'Today ':esc(DOW[dowOf(nx.iso)])+' ')+fmtTime(nx.t):'—')+'</dd></div><div><dt>Covered to</dt><dd>'+esc(out)+'</dd></div></dl>'+
+   '<div class="row"><button type="button" class="btn sm" data-edit="'+esc(m.id)+'">Edit</button><button type="button" class="btn sm" data-pause="'+esc(m.id)+'">'+(m.paused?'Resume':'Pause')+'</button></div></article>';
+ });
+ h += '</div>';
+ var p = d.profile;
+ h += '<details class="hh"'+(d.meds.length?'':' open')+'><summary>Household &amp; clinician details</summary><dl>'+
+  '<dt>Care recipient</dt><dd>'+esc(p.recipient||'—')+'</dd><dt>Caregivers</dt><dd>'+esc(d.caregivers.join(', ')||'—')+'</dd>'+
+  '<dt>Allergies note</dt><dd>'+esc(p.allergies||'—')+'</dd><dt>Pharmacy</dt><dd>'+esc([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · ')||'—')+'</dd>'+
+  '<dt>Primary clinician</dt><dd>'+esc([p.clinician,p.clinicianPhone].filter(Boolean).join(' · ')||'—')+'</dd></dl>'+
+  '<p class="small muted">Printed on the fridge sheet and the doctor-visit list.</p><button type="button" class="btn" data-act="editprofile" style="margin:0 0 12px">Edit details</button></details>';
+ h += '<p class="scope">'+esc(SCOPE_LINE)+'</p>';
+ $('#v-meds').innerHTML = h;
+}
+
+/* ======================= refills ======================= */
+function runwayHTML(r, lead){
+ if (r.unset || r.empty || r.toEnd || r.beyond || r.prn || r.paused || r.none) return '';
+ var pct = Math.max(4, Math.min(100, Math.round((r.days/30)*100)));
+ var tick = Math.max(6, Math.min(94, Math.round((lead/30)*100)));
+ var lbl = Math.max(18, Math.min(82, tick));
+ return '<div class="cg-runway" aria-hidden="true"><div class="cg-rw-track"><div class="cg-rw-fill" style="width:'+pct+'%"></div><span class="cg-rw-tick" style="left:'+tick+'%"></span></div>'+
+  '<div class="cg-rw-cap"><span>0d</span><span class="cg-rw-mid" style="left:'+lbl+'%">'+lead+'d window</span><span>30d+</span></div></div>';
+}
+function callSlipText(d, watch){
+ var p = d.profile, today = todayISO();
+ var lines = ['Refill check list · '+(p.recipient||'Medication log')+' · '+fmtDate(today)];
+ if (p.pharmacy) lines.push('Pharmacy: '+[p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · '));
+ lines.push('Bottles inside '+d.lead+'-day window:');
+ watch.forEach(function(r){
+  var m = r.med;
+  lines.push('- '+m.name+(m.rx?' (Rx '+m.rx+')':'')+': '+supplyText(m)+' on hand · '+(r.empty?'no doses left on count':plural(r.days,'day')+' left · last dose '+fmtShort(r.last)));
+ });
+ lines.push('Plain arithmetic from bottle counts entered locally. Confirm refill dates directly with your pharmacy.');
+ return lines.join('\n');
+}
+function renderRefills(){
+ var d = D(), today = todayISO(), rows = refillRows(d, today);
+ var sched = rows.filter(function(r){ return !r.prn && !r.paused && !r.none; }).sort(function(a,b){
+  var pa = a.watch ? 0 : a.unset ? 1 : (a.toEnd||a.beyond) ? 3 : 2;
+  var pb = b.watch ? 0 : b.unset ? 1 : (b.toEnd||b.beyond) ? 3 : 2;
+  if (pa !== pb) return pa - pb;
+  if (pa === 0 || pa === 2){ var dd = a.days - b.days; if (dd) return dd; }
+  return a.med.name < b.med.name ? -1 : 1;
+ });
+ var watch = sched.filter(function(r){ return r.watch; });
+ var other = rows.filter(function(r){ return r.prn || r.paused || r.none; });
+ var h = '<div class="rf-top"><p class="kick">Refill run-out dates</p><h2>When each bottle runs out</h2>';
+ h += '<div class="lead" role="group" aria-label="Refill window"><span class="lab">Highlight refills within:</span>'+[3,5,7,10,14].map(function(n){ return '<button type="button" data-lead="'+n+'" aria-pressed="'+(d.lead===n)+'">'+n+'d</button>'; }).join('')+'</div>';
+ h += '<p class="small muted" style="margin:0">Projected purely from the count you entered and the schedule, one day at a time. Counts go down only when a dose is marked given. Verify refill timing with your pharmacy.</p></div>';
+ if (watch.length){
+  var p = d.profile;
+  h += '<details class="cg-slip" id="cgCallSlipCard"><summary>Pharmacy refill call-slip · '+watch.length+(watch.length===1?' bottle':' bottles')+' inside your '+d.lead+'-day window</summary>'+
+   '<div class="cg-slip-body" id="cgCallSlipBody"><div class="cg-slip-box">'+
+   '<div><b>Recipient:</b> '+esc(p.recipient||'Not entered')+(p.pharmacy?' · <b>Pharmacy:</b> '+esc([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · ')):'')+'</div>'+
+   '<ul>'+watch.map(function(r){ return '<li><b>'+esc(r.med.name)+'</b>'+(r.med.rx?' (Rx '+esc(r.med.rx)+')':'')+' — '+esc(supplyText(r.med))+' left · '+(r.empty?'no doses left on count':esc(plural(r.days,'day'))+' left · last dose '+esc(fmtShort(r.last)))+'</li>'; }).join('')+'</ul></div>'+
+   '<div class="row"><button type="button" class="btn sm" data-act="copycallslip">Copy pharmacy call-slip</button><span class="small muted">Confirm refill dates directly with your pharmacy.</span></div></div></details>';
+ }
+ if (!d.meds.length) h += '<div class="empty"><p style="margin:0">Add a medication with its current count to see its run-out date here.</p></div>';
+ if (sched.length) h += '<div class="rfgrid">';
+ sched.forEach(function(r){
+  var m = r.med, cls = 'rf'+(r.low?' low':r.watch?' watch':'');
+  h += '<article class="'+cls+'">'+(r.low?'<span class="flag">Low supply</span>':r.watch?'<span class="flag">Refill watch</span>':'')+'<div class="nm">'+esc(m.name)+'</div>';
+  if (r.unset) h += '<p class="big">Count not set</p><p class="meta">Count not set — <button type="button" class="btn link sm" data-setcount="'+esc(m.id)+'" style="display:inline;padding:0;min-height:0">tap Set count</button> to project a run-out date.</p>';
+  else if (r.empty) h += '<p class="big">No doses left on your count</p><p class="meta">'+esc(supplyText(m))+' on hand · next scheduled dose needs '+esc(amountText(m))+'</p>';
+  else if (r.toEnd) h += '<p class="big">Covers to the end date</p><p class="meta">'+esc(supplyText(m))+' left · last scheduled dose '+esc(fmtLong(r.last||m.end))+' · end date '+esc(fmtDate(r.end))+'</p>';
+  else if (r.beyond) h += '<p class="big">More than 2 years on hand</p><p class="meta">'+esc(supplyText(m))+' left</p>';
+  else if (r.partial) {
+   var missTxt = r.uncoveredTimes && r.uncoveredTimes.length > 1
+    ? r.uncoveredTimes.map(fmtTime).join(' and ') + ' doses are not covered'
+    : 'the ' + fmtTime(r.outTime) + ' dose is not covered';
+   h += '<p class="big">'+plural(r.days,'day')+' left</p>'+runwayHTML(r, d.lead)+'<p class="meta"><b>Runs out during '+esc(fmtDateCompact(r.out, today))+'</b> — '+esc(missTxt)+'</p><p class="meta">'+esc(supplyText(m))+' left'+(m.freq!=='daily'?' · '+esc(scheduleText(m)):'')+'</p>';
+  }
+  else h += '<p class="big">'+plural(r.days,'day')+' left</p>'+runwayHTML(r, d.lead)+'<p class="meta"><b>Last dose covered: '+esc(fmtLong(r.last))+'</b> · first day not covered: '+esc(fmtShort(r.out))+'</p><p class="meta">'+esc(supplyText(m))+' left'+(m.freq!=='daily'?' · '+esc(scheduleText(m)):'')+'</p>';
+  if (d.profile.pharmacy) h += '<p class="meta">'+esc([d.profile.pharmacy,d.profile.pharmacyPhone].filter(Boolean).join(' · '))+'</p>';
+  h += '<div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>';
+ });
+ if (sched.length) h += '</div>';
+ if (other.length){
+  h += '<h3 style="margin-top:18px">No run-out date</h3><div class="rfgrid">';
+  other.forEach(function(r){ var m=r.med; h += '<article class="rf"><div class="nm">'+esc(m.name)+'</div><p class="meta">'+(r.unset?'Count not set — <button type="button" class="btn link sm" data-setcount="'+esc(m.id)+'" style="display:inline;padding:0;min-height:0">tap Set count</button>':esc(supplyText(m))+' on hand')+' · '+(r.prn?'as needed, so there is no daily run-out date to project':r.paused?'paused':'no scheduled times entered')+'</p><div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>'; });
+  h += '</div>';
+ }
+ if (d.refills && d.refills.length){
+  h += '<details class="hist"><summary>Refill log ('+d.refills.length+')</summary>'+d.refills.slice(-12).reverse().map(function(x){ var m=d.meds.filter(function(y){ return y.id===x.med; })[0]; return '<div class="hl">'+esc(fmtShort(x.date))+' · '+esc(m?m.name:'(removed)')+' · '+(x.set!=null?'count set to '+fmtNum(x.set):'+'+fmtNum(x.n))+'</div>'; }).join('')+'</details>';
+ }
+ h += '<p class="scope">'+esc(SCOPE_LINE)+'</p>';
+ $('#v-refills').innerHTML = h;
+}
+/* ======================= print studio ======================= */
+var pmode = 'fridge';
+function pv(s){ return s && String(s).trim() ? esc(s) : '<span class="blank">________________</span>'; }
+function weekOf(iso){ var w = dowOf(iso), mon = addDays(iso, -((w+6)%7)); var out=[]; for (var i=0;i<7;i++) out.push(addDays(mon,i)); return out; }
+function printIconSvg(kind){
+ if (kind==='fridge') return '<svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="2" y="2" width="30" height="30" fill="#FCFDFC" stroke="#0B3F42" stroke-width="1.6"/><rect x="2" y="2" width="30" height="7" fill="#0B3F42"/><path d="M10 9 V32 M18 9 V32 M25 9 V32 M2 16 H32 M2 24 H32" stroke="#9CC2C2" stroke-width="1.2"/><path d="M12.2 12.6 L13.7 14.1 L16.2 11.2" stroke="#14553D" stroke-width="1.6" fill="none"/></svg>';
+ return '<svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="4" y="5" width="26" height="27" fill="#FCFDFC" stroke="#0B3F42" stroke-width="1.6"/><rect x="11" y="2" width="12" height="5" fill="#0F5A5E"/><path d="M9 13 H25 M9 18 H25 M9 23 H20 M9 27 H23" stroke="#0F5A5E" stroke-width="1.6"/></svg>';
+}
+function fridgeSheet(d){
+ var today = todayISO(), wk = weekOf(today), p = d.profile;
+ var rows = [];
+ d.meds.forEach(function(m){ if (isPrn(m) || m.paused) return; if (!wk.some(function(x){ return scheduledOn(m,x); })) return; m.times.slice().sort().forEach(function(t){ rows.push({m:m,t:t}); }); });
+ rows.sort(function(a,b){ return a.t<b.t?-1:a.t>b.t?1:(a.m.name<b.m.name?-1:1); });
+ var dense = rows.length > 12;
+ var h = '<div class="pg'+(dense?' dense':'')+'" id="cgFridge"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(30)+'<div><p class="pk">Fridge medication schedule · week of '+esc(fmtShort(wk[0]))+' – '+esc(fmtShort(wk[6]))+', '+wk[6].slice(0,4)+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Weekly Fridge Chart</span></div>';
+ h += '<div class="idbar"><div><b>Allergies (entered):</b> '+pv(p.allergies)+'</div><div><b>Updated:</b> '+esc(fmtDate(today))+'</div><div><b>Pharmacy:</b> '+pv([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · '))+'</div><div><b>Clinician:</b> '+pv([p.clinician,p.clinicianPhone].filter(Boolean).join(' · '))+'</div></div>';
+ h += '<table><thead><tr><th style="width:.75in">Time</th><th>Medication &amp; amount</th><th>Label note (entered)</th>'+wk.map(function(x){ return '<th class="bx" style="text-align:center">'+DOW[dowOf(x)].slice(0,2)+'<br>'+(+x.slice(8))+'</th>'; }).join('')+'</tr></thead><tbody>';
+ if (!rows.length){ for (var i=0;i<11;i++) h += '<tr><td class="t">&nbsp;</td><td></td><td></td>'+wk.map(function(){ return '<td class="bx"></td>'; }).join('')+'</tr>'; }
+ rows.forEach(function(r){ h += '<tr><td class="t">'+fmtTime(r.t)+'</td><td><span class="med-n">'+esc(r.m.name)+'</span><br>'+esc(amountText(r.m))+'</td><td>'+esc(r.m.note||'')+'</td>'+wk.map(function(x){ return scheduledOn(r.m,x) ? '<td class="bx"></td>' : '<td class="bx off">—</td>'; }).join('')+'</tr>'; });
+ h += '</tbody></table><p class="small" style="font-size:8pt;margin:4px 0 0">Write your initials in the box when a dose is given. Shaded boxes are days with no dose scheduled.</p>';
+ var prns = d.meds.filter(function(m){ return isPrn(m) && !m.paused; }), nonDaily = d.meds.filter(function(m){ return !isPrn(m) && !m.paused && m.freq!=='daily'; });
+ h += '<div class="band">As needed &amp; non-daily</div><div class="box">';
+ if (!prns.length && !nonDaily.length) h += '<span class="blank">None entered</span>';
+ nonDaily.forEach(function(m){ h += '<div><b>'+esc(m.name)+'</b> — '+esc(amountText(m))+' · '+esc(scheduleText(m))+'</div>'; });
+ prns.forEach(function(m){ h += '<div><b>'+esc(m.name)+'</b> — '+esc(amountText(m))+' · as needed per bottle label · write the time and your initials: ____________________</div>'; });
+ h += '</div>';
+ h += '<div class="foot">Personal schedule organizer entered by the caregiver, not medical advice. Questions about any dose? Call '+(p.pharmacy?esc(p.pharmacy)+(p.pharmacyPhone?' ('+esc(p.pharmacyPhone)+')':''):'the pharmacy')+(p.clinician?' or '+esc(p.clinician.split(',')[0])+(p.clinicianPhone?' ('+esc(p.clinicianPhone)+')':''):' or the prescribing clinician')+'. Emergencies: call your local emergency number.</div></div>';
+ return h;
+}
+function visitList(d){
+ var today = todayISO(), p = d.profile, act = d.meds.filter(function(m){ return !m.paused; }), paused = d.meds.filter(function(m){ return m.paused; });
+ var dense = act.length > 12;
+ var h = '<div class="pg'+(dense?' dense':'')+'" id="cgVisit"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(30)+'<div><p class="pk">Doctor / clinic visit medication list · printed '+esc(fmtDate(today))+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Clinic Visit List</span></div>';
+ h += '<div class="idbar"><div><b>Allergies (entered):</b> '+pv(p.allergies)+'</div><div><b>Pharmacy:</b> '+pv([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · '))+'</div><div><b>Primary clinician:</b> '+pv(p.clinician)+'</div><div><b>Clinician phone:</b> '+pv(p.clinicianPhone)+'</div></div>';
+ h += '<div class="band">Current medications as recorded by the caregiver</div><table><thead><tr><th>Medication &amp; strength</th><th>Amount &amp; schedule (entered)</th><th>Started</th><th>Prescriber</th><th>Bottle label note</th></tr></thead><tbody>';
+ if (!act.length){ for (var i=0;i<11;i++) h += '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'; }
+ act.forEach(function(m){ h += '<tr><td class="med-n">'+esc(m.name)+'</td><td>'+esc(amountText(m))+' · '+esc(scheduleText(m))+'</td><td>'+esc(fmtDate(m.start))+'</td><td>'+esc(m.prescriber||'')+'</td><td>'+esc(m.note||'')+'</td></tr>'; });
+ h += '</tbody></table>';
+ if (paused.length) h += '<p style="font-size:8.5pt;margin:5px 0 0"><b>Paused in this log:</b> '+paused.map(function(m){ return esc(m.name); }).join(', ')+'</p>';
+ h += '<div class="band">Questions for my pharmacist or clinician</div>'+'<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>';
+ h += '<div class="band">Changes made at this visit</div><div class="line"></div><div class="line"></div><div class="line"></div>';
+ h += '<div class="foot">Caregiver-recorded list for appointment reference. Confirm current prescriptions against the pharmacy bottles. Made from a local offline file; no cloud data.</div></div>';
+ return h;
+}
+function renderPrint(){
+ var d = D();
+ var h = '<p class="kick noprint">Printables</p><h2 class="noprint">Print from your own entries</h2>';
+ h += '<div class="pick noprint" role="group" aria-label="Choose a printable">'+
+  '<button type="button" data-pmode="fridge" aria-pressed="'+(pmode==='fridge')+'">'+printIconSvg('fridge')+'<div><b>Fridge medication schedule</b><span>1 page · this week’s times with initials boxes for whoever gives each dose</span></div></button>'+
+  '<button type="button" data-pmode="visit" aria-pressed="'+(pmode==='visit')+'">'+printIconSvg('visit')+'<div><b>Doctor-visit medication list</b><span>1 page · hand it to the nurse or pharmacist, with space for questions</span></div></button></div>';
+ h += '<div class="print-acts noprint"><button type="button" class="btn'+(pmode==='fridge'?' pri':'')+'" data-act="printsheet" data-sheet="fridge">Print fridge sheet</button><button type="button" class="btn'+(pmode==='visit'?' pri':'')+'" data-act="printsheet" data-sheet="visit">Print doctor-visit list</button></div>';
+ h += '<p class="small muted noprint" style="margin:0 0 12px">Choose Save as PDF in your print dialog. Each sheet prints to 1 Letter page; blank spots print as lines to write on.</p>';
+ h += '<div class="pv" id="cgPv"><div class="pv-in" id="cgPrintStage">'+(pmode==='fridge'?fridgeSheet(d):visitList(d))+'</div></div>';
+ h += '<p class="scope noprint">'+esc(SCOPE_LINE)+'</p>';
+ $('#v-print').innerHTML = h; fitPreview();
+}
+function fitPreview(){ var w = $('#cgPv'), i = $('#cgPrintStage'); if (!w||!i) return; var s = Math.min(1, w.clientWidth/816); if (s < 1){ i.style.margin = '0'; i.style.transform = 'scale('+s+')'; } else { i.style.margin = '0 auto'; i.style.transform = 'none'; } w.style.height = Math.ceil(i.offsetHeight*s)+'px'; }
+
+/* ======================= help ======================= */
+var hq = '';
+var FAQ = [
+ ['What does this tool do?','You enter each medication once, copied from the pharmacy bottle or the prescriber’s instructions. It lays out today’s schedule, lets whoever is giving a dose mark it given or not given with their name and the time, works out the date each bottle runs out from the count you entered, and prints a fridge sheet and a doctor-visit list.'],
+ ['What if a dose was missed, late, or given twice?','This tool records entries only and cannot advise what to do. Call your pharmacist or the prescribing clinician. For an emergency, call your local emergency number.'],
+ ['How is the refill date worked out?','Plain arithmetic: starting from the count you entered, the app steps forward one day at a time, subtracting the amount for each scheduled dose that has not been logged yet. The last day it can cover is the last dose date. Counts only go down when a dose is marked given, so recount the bottle now and then and tap Set count. Always confirm refill timing with your pharmacy.'],
+ ['Can two people use it on different phones?','No. It is one private file on one device, with no live sync and no push notifications. Families usually keep it on a shared tablet or laptop in the kitchen, print the fridge sheet for aides to initial, and use Copy today’s log summary to text an update.'],
+ ['Can I import from my pharmacy or MyChart?','Most pharmacies and MyChart do not offer a one-click CSV download of active medications. You can import a spreadsheet CSV (there is a blank template), a MyChart “Download my record” .xml health summary, or text you copy from a pharmacy web page. Every imported row is shown for you to confirm before anything is saved. Typing each bottle in Meds is often the fastest start.'],
+ ['What about the fridge sheet and MyChart XML file?','The fridge sheet builds from this week’s schedule. The MyChart XML reader pulls medication names and any dose text into the review table; times and bottle counts are not in that file, so you add them before saving.'],
+ ['Where is my data stored? How do I back it up?','Only in this browser on this device. Nothing is sent anywhere. Use Save backup to download a .json file, and Restore backup to load it on this or another device. Clearing your browser data deletes your entries, so keep a recent backup.'],
+ ['Why does the sample show June 12, 2026?','The sample runs on a fixed clock (Friday, Jun 12, 2026, 12:15 PM) so morning, midday and evening states look the same every time you open it. Your own data always uses the live clock on your device.'],
+ ['Does it remind me when a dose is due?','No. It does not send notifications. It shows what is next and what has been logged whenever you open it.']
+];
+function dndBlock(){
+ return '<div class="dnd" id="cgDoesNot"><h2>What this tool does not do</h2><ul>'+
+  '<li>It is not medical, pharmacy, or clinical advice. It does not diagnose, treat, cure, or prevent any condition, does not check drug interactions, and never recommends a dose or a schedule.</li>'+
+  '<li>It does not tell you what to do about a late, missed, or doubled dose. Call your pharmacist or the prescribing clinician, or your local emergency number.</li>'+
+  '<li>It does not send push notifications or sync live across separate phones. It is an offline file stored privately on your own device. Use the printed fridge sheet for shared tracking with aides and family.</li>'+
+  '<li>Refill dates are plain arithmetic from the count and schedule you enter. Always confirm refills directly with your pharmacy.</li></ul></div>';
+}
+function renderHelp(){
+ var h = dndBlock();
+ h += '<div class="panel"><p class="kick">Help</p><h2>Questions</h2><div class="searchrow"><label class="sr" for="cgHelpSearch">Search help</label><input type="search" id="cgHelpSearch" placeholder="Search help" value="'+esc(hq)+'" autocomplete="off"></div><p class="hint">Try missed dose, refill date, fridge sheet, MyChart XML, CSV, or backup</p>';
+ var q = hq.trim().toLowerCase(), shown = FAQ.filter(function(f){ return !q || (f[0]+' '+f[1]).toLowerCase().indexOf(q)>=0 || q.split(/\s+/).every(function(w){ return (f[0]+' '+f[1]).toLowerCase().indexOf(w)>=0; }); });
+ h += '<p class="count" role="status">Showing '+shown.length+' of '+FAQ.length+'</p>';
+ shown.forEach(function(f,i){ h += '<details class="faq"'+(q&&i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><div>'+esc(f[1])+'</div></details>'; });
+ h += '</div>';
+ h += '<div class="panel"><h3>Your data stays on this device</h3><p class="pledge">'+esc(PRIVACY_LINE)+' Caregivers have lost medication lists before when an app closed down. This file keeps working offline, and the backup is yours to keep.</p>'+
+  '<div class="row"><button type="button" class="btn" data-act="backup">Save backup (.json)</button><button type="button" class="btn" data-act="restore">Restore backup</button><button type="button" class="btn" data-act="exportcsv">Export medication list (.csv)</button><button type="button" class="btn danger" data-act="erase">Delete my data</button></div>'+
+  '<p class="small muted" style="margin:10px 0 0">Your entries are saved in this browser only'+(isSample()?'. You are looking at the sample now; your own entries are kept separately.':'.')+'</p></div>';
+ h += '<div class="panel"><h3>Setting up</h3><ol class="small" style="padding-left:20px;margin:0">'+
+  '<li>Gather the bottles. In Meds, tap + Add medication and copy one label at a time: name and strength, amount per dose, the times, and how many are in the bottle now.</li>'+
+  '<li>Add the caregiver names (the + Name button on Today) so each log entry shows who gave it.</li>'+
+  '<li>Add the pharmacy, clinician and allergies note under Household &amp; clinician details.</li>'+
+  '<li>Print the fridge sheet for the week, and the doctor-visit list before appointments.</li>'+
+  '<li>Already have a list? Import list on Today reads a spreadsheet CSV, a MyChart .xml summary, or pasted text. You confirm every row first. <button type="button" class="btn link" data-act="template" style="display:inline;padding:0;min-height:0">Download the blank CSV template</button>.</li></ol></div>';
+ h += '<div class="panel"><h3>About</h3><p class="small">Medication Schedule Log (Caregiver Medication-Schedule Tool), '+esc(SHOP_CONFIG.version)+'. '+esc(SCOPE_LINE)+'</p>'+
+  '<p class="small" id="cgAI">How this was made: this app was built with the help of AI tools for code, layout and draft wording. The sample household, names, phone numbers and medications are made up.</p>'+
+  '<p class="small muted" id="cgShopNote">'+(SHOP_CONFIG.shopName?'Made by '+esc(SHOP_CONFIG.shopName)+'.':'Shop name: placeholder until launch.')+' Support: '+(SHOP_CONFIG.supportEmail?esc(SHOP_CONFIG.supportEmail):'support email is set at launch (placeholder).')+'</p></div>';
+ $('#v-help').innerHTML = h;
+}
+/* ======================= layers (always inside #faa) ======================= */
+function layer(html, onMount){ var L = $('#cgLayer'); L.innerHTML = '<div class="ov" id="cgOv"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>'; var ov=$('#cgOv'); ov.addEventListener('pointerdown', function(e){ if (e.isTrusted && e.target===ov) closeLayer(); }); if (onMount) onMount(ov); var f = ov.querySelector('input:not([type=hidden]),select,textarea,button:not(.x)'); if (f) try{ f.focus({preventScroll:true}); }catch(e){} }
+function closeLayer(){ $('#cgLayer').innerHTML=''; }
+function ask(title, body, buttons){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title)+'</h2><div class="small">'+body+'</div><div class="row" style="margin-top:12px">'+buttons.map(function(b,i){ return '<button type="button" class="btn'+(i===0?' pri':'')+'" data-ask="'+i+'">'+esc(b[0])+'</button>'; }).join('')+'</div>', function(ov){ ov.addEventListener('click', function(e){ var t=e.target.closest('[data-ask],[data-x]'); if(!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; } var b=buttons[+t.getAttribute('data-ask')]; closeLayer(); if (b[1]) b[1](); }); }); }
+var toastT = null;
+function toast(msg, undo){ var t=$('#cgToast'); t.innerHTML = '<div class="t-in"><span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="cgUndo">Undo</button>':'')+'<button type="button" class="t-x" id="cgToastX" aria-label="Dismiss notice">×</button></div>'; t.hidden=false; clearTimeout(toastT); if (undo) $('#cgUndo').onclick = function(){ undo(); t.hidden=true; }; $('#cgToastX').onclick = function(){ t.hidden=true; }; toastT = setTimeout(function(){ t.hidden=true; }, undo?4500:3200); }
+
+/* ======================= sample boundary ======================= */
+/* Adding or editing your own medications while the sample is showing asks first. Sample practice taps (given, not given, refills) never need this. */
+function boundary(then){
+ if (!isSample()) { then && then(); return; }
+ if (hasUserData()){
+  ask('This is the sample schedule', '<p>Your own schedule is saved separately and was not changed. Go back to it to add or edit medications.</p>', [['Back to my data', function(){ st.mode='mine'; save(); render(); toast('Back to your own schedule.'); then && then(); }],['Keep looking',null]]);
+  return;
+ }
+ ask('Start your own schedule?', '<p>You are looking at a made-up sample household. Choose how to start. The sample itself never changes.</p>', [
+  ['Replace sample schedule (start empty)', function(){ st.user = emptyData(); st.mode='mine'; save(); render(); toast('Your own schedule is ready. The sample is one tap away on Today.'); then && then(); }],
+  ['Keep sample schedule as a starting point', function(){ var c = clone(SAMPLE); c.logs = {}; c.prn = []; c.refills = []; c.touched = true; st.user = c; st.mode='mine'; save(); render(); toast('Copied the sample medications into your schedule. Replace them with your own.'); then && then(); }],
+  ['Keep looking', null]]);
+}
+function toggleSample(){
+ var lab = sampleLabel();
+ if (lab==='Clear sample' || lab==='Back to my data'){ st.mode='mine'; save(); filt={q:'',chip:'all'}; render(); toast(lab==='Clear sample'?'Sample cleared. This is your own schedule.':'Back to your own schedule.'); }
+ else { st.mode='sample'; st.origin='reopen'; SBX = clone(SAMPLE); save(); filt={q:'',chip:'all'}; render(); toast('Showing the sample schedule. Your entries are kept separately.'); }
+}
+
+/* ======================= dose logging ======================= */
+function findMed(d, id){ return d.meds.filter(function(m){ return m.id===id; })[0]; }
+function markGiven(key){
+ var d = D(), today = todayISO(), m = findMed(d, key.split('|')[0]); if (!m) return;
+ var L = d.logs[today] = d.logs[today]||{}; if (L[key]) return;          /* already logged: the button is gone, never double-count */
+ if (!d.active) { pickName(function(){ markGiven(key); }); return; }
+ L[key] = {s:'given', by:d.active, at:nowStamp(), note:''};
+ var didDec = !isCountUnset(m);
+ if (didDec) m.supply = Math.max(0, Math.round((m.supply - m.units)*100)/100);
+ commit(); render(); toast('Logged: '+m.name+' given by '+d.active+' at '+L[key].at+'.', function(){ delete L[key]; if (didDec) m.supply = Math.round((m.supply + m.units)*100)/100; commit(); render(); });
+}
+function markNotGiven(key){
+ var d = D(), m = findMed(d, key.split('|')[0]); if (!m) return;
+ if (!d.active) { pickName(function(){ markNotGiven(key); }); return; }
+ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Record not given</h2><p class="small"><b>'+esc(m.name)+'</b> · '+fmtTime(key.split('|')[1])+' · recorded by '+esc(d.active)+'</p>'+
+  '<label class="fld"><span>Note (optional), e.g. what happened or who you called</span><input id="cgNgNote" maxlength="160" autocomplete="off"></label><p class="route">'+esc(ROUTE_LINE)+'</p>'+
+  '<div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="cgNgSave">Record not given</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+  ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
+   if (t.id==='cgNgSave'){ var today = todayISO(), L = d.logs[today] = d.logs[today]||{}; if (!L[key]) L[key] = {s:'not_given', by:d.active, at:nowStamp(), note:$('#cgNgNote').value.trim()}; closeLayer(); commit(); render(); toast('Recorded as not given. The count was not changed.'); } });
+ });
+}
+function undoLog(key){
+ var d = D(), today = todayISO(), L = d.logs[today]||{}, lg = L[key], m = findMed(d, key.split('|')[0]); if (!lg || !m) return;
+ var what = lg.s==='given' ? 'Already logged as given by '+lg.by+' at '+lg.at+'.' : 'Recorded as not given by '+lg.by+' at '+lg.at+'.';
+ var addBack = lg.s==='given' && !isCountUnset(m);
+ ask('Undo this log entry?', '<p><b>'+esc(m.name)+'</b> · '+fmtTime(key.split('|')[1])+'</p><p>'+esc(what)+' Undoing it puts the dose back to “not yet logged”'+(addBack?' and adds '+esc(amountText(m))+' back to the count':'')+'.</p>', [
+  ['Undo this entry', function(){ delete L[key]; if (addBack) m.supply = Math.round((m.supply + m.units)*100)/100; commit(); render(); toast('Entry undone.'); }],
+  ['Keep it', null]]);
+}
+function logPrn(id){
+ var d = D(), m = findMed(d, id); if (!m) return;
+ if (!d.active) { pickName(function(){ logPrn(id); }); return; }
+ var e = {id:uid('prn'), med:id, date:todayISO(), at:nowStamp(), by:d.active, units:m.units, note:''};
+ var didDec = !isCountUnset(m);
+ d.prn.push(e); if (didDec) m.supply = Math.max(0, Math.round((m.supply - m.units)*100)/100); commit(); render();
+ toast('Logged: '+m.name+' at '+e.at+' by '+e.by+'.', function(){ d.prn = d.prn.filter(function(x){ return x.id!==e.id; }); if (didDec) m.supply = Math.round((m.supply + m.units)*100)/100; commit(); render(); });
+}
+function addSupply(id, n){
+ var d = D(), m = findMed(d, id); if (!m) return; var before = m.supply, beforeSet = m.countSet;
+ m.supply = Math.round((m.supply + n)*100)/100; m.countSet = true; (d.refills = d.refills||[]).push({date:todayISO(), med:id, n:n}); commit(); render();
+ toast(m.name+': '+fmtNum(before)+' → '+fmtNum(m.supply)+'.', function(){ m.supply = before; m.countSet = beforeSet; d.refills.pop(); commit(); render(); });
+}
+function setCount(id){
+ var d = D(), m = findMed(d, id); if (!m) return;
+ var initVal = isCountUnset(m) ? '' : fmtNum(m.supply);
+ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Set count</h2><p class="small"><b>'+esc(m.name)+'</b> · count the bottle and enter how many '+esc(unitWord(m.unit,2))+' are in it right now.</p>'+
+  '<label class="fld"><span>Count on hand now</span><input id="cgCount" type="number" inputmode="decimal" min="0" step="0.5" value="'+initVal+'" placeholder="e.g. 30"></label><p class="err" id="cgCountErr" hidden></p>'+
+  '<div class="row"><button type="button" class="btn pri" id="cgCountSave">Save count</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+  ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
+   if (t.id==='cgCountSave'){ var v = num($('#cgCount').value); if (!(v>=0) || v>100000){ var er=$('#cgCountErr'); er.hidden=false; er.textContent='Enter a number from 0 up.'; return; } var before=m.supply, beforeSet=m.countSet; m.supply = Math.round(v*100)/100; m.countSet = true; (d.refills=d.refills||[]).push({date:todayISO(), med:id, set:m.supply}); closeLayer(); commit(); render(); toast(m.name+': count set to '+fmtNum(m.supply)+'.', function(){ m.supply=before; m.countSet=beforeSet; d.refills.pop(); commit(); render(); }); } });
+ });
+}
+function pickName(then){
+ var d = D();
+ if (d.caregivers.length){ toast('Pick who is logging first (the Logging as buttons).'); var g=$('.gvbar'); if (g) g.scrollIntoView({block:'center'}); return; }
+ addName(then);
+}
+function addName(then){
+ var go2 = function(){ var d = D();
+  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Add a caregiver name</h2><p class="small">Whoever gives a dose taps their name first, so each entry shows who gave it.</p><label class="fld"><span>Name</span><input id="cgName" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label><p class="err" id="cgNameErr" hidden></p><div class="row"><button type="button" class="btn pri" id="cgNameSave">Add name</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+   ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
+    if (t.id==='cgNameSave'){ var v = $('#cgName').value.trim().replace(/\s+/g,' '); var er=$('#cgNameErr'); if (!v){ er.hidden=false; er.textContent='Type a name.'; return; } if (d.caregivers.some(function(n){ return n.toLowerCase()===v.toLowerCase(); })){ er.hidden=false; er.textContent='That name is already on the list.'; return; } d.caregivers.push(v); d.active = v; closeLayer(); commit(); render(); toast('Logging as '+v+'.'); then && then(); } });
+  }); };
+ if (isSample()) boundary(go2); else go2();
+}
+function editProfile(){
+ boundary(function(){ var d = st.user, p = d.profile;
+  var F = function(k,l,ph){ return '<label class="fld"><span>'+l+'</span><input data-pf="'+k+'" value="'+esc(p[k])+'" placeholder="'+esc(ph||'')+'" autocomplete="off"></label>'; };
+  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Household &amp; clinician details</h2>'+F('recipient','Care recipient name','e.g. Mom')+F('allergies','Allergies note (as written in the chart)','e.g. Penicillin')+'<div class="two">'+F('pharmacy','Pharmacy','Name')+F('pharmacyPhone','Pharmacy phone','')+'</div><div class="two">'+F('clinician','Primary clinician','Name and practice')+F('clinicianPhone','Clinician phone','')+'</div>'+
+   '<label class="fld"><span>Caregiver names (comma separated)</span><input id="cgCgs" value="'+esc(d.caregivers.join(', '))+'" autocomplete="off"></label><div class="row"><button type="button" class="btn pri" id="cgPfSave">Save details</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+   ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
+    if (t.id==='cgPfSave'){ $$('[data-pf]', ov).forEach(function(i){ p[i.getAttribute('data-pf')] = i.value.trim(); }); var seen={}; d.caregivers = $('#cgCgs').value.split(',').map(function(s){ return s.trim().replace(/\s+/g,' ').slice(0,24); }).filter(function(s){ var k=s.toLowerCase(); if (!s||seen[k]) return false; seen[k]=1; return true; }); if (d.caregivers.indexOf(d.active)<0) d.active = d.caregivers[0]||''; closeLayer(); commit(); render(); toast('Details saved.'); } });
+  });
+ });
+}
+/* ======================= guided bottle-by-bottle form ======================= */
+var fm = null;
+var QUICK = ['07:00','08:00','09:00','12:00','12:30','14:00','17:00','18:00','20:00','21:00','22:00'];
+function freqKey(m){ if (isPrn(m)) return 'prn'; if (m.freq==='weekly') return 'weekly'; if (m.freq==='every_n') return 'every_n'; return 'd'+Math.max(1,Math.min(4,m.times.length||1)); }
+function openMedForm(id){
+ boundary(function(){
+  var d = st.user, m = id ? findMed(d, id) : null; if (id && !m) return;
+  fm = m ? clone(m) : {id:'', name:'', units:1, unit:'tablet', freq:'daily', times:[''], weekdays:[], interval:2, start:todayISO(), end:'', supply:'', note:'', prescriber:'', rx:'', paused:false};
+  fm.fk = m ? freqKey(m) : 'd1'; fm.perDay = (fm.freq==='weekly'||fm.freq==='every_n') ? Math.max(1, fm.times.length) : 1;
+  drawMedForm();
+ });
+}
+function readMedForm(){
+ var ov = $('#cgOv'); if (!ov || !fm) return;
+ var v = function(id){ var e=$('#'+id, ov); return e ? e.value : ''; };
+ fm.name = v('mfName'); fm.units = v('mfUnits'); fm.unit = v('mfUnit')||fm.unit; fm.start = v('mfStart'); fm.end = v('mfEnd'); fm.supply = v('mfSupply'); fm.note = v('mfNote'); fm.prescriber = v('mfPresc'); fm.rx = v('mfRx');
+ if ($('#mfInterval', ov)) fm.interval = v('mfInterval');
+ if ($('#mfPerDay', ov)) fm.perDay = +v('mfPerDay')||1;
+ fm.times = $$('[data-mft]', ov).map(function(i){ return i.value; });
+ if ($('.days', ov)) fm.weekdays = $$('.days input', ov).filter(function(i){ return i.checked; }).map(function(i){ return +i.value; });
+}
+function drawMedForm(err){
+ var n = fm.fk==='prn' ? 0 : /^d\d$/.test(fm.fk) ? +fm.fk.slice(1) : fm.perDay;
+ while (fm.times.length < n) fm.times.push(''); fm.times = fm.times.slice(0, n);
+ var opts = [['d1','Once daily'],['d2','Twice daily'],['d3','Three times daily'],['d4','Four times daily'],['weekly','Specific days of the week'],['every_n','Every few days'],['prn','As needed (PRN)']];
+ var h = '<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+(fm.id?'Edit medication':'Add medication')+'</h2>';
+ h += '<p class="scopebox">Enter exact instructions from your pharmacy bottle or prescriber. This tool organizes what you enter and does not verify doses.</p>';
+ if (err) h += '<p class="err" role="alert">'+esc(err)+'</p>';
+ h += '<label class="fld"><span>Medication name &amp; strength (as on the label)</span><input id="mfName" value="'+esc(fm.name)+'" placeholder="e.g. Lisinopril 10 mg" autocomplete="off" maxlength="80"></label>';
+ h += '<div class="two"><label class="fld"><span>Amount per dose</span><input id="mfUnits" type="number" inputmode="decimal" min="0" step="0.25" value="'+esc(fm.units)+'"></label><label class="fld"><span>Unit</span><select id="mfUnit">'+UNITS.map(function(u){ return '<option value="'+u+'"'+(fm.unit===u?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></label></div>';
+ h += '<label class="fld"><span>How often (from the label)</span><select id="mfFreq">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(fm.fk===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></label>';
+ if (fm.fk==='weekly'){ h += '<p class="small" style="margin:0 0 4px">Which days</p><div class="days">'+[1,2,3,4,5,6,0].map(function(w){ return '<label><input type="checkbox" value="'+w+'"'+(fm.weekdays.indexOf(w)>=0?' checked':'')+'>'+DOW[w]+'</label>'; }).join('')+'</div>'; }
+ if (fm.fk==='every_n') h += '<label class="fld"><span>Every how many days (counted from the start date)</span><input id="mfInterval" type="number" inputmode="numeric" min="2" max="60" step="1" value="'+esc(fm.interval)+'"></label>';
+ if (fm.fk==='weekly'||fm.fk==='every_n') h += '<label class="fld"><span>Times on each of those days</span><select id="mfPerDay">'+[1,2,3,4].map(function(k){ return '<option value="'+k+'"'+(fm.perDay===k?' selected':'')+'>'+k+'</option>'; }).join('')+'</select></label>';
+ if (n){ h += '<p class="small" style="margin:0 0 4px">Scheduled time'+(n>1?'s':'')+' (as written on the label or by the prescriber)</p><div class="times">'+fm.times.map(function(t,i){ return '<label class="fld" style="margin:0"><span class="sr">Time '+(i+1)+'</span><input type="time" data-mft="'+i+'" value="'+esc(t)+'"></label>'; }).join('')+'</div>';
+  h += '<div class="qchips" aria-label="Quick-fill a time">'+QUICK.map(function(t){ return '<button type="button" data-qt="'+t+'">'+fmtTime(t)+'</button>'; }).join('')+'</div>'; }
+ else h += '<p class="small muted">As-needed medications have no schedule. Log each one on Today when it is given.</p>';
+ h += '<div class="two"><label class="fld"><span>Start date</span><input id="mfStart" type="date" value="'+esc(fm.start)+'"></label><label class="fld"><span>End date (optional, for a short course)</span><input id="mfEnd" type="date" value="'+esc(fm.end)+'"></label></div>';
+ h += '<label class="fld"><span>Count in the bottle right now</span><input id="mfSupply" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(fm.supply)+'" placeholder="e.g. 30"></label>';
+ h += '<label class="fld"><span>Label note (from the bottle or prescriber)</span><input id="mfNote" value="'+esc(fm.note)+'" placeholder="e.g. With evening meal per bottle" maxlength="120" autocomplete="off"></label>';
+ h += '<div class="two"><label class="fld"><span>Prescriber (optional)</span><input id="mfPresc" value="'+esc(fm.prescriber)+'" autocomplete="off"></label><label class="fld"><span>Pharmacy / Rx # (optional, stays local)</span><input id="mfRx" value="'+esc(fm.rx)+'" autocomplete="off"></label></div>';
+ h += '<div class="row" style="margin-top:6px"><button type="button" class="btn pri" id="mfSave">'+(fm.id?'Save changes':'Add to cabinet')+'</button><button type="button" class="btn" data-x="1">Cancel</button>'+(fm.id?'<button type="button" class="btn danger" id="mfDel">Remove</button>':'')+'</div>';
+ var keepScroll = $('#cgOv .sheet') ? $('#cgOv .sheet').scrollTop : 0;
+ layer(h, function(ov){
+  ov.addEventListener('change', function(e){ if (e.target.id==='mfFreq'){ readMedForm(); fm.fk = e.target.value; drawMedForm(); } else if (e.target.id==='mfPerDay'){ readMedForm(); drawMedForm(); } });
+  ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return;
+   if (t.hasAttribute('data-x')) { closeLayer(); fm=null; return; }
+   if (t.hasAttribute('data-qt')) { var ins = $$('[data-mft]', ov), empty = ins.filter(function(i){ return !i.value; })[0] || ins[ins.length-1]; if (empty) empty.value = t.getAttribute('data-qt'); return; }
+   if (t.id==='mfSave') { readMedForm(); saveMedForm(); return; }
+   if (t.id==='mfDel') { var id = fm.id; closeLayer(); fm=null; removeMed(id); return; }
+  });
+ });
+ if (keepScroll) $('#cgOv .sheet').scrollTop = keepScroll;
+}
+function saveMedForm(){
+ var f = fm, name = String(f.name||'').trim().replace(/\s+/g,' '), units = num(f.units), supply = String(f.supply).trim()==='' ? NaN : num(f.supply);
+ if (!name) return drawMedForm('Type the medication name and strength from the label.');
+ if (!(units>0) || units>1000) return drawMedForm('Enter the amount per dose from the label (for example 1 or 0.5).');
+ var prn = f.fk==='prn', times = prn ? [] : f.times.map(function(t){ return String(t||'').slice(0,5); });
+ if (!prn && (times.some(function(t){ return !validHM(t); }))) return drawMedForm('Fill in every scheduled time from the label.');
+ if (!prn && times.filter(function(t,i){ return times.indexOf(t)!==i; }).length) return drawMedForm('Two scheduled times are the same. Use each time once.');
+ if (f.fk==='weekly' && !f.weekdays.length) return drawMedForm('Pick at least one day of the week.');
+ var interval = Math.round(num(f.interval)); if (f.fk==='every_n' && !(interval>=2 && interval<=60)) return drawMedForm('Enter how many days apart (2 to 60).');
+ if (!validISO(f.start)) return drawMedForm('Enter a start date.');
+ if (f.end && (!validISO(f.end) || f.end < f.start)) return drawMedForm('The end date must be on or after the start date.');
+ if (!(supply>=0) || supply>100000) return drawMedForm('Enter the count in the bottle right now (0 or more).');
+ var d = st.user, prev = f.id ? findMed(d, f.id) : null;
+ var rec = {name:name, units:Math.round(units*100)/100, unit:f.unit, freq: prn?'prn':(f.fk==='weekly'?'weekly':f.fk==='every_n'?'every_n':'daily'), times:times.sort(), weekdays: f.fk==='weekly'?f.weekdays.slice().sort():[], interval: f.fk==='every_n'?interval:1, start:f.start, end:f.end||'', supply:Math.round(supply*100)/100, countSet: supply>0 ? true : (prev ? !!prev.countSet : false), note:String(f.note||'').trim(), prescriber:String(f.prescriber||'').trim(), rx:String(f.rx||'').trim()};
+ if (f.id){ var m = prev; Object.assign(m, rec); toast('Saved '+name+'. Today and Refills are updated.'); }
+ else { var nm = Object.assign({id:uid('m'), paused:false, added:todayISO()}, rec); d.meds.push(nm); toast('Added '+name+'. It is on Today and in Refills now.'); }
+ closeLayer(); fm = null; commit(); render();
+}
+function removeMed(id){
+ var d = st.user, m = findMed(d, id); if (!m) return;
+ ask('Remove '+m.name+'?', '<p>It leaves the cabinet, Today and the printables. Past log entries stay in the history. You can undo right after.</p>', [['Remove it', function(){ var before = clone(d.meds); d.meds = d.meds.filter(function(x){ return x.id!==id; }); commit(); render(); toast('Removed '+m.name+'.', function(){ d.meds = before; commit(); render(); }); }],['Keep it', null]]);
+}
+function togglePause(id){
+ boundary(function(){ var m = findMed(st.user, id); if (!m) return; m.paused = !m.paused; commit(); render(); toast(m.paused ? m.name+' paused. It is off Today and the printables until you resume it.' : m.name+' resumed.'); });
+}
+/* ======================= import: spreadsheet CSV, MyChart C-CDA .xml, pasted text ======================= */
+var imp = null;
+var TEMPLATE_CSV = 'Medication,Dose,Frequency,Times,Supply,Label Note,Start Date,Prescriber\r\nExample: Lisinopril 10 mg,1 tablet,Once daily,08:00,30,Morning per bottle label,2026-01-15,Dr. Example\r\n';
+function parseCSV(text){
+ text = text.replace(/^\uFEFF/,''); var rows=[], row=[], f='', q=false, i=0, c;
+ var delim = (function(){ var first = text.split(/\r?\n/)[0]||''; var n={',':0,';':0,'\t':0}; var inq=false; for (var k=0;k<first.length;k++){ var ch=first[k]; if (ch==='"') inq=!inq; else if (!inq && n[ch]!==undefined) n[ch]++; } return n['\t']>n[',']&&n['\t']>=n[';']?'\t':(n[';']>n[',']?';':','); })();
+ while (i<text.length){ c=text[i];
+  if (q){ if (c==='"'){ if (text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+  else if (c==='"') q=true; else if (c===delim){ row.push(f); f=''; } else if (c==='\n'||c==='\r'){ if (c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c;
+  i++; }
+ if (f!==''||row.length){ row.push(f); rows.push(row); }
+ return rows.filter(function(r){ return r.some(function(x){ return String(x).trim(); }); });
+}
+var MAPF = [['name','Medication name',[/^medication( name)?$/i,/^(drug|medicine|med)( name)?$/i,/^name$/i,/medication|drug|medicine/i]],
+ ['dose','Dose / amount',[/^(dose|amount|quantity|qty)( per dose)?$/i,/^how much$/i,/^(dosage|per dose)$/i,/^dose|amount|dosage|how much/i,/sig/i]],
+ ['freq','Frequency',[/^frequency$/i,/^how often$/i,/freq|schedule|directions/i]],
+ ['times','Times',[/^times?$/i,/^when( taken| to take)?$/i,/^what times?$/i,/time|\bwhen\b/i]],
+ ['supply','Supply count',[/^supply( count)?$/i,/^(count|on hand|pills? left|quantity on hand)$/i,/supply|on hand|remaining/i]],
+ ['note','Label note / pharmacy',[/^label ?note$/i,/note|instruction|comment|pharmacy/i]],
+ ['start','Start date',[/^start( date)?$/i,/start|began|since/i]],
+ ['presc','Prescriber',[/^prescriber$/i,/prescrib|doctor|provider/i]]];
+function autoMap(h){ var used={}, map={}; MAPF.forEach(function(f){ map[f[0]] = -1; for (var r=0;r<f[2].length && map[f[0]]<0;r++){ for (var i=0;i<h.length;i++){ if (!used[i] && f[2][r].test(String(h[i]).trim())){ map[f[0]]=i; used[i]=1; break; } } } }); return map; }
+var DAYN = {sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tuesday:2,wed:3,wednesday:3,thu:4,thur:4,thurs:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
+function parseTimes(s){
+ var out=[], re=/(^|[^\d:])(\d{1,2})(?::([0-5]\d))?(?!\d)\s*(a\.?\s?m\.?|p\.?\s?m\.?)?(?![a-z])/gi, mm;
+ s = String(s||'');
+ while ((mm = re.exec(s))){ var h=+mm[2], mi = mm[3]?+mm[3]:0, ap = (mm[4]||'').toLowerCase().replace(/[.\s]/g,''); if (!mm[3] && !ap) continue; if (ap==='pm' && h<12) h+=12; if (ap==='am' && h===12) h=0; if (h>23||mi>59) continue; out.push(pad(h)+':'+pad(mi)); }
+ return out.filter(function(t,i){ return out.indexOf(t)===i; }).sort();
+}
+/* Reads the schedule text exactly as entered. Anything it cannot read stays flagged for you to fill in; it never guesses times. */
+function parseSchedule(freq, times){
+ var f = String(freq||'').toLowerCase(), all = (f+' '+String(times||'')).trim(), ts = parseTimes(times||'');
+ if (!ts.length) ts = parseTimes(freq||'');
+ if (/\bprn\b|as needed|when needed|if needed/.test(all)) return {ok:true, freq:'prn', times:[], text:'As needed'};
+ var wd = []; (all.match(/\b(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*\b/g)||[]).forEach(function(w){ var k = DAYN[w] !== undefined ? DAYN[w] : DAYN[w.slice(0,3)]; if (k!==undefined && wd.indexOf(k)<0) wd.push(k); });
+ var every = all.match(/every\s+(\d+)\s+days?/);
+ var want = /four times|4 times|\bqid\b/.test(f)?4 : /three times|3 times|\btid\b/.test(f)?3 : /twice|two times|2 times|\bbid\b/.test(f)?2 : /once|one time|1 time|\bdaily\b|every day|\bqd\b/.test(f)?1 : 0;
+ if (!ts.length) return {ok:false, why:'Pick times before saving'};
+ if (want && ts.length!==want) return {ok:false, why:'The frequency and the number of times do not match'};
+ if (every) return {ok:true, freq:'every_n', interval:Math.max(2,+every[1]), times:ts, weekdays:[]};
+ if (wd.length || /weekly|week/.test(f)) { if (!wd.length) return {ok:false, why:'Pick the day of the week before saving'}; return {ok:true, freq:'weekly', weekdays:wd.sort(), times:ts}; }
+ return {ok:true, freq:'daily', times:ts, weekdays:[]};
+}
+function parseDose(s){ var m = String(s||'').match(/(\d+(?:\.\d+)?|½|half)\s*(tab|tablet|cap|capsule|ml|mL|drop|puff|patch|spray|packet|unit)?s?/i); if (!m) return {units:1, unit:'tablet', guessed:true}; var u = m[1]==='½'||/half/i.test(m[1]) ? 0.5 : +m[1]; var w = (m[2]||'tablet').toLowerCase(); var unit = /^tab/.test(w)?'tablet':/^cap/.test(w)?'capsule':w==='ml'?'mL':w; if (UNITS.indexOf(unit)<0) unit='tablet'; return {units:u>0?u:1, unit:unit, guessed:!m[2]}; }
+function normName(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9.]+/g,' ').trim(); }
+function parseImportSupply(v){
+ var s = String(v==null?'':v).trim();
+ if (!s) return '';
+ var n = num(s);
+ return (isFinite(n) && n>=0 && n<=100000) ? Math.round(n*100)/100 : '';
+}
+function draftRow(o){
+ var sc = parseSchedule(o.freq, o.times), ds = parseDose(o.dose);
+ var sup = parseImportSupply(o.supply), st0 = String(o.start||'').trim();
+ var startIso = validISO(st0) ? st0 : (function(){ var m = st0.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? m[3]+'-'+pad(m[1])+'-'+pad(m[2]) : ''; })();
+ var dup = st.user.meds.some(function(m){ return normName(m.name)===normName(o.name); });
+ return {name:String(o.name||'').trim().replace(/^example:\s*/i,''), dose:String(o.dose||'').trim(), freqText:[o.freq,o.times].filter(function(x){ return String(x||'').trim(); }).join(' · '), sched:sc, units:ds.units, unit:ds.unit, supply: sup, note:String(o.note||'').trim(), start:startIso, presc:String(o.presc||'').trim(), dup:dup, on: !dup && sc.ok && !/^example:/i.test(String(o.name||'')), userOff:false, example:/^example:/i.test(String(o.name||''))};
+}
+function fromCSV(text){ var rows = parseCSV(text); if (rows.length<2) return {err:'That file has no rows under the header.'}; var hdr = rows[0], map = autoMap(hdr); if (map.name<0) return {err:'No medication-name column was found. Pick it in the mapper.', hdr:hdr, rows:rows.slice(1), map:map}; return {hdr:hdr, rows:rows.slice(1), map:map}; }
+function rowsFromMap(src){ return src.rows.map(function(r){ var g=function(k){ return src.map[k]>=0 ? (r[src.map[k]]||'') : ''; }; return draftRow({name:g('name'), dose:g('dose'), freq:g('freq'), times:g('times'), supply:g('supply'), note:g('note'), start:g('start'), presc:g('presc')}); }).filter(function(x){ return x.name; }); }
+function fromXML(text){
+ var doc; try{ doc = new DOMParser().parseFromString(text, 'application/xml'); }catch(e){ return {err:'That file could not be read as XML.'}; }
+ if (doc.getElementsByTagName('parsererror').length) return {err:'That file could not be read as XML.'};
+ var secs = [].slice.call(doc.getElementsByTagNameNS('*','section')).filter(function(s){ return [].slice.call(s.children).some(function(c){ return c.localName==='code' && c.getAttribute('code')==='10160-0'; }); });
+ if (!secs.length) return {err:'No Medications section (code 10160-0) was found in that file.'};
+ var out = [];
+ [].slice.call(secs[0].getElementsByTagNameNS('*','substanceAdministration')).forEach(function(sa){
+  var mat = sa.getElementsByTagNameNS('*','manufacturedMaterial')[0]; if (!mat) return;
+  var nm = '', nEl = mat.getElementsByTagNameNS('*','name')[0], code = mat.getElementsByTagNameNS('*','code')[0];
+  if (nEl && nEl.textContent.trim()) nm = nEl.textContent.trim();
+  if (!nm && code){ var ot = code.getElementsByTagNameNS('*','originalText')[0]; nm = (ot && ot.textContent.trim()) || code.getAttribute('displayName') || ''; }
+  if (!nm) return;
+  var dq = sa.getElementsByTagNameNS('*','doseQuantity')[0], dose = dq ? ((dq.getAttribute('value')||'')+' '+(dq.getAttribute('unit')||'')).trim() : '';
+  var sig = '', tx = [].slice.call(sa.children).filter(function(c){ return c.localName==='text'; })[0]; if (tx) sig = tx.textContent.replace(/\s+/g,' ').trim();
+  var r = draftRow({name:nm, dose: (dose && !/^\d+(\.\d+)?$/.test(dose)) ? dose : (dose ? dose+' tablet' : sig), freq: sig, times:'', supply:'', note: sig ? 'From health summary: '+sig.slice(0,90) : '', start:'', presc:''});
+  r.fromXml = true; out.push(r);
+ });
+ if (!out.length) return {err:'The Medications section had no medication entries.'};
+ return {list:out};
+}
+function extractTrailingSupply(text){
+ var s = String(text||'').trim(), m;
+ m = s.match(/^(.*?)(?:[,;·|(\-–—]\s*|\s+)(?:qty|quantity|supply|count|bottle|on hand)\s*[:=#]?\s*(\d+(?:\.\d+)?)\s*(?:tablets?|tabs?|capsules?|caps?|mL|ml|drops?|puffs?|patches?|sprays?|packets?|units?|ct|count)?\s*(?:on hand|left|remaining)?\s*\)?\s*$/i);
+ if (m && m[1].trim()) return {supply:m[2], rest:m[1].replace(/[,;·|(\-–—\s]+$/,'').trim(), unit:''};
+ m = s.match(/^(.*?)(?:[,;·|(\-–—]\s*|\s+)(\d+(?:\.\d+)?)\s*(tablets?|tabs?|capsules?|caps?|mL|ml|drops?|puffs?|patches?|sprays?|packets?|units?|ct|count)\s+(?:on hand|left|remaining)\s*\)?\s*$/i);
+ if (m && m[1].trim()) return {supply:m[2], rest:m[1].replace(/[,;·|(\-–—\s]+$/,'').trim(), unit:m[3]};
+ m = s.match(/^(.*?)(?:[,;·|(\-–—]\s*|\s+)#\s*(\d+(?:\.\d+)?)\s*\)?\s*$/i);
+ if (m && m[1].trim()) return {supply:m[2], rest:m[1].replace(/[,;·|(\-–—\s]+$/,'').trim(), unit:''};
+ m = s.match(/^(.*?)(?:[,;·|(\-–—]\s*|\s+)(\d+(?:\.\d+)?)\s*(tablets?|tabs?|capsules?|caps?|mL|ml|drops?|puffs?|patches?|sprays?|packets?|units?|ct|count)\s*\)?\s*$/i);
+ if (m){
+  var before = m[1].replace(/[,;·|(\-–—\s]+$/,'').trim(), val = +m[2];
+  var hasPriorDose = /(?:^|[\s,;·|(\-–—])(?:\d+(?:\.\d+)?|½|half)\s*(?:tablets?|tabs?|capsules?|caps?|mL|ml|drops?|puffs?|patches?|sprays?|packets?|units?)\b/i.test(before);
+  var hasSched = /\b(daily|once|twice|three|four|weekly|every|prn|as needed|when needed|if needed|am|pm|morning|evening|noon|midday|bedtime|sun|mon|tue|wed|thu|fri|sat)\b|\d{1,2}:\d{2}/i.test(before);
+  if (before && (hasPriorDose || (hasSched && val >= 5))) return {supply:m[2], rest:before, unit:m[3]};
+ }
+ return {supply:'', rest:s, unit:''};
+}
+function fromPaste(text){
+ var out = String(text||'').split(/\r?\n/).map(function(l){ return l.replace(/^[\s•\-*\d.)]+(?=[A-Za-z])/,'').trim(); }).filter(function(l){ return l.length>2; }).map(function(l){
+  var parts = l.split(/\s+[–—-]\s+|\t/), name = parts[0].trim(), rest = parts.slice(1).join(' · ').trim();
+  if (!rest){ var mm = l.match(/^(.*?\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|mL|%|units?|iu))\b[\s,;:·]*(.*)$/i); if (mm){ name = mm[1].trim(); rest = mm[2].trim(); } }
+  var ex = extractTrailingSupply(rest);
+  var row = draftRow({name:name, dose:ex.rest, freq:ex.rest, times:ex.rest, supply:ex.supply, note:'', start:'', presc:''});
+  if (ex.unit && parseDose(ex.rest).guessed){ var u = parseDose('1 '+ex.unit); row.unit = u.unit; }
+  return row;
+ });
+ return {list:out};
+}
+function openImport(){ imp = {mode:'csv', list:null, src:null, err:'', paste:''}; drawImport(); }
+function rowMetaHTML(r){
+ return (r.dup?'<span class="dup">Already in cabinet (skipped unless you tick it)</span> · ':'')+
+  (r.sched.ok?esc(schedulePreview(r)):'<span class="bad">'+esc(r.sched.why)+'</span> (type times like 08:00; 20:00, or PRN)')+
+  (r.example?' · example row from the template':'')+
+  (r.fromXml?' · confirm times &amp; bottle count before saving':'');
+}
+function applyImportField(r, k, val){
+ if (k==='name'){
+  r.name = String(val||'').trim();
+  r.dup = !!(r.name && st.user.meds.some(function(m){ return normName(m.name)===normName(r.name); }));
+ } else if (k==='units'){
+  var u = num(val);
+  if (isFinite(u) && u>0 && u<=1000) r.units = Math.round(u*100)/100;
+ } else if (k==='supply'){
+  var s = String(val==null?'':val).trim();
+  if (!s) r.supply = '';
+  else { var n = num(s); if (isFinite(n) && n>=0 && n<=100000) r.supply = Math.round(n*100)/100; }
+ } else if (k==='freqText'){
+  var wasOk = !!(r.sched && r.sched.ok);
+  r.freqText = String(val||'');
+  r.sched = parseSchedule(r.freqText, r.freqText);
+  if (r.sched.ok){
+   if (!wasOk && !r.dup && !r.userOff) r.on = true;
+  } else {
+   r.on = false;
+  }
+ }
+}
+function updateImportUI(ov, rowIdx){
+ if (!ov || !imp || !imp.list) return;
+ if (rowIdx !== undefined && rowIdx !== null){
+  var r = imp.list[rowIdx];
+  if (r){
+   var cb = $('[data-ion="'+rowIdx+'"]', ov);
+   if (cb){ cb.disabled = !r.sched.ok; cb.checked = !!(r.on && r.sched.ok); cb.setAttribute('aria-label', 'Include '+r.name); }
+   var pm = $('[data-pm="'+rowIdx+'"]', ov);
+   if (pm) pm.innerHTML = rowMetaHTML(r);
+  }
+ }
+ var on = imp.list.filter(function(r){ return r.on && r.sched.ok && r.name; }).length;
+ var dups = imp.list.filter(function(r){ return r.dup; }).length;
+ var bad = imp.list.filter(function(r){ return !r.sched.ok; }).length;
+ var sum = $('#cgImpSummary', ov);
+ if (sum) sum.textContent = imp.list.length+' found · '+on+' selected'+(dups?' · '+dups+' already in your cabinet':'')+(bad?' · '+bad+' need times':'')+'. Fix anything flagged; nothing is saved until you tap Add.';
+ var btn = $('#cgImpCommit', ov);
+ if (btn){ btn.disabled = !on; btn.textContent = 'Add '+on+' confirmed medication'+(on===1?'':'s'); }
+}
+function syncAllImportRows(ov){
+ if (!ov || !imp || !imp.list) return;
+ $$('[data-if]', ov).forEach(function(el){
+  var i = +el.getAttribute('data-i'), k = el.getAttribute('data-if'), r = imp.list[i];
+  if (r) applyImportField(r, k, el.value);
+ });
+ $$('[data-ion]', ov).forEach(function(cb){
+  var i = +cb.getAttribute('data-ion'), r = imp.list[i];
+  if (r && !cb.disabled) r.on = cb.checked && r.sched.ok;
+ });
+}
+function buildImportedMed(r, today){
+ var s = r.sched;
+ var sup = parseImportSupply(r.supply);
+ var hasCount = sup !== '';
+ return {id:uid('m'), name:String(r.name||'').trim(), units:Math.round((num(r.units)>0?num(r.units):1)*100)/100, unit:r.unit||'tablet', freq:s.freq, times:(s.times||[]).slice(), weekdays:(s.weekdays||[]).slice(), interval:s.interval||1, start:r.start||today, end:'', supply:hasCount?sup:0, countSet:hasCount, note:String(r.note||'').trim(), prescriber:String(r.presc||'').trim(), rx:'', paused:false, added:today};
+}
+function drawImport(){
+ var honest = '<p class="pledge" style="margin:12px 0 0"><b>Honest note:</b> most pharmacies and MyChart do not offer a one-click CSV download of active medications. Typing each bottle in Meds is usually the fastest, cleanest start (about 30 seconds per bottle). If you already have a spreadsheet CSV, a MyChart .xml health summary, or a copied text list, bring it in here. You review and confirm every row before anything is saved.</p>';
+ var h = '<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Import a medication list</h2>';
+ if (!imp.list){
+  h += '<div class="seg" role="group" aria-label="Import source">'+[['csv','Spreadsheet CSV'],['xml','MyChart .xml'],['paste','Paste text']].map(function(o){ return '<button type="button" data-imode="'+o[0]+'" aria-pressed="'+(imp.mode===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>';
+  if (imp.mode==='csv') h += '<p class="small">A .csv or .tsv from Excel or Google Sheets. Columns are matched automatically (medication, dose, frequency, times, supply, label note) and you can change any match.</p><div class="row"><button type="button" class="btn pri" data-act="pickfile">Choose CSV file</button><button type="button" class="btn link" data-act="template">Download blank CSV template</button></div>';
+  if (imp.mode==='xml') h += '<p class="small">In MyChart, look for Download my record (often under Sharing Hub or Document Center) and save the health summary as an .xml file. Names and any dose text come in; you add the times and bottle counts, which that file does not hold.</p><div class="row"><button type="button" class="btn pri" data-act="pickfile">Choose .xml file</button></div>';
+  if (imp.mode==='paste') h += '<label class="fld"><span>Paste one medication per line, e.g. “Lisinopril 10 mg - 1 tablet once daily 8:00 AM, 30 tablets”</span><textarea id="cgPaste" rows="6">'+esc(imp.paste)+'</textarea></label><div class="row"><button type="button" class="btn pri" data-act="readpaste">Read these lines</button></div>';
+  if (imp.err) h += '<p class="err" role="alert" style="margin-top:10px">'+esc(imp.err)+'</p>';
+  if (imp.src && imp.src.hdr){ h += mapperHTML(); }
+  h += honest;
+ } else {
+  var on = imp.list.filter(function(r){ return r.on && r.sched.ok && r.name; }).length, dups = imp.list.filter(function(r){ return r.dup; }).length, bad = imp.list.filter(function(r){ return !r.sched.ok; }).length;
+  if (imp.src && imp.src.hdr) h += mapperHTML();
+  h += '<h3>Review before saving</h3><p class="small" id="cgImpSummary">'+imp.list.length+' found · '+on+' selected'+(dups?' · '+dups+' already in your cabinet':'')+(bad?' · '+bad+' need times':'')+'. Fix anything flagged; nothing is saved until you tap Add.</p><div class="prev">';
+  imp.list.forEach(function(r,i){ h += '<div class="prow" data-row-i="'+i+'"><input type="checkbox" data-ion="'+i+'"'+(r.on?' checked':'')+(r.sched.ok?'':' disabled')+' aria-label="Include '+esc(r.name)+'"><div class="pf">'+
+   '<label class="pfi w"><span>Medication name</span><input data-if="name" data-i="'+i+'" value="'+esc(r.name)+'" aria-label="Medication name"></label>'+
+   '<label class="pfi"><span>Amount / dose</span><input data-if="units" data-i="'+i+'" type="number" inputmode="decimal" step="0.25" min="0" value="'+esc(r.units)+'" aria-label="Amount per dose"></label>'+
+   '<label class="pfi"><span>Count in bottle</span><input data-if="supply" data-i="'+i+'" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(r.supply)+'" placeholder="Count now" aria-label="Count in bottle"></label>'+
+   '<label class="pfi w"><span>Schedule / times</span><input data-if="freqText" data-i="'+i+'" value="'+esc(r.freqText)+'" placeholder="e.g. Twice daily 08:00; 20:00" aria-label="Schedule"></label></div>'+
+   '<div class="pm" data-pm="'+i+'">'+rowMetaHTML(r)+'</div></div>'; });
+  h += '</div><div class="row"><button type="button" class="btn pri" id="cgImpCommit" data-act="commitimp"'+(on?'':' disabled')+'>Add '+on+' confirmed medication'+(on===1?'':'s')+'</button><button type="button" class="btn" data-act="impback">Start over</button></div>';
+  h += honest;
+ }
+ var keep = $('#cgOv .sheet') ? $('#cgOv .sheet').scrollTop : 0;
+ layer(h, function(ov){ ov.addEventListener('click', impClick); ov.addEventListener('input', impInput); ov.addEventListener('change', impChange); });
+ if (keep) $('#cgOv .sheet').scrollTop = keep;
+}
+function schedulePreview(r){ var s=r.sched; if (s.freq==='prn') return 'As needed (log only) · '+fmtNum(r.units)+' '+unitWord(r.unit,r.units)+(r.supply!==''?' · count '+fmtNum(r.supply):' · add the count later'); var t=s.times.map(fmtTime).join(', '); return (s.freq==='weekly'?'Weekly '+s.weekdays.map(function(w){ return DOW[w]; }).join(', '):s.freq==='every_n'?'Every '+s.interval+' days':'Daily')+' · '+t+' · '+fmtNum(r.units)+' '+unitWord(r.unit,r.units)+(r.supply!==''?' · count '+fmtNum(r.supply):' · add the count later'); }
+function mapperHTML(){ var s = imp.src; return '<details class="hist" open><summary>Column matches</summary><div class="map">'+MAPF.map(function(f){ return '<label class="fld"><span>'+esc(f[1])+(f[0]==='name'?' (required)':'')+'</span><select data-map="'+f[0]+'"><option value="-1">— not in this file —</option>'+s.hdr.map(function(c,i){ return '<option value="'+i+'"'+(s.map[f[0]]===i?' selected':'')+'>'+esc(c||('Column '+(i+1)))+'</option>'; }).join('')+'</select></label>'; }).join('')+'</div></details>'; }
+function readImportText(text, fname){
+ imp.err=''; imp.list=null; imp.src=null;
+ var isXml = /\.xml$/i.test(fname||'') || /^\s*<\?xml|<ClinicalDocument/i.test(text);
+ if (isXml){ var x = fromXML(text); if (x.err) imp.err = x.err; else imp.list = x.list; }
+ else { var c = fromCSV(text); if (c.err && !c.hdr) imp.err = c.err; else { imp.src = c; if (c.err) imp.err = c.err; else imp.list = rowsFromMap(c); } }
+ drawImport();
+}
+function impClick(e){
+ var t = e.target.closest('button,[data-act]'); if (!t) return;
+ if (t.hasAttribute('data-x')) { closeLayer(); imp=null; return; }
+ var md = t.getAttribute('data-imode'); if (md){ imp.mode = md; imp.err=''; imp.src=null; drawImport(); return; }
+ var a = t.getAttribute('data-act');
+ if (a==='pickfile'){ var f = $('#cgImportFile'); f.value=''; f.click(); return; }
+ if (a==='template'){ download('Medication-List-Import-Template.csv', TEMPLATE_CSV, 'text/csv'); return; }
+ if (a==='readpaste'){ imp.paste = $('#cgPaste').value; var p = fromPaste(imp.paste); if (!p.list.length){ imp.err='Paste at least one line with a medication name.'; drawImport(); return; } imp.err=''; imp.list = p.list; drawImport(); return; }
+ if (a==='impback'){ imp.list=null; imp.src=null; imp.err=''; drawImport(); return; }
+ if (a==='commitimp'){ commitImport(); return; }
+}
+function impInput(e){
+ var t = e.target, ov = $('#cgOv');
+ if (t.id==='cgPaste'){ imp.paste = t.value; return; }
+ if (t.hasAttribute('data-if')){
+  var i = +t.getAttribute('data-i'), k = t.getAttribute('data-if'), r = imp.list && imp.list[i];
+  if (!r) return;
+  applyImportField(r, k, t.value);
+  updateImportUI(ov, i);
+ }
+}
+function impChange(e){
+ var t = e.target, ov = $('#cgOv');
+ if (t.hasAttribute('data-map')){ imp.src.map[t.getAttribute('data-map')] = +t.value; if (imp.src.map.name<0){ imp.err='Pick the medication-name column.'; imp.list=null; } else { imp.err=''; imp.list = rowsFromMap(imp.src); } drawImport(); return; }
+ if (t.hasAttribute('data-ion')){ var idx = +t.getAttribute('data-ion'), row = imp.list && imp.list[idx]; if (!row) return; row.on = t.checked; row.userOff = !t.checked; updateImportUI(ov, idx); return; }
+ if (t.hasAttribute('data-if')){
+  var i = +t.getAttribute('data-i'), k = t.getAttribute('data-if'), r = imp.list && imp.list[i];
+  if (!r) return;
+  applyImportField(r, k, t.value);
+  updateImportUI(ov, i);
+ }
+}
+function commitImport(){
+ syncAllImportRows($('#cgOv'));
+ var pick = imp.list.filter(function(r){ return r.on && r.sched.ok && r.name; });
+ if (!pick.length) return;
+ var apply = function(){
+  var d = st.user, before = clone(d.meds), today = todayISO();
+  pick.forEach(function(r){ d.meds.push(buildImportedMed(r, today)); });
+  closeLayer(); imp = null; commit(); go('meds');
+  var noCount = pick.filter(function(r){ return parseImportSupply(r.supply)===''; }).length;
+  toast('Added '+pick.length+' medication'+(pick.length===1?'':'s')+(noCount?'. Set the bottle count on '+noCount+' in Refills':'')+'.', function(){ d.meds = before; commit(); render(); });
+ };
+ if (isSample() && !hasUserData()){
+  ask('Add these to which schedule?', '<p>You are looking at the made-up sample. Your imported list becomes your own schedule; the sample never changes.</p>', [
+   ['Replace sample schedule with my list', function(){ st.user = emptyData(); st.mode='mine'; save(); apply(); }],
+   ['Keep sample schedule and add mine to a copy', function(){ var c = clone(SAMPLE); c.logs={}; c.prn=[]; c.refills=[]; c.touched=true; st.user=c; st.mode='mine'; save(); apply(); }],
+   ['Cancel', function(){ drawImport(); }]]);
+  return;
+ }
+ if (isSample()){ st.mode='mine'; save(); }
+ apply();
+}
+/* ======================= files ======================= */
+function download(name, text, type){ var b = new Blob([text], {type:type}); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href=u; a.download=name; $('#faa').appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 500); }
+function csvCell(v){ v = String(v==null?'':v); if (/^[=+\-@\t\r]/.test(v)) v = "'"+v; return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+function exportCSV(d){
+ var freqWord = function(m){ if (isPrn(m)) return 'PRN'; if (m.freq==='weekly') return 'Weekly '+m.weekdays.map(function(w){ return DOW[w]; }).join(' '); if (m.freq==='every_n') return 'Every '+m.interval+' days'; return ['','Once daily','Twice daily','Three times daily','Four times daily'][m.times.length]||(m.times.length+' times daily'); };
+ return 'Medication,Dose,Frequency,Times,Supply,Label Note,Start Date,Prescriber\r\n'+d.meds.map(function(m){ return [m.name, amountText(m), freqWord(m), m.times.join('; '), fmtNum(m.supply), m.note, m.start, m.prescriber].map(csvCell).join(','); }).join('\r\n')+'\r\n';
+}
+function restoreFrom(text){
+ var o; try{ o = JSON.parse(text); }catch(e){ toast('That file is not a backup from this tool.'); return; }
+ var data = o && o.app==='caregiver-medication-schedule' && o.data ? o.data : null;
+ if (!data || !Array.isArray(data.meds)) { toast('That file is not a backup from this tool.'); return; }
+ var before = clone(st);
+ st.user = normalize(data); st.user.touched = true; st.mode = 'mine'; save(); render();
+ toast('Backup restored: '+st.user.meds.length+' medication'+(st.user.meds.length===1?'':'s')+'.', function(){ st = before; save(); render(); });
+}
+function copyText(text, okMsg, title){
+ var done = function(){ toast(okMsg || 'Today’s log summary copied. Paste it into a text.'); };
+ var fallback = function(){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title||'Today’s log summary')+'</h2><p class="small">Select the text and copy it.</p><textarea class="copybox" readonly>'+esc(text)+'</textarea><div class="row" style="margin-top:10px"><button type="button" class="btn" data-x="1">Done</button></div>', function(ov){ ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); }); var ta=$('textarea',ov); ta.focus(); ta.select(); }); };
+ try{ if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); }catch(e){ fallback(); }
+}
+
+/* ======================= events ======================= */
+var root = $('#faa');
+root.addEventListener('click', function(e){
+ var t = e.target.closest('button,[data-go]'); if (!t || !root.contains(t)) return;
+ if (t.closest('#cgLayer') || t.closest('#cgToast')) return;
+ var tab = t.getAttribute('data-tab'); if (tab && t.closest('#cgNav')) { go(tab,{fromNav:true}); return; }
+ var g = t.getAttribute('data-go'); if (g) { go(g); return; }
+ var a = t.getAttribute('data-act');
+ if (a==='sample') { toggleSample(); return; }
+ if (a==='import') { openImport(); return; }
+ if (a==='addmed') { openMedForm(null); return; }
+ if (a==='addname') { addName(); return; }
+ if (a==='editprofile') { editProfile(); return; }
+ if (a==='clearfilt') { filt={q:'',chip:'all'}; renderMeds(); return; }
+ if (a==='copylog') { copyText(logSummary(D())); return; }
+ if (a==='togglehandoff') { handoffOpen = !handoffOpen; renderToday(); return; }
+ if (a==='copycallslip') { var wrows = refillRows(D(), todayISO()).filter(function(r){ return r.watch; }).sort(function(a,b){ return a.days-b.days; }); copyText(callSlipText(D(), wrows), 'Pharmacy call-slip copied. Paste into a note or message.', 'Pharmacy refill call-slip'); return; }
+ if (a==='template') { download('Medication-List-Import-Template.csv', TEMPLATE_CSV, 'text/csv'); return; }
+ if (a==='printsheet') { var sh = t.getAttribute('data-sheet'); if (sh && sh!==pmode) { pmode = sh; renderPrint(); } setTimeout(function(){ window.print(); }, 50); return; }
+ if (a==='print') { setTimeout(function(){ window.print(); }, 50); return; }
+ if (a==='backup') { var data = {app:'caregiver-medication-schedule', v:1, savedAt:new Date().toISOString(), data:st.user}; download('Medication-Schedule-backup-'+isoOf(new Date())+'.json', JSON.stringify(data,null,1), 'application/json'); toast(isSample()?'Backup of your own entries saved (the sample is not included).':'Backup file saved. Keep a copy with your paper records.'); return; }
+ if (a==='restore') { var f=$('#cgRestoreFile'); f.value=''; f.click(); return; }
+ if (a==='exportcsv') { download('Medication-List.csv', exportCSV(D()), 'text/csv'); return; }
+ if (a==='erase') { ask('Delete your medication schedule from this device?', '<p>This removes your own entries from this browser. Save a backup file first if you might want them back. The sample is not affected.</p>', [['Keep my data', null],['Delete it', function(){ st.user = emptyData(); st.mode='mine'; save(); render(); toast('Your entries were deleted from this device.'); }]]); return; }
+ var v;
+ if ((v = t.getAttribute('data-who'))) { D().active = v; commit(); render(); return; }
+ if ((v = t.getAttribute('data-give'))) { markGiven(v); return; }
+ if ((v = t.getAttribute('data-notgiven'))) { markNotGiven(v); return; }
+ if ((v = t.getAttribute('data-undo'))) { undoLog(v); return; }
+ if ((v = t.getAttribute('data-prn'))) { logPrn(v); return; }
+ if ((v = t.getAttribute('data-add'))) { addSupply(v, +t.getAttribute('data-n')); return; }
+ if ((v = t.getAttribute('data-setcount'))) { setCount(v); return; }
+ if ((v = t.getAttribute('data-edit'))) { openMedForm(v); return; }
+ if ((v = t.getAttribute('data-pause'))) { togglePause(v); return; }
+ if ((v = t.getAttribute('data-lead'))) { D().lead = +v; commit(); render(); return; }
+ if ((v = t.getAttribute('data-chip'))) { filt.chip = v; renderMeds(); return; }
+ if ((v = t.getAttribute('data-pmode'))) { pmode = v; renderPrint(); return; }
+ if ((v = t.getAttribute('data-jumpslot'))) { var card = document.querySelector('#v-today [data-slot="'+v.replace(/"/g,'')+'"]'); if (card){ card.scrollIntoView({behavior:'smooth', block:'center'}); card.classList.add('cg-flash'); setTimeout(function(){ card.classList.remove('cg-flash'); }, 1400); } return; }
+});
+root.addEventListener('input', function(e){
+ var t = e.target;
+ if (t.id==='cgMedSearch'){ filt.q = t.value; var pos=t.selectionStart; renderMeds(); var s=$('#cgMedSearch'); s.focus(); try{ s.setSelectionRange(pos,pos); }catch(x){} return; }
+ if (t.id==='cgHelpSearch'){ hq = t.value; var p2=t.selectionStart; renderHelp(); var s2=$('#cgHelpSearch'); s2.focus(); try{ s2.setSelectionRange(p2,p2); }catch(x){} return; }
+});
+$('#cgRestoreFile').addEventListener('change', function(e){ var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(){ restoreFrom(String(r.result||'')); }; r.readAsText(f); });
+$('#cgImportFile').addEventListener('change', function(e){ var f = e.target.files && e.target.files[0]; if (!f || !imp) return; var r = new FileReader(); r.onload = function(){ readImportText(String(r.result||''), f.name); }; r.readAsText(f); });
+$('#cgNav').addEventListener('scroll', navCue, {passive:true});
+window.addEventListener('resize', function(){ navCue(); if (cur==='print') fitPreview(); });
+window.addEventListener('storage', function(e){ if (e.key===LS){ st = load(); render(); } });
+document.addEventListener('keydown', function(e){ if (e.key==='Escape' && $('#cgOv')) closeLayer(); });
+/* live clock for your own data: re-draw Today each minute and at midnight, never while a sheet is open or you are typing */
+var lastDay = isoOf(new Date()), lastMin = hmOf(new Date());
+setInterval(function(){ if (isSample()) return; var n = new Date(), dd = isoOf(n), mm = hmOf(n); if (mm===lastMin) return; lastMin = mm; if ($('#cgOv') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return; if (dd!==lastDay || cur==='today' || cur==='refills') { lastDay = dd; render(); } }, 15000);
+
+/* ======================= boot ======================= */
+(function boot(){
+ var h = (location.hash||'').replace('#','');
+ $('#cgByline').textContent = SHOP_CONFIG.shopName ? 'by '+SHOP_CONFIG.shopName : SHOP_CONFIG.byline;
+ go(TABS.indexOf(h)>=0 ? h : 'today', {keepScroll:true});
+ if ('serviceWorker' in navigator && location.protocol==='https:') { try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+})();
+window.__cg = {state:function(){ return st; }, data:function(){ return D(); }, today:todayISO, now:nowHM, slots:function(){ return slotsFor(D(), todayISO()); }, refills:function(){ return refillRows(D(), todayISO()).map(function(r){ return {name:r.med.name, days:r.days, last:r.last, out:r.out, outTime:r.outTime||'', partial:!!r.partial, unset:!!r.unset, watch:r.watch, low:r.low, prn:!!r.prn, toEnd:!!r.toEnd, supply:r.med.supply}; }); },
+ projectRefill:projectRefill, scheduledOn:scheduledOn, parseCSV:parseCSV, parseSchedule:parseSchedule, parseTimes:parseTimes, fromXML:fromXML, fromPaste:fromPaste, readImportText:function(t,f){ if(!imp) openImport(); readImportText(t,f); }, restoreFrom:restoreFrom, exportCSV:function(){ return exportCSV(D()); }, logSummary:function(){ return logSummary(D()); }, SAMPLE_NOW:SAMPLE_NOW};
+})();
+</script>
+</body>
+</html>
