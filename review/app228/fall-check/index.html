@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fall Check — Slope in Inches per Foot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%234E5D66'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='34' font-weight='bold' fill='%23FAF7F0' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --zinc:#4E5D66; --zinc-deep:#2C363C; --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--zinc)}
+  header.suite .mark{width:34px;height:34px;flex:0 0 auto;border-radius:7px;background:var(--zinc);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .byline{font-size:12px;color:#5a5344}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;margin:0;padding:0;background:var(--card);border-bottom:2px solid var(--zinc)}
+  nav.tabs button{flex:1 1 0;min-height:48px;margin:0;padding:10px 2px;border:0;border-radius:0;background:transparent;color:var(--zinc-deep);font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;cursor:pointer}
+  nav.tabs button[aria-current="page"]{background:var(--zinc);color:#FAF7F0;box-shadow:inset 0 -4px 0 var(--amber)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .readout{background:var(--zinc-deep);color:#F3EFE2;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05}
+  .readout .unit{font-size:15px;opacity:.85}
+  .readout .ratio{font-family:Georgia,serif;font-size:26px;font-weight:bold;margin-top:6px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.accent{background:var(--zinc);border-color:var(--zinc)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .steps{font-size:14px}
+  .steps li{margin:6px 0}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  .kv b{text-align:right}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .fact{font-family:Georgia,serif;font-size:21px;font-weight:bold;text-align:center;padding:12px 10px;border-radius:10px;margin-top:12px;background:#EFE7D8;border:2px solid var(--zinc);color:var(--zinc-deep)}
+  .samplebar{border:1px dashed var(--zinc);background:#EBEEF0;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .pane{display:none}
+  .pane.on{display:block}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true">F</div>
+  <div>
+    <div class="name">Fall Check</div>
+    <div class="byline">Rule of Thumb</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Fall Check sections">
+  <button type="button" data-tab="measure" aria-current="page">Measure</button>
+  <button type="button" data-tab="saved">Saved</button>
+  <button type="button" data-tab="help">Help</button>
+</nav>
+<main>
+  <div class="samplebar" id="sampleBar">
+    <span id="sampleBarText">New here? Tap <b>Try the sample</b> to see finished checks, or tap <b>Start measuring</b> below to measure a slope of your own.</span>
+    <div class="row">
+      <button id="sampleBtn" type="button" class="accent">Try the sample</button>
+      <button id="backBtn" type="button" class="secondary hidden">Back to my data</button>
+    </div>
+  </div>
+
+  <!-- MEASURE -->
+  <section class="pane on" id="pane-measure">
+    <section class="card">
+      <h2>What this check covers — and what it does not</h2>
+      <div class="notice red"><b>This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's.</b> Fall Check reports the fall it measures, as a fact, and sets it beside the common rule of thumb — ¼ inch of fall per foot for drain pipes 2½ inches and smaller. It never passes or fails a pipe, a gutter or a patio.</div>
+    </section>
+
+    <section class="card" id="measureCard">
+      <h2>Measure a fall</h2>
+      <p style="font-size:14px">Lay a straight edge (a level, a straight board) along the run, in the direction the water should flow. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>downhill</b> — the way the water runs. Keep it still and read the fall.</p>
+      <div class="readout">
+        <div class="big"><span id="liveFall">—</span></div>
+        <div class="unit">inches of fall per foot</div>
+        <div class="ratio" id="liveRatio">—</div>
+      </div>
+      <div class="kv"><span>Slope angle</span><b id="liveAngle">—</b></div>
+      <div class="kv"><span>Grade</span><b id="liveGrade">—</b></div>
+      <div class="kv"><span>Calibration</span><b id="calState">not calibrated</b></div>
+      <div id="factBox" class="fact hidden">—</div>
+      <p style="font-size:13.5px" id="factNote"></p>
+      <div class="row">
+        <button id="startBtn" type="button">Start measuring</button>
+      </div>
+      <p id="sensorMsg" style="font-size:13.5px">Tap Start measuring, then lay the phone on the straight edge.</p>
+      <p style="font-size:13.5px">About ±0.1° after the flip check. Rest the phone on a straight edge, not on the pipe directly.</p>
+      <h3 style="margin-top:14px">Flip check (recommended)</h3>
+      <ol class="steps">
+        <li>Phone on the straight edge, top edge pointing downhill. Tap <b>Capture side 1</b>.</li>
+        <li>Without moving the edge, turn the phone end-for-end on the same spot — top edge now points uphill. Tap <b>Capture side 2</b>.</li>
+        <li>The app averages the two faces, which cancels the phone's own tilt error. Readings are corrected from then on, and the correction is kept on this device.</li>
+      </ol>
+      <div class="row">
+        <button id="cal1Btn" type="button" class="secondary" disabled>Capture side 1</button>
+        <button id="cal2Btn" type="button" class="secondary" disabled>Capture side 2</button>
+        <button id="calClearBtn" type="button" class="secondary">Clear calibration</button>
+      </div>
+      <p id="calMsg" style="font-size:13.5px"></p>
+    </section>
+
+    <section class="card hidden" id="noSensorCard">
+      <h2>No tilt sensor in this browser</h2>
+      <p style="font-size:14px" id="noSensorMsg">This browser is not sending tilt readings, so live measuring cannot work here. On iPhone, tap Start measuring and allow motion access when asked. On Android, open this page in Chrome. If you read a slope off another level or app, you can still save it here by typing the angle in the Save card below.</p>
+    </section>
+
+    <section class="card">
+      <h2>Save this check</h2>
+      <label for="checkName">Name (e.g. "Kitchen drain, wall to trap")</label>
+      <input id="checkName" type="text" placeholder="Name this check">
+      <label for="checkSurface">What was measured</label>
+      <select id="checkSurface">
+        <option>Drain pipe</option>
+        <option>Gutter</option>
+        <option>Patio or slab</option>
+        <option>Other run</option>
+      </select>
+      <label for="manAngle">Angle in degrees — only if you are typing one in (leave blank to save the live reading)</label>
+      <input id="manAngle" type="number" step="0.05" min="0" inputmode="decimal" placeholder="optional">
+      <div class="row"><button id="saveBtn" type="button">Save this check</button></div>
+      <p id="saveMsg" style="font-size:13.5px"></p>
+    </section>
+  </section>
+
+  <!-- SAVED -->
+  <section class="pane" id="pane-saved">
+    <section class="card">
+      <h2>Saved checks</h2>
+      <div id="savedList"><p style="font-size:14px">No checks saved yet.</p></div>
+      <div class="row">
+        <button id="exportBtn" type="button" class="secondary">Export CSV</button>
+      </div>
+      <h3 style="margin-top:14px">Import CSV</h3>
+      <p style="font-size:14px">Pick a CSV file, match its columns to the check fields, look over the preview, then tap Import. Nothing is added until you confirm. A sample CSV shows the shape.</p>
+      <label for="csvFile">CSV file</label>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <div id="mapper" class="hidden">
+        <label for="mapName">Name column</label><select id="mapName"></select>
+        <label for="mapDate">Date column</label><select id="mapDate"></select>
+        <label for="mapSurface">What was measured column</label><select id="mapSurface"></select>
+        <label for="mapAngle">Angle (degrees) column</label><select id="mapAngle"></select>
+        <label for="mapFall">Fall (inches per foot) column</label><select id="mapFall"></select>
+        <label for="mapNote">Note column</label><select id="mapNote"></select>
+        <p id="importPreview" style="font-size:13.5px"></p>
+        <div class="row"><button id="importBtn" type="button">Import these rows</button></div>
+      </div>
+      <p id="importMsg" style="font-size:13.5px"></p>
+      <div class="row">
+        <button id="sampleCsvBtn" type="button" class="secondary">Download a sample CSV</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- HELP -->
+  <section class="pane" id="pane-help">
+    <section class="card">
+      <h2>Help &amp; About</h2>
+      <p style="font-size:14px">Fall Check measures the slope of a drain pipe, gutter or patio with the phone's tilt sensor, says it the way the trades say it — inches of fall per foot — and keeps your saved checks on this device only. Nothing is uploaded.</p>
+      <p style="font-size:14px">It reports a measured fact — for example, "Fall measures 0.25 in per ft" — and sets it beside the rule of thumb below. It never calls a drain compliant or up to code: a measured slope is one fact, and pipe size, venting, traps, fittings and local amendments are separate questions. This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's.</p>
+      <p style="font-size:14px">The rule of thumb: drain pipes need fall so water carries solids along. The figure used here — ¼ inch per foot — is the common minimum slope for drain pipes 2½ inches and smaller, from IPC Table 704.1 (the same table gives ⅛ inch per foot for 3- to 6-inch pipe and 1/16 inch per foot for 8-inch and larger). The table is cited as the source of the rule of thumb, not as a ruling on any drain. Gutters are commonly pitched about ¼ inch per 10 feet toward the outlet — a much gentler fall than a drain, and this app reports the number either way.</p>
+      <p style="font-size:14px">A phone is a consumer sensor, not a machinist's level. The flip check is what makes it honest: two readings, phone turned end-for-end on the same spot, averaged — the phone's own tilt error cancels. About ±0.1° after the flip check. Rest the phone on a straight edge, not on the pipe directly — a phone alone bridges bumps and lies, and a round pipe gives it nothing flat to sit on. Treat the last decimal as an estimate.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </section>
+  </section>
+</main>
+<footer>
+  <p>Fall Check stores your saved checks and calibration on this device only. Nothing is uploaded.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var KEY = "fac_fall_check_v1";
+  var RULE = 0.25; /* inches per foot, IPC Table 704.1 for drains 2-1/2 in and smaller */
+  var $ = function(id){ return document.getElementById(id); };
+  var liveBeta = null, listening = false, gotEvent = false, nullCount = 0;
+  var calSide1 = null;
+  var csvRows = null, csvHeaders = null;
+
+  var SAMPLE_CHECKS = [
+    {name:"Kitchen sink drain, wall to trap", surface:"Drain pipe", when:"Sample", angle:1.19, note:"Sample check — right at the rule of thumb."},
+    {name:"Front gutter, east run to outlet", surface:"Gutter", when:"Sample", angle:0.12, note:"Sample check — gutters run much gentler than drains."},
+    {name:"Back patio, north edge", surface:"Patio or slab", when:"Sample", angle:1.43, note:"Sample check — sheds water away from the house."}
+  ];
+
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {offset:0, checks:[], sample:false};
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.checks)) return {offset:0, checks:[], sample:false};
+      if (typeof p.offset !== "number") p.offset = 0;
+      if (typeof p.sample !== "boolean") p.sample = false;
+      return p;
+    } catch (e) { return {offset:0, checks:[], sample:false}; }
+  }
+  function saveStore(s){
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function fmt(n, d){ return n.toFixed(d == null ? 2 : d); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll("nav.tabs button");
+  function showTab(name){
+    for (var i = 0; i < tabBtns.length; i++){
+      var on = tabBtns[i].getAttribute("data-tab") === name;
+      if (on) tabBtns[i].setAttribute("aria-current","page");
+      else tabBtns[i].removeAttribute("aria-current");
+    }
+    var panes = document.querySelectorAll(".pane");
+    for (var j = 0; j < panes.length; j++){
+      panes[j].classList.toggle("on", panes[j].id === "pane-" + name);
+    }
+  }
+  for (var t = 0; t < tabBtns.length; t++){
+    tabBtns[t].addEventListener("click", function(){ showTab(this.getAttribute("data-tab")); });
+  }
+
+  /* ---------- sample mode ---------- */
+  function refreshSampleBar(){
+    var s = loadStore();
+    if (s.sample){
+      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — three finished checks that ship with the app. Your own checks are untouched.";
+      $("sampleBtn").classList.add("hidden");
+      $("backBtn").classList.remove("hidden");
+    } else {
+      $("sampleBarText").innerHTML = "New here? Tap <b>Try the sample</b> to see finished checks, or tap <b>Start measuring</b> below to measure a slope of your own.";
+      $("sampleBtn").classList.remove("hidden");
+      $("backBtn").classList.add("hidden");
+    }
+  }
+  $("sampleBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = true; saveStore(s);
+    refreshSampleBar(); renderSaved(); showTab("saved");
+  });
+  $("backBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = false; saveStore(s);
+    refreshSampleBar(); renderSaved();
+  });
+
+  /* ---------- measuring ---------- */
+  function slopeFacts(angleDeg){
+    var a = Math.abs(angleDeg);
+    if (a < 0.02) return {angle:a, ratio:null, grade:0, fall:0};
+    var t = Math.tan(a * Math.PI / 180);
+    return {angle:a, ratio:1 / t, grade:t * 100, fall:12 * t};
+  }
+  function angleFromFall(fall){
+    return Math.atan(fall / 12) * 180 / Math.PI;
+  }
+  function compareText(f){
+    if (f.ratio === null) return "Fall measures level (0.00 in per ft).";
+    var base = "Fall measures " + fmt(f.fall) + " in per ft (1:" + fmt(f.ratio, 1) + ").";
+    if (Math.abs(f.fall - RULE) <= 0.03) return base + " That is about the ¼ in per foot rule of thumb for drains 2½ in and smaller.";
+    return base + (f.fall > RULE ? " That is steeper than the ¼ in per foot rule of thumb." : " That is gentler than the ¼ in per foot rule of thumb.");
+  }
+  function currentAngle(){
+    if (liveBeta === null) return null;
+    return liveBeta - loadStore().offset;
+  }
+  function refreshCalState(){
+    var s = loadStore();
+    $("calState").textContent = s.offset ? ("flip-checked (offset " + fmt(s.offset) + "°)") : "not calibrated";
+  }
+  function onOrient(e){
+    if (e.beta === null || e.beta === undefined){
+      nullCount++;
+      if (nullCount > 40 && !gotEvent) showNoSensor("This browser is receiving tilt events but they carry no angle — the sensor is not really available here.");
+      return;
+    }
+    gotEvent = true;
+    liveBeta = e.beta;
+    var ang = currentAngle();
+    var f = slopeFacts(ang);
+    $("liveFall").textContent = fmt(f.fall);
+    $("liveRatio").textContent = f.ratio === null ? "level — no fall" : ("1 : " + fmt(f.ratio, 1) + "  ·  " + fmt(f.angle) + "°");
+    $("liveAngle").textContent = fmt(f.angle) + "°";
+    $("liveGrade").textContent = fmt(f.grade) + " %";
+    var fb = $("factBox");
+    fb.textContent = compareText(f);
+    fb.classList.remove("hidden");
+    $("factNote").textContent = "That is the measured fact, set beside the rule of thumb. This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's.";
+  }
+  function showNoSensor(msg){
+    if (msg) $("noSensorMsg").textContent = msg;
+    $("noSensorCard").classList.remove("hidden");
+    $("sensorMsg").textContent = "No live reading — you can still save a slope by typing its angle in the Save card below.";
+  }
+  function startListening(){
+    if (listening) return;
+    listening = true;
+    window.addEventListener("deviceorientation", onOrient, true);
+    $("cal1Btn").disabled = false;
+    $("sensorMsg").textContent = "Measuring live. Lay the phone on the straight edge, top edge pointing downhill.";
+    setTimeout(function(){ if (!gotEvent) showNoSensor(); }, 3000);
+  }
+  $("startBtn").addEventListener("click", function(){
+    if (typeof DeviceOrientationEvent === "undefined"){
+      showNoSensor("This browser does not offer tilt readings to web pages at all, so live measuring cannot work here. You can still save a slope by typing its angle in the Save card below.");
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if (res === "granted"){ startListening(); }
+        else { showNoSensor("Motion access was not allowed, so live measuring cannot work here. You can allow it in the browser's site settings; you can still save a slope by typing its angle in the Save card below."); }
+      }).catch(function(){
+        showNoSensor("Motion access could not be requested. You can still save a slope by typing its angle in the Save card below.");
+      });
+    } else {
+      startListening();
+    }
+  });
+
+  /* ---------- flip check ---------- */
+  $("cal1Btn").addEventListener("click", function(){
+    if (liveBeta === null){ $("calMsg").textContent = "No reading yet — hold the phone still on the edge for a moment."; return; }
+    calSide1 = liveBeta;
+    $("cal2Btn").disabled = false;
+    $("calMsg").textContent = "Side 1 captured (" + fmt(calSide1) + "°). Turn the phone end-for-end on the same spot — top edge uphill now — then capture side 2.";
+  });
+  $("cal2Btn").addEventListener("click", function(){
+    if (liveBeta === null || calSide1 === null){ $("calMsg").textContent = "Capture side 1 first, and hold the phone still for side 2."; return; }
+    var s = loadStore();
+    s.offset = (calSide1 + liveBeta) / 2;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Flip check set. Turn the phone back (top edge downhill) and read the fall — it is corrected now.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+  $("calClearBtn").addEventListener("click", function(){
+    var s = loadStore();
+    s.offset = 0;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Calibration cleared. Readings are the phone's raw tilt again.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+
+  /* ---------- saved checks ---------- */
+  function visibleChecks(){
+    var s = loadStore();
+    return s.sample ? SAMPLE_CHECKS : s.checks;
+  }
+  function renderSaved(){
+    var s = loadStore();
+    var box = $("savedList");
+    var checks = visibleChecks();
+    if (!checks.length){
+      box.innerHTML = '<p style="font-size:14px">No checks saved yet.</p>';
+      return;
+    }
+    var html = "";
+    checks.forEach(function(c, i){
+      var f = slopeFacts(c.angle || 0);
+      html += '<div class="kv"><span>' + esc(c.name) + ' · ' + esc(c.surface || "Other run") + ' · ' + esc(c.when) + '</span><b>' +
+        (f.ratio === null ? "level" : (fmt(f.fall) + " in/ft · 1:" + fmt(f.ratio, 1))) + '</b></div>';
+      if (c.note) html += '<p style="font-size:13px;margin:2px 0 6px">' + esc(c.note) + '</p>';
+      if (!s.sample) html += '<div style="text-align:right"><button type="button" class="secondary" data-del="' + i + '">Delete</button></div>';
+    });
+    box.innerHTML = html;
+    var btns = box.querySelectorAll("[data-del]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-del"), 10);
+        var st = loadStore();
+        st.checks.splice(idx, 1);
+        saveStore(st);
+        renderSaved();
+      });
+    }
+  }
+
+  $("saveBtn").addEventListener("click", function(){
+    var man = $("manAngle").value;
+    var ang = null;
+    if (man !== "" && !isNaN(parseFloat(man))){
+      ang = Math.abs(parseFloat(man));
+    } else {
+      var cur = currentAngle();
+      if (cur === null){ $("saveMsg").textContent = "No live reading yet — start measuring first, or type an angle in."; return; }
+      ang = Math.abs(cur);
+    }
+    var f = slopeFacts(ang);
+    var name = $("checkName").value.trim() || "Unnamed check";
+    var s = loadStore();
+    if (s.sample){ s.sample = false; refreshSampleBar(); }
+    s.checks.push({
+      name: name,
+      surface: $("checkSurface").value,
+      angle: Math.round(f.angle * 100) / 100,
+      when: new Date().toLocaleDateString()
+    });
+    saveStore(s);
+    $("saveMsg").textContent = "Saved: fall measures " + (f.ratio === null ? "level" : (fmt(f.fall) + " in per ft")) + ". It stays on this device. See it on the Saved tab.";
+    renderSaved();
+  });
+
+  /* ---------- CSV ---------- */
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function download(name, text){
+    var blob = new Blob([text], {type: "text/csv"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var checks = visibleChecks();
+    if (!checks.length){ $("importMsg").textContent = "Nothing to export yet."; return; }
+    var lines = ["Name,Date,Surface,Angle (degrees),Fall (in per ft),Note"];
+    checks.forEach(function(c){
+      var f = slopeFacts(c.angle || 0);
+      lines.push([csvCell(c.name), csvCell(c.when), csvCell(c.surface || ""), fmt(f.angle), fmt(f.fall), csvCell(c.note || "")].join(","));
+    });
+    download("fall-check-checks.csv", lines.join("\n"));
+    $("importMsg").textContent = "Exported " + checks.length + " check(s) as CSV.";
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    download("fall-check-sample.csv",
+      "Name,Date,Surface,Angle (degrees),Fall (in per ft),Note\n" +
+      "Kitchen sink drain,2026-12-01,Drain pipe,1.19,0.25,Right at the rule of thumb\n" +
+      "Front gutter east,2026-12-01,Gutter,0.12,0.03,Gentle gutter pitch\n");
+    $("importMsg").textContent = "Sample CSV downloaded — import it back to see the mapper work.";
+  });
+
+  function parseCsv(text){
+    var rows = [], row = [], cell = "", inQ = false, i, ch;
+    text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    for (i = 0; i < text.length; i++){
+      ch = text[i];
+      if (inQ){
+        if (ch === '"'){
+          if (text[i + 1] === '"'){ cell += '"'; i++; }
+          else inQ = false;
+        } else cell += ch;
+      } else if (ch === '"'){ inQ = true; }
+      else if (ch === ","){ row.push(cell); cell = ""; }
+      else if (ch === "\n"){ row.push(cell); cell = ""; rows.push(row); row = []; }
+      else cell += ch;
+    }
+    row.push(cell); rows.push(row);
+    return rows.filter(function(r){ return r.join("").trim() !== ""; });
+  }
+  function fillMap(id, headers, guess){
+    var sel = $(id);
+    sel.innerHTML = '<option value="-1">— none —</option>';
+    headers.forEach(function(h, i){
+      var o = document.createElement("option");
+      o.value = i; o.textContent = h || ("Column " + (i + 1));
+      sel.appendChild(o);
+    });
+    for (var i = 0; i < headers.length; i++){
+      if (guess.test(String(headers[i]).toLowerCase())){ sel.value = i; return; }
+    }
+    sel.value = -1;
+  }
+  function refreshPreview(){
+    if (!csvRows) return;
+    var n = csvRows.length - 1;
+    var nameI = parseInt($("mapName").value, 10);
+    var first = n > 0 ? (nameI >= 0 ? String(csvRows[1][nameI] || "") : "(no name column)") : "";
+    $("importPreview").textContent = n + " row(s) ready. First: " + (first || "(unnamed)") + ". Check the mapping above, then tap Import these rows — nothing is added until you do.";
+  }
+  ["mapName","mapDate","mapSurface","mapAngle","mapFall","mapNote"].forEach(function(id){
+    $(id).addEventListener("change", refreshPreview);
+  });
+  $("csvFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var rows = parseCsv(String(reader.result || ""));
+      if (rows.length < 2){ $("importMsg").textContent = "That file has no data rows under its header."; return; }
+      csvRows = rows; csvHeaders = rows[0];
+      fillMap("mapName", csvHeaders, /name|label|title/);
+      fillMap("mapDate", csvHeaders, /date|when/);
+      fillMap("mapSurface", csvHeaders, /surface|what|type|kind/);
+      fillMap("mapAngle", csvHeaders, /angle|deg/);
+      fillMap("mapFall", csvHeaders, /fall|in per ft|in\/ft|slope/);
+      fillMap("mapNote", csvHeaders, /note|comment/);
+      $("mapper").classList.remove("hidden");
+      refreshPreview();
+      $("importMsg").textContent = "File read. Match the columns, check the preview, then import.";
+    };
+    reader.readAsText(file);
+  });
+  $("importBtn").addEventListener("click", function(){
+    if (!csvRows){ return; }
+    var gi = function(id){ return parseInt($(id).value, 10); };
+    var nameI = gi("mapName"), dateI = gi("mapDate"), surfI = gi("mapSurface"),
+        angI = gi("mapAngle"), fallI = gi("mapFall"), noteI = gi("mapNote");
+    if (angI < 0 && fallI < 0){ $("importMsg").textContent = "Map at least an angle column or a fall column — a check needs one of them."; return; }
+    var s = loadStore();
+    if (s.sample){ s.sample = false; refreshSampleBar(); }
+    var added = 0;
+    for (var r = 1; r < csvRows.length; r++){
+      var row = csvRows[r];
+      var ang = angI >= 0 ? parseFloat(row[angI]) : NaN;
+      var fall = fallI >= 0 ? parseFloat(row[fallI]) : NaN;
+      if (isNaN(ang) && !isNaN(fall)) ang = angleFromFall(Math.abs(fall));
+      if (isNaN(ang)) continue;
+      s.checks.push({
+        name: nameI >= 0 && row[nameI] ? String(row[nameI]) : "Imported check",
+        surface: surfI >= 0 && row[surfI] ? String(row[surfI]) : "Other run",
+        angle: Math.round(Math.abs(ang) * 100) / 100,
+        when: dateI >= 0 && row[dateI] ? String(row[dateI]) : new Date().toLocaleDateString(),
+        note: noteI >= 0 && row[noteI] ? String(row[noteI]) : ""
+      });
+      added++;
+    }
+    saveStore(s);
+    renderSaved();
+    $("importMsg").textContent = "Imported " + added + " check(s). They are on this device only.";
+    $("mapper").classList.add("hidden");
+    csvRows = null; csvHeaders = null;
+    $("csvFile").value = "";
+  });
+
+  refreshCalState();
+  refreshSampleBar();
+  renderSaved();
+})();
+</script>
+</body>
+</html>
