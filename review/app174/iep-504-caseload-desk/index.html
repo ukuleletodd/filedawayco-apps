@@ -2474,7 +2474,9 @@ function renderDesk(data, m) {
   /* Populated Hero: Left Lead + Right Minutes-Owed & Deadlines Pulse */
   var firstLead = m.totalOwed > 0
     ? (m.totalOwed + " make-up " + (m.totalOwed === 1 ? "minute" : "minutes") + " owed across " + m.servicesBehind + (m.servicesBehind === 1 ? " service" : " services"))
-    : "All " + m.totalExpected + " mandated minutes delivered (" + m.weeks + "-week window)";
+    : (m.serviceRows.length === 0
+      ? "No mandated service minutes scheduled"
+      : "All " + m.totalExpected + " mandated minutes delivered (" + m.weeks + "-week window)");
 
   var urgentSummary = "";
   if (m.overdueDeadlines.length > 0) {
@@ -2505,7 +2507,7 @@ function renderDesk(data, m) {
 
   /* Right Board: Minutes-Owed Pulse */
   html += '<div class="iep-pulse-col">';
-  html += '<div class="iep-pulse-hd"><h3 class="iep-pulse-title">Minutes-Owed Pulse</h3><span class="iep-pulse-sub num">' + m.totalDelivered + ' / ' + m.totalExpected + ' min (' + m.deliveryPct + '%)</span></div>';
+  html += '<div class="iep-pulse-hd"><h3 class="iep-pulse-title">Minutes-Owed Pulse</h3><span class="iep-pulse-sub num">' + (m.totalExpected > 0 ? (m.totalDelivered + ' / ' + m.totalExpected + ' min (' + m.deliveryPct + '%)') : 'No mandated minutes') + '</span></div>';
   html += '<div class="iep-pulse-list">';
   var sortedSvcs = m.serviceRows.slice().sort(function(a, b) { return b.owed - a.owed || a.pct - b.pct; });
   var shownSvcs = sortedSvcs.slice(0, 4);
@@ -3504,7 +3506,7 @@ function openStudentModal(editId) {
   closeAllModals();
   var data = activeData();
   var st = editId ? (data.students || []).find(function(s) { return s.id === editId; }) : null;
-  draftStudentServices = st ? cloneObj(st.services || []) : [{ id: uid("sv"), type: "Speech-Language (SLP)", mandatedMins: 60, period: "weekly", setting: "" }];
+  draftStudentServices = st ? cloneObj(st.services || []) : [{ id: uid("sv"), type: "Speech-Language (SLP)", mandatedMins: "", period: "weekly", setting: "" }];
 
   var wrap = document.getElementById("iepStudentModal");
   var isParent = state.mode === "parent";
@@ -3525,7 +3527,8 @@ function openStudentModal(editId) {
   html += '</div>';
 
   html += '<div style="border-top:1px solid var(--ar-hairline);padding-top:10px;margin-bottom:10px">';
-  html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><strong>Mandated Services (Optional for 504 Accommodations-Only)</strong><button type="button" class="btn sm teal-soft" data-act="add-draft-svc">+ Add service</button></div>';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><strong>Mandated Services (Optional for 504 Accommodations-Only)</strong><button type="button" class="btn sm teal-soft" data-act="add-draft-svc">+ Add service</button></div>';
+  html += '<p class="iep-muted" style="margin:0 0 8px;font-size:12px">Leave Mandated Minutes blank if no service applies &mdash; only rows with minutes entered are saved.</p>';
   html += '<div id="draftSvcRows"></div>';
   html += '</div>';
 
@@ -3553,9 +3556,10 @@ function renderDraftServiceRows() {
     if (SERVICE_TYPES.indexOf(sv.type) < 0 && sv.type) {
       opts = '<option value="' + esc(sv.type) + '" selected>' + esc(sv.type) + '</option>' + opts;
     }
+    var minsVal = (sv.mandatedMins === "" || sv.mandatedMins == null) ? "" : String(clampNum(sv.mandatedMins, 0, 1500, 0));
     return '<div class="iep-form-grid cols-3" style="padding:8px;background:var(--ar-paper);border:1px solid var(--ar-hairline-soft);margin-bottom:8px" data-svc-idx="' + idx + '">' +
       '<div class="iep-field"><label>Service Type</label><select class="dsvc-type">' + opts + '</select></div>' +
-      '<div class="iep-field"><label>Mandated Minutes</label><input type="number" class="dsvc-mins" min="0" max="1500" value="' + clampNum(sv.mandatedMins, 0, 1500, 60) + '"></div>' +
+      '<div class="iep-field"><label>Mandated Minutes</label><input type="number" class="dsvc-mins" min="0" max="1500" value="' + esc(minsVal) + '" placeholder="e.g. 60"></div>' +
       '<div class="iep-field"><label>Frequency</label><div style="display:flex;gap:6px"><select class="dsvc-period"><option value="weekly"' + (sv.period !== "monthly" ? " selected" : "") + '>Weekly</option><option value="monthly"' + (sv.period === "monthly" ? " selected" : "") + '>Monthly</option></select><button type="button" class="btn sm danger" data-act="rm-draft-svc" data-idx="' + idx + '" aria-label="Remove service">&times;</button></div></div>' +
       '</div>';
   }).join("");
@@ -3566,8 +3570,9 @@ function syncDraftServicesFromDOM() {
   rows.forEach(function(el) {
     var idx = Number(el.getAttribute("data-svc-idx"));
     if (!draftStudentServices[idx]) return;
+    var rawMins = String(el.querySelector(".dsvc-mins").value || "").trim();
     draftStudentServices[idx].type = el.querySelector(".dsvc-type").value;
-    draftStudentServices[idx].mandatedMins = clampNum(el.querySelector(".dsvc-mins").value, 0, 1500, 0);
+    draftStudentServices[idx].mandatedMins = rawMins === "" ? "" : clampNum(rawMins, 0, 1500, 0);
     draftStudentServices[idx].period = el.querySelector(".dsvc-period").value;
   });
 }
@@ -3600,7 +3605,9 @@ function openSessionModal(preStudentId, preServiceId, preStatus, preMins) {
     html += '<option value="' + pair[0] + '"' + ((preStatus || "delivered") === pair[0] ? " selected" : "") + '>' + esc(pair[1]) + '</option>';
   });
   html += '</select></div>';
-  html += '<div class="iep-field"><label for="seMins">Minutes Delivered</label><input type="number" id="seMins" min="0" max="600" required value="' + clampNum(preMins != null ? preMins : 30, 0, 600, 30) + '"><span class="iep-fhint">Enter 0 if missed.</span></div>';
+  var hasPreMins = preMins != null && String(preMins).trim() !== "";
+  var sesMinsVal = hasPreMins ? String(clampNum(preMins, 0, 600, 0)) : "";
+  html += '<div class="iep-field"><label for="seMins">Minutes Delivered</label><input type="number" id="seMins" min="0" max="600" required value="' + esc(sesMinsVal) + '" placeholder="e.g. 30"><span class="iep-fhint">Enter 0 if missed.</span></div>';
   html += '<div class="iep-field"><label for="seNote">Notes (optional)</label><input type="text" id="seNote" placeholder="e.g. Make-up block or reason missed"></div>';
   html += '</div>';
   html += '<div class="iep-modal-foot"><button type="button" class="btn" data-act="close-modals">Cancel</button><button type="submit" class="btn primary">Save session</button></div>';
@@ -3643,8 +3650,10 @@ function openGoalModal(editId) {
   html += '</select></div>';
   html += '<div class="iep-field" style="grid-column:1 / -1"><label for="glTitle">Short Goal Title *</label><input type="text" id="glTitle" required value="' + esc(g ? g.title : "") + '" placeholder="e.g. Decode 2-syllable words at 80% accuracy"></div>';
   html += '<div class="iep-field" style="grid-column:1 / -1"><label for="glDesc">Full IEP Goal Wording (optional)</label><textarea id="glDesc" placeholder="Copy the measurable annual goal from the student\'s IEP...">' + esc(g ? g.description : "") + '</textarea></div>';
-  html += '<div class="iep-field"><label for="glBase">Baseline (%)</label><input type="number" id="glBase" min="0" max="100" required value="' + clampNum(g ? g.baseline : 50, 0, 100, 50) + '"></div>';
-  html += '<div class="iep-field"><label for="glTarget">Mastery Target (%)</label><input type="number" id="glTarget" min="1" max="100" required value="' + clampNum(g ? g.target : 80, 1, 100, 80) + '"></div>';
+  var glBaseVal = (g && g.baseline !== "" && g.baseline != null) ? String(clampNum(g.baseline, 0, 100, 0)) : "";
+  var glTargetVal = (g && g.target !== "" && g.target != null) ? String(clampNum(g.target, 1, 100, 1)) : "";
+  html += '<div class="iep-field"><label for="glBase">Baseline (%)</label><input type="number" id="glBase" min="0" max="100" required value="' + esc(glBaseVal) + '" placeholder="e.g. 50"></div>';
+  html += '<div class="iep-field"><label for="glTarget">Mastery Target (%)</label><input type="number" id="glTarget" min="1" max="100" required value="' + esc(glTargetVal) + '" placeholder="e.g. 80"></div>';
   html += '</div>';
   html += '<div class="iep-modal-foot"><button type="button" class="btn" data-act="close-modals">Cancel</button><button type="submit" class="btn primary">Save goal</button></div>';
   html += '</form></div>';
@@ -3672,9 +3681,9 @@ function openTrialModal(preGoalId) {
   html += '<div class="iep-field"><label for="trPrompt">Prompt Level</label><select id="trPrompt">';
   PROMPT_LEVELS.forEach(function(pl) { html += '<option value="' + esc(pl) + '">' + esc(pl) + '</option>'; });
   html += '</select></div>';
-  html += '<div class="iep-field"><label for="trCorrect">Trials Correct</label><input type="number" id="trCorrect" min="0" max="1000" required value="8" data-input="trial-calc"></div>';
-  html += '<div class="iep-field"><label for="trTotal">Out of Total Trials</label><input type="number" id="trTotal" min="1" max="1000" required value="10" data-input="trial-calc"></div>';
-  html += '<div class="iep-field"><label>Calculated Accuracy</label><div class="iep-calc-box" id="trCalcBox">80%</div></div>';
+  html += '<div class="iep-field"><label for="trCorrect">Trials Correct</label><input type="number" id="trCorrect" min="0" max="1000" required value="" placeholder="e.g. 8" data-input="trial-calc"></div>';
+  html += '<div class="iep-field"><label for="trTotal">Out of Total Trials</label><input type="number" id="trTotal" min="1" max="1000" required value="" placeholder="e.g. 10" data-input="trial-calc"></div>';
+  html += '<div class="iep-field"><label>Calculated Accuracy</label><div class="iep-calc-box" id="trCalcBox">&mdash;</div></div>';
   html += '<div class="iep-field"><label for="trNote">Observation Note</label><input type="text" id="trNote" placeholder="e.g. Independent on word list"></div>';
   html += '</div>';
   html += '<div class="iep-modal-foot"><button type="button" class="btn" data-act="close-modals">Cancel</button><button type="submit" class="btn primary">Save trial</button></div>';
@@ -3918,7 +3927,7 @@ function bindEvents() {
       openStudentModal(btn.getAttribute("data-id"));
     } else if (act === "add-draft-svc") {
       syncDraftServicesFromDOM();
-      draftStudentServices.push({ id: uid("sv"), type: "Speech-Language (SLP)", mandatedMins: 30, period: "weekly", setting: "" });
+      draftStudentServices.push({ id: uid("sv"), type: "Speech-Language (SLP)", mandatedMins: "", period: "weekly", setting: "" });
       renderDraftServiceRows();
     } else if (act === "rm-draft-svc") {
       syncDraftServicesFromDOM();
@@ -4150,10 +4159,17 @@ function bindEvents() {
       var titleEl = document.querySelector(".iep-print-doc .iep-print-title b");
       if (titleEl && state.filters.printDoc !== "snapshot") titleEl.textContent = el.value || "IEP & 504 Case Management Summary";
     } else if (inp === "trial-calc") {
-      var c = clampNum(document.getElementById("trCorrect").value, 0, 10000, 0);
-      var tot = clampNum(document.getElementById("trTotal").value, 1, 10000, 1);
+      var rawC = String(document.getElementById("trCorrect").value || "").trim();
+      var rawTot = String(document.getElementById("trTotal").value || "").trim();
       var box = document.getElementById("trCalcBox");
-      if (box) box.textContent = Math.min(100, Math.round((c / tot) * 100)) + "% (" + c + " of " + tot + ")";
+      if (!box) return;
+      if (rawC === "" || rawTot === "" || !isFinite(Number(rawC)) || !isFinite(Number(rawTot)) || Number(rawTot) <= 0) {
+        box.textContent = "—";
+        return;
+      }
+      var c = clampNum(rawC, 0, 10000, 0);
+      var tot = clampNum(rawTot, 1, 10000, 1);
+      box.textContent = Math.min(100, Math.round((c / tot) * 100)) + "% (" + c + " of " + tot + ")";
     }
   });
 
@@ -4166,7 +4182,20 @@ function bindEvents() {
       var editId = form.getAttribute("data-edit-id");
       var alias = document.getElementById("stAlias").value.trim();
       if (!alias) return;
-      var cleanSvcs = draftStudentServices.filter(function(sv) { return sv.type && sv.mandatedMins > 0; });
+      var cleanSvcs = draftStudentServices.reduce(function(acc, sv) {
+        if (!sv.type || sv.mandatedMins === "" || sv.mandatedMins == null) return acc;
+        var mVal = clampNum(sv.mandatedMins, 0, 1500, 0);
+        if (mVal > 0) {
+          acc.push({
+            id: sv.id || uid("sv"),
+            type: sv.type,
+            mandatedMins: mVal,
+            period: sv.period === "monthly" ? "monthly" : "weekly",
+            setting: sv.setting || ""
+          });
+        }
+        return acc;
+      }, []);
       var gradeVal = document.getElementById("stGrade").value.trim();
       var rec = {
         id: editId || uid("st"),
@@ -4204,7 +4233,12 @@ function bindEvents() {
       var svcId = pair[0] || "";
       var svcType = pair[1] || "Speech-Language (SLP)";
       var status = document.getElementById("seStatus").value;
-      var mins = clampNum(document.getElementById("seMins").value, 0, 600, 0);
+      var rawSesMins = String(document.getElementById("seMins").value || "").trim();
+      if (rawSesMins === "" || !isFinite(Number(rawSesMins))) {
+        showToast("Enter the session minutes delivered (or 0 if missed).", false);
+        return;
+      }
+      var mins = clampNum(rawSesMins, 0, 600, 0);
       var dt = document.getElementById("seDate").value || todayISO();
       var note = document.getElementById("seNote").value.trim();
 
@@ -4226,6 +4260,14 @@ function bindEvents() {
       var gEditId = form.getAttribute("data-edit-id");
       var gTitle = document.getElementById("glTitle").value.trim();
       if (!gTitle) return;
+      var rawBase = String(document.getElementById("glBase").value || "").trim();
+      var rawTarget = String(document.getElementById("glTarget").value || "").trim();
+      if (rawBase === "" || rawTarget === "" || !isFinite(Number(rawBase)) || !isFinite(Number(rawTarget)) || Number(rawTarget) < 1) {
+        showToast("Enter both Baseline (%) and Mastery Target (%) from the student's IEP.", false);
+        return;
+      }
+      var baseVal = clampNum(rawBase, 0, 100, 0);
+      var targetVal = clampNum(rawTarget, 1, 100, 1);
       var gTargetData = activeData();
       var gObj = gEditId ? gTargetData.goals.find(function(x) { return x.id === gEditId; }) : null;
       if (gObj) {
@@ -4233,8 +4275,8 @@ function bindEvents() {
         gObj.domain = document.getElementById("glDomain").value;
         gObj.title = gTitle;
         gObj.description = document.getElementById("glDesc").value.trim();
-        gObj.baseline = clampNum(document.getElementById("glBase").value, 0, 100, 50);
-        gObj.target = clampNum(document.getElementById("glTarget").value, 1, 100, 80);
+        gObj.baseline = baseVal;
+        gObj.target = targetVal;
       } else {
         gTargetData.goals.push({
           id: uid("gl"),
@@ -4242,8 +4284,8 @@ function bindEvents() {
           domain: document.getElementById("glDomain").value,
           title: gTitle,
           description: document.getElementById("glDesc").value.trim(),
-          baseline: clampNum(document.getElementById("glBase").value, 0, 100, 50),
-          target: clampNum(document.getElementById("glTarget").value, 1, 100, 80),
+          baseline: baseVal,
+          target: targetVal,
           targetDate: addDaysISO(todayISO(), 90),
           trials: []
         });
@@ -4256,8 +4298,14 @@ function bindEvents() {
       var goalId = document.getElementById("trGoal").value;
       var gRef = activeData().goals.find(function(x) { return x.id === goalId; });
       if (!gRef) return;
-      var corr = clampNum(document.getElementById("trCorrect").value, 0, 10000, 0);
-      var tot = clampNum(document.getElementById("trTotal").value, 1, 10000, 1);
+      var rawTrC = String(document.getElementById("trCorrect").value || "").trim();
+      var rawTrTot = String(document.getElementById("trTotal").value || "").trim();
+      if (rawTrC === "" || rawTrTot === "" || !isFinite(Number(rawTrC)) || !isFinite(Number(rawTrTot)) || Number(rawTrTot) < 1) {
+        showToast("Enter both Trials Correct and Out of Total Trials.", false);
+        return;
+      }
+      var corr = clampNum(rawTrC, 0, 10000, 0);
+      var tot = clampNum(rawTrTot, 1, 10000, 1);
       gRef.trials.push({
         id: uid("tr"),
         date: document.getElementById("trDate").value || todayISO(),
