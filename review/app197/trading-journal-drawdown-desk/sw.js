@@ -1,5 +1,5 @@
-/* FiledAwayCo trading-journal-drawdown-desk offline cache (app173, 2026-12-06). Page: network first, cache fallback. Assets: cache first. */
-var C = 'faa173-trading-journal-drawdown-desk-v173a';
+/* FiledAwayCo trading-journal-drawdown-desk offline cache (app197, 2026-12-07). Page: network first, cache fallback. Assets: cache first. */
+var C = 'faa197-trading-journal-drawdown-desk-v197a';
 var F = [
   './',
   'index.html',
