@@ -1,5 +1,5 @@
-/* FiledAwayCo true-net-pay-system offline cache (app171) (2026-12-06). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
-var C = 'faa171-true-net-pay-system-v1';
+/* FiledAwayCo true-net-pay-system offline cache (app190) (2026-12-07). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
+var C = 'faa190-true-net-pay-system-v1';
 var F = [
   './',
   'index.html',
