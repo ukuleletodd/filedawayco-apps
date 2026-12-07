@@ -3016,6 +3016,7 @@ main#gdMain {
             <p class="gd-sign-label" id="gdSignLabel">Honest hourly truth after gas &amp; shift costs</p>
             <h2 class="gd-hero-fact" id="gdHeroFact">True hourly this week: $20.91/hr</h2>
             <p class="gd-hero-sub" id="gdHeroSub"></p>
+            <div id="gdHeroEmptyCta" hidden style="margin:10px 0 8px"><button type="button" class="gd-btn primary" id="gdHeroLogBtn" style="min-height:44px;width:100%">+ Log your first shift</button></div>
             <div class="gd-reality-box" id="gdRealityBox">
               <div class="gd-reality-top" id="gdRealityTop"></div>
               <div class="gd-reality-track" aria-hidden="true"><div class="gd-reality-fill" id="gdRealityFill" style="width:92%"></div></div>
@@ -4862,6 +4863,7 @@ function renderShiftsTab(C){
     $("gdStripHrsSub").textContent = "All hours";
     $("gdStripDed").textContent = fmt$(C.weekSum.allMiDed);
     $("gdStripDedSub").textContent = todayRi.isIRS ? (todayRi.rateDisplay + " · " + todayRi.year) : todayRi.rateDisplay;
+    if ($("gdHeroEmptyCta")) $("gdHeroEmptyCta").hidden = true;
   } else {
     if (stampEl) {
       stampEl.className = "gd-sign-stamp";
@@ -4869,7 +4871,8 @@ function renderShiftsTab(C){
     }
     $("gdSignLabel").textContent = "Clean logbook — ready for tonight's run";
     $("gdHeroFact").textContent = "True hourly this week: —";
-    $("gdHeroSub").textContent = "Log your first shift below or import a CSV at the top to see real hourly pay after gas and deadhead miles.";
+    $("gdHeroSub").textContent = "Log your first shift below or tap Import CSV above to see real hourly pay after gas and deadhead miles.";
+    if ($("gdHeroEmptyCta")) $("gdHeroEmptyCta").hidden = false;
     $("gdRealityTop").innerHTML = '<span>Gross vs. true hourly bar</span><span>Waiting for first shift</span>';
     $("gdRealityFill").style.width = "0%";
     $("gdHeroDelta").textContent = "All numbers stay locally in this browser on your device.";
@@ -6382,6 +6385,10 @@ function wireEvents(){
   });
 
   $("gdShiftForm").addEventListener("input", updateLivePreview);
+  if ($("gdHeroLogBtn")) $("gdHeroLogBtn").addEventListener("click", function(){
+    var f = $("gdShiftForm");
+    if (f) { f.scrollIntoView({ behavior: "smooth", block: "start" }); var inp = f.querySelector("input:not([type=hidden])"); if (inp) try { inp.focus(); } catch(e){} }
+  });
   $("gdShiftForm").addEventListener("change", updateLivePreview);
   $("gdShiftForm").addEventListener("submit", validateAndSaveShift);
   $("gdResetFormBtn").addEventListener("click", resetShiftForm);
