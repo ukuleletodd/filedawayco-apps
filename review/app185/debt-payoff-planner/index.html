@@ -2181,7 +2181,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
 
   <div class="banner no-print" id="sampleBanner" data-sample-banner="1" style="display:none">
     <span><b>Sample debts</b> — Maya's worked 3-debt example, not your balances</span>
-    <button type="button" id="clearSampleBtn">Clear sample</button>
+    <button type="button" id="clearSampleBtn">Clear sample data</button>
   </div>
 
   <!-- v31: these page tabs are moved into the top navigation row by the shell (Plan, Debts and Help are the shell's own buttons) -->
@@ -4210,7 +4210,12 @@ document.addEventListener("click", function(e){
     state.windfalls = s.windfalls;
     state.budgetFinder = s.budgetFinder;
     persist(); syncInputs(); renderAll();
-    if (hasUser) showToast("Sample loaded. Your own debts were set aside — tap Clear sample to bring them back.");
+    if (hasUser) {
+      var liveLbl = (window.FA38 && window.FA38.needsRealNow && window.FA38.needsRealNow()) ? "Back to my data" : "Clear sample data";
+      var sbEl = document.getElementById("fa38SampleBtn");
+      if (sbEl && sbEl.textContent && /^(Back to my data|Clear sample data)$/i.test(sbEl.textContent.trim())) liveLbl = sbEl.textContent.trim();
+      showToast("Sample loaded. Your own debts were set aside — tap " + liveLbl + " to bring them back.");
+    }
   } else if (t.id === "clearSampleBtn") {
     var snap = clone(state);
     var hadUserStash = Boolean(state.prevSettings && state.prevSettings.userData);
@@ -11310,7 +11315,7 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
 /* app48: the sample contract, visible on Home in EVERY sample state (fresh, restored, Back to my data) and hidden when cleared */
 (function(){
   var D = document, W = window;
-  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample data.';
   function on(){
     try {
       var F = W.FA38;
@@ -11337,14 +11342,14 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
         if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) return x;
       }
     } catch(e){}
-    return 'Clear sample';
+    return 'Clear sample data';
   }
   function sync(){
     var bar = D.getElementById('fa38HomeBar'), p = D.getElementById('fa42Contract');
     var show = !!(bar && !bar.hidden && bar.offsetParent !== null && on());
     if (!show) { if (p) p.remove(); return; }
     var lbl = getBtnLabel();
-    var txt = TXT.replace('Clear sample', lbl);
+    var txt = TXT.replace('Clear sample data', lbl);
     if (!p) { p = D.createElement('p'); p.id = 'fa42Contract'; p.className = 'no-print'; p.setAttribute('role', 'note'); }
     p.hidden = false;
     if (p.style && p.style.display === 'none') p.style.removeProperty('display');
@@ -12732,13 +12737,15 @@ html#fa-dp2#fa-dp2#fa-dp2:not(.in-suite) body #fa40TimerStrip #fa42Contract {
     if (msg && msg.textContent !== wantMsg) msg.textContent = wantMsg;
     var body = chip.querySelector('.fa46-chip-body');
     var ct = D.getElementById('fa42Contract');
+    var ctLbl = nr ? 'Back to my data' : 'Clear sample data';
+    var ctTxt = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap ' + ctLbl + '.';
     if (!ct) {
       ct = D.createElement('p');
       ct.id = 'fa42Contract';
       ct.className = 'no-print';
       ct.setAttribute('role', 'note');
-      ct.textContent = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
     }
+    if (ct.textContent !== ctTxt) ct.textContent = ctTxt;
     if (body && ct.parentNode !== body) body.appendChild(ct);
     /* If fa42-contract injected a duplicate loose #fa42Contract outside chip, keep only the one inside chip */
     var stray = strip.querySelector(':scope > #fa42Contract');
@@ -14679,7 +14686,7 @@ function syncAlertAndEmpty(st){
         prevCard.setAttribute('aria-label', 'What unlocks once you add a debt');
         prevCard.innerHTML =
           '<h2>Your coupon book at a glance</h2>' +
-          '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#475567">Everything stays private on this device — zero accounts, zero syncing. Add a debt or load the sample above to unlock:</p>' +
+          '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#475567">Everything stays private on this device — zero accounts, zero syncing. Add a debt or tap See a sample debt plan above to unlock:</p>' +
           '<ul style="margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13px;line-height:1.4;color:#182433">' +
             '<li style="padding:8px 10px;background:#F2F6FA;border:1px solid #C3D5E6;border-left:3.5px solid #2F5D8A"><b>Debt-free date &amp; route</b> — see the exact month each balance clears.</li>' +
             '<li style="padding:8px 10px;background:#F2F6FA;border:1px solid #C3D5E6;border-left:3.5px solid #1E6B4A"><b>Extra-dollar momentum</b> — test +$25, +$50, or +$100/mo without changing your saved plan.</li>' +

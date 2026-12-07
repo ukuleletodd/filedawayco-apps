@@ -2334,8 +2334,8 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
     <p class="cap" style="margin:0 0 12px">Your pay after tip-out, divided by all the time the shift took: paid hours plus unpaid time. Tip-out is split to the exact cent.</p><!-- v31 -->
 
     <div class="empty-cta" id="emptyHeroCta" style="display:none">
-      <div><b>See a full shift week in one tap:</b> load sample server shifts and tip-out rules, or type tonight's numbers below.</div>
-      <button type="button" class="btn full" id="primarySampleBtn">Try sample shifts</button>
+      <div><b>See a full shift week in one tap:</b> tap <b>See sample shifts</b> for sample server shifts and tip-out rules, or type tonight's numbers below.</div>
+      <button type="button" class="btn full" id="primarySampleBtn">See sample shifts</button>
     </div>
 
     <div class="card hero">
@@ -3219,7 +3219,7 @@ function renderLogCharts(shown){
   if (!box) return;
   var allSh = state.shifts || [];
   if (!allSh.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">Save at least one shift (or load sample shifts) to see your best nights (Mon–Sun), shift-type averages, and monthly charts.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0">Save at least one shift (or tap See sample shifts on Tonight) to see your best nights (Mon–Sun), shift-type averages, and monthly charts.</p>';
     return;
   }
   var activeList = shown.length ? shown : allSh;
@@ -3937,7 +3937,7 @@ document.addEventListener("click", function(e){
     download("true-hourly-shifts-" + todayISO() + ".csv", rows.join("\r\n") + "\r\n", "text/csv;charset=utf-8");
     showToast("Shifts CSV downloaded.");
   } else if (t.id === "printLogBtn") {
-    if (!state.shifts.length) { showToast("Log a shift or load sample shifts before printing."); return; }
+    if (!state.shifts.length) { showToast("Log a shift or tap See sample shifts before printing."); return; }
     if (window.FA6 && window.FA6.printSheet && window.FA6.table) {
       var realP = state.shifts.filter(function(s){ return !s.sample; });
       var pRows = realP.length ? realP : state.shifts;
@@ -5112,7 +5112,7 @@ function build(){
       '<header class="faa-hd">' + logo('light') + '<div class="t"><h1>' + esc(P.barTitle || X.name) + '</h1><small><span class="fa45-tag">Tip-out and real shift pay</span><small class="fa45-wm">by FiledAway<b>Co</b></small></small></div>' +
         '<button type="button" class="fa31-punchbtn" data-act="0" data-kind="wizard">Punch in a shift</button></header>' + /* v31 */
       '<p class="faa-one">' + esc(P.one || X.oneLine) + '</p>' +
-      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
+      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample</button></div>' +
       '<div class="faa-heroW"></div>' +
       '<div class="faa-auto" hidden></div>' +
       '<div class="faa-cta"></div>' +
@@ -5207,7 +5207,7 @@ function watchFeeds(){
     var t = e.target; if (!t || t.type !== 'file') return;
     if (targets.some(function(s){ try { return t.matches(s); } catch(x){ return false; } })) {
       var o = imports().filter(function(o){ return o.target && t.matches(o.target); })[0];
-      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on Home.'); }, 60);
+      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on Tonight.'); }, 60);
     }
   }, true);
 }
@@ -5241,7 +5241,7 @@ function addSheet(){
   var items = [];
   (P.actions || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-act="' + i + '" data-kind="' + (ac.wizard ? 'wizard' : (ac.imp != null ? 'imp' : 'other')) + '"><span class="ic">' + (ac.icon || '＋') + '</span><span>' + esc(call(ac.label, '')) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
-  if (X.sample || P.sampleSel || P.loadSample) items.push('<div class="faa-tail-hd">Time-card archive & backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Clear sample data<small>Clears the sample shifts from your manila time card. Your tip-out roles stay as they are.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>'));
+  if (X.sample || P.sampleSel || P.loadSample) items.push('<div class="faa-tail-hd">Time-card archive & backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Clear sample<small>Clears the sample shifts from your manila time card. Your tip-out roles stay as they are.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span><span>See sample shifts<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>'));
   if (window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Save a backup file<small>Downloads a copy of your logged shifts and job rates.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg></span><span>Restore from backup<small>Previews your saved time-card backup before loading.</small></span></button>');
   openSheet('<h2>Add a shift</h2><p>Pick how you want to add it. Your numbers stay on this device.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add a shift');
 }
@@ -5258,7 +5258,7 @@ function helpSheet(){
     '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>Shift card<small>Every number for this shift, your tip-out rules and job presets</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Your data, backups and included extras<small>Save a backup file, restore, sample data, Excel workbooks, start guide, printables</small></span></button>' : '') +
       '<a class="faa-item" href="workbook/True-Hourly-SAMPLE.xlsx" download style="text-decoration:none;color:inherit"><span class="ic">⊞</span><span>Companion workbook: sample copy (.xlsx)<small>True-Hourly-SAMPLE.xlsx — matches the sample shifts</small></span></a>' +
       '<a class="faa-item" href="workbook/True-Hourly-BLANK.xlsx" download style="text-decoration:none;color:inherit"><span class="ic">⊞</span><span>Companion workbook: blank copy (.xlsx)<small>True-Hourly-BLANK.xlsx — clean copy for your own log</small></span></a></div>' +
-    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See sample shifts<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
+    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample<small>Remove the made-up sample numbers and start with yours</small>' : 'See sample shifts<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -5535,7 +5535,7 @@ function openData(){
     '<button type="button" class="a2-btn sec" data-a2="pick">Restore from backup</button>' +
     (u ? '<button type="button" class="a2-btn ghost" data-a2="undo">Undo the last restore (' + esc(when(u.at)) + ')</button>' : '') +
     '<h3>Sample data</h3>' +
-    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you clear the sample.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">' + (sn ? 'Back to my data' : 'Clear sample data') + '</button>'
+    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you clear the sample.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">' + (sn ? 'Back to my data' : 'Clear sample') + '</button>'
         : '<p>See how it works with made-up numbers first. ' + (PARTS.some(function(p){ return !!realOf(p); }) ? 'Your own data is set aside, untouched, and comes back when you clear the sample.' : 'Clear it whenever you are ready to add your own.') + '</p><button type="button" class="a2-btn sec" data-a2="try">See sample shifts</button>') +
     (ex ? '<h3>Included extras</h3><div class="a2-links">' + ex + '</div>' : '') +
     '<button type="button" class="a2-btn ghost" data-a2="close">Close</button>', 'Your data'); }
@@ -6184,12 +6184,12 @@ var FAQ_ALL = [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser\u2019s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file here, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample on Tonight. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'PX']];
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
 function pxEl(){ var t = PX[SLUG]; if (!t) return null; var L = $$('h2, h3, summary, button').filter(function(e){ return !e.closest('.no-help, .fa11-sh, #faa .faa-sh') && hLabel(e).indexOf(t) === 0; }); return L[0] || null; }
-function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? 'Tap All features at the bottom and scroll to \u201c' + t + '\u201d, or type \u201cprint\u201d in How do I\u2026 on Home and tap Show me to jump straight to it. A backup file (Add, then Save a backup file) is a copy of all your data.' : 'Tap All features at the bottom and look for the Print and Export buttons, or type \u201cprint\u201d or \u201cexport\u201d in How do I\u2026 and tap Show me on a button result. A backup file (Add, then Save a backup file) is a copy of all your data.'; }
+function pxAns(){ var t = PX[SLUG]; return t && t.length > 6 ? 'Open Shift log and scroll to \u201c' + t + '\u201d to print or export your shifts. A backup file (Save a backup file at the foot of Tonight) is a copy of all your data.' : 'Open Shift log and look for the Print and Export buttons. A backup file (Save a backup file at the foot of Tonight) is a copy of all your data.'; }
 var FAQ_APP = {
  'timer-suite': [
  ['How do I put the timer on a stage monitor (DSM)?', 'Tap Show on stage monitor (DSM) at the top of Home. Pick Laptop + HDMI, Cast to a smart TV, or Mirror your phone, follow the numbered steps, then tap Show test screen to check it before the show.'],
@@ -6281,7 +6281,7 @@ var FAQ_APP = {
  ['How does the paycheck check work?', 'Open Shift Log, then Paycheck check. Pick the job and the dates on your pay stub and type the gross pay. The app adds hours times the base wage you saved, plus card tips if they come on your paycheck. If the stub is lower, it tells you the difference and what to compare. If they still differ, ask payroll to go through it with you.'],
  ['How do I set money aside for taxes?', 'Open Shift Log, then Set money aside from each shift. Pick a percent or type your own. It starts Off. This is a savings rule you pick, not the tax you owe; the app does not work out your tax.'],
  ['Which job or week pays best?', 'Shift Log shows your best shift and best job. In Best nights & shift charts, By week adds up each week (Monday to Sunday) and By job compares your jobs.'],
- ['Can I import shifts from a spreadsheet?', 'Yes. Tap Import shifts in Shift Log (or Add, then Import shifts). Choose a CSV file or paste rows with a header row (Date, Hours, Cash tips, Card tips, Tip-out and so on). You see a preview first and can undo right after.'],
+ ['Can I import shifts from a spreadsheet?', 'Yes. Tap Import CSV / file on Tonight (or Import shifts in Shift log), or tap Punch in a shift to enter one shift at a time. Choose a CSV file or paste rows with a header row (Date, Hours, Cash tips, Card tips, Tip-out and so on). You see a preview first and can undo right after.'],
  ['Where is the federal tip deduction?', 'Not in this app. The Tips & Overtime Deduction Tracker estimates it. Send your shifts there with Export file for Tips & Overtime app.'],
  ['Can it remind me to log my shift?', 'Yes, through your calendar. Open Settings, pick your days and time, and tap Download calendar reminder. Open the file and your phone adds a repeating reminder. It lives in your calendar, not in the app; delete the event there to stop it.'],
  ['Can I lock the app with a PIN?', 'Yes. Open Settings, then Privacy lock, and pick a 4 to 6 digit PIN and a recovery word. It covers the screen when the app opens or comes back. It keeps casual eyes out; it is not encryption.'],
@@ -6320,7 +6320,7 @@ var FAQ_OWN = {
  ['Which night, week or job pays best?', 'Shift log shows your best shift and best job. Best nights & shift charts adds up each night, each week (Monday to Sunday) and each job. They use true hourly, so unpaid time counts.'],
  ['How does the paycheck check work?', 'Open Paycheck. Pick the job and the dates on your pay stub and type the gross pay. The app adds paid hours times the base wage you saved, plus card tips if they come on your paycheck. If the stub is lower, it tells you the difference and what to compare. Unpaid time is not part of this check. If they still differ, ask payroll to go through it with you.'],
  ['How do I set money aside for taxes?', 'Open Paycheck, then Set money aside from each shift. Pick a percent or type your own. It starts Off. This is a savings rule you pick, not the tax you owe; the app does not work out your tax.'],
- ['Can I import shifts from a spreadsheet?', 'Yes. In Shift log, tap Import shifts (or Other ways to add a shift on Tonight). Choose a CSV file or paste rows with a header row: Date, Hours, Cash tips, Card tips, Tip-out, Unpaid minutes and so on. You see a preview first. Nothing changes until you confirm, and you can undo right after.'],
+ ['Can I import shifts from a spreadsheet?', 'Yes. Tap Import CSV / file on Tonight (or Import shifts in Shift log), or tap Punch in a shift to enter one shift at a time. Choose a CSV file or paste rows with a header row: Date, Hours, Cash tips, Card tips, Tip-out, Unpaid minutes and so on. You see a preview first. Nothing changes until you confirm, and you can undo right after.'],
  ['What happens to the sample when I import?', 'The sample shifts are cleared when you confirm the import, not before. If you cancel, nothing changes.'],
  ['Why is the sample dated Nov 30, 2026?', 'The sample shifts are made up and have fixed dates, so they always add up the same way. While only the sample is in your log, Last 7 days, This pay period and This month are counted as of Mon, Nov 30, 2026, and the screen says so. Once you log a shift of your own, they use today\u2019s date.'],
  ['Can I export my shifts?', 'Yes. In Shift log, under Export & print. The CSV has an Unpaid Minutes column, and the same file can be imported again.'],
@@ -6334,7 +6334,7 @@ var FAQ_OWN = {
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file at the foot of Tonight, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does a backup from an older version still work?', 'Yes. A backup saved before unpaid time was added restores as it was. Those shifts are listed under No unpaid time yet until you add it.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Tonight. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample on Tonight. Your own entries are kept apart from the sample and are never mixed in.'],
  ['Is this tax or legal advice?', 'No. It is a tracking tool, not tax, legal, payroll or financial advice. It does not say whether unpaid time should have been paid. It shows what a shift came to per hour when you count that time.'],
  ['How was this app built?', 'This app was designed and built with help from AI tools and checked by a person.']],
  'seller-dashboard': [
@@ -14242,7 +14242,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #fa30PayBox .note-box {
     var today = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
     if (!rows.length) {
       return '<div class="th-pp-paper"><div class="th-pp-title-row"><h3>Shift &amp; Tip-Out Time-Card Log</h3><span>' + today + '</span></div>' +
-        '<p class="th-pp-foot">Log a shift or load sample shifts to preview your 1-page printable time-card sheet.</p></div>';
+        '<p class="th-pp-foot">Log a shift or tap See sample shifts to preview your 1-page printable time-card sheet.</p></div>';
     }
     var sumPaid = 0, sumUnMin = 0, sumCash = 0, sumCard = 0, sumOut = 0, sumNet = 0, sumTot = 0;
     var trs = rows.map(function(s){

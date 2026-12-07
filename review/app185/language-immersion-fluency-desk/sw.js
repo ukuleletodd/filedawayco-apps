@@ -1,5 +1,5 @@
-/* FiledAwayCo language-immersion-fluency-desk offline cache (app135, 2026-12-06). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa135-language-immersion-fluency-desk-v1';
+/* FiledAwayCo language-immersion-fluency-desk offline cache (app185, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
+var C = 'faa135-language-immersion-fluency-desk-v185a';
 var F = [
   './',
   'index.html',

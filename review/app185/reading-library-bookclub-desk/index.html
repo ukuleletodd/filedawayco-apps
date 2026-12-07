@@ -516,6 +516,28 @@ nav.faa-nav button[role="tab"][aria-selected="true"] {
 }
 .rl-plate-pace-badge.ahead { background: #16533C; border-color: #9CC7B1; color: #FFFFFF; }
 .rl-plate-pace-badge.behind { background: #7A4700; border-color: #E2BE8C; color: #FFFFFF; }
+.rl-plate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rl-plate-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--rl-accent);
+  color: #FFFFFF;
+  border: 1.5px solid #FAF7F0;
+  font: 700 14.5px/1.2 var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rl-plate-add-btn:hover { background: var(--rl-accent-deep); border-color: #FFFFFF; }
 
 /* Cloth-Bound Spine Progress Bar inside Hero Plate */
 .rl-progress-wrap {
@@ -3057,10 +3079,13 @@ function buildSampleDataset() {
       var winnerNom = rcv.winnerId ? (data.club.nominees || []).find(function (n) { return n.id === rcv.winnerId; }) : null;
 
       var subLine = data.books.length === 0
-        ? 'Ready for your first book &middot; Import a reading CSV above or add a book below'
+        ? 'Ready for your first book &middot; Add one right here or import a reading CSV above'
         : (pace.pagesCount.toLocaleString() + ' of ' + pace.pageTarget.toLocaleString() + ' pages read (' + pagesDeltaStr + ' vs. calendar pace) &middot; ' + pace.remainingBooks + ' left to reach goal');
       var paceControlHtml = data.books.length === 0
-        ? '<button type="button" class="rl-plate-pace-badge" style="cursor:pointer;" data-goto="stats">' + esc(paceLabel) + ' &rsaquo;</button>'
+        ? '<div class="rl-plate-actions">' +
+            '<button type="button" class="rl-plate-add-btn" id="rlPlateAddFirstBtn" data-act="addBook">+ Add your first book</button>' +
+            '<button type="button" class="rl-plate-pace-badge" style="cursor:pointer;min-height:44px;" data-goto="stats">' + esc(paceLabel) + ' &rsaquo;</button>' +
+          '</div>'
         : '<span class="' + badgeCls + '">' + esc(paceLabel) + '</span>';
 
       plate.innerHTML =
@@ -4501,6 +4526,8 @@ function buildSampleDataset() {
 
       if (act === 'edit') {
         openBookModal(id);
+      } else if (act === 'addBook') {
+        openBookModal(null);
       } else if (act === 'bump25') {
         var b = data.books.find(function (x) { return x.id === id; });
         if (!b) return;
