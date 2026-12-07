@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tap Test — Compare Tile Taps to Find Hollow or Loose Ones</title>
+<style>
+  :root{
+    --ink:#241a12; --accent:#A8481F; --accent-dark:#7E3413; --accent-soft:#f6e3d7;
+    --paper:#FAF7F0; --card:#ffffff; --line:#e2d5c6; --ok:#2e6b34; --okbg:#e6f2e4;
+    --flag:#8c2f12; --flagbg:#fbe9dd; --muted:#6b5d4f;
+  }
+  *{ box-sizing:border-box; }
+  html{ margin:0; padding:0; }
+  body{ margin:0; padding:0; font-family:Verdana,Geneva,sans-serif; background:var(--paper); color:var(--ink); }
+  .brandbar{ max-width:820px; margin:0 auto; padding:16px 16px 10px; }
+  .linename{ font-size:11px; letter-spacing:2.5px; font-weight:bold; color:var(--accent); text-transform:uppercase; margin:0; }
+  h1{ font-family:Georgia,serif; font-size:26px; margin:3px 0 2px; }
+  .tagline{ font-size:13px; color:var(--muted); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rule{ height:3px; background:var(--accent); }
+  nav.tabs{ display:flex; background:var(--paper); border-bottom:1px solid var(--line); max-width:820px; margin:0 auto; }
+  nav.tabs button{
+    appearance:none; border:0; background:transparent; color:var(--ink);
+    font-family:Verdana,Geneva,sans-serif; font-size:14.5px; font-weight:bold;
+    min-height:48px; padding:12px 20px; cursor:pointer; border-radius:0;
+    border-bottom:4px solid transparent; margin-bottom:-1px;
+  }
+  nav.tabs button:first-child{ margin-left:0; }
+  nav.tabs button.active{ background:var(--accent); color:#fff; border-bottom:4px solid var(--accent-dark); }
+  main{ max-width:820px; margin:0 auto; padding:14px 14px 44px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  h2{ font-family:Georgia,serif; font-size:18px; margin:2px 0 8px; }
+  h3{ font-family:Georgia,serif; font-size:15.5px; margin:12px 0 6px; }
+  p, li{ font-size:13.5px; line-height:1.55; }
+  .small{ font-size:12px; color:var(--muted); line-height:1.5; }
+  .honest{ border-left:5px solid var(--accent); }
+  button.btn{
+    min-height:48px; font-size:15px; border:0; border-radius:10px; padding:10px 18px;
+    background:var(--accent); color:#fff; cursor:pointer; font-family:Verdana,Geneva,sans-serif;
+  }
+  button.btn.alt{ background:var(--accent-soft); color:var(--ink); }
+  button.btn.ghost{ background:#fff; color:var(--accent-dark); border:1.5px solid var(--accent); }
+  button.btn:disabled{ opacity:.45; }
+  button.mini{
+    min-height:44px; font-size:12.5px; border:1px solid var(--line); border-radius:8px;
+    padding:6px 10px; background:#fff; color:var(--ink); cursor:pointer; font-family:Verdana,Geneva,sans-serif;
+  }
+  .btnrow{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  label{ display:block; font-size:12.5px; font-weight:bold; margin:10px 0 4px; }
+  input[type="text"], select, textarea{
+    width:100%; min-height:44px; font-size:16px; padding:8px 10px;
+    border:1px solid #cbb9a4; border-radius:8px; background:#fff; color:var(--ink);
+    font-family:Verdana,Geneva,sans-serif;
+  }
+  .seg{ display:flex; border:1.5px solid var(--accent); border-radius:10px; overflow:hidden; margin:8px 0; }
+  .seg button{
+    flex:1; min-height:48px; border:0; background:#fff; color:var(--accent-dark);
+    font-size:14px; font-weight:bold; cursor:pointer; font-family:Verdana,Geneva,sans-serif; padding:10px 6px;
+  }
+  .seg button.on{ background:var(--accent); color:#fff; }
+  .meterWrap{ background:#efe6da; border-radius:8px; height:20px; overflow:hidden; margin:8px 0 4px; }
+  .meter{ background:var(--accent); height:100%; width:0%; transition:width .06s linear; }
+  .status{ font-size:13.5px; min-height:20px; margin:6px 0; }
+  .taprow{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; background:#fff; }
+  .taprow.flag{ border-color:var(--flag); background:var(--flagbg); }
+  .taprow.good{ border-left:6px solid var(--accent); }
+  .taphead{ display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .tapnum{ font-family:Georgia,serif; font-weight:bold; font-size:16px; }
+  .stats{ font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .chip{ display:inline-block; font-size:12px; font-weight:bold; border-radius:999px; padding:4px 10px; }
+  .chip.ok{ background:var(--okbg); color:var(--ok); }
+  .chip.flag{ background:var(--flag); color:#fff; }
+  .chip.good{ background:var(--accent-soft); color:var(--accent-dark); }
+  .chip.none{ background:#eee; color:var(--muted); }
+  .taplabel{ flex:1; min-width:130px; }
+  .taplabel input{ min-height:44px; }
+  .tableWrap{ overflow-x:auto; }
+  table{ border-collapse:collapse; font-size:12.5px; min-width:520px; width:100%; }
+  th, td{ border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top; }
+  th{ font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  .banner{ background:var(--accent-soft); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:13.5px; }
+  .warnline{ color:var(--flag); font-weight:bold; font-size:13px; }
+  details{ margin:10px 0; }
+  summary{ cursor:pointer; font-size:13.5px; font-weight:bold; min-height:44px; padding:10px 0; }
+  .mapgrid{ display:grid; grid-template-columns:1fr; gap:6px; margin:8px 0; }
+  @media (min-width:560px){ .mapgrid{ grid-template-columns:1fr 1fr; } }
+  #printArea{ display:none; }
+  @media print{
+    body.printing > *:not(#printArea){ display:none !important; }
+    body.printing #printArea{ display:block; }
+    #printArea{ font-family:Verdana,Geneva,sans-serif; color:#000; }
+    #printArea table{ min-width:0; }
+  }
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 10px 0;max-width:820px;margin:0 auto;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header>
+  <div class="brandbar">
+    <p class="linename">Rule of Thumb</p>
+    <h1>Tap Test</h1>
+    <p class="tagline">Compare tile taps to find hollow or loose ones.</p>
+  </div>
+  <div class="rule"></div>
+  <nav class="tabs" aria-label="Tap Test views">
+    <button type="button" id="tab-test" class="active">Test</button>
+    <button type="button" id="tab-session">Session record</button>
+    <button type="button" id="tab-help">Help</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ======================= TEST VIEW ======================= -->
+  <section id="view-test">
+    <div class="card honest">
+      <h2>Find the hollow tiles on this floor</h2>
+      <p>Tap <strong>Start listening</strong>, hold the phone near the floor, and tap each tile gently with a coin. First record a few taps on tiles you <em>know</em> are solid — Tap Test scores every later tap against those known-good taps: its pitch, how long it rings, and how loud it is.</p>
+      <div class="btnrow">
+        <button type="button" class="btn" id="btnSampleTop">See sample</button>
+        <button type="button" class="btn ghost" id="btnBackTop" style="display:none;">Back to my data</button>
+      </div>
+      <p class="small">No tiles handy? Tap <strong>See sample</strong> to explore a finished session first.</p>
+    </div>
+
+    <div id="sampleBanner" class="banner" style="display:none;">
+      You are looking at the <strong>sample session</strong> — a finished kitchen-floor session. Your own taps are kept separate and are not changed. Tap <strong>Back to my data</strong> to return to them.
+    </div>
+
+    <div class="card">
+      <h2>1 · Set up this floor</h2>
+      <label for="floorLabel">Floor or room label</label>
+      <input type="text" id="floorLabel" placeholder="e.g. Kitchen floor, ceramic tile">
+      <label>Which taps are you recording now?</label>
+      <div class="seg" role="group" aria-label="Tap kind">
+        <button type="button" id="modeGood" class="on">Known-good taps</button>
+        <button type="button" id="modeTest">Test taps</button>
+      </div>
+      <p class="small" id="modeHint">Start with <strong>Known-good taps</strong>: tap 3 or more tiles you are sure are solid. Then switch to <strong>Test taps</strong> for the rest of the floor.</p>
+    </div>
+
+    <div class="card">
+      <h2>2 · Listen and tap</h2>
+      <div class="btnrow">
+        <button type="button" class="btn" id="btnListen">Start listening</button>
+        <button type="button" class="btn alt" id="btnStop" disabled>Stop listening</button>
+      </div>
+      <div class="meterWrap"><div class="meter" id="meter"></div></div>
+      <p class="status" id="listenStatus">Not listening yet. Tap <strong>Start listening</strong> and allow the microphone.</p>
+      <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
+      <p class="small">Each tap is numbered in the order you make it. Give a tap a place name in its row (for example “by the fridge”) so the record makes sense later. Tap Test asks the browser to turn off automatic gain and noise filtering so the ring is not cleaned up; not every browser honours that.</p>
+    </div>
+
+    <div class="card">
+      <h2>3 · Taps on this floor</h2>
+      <div id="tapList"></div>
+      <details>
+        <summary>No microphone? Add a tap by ear</summary>
+        <p class="small">If the microphone is blocked or unavailable, you can still keep the record by ear — the way setters have always done it. By-ear taps carry no pitch or ring numbers, and they are marked “by ear” in the record.</p>
+        <label for="manualLabel">Tile or place label</label>
+        <input type="text" id="manualLabel" placeholder="e.g. By the fridge">
+        <label for="manualKind">How did it sound?</label>
+        <select id="manualKind">
+          <option value="good">Solid — mark as known-good</option>
+          <option value="solid">Solid — a test tap that sounds fine</option>
+          <option value="hollow">Hollow — a test tap that sounds hollow</option>
+        </select>
+        <label for="manualNote">Note (optional)</label>
+        <input type="text" id="manualNote" placeholder="e.g. Dull thud, grout cracked nearby">
+        <div class="btnrow"><button type="button" class="btn alt" id="btnManual">Add tap by ear</button></div>
+      </details>
+    </div>
+
+    <div class="card honest" id="summaryCard">
+      <h2>What this session shows</h2>
+      <div id="summaryBox"><p class="small">No taps yet. Record a few known-good taps, then test the rest of the floor.</p></div>
+      <h3>Read this before you act on it</h3>
+      <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose.</p>
+      <p>A flag here — a tap that rings lower or longer than your known-good taps — is a <strong>clue for a closer look, not a proof of failure</strong>, and this record is not an inspection report you can treat as certified.</p>
+      <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
+    </div>
+  </section>
+
+  <!-- ======================= SESSION VIEW ======================= -->
+  <section id="view-session" style="display:none;">
+    <div class="card">
+      <h2>Save this session</h2>
+      <p>A session is one floor, on one phone, on one day — that is what makes the comparison fair. Save it and you have a record a tile setter, inspector, or buyer can be handed.</p>
+      <div class="btnrow">
+        <button type="button" class="btn" id="btnSaveSession">Save current session</button>
+        <button type="button" class="btn alt" id="btnSample2">See sample</button>
+        <button type="button" class="btn ghost" id="btnBack2" style="display:none;">Back to my data</button>
+      </div>
+      <p class="small" id="saveStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2>Saved sessions</h2>
+      <div id="sessionList"><p class="small">No sessions saved yet.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>Import a session from CSV</h2>
+      <p class="small">Bring in a session exported from Tap Test (or any spreadsheet with the same numbers). Pick the file, match its columns to Tap Test’s fields, then import. Nothing is changed until you tap <strong>Import CSV</strong>.</p>
+      <label for="csvFile">CSV file</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
+      <div id="mapBox" style="display:none;">
+        <h3>Match the columns</h3>
+        <div class="mapgrid" id="mapGrid"></div>
+        <label for="importName">Session name for the import</label>
+        <input type="text" id="importName" placeholder="e.g. Bathroom floor — imported">
+        <div class="btnrow"><button type="button" class="btn" id="btnImport">Import CSV</button></div>
+        <p class="small" id="importStatus"></p>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn alt" id="btnSampleCsv">Download a sample CSV</button>
+      </div>
+    </div>
+
+    <div class="card honest">
+      <h2>What a saved session is — and is not</h2>
+      <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose.</p>
+      <p>A flag is a clue for a closer look, not a proof of failure, and a saved session is not an inspection report you can treat as certified. Pitch and ring numbers only mean something inside the session they were recorded in — a different phone, a different day, a different floor is a different comparison.</p>
+    </div>
+  </section>
+
+  <!-- ======================= HELP VIEW ======================= -->
+  <section id="view-help" style="display:none;">
+    <div class="card">
+      <h2>How Tap Test works</h2>
+      <p>Tile setters and inspectors have sounded out tile by ear for generations — tapping, or dragging a chain across a floor, and listening for the hollow note that means the tile is not fully bedded. Tap Test keeps that same comparative method and adds a record: for each tap it measures the peak loudness, the main pitch of the ring, and how long the ring lasts before it dies away.</p>
+      <p>There is no universal “hollow frequency.” A solid tap and a hollow tap only mean something next to each other — same floor, same session, same phone. That is why the first taps you record are the known-good ones: every later tap is scored against them (how far its pitch and ring time sit from the known-good cluster, shown as a score out of 100). Hollow tiles typically ring <em>lower</em> and <em>longer</em> than solid ones.</p>
+      <h3>A fair session</h3>
+      <ul>
+        <li>Use the same coin or knuckle, and about the same tap strength, all session.</li>
+        <li>Tap near the middle of each tile, not on a grout line.</li>
+        <li>Mark at least three known-good taps on tiles you are sure are solid — corners and edges can sound different even when they are fine.</li>
+        <li>Keep the phone in roughly the same place relative to the tile for each tap.</li>
+      </ul>
+      <h3>Limits, stated plainly</h3>
+      <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose. A hollow sound can come from a mortar void, a debonded tile, or the build of the floor itself — telling those apart is a job for someone on site with the tile up.</p>
+      <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
+      <p>A flag is a clue for a closer look, not a proof of failure, and no session from this app is an inspection report you can treat as certified.</p>
+      <p>Microphones differ between phones, and browsers differ in how much they process the sound. Tap Test asks for the raw microphone (automatic gain, noise suppression and echo cancellation off); iPhone Safari does not offer those switches, so iPhone sessions run through Apple’s processing. Because every comparison stays inside one session on one phone, the comparison still holds — the numbers just never travel between phones.</p>
+      <h3>Your data</h3>
+      <p>Sessions are stored only on this phone, in this browser. Nothing is uploaded, there is no account, and the microphone is only live while you are listening on the Test tab. Export a CSV from the Session record tab when you want a copy you can hand over or keep elsewhere.</p>
+      <p>This app was designed and built with help from AI tools and checked by a person.</p>
+    </div>
+  </section>
+</main>
+
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* ============================ Tap Test ============================
+   Comparative tap acoustics: pitch + ring time of each tap scored
+   against user-marked known-good taps, same floor / session / phone.
+   Method: the trade's chain-drag / coin-tap comparison, recorded. */
+
+var LS_KEY = "fac_tap_test_v1";
+var state = loadState();
+var sampleMode = false;
+var currentKind = "good"; // 'good' | 'test'
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && s.sessions && s.current) return s; }
+  }catch(e){}
+  return { sessions: [], current: { label: "", taps: [] } };
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------------- Sample session (never written to storage) ---------------- */
+var SAMPLE = {
+  label: "Sample — Kitchen floor, ceramic tile",
+  date: "2026-12-07",
+  taps: [
+    { label:"By the door",  kind:"good", pitch:1820, ring:88,  peak:-13.5, manual:false, note:"" },
+    { label:"By the sink",  kind:"good", pitch:1790, ring:92,  peak:-14.1, manual:false, note:"" },
+    { label:"Centre",       kind:"good", pitch:1855, ring:85,  peak:-13.2, manual:false, note:"" },
+    { label:"Window wall",  kind:"test", pitch:1765, ring:95,  peak:-13.8, manual:false, note:"" },
+    { label:"By the fridge",kind:"test", pitch:1210, ring:215, peak:-15.6, manual:false, note:"Low, long ring" },
+    { label:"By the oven",  kind:"test", pitch:1750, ring:98,  peak:-14.4, manual:false, note:"" },
+    { label:"Pantry door",  kind:"test", pitch:1380, ring:176, peak:-15.1, manual:false, note:"" },
+    { label:"Corner by the table", kind:"test", pitch:1755, ring:100, peak:-14.8, manual:false, note:"" }
+  ]
+};
+
+function activeSession(){
+  if(sampleMode) return SAMPLE;
+  return { label: state.current.label || "This floor", date: "", taps: state.current.taps };
+}
+
+/* ---------------- Scoring ---------------- */
+function clusterStats(taps){
+  var goods = taps.filter(function(t){ return t.kind === "good" && !t.manual && t.pitch; });
+  if(!goods.length) return null;
+  function mean(a){ return a.reduce(function(x,y){return x+y;},0)/a.length; }
+  function sd(a,m){ if(a.length<2) return 0; return Math.sqrt(a.reduce(function(x,y){return x+(y-m)*(y-m);},0)/(a.length-1)); }
+  var mp = mean(goods.map(function(t){return t.pitch;}));
+  var mr = mean(goods.map(function(t){return t.ring;}));
+  var sp = Math.max(sd(goods.map(function(t){return t.pitch;}), mp), mp*0.04);
+  var sr = Math.max(sd(goods.map(function(t){return t.ring;}), mr), mr*0.15);
+  return { n: goods.length, meanPitch: mp, meanRing: mr, spreadPitch: sp, spreadRing: sr };
+}
+function scoreTap(t, stats){
+  if(t.manual || !t.pitch || !stats) return null;
+  var pz = (stats.meanPitch - t.pitch) / stats.spreadPitch;  // + = rings lower than good
+  var rz = (t.ring - stats.meanRing) / stats.spreadRing;     // + = rings longer than good
+  var penalty = 16*Math.max(0,pz) + 13*Math.max(0,rz) + 5*Math.max(0,-pz) + 4*Math.max(0,-rz);
+  var score = Math.max(0, Math.min(100, Math.round(100 - penalty)));
+  var lower = pz > 1.2, longer = rz > 1.2;
+  var verdict;
+  if(lower && longer) verdict = "Rings lower and longer — sounds more hollow than the known-good taps.";
+  else if(lower)      verdict = "Rings lower than the known-good taps — sounds more hollow.";
+  else if(longer)     verdict = "Rings longer than the known-good taps — sounds more hollow.";
+  else                verdict = "Sounds like the known-good taps.";
+  return { score: score, flagged: (lower || longer), verdict: verdict };
+}
+
+/* ---------------- Tabs ---------------- */
+function showView(name){
+  ["test","session","help"].forEach(function(v){
+    document.getElementById("view-"+v).style.display = (v===name) ? "" : "none";
+    document.getElementById("tab-"+v).classList.toggle("active", v===name);
+  });
+  window.scrollTo(0,0);
+}
+document.getElementById("tab-test").addEventListener("click", function(){ showView("test"); });
+document.getElementById("tab-session").addEventListener("click", function(){ showView("session"); });
+document.getElementById("tab-help").addEventListener("click", function(){ showView("help"); });
+
+/* ---------------- Sample mode ---------------- */
+function setSample(on){
+  sampleMode = on;
+  document.getElementById("sampleBanner").style.display = on ? "" : "none";
+  document.getElementById("btnBackTop").style.display = on ? "" : "none";
+  document.getElementById("btnBack2").style.display = on ? "" : "none";
+  document.getElementById("floorLabel").disabled = on;
+  renderTaps(); renderSummary();
+}
+document.getElementById("btnSampleTop").addEventListener("click", function(){ setSample(true); });
+document.getElementById("btnSample2").addEventListener("click", function(){ setSample(true); showView("test"); });
+document.getElementById("btnBackTop").addEventListener("click", function(){ setSample(false); });
+document.getElementById("btnBack2").addEventListener("click", function(){ setSample(false); });
+
+/* ---------------- Setup ---------------- */
+var floorInput = document.getElementById("floorLabel");
+floorInput.value = state.current.label || "";
+floorInput.addEventListener("change", function(){
+  state.current.label = floorInput.value.trim(); saveState();
+});
+function setKind(k){
+  currentKind = k;
+  document.getElementById("modeGood").classList.toggle("on", k==="good");
+  document.getElementById("modeTest").classList.toggle("on", k==="test");
+  document.getElementById("modeHint").innerHTML = (k==="good")
+    ? "Recording <strong>known-good taps</strong>: tap tiles you are sure are solid. These set the standard every test tap is scored against."
+    : "Recording <strong>test taps</strong>: work across the floor. Each tap is scored against your known-good taps as it lands.";
+}
+document.getElementById("modeGood").addEventListener("click", function(){ setKind("good"); });
+document.getElementById("modeTest").addEventListener("click", function(){ setKind("test"); });
+
+/* ---------------- Audio engine ---------------- */
+var actx = null, analyser = null, micStream = null, listening = false;
+var pollTimer = null, sampleBuf = [], bufStartAbs = 0, totalSamples = 0;
+var noiseFloor = 0.008, lastTapAbs = -1e9, pendingOnset = -1;
+var statusEl = document.getElementById("listenStatus");
+var meterEl = document.getElementById("meter");
+
+function setStatus(html){ statusEl.innerHTML = html; }
+
+function fftMag(re, im){
+  var n = re.length, i, j, len, ang, wr, wi, tr, ti, ur, ui;
+  for(i=1, j=0; i<n; i++){
+    var bit = n>>1;
+    for(; j & bit; bit>>=1) j ^= bit;
+    j ^= bit;
+    if(i < j){ tr=re[i]; re[i]=re[j]; re[j]=tr; ti=im[i]; im[i]=im[j]; im[j]=ti; }
+  }
+  for(len=2; len<=n; len<<=1){
+    ang = -2*Math.PI/len;
+    var wlenR = Math.cos(ang), wlenI = Math.sin(ang);
+    for(i=0; i<n; i+=len){
+      wr=1; wi=0;
+      for(j=0; j<len/2; j++){
+        var a = i+j, b = i+j+len/2;
+        ur = re[b]*wr - im[b]*wi; ui = re[b]*wi + im[b]*wr;
+        re[b] = re[a]-ur; im[b] = im[a]-ui;
+        re[a] += ur; im[a] += ui;
+        tr = wr*wlenR - wi*wlenI; wi = wr*wlenI + wi*wlenR; wr = tr;
+      }
+    }
+  }
+  var mag = new Float32Array(n/2);
+  for(i=0;i<n/2;i++) mag[i] = Math.sqrt(re[i]*re[i] + im[i]*im[i]);
+  return mag;
+}
+
+function analyseTap(seg, sr){
+  /* seg: Float32Array starting ~20ms BEFORE the onset. */
+  var pre = Math.floor(0.02*sr);
+  var peak = 0, i, v;
+  for(i=0;i<seg.length;i++){ v = Math.abs(seg[i]); if(v>peak) peak=v; }
+  if(peak <= 0) return null;
+  var peakDb = 20*Math.log10(peak);
+  /* envelope in 5ms windows, for ring-down time */
+  var win = Math.max(16, Math.floor(0.005*sr));
+  var env = [];
+  for(i=pre;i<seg.length;i+=win){
+    var s=0, c=0;
+    for(var k=i;k<Math.min(i+win,seg.length);k++){ s += seg[k]*seg[k]; c++; }
+    env.push(Math.sqrt(s/Math.max(1,c)));
+  }
+  var peakEnv = 0, peakWin = 0;
+  env.forEach(function(e,idx){ if(e>peakEnv){ peakEnv=e; peakWin=idx; } });
+  var thresh = Math.max(peakEnv*0.09, noiseFloor*1.8);
+  var ringMs = (env.length - peakWin) * 5;
+  var quietRun = 0;
+  for(i=peakWin+1;i<env.length;i++){
+    if(env[i] < thresh){ quietRun++; if(quietRun>=6){ ringMs = (i-5-peakWin)*5; break; } }
+    else quietRun = 0;
+  }
+  if(ringMs < 15) ringMs = 15;
+  /* dominant pitch: FFT of the ring, starting 12ms after onset */
+  var start = pre + Math.floor(0.012*sr);
+  var N = 4096;
+  var re = new Float64Array(N), im = new Float64Array(N);
+  for(i=0;i<N;i++){
+    var idx = start + i;
+    var x = (idx < seg.length) ? seg[idx] : 0;
+    var hann = 0.5*(1 - Math.cos(2*Math.PI*i/(N-1)));
+    re[i] = x*hann;
+  }
+  var mag = fftMag(re, im);
+  var loBin = Math.ceil(120/(sr/N)), hiBin = Math.min(mag.length-1, Math.floor(5000/(sr/N)));
+  var best = -1, bestBin = loBin;
+  for(i=loBin;i<=hiBin;i++){ if(mag[i]>best){ best=mag[i]; bestBin=i; } }
+  var freq = bestBin*(sr/N);
+  if(bestBin>loBin && bestBin<hiBin){ /* parabolic refinement */
+    var a=mag[bestBin-1], b=mag[bestBin], c=mag[bestBin+1];
+    var d = a - 2*b + c;
+    if(d !== 0) freq = (bestBin + 0.5*(a-c)/d) * (sr/N);
+  }
+  return { pitch: Math.round(freq), ring: Math.round(ringMs), peak: Math.round(peakDb*10)/10 };
+}
+
+function pollAudio(){
+  if(!analyser || !listening) return;
+  var data = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(data);
+  var sr = actx.sampleRate;
+  var chunkPeak = 0, sumSq = 0, i;
+  for(i=0;i<data.length;i++){ var v=data[i]; if(Math.abs(v)>chunkPeak) chunkPeak=Math.abs(v); sumSq += v*v; }
+  var rms = Math.sqrt(sumSq/data.length);
+  meterEl.style.width = Math.min(100, Math.round(rms*320)) + "%";
+  /* rolling noise floor from quiet chunks */
+  if(chunkPeak < 0.05) noiseFloor = noiseFloor*0.96 + rms*0.04;
+  /* append to rolling buffer (keep last ~3.5 s) */
+  for(i=0;i<data.length;i++) sampleBuf.push(data[i]);
+  totalSamples += data.length;
+  var maxLen = Math.floor(3.5*sr);
+  if(sampleBuf.length > maxLen){
+    var drop = sampleBuf.length - maxLen;
+    sampleBuf.splice(0, drop); bufStartAbs += drop;
+  }
+  /* onset detection */
+  var thresh = Math.max(0.10, noiseFloor*7);
+  if(pendingOnset < 0 && chunkPeak > thresh && (totalSamples - lastTapAbs) > 0.45*sr){
+    var chunkStartAbs = totalSamples - data.length;
+    for(i=0;i<data.length;i++){ if(Math.abs(data[i]) > thresh){ pendingOnset = chunkStartAbs + i; break; } }
+    if(pendingOnset >= 0){ lastTapAbs = pendingOnset; setStatus("Tap heard — measuring its ring…"); }
+  }
+  /* once 0.85 s of audio exists past the onset, analyse */
+  if(pendingOnset >= 0 && totalSamples - pendingOnset > 0.85*sr){
+    var from = Math.max(bufStartAbs, pendingOnset - Math.floor(0.02*sr));
+    var to = Math.min(totalSamples, pendingOnset + Math.floor(0.82*sr));
+    var seg = new Float32Array(to - from);
+    for(i=0;i<seg.length;i++) seg[i] = sampleBuf[from - bufStartAbs + i];
+    var res = analyseTap(seg, sr);
+    pendingOnset = -1;
+    if(res && res.peak > -55){
+      addTap({ label:"", kind: currentKind, pitch: res.pitch, ring: res.ring, peak: res.peak, manual:false, note:"" });
+      setStatus("Listening — tap heard and recorded as a <strong>" +
+        (currentKind==="good" ? "known-good" : "test") + " tap</strong>. Keep going, or tap Stop listening.");
+    } else {
+      setStatus("Listening — that sound was too faint to measure. Tap a little firmer, still gently.");
+    }
+  }
+}
+
+function startListening(){
+  if(sampleMode){ setSample(false); }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setStatus("This browser does not offer a microphone to web pages. You can still keep the record — use <strong>Add a tap by ear</strong> below.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: { autoGainControl:false, noiseSuppression:false, echoCancellation:false } })
+  .then(function(stream){
+    micStream = stream;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC();
+    if(actx.state === "suspended") actx.resume();
+    var src = actx.createMediaStreamSource(stream);
+    analyser = actx.createAnalyser();
+    analyser.fftSize = 2048;
+    src.connect(analyser);
+    sampleBuf = []; bufStartAbs = 0; totalSamples = 0; pendingOnset = -1; lastTapAbs = -1e9;
+    listening = true;
+    document.getElementById("btnListen").disabled = true;
+    document.getElementById("btnStop").disabled = false;
+    setStatus("Listening — tap each tile <strong>gently</strong> with a coin, near the middle of the tile. " +
+      (currentKind==="good" ? "These taps are being marked <strong>known-good</strong>." : "These taps are being scored as <strong>test taps</strong>."));
+    pollTimer = setInterval(pollAudio, 30);
+  })
+  .catch(function(){
+    setStatus("Microphone not available — it may be blocked in the browser’s site settings, or another app is using it. You can still keep the record with <strong>Add a tap by ear</strong> below.");
+  });
+}
+function stopListening(){
+  listening = false;
+  if(pollTimer) clearInterval(pollTimer);
+  if(micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
+  if(actx){ actx.close(); actx = null; }
+  analyser = null; meterEl.style.width = "0%";
+  document.getElementById("btnListen").disabled = false;
+  document.getElementById("btnStop").disabled = true;
+  setStatus("Stopped. Tap <strong>Start listening</strong> to record more taps.");
+}
+document.getElementById("btnListen").addEventListener("click", startListening);
+document.getElementById("btnStop").addEventListener("click", stopListening);
+
+/* ---------------- Tap records ---------------- */
+function addTap(t){
+  state.current.taps.push(t); saveState(); renderTaps(); renderSummary();
+}
+document.getElementById("btnManual").addEventListener("click", function(){
+  if(sampleMode) setSample(false);
+  var sel = document.getElementById("manualKind").value;
+  var t = {
+    label: document.getElementById("manualLabel").value.trim(),
+    kind: (sel === "good") ? "good" : "test",
+    pitch: null, ring: null, peak: null, manual: true,
+    note: document.getElementById("manualNote").value.trim(),
+    earVerdict: (sel === "hollow") ? "Sounds hollow (by ear)." : "Sounds solid (by ear)."
+  };
+  document.getElementById("manualLabel").value = "";
+  document.getElementById("manualNote").value = "";
+  addTap(t);
+});
+
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+
+function renderTaps(){
+  var sess = activeSession();
+  var box = document.getElementById("tapList");
+  var stats = clusterStats(sess.taps);
+  if(!sess.taps.length){
+    box.innerHTML = '<p class="small">No taps recorded yet on this floor. Tap <strong>Start listening</strong> above and tap a tile — or add one by ear below.</p>';
+    return;
+  }
+  var html = "";
+  sess.taps.forEach(function(t, idx){
+    var sc = (t.kind === "test") ? scoreTap(t, stats) : null;
+    var rowCls = "taprow" + (t.kind === "good" ? " good" : "") + (sc && sc.flagged ? " flag" : "");
+    html += '<div class="' + rowCls + '">';
+    html += '<div class="taphead"><span class="tapnum">Tap ' + (idx+1) + '</span>';
+    if(t.kind === "good") html += '<span class="chip good">Known-good</span>';
+    if(sc) html += '<span class="chip ' + (sc.flagged ? "flag" : "ok") + '">Score ' + sc.score + ' / 100</span>';
+    if(t.manual) html += '<span class="chip none">By ear</span>';
+    html += '</div>';
+    if(sampleMode){
+      html += '<p style="margin:6px 0 2px;"><strong>' + esc(t.label || "—") + '</strong></p>';
+    } else {
+      html += '<div class="taplabel"><input type="text" data-label="' + idx + '" value="' + esc(t.label) +
+              '" placeholder="Place name — e.g. By the fridge" aria-label="Label for tap ' + (idx+1) + '"></div>';
+    }
+    if(t.manual){
+      html += '<p class="stats">' + esc(t.earVerdict || "Recorded by ear.") + (t.note ? " · " + esc(t.note) : "") + '</p>';
+    } else {
+      html += '<p class="stats">Pitch ' + t.pitch + ' Hz · Ring ' + t.ring + ' ms · Peak ' + t.peak + ' dB (relative)</p>';
+      if(t.kind === "test"){
+        if(sc) html += '<p style="margin:2px 0;" class="stats">' + esc(sc.verdict) + '</p>';
+        else if(!stats) html += '<p style="margin:2px 0;" class="stats">Not scored yet — record at least one known-good tap (two or more is fairer) so test taps have something to be compared with.</p>';
+        if(t.note) html += '<p class="stats">Note: ' + esc(t.note) + '</p>';
+      }
+    }
+    if(!sampleMode){
+      html += '<div class="btnrow">' +
+        '<button type="button" class="mini" data-toggle="' + idx + '">' + (t.kind === "good" ? "Mark as test tap" : "Mark as known-good") + '</button>' +
+        '<button type="button" class="mini" data-del="' + idx + '">Delete tap</button></div>';
+    }
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("input[data-label]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      state.current.taps[Number(inp.getAttribute("data-label"))].label = inp.value.trim();
+      saveState(); renderSummary();
+    });
+  });
+  box.querySelectorAll("button[data-toggle]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = state.current.taps[Number(b.getAttribute("data-toggle"))];
+      t.kind = (t.kind === "good") ? "test" : "good";
+      saveState(); renderTaps(); renderSummary();
+    });
+  });
+  box.querySelectorAll("button[data-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.current.taps.splice(Number(b.getAttribute("data-del")), 1);
+      saveState(); renderTaps(); renderSummary();
+    });
+  });
+}
+
+function renderSummary(){
+  var sess = activeSession();
+  var box = document.getElementById("summaryBox");
+  var stats = clusterStats(sess.taps);
+  var tests = sess.taps.filter(function(t){ return t.kind === "test"; });
+  var flagged = [];
+  tests.forEach(function(t, i){
+    var sc = scoreTap(t, stats);
+    if(sc && sc.flagged) flagged.push({ t: t, sc: sc });
+  });
+  if(!sess.taps.length){
+    box.innerHTML = '<p class="small">No taps yet. Record a few known-good taps, then test the rest of the floor.</p>';
+    return;
+  }
+  var html = "";
+  if(stats){
+    html += '<p><strong>Known-good standard:</strong> ' + stats.n + ' tap' + (stats.n===1?"":"s") +
+      ' averaging <strong>' + Math.round(stats.meanPitch) + ' Hz</strong> pitch and <strong>' +
+      Math.round(stats.meanRing) + ' ms</strong> ring.</p>';
+  } else {
+    html += '<p>No known-good taps yet — test taps cannot be scored until you mark some. Tap <strong>Known-good taps</strong> above and tap tiles you are sure are solid.</p>';
+  }
+  html += '<p><strong>' + tests.length + '</strong> test tap' + (tests.length===1?"":"s") + ' recorded';
+  if(stats && tests.length){
+    html += ' · <strong>' + flagged.length + '</strong> flagged as sounding more hollow than the known-good taps.</p>';
+    if(flagged.length){
+      html += '<p>Flagged — worth a closer look:</p><ul>';
+      flagged.forEach(function(f){
+        html += '<li><strong>' + esc(f.t.label || "Unlabelled tap") + '</strong> — pitch ' + f.t.pitch +
+          ' Hz, ring ' + f.t.ring + ' ms, score ' + f.sc.score + ' / 100.</li>';
+      });
+      html += '</ul>';
+    }
+  } else {
+    html += '.</p>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------------- Sessions ---------------- */
+document.getElementById("btnSaveSession").addEventListener("click", function(){
+  var st = document.getElementById("saveStatus");
+  if(sampleMode){
+    st.textContent = "You are looking at the sample session. Tap Back to my data first — the sample is not yours to save.";
+    return;
+  }
+  if(!state.current.taps.length){
+    st.textContent = "Nothing to save yet — record some taps on the Test tab first.";
+    return;
+  }
+  var sess = {
+    id: Date.now(),
+    label: state.current.label || "Untitled floor",
+    date: new Date().toISOString().slice(0,10),
+    taps: JSON.parse(JSON.stringify(state.current.taps))
+  };
+  state.sessions.unshift(sess); saveState(); renderSessions();
+  st.textContent = "Saved “" + sess.label + "” with " + sess.taps.length + " taps. It is in the list below.";
+});
+
+function sessionRows(sess){
+  var stats = clusterStats(sess.taps);
+  var rows = "";
+  sess.taps.forEach(function(t, i){
+    var sc = (t.kind === "test") ? scoreTap(t, stats) : null;
+    var verdict = t.manual ? (t.earVerdict || "By ear") :
+      (t.kind === "good" ? "Known-good standard" : (sc ? sc.verdict : "Not scored — no known-good taps in this session"));
+    rows += "<tr><td>" + (i+1) + "</td><td>" + esc(t.label || "—") + "</td><td>" +
+      (t.kind === "good" ? "Known-good" : "Test") + "</td><td>" +
+      (t.manual ? "—" : t.pitch + " Hz") + "</td><td>" +
+      (t.manual ? "—" : t.ring + " ms") + "</td><td>" +
+      (t.manual ? "—" : t.peak + " dB") + "</td><td>" +
+      (sc ? sc.score : "—") + "</td><td>" + esc(verdict) + (t.note ? " (" + esc(t.note) + ")" : "") + "</td></tr>";
+  });
+  return rows;
+}
+var TABLE_HEAD = "<tr><th>Tap</th><th>Tile / place</th><th>Kind</th><th>Pitch</th><th>Ring</th><th>Peak</th><th>Score /100</th><th>Reading</th></tr>";
+
+function renderSessions(){
+  var box = document.getElementById("sessionList");
+  if(!state.sessions.length){
+    box.innerHTML = '<p class="small">No sessions saved yet.</p>';
+    return;
+  }
+  var html = "";
+  state.sessions.forEach(function(sess, si){
+    var stats = clusterStats(sess.taps);
+    var flagged = sess.taps.filter(function(t){
+      var sc = (t.kind === "test") ? scoreTap(t, stats) : null; return sc && sc.flagged;
+    }).length;
+    html += '<div style="border-top:1px solid var(--line); padding:10px 0;">';
+    html += '<h3 style="margin-top:2px;">' + esc(sess.label) + '</h3>';
+    html += '<p class="small">' + esc(sess.date || "") + ' · ' + sess.taps.length + ' taps · ' + flagged + ' flagged as more hollow</p>';
+    html += '<div class="tableWrap"><table>' + TABLE_HEAD + sessionRows(sess) + '</table></div>';
+    html += '<div class="btnrow">' +
+      '<button type="button" class="mini" data-export="' + si + '">Export CSV</button>' +
+      '<button type="button" class="mini" data-print="' + si + '">Print record</button>' +
+      '<button type="button" class="mini" data-delsess="' + si + '">Delete session</button></div>';
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("button[data-export]").forEach(function(b){
+    b.addEventListener("click", function(){ downloadCsv(state.sessions[Number(b.getAttribute("data-export"))]); });
+  });
+  box.querySelectorAll("button[data-print]").forEach(function(b){
+    b.addEventListener("click", function(){ printSession(state.sessions[Number(b.getAttribute("data-print"))]); });
+  });
+  box.querySelectorAll("button[data-delsess]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.sessions.splice(Number(b.getAttribute("data-delsess")), 1);
+      saveState(); renderSessions();
+    });
+  });
+}
+
+function printSession(sess){
+  var area = document.getElementById("printArea");
+  area.innerHTML = "<h2>Tap Test — session record</h2>" +
+    "<p><strong>" + esc(sess.label) + "</strong> · " + esc(sess.date || "") + "</p>" +
+    "<table>" + TABLE_HEAD + sessionRows(sess) + "</table>" +
+    "<p>Comparative only. It compares tiles to each other on the same floor; it can’t tell you why a tile is loose. " +
+    "A flag is a clue for a closer look, not a proof of failure, and this record is not an inspection report you can treat as certified. " +
+    "Pitch and ring numbers only mean something inside this session — same floor, same phone, same day.</p>";
+  document.body.classList.add("printing");
+  window.print();
+  document.body.classList.remove("printing");
+  area.innerHTML = "";
+}
+
+/* ---------------- CSV ---------------- */
+function csvCell(v){
+  v = (v == null) ? "" : String(v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+}
+function sessionCsv(sess){
+  var stats = clusterStats(sess.taps);
+  var lines = ["Session,Date,Tap,Tile label,Kind,Pitch (Hz),Ring (ms),Peak (dB relative),Score vs known-good,Verdict,Notes"];
+  sess.taps.forEach(function(t, i){
+    var sc = (t.kind === "test") ? scoreTap(t, stats) : null;
+    var verdict = t.manual ? (t.earVerdict || "By ear") :
+      (t.kind === "good" ? "Known-good standard" : (sc ? sc.verdict : "Not scored"));
+    lines.push([sess.label, sess.date || "", i+1, t.label || "", t.kind === "good" ? "known-good" : "test",
+      t.manual ? "" : t.pitch, t.manual ? "" : t.ring, t.manual ? "" : t.peak,
+      sc ? sc.score : "", verdict, t.note || ""].map(csvCell).join(","));
+  });
+  return lines.join("\n");
+}
+function downloadCsv(sess){
+  var blob = new Blob([sessionCsv(sess)], { type: "text/csv" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tap-test-" + (sess.label || "session").toLowerCase().replace(/[^a-z0-9]+/g,"-") + ".csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+document.getElementById("btnSampleCsv").addEventListener("click", function(){ downloadCsv(SAMPLE); });
+
+function parseCsv(text){
+  var rows = [], row = [], cur = "", inQ = false, i, ch;
+  for(i=0;i<text.length;i++){
+    ch = text[i];
+    if(inQ){
+      if(ch === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if(ch === '"'){ inQ = true; }
+    else if(ch === ","){ row.push(cur); cur = ""; }
+    else if(ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if(ch !== "\r"){ cur += ch; }
+  }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0].trim() !== ""); });
+}
+
+var importRows = null, importHeaders = null;
+var FIELDS = [
+  { key:"label",   name:"Tile label",          guess:["label","tile","place"] },
+  { key:"kind",    name:"Kind (known-good / test)", guess:["kind","type","good"] },
+  { key:"pitch",   name:"Pitch (Hz)",          guess:["pitch","freq","hz"] },
+  { key:"ring",    name:"Ring (ms)",           guess:["ring","ms","decay"] },
+  { key:"peak",    name:"Peak (dB relative)",  guess:["peak","db","loud"] },
+  { key:"verdict", name:"Verdict / notes",     guess:["verdict","reading","result","note"] }
+];
+document.getElementById("csvFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var rows = parseCsv(String(reader.result || ""));
+    if(rows.length < 2){ document.getElementById("importStatus").textContent = "That file has no data rows under its header."; return; }
+    importHeaders = rows[0].map(function(h){ return h.trim(); });
+    importRows = rows.slice(1);
+    var grid = document.getElementById("mapGrid");
+    var html = "";
+    FIELDS.forEach(function(fd){
+      var guessIdx = -1;
+      importHeaders.forEach(function(h, hi){
+        var low = h.toLowerCase();
+        if(guessIdx < 0 && fd.guess.some(function(g){ return low.indexOf(g) >= 0; })) guessIdx = hi;
+      });
+      html += '<div><label for="map-' + fd.key + '">' + fd.name + '</label><select id="map-' + fd.key + '">';
+      html += '<option value="-1">— not in this file —</option>';
+      importHeaders.forEach(function(h, hi){
+        html += '<option value="' + hi + '"' + (hi === guessIdx ? " selected" : "") + '>' + esc(h) + '</option>';
+      });
+      html += '</select></div>';
+    });
+    grid.innerHTML = html;
+    document.getElementById("mapBox").style.display = "";
+    document.getElementById("importStatus").textContent = importRows.length + " data rows found. Match the columns, then tap Import CSV.";
+    if(!document.getElementById("importName").value)
+      document.getElementById("importName").value = f.name.replace(/\.csv$/i,"") + " — imported";
+  };
+  reader.readAsText(f);
+});
+
+document.getElementById("btnImport").addEventListener("click", function(){
+  var st = document.getElementById("importStatus");
+  if(!importRows){ st.textContent = "Pick a CSV file first."; return; }
+  function col(key){
+    var el = document.getElementById("map-" + key);
+    return el ? Number(el.value) : -1;
+  }
+  var ci = { label: col("label"), kind: col("kind"), pitch: col("pitch"), ring: col("ring"), peak: col("peak"), verdict: col("verdict") };
+  var taps = [];
+  importRows.forEach(function(r){
+    function val(i){ return (i >= 0 && r[i] != null) ? String(r[i]).trim() : ""; }
+    var pitch = parseFloat(val(ci.pitch)), ring = parseFloat(val(ci.ring)), peak = parseFloat(val(ci.peak));
+    var kindRaw = val(ci.kind).toLowerCase();
+    var verdict = val(ci.verdict);
+    var manual = !(pitch > 0 && ring > 0);
+    var t = {
+      label: val(ci.label),
+      kind: kindRaw.indexOf("good") >= 0 ? "good" : "test",
+      pitch: manual ? null : Math.round(pitch),
+      ring: manual ? null : Math.round(ring),
+      peak: (peak || peak === 0) && !manual ? Math.round(peak*10)/10 : null,
+      manual: manual,
+      note: "",
+      earVerdict: manual ? (verdict || "Imported without measurements.") : ""
+    };
+    if(!manual && verdict) t.note = verdict;
+    taps.push(t);
+  });
+  if(!taps.length){ st.textContent = "Nothing importable in that file."; return; }
+  var sess = {
+    id: Date.now(),
+    label: document.getElementById("importName").value.trim() || "Imported session",
+    date: new Date().toISOString().slice(0,10),
+    taps: taps
+  };
+  state.sessions.unshift(sess); saveState(); renderSessions();
+  st.textContent = "Imported " + taps.length + " taps as “" + sess.label + "”. It is in Saved sessions above, and its test taps are scored against its own known-good taps.";
+});
+
+/* ---------------- Init ---------------- */
+renderTaps();
+renderSummary();
+renderSessions();
+</script>
+</body>
+</html>

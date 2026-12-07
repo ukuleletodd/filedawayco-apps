@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tree Fall Zone — Would It Hit the House?</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --paper:#FAF7F0; --card:#FFFDF8; --ink:#1A1814; --navy:#16233F;
+    --amber:#E8A317; --terra:#C05A2E; --line:#D8D0BE;
+    --forest:#33523B; --forest-deep:#22382A; --muted:#5A5344;
+  }
+  html,body{margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:14px;line-height:1.45}
+  h1,h2,h3,.georgia{font-family:Georgia,'Times New Roman',serif}
+  .wrap{max-width:760px;margin:0 auto}
+  /* ---- suite header ---- */
+  header.suite{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+  .mark{flex:0 0 auto;width:36px;height:36px;border-radius:8px;background:var(--forest);display:flex;align-items:center;justify-content:center}
+  .mark svg{width:24px;height:24px;display:block}
+  .name{font-family:Georgia,serif;font-weight:bold;font-size:20px;line-height:1.15;color:var(--ink)}
+  .byline{font-size:12px;color:var(--muted);margin-top:1px}
+  .tagline{padding:0 12px 10px;font-size:12.5px;color:var(--forest-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ---- tabs: first tab flush to x=0, fill touches the header rule (0px seam) ---- */
+  nav.tabs{display:flex;gap:2px;border-top:2px solid var(--forest-deep);margin:0;padding:0}
+  nav.tabs button{flex:1 1 0;min-height:48px;padding:10px 4px;border:0;border-radius:0;background:transparent;color:var(--forest-deep);font-family:Verdana,sans-serif;font-size:14px;font-weight:bold;cursor:pointer}
+  nav.tabs button[aria-current="page"]{background:var(--forest);color:#fff;box-shadow:inset 0 -4px 0 var(--amber)}
+  main{padding:0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+  .card h2{font-size:19px;margin:0 0 8px;color:var(--forest-deep)}
+  .card h3{font-size:16px;margin:14px 0 6px;color:var(--forest-deep)}
+  p{margin:6px 0}
+  .small{font-size:12.5px;color:var(--muted)}
+  button.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--forest);background:var(--forest);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.btn.secondary{background:#fff;color:var(--forest-deep)}
+  button.btn:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .readout{text-align:center;padding:8px 0 2px}
+  .readout .big{font-family:Georgia,serif;font-size:44px;font-weight:bold;color:var(--forest-deep);line-height:1.05}
+  .readout .unit{font-size:13px;color:var(--muted)}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input[type="number"],input[type="text"],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .verdict{font-family:Georgia,serif;font-size:28px;font-weight:bold;text-align:center;padding:14px 10px;border-radius:10px;margin-top:12px;line-height:1.2}
+  .verdict.reach{background:#F9E9E0;color:#8A3418;border:2px solid var(--terra)}
+  .verdict.safe{background:#E7EFE4;color:var(--forest-deep);border:2px solid var(--forest)}
+  .verdict.close{background:#FBF3DC;color:#7A5A10;border:2px solid var(--amber)}
+  .samplebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .record{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
+  .record .rname{font-family:Georgia,serif;font-weight:bold;font-size:16px}
+  .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold}
+  .tag.reach{background:#F9E9E0;color:#8A3418;border:1px solid var(--terra)}
+  .tag.safe{background:#E7EFE4;color:var(--forest-deep);border:1px solid var(--forest)}
+  .tag.close{background:#FBF3DC;color:#7A5A10;border:1px solid var(--amber)}
+  footer{padding:6px 14px 26px;font-size:12.5px;color:var(--muted)}
+  svg.diagram{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 10px 0;max-width:760px;margin:0 auto;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<div class="wrap">
+<header class="suite">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8 L18.6 11 H15.4 L19.8 17.4 H4.2 L8.6 11 H5.4 Z" fill="#fff"/><rect x="11" y="17.4" width="2" height="4.4" fill="#fff"/></svg></div>
+  <div>
+    <div class="name">Tree Fall Zone</div>
+    <div class="byline">Rule of Thumb</div>
+  </div>
+</header>
+<div class="tagline">Would this tree reach your house if it fell?</div>
+
+<nav class="tabs" aria-label="Tree Fall Zone sections">
+  <button type="button" id="tabMeasure" aria-current="page">Measure</button>
+  <button type="button" id="tabSaved">Saved</button>
+  <button type="button" id="tabHelp">Help</button>
+</nav>
+
+<main>
+<!-- ================= MEASURE ================= -->
+<section id="viewMeasure">
+  <div class="card">
+    <h2>Check a tree</h2>
+    <p>Measure a tree's height from the ground, then check it against the distance to your house. Tap <b>Start sighting</b>, then <b>Aim at the base</b> and <b>Aim at the top</b>. New here? Tap <b>Try the sample</b> to see a finished result first.</p>
+    <div class="samplebar">
+      <button class="btn" type="button" id="sampleBtn">Try the sample</button>
+      <button class="btn secondary hidden" type="button" id="backBtn">Back to my data</button>
+    </div>
+    <p class="small hidden" id="sampleNote">You are looking at the sample. Your own measurements are kept separate — tap <b>Back to my data</b> to return to them.</p>
+  </div>
+
+  <div class="card" id="sightCard">
+    <h2>Sight the tree</h2>
+    <p>Stand where you can see the whole tree, at the distance you enter below. Hold the phone upright in portrait and sight along its top edge: line the top edge up with the base of the trunk and tap <b>Aim at the base</b>, then line it up with the very top of the crown and tap <b>Aim at the top</b>.</p>
+    <div class="readout">
+      <div class="big"><span id="liveAngle">—</span></div>
+      <div class="unit">sight angle above level (degrees)</div>
+    </div>
+    <div class="kv"><span>Base sighting</span><b id="baseVal">not marked</b></div>
+    <div class="kv"><span>Top sighting</span><b id="topVal">not marked</b></div>
+    <div class="row">
+      <button class="btn" type="button" id="startBtn">Start sighting</button>
+      <button class="btn secondary" type="button" id="aimBaseBtn" disabled>Aim at the base</button>
+      <button class="btn secondary" type="button" id="aimTopBtn" disabled>Aim at the top</button>
+    </div>
+    <p class="small" id="sensorMsg">Tap <b>Start sighting</b>, then hold the phone still for a moment while the angle settles.</p>
+  </div>
+
+  <div class="card" id="manualCard">
+    <h2>No sensor? Type the angles</h2>
+    <p style="font-size:14px">If the sighting buttons cannot work in this browser, read the two angles off any clinometer or angle app and type them in here.</p>
+    <label for="manBase">Base angle (degrees — can be negative if the base sits below you)</label>
+    <input type="number" id="manBase" step="0.1" inputmode="decimal" placeholder="e.g. 0">
+    <label for="manTop">Top angle (degrees)</label>
+    <input type="number" id="manTop" step="0.1" inputmode="decimal" placeholder="e.g. 36.9">
+    <div class="row"><button class="btn secondary" type="button" id="manUseBtn">Use typed angles</button></div>
+    <p class="small" id="manMsg"></p>
+  </div>
+
+  <div class="card">
+    <h2>Distances</h2>
+    <label for="unitSel">Units</label>
+    <select id="unitSel">
+      <option value="ft" selected>Feet</option>
+      <option value="m">Metres</option>
+    </select>
+    <label for="distTree">Distance from where you stand to the tree (<span class="unitWord">feet</span>)</label>
+    <input type="number" id="distTree" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 80">
+    <label for="distHouse">Distance from the tree to the house (<span class="unitWord">feet</span>)</label>
+    <input type="number" id="distHouse" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 45">
+    <label for="treeName">Label for this tree (optional)</label>
+    <input type="text" id="treeName" placeholder="e.g. Big oak by the fence">
+    <label for="houseSide">Which side of the house (optional)</label>
+    <select id="houseSide">
+      <option value="">Not specified</option>
+      <option>Front</option><option>Back</option>
+      <option>Left side</option><option>Right side</option>
+    </select>
+    <div class="row"><button class="btn" type="button" id="calcBtn">See the result</button></div>
+    <p class="small" id="calcMsg"></p>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2>The result</h2>
+    <div id="diagramBox"></div>
+    <div class="verdict" id="verdictBox"></div>
+    <p id="verdictText"></p>
+    <div class="kv"><span>Tree height</span><b id="rHeight">—</b></div>
+    <div class="kv"><span>Distance, tree to house</span><b id="rDist">—</b></div>
+    <div class="kv"><span>Difference</span><b id="rDiff">—</b></div>
+    <div class="notice red"><b>An awareness estimate, not a felling plan</b> — nobody should decide to cut a tree, or to skip cutting, on this number alone. A leaning tree, wind, rot, and targets beside the house are out of scope.</div>
+    <p><b>Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</b></p>
+    <p>A real falling tree can kill or destroy property. This tool does not assess danger, direction, or health, and it is not advice from an arborist.</p>
+    <div class="row">
+      <button class="btn" type="button" id="saveBtn">Save this measurement</button>
+    </div>
+    <p class="small" id="saveMsg"></p>
+  </div>
+</section>
+
+<!-- ================= SAVED ================= -->
+<section id="viewSaved" class="hidden">
+  <div class="card">
+    <h2>Saved measurements</h2>
+    <p>Your saved trees live on this device only. Load one to see it again on the Measure screen, or export them as a CSV file.</p>
+    <div id="recordList"></div>
+    <p class="small" id="noRecords">No saved measurements yet. Measure a tree and tap <b>Save this measurement</b>.</p>
+    <div class="row">
+      <button class="btn secondary" type="button" id="exportBtn">Export CSV</button>
+      <button class="btn secondary" type="button" id="sampleCsvBtn">Download sample CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Import CSV</h2>
+    <p>Import saved measurements from a CSV file — for example one exported from this app, or a list of your own. Nothing is added until you match the columns and tap <b>Import rows</b>.</p>
+    <label for="csvFile">Choose a CSV file</label>
+    <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
+    <label for="csvPaste">…or paste CSV text here</label>
+    <textarea id="csvPaste" rows="4" placeholder="Name,Distance to tree,Distance to house,Top angle,Base angle"></textarea>
+    <div class="row"><button class="btn secondary" type="button" id="parseCsvBtn">Read CSV</button></div>
+    <p class="small" id="csvMsg"></p>
+    <div id="mapperBox" class="hidden">
+      <h3>Match the columns</h3>
+      <p class="small">Pick which column in your file holds each value. Rows without a usable distance and angles are skipped, and the count is shown before anything is imported.</p>
+      <div id="mapperRows"></div>
+      <div class="row">
+        <button class="btn" type="button" id="importRowsBtn">Import rows</button>
+        <button class="btn secondary" type="button" id="cancelImportBtn">Cancel import</button>
+      </div>
+      <p class="small" id="importMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section id="viewHelp" class="hidden">
+  <div class="card">
+    <h2>How it works</h2>
+    <p>Tree Fall Zone uses the standard clinometer method from forestry field work. You sight the base of the tree and the top of the crown from one spot, then the app does the tangent maths:</p>
+    <p class="georgia" style="font-size:16px;text-align:center">Height = Distance × (tan top angle − tan base angle)</p>
+    <p>The base angle is negative when the base sits below your eye level, which is why it is subtracted. The method is the one described in USDA Forest Service forest-measurements practice and in the University of Minnesota Extension write-up "Measuring Tree Height" (height = distance × tangent of the angle).</p>
+    <p>Then the app compares the height with the distance from the tree to your house. If the height is greater than or equal to that distance, the tree could reach the house if it fell straight toward it.</p>
+    <h3>Getting a good reading</h3>
+    <p>The distance you pace or type matters more than the angles. Pace it twice if you can. Judge the true top of the crown — a leaning or flat-topped crown is the biggest source of error. Height within about 10% if you aim carefully.</p>
+    <h3>Limits</h3>
+    <p><b>Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</b></p>
+    <p>This is an awareness estimate, not a felling plan. Nobody should decide to cut a tree, or to skip cutting, on this number alone. A leaning tree, wind, rot, and targets beside the house are out of scope. A real falling tree can kill or destroy property. This tool does not assess danger, direction, or health, and it is not advice from an arborist.</p>
+    <h3>About this app</h3>
+    <p>This app was designed and built with help from AI tools and checked by a person.</p>
+    <p class="small">Tree Fall Zone is part of Rule of Thumb. Your measurements stay on this device; nothing is uploaded.</p>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">Tree Fall Zone · Rule of Thumb — an awareness estimate, not a felling plan.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "fac_tree_fall_zone_v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var FT_PER_M = 3.28084;
+
+  var SAMPLE = { name:"Sample oak", side:"Back", unit:"ft",
+    distTree:80, distHouse:45, angBase:0, angTop:36.87 };
+
+  function blankOwn(){ return { name:"", side:"", unit:"ft",
+    distTree:"", distHouse:"", angBase:null, angTop:null }; }
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw){ var s = JSON.parse(raw);
+        if (s && s.records && s.own) return s; }
+    } catch(e){}
+    return { records:[], own: blankOwn() };
+  }
+  var store = loadStore();
+  var sampleMode = false;
+  var lastResult = null;
+
+  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e){} }
+  function unit(){ return $("unitSel").value; }
+  function unitWord(){ return unit()==="m" ? "metres" : "feet"; }
+  function toFt(v){ return unit()==="m" ? v*FT_PER_M : v; }
+  function fromFt(v){ return unit()==="m" ? v/FT_PER_M : v; }
+  function fmt(v){ return (Math.round(v*10)/10).toLocaleString("en-US"); }
+  function num(id){ var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+
+  /* ---------- tabs ---------- */
+  var views = { Measure:$("viewMeasure"), Saved:$("viewSaved"), Help:$("viewHelp") };
+  var tabs  = { Measure:$("tabMeasure"),  Saved:$("tabSaved"),  Help:$("tabHelp") };
+  function show(name){
+    for (var k in views){
+      views[k].classList.toggle("hidden", k!==name);
+      if (k===name) tabs[k].setAttribute("aria-current","page");
+      else tabs[k].removeAttribute("aria-current");
+    }
+    if (name==="Saved") renderRecords();
+    window.scrollTo(0,0);
+  }
+  tabs.Measure.addEventListener("click", function(){ show("Measure"); });
+  tabs.Saved.addEventListener("click", function(){ show("Saved"); });
+  tabs.Help.addEventListener("click", function(){ show("Help"); });
+
+  /* ---------- form <-> own data ---------- */
+  function readForm(){
+    return { name:$("treeName").value.trim(), side:$("houseSide").value,
+      unit:unit(), distTree:$("distTree").value, distHouse:$("distHouse").value,
+      angBase: currentBase, angTop: currentTop };
+  }
+  function fillForm(d){
+    $("unitSel").value = d.unit || "ft";
+    $("distTree").value = d.distTree;
+    $("distHouse").value = d.distHouse;
+    $("treeName").value = d.name || "";
+    $("houseSide").value = d.side || "";
+    setAngles(d.angBase, d.angTop);
+    syncUnitWords();
+  }
+  function stashOwn(){ if (!sampleMode) { store.own = readForm(); persist(); } }
+  ["distTree","distHouse","treeName","houseSide","unitSel"].forEach(function(id){
+    $(id).addEventListener("change", stashOwn);
+  });
+  $("unitSel").addEventListener("change", syncUnitWords);
+  function syncUnitWords(){
+    var w = unitWord(), els = document.querySelectorAll(".unitWord");
+    for (var i=0;i<els.length;i++) els[i].textContent = w;
+  }
+
+  /* ---------- sample ---------- */
+  $("sampleBtn").addEventListener("click", function(){
+    stashOwn();
+    sampleMode = true;
+    fillForm(SAMPLE);
+    $("sampleNote").classList.remove("hidden");
+    $("backBtn").classList.remove("hidden");
+    compute();
+  });
+  $("backBtn").addEventListener("click", function(){
+    sampleMode = false;
+    $("sampleNote").classList.add("hidden");
+    $("backBtn").classList.add("hidden");
+    fillForm(store.own);
+    if (store.own.angTop===null || store.own.distTree==="" ) {
+      $("resultCard").classList.add("hidden"); lastResult = null;
+    } else compute();
+  });
+
+  /* ---------- sighting (DeviceOrientation) ---------- */
+  var currentBase = null, currentTop = null;
+  var liveAngle = null, listening = false, nullCount = 0;
+  function setAngles(b, t){
+    currentBase = b; currentTop = t;
+    $("baseVal").textContent = (b===null||b===undefined) ? "not marked" : fmt(b)+"°";
+    $("topVal").textContent  = (t===null||t===undefined) ? "not marked" : fmt(t)+"°";
+    if (b!==null && b!==undefined) $("manBase").value = b;
+    if (t!==null && t!==undefined) $("manTop").value = t;
+  }
+  function elevFromBeta(beta){
+    return (beta >= 0) ? (beta - 90) : (-90 - beta);
+  }
+  function onOrient(e){
+    if (e.beta === null || e.beta === undefined){
+      nullCount++;
+      if (nullCount > 40 && liveAngle === null)
+        $("sensorMsg").textContent = "This browser is receiving tilt events but they carry no angle — the sensor is not really available here. Use the typed angles below.";
+      return;
+    }
+    liveAngle = Math.round(elevFromBeta(e.beta)*10)/10;
+    $("liveAngle").textContent = fmt(liveAngle)+"°";
+  }
+  function startListening(){
+    if (listening) return;
+    listening = true;
+    window.addEventListener("deviceorientation", onOrient, true);
+    $("aimBaseBtn").disabled = false;
+    $("aimTopBtn").disabled = false;
+    $("sensorMsg").textContent = "Sighting is on. Hold the phone still at each aim and tap the button.";
+  }
+  $("startBtn").addEventListener("click", function(){
+    if (typeof DeviceOrientationEvent === "undefined"){
+      $("sensorMsg").textContent = "This browser does not offer tilt readings to web pages at all, so the sighting buttons cannot work here. The typed angles below still work — tap Use typed angles after typing them.";
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if (res === "granted") startListening();
+        else $("sensorMsg").textContent = "Motion access was not allowed, so the sighting buttons cannot work here. You can allow it in the browser's site settings, or use the typed angles below.";
+      }).catch(function(){
+        $("sensorMsg").textContent = "Motion access could not be requested. Use the typed angles below.";
+      });
+    } else startListening();
+  });
+  $("aimBaseBtn").addEventListener("click", function(){
+    if (liveAngle === null){ $("sensorMsg").textContent = "No angle yet — hold the phone still for a moment."; return; }
+    setAngles(liveAngle, currentTop); stashOwn();
+    $("sensorMsg").textContent = "Base marked at "+fmt(liveAngle)+"°. Now Aim at the top.";
+  });
+  $("aimTopBtn").addEventListener("click", function(){
+    if (liveAngle === null){ $("sensorMsg").textContent = "No angle yet — hold the phone still for a moment."; return; }
+    setAngles(currentBase, liveAngle); stashOwn();
+    $("sensorMsg").textContent = "Top marked at "+fmt(liveAngle)+"°. Enter the distances, then tap See the result.";
+  });
+  $("manUseBtn").addEventListener("click", function(){
+    var b = num("manBase"), t = num("manTop");
+    if (b === null || t === null){ $("manMsg").textContent = "Type both angles first."; return; }
+    setAngles(b, t); stashOwn();
+    $("manMsg").textContent = "Angles set: base "+fmt(b)+"°, top "+fmt(t)+"°. Now enter the distances and tap See the result.";
+  });
+
+  /* ---------- the maths: H = D x (tan top - tan base) ---------- */
+  function calcHeight(distFt, angBase, angTop){
+    var rad = Math.PI/180;
+    return distFt * (Math.tan(angTop*rad) - Math.tan(angBase*rad));
+  }
+  function verdictFor(heightFt, houseFt){
+    var band = heightFt * 0.10;
+    if (heightFt - band >= houseFt) return "reach";
+    if (heightFt + band < houseFt) return "safe";
+    return "close";
+  }
+
+  function diagram(heightFt, houseFt, verdict){
+    var W = 320, H = 190, ground = 160, x0 = 30;
+    var scale = 130 / Math.max(heightFt, houseFt, 1);
+    var th = heightFt*scale, hd = houseFt*scale;
+    var treeTop = ground - th, houseX = x0 + hd;
+    var reachEnd = x0 + th;
+    var col = verdict==="reach" ? "#C05A2E" : (verdict==="close" ? "#E8A317" : "#33523B");
+    var s = '<svg class="diagram" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Diagram of the tree beside the house, with its fall reach shown">';
+    s += '<line x1="8" y1="'+ground+'" x2="312" y2="'+ground+'" stroke="#8A7F63" stroke-width="2"/>';
+    /* tree */
+    s += '<line x1="'+x0+'" y1="'+ground+'" x2="'+x0+'" y2="'+treeTop+'" stroke="#5D4037" stroke-width="4"/>';
+    s += '<circle cx="'+x0+'" cy="'+(treeTop-6)+'" r="15" fill="#33523B"/>';
+    s += '<circle cx="'+(x0-11)+'" cy="'+(treeTop+2)+'" r="10" fill="#3E6349"/>';
+    s += '<circle cx="'+(x0+11)+'" cy="'+(treeTop+2)+'" r="10" fill="#3E6349"/>';
+    /* fall reach arc + fallen line */
+    s += '<path d="M '+x0+' '+treeTop+' A '+th+' '+th+' 0 0 1 '+reachEnd+' '+ground+'" fill="none" stroke="'+col+'" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s += '<line x1="'+x0+'" y1="'+ground+'" x2="'+reachEnd+'" y2="'+ground+'" stroke="'+col+'" stroke-width="3"/>';
+    /* house */
+    if (houseX < 306){
+      s += '<rect x="'+houseX+'" y="'+(ground-26)+'" width="30" height="26" fill="#16233F"/>';
+      s += '<path d="M '+(houseX-3)+' '+(ground-26)+' L '+(houseX+15)+' '+(ground-38)+' L '+(houseX+33)+' '+(ground-26)+' Z" fill="#C05A2E"/>';
+    }
+    /* height bracket */
+    s += '<line x1="'+(x0-12)+'" y1="'+ground+'" x2="'+(x0-12)+'" y2="'+treeTop+'" stroke="#16233F" stroke-width="1"/>';
+    s += '<text x="'+(x0-15)+'" y="'+((ground+treeTop)/2)+'" font-size="10" text-anchor="end" fill="#16233F">height</text>';
+    s += '<text x="'+((x0+houseX)/2)+'" y="'+(ground+16)+'" font-size="10" text-anchor="middle" fill="#16233F">tree to house</text>';
+    s += '</svg>';
+    return s;
+  }
+
+  function compute(){
+    var dT = num("distTree"), dH = num("distHouse");
+    if (currentTop === null || currentBase === null){
+      $("calcMsg").textContent = "Mark both sightings first — Aim at the base and Aim at the top — or Use typed angles.";
+      $("resultCard").classList.add("hidden"); return null;
+    }
+    if (dT === null || dT <= 0){ $("calcMsg").textContent = "Enter the distance from where you stand to the tree."; $("resultCard").classList.add("hidden"); return null; }
+    if (dH === null || dH < 0){ $("calcMsg").textContent = "Enter the distance from the tree to the house."; $("resultCard").classList.add("hidden"); return null; }
+    if (currentTop <= currentBase){ $("calcMsg").textContent = "The top angle must be greater than the base angle — check the two sightings."; $("resultCard").classList.add("hidden"); return null; }
+    $("calcMsg").textContent = "";
+    var heightFt = calcHeight(toFt(dT), currentBase, currentTop);
+    var houseFt = toFt(dH);
+    var v = verdictFor(heightFt, houseFt);
+    var diffFt = Math.abs(heightFt - houseFt);
+    var u = unitWord(), res = {
+      name: $("treeName").value.trim(), side: $("houseSide").value,
+      date: new Date().toISOString(), unit: unit(),
+      distTree: dT, distHouse: dH, angBase: currentBase, angTop: currentTop,
+      heightFt: heightFt, houseFt: houseFt, verdict: v, diffFt: diffFt };
+    lastResult = res;
+    var box = $("verdictBox");
+    box.className = "verdict " + (v==="reach" ? "reach" : v==="safe" ? "safe" : "close");
+    box.textContent = v==="reach" ? "WOULD REACH" : v==="safe" ? "WOULD NOT REACH" : "TOO CLOSE TO CALL";
+    $("verdictText").textContent =
+      v==="reach" ? "The tree is about "+fmt(fromFt(heightFt))+" "+u+" tall and the house is "+fmt(fromFt(houseFt))+" "+u+" away — if it fell straight toward the house, it could reach." :
+      v==="safe"  ? "The tree is about "+fmt(fromFt(heightFt))+" "+u+" tall and the house is "+fmt(fromFt(houseFt))+" "+u+" away — even falling straight toward the house, it would come up about "+fmt(fromFt(diffFt))+" "+u+" short." :
+      "The tree is about "+fmt(fromFt(heightFt))+" "+u+" tall and the house is "+fmt(fromFt(houseFt))+" "+u+" away — inside the ±10% measuring band, that is too close to call. Treat it as could-reach and get an arborist's view.";
+    $("rHeight").textContent = fmt(fromFt(heightFt))+" "+u;
+    $("rDist").textContent = fmt(fromFt(houseFt))+" "+u;
+    $("rDiff").textContent = fmt(fromFt(diffFt))+" "+u + (v==="reach" ? " of overlap" : v==="safe" ? " to spare" : " — inside the ±10% band");
+    $("diagramBox").innerHTML = diagram(heightFt, houseFt, v);
+    $("resultCard").classList.remove("hidden");
+    $("saveMsg").textContent = "";
+    $("saveBtn").disabled = !!sampleMode;
+    if (sampleMode) $("saveMsg").textContent = "This is the sample — tap Back to my data to return to your own measurements.";
+    return res;
+  }
+  $("calcBtn").addEventListener("click", compute);
+
+  $("saveBtn").addEventListener("click", function(){
+    if (!lastResult || sampleMode) return;
+    var r = lastResult;
+    store.records.push({ id: Date.now()+"-"+Math.floor(Math.random()*1e6),
+      name: r.name || "Unnamed tree", side: r.side, date: r.date, unit: r.unit,
+      distTree: r.distTree, distHouse: r.distHouse,
+      angBase: r.angBase, angTop: r.angTop,
+      height: Math.round((r.unit==="m" ? r.heightFt/FT_PER_M : r.heightFt)*10)/10,
+      result: r.verdict, diff: Math.round((r.unit==="m" ? r.diffFt/FT_PER_M : r.diffFt)*10)/10 });
+    persist(); stashOwn();
+    $("saveMsg").textContent = "Saved. Find it under the Saved tab.";
+  });
+
+  /* ---------- saved records ---------- */
+  function verdictLabel(v){ return v==="reach" ? "WOULD REACH" : v==="safe" ? "WOULD NOT REACH" : "TOO CLOSE TO CALL"; }
+  function renderRecords(){
+    var box = $("recordList"); box.innerHTML = "";
+    $("noRecords").classList.toggle("hidden", store.records.length > 0);
+    store.records.forEach(function(r){
+      var div = document.createElement("div"); div.className = "record";
+      var d = new Date(r.date);
+      var when = isNaN(d) ? "" : d.toLocaleDateString("en-US")+" ";
+      var u = r.unit==="m" ? "metres" : "feet";
+      div.innerHTML = '<div class="rname"></div>' +
+        '<div class="small"></div>' +
+        '<div style="margin:6px 0"><span class="tag '+r.result+'">'+verdictLabel(r.result)+'</span></div>' +
+        '<div class="row"><button class="btn secondary" type="button">Load</button>' +
+        '<button class="btn secondary" type="button">Delete</button></div>';
+      div.querySelector(".rname").textContent = r.name;
+      div.querySelector(".small").textContent = when+"· height "+fmt(r.height)+" "+u+
+        " · tree to house "+fmt(r.distHouse)+" "+u+(r.side ? " · "+r.side+" side" : "");
+      var btns = div.querySelectorAll("button");
+      btns[0].addEventListener("click", function(){
+        sampleMode = false;
+        $("sampleNote").classList.add("hidden"); $("backBtn").classList.add("hidden");
+        fillForm({ name:r.name, side:r.side||"", unit:r.unit,
+          distTree:r.distTree, distHouse:r.distHouse, angBase:r.angBase, angTop:r.angTop });
+        show("Measure"); compute();
+      });
+      btns[1].addEventListener("click", function(){
+        store.records = store.records.filter(function(x){ return x.id !== r.id; });
+        persist(); renderRecords();
+      });
+      box.appendChild(div);
+    });
+  }
+
+  function csvEscape(v){
+    v = (v===null||v===undefined) ? "" : String(v);
+    return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }
+  function download(name, text){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type:"text/csv"}));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var lines = ["Name,Date,Unit,Distance to tree,Distance to house,Top angle (deg),Base angle (deg),Height,Result,Difference"];
+    store.records.forEach(function(r){
+      lines.push([r.name, r.date, r.unit, r.distTree, r.distHouse, r.angTop, r.angBase,
+        r.height, verdictLabel(r.result), r.diff].map(csvEscape).join(","));
+    });
+    download("tree-fall-zone-measurements.csv", lines.join("\n"));
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    var lines = ["Name,Date,Unit,Distance to tree,Distance to house,Top angle (deg),Base angle (deg)",
+      "Sample oak,2026-12-07,ft,80,45,36.87,0",
+      "Pine by the drive,2026-12-07,ft,60,70,40,0"];
+    download("tree-fall-zone-sample.csv", lines.join("\n"));
+  });
+
+  /* ---------- CSV import with column mapper ---------- */
+  function parseCsv(text){
+    var rows = [], row = [], cur = "", inQ = false, i, c;
+    text = text.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+    for (i=0;i<text.length;i++){
+      c = text[i];
+      if (inQ){
+        if (c === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+        else cur += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ","){ row.push(cur); cur = ""; }
+      else if (c === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += c;
+    }
+    row.push(cur); rows.push(row);
+    return rows.filter(function(r){ return r.join("").trim() !== ""; });
+  }
+  var FIELDS = [
+    { key:"name",     label:"Tree name",          hints:["name","tree","label"] },
+    { key:"distTree", label:"Distance to tree",   hints:["distance to tree","stand","viewing","dist tree"] },
+    { key:"distHouse",label:"Distance to house",  hints:["distance to house","house","target"] },
+    { key:"angTop",   label:"Top angle (deg)",    hints:["top"] },
+    { key:"angBase",  label:"Base angle (deg)",   hints:["base"] },
+    { key:"unit",     label:"Unit (ft or m)",     hints:["unit"] },
+    { key:"date",     label:"Date",               hints:["date"] }
+  ];
+  var pendingRows = null, pendingHeader = null;
+  function buildMapper(header){
+    pendingHeader = header;
+    var box = $("mapperRows"); box.innerHTML = "";
+    FIELDS.forEach(function(f){
+      var guess = -1;
+      header.forEach(function(h, i){
+        var low = h.toLowerCase();
+        if (guess < 0 && f.hints.some(function(k){ return low.indexOf(k) >= 0; })) guess = i;
+      });
+      var lab = document.createElement("label");
+      lab.textContent = f.label;
+      var sel = document.createElement("select");
+      sel.id = "map_"+f.key;
+      var opt = document.createElement("option");
+      opt.value = "-1"; opt.textContent = "— not in file —"; sel.appendChild(opt);
+      header.forEach(function(h, i){
+        var o = document.createElement("option");
+        o.value = i; o.textContent = h || ("Column "+(i+1)); sel.appendChild(o);
+      });
+      sel.value = guess;
+      box.appendChild(lab); box.appendChild(sel);
+    });
+    $("mapperBox").classList.remove("hidden");
+  }
+
+  function readCsvSource(done){
+    var f = $("csvFile").files && $("csvFile").files[0];
+    if (f){
+      var rd = new FileReader();
+      rd.onload = function(){ done(String(rd.result||"")); };
+      rd.onerror = function(){ $("csvMsg").textContent = "That file could not be read."; };
+      rd.readAsText(f);
+    } else {
+      var t = $("csvPaste").value.trim();
+      if (t) done(t);
+      else $("csvMsg").textContent = "Choose a CSV file or paste CSV text first.";
+    }
+  }
+  $("parseCsvBtn").addEventListener("click", function(){
+    readCsvSource(function(text){
+      var rows = parseCsv(text);
+      if (rows.length < 2){ $("csvMsg").textContent = "No data rows found — the file needs a header row and at least one measurement row."; return; }
+      pendingRows = rows.slice(1);
+      $("csvMsg").textContent = "Found "+pendingRows.length+" data rows. Match the columns below, then tap Import rows.";
+      buildMapper(rows[0]);
+    });
+  });
+  $("cancelImportBtn").addEventListener("click", function(){
+    pendingRows = null; $("mapperBox").classList.add("hidden");
+    $("importMsg").textContent = ""; $("csvMsg").textContent = "Import cancelled — nothing was added.";
+  });
+  $("importRowsBtn").addEventListener("click", function(){
+    if (!pendingRows) return;
+    function col(key){ var v = parseInt($("map_"+key).value, 10); return isNaN(v) ? -1 : v; }
+    var idx = {}; FIELDS.forEach(function(f){ idx[f.key] = col(f.key); });
+    var added = 0, skipped = 0;
+    pendingRows.forEach(function(r){
+      function cell(k){ return idx[k] >= 0 ? String(r[idx[k]]||"").trim() : ""; }
+      var dT = parseFloat(cell("distTree")), dH = parseFloat(cell("distHouse"));
+      var aT = parseFloat(cell("angTop")), aB = parseFloat(cell("angBase"));
+      if (isNaN(aB)) aB = 0;
+      if (isNaN(dT) || isNaN(dH) || isNaN(aT) || dT <= 0 || aT <= aB){ skipped++; return; }
+      var u = /^m/i.test(cell("unit")) ? "m" : "ft";
+      var dFt = u==="m" ? dT*FT_PER_M : dT, hFt = u==="m" ? dH*FT_PER_M : dH;
+      var h = calcHeight(dFt, aB, aT), v = verdictFor(h, hFt);
+      var conv = function(x){ return Math.round((u==="m" ? x/FT_PER_M : x)*10)/10; };
+      var when = Date.parse(cell("date"));
+      store.records.push({ id: Date.now()+"-"+added+"-"+Math.floor(Math.random()*1e6),
+        name: cell("name") || "Imported tree", side: "",
+        date: isNaN(when) ? new Date().toISOString() : new Date(when).toISOString(),
+        unit: u, distTree: dT, distHouse: dH, angBase: aB, angTop: aT,
+        height: conv(h), result: v, diff: conv(Math.abs(h-hFt)) });
+      added++;
+    });
+    persist(); pendingRows = null;
+    $("mapperBox").classList.add("hidden");
+    $("importMsg").textContent = "";
+    $("csvMsg").textContent = "Imported "+added+" measurement"+(added===1?"":"s")+
+      (skipped ? " — skipped "+skipped+" row"+(skipped===1?"":"s")+" without usable numbers." : ".");
+    renderRecords();
+  });
+
+  /* ---------- init ---------- */
+  fillForm(store.own);
+  syncUnitWords();
+  renderRecords();
+})();
+</script>
+</body>
+</html>
