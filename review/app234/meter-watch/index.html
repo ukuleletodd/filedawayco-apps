@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter Watch — Is Water Moving Through Your Meter?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23256D85'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='36' fill='%23FAF7F0' text-anchor='middle'%3EW%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --water:#256D85; --water-deep:#123C4C; --water-soft:#DDEBF0;
+    --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--water)}
+  header.suite .mark{width:34px;height:34px;border-radius:7px;background:var(--water);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .tagline{font-size:12px;color:#5a5344}
+  header.suite .linename{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--water);font-weight:bold}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.tabs button{flex:1;background:none;border:none;border-bottom:3px solid transparent;color:var(--ink);font-family:Verdana,sans-serif;font-size:14px;min-height:48px;padding:10px 4px;cursor:pointer}
+  nav.tabs button.active{background:var(--water-soft);border-bottom:3px solid var(--water);font-weight:bold}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.accent{background:var(--water);border-color:var(--water);color:#fff}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.small{min-height:44px;padding:8px 12px;font-size:13px}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .notice.water{border-left-color:var(--water);background:var(--water-soft)}
+  .hidden{display:none}
+  label.f{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px}
+  input[type=number],input[type=text],select{width:100%;min-height:44px;padding:9px 10px;border:1px solid #B9AE94;border-radius:8px;font-family:Verdana,sans-serif;font-size:15px;background:#fff;color:var(--ink)}
+  input[type=range]{width:100%;min-height:32px}
+  .hint{font-size:12.5px;color:#5a5344;margin-top:4px}
+  .videowrap{position:relative;width:100%;max-width:420px;margin:10px auto 0;background:#111;border-radius:8px;overflow:hidden}
+  video#cam{width:100%;display:block;background:#111}
+  #regionBox{position:absolute;border:3px solid var(--amber);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  .regionctl{max-width:420px;margin:8px auto 0}
+  .motionwrap{max-width:420px;margin:10px auto 0}
+  .motionbar{height:14px;background:#E9E2CE;border-radius:7px;position:relative;overflow:hidden}
+  .motionfill{position:absolute;left:0;top:0;bottom:0;background:var(--water);border-radius:7px;width:0%}
+  .statusbox{background:var(--water-deep);color:#EAF3F6;border-radius:10px;padding:16px 14px;text-align:center}
+  .statusbox .big{font-family:Georgia,serif;font-size:34px;font-weight:bold;line-height:1.15}
+  .statusbox .sub{font-size:13px;opacity:.85;margin-top:6px}
+  .verdict{border-radius:10px;padding:16px 14px;color:#F3EFE2}
+  .verdict .big{font-family:Georgia,serif;font-size:26px;font-weight:bold;line-height:1.2}
+  .verdict.moving{background:#8C3B24}
+  .verdict.still{background:var(--water-deep)}
+  ul.events{margin:8px 0;padding-left:20px}
+  ul.events li{margin:4px 0;font-size:14px}
+  table.sessions{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.sessions th,table.sessions td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  table.sessions th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5a5344}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px;gap:10px}
+  .kv b{text-align:right}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .samplebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sampletag{font-size:12px;font-weight:bold;color:var(--water);text-transform:uppercase;letter-spacing:.06em}
+  ul.tight{margin:8px 0;padding-left:20px}
+  ul.tight li{margin:5px 0;font-size:14px}
+
+  /* ---------- design layer ---------- */
+  main{max-width:880px}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .card{scroll-margin-top:76px;box-shadow:0 1px 0 rgba(22,35,63,.05)}
+  .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+  header.suite .mark{background:var(--water-deep);padding:3px}
+  header.suite .mark svg{width:100%;height:100%;display:block}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+  nav.tabs button svg{width:22px;height:22px;flex:none}
+  .hero{background:linear-gradient(180deg,var(--water-soft),var(--card) 62%);display:grid;gap:10px}
+  .hero-art{display:block;width:100%;max-width:440px;margin:0 auto}
+  @media (min-width:900px){
+    .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:22px;align-items:center}
+    .hero>.hero-art{grid-column:1;grid-row:1 / span 4}
+    .hero>*:not(.hero-art){grid-column:2}
+  }
+  .stepper{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:8px 0;margin:0 0 12px;background:rgba(250,247,240,.97);border-bottom:1px solid var(--line)}
+  .stepper .step{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 6px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:13px}
+  .step .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--water);color:var(--water);display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex:none;font-size:13px}
+  .step .dot svg{width:14px;height:14px}
+  .step[aria-current="step"]{background:var(--water-soft);border-color:var(--water);font-weight:bold}
+  .step[aria-current="step"] .dot{background:var(--water);color:#fff}
+  .step.done .dot{background:var(--water-deep);border-color:var(--water-deep);color:#fff}
+  .stephead{display:flex;align-items:center;gap:10px}
+  .stephead>svg{width:42px;height:42px;flex:none}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border:1px solid #B9AE94;border-radius:999px;padding:8px 14px}
+  .chip[aria-pressed="true"]{background:var(--water);border-color:var(--water);color:#fff;font-weight:bold}
+  .chip svg{width:22px;height:22px;flex:none}
+  .cc-rim{fill:none;stroke:currentColor;stroke-width:1.6}
+  .cc-pie{fill:none;stroke:currentColor;stroke-width:9}
+  .aimart{display:block;width:100%;max-width:320px;margin:12px auto 0}
+  .gauge{display:block;width:100%;max-width:250px;margin:0 auto 2px}
+  .g-trk{fill:none;stroke:#E9E2CE;stroke-width:16}
+  .g-fil{fill:none;stroke:var(--water);stroke-width:16;transition:stroke-dasharray .3s}
+  .gauge.over .g-fil{stroke:var(--terra)}
+  .g-thr{stroke:var(--navy);stroke-width:3.5;stroke-linecap:round}
+  .gcap{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#5a5344;margin:0 0 8px}
+  .gcap i{display:inline-block;width:3px;height:14px;background:var(--navy);border-radius:2px}
+  .statusbox{display:flex;align-items:center;gap:14px;text-align:left}
+  .statusbox .stxt{min-width:0;flex:1}
+  .ring{width:96px;height:96px;flex:none}
+  .ring .trk{fill:none;stroke:rgba(234,243,246,.2);stroke-width:9}
+  .ring .fil{fill:none;stroke:var(--amber);stroke-width:9;transition:stroke-dasharray .45s linear}
+  .tl{margin-top:12px}
+  .tl-track{position:relative;height:30px;background:#E9E2CE;border-radius:6px;overflow:hidden}
+  .tl-fill{position:absolute;left:0;top:0;bottom:0;background:var(--water-soft);box-shadow:inset -2px 0 0 var(--water);width:0}
+  .tl-tick{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;background:var(--terra);border-radius:2px;transform-origin:center bottom;animation:pop .35s ease-out}
+  .tl-axis{display:flex;justify-content:space-between;font-size:12px;color:#5a5344;margin-top:3px;font-variant-numeric:tabular-nums}
+  .vwheel{float:right;width:58px;height:58px;margin:0 0 6px 10px}
+  .limits{border:1px solid var(--line);border-radius:10px;padding:2px 12px;background:#fff;margin-top:12px}
+  .limits p{position:relative;padding-left:28px;margin:10px 0;font-size:14px}
+  .limits p::before{content:"";position:absolute;left:2px;top:3px;width:12px;height:12px;border-radius:50%;border:3px solid var(--water)}
+  .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0 6px}
+  .tile{display:flex;align-items:center;gap:9px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:8px 10px;min-height:60px;animation:rise .3s ease-out}
+  .tile.sample{border-style:dashed;border-color:var(--water)}
+  .tile svg{width:38px;height:38px;flex:none}
+  .tile .t1{display:block;font-size:12.5px;font-weight:bold}
+  .tile .t2{display:block;font-size:12px;color:#5a5344}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#5a5344}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend svg{width:18px;height:18px}
+  tr.flash td{background:#FBF3DC;transition:background .6s}
+  .odo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px;animation:rise .3s ease-out}
+  .odo .rd{text-align:center}
+  .odo .digits{display:inline-flex;gap:2px;background:var(--navy);padding:4px;border-radius:6px;max-width:100%;flex-wrap:wrap;justify-content:center}
+  .odo .digits span{min-width:20px;padding:3px 3px;background:#2A3D63;color:#FAF7F0;font-family:Georgia,serif;font-size:20px;border-radius:3px;text-align:center;font-variant-numeric:tabular-nums}
+  .odo .lbl{font-size:12px;color:#5a5344;margin-top:4px}
+  .odo .arr{display:flex;flex-direction:column;align-items:center;font-size:12.5px;color:var(--water-deep)}
+  .odo .arr svg{width:46px;height:18px}
+  .helpart{display:block;width:100%;max-width:400px;margin:12px auto 4px}
+  .spin{transform-box:fill-box;transform-origin:center}
+  .hero-art .spin{animation:spin 5s linear infinite}
+  .statusbox.is-watching .ring .spin{animation:spin 2.4s linear infinite}
+  .verdict.moving .vwheel .spin{animation:spin 1.8s linear infinite}
+  .tile .moved .spin{animation:spin 3s linear infinite}
+  #resultCard:not(.hidden){animation:rise .35s ease-out}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pop{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .helpart .spin{animation:spin 5s linear infinite}
+
+  /* ---------- two-way audit: phone first-screen setup entry ---------- */
+  @media (max-width:899px){
+    main{padding:8px 14px 14px}
+    nav.tabs button{padding:5px 4px;min-height:50px}
+    nav.tabs button svg{width:20px;height:20px}
+    .hero{padding:9px 12px;gap:6px;margin-bottom:8px}
+    .hero-art{max-width:210px}
+    .hero p{margin:0!important;font-size:13.5px;line-height:1.38}
+    .hero .row.samplebar{margin-top:0}
+    .hero .notice.water{margin:0;padding:7px 10px;font-size:13px;line-height:1.35}
+    .stepper{padding:4px 0;margin:0 0 8px}
+    .stepper .step{min-height:44px;padding:4px 6px;gap:5px}
+    #stepSetup{padding:11px 12px}
+    #stepSetup .stephead>svg{width:34px;height:34px}
+    #stepSetup label.f{margin:7px 0 4px}
+    .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .chip{justify-content:center;padding:6px 2px;gap:4px;font-size:12px;white-space:nowrap}
+    .chip svg{width:16px;height:16px}
+  }
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;max-width:760px;margin:0 auto;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#256D85"/><circle cx="16" cy="16" r="10.5" fill="#FAF7F0"/><rect x="10" y="9" width="12" height="5" rx="1" fill="#16233F"/><polygon points="16,17 20,23.5 12,23.5" fill="#C05A2E"/></svg></div>
+  <div>
+    <div class="linename">Rule of Thumb</div>
+    <div class="name">Meter Watch</div>
+    <div class="tagline">Proves whether water is moving through your meter while every tap is off.</div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Meter Watch sections">
+  <button id="tab-watch" class="active" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="7" width="8" height="3.5" rx=".8" fill="currentColor"/><polygon points="12,12.5 15,17 9,17" fill="#C05A2E"/></svg><span>Watch</span></button>
+  <button id="tab-sessions" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="2"/><line x1="8" y1="16" x2="13" y2="16" stroke="currentColor" stroke-width="2"/></svg><span>Sessions</span></button>
+  <button id="tab-help" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.2" fill="currentColor"/></svg><span>Help</span></button>
+</nav>
+<main>
+<!-- ============ WATCH ============ -->
+<section id="screen-watch">
+  <div class="card hero">
+    <svg class="hero-art" viewBox="0 0 360 210" role="img" aria-label="A water meter in its box, with a phone propped above it watching the small leak-indicator wheel inside an amber box">
+      <rect x="6" y="34" width="290" height="170" rx="18" fill="#E4DCCB"/>
+      <rect x="18" y="46" width="266" height="146" rx="13" fill="#D3C7AC"/>
+      <rect x="0" y="112" width="86" height="22" rx="4" fill="#5E6B80"/>
+      <rect x="216" y="112" width="90" height="22" rx="4" fill="#5E6B80"/>
+      <rect x="78" y="106" width="12" height="34" rx="3" fill="#16233F"/>
+      <rect x="212" y="106" width="12" height="34" rx="3" fill="#16233F"/>
+      <circle cx="151" cy="122" r="68" fill="#123C4C"/>
+      <circle cx="151" cy="122" r="60" fill="#256D85"/>
+      <circle cx="151" cy="122" r="51" fill="#FAF7F0" stroke="#16233F" stroke-width="2"/>
+      <g stroke="#16233F" stroke-width="2" stroke-linecap="round">
+        <line x1="151" y1="75" x2="151" y2="81"/><line x1="198" y1="122" x2="192" y2="122"/><line x1="104" y1="122" x2="110" y2="122"/><line x1="151" y1="169" x2="151" y2="163"/>
+        <line x1="184" y1="89" x2="180" y2="93"/><line x1="118" y1="89" x2="122" y2="93"/><line x1="118" y1="155" x2="122" y2="151"/><line x1="184" y1="155" x2="180" y2="151"/>
+      </g>
+      <rect x="114" y="90" width="74" height="20" rx="3" fill="#16233F"/>
+      <g fill="#2A3D63"><rect x="117" y="93" width="12" height="14" rx="1.5"/><rect x="131.5" y="93" width="12" height="14" rx="1.5"/><rect x="146" y="93" width="12" height="14" rx="1.5"/><rect x="160.5" y="93" width="12" height="14" rx="1.5"/><rect x="175" y="93" width="10" height="14" rx="1.5"/></g>
+      <g stroke="#FAF7F0" stroke-width="1.6" opacity=".55"><line x1="120" y1="100" x2="126" y2="100"/><line x1="134.5" y1="100" x2="140.5" y2="100"/><line x1="149" y1="100" x2="155" y2="100"/><line x1="163.5" y1="100" x2="169.5" y2="100"/><line x1="177" y1="100" x2="183" y2="100"/></g>
+      <g class="spin"><circle cx="151" cy="140" r="12" fill="#FFFFFF" stroke="#16233F" stroke-width="1.5"/><polygon points="151,131 158.8,144.5 143.2,144.5" fill="#C05A2E"/></g>
+      <rect x="134" y="123" width="34" height="34" rx="4" fill="none" stroke="#E8A317" stroke-width="3.5"/>
+      <line x1="300" y1="82" x2="168" y2="124" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 5"/>
+      <g transform="rotate(14 302 74)">
+        <rect x="270" y="8" width="64" height="122" rx="12" fill="#16233F"/>
+        <rect x="276" y="22" width="52" height="94" rx="5" fill="#DDEBF0"/>
+        <circle cx="302" cy="15" r="3" fill="#5E6B80"/>
+        <circle cx="302" cy="69" r="20" fill="#FAF7F0" stroke="#256D85" stroke-width="3"/>
+        <rect x="292" y="72" width="20" height="20" rx="2" fill="none" stroke="#E8A317" stroke-width="2.5"/>
+        <polygon points="302,76 306.5,85 297.5,85" fill="#C05A2E"/>
+      </g>
+    </svg>
+    <p style="margin:0 0 6px">Turn every tap in the house off, prop this phone over the water meter's dial, and Meter Watch keeps an eye on the small leak-indicator wheel for you. If that wheel turns while nothing is running, water is going somewhere.</p>
+    <p style="margin:0">At the end you get a dated movement log — when the wheel moved, and when it didn't — that you can save and hand to a landlord or a plumber.</p>
+    <div class="row samplebar">
+      <button id="btnSample" class="accent">Try the sample</button>
+      <button id="btnBackMine" class="secondary hidden">Back to my data</button>
+      <span class="sampletag hidden" data-sampletag>Sample data — not yours</span>
+    </div>
+    <div class="notice water">Detects movement of your meter's leak indicator only. Tells you water is flowing; not where it's going.</div>
+  </div>
+
+  <nav class="stepper" id="dsStepper" aria-label="Watch steps">
+    <button type="button" class="step" data-target="stepSetup"><span class="dot">1</span><span>Set up</span></button>
+    <button type="button" class="step" data-target="stepAim"><span class="dot">2</span><span>Point</span></button>
+    <button type="button" class="step" data-target="stepRun"><span class="dot">3</span><span>Run</span></button>
+  </nav>
+  <div class="card" id="stepSetup">
+    <div class="stephead"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#DDEBF0"/><rect x="9" y="17" width="20" height="7" rx="2" fill="#256D85"/><rect x="25" y="17" width="7" height="15" rx="2" fill="#256D85"/><rect x="15" y="10" width="4" height="8" fill="#16233F"/><rect x="10" y="8" width="14" height="4" rx="2" fill="#16233F"/></svg><h2 style="font-size:17px">1 · Set up the watch</h2></div>
+    <label class="f" for="durSelect" id="durLabel">How long to watch</label>
+    <div class="chips" id="dsDurChips" role="group" aria-labelledby="durLabel"></div>
+    <select id="durSelect" class="vh" tabindex="-1" aria-hidden="true">
+      <option value="10">10 minutes</option>
+      <option value="20" selected>20 minutes</option>
+      <option value="30">30 minutes</option>
+    </select>
+    <label class="f" for="sensSelect">Sensitivity</label>
+    <select id="sensSelect">
+      <option value="low">Low — only clear turning counts</option>
+      <option value="med" selected>Medium</option>
+      <option value="high">High — catch slow creep (a shifting shadow can fake it)</option>
+    </select>
+    <label class="f" for="labelInput">Session label (optional)</label>
+    <input type="text" id="labelInput" placeholder="e.g. overnight · all taps off · 14 Maple St">
+    <p class="hint">Before you start: every tap off, no toilet filling, no irrigation, nobody running a wash. Prop the phone steady and plugged in for the full watch — if the phone slides, the picture moves and can fake a turning wheel. Low light at a meter box may need a light: a torch, or the phone's own light where your browser offers one.</p>
+  </div>
+
+  <div class="card" id="stepAim">
+    <div class="stephead"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#DDEBF0"/><rect x="13" y="6" width="17" height="30" rx="4" fill="#16233F"/><rect x="15.5" y="10" width="12" height="22" rx="1.5" fill="#FAF7F0"/><rect x="17" y="17" width="9" height="9" rx="1" fill="none" stroke="#E8A317" stroke-width="2"/><polygon points="21.5,19 24,23.5 19,23.5" fill="#C05A2E"/></svg><h2 style="font-size:17px">2 · Point the camera at the leak-indicator wheel</h2></div>
+    <p style="margin:6px 0 0">Tap <b>Start camera</b>, prop the phone so the meter face fills the picture, then use the three sliders to fit the amber box snugly over the small leak-indicator wheel — usually a little triangle, star or dial near the centre of the meter. Only that box is watched.</p>
+    <div class="row">
+      <button id="btnCam" class="accent">Start camera</button>
+      <button id="btnFacing" class="secondary">Use front camera</button>
+    </div>
+    <svg class="aimart" id="dsAimArt" viewBox="0 0 320 170" aria-hidden="true">
+      <rect x="0" y="0" width="320" height="170" rx="12" fill="#DDEBF0"/>
+      <rect x="96" y="10" width="128" height="150" rx="16" fill="#16233F"/>
+      <rect x="104" y="24" width="112" height="122" rx="6" fill="#123C4C"/>
+      <circle cx="160" cy="85" r="50" fill="#256D85"/>
+      <circle cx="160" cy="85" r="42" fill="#FAF7F0"/>
+      <rect x="132" y="56" width="56" height="15" rx="2" fill="#16233F"/>
+      <circle cx="168" cy="100" r="10" fill="#FFFFFF" stroke="#16233F" stroke-width="1.4"/>
+      <polygon points="168,92.5 174.5,104 161.5,104" fill="#C05A2E"/>
+      <rect x="153" y="85" width="30" height="30" rx="3" fill="none" stroke="#E8A317" stroke-width="3"/>
+      <g fill="none" stroke="#256D85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 60 h44"/><path d="M38 53 l-8 7 8 7"/><path d="M66 53 l8 7 -8 7"/>
+        <path d="M268 40 v44"/><path d="M261 48 l7 -8 7 8"/><path d="M261 76 l7 8 7 -8"/>
+        <rect x="34" y="104" width="18" height="18" rx="2"/><rect x="58" y="96" width="26" height="26" rx="2"/>
+      </g>
+    </svg>
+    <div class="videowrap hidden" id="videoWrap">
+      <video id="cam" playsinline muted autoplay></video>
+      <div id="regionBox"></div>
+    </div>
+    <div class="regionctl hidden" id="regionCtl">
+      <label class="f" for="rngX">Box left ↔ right</label>
+      <input type="range" id="rngX" min="0" max="85" value="35">
+      <label class="f" for="rngY">Box up ↔ down</label>
+      <input type="range" id="rngY" min="0" max="85" value="35">
+      <label class="f" for="rngSize">Box size</label>
+      <input type="range" id="rngSize" min="8" max="60" value="30">
+    </div>
+    <p class="notice red hidden" id="camError"></p>
+    <div class="motionwrap hidden" id="motionWrap">
+      <svg class="gauge" id="dsGauge" viewBox="0 0 220 122" aria-hidden="true">
+        <path class="g-trk" d="M20 110 A90 90 0 0 1 200 110"/>
+        <path class="g-fil" id="dsGaugeFill" d="M20 110 A90 90 0 0 1 200 110" pathLength="100" stroke-dasharray="0 100"/>
+        <line class="g-thr" id="dsGaugeThr" x1="0" y1="0" x2="0" y2="0"/>
+        <g transform="translate(110 92)"><circle r="14" fill="#FAF7F0" stroke="#16233F" stroke-width="1.5"/><polygon points="0,-9 8,5 -8,5" fill="#C05A2E"/></g>
+      </svg>
+      <p class="gcap"><i></i>Logs movement past this line</p>
+      <div style="font-size:12.5px;margin-bottom:4px"><span id="motionText">Motion in the box: —</span></div>
+      <div class="motionbar"><div class="motionfill" id="motionFill"></div></div>
+      <p class="hint">This bar is live once the camera is on. Wiggle a finger in front of the wheel and watch it jump — that is the movement the watch will log.</p>
+    </div>
+  </div>
+
+  <div class="card" id="stepRun">
+    <div class="stephead"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#DDEBF0"/><circle cx="21" cy="23" r="12" fill="#FAF7F0" stroke="#16233F" stroke-width="2.5"/><rect x="18" y="6" width="6" height="4" rx="1" fill="#16233F"/><path d="M21 13 A10 10 0 0 1 31 23 L21 23 Z" fill="#E8A317"/><line x1="21" y1="23" x2="21" y2="15" stroke="#16233F" stroke-width="2" stroke-linecap="round"/></svg><h2 style="font-size:17px">3 · Run the watch</h2></div>
+    <div class="statusbox" id="dsStatus" style="margin-top:10px">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="trk" cx="50" cy="50" r="42"/>
+        <circle class="fil" id="dsRingFill" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 50 50)"/>
+        <g class="spin"><circle cx="50" cy="50" r="17" fill="#FAF7F0"/><polygon points="50,39 59.5,55.5 40.5,55.5" fill="#C05A2E"/></g>
+      </svg>
+      <div class="stxt">
+      <div class="big" id="watchClock">Not watching</div>
+      <div class="sub" id="watchState">Start the camera, fit the box, then tap <b>Start watch</b>.</div>
+      </div>
+    </div>
+    <div class="tl hidden" id="dsTimeline" aria-hidden="true">
+      <div class="tl-track"><div class="tl-fill" id="dsTlFill"></div><div id="dsTlTicks"></div></div>
+      <div class="tl-axis"><span>0:00</span><span id="dsTlEnd"></span></div>
+    </div>
+    <p class="hint" id="wakeNote">Meter Watch will try to keep your screen awake during the watch. If this browser won't allow that, keep the screen awake in your phone's settings and leave this page in front.</p>
+    <div class="row">
+      <button id="btnStartWatch" class="accent" disabled>Start watch</button>
+      <button id="btnStopWatch" class="secondary" disabled>Stop watch early</button>
+    </div>
+    <h3 style="font-size:15px;margin-top:14px">Movement seen this watch</h3>
+    <p style="margin:6px 0 0" id="eventsEmpty">None yet.</p>
+    <ul class="events" id="eventsList"></ul>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <span class="sampletag" id="resultTag">Watch result</span>
+    <div class="verdict still" id="resultVerdict" style="margin-top:8px">
+      <svg class="vwheel" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/><g class="spin"><circle cx="30" cy="30" r="20" fill="#FAF7F0"/><polygon points="30,16 42,37 18,37" fill="#C05A2E"/></g></svg>
+      <div class="big" id="resultBig">—</div>
+      <div id="resultSub" style="font-size:14px;margin-top:4px">—</div>
+    </div>
+    <div id="resultDetail" style="margin-top:10px"></div>
+    <div class="limits">
+    <p>Detects movement of your meter's leak indicator only. Tells you water is flowing; not where it's going.</p>
+    <p>A still wheel over 30 minutes doesn't prove no leak — very slow leaks and leaks past the meter's resolution can hide.</p>
+    <p>The record shows movement, not volume. It cannot say how much water moved, only that the wheel turned.</p>
+    </div>
+    <div class="row">
+      <button id="btnSaveSession" class="accent">Save this watch</button>
+    </div>
+    <p class="hint" id="saveMsg"></p>
+  </div>
+
+  <div class="card" id="manualCard">
+    <div class="stephead"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#DDEBF0"/><rect x="7" y="14" width="28" height="14" rx="3" fill="#16233F"/><g fill="#2A3D63"><rect x="9.5" y="16.5" width="5" height="9" rx="1"/><rect x="16" y="16.5" width="5" height="9" rx="1"/><rect x="22.5" y="16.5" width="5" height="9" rx="1"/><rect x="29" y="16.5" width="4" height="9" rx="1"/></g><path d="M12 33 h18" stroke="#256D85" stroke-width="2.5" stroke-linecap="round"/><path d="M26 30 l4 3 -4 3" fill="none" stroke="#256D85" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 style="font-size:17px">No camera? Read the dial twice</h2></div>
+    <p style="margin:6px 0 0">This is the water utility's own method, and the one the US EPA describes: read the meter, wait — two hours is the usual advice — then read it again. If the number climbed while every tap was off, water moved. Log both readings here and Meter Watch keeps the record.</p>
+    <label class="f" for="mRead1">First reading (the whole number on the dial)</label>
+    <input type="number" id="mRead1" inputmode="decimal" step="any" placeholder="e.g. 1042">
+    <label class="f" for="mRead2">Second reading, after waiting</label>
+    <input type="number" id="mRead2" inputmode="decimal" step="any" placeholder="e.g. 1043">
+    <label class="f" for="mWait">Minutes between the two readings</label>
+    <input type="number" id="mWait" inputmode="numeric" step="any" placeholder="e.g. 120">
+    <p class="hint">Use the same unit both times — whatever the dial counts in (gallons or cubic feet on most US meters). Only the change matters.</p>
+    <div class="row">
+      <button id="btnManual" class="accent">Work it out &amp; save</button>
+    </div>
+    <p class="hint" id="manualMsg"></p>
+    <div id="dsManualViz" class="hidden"></div>
+    <div id="manualResult"></div>
+  </div>
+</section>
+
+<!-- ============ SESSIONS ============ -->
+<section id="screen-sessions" class="hidden">
+  <div class="card">
+    <h2 style="font-size:17px">Saved watches</h2>
+    <p style="margin:6px 0 0" id="sessEmpty">Nothing saved yet. Run a watch on the Watch tab and tap <b>Save this watch</b>, or log two dial readings.</p>
+    <div class="strip" id="dsStrip"></div>
+    <div class="legend hidden" id="dsLegend" aria-hidden="true"><span><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="#FAF7F0" stroke="#C05A2E" stroke-width="2"/><polygon points="9,4.5 12.5,11 5.5,11" fill="#C05A2E"/></svg>Wheel moved</span><span><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5" fill="#FAF7F0" stroke="#123C4C" stroke-width="2"/><polygon points="9,4.5 12.5,11 5.5,11" fill="#123C4C"/></svg>Wheel still</span></div>
+    <div style="overflow-x:auto">
+    <table class="sessions hidden" id="sessTable">
+      <thead><tr><th>When</th><th>How</th><th>Length</th><th>Movements</th><th>Result</th><th>Label</th><th></th></tr></thead>
+      <tbody id="sessBody"></tbody>
+    </table>
+    </div>
+    <div class="row">
+      <button id="btnSample2" class="accent">Try the sample</button>
+      <button id="btnBackMine2" class="secondary hidden">Back to my data</button>
+      <span class="sampletag hidden" data-sampletag>Sample data — not yours</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px">Move sessions in or out</h2>
+    <div class="row">
+      <button id="btnExport" class="secondary">Export CSV</button>
+      <button id="btnSampleCsv" class="secondary">Download a sample CSV</button>
+      <button id="btnImportOpen" class="secondary">Import CSV</button>
+    </div>
+    <div id="importBox" class="hidden" style="margin-top:12px">
+      <label class="f" for="csvFile">Choose a CSV file</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+      <div id="mapBox" class="hidden">
+        <p class="hint">Match each Meter Watch field to a column in your file, then tap <b>Import sessions</b>. Nothing is imported until you tap it.</p>
+        <label class="f" for="mapWhen">When</label><select id="mapWhen"></select>
+        <label class="f" for="mapHow">How (camera / dial readings)</label><select id="mapHow"></select>
+        <label class="f" for="mapLen">Length (minutes)</label><select id="mapLen"></select>
+        <label class="f" for="mapMoves">Movements</label><select id="mapMoves"></select>
+        <label class="f" for="mapResult">Result</label><select id="mapResult"></select>
+        <label class="f" for="mapNote">Label / notes</label><select id="mapNote"></select>
+        <div class="row">
+          <button id="btnImportGo" class="accent">Import sessions</button>
+          <button id="btnImportCancel" class="secondary">Cancel import</button>
+        </div>
+        <p class="hint" id="importMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HELP ============ -->
+<section id="screen-help" class="hidden">
+  <div class="card">
+    <h2 style="font-size:17px">How Meter Watch works</h2>
+    <svg class="helpart" viewBox="0 0 400 220" role="img" aria-label="A water meter face: the number wheels across the top, and the small leak-indicator wheel below them">
+      <circle cx="140" cy="112" r="98" fill="#123C4C"/>
+      <circle cx="140" cy="112" r="88" fill="#256D85"/>
+      <circle cx="140" cy="112" r="76" fill="#FAF7F0" stroke="#16233F" stroke-width="2"/>
+      <rect x="86" y="64" width="108" height="28" rx="4" fill="#16233F"/>
+      <g fill="#2A3D63"><rect x="90" y="68" width="17" height="20" rx="2"/><rect x="111" y="68" width="17" height="20" rx="2"/><rect x="132" y="68" width="17" height="20" rx="2"/><rect x="153" y="68" width="17" height="20" rx="2"/><rect x="174" y="68" width="16" height="20" rx="2"/></g>
+      <g class="spin"><circle cx="160" cy="142" r="17" fill="#FFFFFF" stroke="#16233F" stroke-width="1.6"/><polygon points="160,129.5 171,148.5 149,148.5" fill="#C05A2E"/></g>
+      <rect x="138" y="120" width="44" height="44" rx="4" fill="none" stroke="#E8A317" stroke-width="3.5"/>
+      <g stroke="#16233F" stroke-width="1.6" fill="none"><path d="M194 78 H252"/><path d="M182 142 H252"/></g>
+      <circle cx="252" cy="78" r="3" fill="#16233F"/><circle cx="252" cy="142" r="3" fill="#16233F"/>
+      <text x="260" y="83" font-family="Verdana,sans-serif" font-size="13" fill="#1A1814">number wheels</text>
+      <text x="260" y="147" font-family="Verdana,sans-serif" font-size="13" fill="#1A1814">leak-indicator</text>
+      <text x="260" y="164" font-family="Verdana,sans-serif" font-size="13" fill="#1A1814">wheel</text>
+    </svg>
+
+    <p style="margin:8px 0 0">Most water meters have a small leak-indicator wheel — a little triangle, star or sweep dial — that turns whenever water passes through the meter, even a slow drip. Turn everything in the house off and that wheel should stand still. If it turns, water is going somewhere: a running toilet, a dripping tap, an irrigation leak, or something worse.</p>
+    <p>The camera watch props your phone over the dial and compares the picture inside the amber box, frame to frame, for the length of the watch. When the picture in the box changes enough, it logs the time. At the end you have a dated record: the wheel moved at these times, or it never moved at all.</p>
+    <h3 style="font-size:15px;margin-top:12px">The two-reading method</h3>
+    <p>The camera is a convenience, not a requirement. The method water utilities and the US EPA describe is the same test done by eye: read the meter, wait — two hours is the usual advice — and read it again. If the number climbed while every tap was off, water moved. The Watch tab's "Read the dial twice" card logs those readings the same way it logs a camera watch.</p>
+    <h3 style="font-size:15px;margin-top:12px">Setting up well</h3>
+    <ul class="tight">
+      <li>Everything off means everything: taps, toilets mid-fill, washing machines, dishwashers, irrigation, ice makers. One toilet refilling will turn the wheel honestly.</li>
+      <li>Prop the phone steady and plugged in for the full watch. If the phone slides, the picture moves and can fake a turning wheel.</li>
+      <li>Fit the amber box snugly over the leak-indicator wheel only — a box that includes the big number wheels may catch them ticking over and call it movement.</li>
+      <li>Low light at a meter box may need a light: a torch, or the phone's own light where your browser offers one. Shadows sweeping the dial can also fake movement — shade the meter if the sun is moving across it.</li>
+      <li>Start on Medium sensitivity. High catches slower creep but also catches shifting shadows; Low counts only clear turning.</li>
+    </ul>
+    <h3 style="font-size:15px;margin-top:12px">What the result can and cannot say</h3>
+    <p>Detects movement of your meter's leak indicator only. Tells you water is flowing; not where it's going. Finding where is the next job — a plumber's, or yours room by room with the valves.</p>
+    <p>A still wheel over 30 minutes doesn't prove no leak — very slow leaks and leaks past the meter's resolution can hide. A longer watch, or the two-reading method over a full night, is the stronger test.</p>
+    <p>The record shows movement, not volume. It cannot say how much water moved, only that the wheel turned, and when.</p>
+    <h3 style="font-size:15px;margin-top:12px">Your data</h3>
+    <p>Sessions are stored on this phone only, in this browser. Nothing is uploaded; the camera picture is analysed on the phone and never recorded or sent anywhere.</p>
+    <p style="margin-top:12px">This app was designed and built with help from AI tools and checked by a person.</p>
+  </div>
+</section>
+</main>
+<footer>Meter Watch · a Rule of Thumb instrument. A dated record of whether your meter's leak-indicator wheel moved — evidence of flow, not of cause, and not a utility reading.</footer>
+
+<script>
+"use strict";
+var KEY = "fac_meter_watch_v1";
+var state = { sessions: [] };
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") { state.sessions = Array.isArray(p.sessions) ? p.sessions : []; } }
+} catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+var SAMPLE = [
+  { ts: "2026-12-05T22:14:00", how: "Camera watch", minutes: 30, moves: 6, result: "Movement seen — water is flowing", note: "Sample — overnight, all taps off" },
+  { ts: "2026-12-06T09:02:00", how: "Camera watch", minutes: 20, moves: 0, result: "No movement seen", note: "Sample — after the toilet flapper was replaced" },
+  { ts: "2026-12-06T21:40:00", how: "Dial readings", minutes: 120, moves: 1, result: "Dial moved 1 unit in 120 minutes", note: "Sample — two-reading method, evening" }
+];
+var sampleMode = false;
+function shownSessions() { return sampleMode ? SAMPLE : state.sessions; }
+
+function $(id) { return document.getElementById(id); }
+function fmtWhen(ts) {
+  var d = new Date(ts);
+  if (isNaN(d)) return ts;
+  return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+function fmtClock(d) {
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/* ---------- tabs ---------- */
+var screens = { watch: $("screen-watch"), sessions: $("screen-sessions"), help: $("screen-help") };
+var tabBtns = { watch: $("tab-watch"), sessions: $("tab-sessions"), help: $("tab-help") };
+function showTab(name) {
+  for (var k in screens) {
+    screens[k].classList.toggle("hidden", k !== name);
+    tabBtns[k].classList.toggle("active", k === name);
+    tabBtns[k].setAttribute("aria-selected", k === name ? "true" : "false");
+  }
+  if (name === "sessions") renderSessions();
+}
+tabBtns.watch.addEventListener("click", function () { showTab("watch"); });
+tabBtns.sessions.addEventListener("click", function () { showTab("sessions"); });
+tabBtns.help.addEventListener("click", function () { showTab("help"); });
+
+/* ---------- sample mode ---------- */
+function setSample(on) {
+  sampleMode = on;
+  $("btnBackMine").classList.toggle("hidden", !on);
+  $("btnBackMine2").classList.toggle("hidden", !on);
+  $("btnSample").classList.toggle("hidden", on);
+  $("btnSample2").classList.toggle("hidden", on);
+  var tags = document.querySelectorAll("[data-sampletag]");
+  for (var i = 0; i < tags.length; i++) tags[i].classList.toggle("hidden", !on);
+  renderSessions();
+}
+$("btnSample").addEventListener("click", function () { setSample(true); showTab("sessions"); });
+$("btnSample2").addEventListener("click", function () { setSample(true); });
+$("btnBackMine").addEventListener("click", function () { setSample(false); });
+$("btnBackMine2").addEventListener("click", function () { setSample(false); });
+
+/* ---------- watch region ---------- */
+function regionFrac() {
+  return {
+    x: parseFloat($("rngX").value) / 100,
+    y: parseFloat($("rngY").value) / 100,
+    s: parseFloat($("rngSize").value) / 100
+  };
+}
+function paintRegion() {
+  var r = regionFrac();
+  var box = $("regionBox");
+  box.style.left = (r.x * 100) + "%";
+  box.style.top = (r.y * 100) + "%";
+  box.style.width = (r.s * 100) + "%";
+  box.style.height = (r.s * 100) + "%";
+}
+$("rngX").addEventListener("input", paintRegion);
+$("rngY").addEventListener("input", paintRegion);
+$("rngSize").addEventListener("input", paintRegion);
+paintRegion();
+</script>
+
+<script>
+"use strict";
+/* ---------- camera ---------- */
+var stream = null, facing = "environment", camOn = false;
+function stopCamera() {
+  camOn = false;
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  $("videoWrap").classList.add("hidden");
+  $("regionCtl").classList.add("hidden");
+  $("motionWrap").classList.add("hidden");
+  $("btnCam").textContent = "Start camera";
+  $("btnStartWatch").disabled = true;
+}
+function startCamera() {
+  $("camError").classList.add("hidden");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    camUnavailable("This browser does not offer camera access here, so the camera watch cannot start.");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }).then(function (s) {
+    stream = s;
+    camOn = true;
+    var v = $("cam");
+    v.srcObject = s;
+    $("videoWrap").classList.remove("hidden");
+    $("regionCtl").classList.remove("hidden");
+    $("motionWrap").classList.remove("hidden");
+    $("btnCam").textContent = "Stop camera";
+    $("btnStartWatch").disabled = false;
+    $("watchState").innerHTML = "Camera on. Fit the amber box over the leak-indicator wheel, then tap <b>Start watch</b>.";
+    paintRegion();
+    previewLoop();
+  }).catch(function () {
+    camUnavailable("Camera access was not granted, or no camera could be found, so the camera watch cannot start.");
+  });
+}
+function camUnavailable(msg) {
+  var e = $("camError");
+  e.textContent = msg + " The dial-reading method below works without a camera: read the meter, wait, read it again, and log both readings — Meter Watch keeps the record either way.";
+  e.classList.remove("hidden");
+  $("manualCard").scrollIntoView({ block: "nearest" });
+}
+$("btnCam").addEventListener("click", function () { if (camOn) { stopWatch(true); stopCamera(); } else { startCamera(); } });
+$("btnFacing").addEventListener("click", function () {
+  facing = (facing === "environment") ? "user" : "environment";
+  $("btnFacing").textContent = (facing === "environment") ? "Use front camera" : "Use rear camera";
+  if (camOn) { stopCamera(); startCamera(); }
+});
+
+/* ---------- frame differencing ---------- */
+var cv = document.createElement("canvas"); cv.width = 176; cv.height = 132;
+var cx = cv.getContext("2d", { willReadFrequently: true });
+var prevRegion = null;
+function regionScore() {
+  var v = $("cam");
+  if (!v.videoWidth) return null;
+  cx.drawImage(v, 0, 0, 176, 132);
+  var r = regionFrac();
+  var rx = Math.round(r.x * 176), ry = Math.round(r.y * 132);
+  var rw = Math.max(6, Math.round(r.s * 176)), rh = Math.max(6, Math.round(r.s * 132));
+  if (rx + rw > 176) rw = 176 - rx;
+  if (ry + rh > 132) rh = 132 - ry;
+  var d;
+  try { d = cx.getImageData(rx, ry, rw, rh).data; } catch (e) { return null; }
+  var gray = new Uint8Array(rw * rh);
+  var n = 0;
+  for (var i = 0, j = 0; i < d.length; i += 4, j++) {
+    gray[j] = Math.round(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]);
+    n = j + 1;
+  }
+  if (!prevRegion || prevRegion.length !== gray.length) { prevRegion = gray; return 0; }
+  var sum = 0;
+  for (var k = 0; k < n; k++) sum += Math.abs(gray[k] - prevRegion[k]);
+  prevRegion = gray;
+  return n ? sum / n : 0; // mean absolute change per pixel, 0..255
+}
+function previewLoop() {
+  if (!camOn) return;
+  var s = regionScore();
+  if (s !== null) {
+    $("motionFill").style.width = Math.min(100, s * 4) + "%";
+    $("motionText").textContent = "Motion in the box: " + s.toFixed(1);
+  }
+  if (!watching) setTimeout(previewLoop, 400);
+}
+
+/* ---------- the watch ---------- */
+var watching = false, watchStart = 0, watchTargetMs = 0, watchTimer = null;
+var watchEvents = [], lastEventAt = 0, pendingSession = null, wakeLock = null;
+var THRESH = { low: 10, med: 5, high: 2.5 };
+function threshold() { return THRESH[$("sensSelect").value] || 5; }
+
+function tryWakeLock() {
+  if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+  navigator.wakeLock.request("screen").then(function (wl) {
+    wakeLock = wl;
+    $("wakeNote").textContent = "Screen wake lock is on for this watch. Keep this page in front and the phone plugged in.";
+  }).catch(function () {
+    $("wakeNote").textContent = "This browser would not hold a screen wake lock — keep the screen awake in your phone's settings and leave this page in front.";
+  });
+}
+function releaseWakeLock() { if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; } }
+
+function startWatch() {
+  if (!camOn || watching) return;
+  watching = true;
+  watchStart = Date.now();
+  watchTargetMs = parseInt($("durSelect").value, 10) * 60 * 1000;
+  watchEvents = [];
+  lastEventAt = 0;
+  prevRegion = null;
+  pendingSession = null;
+  $("resultCard").classList.add("hidden");
+  $("eventsList").innerHTML = "";
+  $("eventsEmpty").classList.remove("hidden");
+  $("btnStartWatch").disabled = true;
+  $("btnStopWatch").disabled = false;
+  $("btnCam").disabled = true;
+  tryWakeLock();
+  watchTimer = setInterval(watchTick, 500);
+  watchTick();
+}
+function watchTick() {
+  if (!watching) return;
+  var elapsed = Date.now() - watchStart;
+  var left = Math.max(0, watchTargetMs - elapsed);
+  var mm = Math.floor(left / 60000), ss = Math.floor((left % 60000) / 1000);
+  $("watchClock").textContent = mm + ":" + (ss < 10 ? "0" : "") + ss + " left";
+  var s = regionScore();
+  if (s !== null) {
+    $("motionFill").style.width = Math.min(100, s * 4) + "%";
+    $("motionText").textContent = "Motion in the box: " + s.toFixed(1);
+    if (s >= threshold() && Date.now() - lastEventAt > 3000) {
+      lastEventAt = Date.now();
+      var when = new Date();
+      watchEvents.push(when.toISOString());
+      $("eventsEmpty").classList.add("hidden");
+      var li = document.createElement("li");
+      li.textContent = "Movement seen at " + fmtClock(when) + " (motion " + s.toFixed(1) + ")";
+      $("eventsList").appendChild(li);
+      $("watchState").textContent = "Watching — " + watchEvents.length + " movement" + (watchEvents.length === 1 ? "" : "s") + " so far.";
+    }
+  }
+  if (elapsed >= watchTargetMs) finishWatch(false);
+}
+function stopWatch(silent) {
+  if (!watching) return;
+  watching = false;
+  if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+  releaseWakeLock();
+  $("btnStopWatch").disabled = true;
+  $("btnCam").disabled = false;
+  if (camOn) { $("btnStartWatch").disabled = false; previewLoop(); }
+  if (!silent) finishWatch(true);
+}
+$("btnStartWatch").addEventListener("click", startWatch);
+$("btnStopWatch").addEventListener("click", function () { stopWatch(false); });
+
+function finishWatch(stoppedEarly) {
+  watching = false;
+  if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+  releaseWakeLock();
+  $("btnStopWatch").disabled = true;
+  $("btnCam").disabled = false;
+  if (camOn) { $("btnStartWatch").disabled = false; previewLoop(); }
+  var minutes = Math.max(1, Math.round((Date.now() - watchStart) / 60000));
+  var moved = watchEvents.length > 0;
+  $("watchClock").textContent = "Watch finished";
+  $("watchState").textContent = stoppedEarly ? "Stopped early — the result below covers the time watched." : "The full watch ran.";
+  pendingSession = {
+    ts: new Date(watchStart).toISOString(),
+    how: "Camera watch",
+    minutes: minutes,
+    moves: watchEvents.length,
+    result: moved ? "Movement seen — water is flowing" : "No movement seen",
+    note: $("labelInput").value.trim(),
+    events: watchEvents.slice()
+  };
+  var v = $("resultVerdict");
+  v.className = "verdict " + (moved ? "moving" : "still");
+  $("resultBig").textContent = moved ? "Movement seen — water is flowing" : "No movement seen";
+  $("resultSub").textContent = moved
+    ? "The leak-indicator wheel turned " + watchEvents.length + " time" + (watchEvents.length === 1 ? "" : "s") + " during a " + minutes + "-minute watch with every tap off. Water is passing through the meter."
+    : "The leak-indicator wheel did not turn during this " + minutes + "-minute watch.";
+  var det = "";
+  if (watchEvents.length) {
+    det = "<p style='margin:0'><b>Movement log</b></p><ul class='events'>";
+    for (var i = 0; i < watchEvents.length; i++) det += "<li>" + fmtClock(new Date(watchEvents[i])) + "</li>";
+    det += "</ul>";
+  }
+  $("resultDetail").innerHTML = det;
+  $("saveMsg").textContent = "";
+  $("resultCard").classList.remove("hidden");
+  $("resultCard").scrollIntoView({ block: "nearest" });
+}
+$("btnSaveSession").addEventListener("click", function () {
+  if (!pendingSession) return;
+  state.sessions.push(pendingSession);
+  persist();
+  pendingSession = null;
+  $("saveMsg").textContent = "Saved — find it on the Sessions tab.";
+  renderSessions();
+});
+
+/* ---------- manual two-reading method ---------- */
+$("btnManual").addEventListener("click", function () {
+  var r1 = parseFloat($("mRead1").value), r2 = parseFloat($("mRead2").value), wait = parseFloat($("mWait").value);
+  var msg = $("manualMsg"), out = $("manualResult");
+  out.innerHTML = "";
+  if (!isFinite(r1) || !isFinite(r2)) { msg.textContent = "Type both readings first."; return; }
+  if (!isFinite(wait) || wait <= 0) { msg.textContent = "Type how many minutes passed between the readings."; return; }
+  var diff = r2 - r1;
+  var result, moves;
+  if (diff > 0) { result = "Dial moved " + diff + " unit" + (diff === 1 ? "" : "s") + " in " + wait + " minutes"; moves = 1; }
+  else if (diff === 0) { result = "Dial did not move in " + wait + " minutes"; moves = 0; }
+  else { msg.textContent = "The second reading is lower than the first — check the two numbers; a dial does not run backwards."; return; }
+  state.sessions.push({
+    ts: new Date().toISOString(), how: "Dial readings", minutes: Math.round(wait),
+    moves: moves, result: result, note: $("labelInput").value.trim()
+  });
+  persist();
+  renderSessions();
+  msg.textContent = "";
+  out.innerHTML = "<div class='verdict " + (diff > 0 ? "moving" : "still") + "' style='margin-top:10px'><div class='big' style='font-size:20px'>" +
+    (diff > 0 ? "The dial moved — water was flowing" : "The dial did not move") + "</div>" +
+    "<div style='font-size:14px;margin-top:4px'>" + result + ", with every tap off. Saved on the Sessions tab.</div></div>" +
+    "<p style='font-size:13.5px'>A still dial over one wait doesn't prove no leak — very slow leaks and leaks past the meter's resolution can hide. The record shows movement, not volume.</p>";
+});
+
+/* ---------- sessions ---------- */
+function renderSessions() {
+  var rows = shownSessions();
+  $("sessEmpty").classList.toggle("hidden", rows.length > 0);
+  $("sessTable").classList.toggle("hidden", rows.length === 0);
+  var body = $("sessBody");
+  body.innerHTML = "";
+  rows.forEach(function (r, idx) {
+    var tr = document.createElement("tr");
+    function td(txt) { var c = document.createElement("td"); c.textContent = txt; return c; }
+    tr.appendChild(td(fmtWhen(r.ts)));
+    tr.appendChild(td(r.how || ""));
+    tr.appendChild(td(String(r.minutes != null ? r.minutes : "")));
+    tr.appendChild(td(String(r.moves != null ? r.moves : "")));
+    tr.appendChild(td(r.result || ""));
+    tr.appendChild(td(r.note || ""));
+    var c = document.createElement("td");
+    if (!sampleMode) {
+      var b = document.createElement("button");
+      b.className = "secondary small"; b.textContent = "Delete";
+      b.addEventListener("click", function () { state.sessions.splice(idx, 1); persist(); renderSessions(); });
+      c.appendChild(b);
+    }
+    tr.appendChild(c);
+    body.appendChild(tr);
+  });
+}
+renderSessions();
+
+/* ---------- CSV ---------- */
+function csvEscape(v) {
+  v = (v == null) ? "" : String(v);
+  return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function download(name, text) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+$("btnExport").addEventListener("click", function () {
+  var lines = ["when,how,minutes,movements,result,note"];
+  shownSessions().forEach(function (r) {
+    lines.push([r.ts, r.how, r.minutes, r.moves, r.result, r.note].map(csvEscape).join(","));
+  });
+  download("meter-watch-sessions.csv", lines.join("\n"));
+});
+$("btnSampleCsv").addEventListener("click", function () {
+  download("meter-watch-sample.csv",
+    "when,how,minutes,movements,result,note\n" +
+    "2026-12-05T22:14:00,Camera watch,30,6,Movement seen — water is flowing,Overnight — all taps off\n" +
+    "2026-12-06T09:02:00,Camera watch,20,0,No movement seen,After the toilet flapper was replaced\n");
+});
+function parseCsv(text) {
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (inQ) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+var csvRows = null;
+var MAPFIELDS = [
+  { id: "mapWhen", keys: ["when", "date", "time"] },
+  { id: "mapHow", keys: ["how", "method"] },
+  { id: "mapLen", keys: ["minutes", "length", "duration"] },
+  { id: "mapMoves", keys: ["movements", "moves", "events"] },
+  { id: "mapResult", keys: ["result", "verdict"] },
+  { id: "mapNote", keys: ["note", "label", "notes"] }
+];
+$("btnImportOpen").addEventListener("click", function () {
+  $("importBox").classList.toggle("hidden");
+});
+$("btnImportCancel").addEventListener("click", function () {
+  $("mapBox").classList.add("hidden");
+  $("importMsg").textContent = "";
+  csvRows = null;
+});
+$("csvFile").addEventListener("change", function () {
+  var f = $("csvFile").files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    csvRows = parseCsv(String(rd.result || ""));
+    if (!csvRows || csvRows.length < 2) { $("importMsg").textContent = "That file has no data rows under a header row."; return; }
+    var heads = csvRows[0];
+    MAPFIELDS.forEach(function (mf) {
+      var sel = $(mf.id);
+      sel.innerHTML = "";
+      var none = document.createElement("option"); none.value = "-1"; none.textContent = "— not in file —"; sel.appendChild(none);
+      heads.forEach(function (h, i) {
+        var o = document.createElement("option"); o.value = String(i); o.textContent = h; sel.appendChild(o);
+      });
+      var guess = -1;
+      heads.forEach(function (h, i) {
+        var hl = String(h).toLowerCase();
+        mf.keys.forEach(function (k) { if (hl.indexOf(k) !== -1 && guess === -1) guess = i; });
+      });
+      sel.value = String(guess);
+    });
+    $("mapBox").classList.remove("hidden");
+    $("importMsg").textContent = csvRows.length - 1 + " data row(s) found. Nothing is imported until you tap Import sessions.";
+  };
+  rd.readAsText(f);
+});
+$("btnImportGo").addEventListener("click", function () {
+  if (!csvRows) return;
+  function cell(row, id) {
+    var v = parseInt($(id).value, 10);
+    return (v >= 0 && row[v] != null) ? String(row[v]).trim() : "";
+  }
+  var added = 0;
+  for (var i = 1; i < csvRows.length; i++) {
+    var r = csvRows[i];
+    var when = cell(r, "mapWhen");
+    if (!when) continue;
+    var mins = parseInt(cell(r, "mapLen"), 10);
+    var moves = parseInt(cell(r, "mapMoves"), 10);
+    state.sessions.push({
+      ts: when,
+      how: cell(r, "mapHow") || "Imported",
+      minutes: isFinite(mins) ? mins : "",
+      moves: isFinite(moves) ? moves : "",
+      result: cell(r, "mapResult"),
+      note: cell(r, "mapNote")
+    });
+    added++;
+  }
+  persist();
+  renderSessions();
+  $("importMsg").textContent = added ? ("Imported " + added + " session(s). They are on the list above.") : "No rows had a When value — nothing imported.";
+  if (added) { $("mapBox").classList.add("hidden"); csvRows = null; }
+});
+</script>
+
+<script>
+/* ---------- design layer: reads the engine's state, never changes it ---------- */
+(function () {
+  "use strict";
+  function q(id) { return document.getElementById(id); }
+  function isShown(el) { return el && !el.classList.contains("hidden"); }
+
+  /* duration chips: set the engine's own select, nothing else */
+  var sel = q("durSelect"), chipWrap = q("dsDurChips"), chips = [];
+  function paintChips() {
+    for (var i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", chips[i].getAttribute("data-v") === sel.value ? "true" : "false");
+  }
+  Array.prototype.forEach.call(sel.options, function (o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("data-v", o.value);
+    var frac = parseInt(o.value, 10) / 60; /* share of a clock hour, drawn true */
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="cc-rim" cx="12" cy="12" r="10"/>' +
+      '<circle class="cc-pie" cx="12" cy="12" r="4.5" pathLength="100" stroke-dasharray="' + (frac * 100).toFixed(3) + ' 100" transform="rotate(-90 12 12)"/></svg>';
+    var s = document.createElement("span"); s.textContent = o.textContent; b.appendChild(s);
+    b.addEventListener("click", function () {
+      if (watching) return;
+      sel.value = o.value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      paintChips();
+    });
+    chipWrap.appendChild(b); chips.push(b);
+  });
+  sel.addEventListener("change", paintChips);
+  paintChips();
+
+  /* stepper */
+  var steps = document.querySelectorAll("#dsStepper .step");
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  Array.prototype.forEach.call(steps, function (b) {
+    b.addEventListener("click", function () {
+      var t = q(b.getAttribute("data-target"));
+      if (t) t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  });
+  var lastStepKey = "";
+  function paintSteps() {
+    var resultShown = isShown(q("resultCard"));
+    var cur = 1;
+    if (watching) cur = 3;
+    else if (resultShown) cur = 0;
+    else if (camOn) cur = 2;
+    var key = cur + "|" + resultShown;
+    if (key === lastStepKey) return;
+    lastStepKey = key;
+    for (var i = 0; i < steps.length; i++) {
+      var n = i + 1, done = (cur === 0) || (n < cur);
+      steps[i].classList.toggle("done", done);
+      if (n === cur) steps[i].setAttribute("aria-current", "step"); else steps[i].removeAttribute("aria-current");
+      steps[i].querySelector(".dot").innerHTML = done ? CHECK : String(n);
+    }
+  }
+
+  /* camera-off picture */
+  function paintAim() { q("dsAimArt").style.display = camOn ? "none" : "block"; }
+
+  /* motion gauge: same value as the engine's bar, threshold from the engine's sensitivity */
+  var G = { cx: 110, cy: 110, r: 90 };
+  function paintGauge() {
+    if (!camOn) return;
+    var w = parseFloat(q("motionFill").style.width) || 0;
+    w = Math.max(0, Math.min(100, w));
+    var t = Math.max(0, Math.min(100, threshold() * 4));
+    q("dsGaugeFill").setAttribute("stroke-dasharray", w.toFixed(2) + " 100");
+    var a = Math.PI - Math.PI * (t / 100);
+    var ln = q("dsGaugeThr");
+    ln.setAttribute("x1", (G.cx + (G.r - 14) * Math.cos(a)).toFixed(2));
+    ln.setAttribute("y1", (G.cy - (G.r - 14) * Math.sin(a)).toFixed(2));
+    ln.setAttribute("x2", (G.cx + (G.r + 14) * Math.cos(a)).toFixed(2));
+    ln.setAttribute("y2", (G.cy - (G.r + 14) * Math.sin(a)).toFixed(2));
+    q("dsGauge").classList.toggle("over", w >= t && w > 0);
+  }
+
+  /* countdown ring + movement timeline */
+  var wasWatching = false, endAt = 0, tickKey = "";
+  function mmss(ms) { var m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000); return m + ":" + (s < 10 ? "0" : "") + s; }
+  function paintWatch() {
+    if (watching && !wasWatching) endAt = 0;
+    if (!watching && wasWatching) endAt = Date.now();
+    wasWatching = watching;
+    q("dsStatus").classList.toggle("is-watching", watching);
+    var frac = 0;
+    if (watchStart && watchTargetMs) {
+      var now = watching ? Date.now() : (endAt || watchStart);
+      frac = Math.max(0, Math.min(1, (now - watchStart) / watchTargetMs));
+    }
+    q("dsRingFill").setAttribute("stroke-dasharray", (frac * 100).toFixed(2) + " 100");
+    var tl = q("dsTimeline");
+    if (!watchStart || !watchTargetMs) { tl.classList.add("hidden"); return; }
+    tl.classList.remove("hidden");
+    q("dsTlFill").style.width = (frac * 100).toFixed(2) + "%";
+    q("dsTlEnd").textContent = mmss(watchTargetMs);
+    var box = q("dsTlTicks");
+    if (String(watchStart) !== tickKey) { tickKey = String(watchStart); box.innerHTML = ""; }
+    if (box.children.length !== watchEvents.length) {
+      if (box.children.length > watchEvents.length) box.innerHTML = "";
+      for (var i = box.children.length; i < watchEvents.length; i++) {
+        var p = (Date.parse(watchEvents[i]) - watchStart) / watchTargetMs * 100;
+        var d = document.createElement("div");
+        d.className = "tl-tick";
+        d.style.left = Math.max(0, Math.min(100, p)).toFixed(2) + "%";
+        box.appendChild(d);
+      }
+    }
+  }
+
+  function frame() {
+    paintSteps(); paintAim(); paintGauge(); paintWatch();
+    for (var i = 0; i < chips.length; i++) chips[i].disabled = watching;
+  }
+  setInterval(frame, 250);
+  frame();
+
+  /* sessions strip: one tile per session the engine shows */
+  function wheelSvg(kind) {
+    var col = kind === "moved" ? "#C05A2E" : (kind === "still" ? "#123C4C" : "#8A8273");
+    var arcs = kind === "moved" ? '<path d="M7 12a13 13 0 0 1 6-5" fill="none" stroke="#C05A2E" stroke-width="2.2" stroke-linecap="round"/><path d="M31 26a13 13 0 0 1-6 5" fill="none" stroke="#C05A2E" stroke-width="2.2" stroke-linecap="round"/>' : "";
+    return '<svg viewBox="0 0 38 38" class="' + kind + '" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#FAF7F0" stroke="' + col + '" stroke-width="2.5"/>' + arcs +
+      '<g class="spin"><circle cx="19" cy="19" r="9" fill="#FFFFFF"/><polygon points="19,11 26,23.5 12,23.5" fill="' + col + '"/></g></svg>';
+  }
+  function kindOf(r) {
+    var m = parseInt(r.moves, 10);
+    if (!isFinite(m)) return "unknown";
+    return m > 0 ? "moved" : "still";
+  }
+  function paintStrip() {
+    var strip = q("dsStrip"), rows = shownSessions();
+    strip.innerHTML = "";
+    q("dsLegend").classList.toggle("hidden", rows.length === 0);
+    rows.forEach(function (r, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tile" + (sampleMode ? " sample" : "");
+      b.title = r.result || "";
+      b.innerHTML = wheelSvg(kindOf(r));
+      var tx = document.createElement("span");
+      var t1 = document.createElement("span"); t1.className = "t1"; t1.textContent = fmtWhen(r.ts);
+      var t2 = document.createElement("span"); t2.className = "t2";
+      t2.textContent = (r.how || "") + (r.moves !== "" && r.moves != null ? " · Movements " + r.moves : "");
+      tx.appendChild(t1); tx.appendChild(t2); b.appendChild(tx);
+      b.addEventListener("click", function () {
+        var tr = q("sessBody").children[idx];
+        if (!tr) return;
+        tr.classList.add("flash");
+        tr.scrollIntoView({ block: "nearest" });
+        setTimeout(function () { tr.classList.remove("flash"); }, 1400);
+      });
+      strip.appendChild(b);
+    });
+  }
+  new MutationObserver(paintStrip).observe(q("sessBody"), { childList: true });
+  paintStrip();
+
+  /* two-reading picture: the two numbers the person typed, side by side */
+  function digits(txt) {
+    var w = document.createElement("span"); w.className = "digits";
+    String(txt).split("").forEach(function (ch) { var s = document.createElement("span"); s.textContent = ch; w.appendChild(s); });
+    return w;
+  }
+  function paintManual() {
+    var box = q("dsManualViz"), out = q("manualResult");
+    box.innerHTML = "";
+    if (!out.children.length) { box.classList.add("hidden"); return; }
+    var r1 = q("mRead1").value.trim(), r2 = q("mRead2").value.trim(), wt = q("mWait").value.trim();
+    var wrap = document.createElement("div"); wrap.className = "odo"; wrap.setAttribute("aria-hidden", "true");
+    function rd(v, lbl) {
+      var d = document.createElement("div"); d.className = "rd";
+      d.appendChild(digits(v));
+      var l = document.createElement("div"); l.className = "lbl"; l.textContent = lbl; d.appendChild(l);
+      return d;
+    }
+    var arr = document.createElement("div"); arr.className = "arr";
+    arr.innerHTML = '<svg viewBox="0 0 46 18"><path d="M2 9h40M34 3l8 6-8 6" fill="none" stroke="#256D85" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var aw = document.createElement("span"); aw.textContent = wt + " minutes"; arr.appendChild(aw);
+    wrap.appendChild(rd(r1, "First reading"));
+    wrap.appendChild(arr);
+    wrap.appendChild(rd(r2, "Second reading"));
+    box.appendChild(wrap);
+    box.classList.remove("hidden");
+  }
+  new MutationObserver(paintManual).observe(q("manualResult"), { childList: true });
+})();
+</script>
+</body>
+</html>
