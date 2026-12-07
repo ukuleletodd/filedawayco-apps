@@ -1,5 +1,5 @@
-/* FiledAwayCo clear-wedding-planner offline cache (v-app166) (2026-12-06). Page: network first, cache fallback. Shared /_vendor/ readers: runtime cache on first use (never precached). Nothing is sent anywhere. */
-var C='faa25-clear-wedding-planner-v166', F=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png"];
+/* FiledAwayCo clear-wedding-planner offline cache (v-app186) (2026-12-06). Page: network first, cache fallback. Shared /_vendor/ readers: runtime cache on first use (never precached). Nothing is sent anywhere. */
+var C='faa25-clear-wedding-planner-v186', F=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf('faa25-clear-wedding-planner-')===0&&x!==C;}).map(function(x){return caches.delete(x);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);if(u.origin!==location.origin)return;

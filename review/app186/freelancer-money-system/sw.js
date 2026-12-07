@@ -1,5 +1,5 @@
-/* FiledAwayCo freelancer-money-system offline cache (v163a) (2026-12-06). Page: network first, cache fallback. Vendor OCR/PDF: lazy cache-on-first-use. Share target: local Cache Storage handoff. Nothing is sent anywhere. */
-var C = 'faa25-freelancer-money-system-v163a';
+/* FiledAwayCo freelancer-money-system offline cache (v186a) (2026-12-06). Page: network first, cache fallback. Vendor OCR/PDF: lazy cache-on-first-use. Share target: local Cache Storage handoff. Nothing is sent anywhere. */
+var C = 'faa25-freelancer-money-system-v186a';
 var V = 'fa-vendor-v1';
 var SHARE_CACHE = 'fa-share-handoff-v1';
 var F = [

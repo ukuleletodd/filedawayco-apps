@@ -7894,7 +7894,7 @@ function showCsvDraft(text){
 function showDraftRes(res, already){
     if (already) markHostDups(res);
     payDraft = res.payouts || [];
-    if (!res.rows.length && !payDraft.length) { showToast("No booking rows found. The first row should be the column names. Or use Map the columns myself."); return false; }
+    if (!res.rows.length && !payDraft.length) { showToast("No booking rows found. The first row should be the column names. Or use Map the columns myself (any platform)."); return false; }
     csvDraft = res.rows;
     var nSum = csvDraft.filter(function(r){ return r.isSummary; }).length;
     var nDup = csvDraft.filter(function(r){ return r.dup && !r.dupInFile; }).length;
@@ -8419,7 +8419,7 @@ function build(){
     '<div class="faa-homev" role="main">' +
       '<header class="faa-hd">' + logo('light') + '<div class="t"><h1>' + esc(X.name) + '</h1><small>by FiledAway<b>Co</b></small></div></header>' +
       '<p class="faa-one">' + esc(P.one || X.oneLine) + '</p>' +
-      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
+      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample</button></div>' +
       '<div class="faa-heroW"></div>' +
       '<div class="faa-auto" hidden></div>' +
       '<div class="faa-cta"></div>' +
@@ -8517,7 +8517,7 @@ function watchFeeds(){
     var t = e.target; if (!t || t.type !== 'file') return;
     if (targets.some(function(s){ try { return t.matches(s); } catch(x){ return false; } })) {
       var o = imports().filter(function(o){ return o.target && t.matches(o.target); })[0];
-      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on Home.'); }, 60);
+      setTimeout(function(){ show('details', o && o.tab); toast(P.reviewMsg || 'Check the rows, then tap Save. Your answer updates on Front desk.'); }, 60);
     }
   }, true);
 }
@@ -8551,7 +8551,7 @@ function addSheet(){
   var items = [];
   (P.actions || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-act="' + i + '" data-kind="' + (ac.wizard ? 'wizard' : (ac.imp != null ? 'imp' : 'other')) + '"><span class="ic">' + (ac.icon || '＋') + '</span><span>' + esc(call(ac.label, '')) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
-  if (X.sample || P.sampleSel || P.loadSample) items.push('<div class="faa-tail-hd">Front desk files & backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Clear sample data<small>Clears Maple Stays Cabin so your front desk starts blank.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><path d="M10.7 11.7L19 20M16 17l2.5-2.5M18 19l2-2"/></svg></span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>'));
+  if (X.sample || P.sampleSel || P.loadSample) items.push('<div class="faa-tail-hd">Front desk files & backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Clear sample<small>Clears Maple Stays Cabin so your front desk starts blank.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><path d="M10.7 11.7L19 20M16 17l2.5-2.5M18 19l2-2"/></svg></span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>'));
   if (window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Save a backup file<small>Saves your bookings, permits, bills and guest printables.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg></span><span>Restore from backup<small>Previews your front-desk backup before changing anything.</small></span></button>');
   openSheet('<h2>Add your info</h2><p>Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Add or import');
 }
@@ -8565,7 +8565,7 @@ function helpSheet(){
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device.</p>' +
     '<p>This app was designed and built with help from AI tools and checked by a person.</p>' +
     '<div class="faa-list"><button type="button" class="faa-item" data-a="details"><span class="ic">☰</span><span>' + esc(P.detailsTab || 'All features') + '<small>Every section, setting, print and export</small></span></button>' + (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="3.5"/><path d="M10.7 11.7L19 20M16 17l2.5-2.5M18 19l2-2"/></svg></span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
-    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See a sample listing<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
+    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample<small>Remove the made-up sample numbers and start with yours</small>' : 'See a sample listing<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -8851,7 +8851,7 @@ function openData(){
     '<button type="button" class="a2-btn sec" data-a2="pick">Restore from backup</button>' +
     (u ? '<button type="button" class="a2-btn ghost" data-a2="undo">Undo the last restore (' + esc(when(u.at)) + ')</button>' : '') +
     '<h3>Sample data</h3>' +
-    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you clear the sample.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">' + (sn ? 'Back to my data' : 'Clear sample data') + '</button>'
+    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you clear the sample.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">' + (sn ? 'Back to my data' : 'Clear sample') + '</button>'
         : '<p>See how it works with made-up numbers first. ' + (PARTS.some(function(p){ return !!realOf(p); }) ? 'Your own data is set aside, untouched, and comes back when you clear the sample.' : 'Clear it whenever you are ready to add your own.') + '</p><button type="button" class="a2-btn sec" data-a2="try">See a sample listing</button>') +
     (ex ? '<h3>Free extras</h3><div class="a2-links">' + ex + '</div>' : '') +
     '<button type="button" class="a2-btn ghost" data-a2="close">Close</button>', 'Your data'); }
@@ -9496,7 +9496,7 @@ var FAQ_ALL = [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser\u2019s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file here, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Clear sample on Front desk. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'PX']];
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
@@ -9612,10 +9612,10 @@ var FAQ_APP = {
  ['Is my guest data private?', 'Yes. Guest names, codes and bookings stay in this browser on this device. Nothing is uploaded and there is no account. Save a backup file to move it.'],
  ['Can I make an owner statement as a co-host?', 'Yes. Use Owner statement on the Money tab. Pick the property and month, type your management fee, and print one page for the owner with the amount due.'],
  ['How do I check my payouts?', 'Open Payouts check on the Money tab. Each payout shows the stays it pays for and the difference to the cent: Matches, Short by, Over by, or No reservations found. Tap Only the ones that don’t match to see the problems.'],
- ['My platform is not Airbnb or Booking.com. Can I import it?', 'Yes. Paste the rows or pick the file, then tap Map the columns myself. Pick which column is the date, guest, nights, amount, fee and payout. The app remembers your choices for that file layout next time.'],
+ ['My platform is not Airbnb or Booking.com. Can I import it?', 'Yes. Paste the rows or pick the file, then tap Map the columns myself (any platform). Pick which column is the date, guest, nights, amount, fee and payout. The app remembers your choices for that file layout next time.'],
  ['Can I compare platforms or years?', 'Yes. Insights on the Money tab shows each platform’s real fee rate, whether cleaning fees cover your cleaner, and year-by-year and property-by-property totals.'],
  /* v31 */
- ['Can I match a payout to its stays by the payout ID?', 'Yes. In Payouts check, a payout that has an ID or reference is matched to the stays that carry the same ID, whatever their dates. An ID comes from a Payout ID column in your file, from Map the columns myself, or you type it when you add a payout by hand. You can also tie a stay to a payout yourself and untie it. Payouts with no ID are still matched by date and platform.'],
+ ['Can I match a payout to its stays by the payout ID?', 'Yes. In Payouts check, a payout that has an ID or reference is matched to the stays that carry the same ID, whatever their dates. An ID comes from a Payout ID column in your file, from Map the columns myself (any platform), or you type it when you add a payout by hand. You can also tie a stay to a payout yourself and untie it. Payouts with no ID are still matched by date and platform.'],
  ['I get paid in more than one currency. Can one file hold both?', 'Yes. In Currency in the Money section, add each extra currency. Every booking, bill and payout keeps the currency it was saved in. Use Money shown in to look at one currency at a time, and Totals by currency to see them side by side. Nothing is converted and two currencies are never added together, because the app uses no exchange rate.'],
  ['Where did the bottom bar and the Add button go?', 'The sections are now key tags at the top of the screen (down the left side on a computer): Front desk, Money, Permits, Questions, Guest Print and Help. To add a booking, use New booking on the Front desk or Add booking in the Money section.'],
  ['What do the chips over the bookings and dates lists do?', 'They filter the list: bookings by platform, permit and tax dates by how soon they are due. The line under them says how many are showing, like Showing 2 of 5 bookings. Tap All to see everything again.']]
@@ -10386,7 +10386,7 @@ function renderPay(){ var out = $("#fa30PayOut"); if (!out) return;
   var R = payRows(), bad = R.filter(function(r){ return r.st.k !== "ok"; }), show = payFilter === "bad" ? bad : R;
   var ct31 = $("#fa31PayCount"), orph = payOrphans(), nId = R.filter(function(r){ return r.how === "id"; }).length; /* v31 */
   if (ct31) { ct31.hidden = !R.length; ct31.textContent = "Showing " + Math.min(show.length, 60) + " of " + R.length + (R.length === 1 ? " payout" : " payouts"); }
-  if (!R.length) { out.innerHTML = '<p class="cap" style="margin:0">No payouts yet. Import a transaction file that has payout rows, map a payouts file with Map the columns myself, or add one by hand below.</p>'; return; }
+  if (!R.length) { out.innerHTML = '<p class="cap" style="margin:0">No payouts yet. Import a transaction file that has payout rows, map a payouts file with Map the columns myself (any platform), or add one by hand below.</p>'; return; }
   out.innerHTML = '<p class="cap" style="margin:0 0 8px" id="fa30PaySum"><b>' + (R.length - bad.length) + ' of ' + R.length + ' payouts match.</b>' + (bad.length ? ' ' + bad.length + (bad.length === 1 ? ' needs' : ' need') + ' a look.' : '') + ' Short means you were paid less than the stays add up to; over means more.' + (nId ? ' <span id="fa31PayHow">' + nId + (nId === 1 ? ' payout is' : ' payouts are') + ' matched by payout ID, the rest by date and platform.</span>' : '') + '</p>' +
     (orph.length ? '<p class="fa30-flag" id="fa31PayOrph">' + orph.length + (orph.length === 1 ? ' stay names' : ' stays name') + ' a payout ID that is not in this list yet (' + esc(orph.slice(0, 3).map(function(b){ return b.name + ": " + b.payRef; }).join("; ")) + (orph.length > 3 ? "; and more" : "") + '). Import or add that payout, or open the stay\u2019s payout and untie it.</p>' : '') + /* v31 */
     (show.length ? show.slice(0, 60).map(function(r){ var p = r.p, cls = r.st.k === "ok" ? "good" : (r.st.k === "none" ? "warn" : "alert");
@@ -17028,6 +17028,45 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa #arObjHero.ar-obj-host .ar-obj-sub {
   padding-top: 6px !important;
   margin-top: 2px !important;
 }
+#fa79EmptyHeroCta {
+  display: none;
+  padding: 10px 14px;
+  border-top: 1px solid var(--hk-rule);
+  background: var(--hk-sheet);
+}
+html.fa79-is-empty #fa79EmptyHeroCta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+#fa79AddBookingCta {
+  flex: 1 1 180px !important;
+  min-height: 46px !important;
+  padding: 10px 16px !important;
+  background: var(--hk-clay-600) !important;
+  color: #FFFDF9 !important;
+  border: 1.5px solid var(--hk-clay-700) !important;
+  border-radius: 0 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  #fa79AddBookingCta:hover {
+    background: var(--hk-clay-700) !important;
+  }
+}
+#fa79AddBookingCta:focus-visible {
+  outline: 2px solid var(--hk-walnut) !important;
+  outline-offset: 2px !important;
+}
 
 /* Additive Extra #1: "Before the Doorbell" 3-Cue Readiness Bar inside Key-Rack Board */
 #fa79DoorbellStrip {
@@ -18267,6 +18306,30 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .faux-toast button {
         if (art.dataset.fa79Svg !== svgSig) {
           art.dataset.fa79Svg = svgSig;
           art.innerHTML = buildKeyRackSvg(props.length, isAttn);
+        }
+      }
+
+      /* Primary 44px+ empty-state CTA inside top House Book card above 844px fold */
+      var emptyCta = $('#fa79EmptyHeroCta');
+      if (!emptyCta) {
+        emptyCta = D.createElement('div');
+        emptyCta.id = 'fa79EmptyHeroCta';
+        emptyCta.className = 'no-print';
+        emptyCta.innerHTML = '<button type="button" id="fa79AddBookingCta">Add a booking</button>';
+        var existingStrip = $('#fa79DoorbellStrip');
+        if (existingStrip && existingStrip.parentNode === hero) {
+          hero.insertBefore(emptyCta, existingStrip);
+        } else {
+          hero.appendChild(emptyCta);
+        }
+        var addBtn = $('#fa79AddBookingCta', emptyCta);
+        if (addBtn) {
+          addBtn.addEventListener('click', function(){
+            var wb = $('#faa button[data-kind="wizard"], #faa button[data-act="1"]');
+            if (wb) { wb.click(); return; }
+            openSection('money');
+            setTimeout(function(){ var bk = $('#bkName'); if (bk) bk.focus(); }, 100);
+          });
         }
       }
 
