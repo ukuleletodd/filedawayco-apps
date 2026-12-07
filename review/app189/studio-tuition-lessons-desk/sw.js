@@ -1,5 +1,5 @@
-/* FiledAwayCo studio-tuition-lessons-desk offline cache (app138, 2026-12-06). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa138-studio-tuition-lessons-desk-v1';
+/* FiledAwayCo studio-tuition-lessons-desk offline cache (app189 DPL-70 header tab flush, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
+var C = 'faa138-studio-tuition-lessons-desk-v189a';
 var F = [
   './',
   'index.html',
