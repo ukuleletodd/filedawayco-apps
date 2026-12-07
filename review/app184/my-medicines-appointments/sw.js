@@ -1,5 +1,5 @@
-/* FiledAwayCo My Medicines & Appointments offline cache (app121, 2026-12-06). Page: network first, cache fallback. Files: cache first. Same-origin only. Nothing leaves the device. */
-var CACHE_NAME = 'fac-my-medicines-appointments-v121a';
+/* FiledAwayCo My Medicines & Appointments offline cache (app184, 2026-12-07). Page: network first, cache fallback. Files: cache first. Same-origin only. Nothing leaves the device. */
+var CACHE_NAME = 'fac-my-medicines-appointments-v184a';
 var ASSETS = [
   './',
   'index.html',
