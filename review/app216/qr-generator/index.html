@@ -9100,13 +9100,42 @@ function go(s, tab){ if (!W.FAA) return; if (s === 'make') { W.FAA.show('home');
 function sync(){ var cur = st().tab; if (cur === 'batch') { if (sec !== 'batch') go('batch'); } else if (cur === 'saved') { if (sec !== 'library') go('library'); } else if (sec === 'batch' || sec === 'library') go('make'); }
 
 /* ---------- the proof ---------- */
-function ruler(w, scale){
-  var ppi = w / planIn, step = ppi / 4 >= 7 ? 0.25 : (ppi / 2 >= 7 ? 0.5 : 1), g = '', i, x, whole, big;
-  for (i = 0; i <= planIn + 1e-9; i += step) { x = Math.round(i * ppi * 10) / 10; whole = Math.abs(i - Math.round(i)) < 1e-9; big = whole || Math.abs(i - planIn) < 1e-9;
-    g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + (whole ? 9 : (Math.abs(i * 2 - Math.round(i * 2)) < 1e-9 ? 6 : 4)) + '" stroke="currentColor" stroke-width="1"/>';
-    if (whole && (planIn <= 4 || Math.round(i) % 2 === 0)) g += '<text x="' + x + '" y="20" font-size="10" text-anchor="' + (i === 0 ? 'start' : (Math.abs(i - planIn) < 1e-9 ? 'end' : 'middle')) + '" fill="currentColor">' + Math.round(i) + (Math.abs(i - planIn) < 1e-9 ? ' in' : '') + '</text>'; }
-  if (Math.abs(planIn - Math.round(planIn)) > 1e-9) g += '<line x1="' + w + '" y1="0" x2="' + w + '" y2="9" stroke="currentColor" stroke-width="1"/><text x="' + w + '" y="20" font-size="10" text-anchor="end" fill="currentColor">' + trim1(planIn) + ' in</text>';
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="24" viewBox="0 0 ' + w + ' 24" font-family="ui-monospace,Consolas,Menlo,monospace"><line x1="0" y1="0.5" x2="' + w + '" y2="0.5" stroke="currentColor" stroke-width="1"/>' + g + '</svg>';
+function ruler(w, ppi){
+  var unit = ppi || (w / planIn);
+  var step = unit / 4 >= 9 ? 0.25 : (unit / 2 >= 8 ? 0.5 : 1), g = '', i, x, whole, half;
+  for (i = 0; i <= planIn + 1e-9; i += step) {
+    x = Math.round(i * unit * 10) / 10;
+    if (x > w) x = w;
+    whole = Math.abs(i - Math.round(i)) < 1e-9;
+    half = !whole && Math.abs(i * 2 - Math.round(i * 2)) < 1e-9;
+    var isEnd = i === 0 || Math.abs(i - planIn) < 1e-9;
+    var hTick = isEnd ? 10 : (whole ? 8.5 : (half ? 5.5 : 3.5));
+    g += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + hTick + '" stroke="currentColor" stroke-width="' + (isEnd ? '1.5' : (whole ? '1.15' : '0.9')) + '"/>';
+  }
+  if (planIn <= 1 + 1e-9) {
+    g += '<text x="' + (Math.round(w * 5) / 10) + '" y="21" font-size="10" font-weight="700" text-anchor="middle" fill="currentColor">' + trim1(planIn) + ' in</text>';
+  } else if (Math.abs(planIn - Math.round(planIn)) > 1e-9) {
+    g += '<text x="0" y="21" font-size="10" text-anchor="start" fill="currentColor">0</text>';
+    g += '<line x1="' + w + '" y1="0" x2="' + w + '" y2="10" stroke="currentColor" stroke-width="1.5"/>';
+    g += '<text x="' + w + '" y="21" font-size="10" font-weight="700" text-anchor="end" fill="currentColor">' + trim1(planIn) + ' in</text>';
+  } else {
+    var lblStep = planIn >= 6 ? 2 : 1;
+    for (i = 0; i <= Math.round(planIn); i += lblStep) {
+      x = Math.round(i * unit * 10) / 10;
+      var last = i === Math.round(planIn);
+      g += '<text x="' + x + '" y="21" font-size="10"' + (last ? ' font-weight="700"' : '') + ' text-anchor="' + (i === 0 ? 'start' : (last ? 'end' : 'middle')) + '" fill="currentColor">' + i + (last ? ' in' : '') + '</text>';
+    }
+  }
+  var cardW = Math.round(3.37 * unit);
+  return '<div class="fa216-ruler-code" style="width:' + w + 'px">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="24" viewBox="0 0 ' + w + ' 24" font-family="ui-monospace,Consolas,Menlo,monospace">' +
+      '<line x1="0" y1="0.75" x2="' + w + '" y2="0.75" stroke="currentColor" stroke-width="1.5"/>' + g +
+    '</svg>' +
+  '</div>' +
+  '<div class="fa216-card-cue">' +
+    '<span class="fa216-card-bar" style="width:' + cardW + 'px" aria-hidden="true"></span>' +
+    '<span class="fa216-card-lbl">Credit card width (3.37 in) at this scale</span>' +
+  '</div>';
 }
 function pxNeed(){ var need = planIn * 300, opts = [320, 512, 1024, 2048], pick = 0; opts.forEach(function(o){ if (!pick && o >= need) pick = o; }); return { need: need, pick: pick }; }
 function proof(){
@@ -9114,11 +9143,16 @@ function proof(){
   var s = st(), has = hasCode();
   var isMini = W.innerWidth < 640 && (sec === 'style' || sec === 'print');
   var hasMock = !!D.getElementById('fa40SignMock');
-  var sheetW = sheet.clientWidth || 320;
-  var avail = Math.max(120, Math.floor(sheetW - (hasMock ? 60 : 44)));
-  var maxInline = W.innerWidth < 640 ? 256 : 300;
+  var MAX_PLAN_IN = 8;
+  var chrome = hasMock ? (W.innerWidth < 640 ? 52 : (W.innerWidth < 960 ? 72 : 56)) : 44;
+  var fallbackW = W.innerWidth < 640 ? Math.max(280, W.innerWidth - 44) : 416;
+  var sheetW = sheet.clientWidth || fallbackW;
+  var avail = Math.max(192, Math.floor(sheetW - chrome));
+  var maxInline = W.innerWidth < 640 ? 320 : 352;
   if (avail > maxInline) avail = maxInline;
-  var full = planIn * 96, w = Math.round(Math.min(full, avail)), pct = Math.round(w / full * 100);
+  /* app216: ONE shared px-per-inch scale so every width (1..8 in) renders proportionally (even px/in keeps 1.5 in exact) */
+  var ppi = Math.max(24, Math.floor(avail / (MAX_PLAN_IN * 2)) * 2);
+  var full = planIn * 96, w = Math.round(planIn * ppi), pct = Math.round(w / full * 100);
   if (isMini) {
     canvas.style.removeProperty('--fa187-qr-w');
     canvas.style.width = '';
@@ -9128,9 +9162,9 @@ function proof(){
     canvas.style.width = w + 'px';
     canvas.style.height = w + 'px';
   }
-  if (rul) rul.innerHTML = has ? ruler(w) : '';
+  if (rul) rul.innerHTML = has ? ruler(w, ppi) : '';
   var a = attention();
-  if (line) line.innerHTML = '<b>' + inTxt(planIn) + ' wide.</b> Reads from about ' + distTxt(planIn) + ' away or closer.' + (has && pct < 100 ? ' Shown at ' + pct + '% to fit this screen.' : '') + (has && a.small ? ' <b>Too small for this code: it needs ' + needTxt(s) + '.</b>' : '');
+  if (line) line.innerHTML = '<b>' + inTxt(planIn) + ' wide.</b> Reads from about ' + distTxt(planIn) + ' away or closer.' + (has && pct < 100 ? ' Shown at ' + pct + '% shared scale (1–8 in to scale).' : '') + (has && a.small ? ' <b>Too small for this code: it needs ' + needTxt(s) + '.</b>' : '');
   if (spec) { var ec = ($('#qEc') || {}).value || 'M'; spec.textContent = has ? (TYPE[s.tab] || 'Code') + ' · ' + s.modules + ' × ' + s.modules + ' squares · smudge protection ' + ec + ' · smallest print ' + needTxt(s) : ''; }
   var stamp = $('#fa31Stamp'), clr = $('#fa31ClearSample'), smp = isSample();
   if (stamp) { var txt = smp ? 'Sample code' : a.stamp; stamp.textContent = txt; stamp.hidden = !txt; stamp.className = 'fa31-stamp' + (!smp && a.tint ? ' is-hold' : ''); }
@@ -9139,7 +9173,7 @@ function proof(){
   var pn = $('#fa31PxNote'); if (pn) { var px = parseInt(($('#qSize') || {}).value, 10) || 512, n = pxNeed();
     pn.textContent = 'A ' + px + ' px PNG or JPG stays sharp up to about ' + trim1(Math.floor(px / 30) / 10) + ' in wide (at 300 dots per inch, a common print setting). ' +
       (px >= n.need ? 'That covers the ' + trim1(planIn) + ' in you plan to print.' : (n.pick ? 'For the ' + trim1(planIn) + ' in you plan to print, choose ' + n.pick + ' px, or use SVG or PDF.' : 'For the ' + trim1(planIn) + ' in you plan to print, use SVG or PDF.')) + ' SVG, PDF and EPS stay sharp at any size.'; }
-  if (W.__FA187_SYNC) { try { W.__FA187_SYNC({ planIn: planIn, w: w, full: full, pct: pct, has: has, a: a, s: s, inTxt: inTxt, distTxt: distTxt, needTxt: needTxt, trim1: trim1 }); } catch(e){} }
+  if (W.__FA187_SYNC) { try { W.__FA187_SYNC({ planIn: planIn, w: w, ppi: ppi, full: full, pct: pct, has: has, a: a, s: s, inTxt: inTxt, distTxt: distTxt, needTxt: needTxt, trim1: trim1 }); } catch(e){} }
 }
 function alertStrip(){
   var box = $('#fa31Alert'); if (!box) return; var a = attention(), w = $('#fa31AlertWord'), n = $('#fa31AlertNote'), f = $('#fa31FixBtn');
@@ -16855,5 +16889,99 @@ html#fa-dp2.faa-on body > #fa187LargeModal#fa187LargeModal[hidden],
   else setTimeout(boot187, 80);
 })();
 </script>
+<style id="fa216-shared-scale-css">
+/* ==========================================================================
+   app216 Shared On-Screen Preview Scale & Real-Size Scale Cue
+   - Keeps #fa31Ruler visible on Make (and desktop Style/Print), hidden when empty
+     or inside the 96px phone Style/Print mini-proof
+   - Centers the scaled inch ruler and faint 3.37 in credit-card reference bar
+     directly beneath the centered QR preview
+   - Preserves 0px horizontal overflow and never puts overflow-x:hidden on html/body
+   ========================================================================== */
+html.faa-on #singlePreviewCard #fa31Sheet {
+  overflow: visible !important;
+  padding-bottom: 8px !important;
+}
+html.faa-on #singlePreviewCard #fa31Ruler {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 2px auto 0 !important;
+  padding: 0 2px !important;
+  box-sizing: border-box !important;
+  color: var(--mk, #111111) !important;
+  line-height: 1.2 !important;
+}
+html.faa-on #singlePreviewCard #fa31Ruler:empty {
+  display: none !important;
+}
+html.faa-on #singlePreviewCard #fa31Ruler .fa216-ruler-code {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0 auto;
+  line-height: 0;
+}
+html.faa-on #singlePreviewCard #fa31Ruler .fa216-ruler-code svg {
+  display: block;
+  overflow: visible;
+  max-width: 100%;
+}
+html.faa-on #singlePreviewCard #fa31Ruler .fa216-card-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+html.faa-on #singlePreviewCard #fa31Ruler .fa216-card-bar {
+  display: block;
+  height: 8px;
+  max-width: 100%;
+  border: 1.25px dashed rgba(21, 70, 87, 0.65);
+  border-radius: 2px;
+  background: rgba(30, 91, 112, 0.08);
+  box-sizing: border-box;
+}
+html.faa-on #singlePreviewCard #fa31Ruler .fa216-card-lbl {
+  font: 500 10.5px/1.2 var(--p-mono, ui-monospace, Consolas, Menlo, monospace);
+  color: #154657;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+html.faa-on #singlePreviewCard #fa31Sheet[data-stock="kraft"] #fa31Ruler .fa216-card-bar {
+  border-color: rgba(22, 35, 63, 0.72);
+  background: rgba(22, 35, 63, 0.09);
+}
+html.faa-on #singlePreviewCard #fa31Sheet[data-stock="kraft"] #fa31Ruler .fa216-card-lbl {
+  color: #16233F;
+}
+html.faa-on #singlePreviewCard #fa31Sheet[data-stock="black"] #fa31Ruler .fa216-card-bar {
+  border-color: rgba(230, 241, 244, 0.65);
+  background: rgba(255, 255, 255, 0.12);
+}
+html.faa-on #singlePreviewCard #fa31Sheet[data-stock="black"] #fa31Ruler .fa216-card-lbl {
+  color: #E6F1F4;
+}
+@media (max-width: 639px) {
+  html.faa-on[data-fa31-sec="style"] #singlePreviewCard #fa31Ruler,
+  html.faa-on[data-fa31-sec="print"] #singlePreviewCard #fa31Ruler {
+    display: none !important;
+  }
+  html.faa-on[data-fa31-sec="style"] #singlePreviewCard #fa31Sheet,
+  html.faa-on[data-fa31-sec="print"] #singlePreviewCard #fa31Sheet {
+    overflow: hidden !important;
+    padding-bottom: 3px !important;
+  }
+}
+@media print {
+  #fa31Ruler { display: none !important; }
+}
+</style>
 </body>
 </html>
