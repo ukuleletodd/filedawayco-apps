@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Gauss Meter — Design Edition · Rule of Thumb</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+  :root {
+    --bg: #101214;
+    --bg-deep: #0B0D0F;
+    --panel: #15181C;
+    --panel-inset: #111417;
+    --panel-hover: #1C2026;
+    --border: #23262A;
+    --border-strong: #34383E;
+    --ink: #F2F2F2;
+    --ink-body: #D6D9DD;
+    --ink-muted: #9499A0;
+    --ink-dim: #737880;
+    --amber: #E8B24A;
+    --amber-oklch: oklch(0.82 0.14 80);
+    --amber-hover: #F2C263;
+    --amber-soft: rgba(232, 178, 74, 0.12);
+    --amber-ink: #15120A;
+    --field: #2E5E4E;
+    --field-bright: #4F9A82;
+    --field-soft: rgba(46, 94, 78, 0.22);
+    --terra: #E06B3E;
+    --terra-border: #C05A2E;
+    --terra-soft: rgba(192, 90, 46, 0.15);
+    --track: #24272B;
+    --tick-minor: #4A4E54;
+    --tick-major: #A3A7AC;
+    --grid: #1F2226;
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+
+  @supports (color: oklch(0.82 0.14 80)) {
+    :root {
+      --amber: oklch(0.82 0.14 80);
+      --amber-hover: oklch(0.86 0.13 80);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+
+  /* Open in Chrome top bar (Android non-Chrome only, visible without scrolling) */
+  #oicBar {
+    display: none;
+    background: #14171B;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+  }
+  .oic-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .oic-note {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+  #oicBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--amber);
+    color: var(--amber-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 13.5px;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  #oicBtn:hover { background: var(--amber-hover); }
+
+  /* Instrument header with field-green #2E5E4E lineage rule */
+  header.inst-header {
+    background: var(--bg);
+    border-bottom: 3px solid var(--field);
+    padding: 10px 14px 9px;
+  }
+  .header-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: 9px;
+    background: #131B18;
+    border: 1.5px solid var(--field);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-text { min-width: 0; }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  h1.app-name {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .de-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border: 1px solid rgba(232, 178, 74, 0.32);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .brand-byline {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+  .privacy-pill {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9EC8B9;
+    background: var(--field-soft);
+    border: 1px solid rgba(79, 154, 130, 0.35);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  /* Main layout */
+  main {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 10px 12px 26px;
+  }
+
+  /* Sensor status / unsupported fallback card */
+  .status-banner {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--field);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin: 0 0 10px;
+  }
+  .status-banner.is-unsupported {
+    border-left-color: var(--amber);
+    background: #181611;
+    border-color: #2E281C;
+    padding: 12px 14px;
+  }
+  .status-banner.is-error {
+    border-left-color: var(--terra-border);
+    background: #1B1311;
+    border-color: #36221C;
+    padding: 12px 14px;
+  }
+  .status-banner.is-ready {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 12px;
+  }
+  .status-banner.is-ready h2 {
+    margin: 0;
+    white-space: nowrap;
+  }
+  .status-banner.is-ready p {
+    font-size: 13px;
+  }
+  .status-banner h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .status-banner.is-unsupported h2 { color: var(--amber); }
+  .status-banner.is-error h2 { color: var(--terra); }
+  .status-banner.is-ready h2 { color: #8EC4B1; }
+  .status-banner p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-body);
+    line-height: 1.5;
+  }
+  .fallback-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .fallback-actions.hidden { display: none; }
+
+  /* Two-column bench grid on desktop */
+  .bench-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .col-secondary {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Primary Dark Instrument Housing (faithful to Option 1a) */
+  .instrument-face {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 14px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  .inst-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .inst-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .range-tag {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    background: #171A1E;
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-transform: none;
+  }
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+  }
+  .live-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 1.5px;
+    background: var(--ink-muted);
+    flex: none;
+  }
+  .live-badge.is-live { color: var(--amber); }
+  .live-badge.is-live .dot {
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 8px rgba(232, 178, 74, 0.65);
+  }
+
+  /* 270-degree Amber Arc Dial (exact 1a proportions) */
+  .dial-wrap {
+    position: relative;
+    width: min(244px, 72vw);
+    aspect-ratio: 340 / 292;
+    margin: 6px auto 0;
+  }
+  .dial-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .dial-center {
+    position: absolute;
+    top: 35%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+    padding: 0 22px;
+  }
+  .big-val {
+    font-family: var(--font-mono);
+    font-weight: 300;
+    font-size: clamp(42px, 12.5vw, 56px);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .big-unit {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+  .big-sub {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.04em;
+  }
+  .sat-pill {
+    margin-top: 6px;
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #FFE4D9;
+    background: rgba(192, 90, 46, 0.35);
+    border: 1px solid var(--terra);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .sat-pill.hidden { display: none; }
+  .dial-scale-ends {
+    display: flex;
+    justify-content: space-between;
+    width: min(168px, 52vw);
+    margin: -8px auto 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 3-Axis Readout Strip (X / Y / Z) */
+  .axes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 10px;
+  }
+  .axis-cell {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px 7px;
+    text-align: left;
+    min-width: 0;
+  }
+  .axis-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .axis-val {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .axis-bar {
+    position: relative;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--track);
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .axis-bar::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #4A4E54;
+  }
+  .axis-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 0%;
+    background: var(--amber);
+    border-radius: 2px;
+    transition: left 60ms linear, width 60ms linear;
+  }
+
+  /* Polarity / Direction Sub-dial */
+  .polarity-strip {
+    margin-top: 10px;
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pol-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .pol-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .pol-readout {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .pol-peak {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  svg.needle {
+    width: 112px;
+    height: 60px;
+    flex: none;
+    display: block;
+  }
+
+  /* 60-Second Trend Graph Card (faithful to 1a) */
+  .trend-card {
+    margin-top: 10px;
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .trend-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .trend-svg {
+    width: 100%;
+    height: 66px;
+    display: block;
+  }
+  .trend-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-dim);
+  }
+
+  /* Primary Start / Stop Button (exact 1a tactile shape) */
+  .primary-action {
+    margin-top: 10px;
+  }
+  .btn-start-stop {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 13px;
+    border: none;
+    background: var(--amber);
+    color: var(--amber-ink);
+    font-family: var(--font-sans);
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .btn-start-stop:hover { background: var(--amber-hover); }
+  .btn-start-stop.is-running {
+    background: #1A1C1F;
+    border: 1px solid #3A3D42;
+    color: var(--ink);
+  }
+  .btn-start-stop.is-running:hover { background: #22252A; }
+  .stop-glyph {
+    width: 13px;
+    height: 13px;
+    border-radius: 2px;
+    background: var(--ink);
+    display: inline-block;
+  }
+  .start-msg {
+    margin: 8px 2px 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    min-height: 1.4em;
+  }
+
+  /* Secondary instrument buttons */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  button.inst-btn, a.inst-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.25;
+  }
+  button.inst-btn:hover, a.inst-btn:hover { background: var(--panel-hover); }
+  button.inst-btn.accent-field {
+    border-color: var(--field);
+    background: rgba(46, 94, 78, 0.2);
+    color: #DDF3EB;
+  }
+  button.inst-btn.accent-field:hover { background: rgba(46, 94, 78, 0.34); }
+  button.inst-btn.accent-amber, a.inst-btn.accent-amber {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
+    font-weight: 600;
+  }
+  button.inst-btn.accent-amber:hover, a.inst-btn.accent-amber:hover { background: var(--amber-hover); }
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .bg-state {
+    margin: 10px 2px 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .bg-state.is-active { color: #9EC8B9; }
+
+  /* Supporting Cards (Calibration, Honest Limits, Session Log, About) */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .card p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--ink-body);
+    line-height: 1.55;
+  }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* Calibration figure-8 diagram + steps */
+  .cal-fig8 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .cal-fig8 svg {
+    width: 78px;
+    height: 40px;
+    flex: none;
+  }
+  .cal-fig8-caption {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+  .steps {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--ink-body);
+  }
+  .steps li { margin: 6px 0; }
+
+  /* Honest limits notice (verbatim, unmistakable) */
+  .notice {
+    border-left: 4px solid var(--amber);
+    background: #1C1810;
+    border-top: 1px solid #2E2618;
+    border-right: 1px solid #2E2618;
+    border-bottom: 1px solid #2E2618;
+    padding: 12px 13px;
+    border-radius: 0 10px 10px 0;
+    font-size: 13.5px;
+    color: #F4EDE0;
+    line-height: 1.55;
+    margin-bottom: 12px;
+  }
+  .notice.red {
+    border-left-color: var(--terra-border);
+    background: var(--terra-soft);
+    border-color: rgba(192, 90, 46, 0.35);
+    border-left-width: 4px;
+    color: #F8EAE4;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 0;
+    font-size: 13.5px;
+  }
+  .kv:last-of-type { border-bottom: none; }
+  .kv span { color: var(--ink-muted); }
+  .kv b {
+    color: var(--ink);
+    font-weight: 500;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .kv.kv-text b {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    max-width: 65%;
+  }
+  .polarity-note {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-body);
+    line-height: 1.55;
+  }
+
+  /* Session log */
+  .log-list {
+    margin-bottom: 12px;
+  }
+  .log-empty {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+  .log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .log-title {
+    color: var(--ink-body);
+    font-weight: 500;
+  }
+  .log-axes {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-mag {
+    font-family: var(--font-mono);
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-row > button, .btn-row > a { flex: 1 1 auto; }
+
+  /* Help / About Footer */
+  footer.about-card {
+    max-width: 1060px;
+    margin: 0 auto 28px;
+    padding: 0 14px;
+  }
+  .about-inner {
+    background: var(--panel-inset);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+  .about-inner h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-body);
+  }
+  .about-inner p { margin: 0 0 8px; }
+  .about-inner p:last-child { margin-bottom: 0; }
+  .ai-disclosure {
+    color: var(--ink-muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (min-width: 600px) {
+    .privacy-pill { display: inline-flex; }
+    .controls-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 900px) {
+    header.inst-header { padding: 16px 24px 14px; }
+    h1.app-name { font-size: 20px; }
+    main { padding: 20px 24px 28px; }
+    footer.about-card { padding: 0 24px; }
+    .bench-grid {
+      grid-template-columns: minmax(380px, 440px) minmax(0, 1fr);
+      gap: 18px;
+    }
+    .instrument-face {
+      position: sticky;
+      top: 16px;
+      padding: 20px 20px 18px;
+    }
+    .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media print {
+    body { background: #fff; color: #111; }
+    #oicBar, .primary-action, .controls-grid, .btn-row, .fallback-actions { display: none !important; }
+    .instrument-face, .card, .about-inner, .status-banner {
+      background: #fff;
+      color: #111;
+      border-color: #bbb;
+      box-shadow: none;
+    }
+    .big-val, .axis-val, .kv b, .card h2, h1.app-name { color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<div id="oicBar">
+  <div class="oic-inner">
+    <span class="oic-note">Magnetometer works best in Android Chrome</span>
+    <a id="oicBtn" href="#">Open in Chrome</a>
+  </div>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="inst-header">
+  <div class="header-inner">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4.5 18.5 A 9.5 9.5 0 1 1 19.5 18.5" stroke="#2E5E4E" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M4.5 18.5 A 9.5 9.5 0 0 1 12 2.5" stroke="#E8B24A" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="12" y1="12" x2="12" y2="5.2" stroke="#E8B24A" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2" fill="#F2F2F2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1 class="app-name">Gauss Meter</h1>
+          <span class="de-badge">Design Edition</span>
+        </div>
+        <div class="brand-byline">Rule of Thumb · Phone magnetometer · low-field instrument</div>
+      </div>
+    </div>
+    <span class="privacy-pill">On-device · No upload</span>
+  </div>
+</header>
+
+<main>
+  <section class="status-banner" id="unsupportedCard" aria-live="polite">
+    <h2 id="supportHeading">Checking your phone's sensor…</h2>
+    <p id="supportMsg">Looking for a magnetometer this page is allowed to read.</p>
+    <div class="fallback-actions hidden" id="fallbackActions">
+      <button type="button" class="inst-btn" id="copyLinkBtn">Copy link</button>
+      <a href="#" class="inst-btn accent-amber hidden" id="fallbackOicBtn">Open in Chrome</a>
+    </div>
+  </section>
+
+  <div class="bench-grid">
+    <!-- Left / Primary Column: Dark Instrument Face (Option 1a direction) -->
+    <section class="instrument-face" id="meterCard" aria-label="Gauss Meter Instrument Face">
+      <div class="inst-top">
+        <div class="inst-kicker">
+          <span>MAGNETOMETER</span>
+          <span class="range-tag" id="rangeBadge">0–100 µT</span>
+        </div>
+        <div class="live-badge" id="liveBadge">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="liveText">READY</span>
+        </div>
+      </div>
+
+      <!-- 270-degree Amber Arc Dial -->
+      <div class="dial-wrap">
+        <svg class="dial-svg" viewBox="0 0 340 340" aria-hidden="true">
+          <path id="arcTrack" d="" fill="none" stroke="#24272B" stroke-width="6" stroke-linecap="butt"></path>
+          <path id="arcVal" d="" fill="none" stroke="#E8B24A" stroke-width="6" stroke-linecap="butt"></path>
+          <path id="ticksMinor" d="" stroke="#4A4E54" stroke-width="1"></path>
+          <path id="ticksMajor" d="" stroke="#A3A7AC" stroke-width="1.5"></path>
+          <path id="arcMarker" d="" stroke="#E8B24A" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg>
+        <div class="dial-center">
+          <div class="big-val" id="bigVal">—</div>
+          <div class="big-unit" id="bigUnit">µT</div>
+          <div class="big-sub" id="bigSub">microtesla</div>
+          <div class="sat-pill hidden" id="satPill">CEILING (~±2,000 µT)</div>
+        </div>
+      </div>
+      <div class="dial-scale-ends" aria-hidden="true">
+        <span>0</span>
+        <span id="scaleMaxLabel">100</span>
+      </div>
+
+      <!-- 3-Axis Readouts (X, Y, Z) -->
+      <div class="axes-grid" aria-label="3-axis magnetic field readouts">
+        <div class="axis-cell">
+          <div class="axis-head"><span>X AXIS</span><span class="ax-unit">µT</span></div>
+          <b class="axis-val" id="axX">—</b>
+          <div class="axis-bar"><div class="axis-fill" id="barX"></div></div>
+        </div>
+        <div class="axis-cell">
+          <div class="axis-head"><span>Y AXIS</span><span class="ax-unit">µT</span></div>
+          <b class="axis-val" id="axY">—</b>
+          <div class="axis-bar"><div class="axis-fill" id="barY"></div></div>
+        </div>
+        <div class="axis-cell">
+          <div class="axis-head"><span>Z AXIS</span><span class="ax-unit">µT</span></div>
+          <b class="axis-val" id="axZ">—</b>
+          <div class="axis-bar"><div class="axis-fill" id="barZ"></div></div>
+        </div>
+      </div>
+
+      <!-- Field Direction / Polarity Dial -->
+      <div class="polarity-strip">
+        <div class="pol-meta">
+          <div class="pol-kicker">FIELD DIRECTION · Z POLARITY</div>
+          <div class="pol-readout" id="polLabel">Waiting for reading</div>
+          <div class="pol-peak" id="peakVal">Peak: —</div>
+        </div>
+        <svg class="needle" viewBox="0 0 184 106" aria-label="Field polarity indicator">
+          <path d="M22 86 A 70 70 0 0 1 162 86" fill="none" stroke="#2A2E34" stroke-width="4"/>
+          <path d="M22 86 A 70 70 0 0 1 162 86" fill="none" stroke="#E8B24A" stroke-width="2" stroke-dasharray="3 4"/>
+          <line id="needleLine" x1="92" y1="86" x2="92" y2="24" stroke="#F2F2F2" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="92" cy="86" r="5" fill="#E8B24A"/>
+          <text x="5" y="102" fill="#A3A7AC" font-family="ui-monospace,monospace" font-size="13" font-weight="600">S</text>
+          <text x="168" y="102" fill="#A3A7AC" font-family="ui-monospace,monospace" font-size="13" font-weight="600">N</text>
+        </svg>
+      </div>
+
+      <!-- 60-Second Trend Graph (exact 1a structure) -->
+      <div class="trend-card">
+        <div class="trend-head">
+          <span>TREND · 60 S</span>
+          <span id="trendRange">—</span>
+        </div>
+        <svg class="trend-svg" id="trendSvg" viewBox="0 0 326 84" aria-label="Field strength trace">
+          <path d="M0 0.5H326M0 42H326M0 83.5H326" stroke="#1F2226" stroke-width="1"></path>
+          <polygon id="trendArea" points="" fill="rgba(232,178,74,0.08)"></polygon>
+          <polyline id="trendLine" points="" fill="none" stroke="#E8B24A" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <circle id="trendDot" cx="-10" cy="-10" r="3.4" fill="#E8B24A"></circle>
+        </svg>
+        <div class="trend-foot">
+          <span>−60 s</span>
+          <span>now</span>
+        </div>
+      </div>
+
+      <!-- Primary Tactile Start / Stop CTA -->
+      <div class="primary-action">
+        <button id="startBtn" class="btn-start-stop" type="button">Start measuring</button>
+        <p id="startMsg" class="start-msg"></p>
+      </div>
+
+      <!-- Secondary Instrument Controls -->
+      <div class="controls-grid">
+        <button id="unitBtn" class="inst-btn" type="button">Show in gauss</button>
+        <button id="bgBtn" class="inst-btn accent-field" type="button">Capture background</button>
+        <button id="bgClearBtn" class="inst-btn" type="button">Clear background</button>
+        <button id="markBtn" class="inst-btn" type="button">Mark this reading</button>
+      </div>
+      <p id="bgState" class="bg-state">No background captured — readings are the total field, including Earth's (~25–65 µT).</p>
+    </section>
+
+    <!-- Right / Secondary Column: Calibration, Honest Limits, Session Log -->
+    <div class="col-secondary">
+      <section class="card" id="calibrateCard">
+        <h2>Calibrate (figure-8) <span class="card-tag">STEP 1</span></h2>
+        <div class="cal-fig8" aria-hidden="true">
+          <svg viewBox="0 0 88 44" fill="none">
+            <path d="M24 34 C10 34 6 22 14 13 C22 4 36 10 44 22 C52 34 66 40 74 31 C82 22 78 10 64 10 C52 10 46 18 44 22 C42 26 36 34 24 34 Z" stroke="#2E5E4E" stroke-width="2.5"/>
+            <path d="M14 13 C22 4 36 10 44 22 C52 34 66 40 74 31" stroke="#E8B24A" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="74" cy="31" r="3" fill="#E8B24A"/>
+          </svg>
+          <div class="cal-fig8-caption">Slow wrist-turn ∞ motion for ~10 seconds away from steel and magnets to align the axes.</div>
+        </div>
+        <p>Phone compasses drift. Before measuring, wave the phone slowly in a figure-8 for about 10 seconds, turning your wrist as you go. This does not change the sensor's range — it lines the axes up so direction and polarity read true.</p>
+        <ol class="steps">
+          <li>Hold the phone flat, screen up, away from magnets and steel.</li>
+          <li>Trace a wide figure-8 in the air, tilting the phone through the loops.</li>
+          <li>Tap Start measuring and keep the phone still for the first reading.</li>
+        </ol>
+        <div class="btn-row">
+          <button id="calStartBtn" class="inst-btn accent-amber" type="button">Start measuring</button>
+        </div>
+      </section>
+
+      <section class="card" id="limitsCard">
+        <h2>What this instrument can and cannot do <span class="card-tag">LIMITS</span></h2>
+        <div class="notice red"><b>Honest limits.</b> A phone magnetometer saturates at roughly ±2,000 µT (about ±20 gauss). Up close, a strong magnet pins the reading at the ceiling — this meter can tell you a field is <i>stronger than it can measure</i>, never the magnet's true surface strength. Use it for detection, comparison, polarity and distance mapping at low fields.</div>
+        <div class="kv"><span>Typical Earth field</span><b>25–65 µT</b></div>
+        <div class="kv"><span>Fridge magnet at surface</span><b>~1,000–5,000 µT (often past the ceiling)</b></div>
+        <div class="kv kv-text"><span>Useful work</span><b>Finding studs' screws, checking polarity, comparing magnets at a set distance, mapping how fast a field falls off</b></div>
+        <p class="polarity-note">Polarity: hold the phone's top edge toward the magnet. A field pointing INTO the phone's screen (Z falling, shown on the dial toward S) means the face toward you is the magnet's south-seeking side on most phones — verify once against a magnet whose poles you know, because sensor placement varies by model.</p>
+      </section>
+
+      <section class="card" id="logCard">
+        <h2>Session log <span class="card-tag" id="logCount">0 MARKS</span></h2>
+        <div id="logList" class="log-list">
+          <p class="log-empty">No marks yet. Tap Mark this reading when a measurement matters.</p>
+        </div>
+        <div class="btn-row">
+          <button id="logMarkBtn" class="inst-btn" type="button">Mark this reading</button>
+          <button id="copyLogBtn" class="inst-btn" type="button">Copy log</button>
+          <button id="clearLogBtn" class="inst-btn" type="button">Clear log</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="about-card">
+  <div class="about-inner">
+    <h2>Help &amp; About — Gauss Meter · Design Edition (Rule of Thumb)</h2>
+    <p>Gauss Meter — Design Edition (Rule of Thumb) reads your phone's magnetometer on this device only. Nothing is uploaded. Readings are estimates from a consumer sensor, not a calibrated instrument.</p>
+    <p>Browser support: Android Chrome exposes the Generic Sensor API Magnetometer over HTTPS; iPhone/iOS web browsers cannot read the magnetometer at all due to an Apple platform limit. Install to your Android home screen for standalone offline use.</p>
+    <p class="ai-disclosure">This app was designed and built with help from AI tools and checked by a person.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var unitUT = true;
+  var bg = null;
+  var latest = null;
+  var peakMag = 0;
+  var marks = [];
+  var trace = []; // array of { t: ms, mag: uT }
+  var sensor = null;
+  var isRunning = false;
+  var currentScaleMax = 100; // auto-ranges across [100, 250, 500, 1000, 2000] uT
+  var RANGES = [100, 250, 500, 1000, 2000];
+  var SAT_THRESHOLD = 1950;
+
+  /* ---- Arc Dial Geometry (exact 1a sweep: 135 deg -> 405 deg, 270 deg span) ---- */
+  var CX = 170, CY = 170, R_ARC = 152;
+  function fracToRad(frac){
+    var clamped = Math.max(0, Math.min(1, frac));
+    return (135 + clamped * 270) * Math.PI / 180;
+  }
+  function pt(r, frac){
+    var a = fracToRad(frac);
+    return (CX + r * Math.cos(a)).toFixed(2) + " " + (CY + r * Math.sin(a)).toFixed(2);
+  }
+  function arcPath(r, f0, f1){
+    var span = Math.max(0, Math.min(1, f1) - Math.max(0, f0));
+    if (span <= 0.0005) return "";
+    var large = (span * 270) > 180 ? 1 : 0;
+    return "M" + pt(r, f0) + " A" + r + " " + r + " 0 " + large + " 1 " + pt(r, f1);
+  }
+  function initDial(){
+    $("arcTrack").setAttribute("d", arcPath(R_ARC, 0, 1));
+    var minD = "", majD = "";
+    for (var i = 0; i <= 50; i++){
+      var f = i / 50;
+      var isMaj = (i % 5 === 0);
+      var seg = "M" + pt(142, f) + " L" + pt(isMaj ? 124 : 134, f) + " ";
+      if (isMaj) majD += seg; else minD += seg;
+    }
+    $("ticksMinor").setAttribute("d", minD);
+    $("ticksMajor").setAttribute("d", majD);
+    updateDialVisual(0, false);
+  }
+
+  function pickRange(mag){
+    for (var i = 0; i < RANGES.length; i++){
+      if (mag <= RANGES[i] * 0.96) return RANGES[i];
+    }
+    return 2000;
+  }
+
+  function fmt(ut){ return unitUT ? ut.toFixed(1) : (ut / 100).toFixed(3); }
+  function fmtSigned(ut){
+    var s = fmt(Math.abs(ut));
+    return (ut < 0 ? "−" : "+") + s;
+  }
+  function unitShort(){ return unitUT ? "µT" : "G"; }
+  function unitName(){ return unitUT ? "µT (microtesla)" : "gauss"; }
+
+  function updateRangeLabels(){
+    var maxLabel = unitUT ? String(currentScaleMax) : (currentScaleMax / 100).toFixed(currentScaleMax < 1000 ? 1 : 0);
+    $("scaleMaxLabel").textContent = maxLabel;
+    $("rangeBadge").textContent = "0–" + maxLabel + " " + unitShort();
+    var axUnits = document.querySelectorAll(".ax-unit");
+    for (var i = 0; i < axUnits.length; i++) axUnits[i].textContent = unitShort();
+  }
+
+  function updateDialVisual(mag, hasValue){
+    if (!hasValue){
+      $("arcVal").setAttribute("d", "");
+      $("arcMarker").setAttribute("d", "");
+      updateRangeLabels();
+      return;
+    }
+    var nextRange = pickRange(mag);
+    if (nextRange !== currentScaleMax){
+      currentScaleMax = nextRange;
+    }
+    updateRangeLabels();
+    var frac = Math.max(0, Math.min(1, mag / currentScaleMax));
+    var saturated = mag >= SAT_THRESHOLD || (latest && (Math.abs(latest.x) >= SAT_THRESHOLD || Math.abs(latest.y) >= SAT_THRESHOLD || Math.abs(latest.z) >= SAT_THRESHOLD));
+    var strokeCol = saturated ? "#E06B3E" : "#E8B24A";
+    $("arcVal").setAttribute("stroke", strokeCol);
+    $("arcMarker").setAttribute("stroke", strokeCol);
+    $("arcVal").setAttribute("d", arcPath(R_ARC, 0, frac));
+    $("arcMarker").setAttribute("d", "M" + pt(158, frac) + " L" + pt(118, frac));
+    $("satPill").classList.toggle("hidden", !saturated);
+  }
+
+  function updateAxisBar(elId, val){
+    var el = $(elId);
+    if (!el) return;
+    var pct = Math.min(50, (Math.abs(val) / currentScaleMax) * 50);
+    if (val >= 0){
+      el.style.left = "50%";
+      el.style.width = pct.toFixed(1) + "%";
+    } else {
+      el.style.left = (50 - pct).toFixed(1) + "%";
+      el.style.width = pct.toFixed(1) + "%";
+    }
+  }
+
+  function drawTrace(){
+    var line = $("trendLine"), area = $("trendArea"), dot = $("trendDot"), rng = $("trendRange");
+    if (!trace.length){
+      line.setAttribute("points", "");
+      area.setAttribute("points", "");
+      dot.setAttribute("cx", "-10");
+      dot.setAttribute("cy", "-10");
+      rng.textContent = "—";
+      return;
+    }
+    var now = trace[trace.length - 1].t;
+    var winMs = 60000;
+    while (trace.length > 2 && (now - trace[0].t) > winMs) trace.shift();
+    if (trace.length > 960) trace.shift();
+
+    var mn = Infinity, mx = -Infinity;
+    for (var i = 0; i < trace.length; i++){
+      if (trace[i].mag < mn) mn = trace[i].mag;
+      if (trace[i].mag > mx) mx = trace[i].mag;
+    }
+    var span = Math.max(2, mx - mn);
+    var pad = span * 0.14;
+    var lo = Math.max(0, mn - pad);
+    var hi = mx + pad;
+    var w = 326, h = 84;
+    var pts = [];
+    var n = trace.length;
+    for (var j = 0; j < n; j++){
+      var x = n === 1 ? w : (j / (n - 1)) * w;
+      var y = h - 5 - ((trace[j].mag - lo) / (hi - lo)) * (h - 10);
+      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    var polyStr = pts.join(" ");
+    line.setAttribute("points", polyStr);
+    var firstX = pts[0].split(",")[0];
+    var lastParts = pts[pts.length - 1].split(",");
+    area.setAttribute("points", firstX + "," + h + " " + polyStr + " " + lastParts[0] + "," + h);
+    dot.setAttribute("cx", lastParts[0]);
+    dot.setAttribute("cy", lastParts[1]);
+    rng.textContent = fmt(mn) + " – " + fmt(mx) + " " + unitShort();
+  }
+
+  function renderMarks(){
+    $("logCount").textContent = marks.length + (marks.length === 1 ? " MARK" : " MARKS");
+    if (!marks.length){
+      $("logList").innerHTML = '<p class="log-empty">No marks yet. Tap Mark this reading when a measurement matters.</p>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < marks.length; i++){
+      var m = marks[i];
+      html += '<div class="log-row">' +
+        '<div class="log-meta">' +
+          '<span class="log-title">Mark ' + (i + 1) + ' · ' + m.t + (m.rel ? ' · above bg' : '') + '</span>' +
+          '<span class="log-axes">X ' + fmtSigned(m.dx) + ' · Y ' + fmtSigned(m.dy) + ' · Z ' + fmtSigned(m.dz) + ' ' + unitShort() + '</span>' +
+        '</div>' +
+        '<b class="log-mag">' + fmt(m.mag) + ' ' + unitShort() + '</b>' +
+      '</div>';
+    }
+    $("logList").innerHTML = html;
+  }
+
+  function setStatus(kind, heading, msg, showFallback){
+    var card = $("unsupportedCard");
+    card.classList.remove("is-unsupported", "is-error", "is-ready");
+    if (kind) card.classList.add(kind);
+    $("supportHeading").textContent = heading;
+    $("supportMsg").textContent = msg;
+    var fb = $("fallbackActions");
+    fb.classList.toggle("hidden", !showFallback);
+    if (showFallback){
+      var ua = navigator.userAgent || "";
+      var isAndroid = /Android/i.test(ua);
+      var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+      var fBtn = $("fallbackOicBtn");
+      if (isAndroid && !isPlainChrome){
+        fBtn.href = 'intent://' + location.host + location.pathname + location.search +
+          '#Intent;scheme=https;package=com.android.chrome;end';
+        fBtn.classList.remove("hidden");
+      } else {
+        fBtn.classList.add("hidden");
+      }
+    }
+  }
+
+  function setRunningUI(running){
+    isRunning = running;
+    var btn = $("startBtn");
+    var calBtn = $("calStartBtn");
+    var badge = $("liveBadge");
+    if (running){
+      btn.classList.add("is-running");
+      btn.innerHTML = '<span class="stop-glyph" aria-hidden="true"></span>Stop';
+      calBtn.classList.remove("accent-amber");
+      calBtn.textContent = "Stop measuring";
+      badge.classList.add("is-live");
+      $("liveText").textContent = "LIVE";
+    } else {
+      btn.classList.remove("is-running");
+      btn.textContent = latest ? "Resume measuring" : "Start measuring";
+      calBtn.classList.add("accent-amber");
+      calBtn.textContent = latest ? "Resume measuring" : "Start measuring";
+      badge.classList.remove("is-live");
+      $("liveText").textContent = latest ? "HOLD" : "READY";
+    }
+  }
+
+  function onReading(s, pushTrace){
+    var x = s.x || 0, y = s.y || 0, z = s.z || 0;
+    var bx = bg ? bg.x : 0, by = bg ? bg.y : 0, bz = bg ? bg.z : 0;
+    var dx = x - bx, dy = y - by, dz = z - bz;
+    var mag = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    latest = { x: x, y: y, z: z, dx: dx, dy: dy, dz: dz, mag: mag };
+    if (mag > peakMag) peakMag = mag;
+
+    $("bigVal").textContent = fmt(mag);
+    $("bigUnit").textContent = unitShort();
+    $("bigSub").textContent = bg ? "above background" : "total field";
+    $("axX").textContent = fmtSigned(dx);
+    $("axY").textContent = fmtSigned(dy);
+    $("axZ").textContent = fmtSigned(dz);
+    $("peakVal").textContent = "Peak: " + fmt(peakMag) + " " + unitShort();
+
+    updateDialVisual(mag, true);
+    updateAxisBar("barX", dx);
+    updateAxisBar("barY", dy);
+    updateAxisBar("barZ", dz);
+
+    /* Z < 0 (Z falling) rotates counter-clockwise toward S on left; Z > 0 rotates clockwise toward N on right */
+    var ang = Math.atan2(dz, Math.sqrt(dx * dx + dy * dy));
+    var deg = ang * 57.2958;
+    var clampedDeg = Math.max(-80, Math.min(80, deg));
+    $("needleLine").setAttribute("transform", "rotate(" + clampedDeg.toFixed(1) + " 92 86)");
+
+    if (Math.abs(dz) < 3){
+      $("polLabel").textContent = "In-plane (Z " + fmtSigned(dz) + " " + unitShort() + ")";
+    } else if (dz < 0){
+      $("polLabel").textContent = "Toward S · Z falling (" + fmtSigned(dz) + " " + unitShort() + ")";
+    } else {
+      $("polLabel").textContent = "Toward N · Z rising (" + fmtSigned(dz) + " " + unitShort() + ")";
+    }
+
+    if (pushTrace !== false){
+      trace.push({ t: Date.now(), mag: mag });
+    }
+    drawTrace();
+  }
+
+  function stopSensor(){
+    if (sensor){
+      try { sensor.stop(); } catch (e) {}
+      sensor = null;
+    }
+    setRunningUI(false);
+    $("startMsg").textContent = latest ? "Paused on last reading. Tap Resume measuring to continue." : "";
+  }
+
+  function startSensor(){
+    var msg = $("startMsg");
+    if (!("Magnetometer" in window)){
+      setStatus(
+        "is-unsupported",
+        "Magnetometer unavailable in this browser",
+        "This browser does not expose a magnetometer to web pages. On Android, open this page in Chrome. On iPhone, web pages cannot read the magnetometer at all — that is an Apple platform limit, not a fault with your phone — so this instrument cannot run here.",
+        true
+      );
+      msg.textContent = "No magnetometer access in this browser — see the note at the top of the page.";
+      setRunningUI(false);
+      return;
+    }
+    if (sensor){
+      try { sensor.stop(); } catch (e) {}
+      sensor = null;
+    }
+    try {
+      var s = new Magnetometer({ frequency: 15 });
+      sensor = s;
+      s.addEventListener("reading", function(){ onReading(s, true); });
+      s.addEventListener("error", function(e){
+        var errName = (e && e.error && e.error.name) ? e.error.name : "error";
+        setStatus(
+          "is-error",
+          "Magnetometer could not start",
+          "The magnetometer could not be started (" + errName + "). On Android Chrome this usually means sensor permission is off for this site.",
+          true
+        );
+        msg.textContent = "Sensor start failed — see the note at the top of the page.";
+        sensor = null;
+        setRunningUI(false);
+      });
+      s.start();
+      setRunningUI(true);
+      setStatus("is-ready", "Magnetometer active", "Reading live from your phone's sensor. Keep the phone still for a steady baseline.", false);
+      msg.textContent = "Measuring. Keep the phone still for the first reading.";
+    } catch (err) {
+      setStatus(
+        "is-error",
+        "Magnetometer could not start",
+        "The magnetometer could not be started on this device. " + (err && err.message ? err.message : ""),
+        true
+      );
+      msg.textContent = "Sensor start failed — see the note at the top of the page.";
+      sensor = null;
+      setRunningUI(false);
+    }
+  }
+
+  function toggleMeasuring(){
+    if (isRunning){
+      stopSensor();
+      return;
+    }
+    if (!("Magnetometer" in window)){
+      startSensor();
+      return;
+    }
+    if (navigator.permissions && navigator.permissions.query){
+      navigator.permissions.query({ name: "magnetometer" }).then(function(){ startSensor(); }, function(){ startSensor(); });
+    } else {
+      startSensor();
+    }
+  }
+
+  function captureMark(){
+    if (!latest){
+      $("startMsg").textContent = "Start measuring first to capture a mark.";
+      return;
+    }
+    marks.push({
+      t: new Date().toLocaleTimeString(),
+      mag: latest.mag,
+      dx: latest.dx,
+      dy: latest.dy,
+      dz: latest.dz,
+      rel: !!bg
+    });
+    renderMarks();
+  }
+
+  $("startBtn").addEventListener("click", toggleMeasuring);
+  $("calStartBtn").addEventListener("click", toggleMeasuring);
+
+  $("unitBtn").addEventListener("click", function(){
+    unitUT = !unitUT;
+    $("unitBtn").textContent = unitUT ? "Show in gauss" : "Show in µT";
+    updateRangeLabels();
+    if (latest){
+      onReading({ x: latest.x, y: latest.y, z: latest.z }, false);
+    } else {
+      $("bigUnit").textContent = unitShort();
+      $("bigSub").textContent = unitUT ? "microtesla" : "gauss";
+    }
+    if (bg){
+      var bmag = Math.sqrt(bg.x * bg.x + bg.y * bg.y + bg.z * bg.z);
+      $("bgState").textContent = "Background captured: " + fmt(bmag) + " " + unitName() + ". Readings now show the field ABOVE this background. Move to the target and measure.";
+    }
+    renderMarks();
+  });
+
+  $("bgBtn").addEventListener("click", function(){
+    if (!latest){
+      $("bgState").textContent = "Start measuring first, then capture the background away from the target.";
+      return;
+    }
+    bg = { x: latest.x, y: latest.y, z: latest.z };
+    peakMag = 0;
+    var bmag = Math.sqrt(bg.x * bg.x + bg.y * bg.y + bg.z * bg.z);
+    $("bgState").classList.add("is-active");
+    $("bgState").textContent = "Background captured: " + fmt(bmag) + " " + unitName() + ". Readings now show the field ABOVE this background. Move to the target and measure.";
+    onReading({ x: latest.x, y: latest.y, z: latest.z }, false);
+  });
+
+  $("bgClearBtn").addEventListener("click", function(){
+    bg = null;
+    peakMag = latest ? latest.mag : 0;
+    $("bgState").classList.remove("is-active");
+    $("bgState").textContent = "Background cleared — readings are the total field again.";
+    if (latest) onReading({ x: latest.x, y: latest.y, z: latest.z }, false);
+  });
+
+  $("markBtn").addEventListener("click", captureMark);
+  $("logMarkBtn").addEventListener("click", captureMark);
+
+  $("clearLogBtn").addEventListener("click", function(){
+    marks = [];
+    renderMarks();
+  });
+
+  $("copyLogBtn").addEventListener("click", function(){
+    if (!marks.length) return;
+    var lines = ["Gauss Meter — Design Edition (Rule of Thumb) — Session Log"];
+    for (var i = 0; i < marks.length; i++){
+      var m = marks[i];
+      lines.push("Mark " + (i + 1) + " | " + m.t + " | " + fmt(m.mag) + " " + unitShort() +
+        " | X " + fmtSigned(m.dx) + " Y " + fmtSigned(m.dy) + " Z " + fmtSigned(m.dz) + (m.rel ? " (above background)" : " (total field)"));
+    }
+    var txt = lines.join("\n");
+    var done = function(){
+      var b = $("copyLogBtn");
+      b.textContent = "Copied";
+      setTimeout(function(){ b.textContent = "Copy log"; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  $("copyLinkBtn").addEventListener("click", function(){
+    var url = location.href;
+    var b = $("copyLinkBtn");
+    var ok = function(){
+      b.textContent = "Link copied";
+      setTimeout(function(){ b.textContent = "Copy link"; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(ok, ok);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      ok();
+    }
+  });
+
+  /* Initialize dial & sensor availability check */
+  initDial();
+  if (!("Magnetometer" in window)){
+    setStatus(
+      "is-unsupported",
+      "Sensor check · browser limit",
+      "Checking… this browser has not exposed a magnetometer yet. If you are on iPhone: web pages cannot read the magnetometer on iOS at all — an Apple platform limit — so this instrument cannot run here. On Android, use Chrome and tap Start measuring below.",
+      true
+    );
+  } else {
+    setStatus(
+      "is-ready",
+      "Magnetometer ready",
+      "Magnetometer found. Do the figure-8 calibration below, then tap Start measuring.",
+      false
+    );
+  }
+
+  /* Register offline-only service worker for PWA installability */
+  if (/^https?:$/.test(location.protocol) && "serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
