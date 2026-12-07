@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crack Watch — Is This Crack Getting Wider?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%238A6D3B'/%3E%3Cpath d='M20 6 L30 22 L24 34 L36 58' stroke='%23FAF7F0' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --ochre:#8A6D3B; --ochre-deep:#4A3A1C; --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--ochre)}
+  header.suite .mark{width:34px;height:34px;flex:0 0 auto;border-radius:7px;background:var(--ochre);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .byline{font-size:12px;color:#5a5344}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;margin:0;padding:0;background:var(--card);border-bottom:2px solid var(--ochre)}
+  nav.tabs button{flex:1 1 0;min-height:48px;margin:0;padding:10px 2px;border:0;border-radius:0;background:transparent;color:var(--ochre-deep);font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;cursor:pointer}
+  nav.tabs button[aria-current="page"]{background:var(--ochre);color:#FAF7F0;box-shadow:inset 0 -4px 0 var(--amber)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.accent{background:var(--ochre);border-color:var(--ochre)}
+  button.small{min-height:38px;padding:6px 10px;font-size:13px}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  .kv b{text-align:right}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  input[type="range"]{padding:0}
+  input[type="file"]{padding:8px}
+  .fact{font-family:Georgia,serif;font-size:19px;font-weight:bold;text-align:center;padding:12px 10px;border-radius:10px;margin-top:12px;background:#EFE7D8;border:2px solid var(--ochre);color:var(--ochre-deep)}
+  .samplebar{border:1px dashed var(--ochre);background:#F3EDDC;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .pane{display:none}
+  .pane.on{display:block}
+  .crackitem{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:#fff}
+  .crackitem h3{font-size:17px}
+  .verdict{font-size:13.5px;margin-top:6px}
+  .verdict.bad{color:var(--terra);font-weight:bold}
+  #stage{width:100%;height:auto;display:block;background:#ddd;border-radius:8px;touch-action:manipulation}
+  .modebtn[aria-pressed="true"]{background:var(--ochre);border-color:var(--ochre);color:#fff}
+  table.log{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.log th,table.log td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+  table.log th{font-family:Georgia,serif}
+  .thumb{width:84px;height:auto;border-radius:6px;border:1px solid var(--line);display:block}
+  .sliderrow{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .sliderrow label{margin:0;flex:0 0 118px}
+  .sliderrow input{flex:1}
+  .sliderrow output{flex:0 0 44px;text-align:right;font-size:13px}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true">C</div>
+  <div>
+    <div class="name">Crack Watch</div>
+    <div class="byline">Rule of Thumb</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Crack Watch sections">
+  <button type="button" data-tab="watch" aria-current="page">Watch</button>
+  <button type="button" data-tab="record">Record</button>
+  <button type="button" data-tab="log">Log</button>
+  <button type="button" data-tab="help">Help</button>
+</nav>
+<main>
+  <div class="samplebar" id="sampleBar">
+    <span id="sampleBarText">New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack below.</span>
+    <div class="row">
+      <button id="sampleBtn" type="button" class="accent">Try the sample</button>
+      <button id="backBtn" type="button" class="secondary hidden">Back to my data</button>
+    </div>
+  </div>
+
+  <!-- WATCH -->
+  <section class="pane on" id="pane-watch">
+    <section class="card">
+      <h2>What this watch tells you — and what it does not</h2>
+      <div class="notice red"><b>Shows change over time, not cause. Widening or uneven gaps need a structural engineer.</b> Crack Watch keeps a dated photo record of one crack, measured against a coin in the frame, and tells you whether the gap has changed since the last photo — when the two photos line up well enough to say. <b>Change is reported only when it exceeds the alignment noise between the two photos — a badly lined-up pair gets no number, not a wrong one.</b></div>
+    </section>
+
+    <section class="card">
+      <h2>Your cracks</h2>
+      <div id="crackList"><p style="font-size:14px">No cracks yet. Add the first one below.</p></div>
+    </section>
+
+    <section class="card" id="addCrackCard">
+      <h2>Add a crack</h2>
+      <label for="crackName">Name (e.g. "Basement wall — east side")</label>
+      <input id="crackName" type="text" placeholder="Name this crack">
+      <label for="crackLoc">Where it is (room, wall, near what)</label>
+      <input id="crackLoc" type="text" placeholder="e.g. Garage foundation, north wall">
+      <label for="coinSel">Coin you will put beside the crack for scale</label>
+      <select id="coinSel">
+        <option value="24.26">US quarter — 24.26 mm</option>
+        <option value="19.05">US penny — 19.05 mm</option>
+        <option value="21.21">US nickel — 21.21 mm</option>
+        <option value="17.91">US dime — 17.91 mm</option>
+        <option value="custom">Other — type the diameter</option>
+      </select>
+      <div id="coinCustomWrap" class="hidden">
+        <label for="coinCustom">Coin diameter (mm)</label>
+        <input id="coinCustom" type="number" step="0.01" min="1" inputmode="decimal" placeholder="e.g. 25.75">
+      </div>
+      <div class="row"><button id="addCrackBtn" type="button">Add this crack</button></div>
+      <p id="addCrackMsg" style="font-size:13.5px"></p>
+    </section>
+  </section>
+
+  <!-- RECORD -->
+  <section class="pane" id="pane-record">
+    <section class="card">
+      <h2>Record a photo</h2>
+      <p style="font-size:14px">Stand in the same spot as last time, put the same coin flat beside the crack, and take the photo straight on. Photos are downscaled for storage and stamped with their date at capture.</p>
+      <label for="recCrack">Crack</label>
+      <select id="recCrack"></select>
+      <label for="photoFile">Photo (camera or file)</label>
+      <input id="photoFile" type="file" accept="image/*" capture="environment">
+      <p id="photoMsg" style="font-size:13.5px"></p>
+      <div id="stageWrap" class="hidden">
+        <canvas id="stage" width="800" height="600"></canvas>
+        <div id="ghostCtl">
+          <div class="row">
+            <button id="ghostBtn" type="button" class="secondary small" aria-pressed="false">Show last photo as ghost</button>
+          </div>
+          <div class="sliderrow"><label for="ghostOp">Ghost see-through</label><input id="ghostOp" type="range" min="10" max="85" value="45"><output id="ghostOpOut">45%</output></div>
+          <div class="sliderrow"><label for="ghostDx">Ghost left–right</label><input id="ghostDx" type="range" min="-120" max="120" value="0"><output id="ghostDxOut">0</output></div>
+          <div class="sliderrow"><label for="ghostDy">Ghost up–down</label><input id="ghostDy" type="range" min="-120" max="120" value="0"><output id="ghostDyOut">0</output></div>
+          <div class="sliderrow"><label for="ghostSc">Ghost size</label><input id="ghostSc" type="range" min="85" max="118" value="100"><output id="ghostScOut">100%</output></div>
+          <p style="font-size:13.5px">Line the ghost up over the new photo — same coin position, same edges — before you measure. If you cannot line it up, save the photo anyway: it will be kept with <b>no width verdict</b> rather than a wrong number.</p>
+        </div>
+        <h3 style="margin-top:12px">Measure by tapping the photo</h3>
+        <div class="row">
+          <button id="modeCoin" type="button" class="secondary small modebtn" aria-pressed="true">1 · Mark the coin</button>
+          <button id="modeWidth" type="button" class="secondary small modebtn" aria-pressed="false">2 · Mark the crack</button>
+          <button id="modeAlign" type="button" class="secondary small modebtn" aria-pressed="false">3 · Mark a fixed point</button>
+        </div>
+        <p id="tapMsg" style="font-size:13.5px">Tap one side of the coin, then the other side. That sets the scale.</p>
+        <div class="kv"><span>Coin width on photo</span><b id="coinPxOut">—</b></div>
+        <div class="kv"><span>Scale</span><b id="scaleOut">—</b></div>
+        <div class="kv"><span>Crack width</span><b id="widthOut">—</b></div>
+        <div class="kv"><span>Alignment check</span><b id="alignOut">—</b></div>
+        <label for="entryDate">Date of this photo</label>
+        <input id="entryDate" type="date">
+        <label for="entryNote">Note (optional)</label>
+        <input id="entryNote" type="text" placeholder="e.g. After the cold snap">
+        <div class="row"><button id="savePhotoBtn" type="button">Save this photo</button></div>
+        <p id="savePhotoMsg" style="font-size:13.5px"></p>
+        <div id="verdictBox" class="fact hidden">—</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Or type a width in</h2>
+      <p style="font-size:14px">Measured with callipers, a crack gauge, or read off a photo elsewhere? Type it in. Typed entries join the dated series, but no change figure is worked out from them — there is no photo pair to check the alignment of.</p>
+      <label for="manCrack">Crack</label>
+      <select id="manCrack"></select>
+      <label for="manDate">Date</label>
+      <input id="manDate" type="date">
+      <label for="manWidth">Width (mm)</label>
+      <input id="manWidth" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 2.4">
+      <label for="manNote">Note (optional)</label>
+      <input id="manNote" type="text" placeholder="e.g. Calliper reading">
+      <div class="row"><button id="saveManBtn" type="button">Save typed entry</button></div>
+      <p id="saveManMsg" style="font-size:13.5px"></p>
+    </section>
+  </section>
+
+  <!-- LOG -->
+  <section class="pane" id="pane-log">
+    <section class="card">
+      <h2>The dated record</h2>
+      <p style="font-size:14px">Every photo and reading, in date order. A change figure appears only where a photo pair lined up well enough — and only when the change is bigger than the alignment noise between that pair. <b>Shows change over time, not cause. Widening or uneven gaps need a structural engineer.</b></p>
+      <div id="logWrap"><p style="font-size:14px">Nothing recorded yet.</p></div>
+      <div class="row">
+        <button id="exportBtn" type="button" class="secondary">Export CSV</button>
+      </div>
+      <h3 style="margin-top:14px">Import CSV</h3>
+      <p style="font-size:14px">Pick a CSV file, match its columns to the record fields, review the rows, then confirm. Nothing is imported before you confirm. Imported rows arrive as typed entries. A sample CSV shows the shape.</p>
+      <label for="csvFile">CSV file</label>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <div id="mapper" class="hidden">
+        <label for="mapDate">Date column</label><select id="mapDate"></select>
+        <label for="mapCrack">Crack name column</label><select id="mapCrack"></select>
+        <label for="mapWidth">Width (mm) column</label><select id="mapWidth"></select>
+        <label for="mapNote">Note column</label><select id="mapNote"></select>
+        <div class="row"><button id="reviewBtn" type="button">Review rows</button></div>
+      </div>
+      <div id="reviewWrap" class="hidden">
+        <p id="reviewCount" style="font-size:14px"></p>
+        <div id="reviewList" style="font-size:13.5px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+        <div class="row">
+          <button id="confirmImportBtn" type="button">Confirm import</button>
+          <button id="cancelImportBtn" type="button" class="secondary">Cancel</button>
+        </div>
+      </div>
+      <p id="importMsg" style="font-size:13.5px"></p>
+      <div class="row">
+        <button id="sampleCsvBtn" type="button" class="secondary">Download a sample CSV</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- HELP -->
+  <section class="pane" id="pane-help">
+    <section class="card">
+      <h2>Help &amp; About</h2>
+      <p style="font-size:14px">Crack Watch tracks whether a wall or foundation crack is getting wider over months. Photograph the crack with a coin beside it for scale; the app stores the dated photo, and next time it lays the last photo over the new one as a see-through ghost so you can line up the same view. The gap is measured in pixels against the coin and turned into millimetres. Everything is stored on this device only. Nothing is uploaded.</p>
+      <p style="font-size:14px"><b>How the alignment rule works.</b> Two photos of the same crack are never taken from quite the same spot, so a small apparent change can be nothing but camera position. When you record a photo you mark a fixed point — the coin's centre works well. Next time, the app compares where that point sits in the two photos after you line the ghost up; the distance left over is the alignment noise for that pair. <b>Change is reported only when it exceeds the alignment noise between the two photos — a badly lined-up pair gets no number, not a wrong one.</b> If the leftover distance is bigger than the coin itself, or you skip the fixed point, the photo is saved with no width verdict at all.</p>
+      <p style="font-size:14px"><b>Shows change over time, not cause. Widening or uneven gaps need a structural engineer.</b> A crack can widen because a house settles, because soil dries or swells, because of water, frost, roots, or work nearby — this record cannot tell you which, and a crack that is not changing can still matter. If a gap widens fast, runs unevenly, or comes with sticking doors, sloping floors or new cracks elsewhere, stop watching and get a structural engineer.</p>
+      <p style="font-size:14px">Photos are downscaled for storage (longest side 1024 pixels) and stamped with their date at capture, so the record shows when each view was taken. A phone photo is an estimate, not a survey: keep the coin flat against the wall, shoot straight on, and use the same coin every time.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </section>
+  </section>
+</main>
+<footer>
+  <p>Crack Watch stores your cracks, photos and readings on this device only. Nothing is uploaded.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var KEY = "fac_crack_watch_v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var csvRows = null, csvMapped = null;
+
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {cracks:[], sample:false};
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.cracks)) return {cracks:[], sample:false};
+      if (typeof p.sample !== "boolean") p.sample = false;
+      return p;
+    } catch (e) { return {cracks:[], sample:false}; }
+  }
+  function saveStore(s){
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function fmt(n, d){ return (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+  function todayStr(){
+    var d = new Date();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2), day = ("0" + d.getDate()).slice(-2);
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function uid(){ return "x" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+  /* ---------- sample data (photos drawn at runtime, never stored) ---------- */
+  function samplePhoto(wPx, label, seed){
+    var c = document.createElement("canvas"); c.width = 800; c.height = 600;
+    var x = c.getContext("2d");
+    x.fillStyle = "#CFC3AB"; x.fillRect(0, 0, 800, 600);
+    var rnd = seed || 1;
+    function rand(){ rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648; }
+    for (var i = 0; i < 2600; i++){
+      x.fillStyle = rand() > 0.5 ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.06)";
+      x.fillRect(rand() * 800, rand() * 600, 3, 3);
+    }
+    x.strokeStyle = "rgba(90,75,50,0.35)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(0, 402); x.lineTo(800, 396); x.stroke();
+    x.strokeStyle = "#2A2118"; x.lineCap = "round";
+    x.lineWidth = wPx; x.beginPath();
+    var px = 120, py = 90;
+    x.moveTo(px, py);
+    var pts = [[210,180],[185,265],[268,348],[240,430],[318,512]];
+    for (var j = 0; j < pts.length; j++){ x.lineTo(pts[j][0], pts[j][1]); }
+    x.stroke();
+    x.fillStyle = "#B9BDC4"; x.beginPath(); x.arc(610, 300, 62, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = "#7E838C"; x.lineWidth = 4; x.beginPath(); x.arc(610, 300, 62, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = "#5E636C"; x.font = "bold 44px Georgia"; x.textAlign = "center";
+    x.fillText("25", 610, 292); x.font = "bold 20px Georgia"; x.fillText("CENTS", 610, 322);
+    x.fillStyle = "rgba(26,24,20,0.82)"; x.fillRect(10, 556, 218, 32);
+    x.fillStyle = "#FAF7F0"; x.font = "14px Verdana"; x.textAlign = "left";
+    x.fillText(label, 18, 577);
+    return c.toDataURL("image/jpeg", 0.85);
+  }
+  var SAMPLE_CRACKS = null;
+  function buildSamples(){
+    if (SAMPLE_CRACKS) return SAMPLE_CRACKS;
+    var p1 = samplePhoto(7, "2026-08-14", 11), p2 = samplePhoto(9, "2026-10-02", 23), p3 = samplePhoto(9, "2026-11-20", 37);
+    SAMPLE_CRACKS = [
+      { id:"sample1", name:"Basement wall — east side", loc:"Sample crack — ships with the app", coinLabel:"US quarter", coinMm:24.26, entries:[
+        { id:"s1a", date:"2026-08-14", kind:"photo", widthMm:1.9, verdict:"baseline", noiseMm:null, changeMm:null, note:"First photo — the baseline.", photo:p1, alignPt:{x:610, y:300} },
+        { id:"s1b", date:"2026-10-02", kind:"photo", widthMm:2.3, verdict:"change", noiseMm:0.15, changeMm:0.4, note:"", photo:p2, alignPt:{x:612, y:299} },
+        { id:"s1c", date:"2026-11-20", kind:"photo", widthMm:null, verdict:"none", noiseMm:null, changeMm:null, note:"Photos would not line up — saved with no verdict.", photo:p3, alignPt:null }
+      ]},
+      { id:"sample2", name:"Garage floor slab", loc:"Sample crack — ships with the app", coinLabel:"US quarter", coinMm:24.26, entries:[
+        { id:"s2a", date:"2026-09-05", kind:"manual", widthMm:3.4, verdict:"manual", noiseMm:null, changeMm:null, note:"Crack gauge reading.", photo:null, alignPt:null }
+      ]}
+    ];
+    return SAMPLE_CRACKS;
+  }
+  function activeCracks(){
+    var s = loadStore();
+    return s.sample ? buildSamples() : s.cracks;
+  }
+  function inSample(){ return loadStore().sample; }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll("nav.tabs button");
+  function showTab(name){
+    for (var i = 0; i < tabBtns.length; i++){
+      var on = tabBtns[i].getAttribute("data-tab") === name;
+      if (on) tabBtns[i].setAttribute("aria-current", "page");
+      else tabBtns[i].removeAttribute("aria-current");
+    }
+    var panes = document.querySelectorAll(".pane");
+    for (var j = 0; j < panes.length; j++){
+      panes[j].classList.toggle("on", panes[j].id === "pane-" + name);
+    }
+  }
+  for (var t = 0; t < tabBtns.length; t++){
+    tabBtns[t].addEventListener("click", function(){ showTab(this.getAttribute("data-tab")); });
+  }
+
+  /* ---------- sample mode ---------- */
+  function refreshSampleBar(){
+    var s = loadStore();
+    if (s.sample){
+      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — a finished crack record that ships with the app. Your own cracks are untouched.";
+      $("sampleBtn").classList.add("hidden");
+      $("backBtn").classList.remove("hidden");
+    } else {
+      $("sampleBarText").innerHTML = "New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack below.";
+      $("sampleBtn").classList.remove("hidden");
+      $("backBtn").classList.add("hidden");
+    }
+    $("addCrackCard").style.display = s.sample ? "none" : "";
+  }
+  $("sampleBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = true; saveStore(s);
+    refreshAll();
+  });
+  $("backBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = false; saveStore(s);
+    refreshAll();
+  });
+
+  /* ---------- verdict text ---------- */
+  function verdictText(e, prevDate){
+    if (e.kind === "manual") return "Typed entry — no photo pair, so no change figure.";
+    if (e.verdict === "baseline") return "Baseline — the first measured photo of this crack.";
+    if (e.verdict === "none") return "No verdict — the photos would not line up well enough. Saved with no number, not a wrong one.";
+    if (e.verdict === "change"){
+      var noise = " (alignment noise ±" + fmt(e.noiseMm, 2) + " mm)";
+      if (Math.abs(e.changeMm) <= e.noiseMm) return "No change beyond the alignment noise since " + prevDate + noise + ".";
+      if (e.changeMm > 0) return "Widened by " + fmt(e.changeMm, 2) + " mm since " + prevDate + noise + ".";
+      return "Narrowed by " + fmt(Math.abs(e.changeMm), 2) + " mm since " + prevDate + noise + ".";
+    }
+    return "";
+  }
+  function prevPhotoEntry(crack, before){
+    var best = null;
+    for (var i = 0; i < crack.entries.length; i++){
+      var e = crack.entries[i];
+      if (e === before) break;
+      if (e.kind === "photo" && e.verdict !== "none" && e.widthMm !== null) best = e;
+    }
+    return best;
+  }
+
+  /* ---------- watch tab ---------- */
+  function renderWatch(){
+    var cracks = activeCracks();
+    var wrap = $("crackList");
+    if (!cracks.length){
+      wrap.innerHTML = "<p style=\"font-size:14px\">No cracks yet. Add the first one below.</p>";
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < cracks.length; i++){
+      var c = cracks[i];
+      var last = c.entries.length ? c.entries[c.entries.length - 1] : null;
+      var lastMeasured = null;
+      for (var j = c.entries.length - 1; j >= 0; j--){
+        if (c.entries[j].widthMm !== null && c.entries[j].verdict !== "none"){ lastMeasured = c.entries[j]; break; }
+      }
+      html += "<div class=\"crackitem\"><h3>" + esc(c.name) + "</h3>";
+      html += "<div style=\"font-size:13.5px\">" + esc(c.loc || "") + " · Coin: " + esc(c.coinLabel) + " (" + fmt(c.coinMm, 2) + " mm) · " + c.entries.length + (c.entries.length === 1 ? " entry" : " entries") + "</div>";
+      if (lastMeasured){
+        html += "<div class=\"verdict\">Latest measured width: <b>" + fmt(lastMeasured.widthMm, 2) + " mm</b> (" + esc(lastMeasured.date) + ")</div>";
+      }
+      if (last){
+        var prev = prevPhotoEntry(c, last);
+        var vt = verdictText(last, prev ? prev.date : "");
+        var bad = last.verdict === "change" && last.changeMm !== null && Math.abs(last.changeMm) > last.noiseMm && last.changeMm > 0;
+        html += "<div class=\"verdict" + (bad ? " bad" : "") + "\">" + esc(vt) + "</div>";
+      } else {
+        html += "<div class=\"verdict\">No photos yet — record the first one in the Record tab. That photo is the baseline every later photo is compared with.</div>";
+      }
+      if (!inSample()){
+        html += "<div class=\"row\"><button type=\"button\" class=\"secondary small\" data-delcrack=\"" + c.id + "\">Delete this crack</button></div>";
+      }
+      html += "</div>";
+    }
+    wrap.innerHTML = html;
+    var dels = wrap.querySelectorAll("[data-delcrack]");
+    for (var k = 0; k < dels.length; k++){
+      dels[k].addEventListener("click", function(){
+        var s = loadStore();
+        s.cracks = s.cracks.filter(function(x){ return x.id !== this.getAttribute("data-delcrack"); }.bind(this));
+        saveStore(s); refreshAll();
+      });
+    }
+  }
+
+  /* ---------- add crack ---------- */
+  $("coinSel").addEventListener("change", function(){
+    $("coinCustomWrap").classList.toggle("hidden", this.value !== "custom");
+  });
+  $("addCrackBtn").addEventListener("click", function(){
+    var name = $("crackName").value.trim();
+    if (!name){ $("addCrackMsg").textContent = "Give the crack a name first — where it is works well."; return; }
+    var sel = $("coinSel");
+    var coinMm, coinLabel;
+    if (sel.value === "custom"){
+      coinMm = parseFloat($("coinCustom").value);
+      if (!(coinMm > 0)){ $("addCrackMsg").textContent = "Type the coin's diameter in millimetres."; return; }
+      coinLabel = "Other coin";
+    } else {
+      coinMm = parseFloat(sel.value);
+      coinLabel = sel.options[sel.selectedIndex].text.split(" — ")[0];
+    }
+    var s = loadStore();
+    s.cracks.push({ id: uid(), name: name, loc: $("crackLoc").value.trim(), coinLabel: coinLabel, coinMm: coinMm, entries: [] });
+    saveStore(s);
+    $("crackName").value = ""; $("crackLoc").value = "";
+    $("addCrackMsg").textContent = "Added. Now record its first photo in the Record tab — that photo is the baseline.";
+    refreshAll();
+  });
+
+  /* ---------- record: selects ---------- */
+  function fillCrackSelects(){
+    var cracks = activeCracks();
+    var prevRec = $("recCrack").value;
+    var prevMan = $("manCrack").value;
+    var html = "";
+    for (var i = 0; i < cracks.length; i++) html += "<option value=\"" + cracks[i].id + "\">" + esc(cracks[i].name) + "</option>";
+    $("recCrack").innerHTML = html || "<option value=\"\">No cracks yet</option>";
+    $("manCrack").innerHTML = html || "<option value=\"\">No cracks yet</option>";
+    function restore(sel, prev){
+      if (!prev) return;
+      for (var j = 0; j < sel.options.length; j++){
+        if (sel.options[j].value === prev){ sel.value = prev; return; }
+      }
+    }
+    restore($("recCrack"), prevRec);
+    restore($("manCrack"), prevMan);
+  }
+  function getCrack(id){
+    var cracks = activeCracks();
+    for (var i = 0; i < cracks.length; i++) if (cracks[i].id === id) return cracks[i];
+    return null;
+  }
+
+  /* ---------- record: photo stage ---------- */
+  var work = { img:null, dataUrl:null, ghostImg:null, ghostOn:false, mode:"coin",
+               coinTaps:[], widthTaps:[], alignTap:null, stampDate:"" };
+  var stage = $("stage"), sctx = stage.getContext("2d");
+
+  function setMode(m){
+    work.mode = m;
+    var map = { coin:"modeCoin", width:"modeWidth", align:"modeAlign" };
+    for (var k in map) $(map[k]).setAttribute("aria-pressed", k === m ? "true" : "false");
+    if (m === "coin") $("tapMsg").textContent = "Tap one side of the coin, then the other side. That sets the scale.";
+    if (m === "width") $("tapMsg").textContent = "Tap one edge of the crack at its widest point, then the other edge.";
+    if (m === "align") $("tapMsg").textContent = "Tap a fixed point you can find again next time — the centre of the coin is a good one. This is what the alignment check compares.";
+  }
+  $("modeCoin").addEventListener("click", function(){ setMode("coin"); });
+  $("modeWidth").addEventListener("click", function(){ setMode("width"); });
+  $("modeAlign").addEventListener("click", function(){ setMode("align"); });
+
+  function ghostPrev(){
+    var c = getCrack($("recCrack").value);
+    if (!c) return null;
+    for (var i = c.entries.length - 1; i >= 0; i--){
+      if (c.entries[i].kind === "photo" && c.entries[i].photo) return c.entries[i];
+    }
+    return null;
+  }
+  function drawStage(){
+    sctx.clearRect(0, 0, stage.width, stage.height);
+    sctx.fillStyle = "#DDD6C4"; sctx.fillRect(0, 0, stage.width, stage.height);
+    if (!work.img) return;
+    sctx.drawImage(work.img, 0, 0, stage.width, stage.height);
+    if (work.ghostOn && work.ghostImg){
+      sctx.save();
+      sctx.globalAlpha = parseInt($("ghostOp").value, 10) / 100;
+      var dx = parseInt($("ghostDx").value, 10), dy = parseInt($("ghostDy").value, 10);
+      var sc = parseInt($("ghostSc").value, 10) / 100;
+      sctx.translate(stage.width / 2 + dx, stage.height / 2 + dy);
+      sctx.scale(sc, sc);
+      sctx.drawImage(work.ghostImg, -stage.width / 2, -stage.height / 2, stage.width, stage.height);
+      sctx.restore();
+    }
+    function dot(p, colour, r){
+      sctx.fillStyle = colour;
+      sctx.beginPath(); sctx.arc(p.x, p.y, r || 9, 0, Math.PI * 2); sctx.fill();
+      sctx.strokeStyle = "#fff"; sctx.lineWidth = 3;
+      sctx.beginPath(); sctx.arc(p.x, p.y, r || 9, 0, Math.PI * 2); sctx.stroke();
+    }
+    function line(a, b, colour){
+      sctx.strokeStyle = colour; sctx.lineWidth = 4;
+      sctx.beginPath(); sctx.moveTo(a.x, a.y); sctx.lineTo(b.x, b.y); sctx.stroke();
+    }
+    if (work.coinTaps.length === 2) line(work.coinTaps[0], work.coinTaps[1], "#8A6D3B");
+    work.coinTaps.forEach(function(p){ dot(p, "#8A6D3B"); });
+    if (work.widthTaps.length === 2) line(work.widthTaps[0], work.widthTaps[1], "#C05A2E");
+    work.widthTaps.forEach(function(p){ dot(p, "#C05A2E"); });
+    if (work.alignTap) dot(work.alignTap, "#16233F", 11);
+  }
+  ["ghostOp","ghostDx","ghostDy","ghostSc"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      $("ghostOpOut").textContent = $("ghostOp").value + "%";
+      $("ghostDxOut").textContent = $("ghostDx").value;
+      $("ghostDyOut").textContent = $("ghostDy").value;
+      $("ghostScOut").textContent = $("ghostSc").value + "%";
+      drawStage(); refreshMeasure();
+    });
+  });
+  $("ghostBtn").addEventListener("click", function(){
+    work.ghostOn = !work.ghostOn;
+    this.setAttribute("aria-pressed", work.ghostOn ? "true" : "false");
+    this.textContent = work.ghostOn ? "Hide the ghost" : "Show last photo as ghost";
+    drawStage(); refreshMeasure();
+  });
+
+  function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+  function measure(){
+    var c = getCrack($("recCrack").value);
+    var out = { coinPx:null, mmPerPx:null, widthMm:null, residualPx:null, noiseMm:null };
+    if (work.coinTaps.length === 2) out.coinPx = dist(work.coinTaps[0], work.coinTaps[1]);
+    if (out.coinPx && c) out.mmPerPx = c.coinMm / out.coinPx;
+    if (work.widthTaps.length === 2 && out.mmPerPx) out.widthMm = dist(work.widthTaps[0], work.widthTaps[1]) * out.mmPerPx;
+    var prev = ghostPrev();
+    if (work.alignTap && prev && prev.alignPt && out.mmPerPx){
+      var dx = parseInt($("ghostDx").value, 10), dy = parseInt($("ghostDy").value, 10);
+      var sc = parseInt($("ghostSc").value, 10) / 100;
+      var gx = (prev.alignPt.x - stage.width / 2) * sc + stage.width / 2 + dx;
+      var gy = (prev.alignPt.y - stage.height / 2) * sc + stage.height / 2 + dy;
+      out.residualPx = dist(work.alignTap, { x: gx, y: gy });
+      out.noiseMm = out.residualPx * out.mmPerPx;
+    }
+    return out;
+  }
+  function refreshMeasure(){
+    var m = measure();
+    $("coinPxOut").textContent = m.coinPx ? fmt(m.coinPx, 0) + " px" : "—";
+    $("scaleOut").textContent = m.mmPerPx ? fmt(m.mmPerPx, 3) + " mm per px" : "—";
+    $("widthOut").textContent = m.widthMm ? fmt(m.widthMm, 2) + " mm" : "—";
+    if (!ghostPrev()) $("alignOut").textContent = "No earlier photo — this one is the baseline.";
+    else if (m.residualPx === null || m.residualPx === undefined) $("alignOut").textContent = "Not checked — mark a fixed point (step 3) to check it.";
+    else $("alignOut").textContent = "Leftover distance " + fmt(m.residualPx, 0) + " px = ±" + fmt(m.noiseMm, 2) + " mm of noise.";
+  }
+  stage.addEventListener("click", function(ev){
+    if (!work.img) return;
+    var r = stage.getBoundingClientRect();
+    var p = { x: (ev.clientX - r.left) * stage.width / r.width, y: (ev.clientY - r.top) * stage.height / r.height };
+    if (work.mode === "coin"){
+      work.coinTaps.push(p); if (work.coinTaps.length > 2) work.coinTaps = [p];
+      if (work.coinTaps.length === 2) setMode("width");
+    } else if (work.mode === "width"){
+      work.widthTaps.push(p); if (work.widthTaps.length > 2) work.widthTaps = [p];
+      if (work.widthTaps.length === 2) setMode("align");
+    } else {
+      work.alignTap = p;
+    }
+    drawStage(); refreshMeasure();
+  });
+
+  $("photoFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      var maxSide = 1024, w = img.naturalWidth, h = img.naturalHeight;
+      var k = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.round(w * k), ch = Math.round(h * k);
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      var x = c.getContext("2d");
+      x.drawImage(img, 0, 0, cw, ch);
+      var stamp = todayStr();
+      x.fillStyle = "rgba(26,24,20,0.82)";
+      x.fillRect(8, ch - 34, 150, 26);
+      x.fillStyle = "#FAF7F0"; x.font = "14px Verdana"; x.textAlign = "left";
+      x.fillText(stamp, 16, ch - 16);
+      URL.revokeObjectURL(url);
+      work.stampDate = stamp;
+      work.dataUrl = c.toDataURL("image/jpeg", 0.82);
+      var stored = new Image();
+      stored.onload = function(){
+        work.img = stored;
+        stage.width = cw; stage.height = ch;
+        work.coinTaps = []; work.widthTaps = []; work.alignTap = null;
+        var prev = ghostPrev();
+        work.ghostImg = null; work.ghostOn = false;
+        $("ghostBtn").setAttribute("aria-pressed", "false");
+        $("ghostBtn").textContent = "Show last photo as ghost";
+        $("ghostBtn").disabled = !prev;
+        $("ghostCtl").style.display = prev ? "" : "none";
+        if (prev){
+          var g = new Image();
+          g.onload = function(){ work.ghostImg = g; };
+          g.src = prev.photo;
+        }
+        $("stageWrap").classList.remove("hidden");
+        $("photoMsg").textContent = "Photo loaded and downscaled to " + cw + " × " + ch + ", stamped " + stamp + ". Now mark the coin.";
+        setMode("coin");
+        drawStage(); refreshMeasure();
+      };
+      stored.src = work.dataUrl;
+    };
+    img.onerror = function(){ $("photoMsg").textContent = "That file could not be read as a photo. Try another."; };
+    img.src = url;
+  });
+  $("recCrack").addEventListener("change", function(){
+    work.img = null; work.dataUrl = null;
+    $("stageWrap").classList.add("hidden");
+    $("photoFile").value = "";
+    $("photoMsg").textContent = "";
+    $("verdictBox").classList.add("hidden");
+  });
+
+  $("savePhotoBtn").addEventListener("click", function(){
+    if (inSample()){ $("savePhotoMsg").textContent = "You are looking at sample data. Tap Back to my data to record your own."; return; }
+    var c = getCrack($("recCrack").value);
+    if (!c){ $("savePhotoMsg").textContent = "Add a crack first, in the Watch tab."; return; }
+    if (!work.img || !work.dataUrl){ $("savePhotoMsg").textContent = "Load a photo first."; return; }
+    var m = measure();
+    if (!m.widthMm){ $("savePhotoMsg").textContent = "Mark the coin (step 1) and the crack (step 2) before saving — or use the typed entry below."; return; }
+    var prev = null;
+    for (var i = c.entries.length - 1; i >= 0; i--){
+      if (c.entries[i].kind === "photo" && c.entries[i].verdict !== "none" && c.entries[i].widthMm !== null){ prev = c.entries[i]; break; }
+    }
+    var verdict, changeMm = null, noiseMm = null;
+    if (!prev){ verdict = "baseline"; }
+    else if (m.residualPx === null || m.residualPx === undefined || m.residualPx > m.coinPx){
+      verdict = "none"; /* badly lined up, or alignment never checked: no number */
+    } else {
+      verdict = "change"; noiseMm = m.noiseMm; changeMm = m.widthMm - prev.widthMm;
+    }
+    var entry = { id: uid(), date: $("entryDate").value || work.stampDate || todayStr(), kind: "photo",
+      widthMm: verdict === "none" ? null : Math.round(m.widthMm * 100) / 100,
+      verdict: verdict, noiseMm: noiseMm === null ? null : Math.round(noiseMm * 100) / 100,
+      changeMm: changeMm === null ? null : Math.round(changeMm * 100) / 100,
+      note: $("entryNote").value.trim(), photo: work.dataUrl,
+      alignPt: work.alignTap ? { x: Math.round(work.alignTap.x), y: Math.round(work.alignTap.y) } : null };
+    var s = loadStore();
+    for (var j = 0; j < s.cracks.length; j++) if (s.cracks[j].id === c.id) s.cracks[j].entries.push(entry);
+    saveStore(s);
+    var vb = $("verdictBox");
+    vb.textContent = verdictText(entry, prev ? prev.date : "");
+    vb.classList.remove("hidden");
+    $("savePhotoMsg").textContent = "Saved. The photo is stamped " + entry.date + " and kept on this device.";
+    refreshAll();
+  });
+
+  /* ---------- record: typed entry ---------- */
+  $("saveManBtn").addEventListener("click", function(){
+    if (inSample()){ $("saveManMsg").textContent = "You are looking at sample data. Tap Back to my data to record your own."; return; }
+    var c = getCrack($("manCrack").value);
+    if (!c){ $("saveManMsg").textContent = "Add a crack first, in the Watch tab."; return; }
+    var w = parseFloat($("manWidth").value);
+    if (!(w >= 0)){ $("saveManMsg").textContent = "Type the width in millimetres."; return; }
+    var entry = { id: uid(), date: $("manDate").value || todayStr(), kind: "manual",
+      widthMm: Math.round(w * 100) / 100, verdict: "manual", noiseMm: null, changeMm: null,
+      note: $("manNote").value.trim(), photo: null, alignPt: null };
+    var s = loadStore();
+    for (var j = 0; j < s.cracks.length; j++) if (s.cracks[j].id === c.id) s.cracks[j].entries.push(entry);
+    saveStore(s);
+    $("manWidth").value = ""; $("manNote").value = "";
+    $("saveManMsg").textContent = "Saved — " + fmt(entry.widthMm, 2) + " mm on " + entry.date + ".";
+    refreshAll();
+  });
+
+  /* ---------- log tab ---------- */
+  function renderLog(){
+    var cracks = activeCracks();
+    var wrap = $("logWrap");
+    var any = false;
+    var html = "";
+    for (var i = 0; i < cracks.length; i++){
+      var c = cracks[i];
+      if (!c.entries.length) continue;
+      any = true;
+      html += "<h3 style=\"margin:12px 0 6px\">" + esc(c.name) + "</h3>";
+      html += "<table class=\"log\"><tr><th>Date</th><th>Photo</th><th>Width</th><th>What the record says</th><th></th></tr>";
+      for (var j = 0; j < c.entries.length; j++){
+        var e = c.entries[j];
+        var prev = prevPhotoEntry(c, e);
+        html += "<tr><td>" + esc(e.date) + "</td>";
+        html += "<td>" + (e.photo ? "<img class=\"thumb\" src=\"" + e.photo + "\" alt=\"Crack photo " + esc(e.date) + "\">" : "—") + "</td>";
+        html += "<td>" + (e.widthMm === null ? "—" : fmt(e.widthMm, 2) + " mm") + "</td>";
+        html += "<td>" + esc(verdictText(e, prev ? prev.date : "")) + (e.note ? "<br><i>" + esc(e.note) + "</i>" : "") + "</td>";
+        html += "<td>" + (inSample() ? "" : "<button type=\"button\" class=\"secondary small\" data-delentry=\"" + c.id + "|" + e.id + "\">Delete</button>") + "</td></tr>";
+      }
+      html += "</table>";
+    }
+    wrap.innerHTML = any ? html : "<p style=\"font-size:14px\">Nothing recorded yet.</p>";
+    var dels = wrap.querySelectorAll("[data-delentry]");
+    for (var k = 0; k < dels.length; k++){
+      dels[k].addEventListener("click", function(){
+        var parts = this.getAttribute("data-delentry").split("|");
+        var s = loadStore();
+        for (var a = 0; a < s.cracks.length; a++){
+          if (s.cracks[a].id === parts[0]) s.cracks[a].entries = s.cracks[a].entries.filter(function(x){ return x.id !== parts[1]; });
+        }
+        saveStore(s); refreshAll();
+      });
+    }
+  }
+
+  /* ---------- CSV ---------- */
+  function download(name, text){
+    var b = new Blob([text], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(b); a.download = name; a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function csvCell(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? "\"" + v.replace(/"/g, "\"\"") + "\"" : v; }
+  $("exportBtn").addEventListener("click", function(){
+    var cracks = activeCracks();
+    var lines = ["date,crack,width_mm,verdict,note"];
+    for (var i = 0; i < cracks.length; i++){
+      for (var j = 0; j < cracks[i].entries.length; j++){
+        var e = cracks[i].entries[j];
+        lines.push([e.date, cracks[i].name, e.widthMm === null ? "" : e.widthMm, e.verdict, e.note || ""].map(csvCell).join(","));
+      }
+    }
+    download("crack-watch-log.csv", lines.join("\n"));
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    download("crack-watch-sample.csv", "date,crack,width_mm,note\n2026-08-14,Basement wall — east side,1.9,First photo\n2026-10-02,Basement wall — east side,2.3,Calliper check\n");
+  });
+  function parseCsv(text){
+    var rows = [], row = [], cur = "", inQ = false;
+    for (var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if (inQ){
+        if (ch === "\""){ if (text[i + 1] === "\""){ cur += "\""; i++; } else inQ = false; }
+        else cur += ch;
+      } else if (ch === "\"") inQ = true;
+      else if (ch === ","){ row.push(cur); cur = ""; }
+      else if (ch === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+      else if (ch !== "\r") cur += ch;
+    }
+    if (cur !== "" || row.length){ row.push(cur); rows.push(row); }
+    return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0].trim() !== ""); });
+  }
+  $("csvFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
+      var rows = parseCsv(String(rd.result || ""));
+      if (rows.length < 2){ $("importMsg").textContent = "That file has no data rows under its header."; return; }
+      csvRows = rows;
+      var head = rows[0];
+      ["mapDate","mapCrack","mapWidth","mapNote"].forEach(function(id){
+        var sel = $(id); sel.innerHTML = "";
+        var none = document.createElement("option"); none.value = "-1"; none.textContent = "— not in file —"; sel.appendChild(none);
+        head.forEach(function(h, idx){
+          var o = document.createElement("option"); o.value = idx; o.textContent = h; sel.appendChild(o);
+        });
+      });
+      function guess(id, words){
+        var sel = $(id);
+        for (var i = 0; i < head.length; i++){
+          var h = String(head[i]).toLowerCase();
+          for (var w = 0; w < words.length; w++) if (h.indexOf(words[w]) >= 0){ sel.value = i; return; }
+        }
+      }
+      guess("mapDate", ["date", "when"]);
+      guess("mapCrack", ["crack", "name"]);
+      guess("mapWidth", ["width", "mm"]);
+      guess("mapNote", ["note"]);
+      $("mapper").classList.remove("hidden");
+      $("reviewWrap").classList.add("hidden");
+      $("importMsg").textContent = "Match the columns, then tap Review rows. Nothing is imported yet.";
+    };
+    rd.readAsText(f);
+  });
+  $("reviewBtn").addEventListener("click", function(){
+    if (!csvRows) return;
+    var di = parseInt($("mapDate").value, 10), ci = parseInt($("mapCrack").value, 10),
+        wi = parseInt($("mapWidth").value, 10), ni = parseInt($("mapNote").value, 10);
+    if (wi < 0){ $("importMsg").textContent = "Pick the width column — that is the one the record needs."; return; }
+    csvMapped = [];
+    var html = "";
+    for (var i = 1; i < csvRows.length; i++){
+      var r = csvRows[i];
+      var w = parseFloat(r[wi]);
+      if (!(w >= 0)) continue;
+      var item = { date: di >= 0 && r[di] ? String(r[di]).trim() : todayStr(),
+                   crack: ci >= 0 && r[ci] ? String(r[ci]).trim() : "Imported crack",
+                   width: Math.round(w * 100) / 100,
+                   note: ni >= 0 && r[ni] ? String(r[ni]).trim() : "" };
+      csvMapped.push(item);
+      if (csvMapped.length <= 20) html += "<div>" + esc(item.date) + " · " + esc(item.crack) + " · " + fmt(item.width, 2) + " mm" + (item.note ? " · " + esc(item.note) : "") + "</div>";
+    }
+    if (!csvMapped.length){ $("importMsg").textContent = "No rows with a usable width were found."; return; }
+    $("reviewCount").textContent = csvMapped.length + (csvMapped.length === 1 ? " row" : " rows") + " ready. Check them, then confirm — nothing has been imported yet.";
+    $("reviewList").innerHTML = html;
+    $("reviewWrap").classList.remove("hidden");
+    $("importMsg").textContent = "";
+  });
+  $("cancelImportBtn").addEventListener("click", function(){
+    csvMapped = null;
+    $("reviewWrap").classList.add("hidden");
+    $("importMsg").textContent = "Import cancelled. Nothing was added.";
+  });
+  $("confirmImportBtn").addEventListener("click", function(){
+    if (!csvMapped || !csvMapped.length) return;
+    if (inSample()){ $("importMsg").textContent = "You are looking at sample data. Tap Back to my data to import into your own record."; return; }
+    var s = loadStore();
+    function findOrAdd(name){
+      for (var i = 0; i < s.cracks.length; i++) if (s.cracks[i].name === name) return s.cracks[i];
+      var c = { id: uid(), name: name, loc: "Imported", coinLabel: "US quarter", coinMm: 24.26, entries: [] };
+      s.cracks.push(c); return c;
+    }
+    csvMapped.forEach(function(item){
+      var c = findOrAdd(item.crack);
+      c.entries.push({ id: uid(), date: item.date, kind: "manual", widthMm: item.width,
+        verdict: "manual", noiseMm: null, changeMm: null, note: item.note, photo: null, alignPt: null });
+    });
+    saveStore(s);
+    var n = csvMapped.length;
+    csvMapped = null;
+    $("reviewWrap").classList.add("hidden");
+    $("mapper").classList.add("hidden");
+    $("csvFile").value = "";
+    $("importMsg").textContent = "Imported " + n + (n === 1 ? " row" : " rows") + " as typed entries.";
+    refreshAll();
+  });
+
+  /* ---------- init ---------- */
+  function refreshAll(){
+    refreshSampleBar(); renderWatch(); fillCrackSelects(); renderLog();
+  }
+  $("entryDate").value = todayStr();
+  $("manDate").value = todayStr();
+  setMode("coin");
+  refreshAll();
+})();
+</script>
+</body>
+</html>
