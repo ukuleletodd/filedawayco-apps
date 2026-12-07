@@ -1,0 +1,2533 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Medicare Org">
+<meta name="description" content="A calm personal paperwork organizer for Medicare Summary Notices, EOBs, medical bills, call logs, appeals, prescriptions, and Open Enrollment plan comparisons. Stored only on this device.">
+<title>Medicare Organizer · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style id="moPageSizeRule">@page{size:letter;margin:12mm}</style>
+<style>
+:root{
+  /* FiledAwayCo Design Library House Semantic tokens */
+  --ar-paper:#FAF7F0;
+  --ar-sheet:#FFFDF7;
+  --ar-ink:#1A1814;
+  --ar-muted:#4A463E;
+  --ar-navy:#16233F;
+  --ar-navy-soft:#3A4A6B;
+  --ar-hairline:#CFC8B4;
+  --ar-hairline-soft:#E5DFCE;
+  --ar-input-bg:#FFF4D6;
+  --ar-input-border:#D9C79A;
+  --ar-auto-fill:#EDEDEA;
+  --ar-auto-bg:#F2EFE6;
+  --ar-co-light:#9C5F0E;
+  --good-ink:#16533C;--good-bg:#E6F3EC;--good-bd:#9CC7B1;
+  --warn-ink:#7A4700;--warn-bg:#FFF4D6;--warn-bd:#D9C79A;
+  --alert-ink:#962324;--alert-bg:#FBEAEA;--alert-bd:#E5B4B4;
+  /* App-specific Medicare Organizer Identity: Deep Spruce Teal + Burnished Ochre Ledger */
+  --ac:#1B5E5A;
+  --ac-deep:#124441;
+  --ac-mid:#2B7570;
+  --ac-tint:#EAF3F2;
+  --ac-bd:#B3D2CF;
+  --brass:#9C5F0E;
+  --brass-bg:#F9F0DD;
+  --brass-bd:#D6BC88;
+  --linen:#EFE9DC;
+  --linen-soft:#F6F2E8;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Verdana,Geneva,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  --fs-body:17px;
+}
+html.mo-lg{--fs-body:19.5px}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;
+  overflow-x:clip;
+  background:var(--ar-paper);
+  color:var(--ar-ink);
+  font:var(--fs-body)/1.6 var(--sans);
+  -webkit-text-size-adjust:100%;
+}
+body{padding-bottom:44px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ac-deep);text-underline-offset:3px}
+a:hover{color:var(--ar-navy)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---- Shared FiledAwayCo Header Geometry (Figma Library locked) ----
+   Phone 360/390/412: height 64, pad 12 14, logo 34x34 at (14,15), gap 10, name Georgia Bold 18/22 at x58 y12, byline 12/16 y36, tab row y64 h48.
+   Desktop >=900 (1366/1440): height 70, pad 14 24, logo 36x36 at (24,17), gap 12, name Georgia Bold 20/24 at x72 y14, byline y40, tab row y70 h48. */
+.faa-hd{
+  display:flex;align-items:center;gap:10px;
+  height:64px;padding:12px 14px;margin:0;
+  background:
+    linear-gradient(var(--ac),var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--ac),var(--ac)) 0 calc(100% - 4px)/100% 1px no-repeat,
+    linear-gradient(var(--ac-bd),var(--ac-bd)) 0 calc(100% - 1px)/100% 1px no-repeat,
+    var(--ar-sheet);
+}
+.faa-mk{display:block;width:34px;height:34px;flex:0 0 34px}
+.faa-mk svg{display:block;width:100%;height:100%}
+.faa-hd .t{min-width:0;display:flex;flex-direction:column}
+.faa-hd h1{
+  margin:0;
+  font:700 18px/22px var(--serif);
+  letter-spacing:-.2px;
+  color:var(--ar-navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.faa-hd small{
+  display:block;margin-top:2px;
+  font:500 12px/16px var(--sans);
+  color:var(--ar-muted);
+  white-space:nowrap;
+}
+.faa-hd small b{color:var(--ar-co-light);font-weight:700}
+
+/* ---- Shared Tab Row (identical list phone & desktop, edge cue + scroll-end pad) ---- */
+.faa-navwrap{
+  position:relative;
+  background:var(--ar-sheet);
+  border-bottom:1px solid var(--ar-hairline);
+}
+.faa-nav{
+  display:flex;gap:4px;
+  height:48px;padding:2px 8px;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav::after{content:"";flex:0 0 52px}
+.faa-nav button{
+  position:relative;flex:0 0 auto;
+  display:inline-flex;align-items:center;gap:6px;
+  height:44px;padding:0 13px;
+  border:0;border-bottom:3px solid transparent;
+  background:transparent;
+  font:700 14px/14px var(--sans);
+  color:var(--ar-navy);
+  white-space:nowrap;
+}
+.faa-nav button[aria-selected="true"]{
+  background:var(--ac-tint);
+  border-bottom-color:var(--ac);
+  color:var(--ac-deep);
+}
+.faa-nav .tbadge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:18px;padding:0 5px;
+  font:700 11px/1 var(--sans);
+  background:var(--alert-bg);color:var(--alert-ink);
+  border:1px solid var(--alert-bd);
+}
+.faa-nav .tbadge.ok{background:var(--ac-tint);color:var(--ac-deep);border-color:var(--ac-bd)}
+.fa47-swipe-cue{
+  position:absolute;right:0;top:0;bottom:0;width:58px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:6px;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,253,247,0) 0%,rgba(255,253,247,.92) 52%,var(--ar-sheet) 78%);
+}
+.fa47-swipe-cue-l{
+  position:absolute;left:0;top:0;bottom:0;width:28px;
+  pointer-events:none;
+  background:linear-gradient(270deg,rgba(255,253,247,0),var(--ar-sheet) 85%);
+}
+.fa47-cue-pill{
+  width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ac);color:#fff;
+  font:700 16px/1 var(--sans);
+}
+
+@media (min-width:900px){
+  .faa-hd{height:70px;padding:14px 24px;gap:12px}
+  .faa-mk{width:36px;height:36px;flex-basis:36px}
+  .faa-hd h1{font-size:20px;line-height:24px}
+  .faa-nav{padding:2px 24px;gap:8px}
+  .faa-nav::after{flex:0 0 24px}
+  .faa-nav button{padding:0 16px}
+}
+
+/* ---- Main Layout & Calm Archival Stationery Surfaces ---- */
+main{max-width:1160px;margin:0 auto;padding:18px 14px 0}
+@media (min-width:900px){main{padding:26px 28px 0}}
+.view{display:block}
+.panel{background:var(--ar-sheet);border:1px solid var(--ar-hairline);padding:18px;margin:0 0 18px}
+@media (min-width:900px){.panel{padding:22px;margin:0 0 22px}}
+.kick{font:700 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ac-deep);margin:0 0 6px}
+h2{font:700 22px/1.28 var(--serif);color:var(--ar-navy);margin:0 0 8px}
+@media (min-width:900px){h2{font-size:25px}}
+h3{font:700 18.5px/1.32 var(--serif);color:var(--ar-navy);margin:0 0 8px}
+p{margin:0 0 12px}
+p:last-child{margin-bottom:0}
+.muted{color:var(--ar-muted)}
+.small{font-size:15px;line-height:1.58}
+html.mo-lg .small{font-size:16.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+
+/* ---- Buttons (high contrast, >=48px tap targets, Arrival 0px corners) ---- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:10px 16px;
+  border:1.5px solid var(--ar-navy);
+  background:var(--ar-sheet);color:var(--ar-navy);
+  font:700 15px/1.3 var(--sans);
+  text-align:center;text-decoration:none;border-radius:0;
+}
+.btn:hover{background:var(--linen-soft)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn.pri:hover{background:var(--ac-deep);border-color:var(--ac-deep)}
+.btn.navy{background:var(--ar-navy);border-color:var(--ar-navy);color:var(--ar-paper)}
+.btn.navy:hover{background:var(--ar-navy-soft);border-color:var(--ar-navy-soft)}
+.btn.warm{background:var(--brass-bg);border-color:var(--brass);color:var(--ar-navy)}
+.btn.warm:hover{background:#F3E2BE}
+.btn.danger{background:var(--alert-bg);border-color:var(--alert-ink);color:var(--alert-ink)}
+.btn.danger:hover{background:#F5D4D4}
+.btn.sm{min-height:44px;padding:8px 13px;font-size:14px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.52;cursor:not-allowed}
+.btn.link{
+  border:0;background:transparent;color:var(--ac-deep);
+  text-decoration:underline;text-underline-offset:3px;
+  padding:10px 0;justify-content:flex-start;min-height:44px;
+}
+.btn.link:hover{background:transparent;color:var(--ar-navy)}
+
+/* ---- Sample / Import Bar (fixed width, contract sentence in all 4 states) ---- */
+.samplebar{border:1px solid var(--ar-hairline);border-left:5px solid var(--brass);background:var(--ar-sheet);padding:16px}
+#fa38HomeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#fa38HomeBar .btn{width:100%;min-height:48px;font-size:14.5px;padding:8px 10px;white-space:nowrap}
+.fa42-contract{margin:11px 0 0;font-size:14.5px;line-height:1.52;color:var(--ar-ink)}
+@media (min-width:900px){
+  .samplebar{display:grid;grid-template-columns:560px minmax(0,1fr);gap:20px;align-items:center;padding:16px 22px}
+  #fa38HomeBar{width:560px;max-width:560px}
+  .samplebar .fa42-contract{margin:0}
+}
+
+/* ---- Comfort Text-Size Strip (NOT light/dark) ---- */
+.comfort-row{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--linen-soft);border:1px solid var(--ar-hairline);
+  padding:10px 14px;margin:0 0 18px;font-size:14.5px;
+}
+.seg{display:inline-flex;border:1px solid var(--ar-hairline);background:var(--ar-sheet)}
+.seg button{
+  min-height:44px;padding:6px 14px;border:0;background:transparent;
+  font:700 14px/1.2 var(--sans);color:var(--ar-navy);
+}
+.seg button+button{border-left:1px solid var(--ar-hairline)}
+.seg button[aria-pressed="true"]{background:var(--ac);color:#fff}
+
+/* ---- Hero Paperwork Ledger Cover (Spruce-Teal Spine + Match Seal) ---- */
+.hero{
+  border:1.5px solid var(--ac-deep);background:var(--ar-sheet);
+  margin:0 0 20px;
+  display:grid;grid-template-columns:16px minmax(0,1fr);
+}
+.hero-spine{
+  background:var(--ac);
+  border-right:2px solid var(--brass-bd);
+  display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:18px 0;
+}
+.hero-spine i{display:block;width:8px;height:8px;border-radius:50%;background:var(--ar-paper);border:1.5px solid var(--brass-bd)}
+.hero-body{padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+@media (min-width:900px){
+  .hero{grid-template-columns:22px minmax(0,1fr)}
+  .hero-body{padding:24px 26px;gap:18px}
+}
+.hero-top{display:grid;grid-template-columns:94px minmax(0,1fr);gap:14px;align-items:center}
+@media (min-width:700px){.hero-top{grid-template-columns:122px minmax(0,1fr);gap:22px}}
+.seal-svg{display:block;width:94px;height:94px}
+@media (min-width:700px){.seal-svg{width:120px;height:120px}}
+.sample-tag{
+  display:inline-block;
+  font:700 11.5px/1.3 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-bd);
+  padding:3px 9px;margin:0 0 6px;
+}
+.hero .big{font:700 22px/1.22 var(--serif);color:var(--ar-navy);margin:0 0 6px}
+@media (min-width:700px){.hero .big{font-size:27px}}
+.hero-kpis{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  border-top:1px solid var(--ar-hairline-soft);padding-top:14px;
+}
+@media (min-width:760px){.hero-kpis{grid-template-columns:repeat(4,1fr);gap:12px}}
+.kpi{background:var(--linen-soft);border:1px solid var(--ar-hairline-soft);padding:11px 12px}
+.kpi.alert{background:var(--alert-bg);border-color:var(--alert-bd)}
+.kpi.good{background:var(--good-bg);border-color:var(--good-bd)}
+.kpi.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.kpi .kl{display:block;font:700 11.5px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--ar-muted);margin-bottom:3px}
+.kpi.alert .kl{color:var(--alert-ink)}
+.kpi.good .kl{color:var(--good-ink)}
+.kpi.warn .kl{color:var(--warn-ink)}
+.kpi .kv{display:block;font:700 20px/1.2 var(--serif);color:var(--ar-navy);font-variant-numeric:tabular-nums}
+.kpi.alert .kv{color:var(--alert-ink)}
+.kpi.good .kv{color:var(--good-ink)}
+.kpi .ks{display:block;font-size:12.5px;line-height:1.4;color:var(--ar-muted);margin-top:3px}
+
+/* ---- Trust & Independence Ribbon ---- */
+.trust-ribbon{
+  background:var(--ac-tint);border:1px solid var(--ac-bd);border-left:4px solid var(--ac);
+  padding:13px 15px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;
+}
+.trust-ic{width:34px;height:34px;display:block;margin-top:2px}
+.trust-title{font:700 16px/1.35 var(--serif);color:var(--ar-navy);margin:0 0 3px}
+.trust-text{font-size:14.5px;line-height:1.52;color:var(--ar-ink);margin:0 0 5px}
+.trust-note{font-size:13.5px;line-height:1.48;color:var(--ar-muted);margin:0;padding-top:6px;border-top:1px solid var(--ac-bd)}
+
+/* ---- Index-Tabbed Workspace Cards on Home ---- */
+.secgrid{display:grid;grid-template-columns:1fr;gap:16px;margin:0 0 20px}
+@media (min-width:740px){.secgrid{grid-template-columns:1fr 1fr;gap:18px}}
+.sec-wrap{display:flex;flex-direction:column;height:100%}
+.sec-tab{
+  align-self:flex-start;margin-left:14px;
+  padding:4px 12px 3px;
+  background:var(--linen);border:1px solid var(--ar-hairline);border-bottom:0;border-top:3px solid var(--ac);
+  font:700 11.5px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ac-deep);
+}
+.sec-tab.alert{background:var(--alert-bg);border-color:var(--alert-bd);border-top-color:var(--alert-ink);color:var(--alert-ink)}
+.sec{
+  flex:1 1 auto;width:100%;text-align:left;
+  display:grid;grid-template-columns:38px minmax(0,1fr) 14px;gap:12px;align-items:center;
+  background:var(--ar-sheet);border:1px solid var(--ar-hairline);padding:16px 14px;min-height:92px;
+}
+.sec-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.sec-meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.sec:hover{background:#fff;border-color:var(--ac)}
+.sec .ic{width:38px;height:38px;color:var(--ac)}
+.sec .nm{display:block;font:700 17.5px/1.3 var(--serif);color:var(--ar-navy)}
+.sec .ds{display:block;font-size:14.5px;line-height:1.48;color:var(--ar-muted);margin-top:4px}
+.pill{
+  display:inline-flex;align-items:center;padding:5px 10px;white-space:nowrap;
+  font:700 12.5px/1.2 var(--sans);border:1px solid var(--ar-hairline);
+  background:var(--linen-soft);color:var(--ac-deep);
+}
+.pill.good{background:var(--good-bg);color:var(--good-ink);border-color:var(--good-bd)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-bd)}
+.pill.alert{background:var(--alert-bg);color:var(--alert-ink);border-color:var(--alert-bd)}
+.chev{font:700 20px/1 var(--sans);color:var(--ac)}
+
+/* ---- Alerts, Notices & Scam Banner ---- */
+.notice{
+  border:1px solid var(--warn-bd);border-left:5px solid var(--brass);
+  background:var(--warn-bg);color:var(--ar-ink);
+  padding:14px 16px;margin:0 0 18px;font-size:15px;line-height:1.55;
+}
+.notice.calm{background:var(--ac-tint);border-color:var(--ac-bd);border-left-color:var(--ac)}
+.notice.danger{background:var(--alert-bg);border-color:var(--alert-bd);border-left-color:var(--alert-ink)}
+.notice.good{background:var(--good-bg);border-color:var(--good-bd);border-left-color:var(--good-ink)}
+.notice strong{color:var(--ar-navy)}
+.notice.danger strong{color:var(--alert-ink)}
+
+/* ---- Landed Import Banner ---- */
+.landed-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--good-bg);border:1.5px solid var(--good-bd);border-left:5px solid var(--good-ink);
+  padding:14px 16px;margin:0 0 18px;font-size:15px;color:var(--ar-ink);
+}
+
+/* ---- Forms & Inputs (Figma yellow input cells #FFF4D6 + #D9C79A border) ---- */
+.fld{display:block;margin:0 0 13px}
+.fld>span{display:block;font-size:14.5px;line-height:1.4;font-weight:700;color:var(--ar-navy);margin:0 0 5px}
+.fld small{display:block;font-size:13.5px;line-height:1.45;color:var(--ar-muted);margin:4px 0 0}
+.fld input,.fld select,.fld textarea{
+  width:100%;min-height:48px;padding:10px 12px;
+  font-size:16.5px;line-height:1.4;
+  background:var(--ar-input-bg);border:1px solid var(--ar-input-border);
+  border-radius:0;color:var(--ar-ink);
+}
+.fld textarea{min-height:80px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#665D4E}
+.fld.l4 input{max-width:140px;font-variant-numeric:tabular-nums;letter-spacing:.14em;font-weight:700}
+.fld.calc input,.calc-box{
+  background:var(--ar-auto-bg);border:1px solid var(--ar-hairline);
+  padding:10px 12px;font-weight:700;color:var(--ar-navy);font-variant-numeric:tabular-nums;
+}
+.two{display:grid;grid-template-columns:1fr;gap:0 16px}
+@media (min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.three{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:860px){.three{grid-template-columns:repeat(3,1fr)}}
+.secret-warn{
+  display:block;margin:6px 0 0;padding:8px 10px;
+  background:var(--alert-bg);border:1px solid var(--alert-bd);
+  color:var(--alert-ink);font-size:13.5px;line-height:1.48;font-weight:700;
+}
+
+/* ---- Filter Bar (Figma Pattern: Search + Chips + Showing X of Y) ---- */
+.searchrow input{
+  width:100%;min-height:48px;padding:10px 12px;
+  font-size:16.5px;border:1.5px solid var(--ac-deep);background:#fff;border-radius:0;
+}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 8px}
+.chips button{
+  min-height:44px;padding:8px 13px;
+  border:1px solid var(--ar-hairline);background:var(--ar-sheet);
+  font:700 14px/1.2 var(--sans);color:var(--ar-navy);
+}
+.chips button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.count-line{font-size:14.5px;color:var(--ar-muted);margin:0 0 12px}
+
+/* ---- Ledger Item Cards ---- */
+.item-card{
+  background:var(--ar-sheet);border:1px solid var(--ar-hairline);
+  border-left:5px solid var(--ac);padding:16px;margin:0 0 14px;
+}
+.item-card.is-disputed{border-left-color:var(--alert-ink)}
+.item-card.is-waiting{border-left-color:var(--brass)}
+.item-card.is-paid{border-left-color:var(--good-ink)}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.item-title{font:700 17.5px/1.3 var(--serif);color:var(--ar-navy);margin:0}
+.item-meta{font-size:14.5px;line-height:1.5;color:var(--ar-muted);margin:0 0 10px}
+.money-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  background:var(--linen-soft);border:1px solid var(--ar-hairline-soft);
+  padding:10px 12px;margin:0 0 10px;
+}
+@media (min-width:720px){.money-grid{grid-template-columns:repeat(4,1fr)}}
+.mg-cell span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ar-muted)}
+.mg-cell b{display:block;font-size:16.5px;color:var(--ar-navy);font-variant-numeric:tabular-nums;margin-top:2px}
+.mg-cell.diff-bad b{color:var(--alert-ink)}
+.mg-cell.diff-ok b{color:var(--good-ink)}
+
+/* ---- Coverage & Plan Comparison ---- */
+.cov-card{
+  background:var(--ar-sheet);border:1px solid var(--ar-hairline);border-top:4px solid var(--ac);
+  padding:16px;display:flex;flex-direction:column;gap:8px;
+}
+.cov-card .id-tag{
+  display:inline-block;padding:3px 8px;background:var(--linen-soft);
+  border:1px solid var(--ar-hairline);font:700 13.5px/1.3 var(--mono);color:var(--ar-navy);
+}
+.oe-col{
+  background:var(--ar-sheet);border:1px solid var(--ar-hairline);border-top:4px solid var(--ac);
+  padding:16px;
+}
+.oe-col.is-curr{border-top-color:var(--brass)}
+.oe-total{
+  margin-top:10px;padding:12px;background:var(--ar-auto-bg);border:1px solid var(--ar-hairline);
+}
+.oe-total span{display:block;font-size:12.5px;font-weight:700;text-transform:uppercase;color:var(--ar-muted)}
+.oe-total b{display:block;font:700 22px/1.2 var(--serif);color:var(--ar-navy);font-variant-numeric:tabular-nums;margin-top:2px}
+
+/* ---- Modals / Sheets (strictly inside #faa) ---- */
+.ov{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(22,35,63,.52);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+@media (min-width:720px){.ov{align-items:center;padding:18px}}
+.sheet{
+  background:var(--ar-sheet);width:100%;max-width:720px;max-height:92vh;
+  overflow-y:auto;overscroll-behavior:contain;
+  border-top:5px solid var(--ac);padding:20px;
+}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.sheet-hd h2{margin:0}
+.sheet .x{
+  flex:0 0 auto;min-width:48px;min-height:48px;
+  border:1px solid var(--ar-hairline);background:var(--linen-soft);
+  font:700 22px/1 var(--sans);color:var(--ar-navy);
+}
+.sheet-foot{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--ar-hairline);
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;
+}
+.prev-list{border:1px solid var(--ar-hairline);max-height:38vh;overflow-y:auto;margin:10px 0 12px}
+.prow{
+  display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start;
+  padding:10px;border-top:1px solid var(--ar-hairline-soft);
+}
+.prow:first-child{border-top:0}
+.prow input[type="checkbox"]{width:24px;height:24px;margin:2px auto 0;accent-color:var(--ac)}
+.prow .pm{font-size:13.5px;line-height:1.45;color:var(--ar-muted);word-break:break-word;margin-top:2px}
+
+/* ---- Toast ---- */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;
+  background:var(--ar-navy);color:#fff;padding:12px 16px;
+  font-size:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  max-width:calc(100% - 28px);border-left:4px solid #E79A28;
+}
+.toast button{min-height:42px;border:1px solid #fff;background:transparent;color:#fff;font-weight:700;padding:4px 12px}
+
+/* ---- Print Studio Preview & @media print (Letter + A4 safe) ---- */
+.pick{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 16px}
+@media (min-width:720px){.pick{grid-template-columns:1fr 1fr;gap:12px}}
+.pick button{
+  text-align:left;min-height:76px;padding:14px 16px;
+  border:1px solid var(--ar-hairline);border-left:4px solid var(--ac-bd);
+  background:var(--ar-sheet);color:var(--ar-navy);
+}
+.pick button b{display:block;font:700 16.5px/1.3 var(--serif);margin:0 0 3px}
+.pick button span{display:block;font-size:14px;line-height:1.45;color:var(--ar-muted)}
+.pick button[aria-pressed="true"]{border:2px solid var(--ac);border-left:5px solid var(--ac);background:var(--ac-tint)}
+.pv{border:1px solid var(--ar-hairline);background:#E6E0D3;padding:14px;margin:0 0 16px;overflow-x:auto}
+.pg{
+  width:100%;max-width:780px;margin:0 auto;background:#fff;color:#111;
+  padding:24px;border:1px solid var(--ar-hairline);
+  font:13.5px/1.5 var(--sans);
+}
+.pg.is-a4{max-width:740px}
+.pg h1{font:700 20px/1.2 var(--serif);color:var(--ar-navy);margin:0 0 4px}
+.pg h2{font:700 14.5px/1.25 var(--serif);color:var(--ac-deep);margin:14px 0 6px;border-bottom:1.5px solid var(--ac);padding-bottom:3px}
+.pg .pk{font:700 10.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#333;margin:0 0 3px}
+.pg table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 10px}
+.pg th,.pg td{border:1px solid #C8C0AE;padding:5px 7px;text-align:left;vertical-align:top}
+.pg th{background:#F3EFE4;font:700 10.5px/1.2 var(--sans);text-transform:uppercase;color:#16233F}
+.pg .p-box{border:1px solid #C8C0AE;background:#FAF7F0;padding:8px 10px;margin:8px 0;font-size:12px}
+.pg .p-foot{margin-top:14px;padding-top:8px;border-top:1px solid #999;font-size:10.5px;color:#333}
+.pg .blank-ln{display:inline-block;min-width:90px;border-bottom:1px solid #666;height:13px;vertical-align:-2px}
+.pg .nw{white-space:nowrap}
+@media (max-width:699px){
+  .pv.read{background:transparent;border:0;padding:0;overflow:visible}
+  .pv.read .pg{padding:16px;font-size:14.5px}
+  .pv.read .pg .nw{white-space:normal}
+  .pv.read .pg table,.pv.read .pg thead,.pv.read .pg tbody,.pv.read .pg tr,.pv.read .pg td{display:block;width:100%}
+  .pv.read .pg thead{display:none}
+  .pv.read .pg tr{border:1px solid var(--ar-hairline);padding:8px 10px;margin-bottom:8px;background:#fff}
+  .pv.read .pg td{border:0;padding:2px 0}
+  .pv.read .pg td[data-lbl]::before{content:attr(data-lbl) ": ";font-weight:700;color:var(--ar-navy)}
+}
+
+/* ---- FAQ / Sources ---- */
+details.faq{border-top:1px solid var(--ar-hairline-soft);padding:4px 0}
+details.faq summary{
+  min-height:48px;display:flex;align-items:center;
+  font-weight:700;font-size:16px;color:var(--ar-navy);cursor:pointer;line-height:1.4;
+}
+details.faq .faq-body{padding:4px 0 14px;font-size:15px;line-height:1.6}
+.src-list{margin:8px 0 0;padding:0;list-style:none}
+.src-list li{padding:10px 0;border-top:1px solid var(--ar-hairline-soft);font-size:14.5px;line-height:1.52}
+.src-list a{overflow-wrap:anywhere;word-break:break-word}
+.src-list li:first-child{border-top:0}
+.footstrip{border-top:1px solid var(--ar-hairline);padding:16px 0 0;margin:8px 0 0}
+.chk{display:flex;gap:12px;align-items:flex-start;min-height:46px;padding:6px 0;font-size:15.5px;line-height:1.48;cursor:pointer}
+.chk input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--ac)}
+
+@media print{
+  html,body{background:#fff;font-size:11pt}
+  body{padding:0}
+  .faa-hd,.faa-navwrap,.noprint,.toast,.ov{display:none!important}
+  main{padding:0;max-width:none}
+  main>.view{display:none!important}
+  main>#v-print{display:block!important}
+  #v-print>*:not(.pv){display:none!important}
+  .pv,.pv.read{border:0;background:#fff;padding:0;margin:0;overflow:visible}
+  .pg,.pg.is-a4{max-width:none;width:100%;border:0;padding:0;margin:0;font-size:10pt}
+  .pv.read .pg table{display:table}
+  .pv.read .pg thead{display:table-header-group}
+  .pv.read .pg tbody{display:table-row-group}
+  .pv.read .pg tr{display:table-row;border:0;margin:0;padding:0}
+  .pv.read .pg td{display:table-cell;border:1px solid #C8C0AE;padding:4px 6px}
+  .pv.read .pg td[data-lbl]::before{content:none}
+  .pg tr,.pg .p-box{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="faa">
+  <header class="faa-hd">
+    <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240"><rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/><g transform="translate(63,40) scale(1.14)"><rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/><rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/><rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/></g><rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/><path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <div class="t">
+      <h1>Medicare Organizer</h1>
+      <small>by FiledAway<b>Co</b></small>
+    </div>
+  </header>
+  <div class="faa-navwrap">
+    <span class="fa47-swipe-cue-l" id="moNavCueL" aria-hidden="true" hidden></span>
+    <nav class="faa-nav" role="tablist" aria-label="Medicare Organizer screens" id="moNav">
+      <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" data-tab="coverage" aria-selected="false">Coverage</button>
+      <button type="button" role="tab" data-tab="bills" aria-selected="false">Bills &amp; MSN<span class="tbadge" id="moBillBadge" hidden></span></button>
+      <button type="button" role="tab" data-tab="calls" aria-selected="false">Calls &amp; Appeals<span class="tbadge" id="moAppealBadge" hidden></span></button>
+      <button type="button" role="tab" data-tab="print" aria-selected="false">Print</button>
+      <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+    </nav>
+    <span class="fa47-swipe-cue" id="moNavCue" aria-hidden="true" hidden><span class="fa47-cue-pill">›</span></span>
+  </div>
+  <main>
+    <section class="view" id="v-home" aria-label="Home"></section>
+    <section class="view" id="v-coverage" aria-label="Coverage" hidden></section>
+    <section class="view" id="v-bills" aria-label="Bills and MSN" hidden></section>
+    <section class="view" id="v-calls" aria-label="Calls and Appeals" hidden></section>
+    <section class="view" id="v-print" aria-label="Print" hidden></section>
+    <section class="view" id="v-help" aria-label="Help" hidden></section>
+  </main>
+  <div id="moLayer"></div>
+  <div class="toast" id="moToast" role="status" aria-live="polite" hidden></div>
+</div>
+<script>
+"use strict";
+(function(){
+/* ======================= Constants & Verified Official Sources (checked 2026-12-06) ======================= */
+var LS = 'fac_medicare_organizer_v1';
+var TABS = ['home','coverage','bills','calls','print','help'];
+var BILL_STATUS = [
+  ['waiting','Waiting for MSN / EOB'],
+  ['matched','Matched — ready to pay'],
+  ['disputed','Disputed — do not pay yet'],
+  ['paid','Paid']
+];
+var BILL_STATUS_MAP = {};
+BILL_STATUS.forEach(function(s){ BILL_STATUS_MAP[s[0]] = s[1]; });
+
+var APPEAL_LEVELS = [
+  'Provider billing office dispute (before formal appeal)',
+  'Level 1: Redetermination (Original Medicare MAC) or Plan Reconsideration (Part C / D)',
+  'Level 2: QIC Reconsideration (Original Medicare) or IRE Review (Part C / D)',
+  'Level 3: Office of Medicare Hearings and Appeals (OMHA / ALJ)',
+  'Level 4: Medicare Appeals Council Review',
+  'Level 5: Federal District Court Review'
+];
+var APPEAL_STATUSES = [
+  ['gathering','Gathering papers'],
+  ['sent','Sent — awaiting decision'],
+  ['won','Resolved in my favor'],
+  ['denied','Denied — reviewing next level']
+];
+var APPEAL_STATUS_MAP = {};
+APPEAL_STATUSES.forEach(function(s){ APPEAL_STATUS_MAP[s[0]] = s[1]; });
+
+var SOURCES = [
+  {title:'Medicare Open Enrollment (October 15 – December 7; changes effective January 1)',url:'https://www.medicare.gov/health-drug-plans/open-enrollment',checked:'2026-12-06'},
+  {title:'Joining a plan & Initial Enrollment Period (7-month window around turning 65)',url:'https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan',checked:'2026-12-06'},
+  {title:'Medicare Summary Notice (MSN) — "It\'s not a bill" & how to compare it to provider bills',url:'https://www.medicare.gov/basics/forms-publications-mailings/mailings/costs-and-coverage/medicare-summary-notice',checked:'2026-12-06'},
+  {title:'Appeals in Original Medicare (5 appeal levels & hospital observation-status appeals)',url:'https://www.medicare.gov/providers-services/claims-appeals-complaints/appeals/original-medicare',checked:'2026-12-06'},
+  {title:'Medicare Advantage (Part C) Plan Reconsideration (65 calendar days from notice date)',url:'https://www.cms.gov/medicare/appeals-grievances/managed-care/reconsideration-advantage-health-plan-part-c',checked:'2026-12-06'},
+  {title:'Filing a claim (Form CMS-1490S when a provider cannot file for you)',url:'https://www.medicare.gov/providers-services/claims-appeals-complaints/claims',checked:'2026-12-06'},
+  {title:'Reporting Medicare fraud & abuse (1-800-MEDICARE / I-MEDIC 1-877-7SAFERX & scam red flags)',url:'https://www.medicare.gov/basics/reporting-medicare-fraud-and-abuse',checked:'2026-12-06'},
+  {title:'Medicare.gov Account Login (view Original Medicare claims online)',url:'https://www.medicare.gov/account/login',checked:'2026-12-06'},
+  {title:'SHIP — State Health Insurance Assistance Program (free, unbiased local Medicare counseling; 877-839-2675)',url:'https://www.shiphelp.org/',checked:'2026-12-06'}
+];
+
+/* ======================= Helpers & Exact-Cent Money Arithmetic ======================= */
+function $(s, r){ return (r || document).querySelector(s); }
+function $$(s, r){ return [].slice.call((r || document).querySelectorAll(s)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function toCents(v){
+  if (typeof v === 'number' && isFinite(v)) return Math.round(v * 100);
+  var s = String(v == null ? '' : v).replace(/[$,\s]/g, '').trim();
+  if (!s) return 0;
+  var neg = false;
+  if (s.charAt(0) === '(' && s.charAt(s.length - 1) === ')'){ neg = true; s = s.slice(1, -1); }
+  var n = parseFloat(s);
+  if (!isFinite(n)) return 0;
+  var c = Math.round(n * 100);
+  return neg ? -Math.abs(c) : c;
+}
+function fmtMoney(cents){
+  var c = Math.round(cents || 0);
+  var neg = c < 0;
+  var abs = Math.abs(c);
+  var dollars = Math.floor(abs / 100);
+  var rem = abs % 100;
+  var dStr = String(dollars).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + '$' + dStr + '.' + (rem < 10 ? '0' : '') + rem;
+}
+function fmtInputMoney(cents){
+  var c = Math.round(cents || 0);
+  return (c / 100).toFixed(2);
+}
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtDate(iso){
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  var p = iso.split('-');
+  return MONTHS[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0];
+}
+function todayISO(){
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function daysUntil(iso){
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  var t = new Date(todayISO() + 'T00:00:00');
+  var g = new Date(iso + 'T00:00:00');
+  return Math.round((g.getTime() - t.getTime()) / 86400000);
+}
+function cleanLast4(s){ return String(s || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase().slice(0, 4); }
+
+/* Live privacy scrubber: warns if user types a full 11-char Medicare Number (MBI), SSN, full card/account number, or password */
+var SECRET_RE = /(\b\d{3}-\d{2}-\d{4}\b|\b[1-9][A-Za-z][0-9A-Za-z]\d-?[A-Za-z][0-9A-Za-z]\d-?[A-Za-z]{2}\d{2}\b|\b(?:\d[ -]?){11,19}\b|\b(?:password|passcode|passwd|pin)\s*[:=])/i;
+var SECRET_MSG = 'Privacy reminder: never type your full 11-character Medicare Number, Social Security number, full account number, or passwords here — record the last 4 characters only.';
+function hasSecretPattern(s){ return SECRET_RE.test(String(s || '')); }
+
+function csvCell(v){
+  v = String(v == null ? '' : v);
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function downloadFile(name, text, type){
+  var b = new Blob([text], {type: type || 'text/plain'});
+  var u = URL.createObjectURL(b);
+  var a = document.createElement('a');
+  a.href = u; a.download = name;
+  $('#faa').appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 500);
+}
+
+/* ======================= Data Model & Fictional Sample Year ======================= */
+function emptyData(){
+  return {
+    v: 1,
+    person: {
+      name: '',
+      helperName: '',
+      helperPhone: '',
+      partAStart: '',
+      partBStart: '',
+      medicareLast4: '',
+      cardLocation: '',
+      pharmacyName: '',
+      pharmacyPhone: '',
+      primaryDoctor: '',
+      primaryDoctorPhone: '',
+      shipPhone: ''
+    },
+    plans: [],
+    prescriptions: [],
+    oeYear: '2027',
+    oePlans: [
+      {id:'oe1', label:'Current plan', planName:'', planType:'Part D Drug Plan', monthlyPremiumCents:0, annualDeductibleCents:0, estAnnualRxCents:0, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'', drugsCovered:'', notes:''},
+      {id:'oe2', label:'Plan Option B', planName:'', planType:'Part D Drug Plan', monthlyPremiumCents:0, annualDeductibleCents:0, estAnnualRxCents:0, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'', drugsCovered:'', notes:''},
+      {id:'oe3', label:'Plan Option C', planName:'', planType:'Part D Drug Plan', monthlyPremiumCents:0, annualDeductibleCents:0, estAnnualRxCents:0, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'', drugsCovered:'', notes:''}
+    ],
+    bills: [],
+    calls: [],
+    appeals: []
+  };
+}
+
+function buildSample(){
+  var d = emptyData();
+  d.person = {
+    name: 'Arthur Vance (Age 70 · Fictional Sample)',
+    helperName: 'Claire Vance (daughter)',
+    helperPhone: '555-0148',
+    partAStart: '2021-07-01',
+    partBStart: '2021-07-01',
+    medicareLast4: '4812',
+    cardLocation: 'Blue zippered pouch in kitchen desk top drawer (copy in wallet)',
+    pharmacyName: 'Cedar Grove Pharmacy · Maple Ave',
+    pharmacyPhone: '555-0192',
+    primaryDoctor: 'Dr. Thomas Lindholm · Westside Primary Care',
+    primaryDoctorPhone: '555-0133',
+    shipPhone: '877-839-2675 (local SHIP lookup at shiphelp.org)'
+  };
+  d.plans = [
+    {id:'pl1', kind:'Part D Drug Plan', planName:'Silverleaf Part D Basic', carrier:'Silverleaf Health (Fictional Sample)', memberLast4:'7390', phone:'800-555-0164', groupOrBin:'BIN 004336 · PCN ADV', whereKept:'Wallet & green Medicare folder'},
+    {id:'pl2', kind:'Medigap (Supplement)', planName:'Harborview Medigap Plan G', carrier:'Harborview Mutual (Fictional Sample)', memberLast4:'2055', phone:'800-555-0177', groupOrBin:'Policy ends 2055', whereKept:'Green Medicare folder, office file drawer'},
+    {id:'pl3', kind:'Dental / Vision', planName:'Clearview Senior Dental & Vision', carrier:'Clearview Benefits (Fictional Sample)', memberLast4:'9104', phone:'800-555-0129', groupOrBin:'Group 4401', whereKept:'Green Medicare folder'}
+  ];
+  d.prescriptions = [
+    {id:'rx1', name:'Lisinopril', dose:'10 mg tablet', schedule:'Once daily (morning)', prescriber:'Dr. Thomas Lindholm', pharmacy:'Cedar Grove Pharmacy', monthlyCopayCents:400, notes:'Tier 1 generic · 90-day fill'},
+    {id:'rx2', name:'Atorvastatin', dose:'20 mg tablet', schedule:'Once daily (evening)', prescriber:'Dr. Thomas Lindholm', pharmacy:'Cedar Grove Pharmacy', monthlyCopayCents:600, notes:'Tier 1 generic'},
+    {id:'rx3', name:'Levothyroxine', dose:'50 mcg tablet', schedule:'Once daily before breakfast', prescriber:'Dr. Thomas Lindholm', pharmacy:'Cedar Grove Pharmacy', monthlyCopayCents:500, notes:'Tier 1 generic'},
+    {id:'rx4', name:'Latanoprost', dose:'0.005% eye drops', schedule:'1 drop each evening', prescriber:'Dr. Elena Sato (Ophthalmology)', pharmacy:'Cedar Grove Pharmacy', monthlyCopayCents:4200, notes:'Fictional sample: Oct refill denied pending prior auth — see Appeals'}
+  ];
+  d.oeYear = '2027';
+  d.oePlans = [
+    {id:'oe1', label:'Current plan (from ANOC)', planName:'Silverleaf Part D Basic', planType:'Part D Drug Plan', monthlyPremiumCents:3850, annualDeductibleCents:45000, estAnnualRxCents:68400, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'Original Medicare (any Medicare doctor)', drugsCovered:'3 of 4 — Latanoprost moved to Tier 3', notes:'Fictional sample figures. Check ANOC letter page 4.'},
+    {id:'oe2', label:'Plan Option B', planName:'Pinecrest Part D Value', planType:'Part D Drug Plan', monthlyPremiumCents:2900, annualDeductibleCents:50000, estAnnualRxCents:54000, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'Original Medicare', drugsCovered:'All 4 listed (Cedar Grove preferred)', notes:'Fictional sample figures. Verify pharmacy tier on Medicare.gov.'},
+    {id:'oe3', label:'Plan Option C', planName:'Meadowbrook Part D Plus', planType:'Part D Drug Plan', monthlyPremiumCents:6400, annualDeductibleCents:0, estAnnualRxCents:42000, estAnnualVisitsCents:0, oopMaxCents:0, doctorsInNetwork:'Original Medicare', drugsCovered:'All 4 listed · $0 deductible', notes:'Fictional sample figures. Higher monthly premium, lower fill cost.'}
+  ];
+  d.bills = [
+    {id:'b1', serviceDate:'2026-10-18', provider:'Midtown Clinical Lab', service:'Comprehensive Metabolic & Lipid Panel (duplicate line)', claimNo:'MSN-26-44108', billedCents:41800, planPaidCents:29440, msnMaxCents:7360, providerBillCents:21800, status:'disputed', paidDate:'', paidMethod:'', notes:'Provider billed $218.00, which is $144.40 higher than the $73.60 max on the MSN. Duplicate venipuncture code flagged; billing office and MAC contacted.'},
+    {id:'b2', serviceDate:'2026-10-29', provider:'Cedar Grove Pharmacy / Silverleaf Part D', service:'Latanoprost 0.005% Eye Drops (Tier 3 denial)', claimNo:'RX-26-81904', billedCents:18650, planPaidCents:0, msnMaxCents:18650, providerBillCents:18650, status:'disputed', paidDate:'', paidMethod:'', notes:'Part D EOB denied due to missing prior-authorization code from eye clinic. Dr. Sato\'s office sending supporting letter.'},
+    {id:'b3', serviceDate:'2026-11-04', provider:'Dr. Miriam Okafor · Heart & Vascular Associates', service:'Cardiology Follow-Up Office Visit', claimNo:'MSN-26-49215', billedCents:31000, planPaidCents:19840, msnMaxCents:4960, providerBillCents:4960, status:'matched', paidDate:'', paidMethod:'', notes:'Provider bill matches the MSN maximum ($49.60) to the cent. Checking whether Medigap Plan G pays automatically before writing check.'},
+    {id:'b4', serviceDate:'2026-11-18', provider:'Valley Physical Therapy', service:'Knee Rehab Therapy (3 sessions)', claimNo:'Pending MSN', billedCents:54000, planPaidCents:0, msnMaxCents:0, providerBillCents:16500, status:'waiting', paidDate:'', paidMethod:'', notes:'Provider sent statement early. Holding payment until Original Medicare MSN arrives.'},
+    {id:'b5', serviceDate:'2026-09-12', provider:'Oakridge Imaging Center', service:'Outpatient Chest X-Ray (2 views)', claimNo:'MSN-26-38011', billedCents:19500, planPaidCents:15600, msnMaxCents:3900, providerBillCents:3900, status:'paid', paidDate:'2026-10-08', paidMethod:'Check #1042', notes:'Matched MSN ($39.00) and paid in full.'},
+    {id:'b6', serviceDate:'2026-05-19', provider:'Dr. Thomas Lindholm · Westside Primary Care', service:'Annual Wellness & Preventive Visit', claimNo:'MSN-26-20541', billedCents:24500, planPaidCents:24500, msnMaxCents:0, providerBillCents:0, status:'paid', paidDate:'2026-06-10', paidMethod:'$0 owed', notes:'Preventive visit covered at $0 patient responsibility on MSN.'}
+  ];
+  d.calls = [
+    {id:'c1', date:'2026-11-12', who:'Midtown Clinical Lab Billing', rep:'Sandra M.', refNo:'BL-88412', summary:'Pointed out MSN-26-44108 shows max $73.60, not $218.00. Rep confirmed duplicate code #80061 was billed twice.', nextStep:'Account placed on 30-day billing hold; watch for corrected bill by Dec 12.', followUpDate:'2026-12-12', billId:'b1'},
+    {id:'c2', date:'2026-11-15', who:'Silverleaf Part D Member Services', rep:'Devon R.', refNo:'RX-51904', summary:'Asked why Latanoprost refill was denied. Rep said plan needs prescriber exception form for Tier 3 step edit.', nextStep:'Called Dr. Sato\'s nurse; faxing exception note to plan by Nov 25.', followUpDate:'2026-12-08', billId:'b2'},
+    {id:'c3', date:'2026-11-20', who:'Valley Physical Therapy Billing', rep:'Priya K.', refNo:'VPT-2091', summary:'Asked to pause $165.00 invoice until Original Medicare MSN arrives.', nextStep:'Billing office confirmed hold for 45 days; re-check after MSN posts.', followUpDate:'2026-12-28', billId:'b4'},
+    {id:'c4', date:'2026-11-24', who:'Local SHIP Counselor (Free Unbiased Help)', rep:'Martin H.', refNo:'SHIP-1124', summary:'Reviewed 2027 Part D options using my drug list and ANOC letter.', nextStep:'Compare final numbers in Coverage tab before Dec 7 Open Enrollment deadline.', followUpDate:'2026-12-06', billId:''}
+  ];
+  d.appeals = [
+    {id:'a1', billId:'b1', title:'Midtown Clinical Lab — Duplicate Lab Charge ($144.40 over MSN max)', level:APPEAL_LEVELS[1], noticeDate:'2026-11-02', deadline:'2027-02-15', sentDate:'2026-11-19', trackingNo:'USPS Cert 9400-1118-9922-0014', status:'sent', checks:[true,true,true,false], notes:'Typed deadline directly from the last page of MSN dated Nov 2, 2026. Included circled MSN copy, itemized lab bill, and call ref BL-88412.'},
+    {id:'a2', billId:'b2', title:'Silverleaf Part D — Latanoprost Eye Drops Formulary Exception', level:APPEAL_LEVELS[1], noticeDate:'2026-11-10', deadline:'2027-01-22', sentDate:'', trackingNo:'', status:'gathering', checks:[true,true,false,false], notes:'Typed deadline directly from Silverleaf Coverage Determination notice. Waiting on Dr. Sato\'s signed medical-necessity letter.'}
+  ];
+  return d;
+}
+
+var SAMPLE = buildSample();
+
+/* ======================= State Management ======================= */
+function normalize(raw){
+  var e = emptyData();
+  if (!raw || typeof raw !== 'object') return e;
+  e.person = Object.assign(e.person, raw.person || {});
+  e.plans = Array.isArray(raw.plans) ? raw.plans : [];
+  e.prescriptions = Array.isArray(raw.prescriptions) ? raw.prescriptions : [];
+  e.oeYear = raw.oeYear || '2027';
+  if (Array.isArray(raw.oePlans) && raw.oePlans.length === 3){
+    e.oePlans = raw.oePlans.map(function(p, i){ return Object.assign({}, e.oePlans[i], p || {}); });
+  }
+  e.bills = Array.isArray(raw.bills) ? raw.bills : [];
+  e.calls = Array.isArray(raw.calls) ? raw.calls : [];
+  e.appeals = Array.isArray(raw.appeals) ? raw.appeals : [];
+  return e;
+}
+
+function loadState(){
+  var raw = null;
+  try { raw = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){ raw = null; }
+  if (!raw || typeof raw !== 'object' || !raw.user){
+    return { mode:'sample', origin:'first', textSize:'std', user:emptyData() };
+  }
+  return {
+    mode: raw.mode === 'mine' ? 'mine' : 'sample',
+    origin: raw.origin === 'peek' ? 'peek' : 'first',
+    textSize: raw.textSize === 'lg' ? 'lg' : 'std',
+    user: normalize(raw.user)
+  };
+}
+
+var st = loadState();
+function saveState(){
+  try { localStorage.setItem(LS, JSON.stringify(st)); }
+  catch(e){ showToast('Could not save on this device (browser storage is full or blocked).'); }
+}
+function isSample(){ return st.mode === 'sample'; }
+function D(){ return isSample() ? SAMPLE : st.user; }
+function hasUserData(u){
+  u = u || st.user;
+  var p = u.person || {};
+  var anyPerson = Object.keys(p).some(function(k){ return String(p[k] || '').trim().length > 0; });
+  var anyOe = (u.oePlans || []).some(function(x){ return String(x.planName || '').trim().length > 0 || (x.monthlyPremiumCents || 0) > 0; });
+  return anyPerson || anyOe || u.plans.length > 0 || u.prescriptions.length > 0 || u.bills.length > 0 || u.calls.length > 0 || u.appeals.length > 0;
+}
+function sampleBtnLabel(){
+  return isSample() ? (st.origin === 'first' ? 'Clear sample' : 'Back to my data') : 'See a sample year';
+}
+function applyTextSize(){
+  document.documentElement.classList.toggle('mo-lg', st.textSize === 'lg');
+}
+applyTextSize();
+
+/* ======================= Reconciled Totals Engine (Exact Integer Cents) ======================= */
+function calcBillMetrics(d){
+  var bills = d.bills || [];
+  var billedCents = 0, planPaidCents = 0, msnMaxCents = 0, providerBillCents = 0;
+  var disputedCents = 0, overchargeCents = 0, readyPayCents = 0, paidByYouCents = 0;
+  var disputedCount = 0, waitingCount = 0, matchedCount = 0, paidCount = 0;
+  bills.forEach(function(b){
+    var bl = b.billedCents || 0;
+    var pp = b.planPaidCents || 0;
+    var mx = b.msnMaxCents || 0;
+    var pb = b.providerBillCents || 0;
+    billedCents += bl;
+    planPaidCents += pp;
+    providerBillCents += pb;
+    if (b.status !== 'waiting'){
+      msnMaxCents += mx;
+      if (pb > mx) overchargeCents += (pb - mx);
+    }
+    if (b.status === 'disputed'){ disputedCount++; disputedCents += pb; }
+    else if (b.status === 'waiting'){ waitingCount++; }
+    else if (b.status === 'matched'){ matchedCount++; readyPayCents += pb; }
+    else if (b.status === 'paid'){ paidCount++; paidByYouCents += pb; }
+  });
+  var matchedOrPaid = matchedCount + paidCount;
+  var pctMatched = bills.length ? Math.round((matchedOrPaid / bills.length) * 100) : 0;
+  var openAppeals = (d.appeals || []).filter(function(a){ return a.status === 'gathering' || a.status === 'sent'; });
+  var nextDeadline = null;
+  openAppeals.forEach(function(a){
+    if (a.deadline && /^\d{4}-\d{2}-\d{2}$/.test(a.deadline)){
+      if (!nextDeadline || a.deadline < nextDeadline.deadline) nextDeadline = a;
+    }
+  });
+  return {
+    count: bills.length,
+    billedCents: billedCents,
+    planPaidCents: planPaidCents,
+    msnMaxCents: msnMaxCents,
+    providerBillCents: providerBillCents,
+    disputedCents: disputedCents,
+    overchargeCents: overchargeCents,
+    readyPayCents: readyPayCents,
+    paidByYouCents: paidByYouCents,
+    disputedCount: disputedCount,
+    waitingCount: waitingCount,
+    matchedCount: matchedCount,
+    paidCount: paidCount,
+    pctMatched: pctMatched,
+    openAppealsCount: openAppeals.length,
+    nextDeadline: nextDeadline
+  };
+}
+function oePlanAnnualCents(p){
+  return ((p.monthlyPremiumCents || 0) * 12) + (p.estAnnualRxCents || 0) + (p.estAnnualVisitsCents || 0);
+}
+
+/* ======================= Bespoke SVG Motifs (Archival Ledger & Seal) ======================= */
+function ledgerSealSVG(pct, disputedCount, totalBills){
+  var r = 42, c = 2 * Math.PI * r;
+  var off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  var ringCol = disputedCount > 0 ? '#9C5F0E' : (totalBills > 0 ? '#1B5E5A' : '#CFC8B4');
+  var mainTxt = totalBills ? (pct + '%') : '0%';
+  var subTxt = totalBills ? 'MATCHED' : 'READY';
+  return '<svg class="seal-svg" viewBox="0 0 120 120" role="img" aria-label="'+esc(mainTxt)+' bills matched">'+
+    '<rect x="4" y="4" width="112" height="112" fill="#F6F2E8" stroke="#CFC8B4" stroke-width="1.2"/>'+
+    '<rect x="9" y="9" width="102" height="102" fill="none" stroke="#B3D2CF" stroke-width="1" stroke-dasharray="3 2.5"/>'+
+    '<circle cx="60" cy="56" r="'+r+'" fill="#FFFDF7" stroke="#E5DFCE" stroke-width="7"/>'+
+    '<circle cx="60" cy="56" r="'+r+'" fill="none" stroke="'+ringCol+'" stroke-width="7" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 60 56)"/>'+
+    '<text x="60" y="55" text-anchor="middle" fill="#16233F" font-family="Georgia,serif" font-size="22" font-weight="700">'+mainTxt+'</text>'+
+    '<text x="60" y="69" text-anchor="middle" fill="#4A463E" font-family="Verdana,sans-serif" font-size="8.2" font-weight="700" letter-spacing="1.2">'+subTxt+'</text>'+
+    /* Two aligned paper sheets motif at bottom */
+    '<g transform="translate(46 77)"><rect x="0" y="2" width="11" height="14" fill="#FFFDF7" stroke="#1B5E5A" stroke-width="1.5"/><rect x="17" y="2" width="11" height="14" fill="#FFFDF7" stroke="#9C5F0E" stroke-width="1.5"/><path d="M11 9 H17" stroke="#16233F" stroke-width="1.6"/></g>'+
+    '</svg>';
+}
+function privacyEmblemSVG(){
+  return '<svg class="trust-ic" viewBox="0 0 36 36" fill="none" aria-hidden="true">'+
+    '<path d="M18 3 L30 7.5 V17.5 C30 24.8 24.8 30.2 18 33 C11.2 30.2 6 24.8 6 17.5 V7.5 Z" fill="#FFFDF7" stroke="#1B5E5A" stroke-width="1.8"/>'+
+    '<rect x="13" y="16" width="10" height="8.5" fill="#F9F0DD" stroke="#9C5F0E" stroke-width="1.6"/>'+
+    '<path d="M15 16 V13.5 A3 3 0 0 1 21 13.5 V16" stroke="#1B5E5A" stroke-width="1.7"/>'+
+    '</svg>';
+}
+var WORK_ICONS = {
+  coverage:'<rect x="5" y="7" width="26" height="22"/><path d="M5 13h26M10 19h8M10 23h5M23 19h4"/>',
+  bills:'<rect x="4" y="6" width="13" height="22"/><rect x="19" y="8" width="13" height="22"/><path d="M7 12h7M7 17h7M22 14h7M22 19h7M15 20l4 0"/>',
+  calls:'<path d="M9 7h18v22H9z"/><path d="M13 13h10M13 18h10M13 23h6"/>',
+  print:'<path d="M10 12V6h16v6"/><rect x="6" y="12" width="24" height="12"/><path d="M10 20h16v10H10z"/>'
+};
+function workIcon(k){
+  return '<svg class="ic" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">'+(WORK_ICONS[k]||'')+'</svg>';
+}
+
+/* ======================= Routing & Navigation ======================= */
+var curTab = 'home';
+var billFilt = {q:'', chip:'all'};
+var callFilt = {q:''};
+var helpQ = '';
+var printDoc = 'coverage';
+var printPaper = 'letter';
+var printView = 'auto';
+var lastImportSummary = null;
+
+function updateTabBadges(){
+  var m = calcBillMetrics(D());
+  var bb = $('#moBillBadge');
+  var ab = $('#moAppealBadge');
+  if (bb){
+    if (m.disputedCount > 0){ bb.textContent = String(m.disputedCount); bb.hidden = false; bb.className = 'tbadge'; }
+    else if (m.count > 0){ bb.textContent = String(m.count); bb.hidden = false; bb.className = 'tbadge ok'; }
+    else { bb.hidden = true; }
+  }
+  if (ab){
+    if (m.openAppealsCount > 0){ ab.textContent = String(m.openAppealsCount); ab.hidden = false; ab.className = 'tbadge'; }
+    else { ab.hidden = true; }
+  }
+}
+
+function updateNavCue(){
+  var nav = $('#moNav'), cueR = $('#moNavCue'), cueL = $('#moNavCueL');
+  if (!nav || !cueR) return;
+  var btns = nav.querySelectorAll('button');
+  var last = btns[btns.length - 1];
+  if (!last) return;
+  var over = last.offsetLeft + last.offsetWidth > nav.clientWidth + 2;
+  var rem = last.offsetLeft + last.offsetWidth - nav.scrollLeft - nav.clientWidth;
+  cueR.hidden = !(over && rem > 4);
+  if (cueL) cueL.hidden = !(over && nav.scrollLeft > 8);
+}
+
+function goTab(tab, opts){
+  opts = opts || {};
+  if (TABS.indexOf(tab) < 0) tab = 'home';
+  curTab = tab;
+  $$('#moNav button').forEach(function(b){
+    b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+  });
+  TABS.forEach(function(t){ $('#v-' + t).hidden = (t !== tab); });
+  renderAll();
+  var h = '#' + tab;
+  if (location.hash !== h){ try { history.replaceState(null, '', h); } catch(e){} }
+  if (!opts.keepScroll) window.scrollTo(0, 0);
+  var activeBtn = $('#moNav button[data-tab="' + tab + '"]');
+  if (activeBtn){
+    var nav = $('#moNav');
+    var r = activeBtn.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    if (r.right > nr.right - 60 || r.left < nr.left + 24){
+      nav.scrollLeft = Math.max(0, activeBtn.offsetLeft - Math.round((nav.clientWidth - activeBtn.offsetWidth) / 2));
+    }
+  }
+  updateNavCue();
+}
+
+function renderAll(){
+  updateTabBadges();
+  if (curTab === 'home') renderHome();
+  else if (curTab === 'coverage') renderCoverage();
+  else if (curTab === 'bills') renderBills();
+  else if (curTab === 'calls') renderCalls();
+  else if (curTab === 'print') renderPrint();
+  else if (curTab === 'help') renderHelp();
+}
+
+/* ======================= Toast & Modal Layer (Always Mounted Inside #faa) ======================= */
+var toastTimer = null;
+var toastUndoFn = null;
+function showToast(msg, undoFn, ms){
+  var el = $('#moToast');
+  if (!el) return;
+  clearTimeout(toastTimer);
+  toastUndoFn = undoFn || null;
+  el.innerHTML = '<span>' + esc(msg) + '</span>' + (undoFn ? '<button type="button" id="moToastUndo">Undo</button>' : '');
+  el.hidden = false;
+  var ub = $('#moToastUndo');
+  if (ub && undoFn){
+    ub.addEventListener('click', function(){
+      el.hidden = true;
+      clearTimeout(toastTimer);
+      var fn = toastUndoFn; toastUndoFn = null;
+      if (fn) fn();
+    });
+  }
+  toastTimer = setTimeout(function(){ el.hidden = true; toastUndoFn = null; }, ms || (undoFn ? 8500 : 4200));
+}
+
+function openLayer(html, onReady){
+  var layer = $('#moLayer');
+  layer.innerHTML = '<div class="ov" id="moOv" role="dialog" aria-modal="true"><div class="sheet">' + html + '</div></div>';
+  var ov = $('#moOv');
+  ov.addEventListener('pointerdown', function(e){
+    if (e.isTrusted && e.target === ov) closeLayer();
+  });
+  if (onReady) onReady(ov);
+  var focusTarget = ov.querySelector('input,select,textarea,button');
+  if (focusTarget) focusTarget.focus();
+}
+function closeLayer(){
+  var layer = $('#moLayer');
+  if (layer) layer.innerHTML = '';
+}
+function askDialog(title, bodyHtml, buttons){
+  var btnsHtml = buttons.map(function(b, i){
+    var cls = b[2] ? ('btn ' + b[2]) : (i === 0 ? 'btn pri' : 'btn');
+    return '<button type="button" class="' + cls + '" data-dlg="' + i + '">' + esc(b[0]) + '</button>';
+  }).join('');
+  openLayer(
+    '<div class="sheet-hd"><h2>' + esc(title) + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    bodyHtml +
+    '<div class="sheet-foot">' + btnsHtml + '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        var bt = e.target.closest('[data-dlg]');
+        if (!bt) return;
+        var idx = +bt.getAttribute('data-dlg');
+        closeLayer();
+        if (buttons[idx] && buttons[idx][1]) buttons[idx][1]();
+      });
+    }
+  );
+}
+
+/* Sample save-boundary protection: never mixes user edits into the read-only sample */
+function ensureOwnData(nextFn){
+  if (!isSample()){ nextFn(); return; }
+  if (hasUserData()){
+    st.mode = 'mine';
+    saveState();
+    renderAll();
+    nextFn();
+    return;
+  }
+  askDialog(
+    'Start your own organizer?',
+    '<p>You are looking at the fictional sample year (Arthur Vance). Your own entries stay separate from the sample — choose how to begin:</p>',
+    [
+      ['Start clean with my own records', function(){ st.user = emptyData(); st.mode = 'mine'; saveState(); renderAll(); nextFn(); }, 'pri'],
+      ['Copy sample as my starting point', function(){ st.user = clone(SAMPLE); st.mode = 'mine'; saveState(); renderAll(); nextFn(); }, ''],
+      ['Keep looking at the sample', null, '']
+    ]
+  );
+}
+
+/* Sample cycle: Clear sample -> See a sample year -> Back to my data -> See a sample year */
+function cycleSample(){
+  lastImportSummary = null;
+  if (isSample()){
+    st.mode = 'mine';
+    saveState();
+    renderAll();
+    showToast(hasUserData() ? 'Back to your own records.' : 'Sample cleared. Ready for your own Medicare paperwork.');
+  } else {
+    st.mode = 'sample';
+    st.origin = 'peek';
+    saveState();
+    renderAll();
+    showToast('Showing the fictional sample year. Your own records are untouched.');
+  }
+}
+
+/* ======================= HOME VIEW ======================= */
+function renderHome(){
+  var d = D(), m = calcBillMetrics(d), lab = sampleBtnLabel();
+  var h = '';
+
+  /* 1. Standard Fixed-Width Sample / Import Bar (contract sentence in all 4 states) */
+  h += '<div class="panel samplebar">' +
+    '<div id="fa38HomeBar">' +
+      '<button type="button" class="btn" id="fa38SampleBtn" data-act="sample">' + esc(lab) + '</button>' +
+      '<button type="button" class="btn" id="fa38ImportBtn" data-act="import">Import CSV</button>' +
+    '</div>' +
+    '<p class="fa42-contract" id="fa42Contract">Your own entries stay separate from the sample. Tap <b>' + esc(lab) + '</b> any time without losing your work.</p>' +
+  '</div>';
+
+  /* 2. Hero Paperwork Ledger Cover (proudly above the fold with all 4 KPIs) */
+  var nextAppTxt = m.nextDeadline ? (fmtDate(m.nextDeadline.deadline) + (daysUntil(m.nextDeadline.deadline) !== null ? ' (' + (daysUntil(m.nextDeadline.deadline) >= 0 ? daysUntil(m.nextDeadline.deadline) + ' days left' : 'past notice date') + ')' : '')) : 'None scheduled';
+  var heroHeadline = m.count === 0
+    ? 'Ready for your Medicare paperwork'
+    : (m.disputedCount > 0 ? (m.disputedCount + ' disputed bill' + (m.disputedCount === 1 ? '' : 's') + ' held for review') : (m.waitingCount > 0 ? (m.waitingCount + ' bill' + (m.waitingCount === 1 ? '' : 's') + ' waiting for MSN / EOB') : 'All logged bills matched to statements'));
+  var hasPaidActivity = m.paidByYouCents > 0 || m.planPaidCents > 0;
+
+  h += '<div class="hero" id="moHeroCover">' +
+    '<div class="hero-spine" aria-hidden="true"><i></i><i></i><i></i></div>' +
+    '<div class="hero-body">' +
+      '<div class="hero-top">' +
+        ledgerSealSVG(m.pctMatched, m.disputedCount, m.count) +
+        '<div>' +
+          (isSample() ? '<span class="sample-tag">Sample year · Fictional 70-year-old</span>' : '<span class="sample-tag" style="background:var(--ac-tint);color:var(--ac-deep);border-color:var(--ac-bd)">My own records · Stored on this device</span>') +
+          '<p class="kick">Year-at-a-glance paperwork desk</p>' +
+          '<p class="big">' + esc(heroHeadline) + '</p>' +
+          '<p class="small muted">' +
+            (m.count ? (m.count + ' bill' + (m.count === 1 ? '' : 's') + ' logged · ' + d.plans.length + ' supplemental/drug plan' + (d.plans.length === 1 ? '' : 's') + ' · ' + d.calls.length + ' call log entr' + (d.calls.length === 1 ? 'y' : 'ies')) : 'Start with your plan phone numbers and last-4 IDs, or log your first bill before paying it.') +
+          '</p>' +
+        '</div>' +
+      '</div>' +
+      (m.count === 0 ? '<div class="btnrow" style="margin:12px 0 10px"><button type="button" class="btn pri" data-go="coverage">Add plan numbers</button><button type="button" class="btn" data-go="bills">Log your first bill</button></div>' : '') +
+      '<div class="hero-kpis">' +
+        '<div class="kpi' + (m.disputedCount > 0 ? ' alert' : '') + '"><span class="kl">Disputed / On Hold</span><span class="kv num">' + fmtMoney(m.disputedCents) + '</span><span class="ks">' + m.disputedCount + ' bill' + (m.disputedCount === 1 ? '' : 's') + (m.overchargeCents > 0 ? ' · ' + fmtMoney(m.overchargeCents) + ' over MSN max' : '') + '</span></div>' +
+        '<div class="kpi' + (m.readyPayCents > 0 ? ' warn' : '') + '"><span class="kl">Matched · Ready to Pay</span><span class="kv num">' + fmtMoney(m.readyPayCents) + '</span><span class="ks">' + m.matchedCount + ' bill' + (m.matchedCount === 1 ? '' : 's') + ' · ' + m.waitingCount + ' waiting on MSN</span></div>' +
+        '<div class="kpi' + (hasPaidActivity ? ' good' : '') + '"><span class="kl">Paid by You</span><span class="kv num">' + fmtMoney(m.paidByYouCents) + '</span><span class="ks">Plan paid ' + fmtMoney(m.planPaidCents) + ' of ' + fmtMoney(m.billedCents) + '</span></div>' +
+        '<div class="kpi"><span class="kl">Next Appeal Deadline</span><span class="kv num" style="font-size:16.5px">' + esc(m.nextDeadline ? fmtDate(m.nextDeadline.deadline) : 'None open') + '</span><span class="ks">' + esc(m.openAppealsCount ? (m.openAppealsCount + ' open · typed from notice') : 'Type deadlines from your notice') + '</span></div>' +
+      '</div>' +
+      '<div class="trust-ribbon">' +
+        privacyEmblemSVG() +
+        '<div>' +
+          '<p class="trust-title">Private on your device · Last-4 IDs only</p>' +
+          '<p class="trust-text">Everything stays in this browser — no account, no cloud, nothing uploaded. Enter only the <b>last 4 characters</b> of your Medicare Number and plan IDs.</p>' +
+          '<p class="trust-note">This tool organizes your paperwork; it does not recommend a plan or give medical, legal, insurance, tax, or financial advice. Independent tool by FiledAwayCo — not affiliated with Medicare, CMS, HHS, or any insurer.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  /* 3. Comfort Text-Size Strip (allowed by PLAN; NOT light/dark) */
+  h += '<div class="comfort-row">' +
+    '<span><b>Reading comfort:</b> larger type, calm layout, plain words.</span>' +
+    '<div class="seg" role="group" aria-label="Text size">' +
+      '<button type="button" data-tsize="std" aria-pressed="' + (st.textSize === 'std') + '">Standard text</button>' +
+      '<button type="button" data-tsize="lg" aria-pressed="' + (st.textSize === 'lg') + '">Large text</button>' +
+    '</div>' +
+  '</div>';
+
+  /* 4. Four Index-Tabbed Workspace Jump Cards */
+  var cardTile = function(folderLbl, alertTab, goTarget, iconKey, titleTxt, descTxt, pillTxt, pillCls){
+    return '<div class="sec-wrap"><span class="sec-tab' + (alertTab ? ' alert' : '') + '" aria-hidden="true">' + esc(folderLbl) + '</span>' +
+      '<button type="button" class="sec" data-go="' + esc(goTarget) + '">' + workIcon(iconKey) +
+      '<span class="sec-main"><span class="nm">' + titleTxt + '</span><span class="ds">' + descTxt + '</span>' +
+      '<span class="sec-meta-row"><span class="pill' + (pillCls ? ' ' + pillCls : '') + '">' + esc(pillTxt) + '</span></span></span>' +
+      '<span class="chev" aria-hidden="true">›</span></button></div>';
+  };
+  h += '<div class="spread" style="margin:0 0 12px"><h2 style="margin:0">Your paperwork workspaces</h2><span class="small muted">One clear job per folder.</span></div>';
+  h += '<div class="secgrid">';
+  h += cardTile('Folder 1', false, 'coverage', 'coverage', 'Coverage, Prescriptions &amp; Open Enrollment', 'Plan names, last-4 IDs, phone numbers, drug list, and 3-plan side-by-side comparison.', d.plans.length + ' plan' + (d.plans.length === 1 ? '' : 's') + ' · ' + d.prescriptions.length + ' Rx', '');
+  h += cardTile('Folder 2', m.disputedCount > 0, 'bills', 'bills', 'Bills &amp; MSN / EOB Matching', 'Match every provider bill against your Medicare Summary Notice or EOB before you pay.', m.disputedCount ? (m.disputedCount + ' disputed') : (m.count + ' logged'), m.disputedCount ? 'alert' : (m.count ? 'good' : ''));
+  h += cardTile('Folder 3', m.openAppealsCount > 0, 'calls', 'calls', 'Call Log &amp; Appeals Tracker', 'Keep rep names, reference numbers, next steps, and appeal deadlines typed from your notices.', d.calls.length + ' call' + (d.calls.length === 1 ? '' : 's') + ' · ' + m.openAppealsCount + ' appeal' + (m.openAppealsCount === 1 ? '' : 's'), m.openAppealsCount ? 'warn' : '');
+  h += cardTile('Folder 4', false, 'print', 'print', 'Printable Binder Packets', 'Print clean Letter or A4 sheets from your own entries for appointments, family, or SHIP visits.', '4 printable packets', '');
+  h += '</div>';
+
+  /* 5. Verified Key Date & Scam Protection Panel (sourced from medicare.gov, checked 2026-12-06) */
+  h += '<div class="two">' +
+    '<div class="notice calm"><strong>Verified key date (medicare.gov, checked 2026-12-06):</strong><br>Medicare Open Enrollment runs <b>October 15 – December 7</b> each year. Changes take effect <b>January 1</b> of the next year (the plan must receive your request by December 7). For free, unbiased local help comparing plans, contact your state <b>SHIP</b> counselor at <b>shiphelp.org</b> (877-839-2675).</div>' +
+    '<div class="notice"><strong>Scam alert (medicare.gov, checked 2026-12-06):</strong><br>Medicare will <b>never</b> call you uninvited to sell you anything or visit your home. Never give your Medicare Number to callers offering "free" items or threatening to cancel coverage. Report suspected fraud at <b>1-800-MEDICARE (1-800-633-4227)</b> or for Advantage/Part D drug plans at <b>1-877-7SAFERX (1-877-772-3379)</b>.</div>' +
+  '</div>';
+
+  /* 6. Visible Help, Backup & Official Sources Link on Home (Required at Phone Width) */
+  h += '<div class="footstrip">' +
+    '<button type="button" class="btn link" id="moHomeHelpLink" data-go="help">Open Help, Glossary, Backup &amp; Verified Official Sources ›</button>' +
+    '<p class="small muted">Next appeal deadline: ' + esc(nextAppTxt) + ' · All records stay only on this device. Save a backup file anytime in Help.</p>' +
+  '</div>';
+
+  $('#v-home').innerHTML = h;
+}
+
+/* ======================= COVERAGE, PRESCRIPTIONS & OPEN ENROLLMENT VIEW ======================= */
+function renderCoverage(){
+  var d = D(), p = d.person, ro = isSample();
+  var h = '';
+
+  if (lastImportSummary && lastImportSummary.target === 'rx'){
+    h += '<div class="landed-bar" id="moLandedBanner"><div><b>Import landed:</b> ' + esc(lastImportSummary.text) + '</div>' +
+      '<div class="row"><button type="button" class="btn sm" data-act="undo-import">Undo import</button><button type="button" class="btn sm" data-act="dismiss-landed">Dismiss</button></div></div>';
+  }
+
+  h += '<div class="panel">' +
+    '<p class="kick">Folder 1 · Coverage-at-a-glance' + (ro ? ' · sample year' : '') + '</p>' +
+    '<h2>Medicare &amp; Key Contacts</h2>' +
+    '<p class="small muted">Keep your card details, doctors, pharmacy, and customer-service numbers in one calm place. <b>Last 4 characters ONLY</b> for your Medicare Number and plan IDs.</p>' +
+    (ro ? '<p class="notice calm">You are viewing the fictional sample year. Tap any field or button below to start your own organizer.</p>' : '') +
+    '<div class="two">' +
+      fld('person.name', 'Your name (or loved one\'s name)', p.name, {ph:'e.g. Arthur Vance'}, ro) +
+      fld('person.medicareLast4', 'Medicare Number — LAST 4 ONLY', p.medicareLast4, {l4:true, ph:'4812', hint:'Never type all 11 characters here. Keep the full card in a safe spot.'}, ro) +
+      fld('person.partAStart', 'Original Medicare Part A start date', p.partAStart, {type:'date'}, ro) +
+      fld('person.partBStart', 'Original Medicare Part B start date', p.partBStart, {type:'date'}, ro) +
+      fld('person.cardLocation', 'Where physical Medicare & plan cards are kept', p.cardLocation, {area:true, ph:'e.g. Blue pouch in desk top drawer'}, ro) +
+      fld('person.helperName', 'Family helper or authorized contact (optional)', p.helperName, {ph:'Name & relationship'}, ro) +
+      fld('person.helperPhone', 'Family helper phone', p.helperPhone, {ph:'555-0100'}, ro) +
+      fld('person.primaryDoctor', 'Primary doctor & clinic', p.primaryDoctor, {ph:'Dr. Name · Clinic'}, ro) +
+      fld('person.primaryDoctorPhone', 'Primary doctor phone', p.primaryDoctorPhone, {ph:'555-0100'}, ro) +
+      fld('person.pharmacyName', 'Main pharmacy & branch', p.pharmacyName, {ph:'Pharmacy name & street'}, ro) +
+      fld('person.pharmacyPhone', 'Main pharmacy phone', p.pharmacyPhone, {ph:'555-0100'}, ro) +
+      fld('person.shipPhone', 'Local SHIP office phone (free unbiased help)', p.shipPhone, {ph:'Look up at shiphelp.org or 877-839-2675'}, ro) +
+    '</div>' +
+  '</div>';
+
+  /* Supplemental / Part D / Advantage Plans */
+  h += '<div class="panel">' +
+    '<div class="spread" style="margin-bottom:12px"><div><p class="kick">Plans &amp; member service lines</p><h2 style="margin:0">Part D, Medigap, Advantage &amp; Other Plans</h2></div>' +
+    '<button type="button" class="btn pri sm" data-edit-plan="new">+ Add a plan</button></div>';
+  if (!d.plans.length){
+    h += '<p class="small muted">No plans added yet. Add your Part D drug plan, Medigap policy, Medicare Advantage plan, or dental/vision plan with last-4 IDs and member-service phone numbers.</p>';
+  } else {
+    h += '<div class="three">';
+    d.plans.forEach(function(pl){
+      h += '<div class="cov-card">' +
+        '<div class="spread"><span class="pill">' + esc(pl.kind || 'Plan') + '</span>' +
+        (pl.memberLast4 ? '<span class="id-tag">ID ends ' + esc(pl.memberLast4) + '</span>' : '') + '</div>' +
+        '<h3 style="margin:2px 0 0">' + esc(pl.planName || 'Unnamed plan') + '</h3>' +
+        '<p class="small muted" style="margin:0">' + esc(pl.carrier || '') + '</p>' +
+        '<p class="small" style="margin:0"><b>Member phone:</b> <span class="num">' + esc(pl.phone || 'Not entered') + '</span></p>' +
+        (pl.groupOrBin ? '<p class="small muted" style="margin:0"><b>RxBIN / PCN / Group:</b> ' + esc(pl.groupOrBin) + '</p>' : '') +
+        (pl.whereKept ? '<p class="small muted" style="margin:0"><b>Card kept:</b> ' + esc(pl.whereKept) + '</p>' : '') +
+        '<div class="row" style="margin-top:auto;padding-top:8px"><button type="button" class="btn sm" data-edit-plan="' + esc(pl.id) + '">Edit</button></div>' +
+      '</div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+
+  /* Prescriptions Reference List */
+  var rxTotalMonthly = d.prescriptions.reduce(function(acc, r){ return acc + (r.monthlyCopayCents || 0); }, 0);
+  h += '<div class="panel" id="moRxSection">' +
+    '<div class="spread" style="margin-bottom:10px"><div><p class="kick">Prescriptions reference list</p><h2 style="margin:0">Current Prescriptions (' + d.prescriptions.length + ')</h2></div>' +
+    '<button type="button" class="btn pri sm" data-edit-rx="new">+ Add a prescription</button></div>' +
+    '<p class="small muted">Personal reference list for pharmacy checks and Open Enrollment plan lookup — <b>not medical advice</b>. Confirm all dosing and drug questions with your doctor or pharmacist. To import a list from a spreadsheet, use <b>Import CSV</b> on Home.</p>';
+  if (!d.prescriptions.length){
+    h += '<p class="small muted">No prescriptions entered yet. Add prescriptions one by one above, or use Import CSV on Home.</p>';
+  } else {
+    h += '<p class="small"><b>Estimated monthly copays entered:</b> <span class="num">' + fmtMoney(rxTotalMonthly) + '/mo</span> (<span class="num">' + fmtMoney(rxTotalMonthly * 12) + '/yr</span>)</p>';
+    d.prescriptions.forEach(function(rx){
+      h += '<div class="item-card">' +
+        '<div class="item-head"><div><h3 class="item-title">' + esc(rx.name) + (rx.dose ? ' · ' + esc(rx.dose) : '') + '</h3>' +
+        '<p class="item-meta" style="margin:3px 0 0">' + esc([rx.schedule, rx.prescriber, rx.pharmacy].filter(Boolean).join(' · ')) + '</p></div>' +
+        '<div class="row"><span class="pill num">' + fmtMoney(rx.monthlyCopayCents || 0) + '/mo</span><button type="button" class="btn sm" data-edit-rx="' + esc(rx.id) + '">Edit</button></div></div>' +
+        (rx.notes ? '<p class="small muted" style="margin:0">' + esc(rx.notes) + '</p>' : '') +
+      '</div>';
+    });
+  }
+  h += '</div>';
+
+  /* Open Enrollment Side-by-Side Comparison (Buyer-Entered Figures Only!) */
+  h += '<div class="panel" id="moOeSection">' +
+    '<p class="kick">Open Enrollment · Oct 15 – Dec 7 (medicare.gov, checked 2026-12-06)</p>' +
+    '<h2>Compare Up to 3 Plans (Your Own Figures)</h2>' +
+    '<div class="notice"><strong>This worksheet organizes your numbers; it does not recommend a plan.</strong> Copy premiums, deductibles, and estimated drug or copay costs straight from your Annual Notice of Change (ANOC) or official Medicare.gov Plan Finder printout. No premiums or rates are invented or supplied by this app.</div>' +
+    '<div style="max-width:220px;margin-bottom:14px">' + fld('oeYear', 'Plan year being compared', d.oeYear, {ph:'2027'}, ro) + '</div>' +
+    '<div class="three">';
+  d.oePlans.forEach(function(op, idx){
+    var ann = oePlanAnnualCents(op);
+    var pfx = 'oePlans.' + idx + '.';
+    h += '<div class="oe-col' + (idx === 0 ? ' is-curr' : '') + '">' +
+      '<p class="kick" style="margin-bottom:4px">' + esc(op.label) + '</p>' +
+      fld(pfx + 'planName', 'Plan name (from your letter)', op.planName, {ph:'Enter plan name'}, ro) +
+      fld(pfx + 'planType', 'Plan type', op.planType, {sel:['Part D Drug Plan','Medicare Advantage (Part C)','Medigap (Supplement)','Original Medicare + Part D']}, ro) +
+      fld(pfx + 'monthlyPremiumCents', 'Monthly premium ($)', fmtInputMoney(op.monthlyPremiumCents), {money:true}, ro) +
+      fld(pfx + 'annualDeductibleCents', 'Annual deductible ($)', fmtInputMoney(op.annualDeductibleCents), {money:true}, ro) +
+      fld(pfx + 'estAnnualRxCents', 'Estimated yearly drug cost ($)', fmtInputMoney(op.estAnnualRxCents), {money:true, hint:'From Medicare.gov Plan Finder or your pharmacy estimate'}, ro) +
+      fld(pfx + 'estAnnualVisitsCents', 'Estimated yearly visit copays ($)', fmtInputMoney(op.estAnnualVisitsCents), {money:true}, ro) +
+      fld(pfx + 'oopMaxCents', 'Annual out-of-pocket max ($)', fmtInputMoney(op.oopMaxCents), {money:true, hint:'Leave 0.00 if Original Medicare / not applicable'}, ro) +
+      fld(pfx + 'doctorsInNetwork', 'Are your doctors in-network?', op.doctorsInNetwork, {area:true, ph:'Yes / Checked / Call clinic'}, ro) +
+      fld(pfx + 'drugsCovered', 'Are all your prescriptions covered?', op.drugsCovered, {area:true, ph:'e.g. 4 of 4 on formulary'}, ro) +
+      fld(pfx + 'notes', 'Notes / questions for SHIP', op.notes, {area:true, ph:'Changes from your ANOC letter'}, ro) +
+      '<div class="oe-total" data-oe-total="' + idx + '"><span>Estimated 12-month total (12× premium + Rx + visits)</span><b class="num">' + fmtMoney(ann) + '</b></div>' +
+    '</div>';
+  });
+  h += '</div></div>';
+
+  $('#v-coverage').innerHTML = h;
+}
+
+function fld(path, label, val, opts, ro){
+  opts = opts || {};
+  var id = 'f_' + path.replace(/[^a-z0-9]/gi, '_');
+  var attrs = ' id="' + id + '" data-p="' + esc(path) + '"' + (ro ? ' readonly' : '');
+  var inner = '';
+  if (opts.sel){
+    inner = '<select' + attrs + (ro ? ' data-ro="1"' : '') + '>' +
+      opts.sel.map(function(o){ return '<option value="' + esc(o) + '"' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+    '</select>';
+  } else if (opts.area){
+    inner = '<textarea rows="2" autocomplete="off"' + attrs + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : '') + '>' + esc(val || '') + '</textarea>';
+  } else if (opts.l4){
+    inner = '<input type="text" maxlength="4" autocomplete="off" placeholder="' + esc(opts.ph || '1234') + '"' + attrs + ' value="' + esc(val || '') + '">';
+  } else if (opts.money){
+    inner = '<input type="text" inputmode="decimal" autocomplete="off" data-money="1" placeholder="0.00"' + attrs + ' value="' + esc(val || '0.00') + '">';
+  } else {
+    inner = '<input type="' + (opts.type || 'text') + '" autocomplete="off"' + attrs + (opts.ph ? ' placeholder="' + esc(opts.ph) + '"' : '') + ' value="' + esc(val || '') + '">';
+  }
+  var warn = !opts.l4 && !opts.money && hasSecretPattern(val);
+  return '<label class="fld' + (opts.l4 ? ' l4' : '') + '" for="' + id + '"><span>' + esc(label) + '</span>' + inner +
+    '<em class="secret-warn" data-sw="' + esc(path) + '"' + (warn ? '' : ' hidden') + '>' + SECRET_MSG + '</em>' +
+    (opts.hint ? '<small>' + esc(opts.hint) + '</small>' : '') + '</label>';
+}
+
+/* ======================= BILLS & MSN / EOB MATCHING VIEW ======================= */
+function renderBills(){
+  var d = D(), m = calcBillMetrics(d), ro = isSample();
+  var h = '';
+
+  if (lastImportSummary && lastImportSummary.target === 'bills'){
+    h += '<div class="landed-bar" id="moLandedBanner"><div><b>Import landed:</b> ' + esc(lastImportSummary.text) + '</div>' +
+      '<div class="row"><button type="button" class="btn sm" data-act="undo-import">Undo import</button><button type="button" class="btn sm" data-act="dismiss-landed">Dismiss</button></div></div>';
+  }
+
+  h += '<div class="panel">' +
+    '<div class="spread" style="margin-bottom:10px"><div><p class="kick">Folder 2 · Bill ↔ MSN / EOB matching desk' + (ro ? ' · sample year' : '') + '</p><h2 style="margin:0">Match Every Bill Before Paying</h2></div>' +
+    '<button type="button" class="btn pri" data-edit-bill="new">+ Add bill / statement</button></div>' +
+    '<div class="notice calm"><strong>Plain-English rule (medicare.gov, checked 2026-12-06):</strong> A <b>Medicare Summary Notice (MSN)</b> or plan <b>Explanation of Benefits (EOB)</b> is <i>not a bill</i>. Wait for it before paying a provider invoice, and compare the provider\'s bill against the statement\'s "maximum amount you may owe."</div>' +
+    '<div class="hero-kpis" style="border-top:0;padding-top:0">' +
+      '<div class="kpi"><span class="kl">Total Billed</span><span class="kv num">' + fmtMoney(m.billedCents) + '</span><span class="ks">Plan paid ' + fmtMoney(m.planPaidCents) + '</span></div>' +
+      '<div class="kpi"><span class="kl">MSN / EOB Max Owed</span><span class="kv num">' + fmtMoney(m.msnMaxCents) + '</span><span class="ks">Received statements only</span></div>' +
+      '<div class="kpi' + (m.overchargeCents > 0 ? ' alert' : '') + '"><span class="kl">Over-Statement Diff</span><span class="kv num">' + fmtMoney(m.overchargeCents) + '</span><span class="ks">' + m.disputedCount + ' disputed (' + fmtMoney(m.disputedCents) + ')</span></div>' +
+      '<div class="kpi good"><span class="kl">Paid by You</span><span class="kv num">' + fmtMoney(m.paidByYouCents) + '</span><span class="ks">Ready to pay: ' + fmtMoney(m.readyPayCents) + '</span></div>' +
+    '</div>' +
+  '</div>';
+
+  /* Filter Bar */
+  var q = billFilt.q.trim().toLowerCase();
+  var shown = d.bills.filter(function(b){
+    if (billFilt.chip !== 'all' && b.status !== billFilt.chip) return false;
+    if (q){
+      var hay = [b.provider, b.service, b.claimNo, b.serviceDate, b.notes, BILL_STATUS_MAP[b.status]].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+
+  h += '<div class="panel">' +
+    '<div class="searchrow"><label class="sr" for="moBillSearch">Search bills and statements</label><input type="search" id="moBillSearch" value="' + esc(billFilt.q) + '" placeholder="Search by provider, service, claim #, or date"></div>' +
+    '<div class="chips" role="group" aria-label="Filter bills by status">' +
+      [['all','All (' + d.bills.length + ')'],['disputed','Disputed (' + m.disputedCount + ')'],['waiting','Waiting on MSN (' + m.waitingCount + ')'],['matched','Matched (' + m.matchedCount + ')'],['paid','Paid (' + m.paidCount + ')']].map(function(c){
+        return '<button type="button" data-bchip="' + c[0] + '" aria-pressed="' + (billFilt.chip === c[0]) + '">' + esc(c[1]) + '</button>';
+      }).join('') +
+    '</div>' +
+    '<p class="count-line" id="moBillCount">Showing ' + shown.length + ' of ' + d.bills.length + ' bills</p>';
+
+  if (!d.bills.length){
+    h += '<p class="small muted">No medical bills or MSN/EOB statements logged yet. Tap <b>+ Add bill / statement</b> above, or use <b>Import CSV</b> on Home to bring in a claims download.</p>';
+  } else if (!shown.length){
+    h += '<p class="small muted">No bills match that filter. Clear the search box or pick "All" above.</p>';
+  } else {
+    shown.forEach(function(b){
+      var diff = b.status === 'waiting' ? null : ((b.providerBillCents || 0) - (b.msnMaxCents || 0));
+      var cardCls = b.status === 'disputed' ? ' is-disputed' : (b.status === 'waiting' ? ' is-waiting' : (b.status === 'paid' ? ' is-paid' : ''));
+      var pillCls = b.status === 'disputed' ? ' alert' : (b.status === 'waiting' ? ' warn' : (b.status === 'paid' || b.status === 'matched' ? ' good' : ''));
+      var linkedCalls = d.calls.filter(function(c){ return c.billId === b.id; }).length;
+      var linkedAppeals = d.appeals.filter(function(a){ return a.billId === b.id; }).length;
+      var isDenialDispute = b.status === 'disputed' && diff === 0 && (b.planPaidCents || 0) === 0;
+      var diffLabel = diff === null ? 'Waiting on MSN/EOB' : (diff > 0 ? ('+' + fmtMoney(diff) + ' higher than statement!') : (isDenialDispute ? 'Plan denied ($0.00 paid) — disputed' : (diff < 0 ? (fmtMoney(diff) + ' below statement') : '$0.00 (matches statement)')));
+      var diffCls = diff === null ? '' : ((diff > 0 || isDenialDispute) ? ' diff-bad' : ' diff-ok');
+
+      h += '<div class="item-card' + cardCls + '" data-bill-id="' + esc(b.id) + '">' +
+        '<div class="item-head">' +
+          '<div><h3 class="item-title">' + esc(b.provider || 'Unnamed provider') + '</h3>' +
+          '<p class="item-meta" style="margin:3px 0 0">' + esc(fmtDate(b.serviceDate)) + ' · ' + esc(b.service || 'Medical service') + (b.claimNo ? ' · Claim: ' + esc(b.claimNo) : '') + '</p></div>' +
+          '<span class="pill' + pillCls + '">' + esc(BILL_STATUS_MAP[b.status] || b.status) + '</span>' +
+        '</div>' +
+        '<div class="money-grid">' +
+          '<div class="mg-cell"><span>Billed / Plan Paid</span><b>' + fmtMoney(b.billedCents) + ' / ' + fmtMoney(b.planPaidCents) + '</b></div>' +
+          '<div class="mg-cell"><span>MSN / EOB Max Owed</span><b>' + (b.status === 'waiting' ? 'Not yet received' : fmtMoney(b.msnMaxCents)) + '</b></div>' +
+          '<div class="mg-cell"><span>Provider Bill Asked</span><b>' + fmtMoney(b.providerBillCents) + '</b></div>' +
+          '<div class="mg-cell' + diffCls + '"><span>Bill vs. Statement</span><b>' + esc(diffLabel) + '</b></div>' +
+        '</div>' +
+        (b.notes ? '<p class="small" style="margin:0 0 10px">' + esc(b.notes) + '</p>' : '') +
+        (b.status === 'paid' && (b.paidDate || b.paidMethod) ? '<p class="small muted" style="margin:0 0 10px"><b>Payment record:</b> ' + esc([fmtDate(b.paidDate), b.paidMethod].filter(Boolean).join(' · ')) + '</p>' : '') +
+        '<div class="spread">' +
+          '<span class="small muted">' + linkedCalls + ' call' + (linkedCalls === 1 ? '' : 's') + ' · ' + linkedAppeals + ' appeal' + (linkedAppeals === 1 ? '' : 's') + '</span>' +
+          '<div class="row">' +
+            '<button type="button" class="btn sm" data-edit-bill="' + esc(b.id) + '">Edit / Details</button>' +
+            (b.status !== 'paid' ? '<button type="button" class="btn sm warm" data-log-call-for="' + esc(b.id) + '">Log call</button>' : '') +
+            (b.status === 'disputed' && !linkedAppeals ? '<button type="button" class="btn sm danger" data-start-appeal="' + esc(b.id) + '">Start appeal</button>' : '') +
+            (linkedAppeals ? '<button type="button" class="btn sm" data-go="calls">View appeal ›</button>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+  }
+  h += '</div>';
+
+  $('#v-bills').innerHTML = h;
+}
+
+/* ======================= CALLS & APPEALS VIEW ======================= */
+function renderCalls(){
+  var d = D(), ro = isSample();
+  var h = '';
+
+  /* Appeals Tracker First (urgent deadlines visible immediately) */
+  h += '<div class="panel">' +
+    '<div class="spread" style="margin-bottom:10px"><div><p class="kick">Folder 3 · Appeals &amp; disputes tracker' + (ro ? ' · sample year' : '') + '</p><h2 style="margin:0">Appeals &amp; Deadlines (' + d.appeals.length + ')</h2></div>' +
+    '<button type="button" class="btn pri sm" data-edit-appeal="new">+ Add appeal</button></div>' +
+    '<div class="notice"><strong>Always type the appeal deadline straight from your own notice.</strong> Original Medicare MSNs print appeal instructions and deadlines on the last page; Medicare Advantage (Part C) plan reconsiderations generally allow 65 calendar days from the notice date (cms.gov, checked 2026-12-06). If you missed a deadline for a serious reason, ask about a "good cause" extension.</div>';
+
+  if (!d.appeals.length){
+    h += '<p class="small muted">No appeals tracked right now. If Medicare or your plan denies a service, or a provider will not fix an overcharge, tap <b>+ Add appeal</b> above to track your deadline and mailing proof.</p>';
+  } else {
+    d.appeals.forEach(function(a){
+      var du = daysUntil(a.deadline);
+      var duePill = '';
+      if (a.status === 'won'){ duePill = '<span class="pill good">Resolved in my favor</span>'; }
+      else if (du === null){ duePill = '<span class="pill">No deadline typed</span>'; }
+      else if (du < 0){ duePill = '<span class="pill alert">' + Math.abs(du) + ' days past notice date</span>'; }
+      else if (du <= 14){ duePill = '<span class="pill alert">' + du + ' day' + (du === 1 ? '' : 's') + ' left!</span>'; }
+      else { duePill = '<span class="pill warn">' + du + ' days left</span>'; }
+
+      var checks = a.checks || [false,false,false,false];
+      var doneChecks = checks.filter(Boolean).length;
+      h += '<div class="item-card' + (a.status === 'won' ? ' is-paid' : ' is-disputed') + '">' +
+        '<div class="item-head"><div><h3 class="item-title">' + esc(a.title || 'Untitled appeal') + '</h3>' +
+        '<p class="item-meta" style="margin:3px 0 0">' + esc(a.level || '') + '</p></div>' +
+        '<div class="row">' + duePill + '<span class="pill">' + esc(APPEAL_STATUS_MAP[a.status] || a.status) + '</span></div></div>' +
+        '<div class="money-grid">' +
+          '<div class="mg-cell"><span>Notice Date</span><b>' + esc(fmtDate(a.noticeDate) || 'Not entered') + '</b></div>' +
+          '<div class="mg-cell"><span>Deadline (From Notice)</span><b>' + esc(fmtDate(a.deadline) || 'Type from notice') + '</b></div>' +
+          '<div class="mg-cell"><span>Date Sent</span><b>' + esc(fmtDate(a.sentDate) || 'Not sent yet') + '</b></div>' +
+          '<div class="mg-cell"><span>Packet Checklist</span><b>' + doneChecks + ' of 4 ready</b></div>' +
+        '</div>' +
+        (a.trackingNo ? '<p class="small muted" style="margin:0 0 6px"><b>Mail / Confirmation #:</b> ' + esc(a.trackingNo) + '</p>' : '') +
+        (a.notes ? '<p class="small" style="margin:0 0 10px">' + esc(a.notes) + '</p>' : '') +
+        '<div class="row"><button type="button" class="btn sm" data-edit-appeal="' + esc(a.id) + '">Edit / Checklist</button></div>' +
+      '</div>';
+    });
+  }
+  h += '</div>';
+
+  /* Call Log with Reference Numbers */
+  var cq = callFilt.q.trim().toLowerCase();
+  var shownCalls = d.calls.filter(function(c){
+    if (!cq) return true;
+    return [c.who, c.rep, c.refNo, c.summary, c.nextStep, c.date].join(' ').toLowerCase().indexOf(cq) >= 0;
+  });
+
+  h += '<div class="panel">' +
+    '<div class="spread" style="margin-bottom:10px"><div><p class="kick">Phone paper trail</p><h2 style="margin:0">Call Log with Reference Numbers (' + d.calls.length + ')</h2></div>' +
+    '<button type="button" class="btn pri sm" data-edit-call="new">+ Log a call</button></div>' +
+    '<p class="small muted">Always ask every representative for their name and a call reference number before hanging up.</p>' +
+    '<div class="searchrow" style="margin-bottom:8px"><label class="sr" for="moCallSearch">Search call log</label><input type="search" id="moCallSearch" value="' + esc(callFilt.q) + '" placeholder="Search by office, rep name, reference #, or topic"></div>' +
+    '<p class="count-line">Showing ' + shownCalls.length + ' of ' + d.calls.length + ' calls</p>';
+
+  if (!d.calls.length){
+    h += '<p class="small muted">No calls logged yet. Tap <b>+ Log a call</b> whenever you call Medicare, your plan, a doctor\'s billing office, or SHIP.</p>';
+  } else if (!shownCalls.length){
+    h += '<p class="small muted">No calls match your search.</p>';
+  } else {
+    shownCalls.forEach(function(c){
+      h += '<div class="item-card">' +
+        '<div class="item-head"><div><h3 class="item-title">' + esc(c.who || 'Phone call') + '</h3>' +
+        '<p class="item-meta" style="margin:3px 0 0">' + esc(fmtDate(c.date)) + (c.rep ? ' · Spoke with: ' + esc(c.rep) : '') + (c.refNo ? ' · Ref #: <b>' + esc(c.refNo) + '</b>' : '') + '</p></div></div>' +
+        (c.summary ? '<p class="small" style="margin:0 0 8px">' + esc(c.summary) + '</p>' : '') +
+        (c.nextStep || c.followUpDate ? '<p class="small muted" style="margin:0 0 10px"><b>Next step:</b> ' + esc(c.nextStep || '—') + (c.followUpDate ? ' · Follow up: <b>' + esc(fmtDate(c.followUpDate)) + '</b>' : '') + '</p>' : '') +
+        '<div class="row"><button type="button" class="btn sm" data-edit-call="' + esc(c.id) + '">Edit</button></div>' +
+      '</div>';
+    });
+  }
+  h += '</div>';
+
+  /* Verified Key Dates Reference */
+  h += '<div class="panel">' +
+    '<p class="kick">Verified Medicare calendar (medicare.gov, checked 2026-12-06)</p>' +
+    '<h2>Key Dates to Keep on Your Wall</h2>' +
+    '<ul class="src-list">' +
+      '<li><b>October 15 – December 7 (Every year):</b> Medicare Open Enrollment. Switch or join Part D or Medicare Advantage plans; changes take effect <b>January 1</b> (plan must receive your request by Dec 7).</li>' +
+      '<li><b>7-Month Initial Enrollment Period:</b> Generally 3 months before your 65th birthday month through 3 months after.</li>' +
+      '<li><b>Medicare Summary Notices (MSNs):</b> Mailed every 6 months if you had Original Medicare Part A/B services, or emailed monthly if you opt into electronic MSNs at medicare.gov.</li>' +
+      '<li><b>Appeal Deadlines:</b> Always read the exact date on your notice. For Medicare Advantage (Part C) plan reconsiderations, CMS notes 65 calendar days from the notice date.</li>' +
+    '</ul>' +
+  '</div>';
+
+  $('#v-calls').innerHTML = h;
+}
+
+/* ======================= PRINTABLES STUDIO VIEW (Letter + A4 Safe) ======================= */
+function updatePageSizeCSS(){
+  var rule = $('#moPageSizeRule');
+  if (rule) rule.textContent = '@page{size:' + (printPaper === 'a4' ? 'A4' : 'letter') + ';margin:12mm}';
+}
+function pvOrLine(v){ return (v && String(v).trim()) ? esc(v) : '<span class="blank-ln" aria-label="blank line"></span>'; }
+
+function buildPrintPacketHtml(d, kind){
+  var p = d.person, m = calcBillMetrics(d);
+  var stamp = fmtDate(todayISO());
+  var sampleTag = isSample() ? ' · SAMPLE DATA (FICTIONAL)' : '';
+  var a4Cls = printPaper === 'a4' ? ' is-a4' : '';
+  var head = '<div class="pg' + a4Cls + '" data-print-doc="' + esc(kind) + '" data-paper="' + esc(printPaper) + '">' +
+    '<p class="pk">Medicare Organizer · FiledAwayCo · Prepared ' + esc(stamp) + sampleTag + '</p>';
+  var foot = '<div class="p-foot">Personal paperwork organizer only — not medical, legal, insurance, or financial advice; does not recommend a plan. Not affiliated with Medicare, CMS, HHS, or any insurer. Never write full 11-character Medicare Numbers, SSNs, or passwords on printed sheets. Built with help from AI tools and checked by a person.</div></div>';
+
+  if (kind === 'coverage'){
+    var planRows = d.plans.length ? d.plans.map(function(pl){
+      return '<tr><td data-lbl="Type">' + esc(pl.kind) + '</td><td data-lbl="Plan">' + esc(pl.planName) + (pl.carrier ? ' (' + esc(pl.carrier) + ')' : '') + '</td><td class="nw" data-lbl="ID Last 4">' + esc(pl.memberLast4 ? 'Ends ' + pl.memberLast4 : '—') + '</td><td class="nw" data-lbl="Member Phone">' + esc(pl.phone || '—') + '</td><td data-lbl="Card Kept">' + esc(pl.whereKept || '—') + '</td></tr>';
+    }).join('') : '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
+    var rxRows = d.prescriptions.length ? d.prescriptions.map(function(r){
+      return '<tr><td data-lbl="Medication"><b>' + esc(r.name) + '</b> ' + esc(r.dose) + '</td><td data-lbl="Schedule">' + esc(r.schedule || '—') + '</td><td data-lbl="Prescriber">' + esc(r.prescriber || '—') + '</td><td data-lbl="Pharmacy">' + esc(r.pharmacy || '—') + '</td><td data-lbl="Est. Copay">' + fmtMoney(r.monthlyCopayCents || 0) + '/mo</td></tr>';
+    }).join('') : '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
+    return head +
+      '<h1>Coverage-at-a-Glance &amp; Prescriptions Sheet</h1>' +
+      '<p style="margin:2px 0 8px"><b>Name:</b> ' + pvOrLine(p.name) + ' &nbsp;·&nbsp; <b>Medicare ID (Last 4 ONLY):</b> ' + pvOrLine(p.medicareLast4) + ' &nbsp;·&nbsp; <b>Part A / B Start:</b> ' + pvOrLine(fmtDate(p.partAStart)) + ' / ' + pvOrLine(fmtDate(p.partBStart)) + '</p>' +
+      '<p style="margin:0 0 8px"><b>Primary Doctor:</b> ' + pvOrLine(p.primaryDoctor) + ' (' + pvOrLine(p.primaryDoctorPhone) + ') &nbsp;·&nbsp; <b>Pharmacy:</b> ' + pvOrLine(p.pharmacyName) + ' (' + pvOrLine(p.pharmacyPhone) + ')</p>' +
+      '<p style="margin:0 0 8px"><b>Family Helper:</b> ' + pvOrLine(p.helperName) + ' (' + pvOrLine(p.helperPhone) + ') &nbsp;·&nbsp; <b>Where Physical Cards Live:</b> ' + pvOrLine(p.cardLocation) + '</p>' +
+      '<h2>Plans &amp; Member-Service Numbers</h2>' +
+      '<table><thead><tr><th>Type</th><th>Plan &amp; Carrier</th><th>ID Last 4</th><th>Phone</th><th>Where Card Lives</th></tr></thead><tbody>' + planRows + '</tbody></table>' +
+      '<h2>Current Prescriptions Reference List (Not Medical Advice)</h2>' +
+      '<table><thead><tr><th>Medication &amp; Dose</th><th>Schedule</th><th>Prescriber</th><th>Pharmacy</th><th>Est. Copay</th></tr></thead><tbody>' + rxRows + '</tbody></table>' +
+      '<div class="p-box"><b>Scam reminder (medicare.gov, checked 2026-12-06):</b> Medicare never calls uninvited to sell plans or ask for your full Medicare Number. Official help: <b>1-800-MEDICARE (1-800-633-4227)</b> · Free local SHIP counseling: <b>shiphelp.org</b> (877-839-2675).</div>' +
+      foot;
+  }
+
+  if (kind === 'bills'){
+    var bRows = d.bills.length ? d.bills.map(function(b){
+      var diff = b.status === 'waiting' ? 'Pending MSN' : fmtMoney((b.providerBillCents || 0) - (b.msnMaxCents || 0));
+      return '<tr><td data-lbl="Date">' + esc(fmtDate(b.serviceDate)) + '</td><td data-lbl="Provider"><b>' + esc(b.provider) + '</b><br>' + esc(b.service) + (b.claimNo ? ' (' + esc(b.claimNo) + ')' : '') + '</td><td data-lbl="Billed">' + fmtMoney(b.billedCents) + '</td><td data-lbl="Plan Paid">' + fmtMoney(b.planPaidCents) + '</td><td data-lbl="MSN/EOB Max">' + (b.status === 'waiting' ? 'Waiting' : fmtMoney(b.msnMaxCents)) + '</td><td data-lbl="Provider Bill">' + fmtMoney(b.providerBillCents) + '</td><td data-lbl="Diff">' + esc(diff) + '</td><td data-lbl="Status">' + esc(BILL_STATUS_MAP[b.status] || b.status) + '</td></tr>';
+    }).join('') : '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
+    return head +
+      '<h1>Bill ↔ MSN / EOB Matching Ledger</h1>' +
+      '<p style="margin:2px 0 8px"><b>Person:</b> ' + pvOrLine(p.name) + ' &nbsp;·&nbsp; <b>Rule:</b> Wait for your MSN or EOB before paying any provider bill.</p>' +
+      '<table><thead><tr><th>Date</th><th>Provider &amp; Service</th><th>Billed</th><th>Plan Paid</th><th>MSN/EOB Max</th><th>Provider Bill</th><th>Diff</th><th>Status</th></tr></thead><tbody>' + bRows + '</tbody></table>' +
+      '<div class="p-box"><b>Reconciled Totals:</b> Total Billed: <b>' + fmtMoney(m.billedCents) + '</b> · Plan Paid: <b>' + fmtMoney(m.planPaidCents) + '</b> · MSN/EOB Max (received): <b>' + fmtMoney(m.msnMaxCents) + '</b> · Provider Bills Asked: <b>' + fmtMoney(m.providerBillCents) + '</b> · Disputed on Hold: <b>' + fmtMoney(m.disputedCents) + '</b> (' + fmtMoney(m.overchargeCents) + ' over statement) · Paid by You: <b>' + fmtMoney(m.paidByYouCents) + '</b>.</div>' +
+      foot;
+  }
+
+  if (kind === 'calls'){
+    var aRows = d.appeals.length ? d.appeals.map(function(a){
+      return '<tr><td data-lbl="Appeal"><b>' + esc(a.title) + '</b><br>' + esc(a.level) + '</td><td data-lbl="Notice Date">' + esc(fmtDate(a.noticeDate) || '—') + '</td><td data-lbl="Deadline">' + esc(fmtDate(a.deadline) || 'Type from notice') + '</td><td data-lbl="Sent / Tracking">' + esc([fmtDate(a.sentDate), a.trackingNo].filter(Boolean).join(' · ') || 'Not sent') + '</td><td data-lbl="Status">' + esc(APPEAL_STATUS_MAP[a.status] || a.status) + '</td></tr>';
+    }).join('') : '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
+    var cRows = d.calls.length ? d.calls.map(function(c){
+      return '<tr><td data-lbl="Date">' + esc(fmtDate(c.date)) + '</td><td data-lbl="Office">' + esc(c.who) + '</td><td data-lbl="Rep & Ref #">' + esc([c.rep, c.refNo ? ('Ref: ' + c.refNo) : ''].filter(Boolean).join(' · ')) + '</td><td data-lbl="Summary & Next Step">' + esc(c.summary) + (c.nextStep ? '<br><i>Next: ' + esc(c.nextStep) + '</i>' : '') + '</td></tr>';
+    }).join('') : '<tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>';
+    return head +
+      '<h1>Calls &amp; Appeals Paper Trail</h1>' +
+      '<p style="margin:2px 0 8px"><b>Person:</b> ' + pvOrLine(p.name) + ' &nbsp;·&nbsp; Bring this page to your SHIP counselor or include a copy with a written appeal.</p>' +
+      '<h2>Appeals &amp; Disputes (Deadlines Typed From Notices)</h2>' +
+      '<table><thead><tr><th>Dispute &amp; Appeal Level</th><th>Notice Date</th><th>Deadline</th><th>Sent / Tracking #</th><th>Status</th></tr></thead><tbody>' + aRows + '</tbody></table>' +
+      '<h2>Phone Call Log with Reference Numbers</h2>' +
+      '<table><thead><tr><th>Date</th><th>Who You Called</th><th>Rep &amp; Ref #</th><th>Notes &amp; Next Step</th></tr></thead><tbody>' + cRows + '</tbody></table>' +
+      foot;
+  }
+
+  /* Open Enrollment 3-Plan Comparison Sheet */
+  var ops = d.oePlans;
+  return head +
+    '<h1>Open Enrollment Plan Comparison (' + esc(d.oeYear || '2027') + ')</h1>' +
+    '<p style="margin:2px 0 8px"><b>Person:</b> ' + pvOrLine(p.name) + ' &nbsp;·&nbsp; <b>Window (medicare.gov, checked 2026-12-06):</b> Oct 15 – Dec 7 (effective Jan 1). Buyer-entered figures only; does not recommend a plan.</p>' +
+    '<table><thead><tr><th>Item (Copy from ANOC / Medicare.gov)</th><th>' + esc(ops[0].label) + '</th><th>' + esc(ops[1].label) + '</th><th>' + esc(ops[2].label) + '</th></tr></thead><tbody>' +
+      '<tr><td data-lbl="Item"><b>Plan name</b></td><td data-lbl="' + esc(ops[0].label) + '">' + pvOrLine(ops[0].planName) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + pvOrLine(ops[1].planName) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + pvOrLine(ops[2].planName) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Plan type</b></td><td data-lbl="' + esc(ops[0].label) + '">' + esc(ops[0].planType) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + esc(ops[1].planType) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + esc(ops[2].planType) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Monthly premium</b></td><td data-lbl="' + esc(ops[0].label) + '">' + fmtMoney(ops[0].monthlyPremiumCents) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + fmtMoney(ops[1].monthlyPremiumCents) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + fmtMoney(ops[2].monthlyPremiumCents) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Annual deductible</b></td><td data-lbl="' + esc(ops[0].label) + '">' + fmtMoney(ops[0].annualDeductibleCents) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + fmtMoney(ops[1].annualDeductibleCents) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + fmtMoney(ops[2].annualDeductibleCents) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Est. yearly Rx cost</b></td><td data-lbl="' + esc(ops[0].label) + '">' + fmtMoney(ops[0].estAnnualRxCents) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + fmtMoney(ops[1].estAnnualRxCents) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + fmtMoney(ops[2].estAnnualRxCents) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Est. yearly visit copays</b></td><td data-lbl="' + esc(ops[0].label) + '">' + fmtMoney(ops[0].estAnnualVisitsCents) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + fmtMoney(ops[1].estAnnualVisitsCents) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + fmtMoney(ops[2].estAnnualVisitsCents) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Out-of-pocket max</b></td><td data-lbl="' + esc(ops[0].label) + '">' + fmtMoney(ops[0].oopMaxCents) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + fmtMoney(ops[1].oopMaxCents) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + fmtMoney(ops[2].oopMaxCents) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Doctors in-network?</b></td><td data-lbl="' + esc(ops[0].label) + '">' + pvOrLine(ops[0].doctorsInNetwork) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + pvOrLine(ops[1].doctorsInNetwork) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + pvOrLine(ops[2].doctorsInNetwork) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Prescriptions covered?</b></td><td data-lbl="' + esc(ops[0].label) + '">' + pvOrLine(ops[0].drugsCovered) + '</td><td data-lbl="' + esc(ops[1].label) + '">' + pvOrLine(ops[1].drugsCovered) + '</td><td data-lbl="' + esc(ops[2].label) + '">' + pvOrLine(ops[2].drugsCovered) + '</td></tr>' +
+      '<tr><td data-lbl="Item"><b>Estimated 12-Month Total</b></td><td data-lbl="' + esc(ops[0].label) + '"><b>' + fmtMoney(oePlanAnnualCents(ops[0])) + '</b></td><td data-lbl="' + esc(ops[1].label) + '"><b>' + fmtMoney(oePlanAnnualCents(ops[1])) + '</b></td><td data-lbl="' + esc(ops[2].label) + '"><b>' + fmtMoney(oePlanAnnualCents(ops[2])) + '</b></td></tr>' +
+    '</tbody></table>' +
+    '<div class="p-box"><b>Questions for your free local SHIP counselor (shiphelp.org · 877-839-2675):</b> Check whether switching from Medicare Advantage back to Original Medicare affects Medigap eligibility in your state (medicare.gov, checked 2026-12-06). Always verify final plan details at Medicare.gov before enrolling.</div>' +
+    foot;
+}
+
+function renderPrint(){
+  updatePageSizeCSS();
+  var d = D();
+  var effRead = (printView === 'read') || (printView === 'auto' && innerWidth < 700);
+  var h = '<div class="panel noprint">' +
+    '<p class="kick">Folder 4 · Day-one printables (Letter &amp; A4 safe)</p>' +
+    '<h2>Print Clean Sheets From Your Own Entries</h2>' +
+    '<p class="small muted">Every sheet updates live from what you have entered. Blank rows print as tidy write-in spaces.</p>' +
+    '<div class="pick" role="group" aria-label="Choose printable packet">' +
+      [['coverage','1. Coverage & Prescriptions Sheet','Plan names, last-4 IDs, phone numbers, pharmacy, doctors & drug list.'],
+       ['bills','2. Bill ↔ MSN/EOB Matching Ledger','Full table of bills, statement maxes, variances & exact-cent totals.'],
+       ['calls','3. Calls & Appeals Paper Trail','Chronological call log with ref numbers & active appeal deadlines.'],
+       ['oe','4. Open Enrollment Comparison','Side-by-side 3-plan cost worksheet with SHIP checklist.']].map(function(pk){
+        return '<button type="button" data-pdoc="' + pk[0] + '" aria-pressed="' + (printDoc === pk[0]) + '"><b>' + esc(pk[1]) + '</b><span>' + esc(pk[2]) + '</span></button>';
+      }).join('') +
+    '</div>' +
+    '<div class="spread" style="align-items:center">' +
+      '<div class="row">' +
+        '<div class="seg" role="group" aria-label="Paper size">' +
+          '<button type="button" data-paper="letter" aria-pressed="' + (printPaper === 'letter') + '">US Letter</button>' +
+          '<button type="button" data-paper="a4" aria-pressed="' + (printPaper === 'a4') + '">A4</button>' +
+        '</div>' +
+        '<div class="seg" role="group" aria-label="Preview layout">' +
+          '<button type="button" data-pview="read" aria-pressed="' + effRead + '">Reading view</button>' +
+          '<button type="button" data-pview="page" aria-pressed="' + (!effRead) + '">Page view</button>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="btn pri" data-act="print-now">Print or Save PDF (' + (printPaper === 'a4' ? 'A4' : 'Letter') + ')</button>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="pv' + (effRead ? ' read' : '') + '" id="moPrintPreview">' + buildPrintPacketHtml(d, printDoc) + '</div>';
+  $('#v-print').innerHTML = h;
+}
+
+/* ======================= HELP, BACKUP & VERIFIED SOURCES VIEW ======================= */
+function renderHelp(){
+  var q = helpQ.trim().toLowerCase();
+  var glossary = [
+    ['MSN — Medicare Summary Notice','A notice sent to people with Original Medicare (Part A and Part B) at least twice a year (or monthly by email if you opt in at medicare.gov). It is NOT a bill. It lists services billed to Medicare, what Medicare paid, and the maximum amount you may owe the provider.'],
+    ['EOB — Explanation of Benefits','The statement sent by a private Medicare Advantage (Part C) or Part D prescription drug plan after a claim is processed. Like an MSN, it is NOT a bill — match it to your provider or pharmacy bill before paying.'],
+    ['ANOC — Annual Notice of Change','The letter a Medicare Advantage or Part D plan sends each fall showing how its premiums, copays, pharmacy network, or covered drug list will change on January 1.'],
+    ['SHIP — State Health Insurance Assistance Program','A federally funded state program offering free, unbiased, one-on-one local Medicare counseling (not tied to any insurer or sales agent). Look up your local office at shiphelp.org or call 877-839-2675.'],
+    ['Redetermination / Reconsideration','The formal Level 1 appeal step when you disagree with a coverage or payment decision. Always read the deadline printed on your own notice before mailing or submitting.'],
+    ['Observation Status','When a hospital treats you as an "outpatient getting observation services" rather than admitting you as an inpatient. Medicare.gov notes this can affect what you pay and skilled nursing coverage, and explains specific appeal rights when status changes from inpatient to outpatient.']
+  ];
+  var filteredG = glossary.filter(function(g){
+    return !q || (g[0] + ' ' + g[1]).toLowerCase().indexOf(q) >= 0;
+  });
+
+  var h = '';
+  h += '<div class="panel">' +
+    '<p class="kick">Backup, restore &amp; device privacy</p>' +
+    '<h2>Your Data Stays Only on This Device</h2>' +
+    '<p class="small">There is no account, no cloud server, and nothing uploaded. Save a backup file periodically so you can move your records to a new phone or computer, or restore them anytime.</p>' +
+    '<div class="row" style="margin-bottom:14px">' +
+      '<button type="button" class="btn pri" data-act="backup">Save backup file (.json)</button>' +
+      '<button type="button" class="btn" data-act="restore">Restore from backup (.json)</button>' +
+      '<input type="file" id="moRestoreFile" accept=".json,application/json" class="sr">' +
+      '<button type="button" class="btn" data-act="export-bills-csv">Export Bills CSV</button>' +
+      '<button type="button" class="btn" data-act="export-rx-csv">Export Prescriptions CSV</button>' +
+    '</div>' +
+    '<div class="spread" style="border-top:1px solid var(--ar-hairline-soft);padding-top:12px">' +
+      '<div class="seg" role="group" aria-label="Text size on Help"><button type="button" data-tsize="std" aria-pressed="' + (st.textSize === 'std') + '">Standard text</button><button type="button" data-tsize="lg" aria-pressed="' + (st.textSize === 'lg') + '">Large text</button></div>' +
+      '<button type="button" class="btn sm danger" data-act="erase">Erase my records from this device</button>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="panel">' +
+    '<p class="kick">Plain-English guide &amp; glossary</p>' +
+    '<h2>Medicare Paperwork Words Explained</h2>' +
+    '<div class="searchrow" style="margin-bottom:10px"><label class="sr" for="moHelpSearch">Search Help and Glossary</label><input type="search" id="moHelpSearch" value="' + esc(helpQ) + '" placeholder="Search terms like MSN, EOB, SHIP, ANOC, appeal..."></div>' +
+    filteredG.map(function(g, i){
+      return '<details class="faq"' + (i === 0 && !q ? ' open' : (q ? ' open' : '')) + '><summary>' + esc(g[0]) + '</summary><div class="faq-body">' + esc(g[1]) + '</div></details>';
+    }).join('') +
+    (filteredG.length ? '' : '<p class="small muted">No matching glossary entries.</p>') +
+  '</div>';
+
+  h += '<div class="panel">' +
+    '<p class="kick">Scam protection · medicare.gov (checked 2026-12-06)</p>' +
+    '<h2>Spotting &amp; Reporting Medicare Scams</h2>' +
+    '<div class="notice danger">' +
+      '<strong>Protect your Medicare Number like a credit card:</strong> Medicare will <b>never</b> call you uninvited to sell a plan, offer "free" braces or genetic tests, or visit your home. Compare dates on your calendar against your MSN/EOB. Report suspected fraud at <b>1-800-MEDICARE (1-800-633-4227; TTY 1-877-486-2048)</b>, or for Medicare Advantage / Part D drug plans call <b>I-MEDIC at 1-877-7SAFERX (1-877-772-3379)</b>.' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="panel" id="moSourcesPanel">' +
+    '<p class="kick">Verified official sources · all links opened and checked 2026-12-06</p>' +
+    '<h2>Official Government &amp; SHIP Sources</h2>' +
+    '<ul class="src-list">' +
+      SOURCES.map(function(s){
+        return '<li><b>' + esc(s.title) + '</b><br><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a> <span class="muted">(checked ' + esc(s.checked) + ')</span></li>';
+      }).join('') +
+    '</ul>' +
+  '</div>';
+
+  h += '<div class="panel">' +
+    '<p class="kick">About this tool · Honest boundaries</p>' +
+    '<h2>What This Organizer Does — and Does Not Do</h2>' +
+    '<p class="small"><b>Tool, not medical, legal, insurance, tax, or financial advice:</b> Medicare Organizer helps you keep your own notices, bills, prescriptions, phone reference numbers, and plan comparison notes in order. It does <b>not</b> recommend a Medicare plan, tell you whether a charge is legally owed, or submit claims or appeals on your behalf. Confirm plan details at Medicare.gov or with a free SHIP counselor.</p>' +
+    '<p class="small"><b>Independence notice:</b> Medicare Organizer is an independent personal paperwork tool by FiledAwayCo. It is not affiliated with, endorsed by, or connected to Medicare, the Centers for Medicare &amp; Medicaid Services (CMS), HHS, or any insurance company.</p>' +
+    '<p class="small" id="moAiDisclosure"><b>AI disclosure:</b> This app was designed and built with help from AI tools and checked by a person.</p>' +
+    '<p class="small muted">Support: filedawayco@gmail.com · Files stay on your device.</p>' +
+  '</div>';
+
+  $('#v-help').innerHTML = h;
+}
+
+/* ======================= EDIT DRAWERS (PLAN / RX / BILL / CALL / APPEAL) ======================= */
+function openPlanModal(id){
+  var existing = id === 'new' ? null : st.user.plans.find(function(x){ return x.id === id; });
+  var item = existing ? clone(existing) : {id:uid('pl'), kind:'Part D Drug Plan', planName:'', carrier:'', memberLast4:'', phone:'', groupOrBin:'', whereKept:''};
+  openLayer(
+    '<div class="sheet-hd"><h2>' + (existing ? 'Edit plan' : 'Add a coverage plan') + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Plan type</span><select id="edPlKind">' + ['Part D Drug Plan','Medigap (Supplement)','Medicare Advantage (Part C)','Dental / Vision','Retiree / Employer Secondary','Other'].map(function(k){ return '<option' + (k === item.kind ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fld l4"><span>Member ID — LAST 4 ONLY</span><input type="text" id="edPlL4" maxlength="4" value="' + esc(item.memberLast4) + '" placeholder="7390"><small>Last 4 characters only.</small></label>' +
+      '<label class="fld"><span>Plan name</span><input type="text" id="edPlName" value="' + esc(item.planName) + '" placeholder="Exact name on card"></label>' +
+      '<label class="fld"><span>Insurance company / carrier</span><input type="text" id="edPlCar" value="' + esc(item.carrier) + '" placeholder="Company name"></label>' +
+      '<label class="fld"><span>Member services phone</span><input type="text" id="edPlPh" value="' + esc(item.phone) + '" placeholder="Number on back of card"></label>' +
+      '<label class="fld"><span>RxBIN / PCN / Group (optional)</span><input type="text" id="edPlBin" value="' + esc(item.groupOrBin) + '" placeholder="Pharmacy routing code"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Where the physical card is kept</span><input type="text" id="edPlWhere" value="' + esc(item.whereKept) + '" placeholder="e.g. Wallet & green Medicare folder"></label>' +
+    '<div class="sheet-foot">' +
+      (existing ? '<button type="button" class="btn danger" id="edPlDel" style="margin-right:auto">Delete</button>' : '') +
+      '<button type="button" class="btn" data-x="1">Cancel</button>' +
+      '<button type="button" class="btn pri" id="edPlSave">Save plan</button>' +
+    '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        if (e.target.id === 'edPlDel' && existing){
+          var before = clone(st.user.plans);
+          st.user.plans = st.user.plans.filter(function(x){ return x.id !== existing.id; });
+          saveState(); closeLayer(); renderAll();
+          showToast('Plan removed.', function(){ st.user.plans = before; saveState(); renderAll(); });
+          return;
+        }
+        if (e.target.id === 'edPlSave'){
+          item.kind = $('#edPlKind').value;
+          item.memberLast4 = cleanLast4($('#edPlL4').value);
+          item.planName = $('#edPlName').value.trim() || 'Unnamed plan';
+          item.carrier = $('#edPlCar').value.trim();
+          item.phone = $('#edPlPh').value.trim();
+          item.groupOrBin = $('#edPlBin').value.trim();
+          item.whereKept = $('#edPlWhere').value.trim();
+          if (existing){ st.user.plans = st.user.plans.map(function(x){ return x.id === item.id ? item : x; }); }
+          else { st.user.plans.push(item); }
+          saveState(); closeLayer(); renderAll();
+          showToast('Plan saved on this device.');
+        }
+      });
+    }
+  );
+}
+
+function openRxModal(id){
+  var existing = id === 'new' ? null : st.user.prescriptions.find(function(x){ return x.id === id; });
+  var item = existing ? clone(existing) : {id:uid('rx'), name:'', dose:'', schedule:'', prescriber:'', pharmacy:st.user.person.pharmacyName || '', monthlyCopayCents:0, notes:''};
+  openLayer(
+    '<div class="sheet-hd"><h2>' + (existing ? 'Edit prescription' : 'Add prescription') + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Medication name</span><input type="text" id="edRxName" value="' + esc(item.name) + '" placeholder="e.g. Lisinopril"></label>' +
+      '<label class="fld"><span>Dose / strength</span><input type="text" id="edRxDose" value="' + esc(item.dose) + '" placeholder="e.g. 10 mg tablet"></label>' +
+      '<label class="fld"><span>Schedule</span><input type="text" id="edRxSched" value="' + esc(item.schedule) + '" placeholder="e.g. Once daily"></label>' +
+      '<label class="fld"><span>Estimated monthly copay ($)</span><input type="text" inputmode="decimal" id="edRxCopay" value="' + fmtInputMoney(item.monthlyCopayCents) + '"></label>' +
+      '<label class="fld"><span>Prescriber / Doctor</span><input type="text" id="edRxDoc" value="' + esc(item.prescriber) + '" placeholder="Dr. Name"></label>' +
+      '<label class="fld"><span>Pharmacy</span><input type="text" id="edRxPh" value="' + esc(item.pharmacy) + '" placeholder="Pharmacy name"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Notes (tier, refill rhythm, prior auth)</span><textarea id="edRxNotes">' + esc(item.notes) + '</textarea></label>' +
+    '<div class="sheet-foot">' +
+      (existing ? '<button type="button" class="btn danger" id="edRxDel" style="margin-right:auto">Delete</button>' : '') +
+      '<button type="button" class="btn" data-x="1">Cancel</button>' +
+      '<button type="button" class="btn pri" id="edRxSave">Save prescription</button>' +
+    '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        if (e.target.id === 'edRxDel' && existing){
+          var before = clone(st.user.prescriptions);
+          st.user.prescriptions = st.user.prescriptions.filter(function(x){ return x.id !== existing.id; });
+          saveState(); closeLayer(); renderAll();
+          showToast('Prescription removed.', function(){ st.user.prescriptions = before; saveState(); renderAll(); });
+          return;
+        }
+        if (e.target.id === 'edRxSave'){
+          item.name = $('#edRxName').value.trim() || 'Unnamed medication';
+          item.dose = $('#edRxDose').value.trim();
+          item.schedule = $('#edRxSched').value.trim();
+          item.monthlyCopayCents = toCents($('#edRxCopay').value);
+          item.prescriber = $('#edRxDoc').value.trim();
+          item.pharmacy = $('#edRxPh').value.trim();
+          item.notes = $('#edRxNotes').value.trim();
+          if (existing){ st.user.prescriptions = st.user.prescriptions.map(function(x){ return x.id === item.id ? item : x; }); }
+          else { st.user.prescriptions.push(item); }
+          saveState(); closeLayer(); renderAll();
+          showToast('Prescription saved.');
+        }
+      });
+    }
+  );
+}
+
+function openBillModal(id){
+  var existing = id === 'new' ? null : st.user.bills.find(function(x){ return x.id === id; });
+  var item = existing ? clone(existing) : {
+    id:uid('b'), serviceDate:todayISO(), provider:'', service:'', claimNo:'',
+    billedCents:0, planPaidCents:0, msnMaxCents:0, providerBillCents:0,
+    status:'waiting', paidDate:'', paidMethod:'', notes:''
+  };
+  openLayer(
+    '<div class="sheet-hd"><h2>' + (existing ? 'Edit bill &amp; MSN / EOB details' : 'Add bill or MSN / EOB statement') + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Date of service</span><input type="date" id="edBDate" value="' + esc(item.serviceDate) + '"></label>' +
+      '<label class="fld"><span>Status</span><select id="edBStatus">' + BILL_STATUS.map(function(s){ return '<option value="' + s[0] + '"' + (s[0] === item.status ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fld"><span>Provider / Clinic / Pharmacy</span><input type="text" id="edBProv" value="' + esc(item.provider) + '" placeholder="e.g. Midtown Clinical Lab"></label>' +
+      '<label class="fld"><span>Claim or MSN / EOB number (optional)</span><input type="text" id="edBClaim" value="' + esc(item.claimNo) + '" placeholder="e.g. MSN-26-44108"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Service description</span><input type="text" id="edBSvc" value="' + esc(item.service) + '" placeholder="e.g. Cardiology visit or lab panel"></label>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Amount billed by provider ($)</span><input type="text" inputmode="decimal" id="edBBilled" value="' + fmtInputMoney(item.billedCents) + '"></label>' +
+      '<label class="fld"><span>Medicare / Plan paid ($)</span><input type="text" inputmode="decimal" id="edBPlan" value="' + fmtInputMoney(item.planPaidCents) + '"></label>' +
+      '<label class="fld"><span>MSN / EOB "Max you may owe" ($)</span><input type="text" inputmode="decimal" id="edBMsn" value="' + fmtInputMoney(item.msnMaxCents) + '"><small>From your Medicare Summary Notice or EOB.</small></label>' +
+      '<label class="fld"><span>Provider bill amount asked ($)</span><input type="text" inputmode="decimal" id="edBAsked" value="' + fmtInputMoney(item.providerBillCents) + '"><small>Amount printed on the provider\'s invoice.</small></label>' +
+      '<label class="fld"><span>Date paid (if paid)</span><input type="date" id="edBPaidDate" value="' + esc(item.paidDate) + '"></label>' +
+      '<label class="fld"><span>Payment method (check # or last 4)</span><input type="text" id="edBPaidMeth" value="' + esc(item.paidMethod) + '" placeholder="e.g. Check #1042"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Notes (discrepancy details, hold status)</span><textarea id="edBNotes">' + esc(item.notes) + '</textarea></label>' +
+    '<div class="sheet-foot">' +
+      (existing ? '<button type="button" class="btn danger" id="edBDel" style="margin-right:auto">Delete</button>' : '') +
+      '<button type="button" class="btn" data-x="1">Cancel</button>' +
+      '<button type="button" class="btn pri" id="edBSave">Save bill</button>' +
+    '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        if (e.target.id === 'edBDel' && existing){
+          var before = clone(st.user.bills);
+          st.user.bills = st.user.bills.filter(function(x){ return x.id !== existing.id; });
+          saveState(); closeLayer(); renderAll();
+          showToast('Bill removed.', function(){ st.user.bills = before; saveState(); renderAll(); });
+          return;
+        }
+        if (e.target.id === 'edBSave'){
+          item.serviceDate = $('#edBDate').value || todayISO();
+          item.status = $('#edBStatus').value;
+          item.provider = $('#edBProv').value.trim() || 'Unnamed provider';
+          item.claimNo = $('#edBClaim').value.trim();
+          item.service = $('#edBSvc').value.trim() || 'Medical service';
+          item.billedCents = toCents($('#edBBilled').value);
+          item.planPaidCents = toCents($('#edBPlan').value);
+          item.msnMaxCents = toCents($('#edBMsn').value);
+          item.providerBillCents = toCents($('#edBAsked').value);
+          item.paidDate = $('#edBPaidDate').value;
+          item.paidMethod = $('#edBPaidMeth').value.trim();
+          item.notes = $('#edBNotes').value.trim();
+          if (existing){ st.user.bills = st.user.bills.map(function(x){ return x.id === item.id ? item : x; }); }
+          else { st.user.bills.unshift(item); }
+          saveState(); closeLayer(); renderAll();
+          showToast('Bill saved.');
+        }
+      });
+    }
+  );
+}
+
+function openCallModal(id, presetBillId){
+  var existing = id === 'new' ? null : st.user.calls.find(function(x){ return x.id === id; });
+  var linkedBill = presetBillId ? st.user.bills.find(function(b){ return b.id === presetBillId; }) : null;
+  var item = existing ? clone(existing) : {
+    id:uid('c'), date:todayISO(), who:linkedBill ? (linkedBill.provider + ' Billing') : '',
+    rep:'', refNo:'', summary:'', nextStep:'', followUpDate:'', billId:presetBillId || ''
+  };
+  var billOpts = '<option value="">(None / General Medicare call)</option>' + st.user.bills.map(function(b){
+    return '<option value="' + esc(b.id) + '"' + (b.id === item.billId ? ' selected' : '') + '>' + esc(fmtDate(b.serviceDate) + ' · ' + b.provider) + '</option>';
+  }).join('');
+  openLayer(
+    '<div class="sheet-hd"><h2>' + (existing ? 'Edit call log entry' : 'Log a phone call') + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Date of call</span><input type="date" id="edCDate" value="' + esc(item.date) + '"></label>' +
+      '<label class="fld"><span>Reference / confirmation #</span><input type="text" id="edCRef" value="' + esc(item.refNo) + '" placeholder="Ask rep before hanging up"></label>' +
+      '<label class="fld"><span>Who you called</span><input type="text" id="edCWho" value="' + esc(item.who) + '" placeholder="Medicare, Plan, Billing Office, SHIP"></label>' +
+      '<label class="fld"><span>Representative name</span><input type="text" id="edCRep" value="' + esc(item.rep) + '" placeholder="First name & initial"></label>' +
+    '</div>' +
+    '<label class="fld"><span>Related bill (optional)</span><select id="edCBill">' + billOpts + '</select></label>' +
+    '<label class="fld"><span>What was discussed</span><textarea id="edCSum" placeholder="Key facts, hold confirmed, codes mentioned">' + esc(item.summary) + '</textarea></label>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Promised next step</span><input type="text" id="edCNext" value="' + esc(item.nextStep) + '" placeholder="e.g. Watch for corrected bill in 30 days"></label>' +
+      '<label class="fld"><span>Follow-up reminder date</span><input type="date" id="edCFollow" value="' + esc(item.followUpDate) + '"></label>' +
+    '</div>' +
+    '<div class="sheet-foot">' +
+      (existing ? '<button type="button" class="btn danger" id="edCDel" style="margin-right:auto">Delete</button>' : '') +
+      '<button type="button" class="btn" data-x="1">Cancel</button>' +
+      '<button type="button" class="btn pri" id="edCSave">Save call</button>' +
+    '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        if (e.target.id === 'edCDel' && existing){
+          var before = clone(st.user.calls);
+          st.user.calls = st.user.calls.filter(function(x){ return x.id !== existing.id; });
+          saveState(); closeLayer(); renderAll();
+          showToast('Call removed.', function(){ st.user.calls = before; saveState(); renderAll(); });
+          return;
+        }
+        if (e.target.id === 'edCSave'){
+          item.date = $('#edCDate').value || todayISO();
+          item.refNo = $('#edCRef').value.trim();
+          item.who = $('#edCWho').value.trim() || 'Phone call';
+          item.rep = $('#edCRep').value.trim();
+          item.billId = $('#edCBill').value;
+          item.summary = $('#edCSum').value.trim();
+          item.nextStep = $('#edCNext').value.trim();
+          item.followUpDate = $('#edCFollow').value;
+          if (existing){ st.user.calls = st.user.calls.map(function(x){ return x.id === item.id ? item : x; }); }
+          else { st.user.calls.unshift(item); }
+          saveState(); closeLayer(); renderAll();
+          showToast('Call logged.');
+        }
+      });
+    }
+  );
+}
+
+function openAppealModal(id, presetBillId){
+  var existing = id === 'new' ? null : st.user.appeals.find(function(x){ return x.id === id; });
+  var linkedBill = presetBillId ? st.user.bills.find(function(b){ return b.id === presetBillId; }) : null;
+  var item = existing ? clone(existing) : {
+    id:uid('a'), billId:presetBillId || '',
+    title:linkedBill ? (linkedBill.provider + ' — ' + linkedBill.service) : '',
+    level:APPEAL_LEVELS[1], noticeDate:todayISO(), deadline:'', sentDate:'', trackingNo:'',
+    status:'gathering', checks:[false,false,false,false], notes:''
+  };
+  var chLabels = [
+    'Copy of Medicare Summary Notice (MSN) or Plan EOB with item circled',
+    'Itemized provider bill or pharmacy receipt',
+    'Doctor\'s supporting note or medical-necessity letter',
+    'Signed appeal form (CMS-20027 / plan form) & copy kept for my folder'
+  ];
+  openLayer(
+    '<div class="sheet-hd"><h2>' + (existing ? 'Edit appeal' : 'Add an appeal or billing dispute') + '</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<label class="fld"><span>What is being appealed</span><input type="text" id="edATitle" value="' + esc(item.title) + '" placeholder="Provider & service or medication"></label>' +
+    '<div class="two">' +
+      '<label class="fld"><span>Appeal stage</span><select id="edALevel">' + APPEAL_LEVELS.map(function(l){ return '<option' + (l === item.level ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fld"><span>Current status</span><select id="edAStatus">' + APPEAL_STATUSES.map(function(s){ return '<option value="' + s[0] + '"' + (s[0] === item.status ? ' selected' : '') + '>' + esc(s[1]) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="fld"><span>Date on your notice</span><input type="date" id="edANotice" value="' + esc(item.noticeDate) + '"></label>' +
+      '<label class="fld"><span>Deadline (type straight from your notice)</span><input type="date" id="edADeadline" value="' + esc(item.deadline) + '"><small>Always copy the deadline printed on your MSN or plan letter.</small></label>' +
+      '<label class="fld"><span>Date sent (optional)</span><input type="date" id="edASent" value="' + esc(item.sentDate) + '"></label>' +
+      '<label class="fld"><span>Certified mail / portal tracking #</span><input type="text" id="edATrack" value="' + esc(item.trackingNo) + '" placeholder="USPS Certified or confirmation #"></label>' +
+    '</div>' +
+    '<div style="margin:6px 0 12px"><p class="kick" style="margin-bottom:4px">Supporting papers checklist</p>' +
+      chLabels.map(function(lbl, i){
+        return '<label class="chk"><input type="checkbox" id="edAChk' + i + '"' + ((item.checks && item.checks[i]) ? ' checked' : '') + '><span>' + esc(lbl) + '</span></label>';
+      }).join('') +
+    '</div>' +
+    '<label class="fld"><span>Notes</span><textarea id="edANotes">' + esc(item.notes) + '</textarea></label>' +
+    '<div class="sheet-foot">' +
+      (existing ? '<button type="button" class="btn danger" id="edADel" style="margin-right:auto">Delete</button>' : '') +
+      '<button type="button" class="btn" data-x="1">Cancel</button>' +
+      '<button type="button" class="btn pri" id="edASave">Save appeal</button>' +
+    '</div>',
+    function(ov){
+      ov.addEventListener('click', function(e){
+        if (e.target.closest('[data-x]')){ closeLayer(); return; }
+        if (e.target.id === 'edADel' && existing){
+          var before = clone(st.user.appeals);
+          st.user.appeals = st.user.appeals.filter(function(x){ return x.id !== existing.id; });
+          saveState(); closeLayer(); renderAll();
+          showToast('Appeal removed.', function(){ st.user.appeals = before; saveState(); renderAll(); });
+          return;
+        }
+        if (e.target.id === 'edASave'){
+          item.title = $('#edATitle').value.trim() || 'Untitled appeal';
+          item.level = $('#edALevel').value;
+          item.status = $('#edAStatus').value;
+          item.noticeDate = $('#edANotice').value;
+          item.deadline = $('#edADeadline').value;
+          item.sentDate = $('#edASent').value;
+          item.trackingNo = $('#edATrack').value.trim();
+          item.checks = [0,1,2,3].map(function(i){ return !!$('#edAChk' + i).checked; });
+          item.notes = $('#edANotes').value.trim();
+          if (existing){ st.user.appeals = st.user.appeals.map(function(x){ return x.id === item.id ? item : x; }); }
+          else { st.user.appeals.unshift(item); }
+          saveState(); closeLayer(); renderAll();
+          showToast('Appeal saved.');
+        }
+      });
+    }
+  );
+}
+
+/* ======================= CSV IMPORTER (Claims / EOB + Prescriptions + Generic Mapper + Undo) ======================= */
+function parseCSV(text){
+  var src = String(text || '').replace(/^\uFEFF/, '');
+  var rows = [], row = [], cur = '', inQ = false;
+  for (var i = 0; i < src.length; i++){
+    var ch = src.charAt(i);
+    if (inQ){
+      if (ch === '"' && src.charAt(i + 1) === '"'){ cur += '"'; i++; }
+      else if (ch === '"'){ inQ = false; }
+      else { cur += ch; }
+    } else {
+      if (ch === '"'){ inQ = true; }
+      else if (ch === ','){ row.push(cur); cur = ''; }
+      else if (ch === '\r'){ if (src.charAt(i + 1) === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else { cur += ch; }
+    }
+  }
+  if (cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(c){ return String(c || '').trim().length > 0; }); });
+}
+
+function normDateISO(s){
+  var t = String(s || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  var m = t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (m){
+    var yr = m[3].length === 2 ? ('20' + m[3]) : m[3];
+    return yr + '-' + String(+m[1]).padStart(2, '0') + '-' + String(+m[2]).padStart(2, '0');
+  }
+  return todayISO();
+}
+
+function findCol(headers, patterns){
+  for (var p = 0; p < patterns.length; p++){
+    for (var i = 0; i < headers.length; i++){
+      if (patterns[p].test(String(headers[i] || '').trim())) return String(i);
+    }
+  }
+  return '-1';
+}
+
+function detectCsvKind(headers){
+  var joined = headers.join(' ').toLowerCase();
+  var rxScore = 0, clScore = 0;
+  if (/medication|drug|dosage|dose|strength|prescriber|refill|copay|pharmacy/.test(joined)) rxScore += 3;
+  if (/claim|msn|eob|billed|medicare paid|amount charged|you may be billed|provider|service date/.test(joined)) clScore += 3;
+  return rxScore > clScore ? 'rx' : 'claims';
+}
+
+function autoMapClaims(headers){
+  return {
+    serviceDate: findCol(headers, [/^service date$/i, /claim.*from.*date/i, /date of service/i, /date/i]),
+    provider: findCol(headers, [/^provider$/i, /billing provider/i, /facility/i, /doctor/i, /clinic/i, /supplier/i]),
+    service: findCol(headers, [/service description/i, /description/i, /procedure/i, /^service$/i, /type of service/i]),
+    claimNo: findCol(headers, [/claim.*number/i, /claim.*#|msn/i, /icn/i, /eob/i, /reference/i]),
+    billed: findCol(headers, [/amount charged/i, /billed amount/i, /total billed/i, /charged/i, /billed/i]),
+    planPaid: findCol(headers, [/medicare.*paid/i, /plan.*paid/i, /insurance.*paid/i, /paid by/i]),
+    msnMax: findCol(headers, [/you may be billed/i, /max.*owe/i, /patient responsibility/i, /msn.*max/i, /eob.*max/i, /your share/i]),
+    providerBill: findCol(headers, [/provider bill/i, /invoice/i, /amount due/i, /bill asked/i]),
+    status: findCol(headers, [/^status$/i, /claim status/i, /state/i]),
+    notes: findCol(headers, [/^notes?$/i, /memo/i, /reason/i, /comments?/i])
+  };
+}
+
+function autoMapRx(headers){
+  return {
+    name: findCol(headers, [/medication/i, /drug name/i, /^drug$/i, /medicine/i, /^name$/i, /rx/i]),
+    dose: findCol(headers, [/dose/i, /strength/i, /dosage/i]),
+    schedule: findCol(headers, [/schedule/i, /frequency/i, /directions/i, /how taken/i]),
+    prescriber: findCol(headers, [/prescriber/i, /doctor/i, /provider/i]),
+    pharmacy: findCol(headers, [/pharmacy/i, /dispens/i]),
+    copay: findCol(headers, [/copay/i, /cost/i, /price/i, /monthly/i, /amount/i]),
+    notes: findCol(headers, [/notes?/i, /tier/i, /refill/i, /comments?/i])
+  };
+}
+
+function mapStatusVal(raw, msnMaxCents, providerBillCents){
+  var s = String(raw || '').toLowerCase();
+  if (/disput|appeal|denied|overcharg|hold/.test(s)) return 'disputed';
+  if (/paid|closed|settled/.test(s)) return 'paid';
+  if (/wait|pending/.test(s)) return 'waiting';
+  if (/match|ready|approved/.test(s)) return 'matched';
+  if (providerBillCents > 0 && msnMaxCents > 0 && providerBillCents > msnMaxCents) return 'disputed';
+  if (msnMaxCents > 0 && providerBillCents === msnMaxCents) return 'matched';
+  return 'matched';
+}
+
+var impState = null;
+
+function buildImpPreview(){
+  var rows = impState.rows.slice(1);
+  var m = impState.map;
+  var get = function(r, colKey){
+    var ix = +(m[colKey] == null ? -1 : m[colKey]);
+    return (ix >= 0 && r[ix] != null) ? String(r[ix]).trim() : '';
+  };
+  if (impState.kind === 'claims'){
+    impState.items = rows.map(function(r, idx){
+      var prov = get(r, 'provider');
+      var svc = get(r, 'service') || 'Imported claim';
+      var dt = normDateISO(get(r, 'serviceDate'));
+      var cl = get(r, 'claimNo');
+      var billed = toCents(get(r, 'billed'));
+      var paid = toCents(get(r, 'planPaid'));
+      var msn = toCents(get(r, 'msnMax'));
+      var pbillRaw = get(r, 'providerBill');
+      var pbill = pbillRaw !== '' ? toCents(pbillRaw) : msn;
+      var status = mapStatusVal(get(r, 'status'), msn, pbill);
+      var notes = get(r, 'notes');
+      var rec = {id:uid('ib'), serviceDate:dt, provider:prov || 'Imported provider', service:svc, claimNo:cl, billedCents:billed, planPaidCents:paid, msnMaxCents:msn, providerBillCents:pbill, status:status, paidDate:'', paidMethod:'', notes:notes};
+      var dup = st.user.bills.some(function(x){
+        return (cl && x.claimNo && x.claimNo.toLowerCase() === cl.toLowerCase()) ||
+          (x.serviceDate === dt && x.provider.toLowerCase() === rec.provider.toLowerCase() && x.billedCents === billed);
+      });
+      return {idx:idx, rec:rec, dup:dup, on:!dup};
+    }).filter(function(it){ return it.rec.provider !== 'Imported provider' || it.rec.billedCents > 0 || it.rec.claimNo; });
+  } else {
+    impState.items = rows.map(function(r, idx){
+      var nm = get(r, 'name');
+      if (!nm) return null;
+      var rec = {
+        id:uid('irx'), name:nm, dose:get(r, 'dose'), schedule:get(r, 'schedule'),
+        prescriber:get(r, 'prescriber'), pharmacy:get(r, 'pharmacy'),
+        monthlyCopayCents:toCents(get(r, 'copay')), notes:get(r, 'notes')
+      };
+      var dup = st.user.prescriptions.some(function(x){
+        return x.name.toLowerCase() === nm.toLowerCase() && (x.dose || '').toLowerCase() === (rec.dose || '').toLowerCase();
+      });
+      return {idx:idx, rec:rec, dup:dup, on:!dup};
+    }).filter(Boolean);
+  }
+}
+
+function openImportModal(){
+  impState = {step:1, kind:'claims', rows:null, map:null, items:[], fname:''};
+  openLayer(
+    '<div class="sheet-hd"><h2>Import CSV (Claims or Prescriptions)</h2><button type="button" class="x" data-x="1" aria-label="Close">&times;</button></div>' +
+    '<div class="notice calm"><strong>Read strictly on your device.</strong> Import a Medicare.gov / plan portal claims CSV or a prescriptions list CSV. Nothing leaves this browser, and you can Undo right after importing.</div>' +
+    '<div id="moImpBody"></div>',
+    function(ov){
+      ov.addEventListener('click', onImpClick);
+      ov.addEventListener('change', onImpChange);
+      drawImportBody();
+    }
+  );
+}
+
+function drawImportBody(){
+  var body = $('#moImpBody');
+  if (!body) return;
+  var h = '';
+  if (impState.step === 1){
+    h += '<p class="small">Choose a <b>.csv</b> file exported from your Medicare.gov account, your plan\'s claims portal, your pharmacy, or your own spreadsheet. The column mapper detects headers automatically and lets you adjust any column.</p>' +
+      '<label class="btn pri wide" for="moImpFile" style="cursor:pointer">Choose CSV file (.csv)</label>' +
+      '<input type="file" id="moImpFile" accept=".csv,.txt,text/csv,text/plain" class="sr">' +
+      '<details class="faq" style="margin-top:12px"><summary>Or paste CSV text directly</summary><div class="faq-body">' +
+        '<label class="fld"><span>Paste CSV with header row</span><textarea id="moImpPaste" rows="5" placeholder="Service Date,Provider,Service Description,Claim Number,Billed Amount,Medicare Paid,You May Be Billed"></textarea></label>' +
+        '<button type="button" class="btn sm" data-imp="paste">Read pasted CSV</button>' +
+      '</div></details>' +
+      '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="btn link" data-imp="tpl-claims">Download blank Claims CSV template</button>' +
+        '<button type="button" class="btn link" data-imp="tpl-rx">Download blank Prescriptions CSV template</button>' +
+      '</div>' +
+      '<p class="small" id="moImpErr" style="color:var(--alert-ink);font-weight:700"></p>' +
+      '<div class="sheet-foot"><button type="button" class="btn" data-x="1">Close</button></div>';
+  } else {
+    var headers = impState.rows[0];
+    var colOpts = function(sel){
+      return '<option value="-1"' + (sel === '-1' ? ' selected' : '') + '>(skip / none)</option>' +
+        headers.map(function(x, i){
+          return '<option value="' + i + '"' + (String(i) === sel ? ' selected' : '') + '>' + esc(x || ('Column ' + (i + 1))) + '</option>';
+        }).join('');
+    };
+    h += '<div class="spread" style="margin-bottom:10px">' +
+      '<div><b>File:</b> ' + esc(impState.fname || 'CSV') + ' (' + (impState.rows.length - 1) + ' data rows)</div>' +
+      '<div class="seg" role="group" aria-label="Import type">' +
+        '<button type="button" data-imp-kind="claims" aria-pressed="' + (impState.kind === 'claims') + '">Claims / Bills</button>' +
+        '<button type="button" data-imp-kind="rx" aria-pressed="' + (impState.kind === 'rx') + '">Prescriptions</button>' +
+      '</div></div>';
+
+    h += '<h3>Match your columns</h3><p class="small muted">Auto-matched from your header row — change any dropdown to remap immediately.</p><div class="two">';
+    if (impState.kind === 'claims'){
+      [['serviceDate','Date of service'],['provider','Provider / Facility'],['service','Service description'],['claimNo','Claim / MSN #'],
+       ['billed','Billed amount ($)'],['planPaid','Medicare / Plan paid ($)'],['msnMax','MSN / EOB Max You May Owe ($)'],['providerBill','Provider bill asked ($)'],
+       ['status','Status (optional)'],['notes','Notes (optional)']].forEach(function(f){
+        h += '<label class="fld"><span>' + esc(f[1]) + '</span><select data-imp-map="' + f[0] + '">' + colOpts(impState.map[f[0]]) + '</select></label>';
+      });
+    } else {
+      [['name','Medication name'],['dose','Dose / strength'],['schedule','Schedule / directions'],['prescriber','Prescriber / Doctor'],
+       ['pharmacy','Pharmacy'],['copay','Monthly copay ($)'],['notes','Notes (optional)']].forEach(function(f){
+        h += '<label class="fld"><span>' + esc(f[1]) + '</span><select data-imp-map="' + f[0] + '">' + colOpts(impState.map[f[0]]) + '</select></label>';
+      });
+    }
+    h += '</div>';
+
+    var selCount = impState.items.filter(function(it){ return it.on && !it.dup; }).length;
+    var dupCount = impState.items.filter(function(it){ return it.dup; }).length;
+    h += '<h3>Preview rows (' + impState.items.length + ' found' + (dupCount ? ' · ' + dupCount + ' already saved' : '') + ')</h3>' +
+      '<div class="row" style="margin-bottom:8px"><button type="button" class="btn sm" data-imp="all">Select all</button><button type="button" class="btn sm" data-imp="none">Clear all</button></div>' +
+      '<div class="prev-list">' +
+      impState.items.map(function(it, pos){
+        var r = it.rec;
+        var line1 = impState.kind === 'claims' ? (esc(fmtDate(r.serviceDate)) + ' · ' + esc(r.provider)) : (esc(r.name) + (r.dose ? ' · ' + esc(r.dose) : ''));
+        var line2 = impState.kind === 'claims'
+          ? (esc(r.service) + (r.claimNo ? ' · Claim ' + esc(r.claimNo) : '') + ' · Billed ' + fmtMoney(r.billedCents) + ' · Plan paid ' + fmtMoney(r.planPaidCents) + ' · Max ' + fmtMoney(r.msnMaxCents) + ' · Bill ' + fmtMoney(r.providerBillCents))
+          : (esc([r.schedule, r.prescriber, r.pharmacy, fmtMoney(r.monthlyCopayCents) + '/mo'].filter(Boolean).join(' · ')));
+        return '<div class="prow"><input type="checkbox" data-imp-pick="' + pos + '"' + (it.on ? ' checked' : '') + (it.dup ? ' disabled' : '') + ' aria-label="Select row ' + (pos + 1) + '">' +
+          '<div><b>' + line1 + '</b>' + (it.dup ? ' <span class="pill">Already saved</span>' : '') + '<div class="pm">' + line2 + '</div></div></div>';
+      }).join('') +
+      '</div>' +
+      '<div class="sheet-foot">' +
+        '<button type="button" class="btn" data-imp="back">Choose another file</button>' +
+        '<button type="button" class="btn" data-x="1">Cancel</button>' +
+        '<button type="button" class="btn pri" id="moImpCommit" data-imp="commit"' + (selCount ? '' : ' disabled') + '>Import ' + selCount + ' row' + (selCount === 1 ? '' : 's') + '</button>' +
+      '</div>';
+  }
+  body.innerHTML = h;
+}
+
+function loadImpCsv(text, fname){
+  var rows = parseCSV(text);
+  var err = $('#moImpErr');
+  if (rows.length < 2){
+    if (err) err.textContent = 'That file needs a header row and at least one data row.';
+    return;
+  }
+  impState.rows = rows;
+  impState.fname = fname || 'CSV file';
+  impState.kind = detectCsvKind(rows[0]);
+  impState.map = impState.kind === 'claims' ? autoMapClaims(rows[0]) : autoMapRx(rows[0]);
+  buildImpPreview();
+  impState.step = 2;
+  drawImportBody();
+}
+
+function onImpClick(e){
+  if (e.target.closest('[data-x]')){ closeLayer(); return; }
+  var kd = e.target.closest('[data-imp-kind]');
+  if (kd){
+    var nk = kd.getAttribute('data-imp-kind');
+    if (nk !== impState.kind){
+      impState.kind = nk;
+      impState.map = nk === 'claims' ? autoMapClaims(impState.rows[0]) : autoMapRx(impState.rows[0]);
+      buildImpPreview();
+      drawImportBody();
+    }
+    return;
+  }
+  var actEl = e.target.closest('[data-imp]');
+  if (!actEl) return;
+  var a = actEl.getAttribute('data-imp');
+  if (a === 'paste'){ loadImpCsv($('#moImpPaste').value, 'Pasted CSV'); }
+  else if (a === 'tpl-claims'){
+    downloadFile('Medicare-Organizer-Claims-Template.csv', 'Service Date,Provider,Service Description,Claim or MSN Number,Billed Amount,Medicare or Plan Paid,MSN/EOB Max You May Owe,Provider Bill Amount,Status,Notes\r\n', 'text/csv');
+  } else if (a === 'tpl-rx'){
+    downloadFile('Medicare-Organizer-Prescriptions-Template.csv', 'Medication Name,Dose or Strength,Schedule,Prescriber,Pharmacy,Monthly Copay,Notes\r\n', 'text/csv');
+  } else if (a === 'all'){ impState.items.forEach(function(it){ if (!it.dup) it.on = true; }); drawImportBody(); }
+  else if (a === 'none'){ impState.items.forEach(function(it){ it.on = false; }); drawImportBody(); }
+  else if (a === 'back'){ impState.step = 1; drawImportBody(); }
+  else if (a === 'commit'){ commitImpRows(); }
+}
+
+function onImpChange(e){
+  var t = e.target;
+  if (t.id === 'moImpFile' && t.files && t.files[0]){
+    var f = t.files[0], r = new FileReader();
+    r.onload = function(){ loadImpCsv(String(r.result), f.name); };
+    r.readAsText(f);
+    return;
+  }
+  if (t.hasAttribute('data-imp-map')){
+    impState.map[t.getAttribute('data-imp-map')] = t.value;
+    buildImpPreview();
+    drawImportBody();
+    return;
+  }
+  if (t.hasAttribute('data-imp-pick')){
+    impState.items[+t.getAttribute('data-imp-pick')].on = t.checked;
+    var sc = impState.items.filter(function(it){ return it.on && !it.dup; }).length;
+    var btn = $('#moImpCommit');
+    if (btn){ btn.disabled = !sc; btn.textContent = 'Import ' + sc + ' row' + (sc === 1 ? '' : 's'); }
+  }
+}
+
+function commitImpRows(){
+  var picked = impState.items.filter(function(it){ return it.on && !it.dup; }).map(function(it){ return clone(it.rec); });
+  if (!picked.length) return;
+  var prevUser = clone(st.user);
+  var prevMode = st.mode;
+  var kind = impState.kind;
+
+  /* Always lands in st.user (never mutates SAMPLE) and switches cleanly to 'mine' */
+  st.mode = 'mine';
+  if (kind === 'claims'){
+    picked.slice().reverse().forEach(function(r){ st.user.bills.unshift(r); });
+    var totBilled = picked.reduce(function(s, r){ return s + (r.billedCents || 0); }, 0);
+    var totPlan = picked.reduce(function(s, r){ return s + (r.planPaidCents || 0); }, 0);
+    lastImportSummary = {
+      target: 'bills',
+      text: 'Added ' + picked.length + ' bill' + (picked.length === 1 ? '' : 's') + ' (' + fmtMoney(totBilled) + ' billed · ' + fmtMoney(totPlan) + ' plan paid). Tap "Edit / Details" on any row to inspect landed fields.',
+      undo: function(){ st.user = prevUser; st.mode = prevMode; lastImportSummary = null; saveState(); renderAll(); showToast('Import undone.'); }
+    };
+    saveState(); closeLayer(); billFilt = {q:'', chip:'all'}; goTab('bills');
+    showToast('Imported ' + picked.length + ' claim' + (picked.length === 1 ? '' : 's') + '.', lastImportSummary.undo);
+  } else {
+    picked.forEach(function(r){ st.user.prescriptions.push(r); });
+    var totCopay = picked.reduce(function(s, r){ return s + (r.monthlyCopayCents || 0); }, 0);
+    lastImportSummary = {
+      target: 'rx',
+      text: 'Added ' + picked.length + ' prescription' + (picked.length === 1 ? '' : 's') + ' (' + fmtMoney(totCopay) + '/mo est. copays). Tap "Edit" on any prescription to inspect landed fields.',
+      undo: function(){ st.user = prevUser; st.mode = prevMode; lastImportSummary = null; saveState(); renderAll(); showToast('Import undone.'); }
+    };
+    saveState(); closeLayer(); goTab('coverage');
+    showToast('Imported ' + picked.length + ' prescription' + (picked.length === 1 ? '' : 's') + '.', lastImportSummary.undo);
+  }
+}
+
+/* ======================= Direct Field Binding (Coverage & Open Enrollment) ======================= */
+function setPathVal(path, value, isMoney){
+  var parts = path.split('.');
+  var cur = st.user;
+  for (var i = 0; i < parts.length - 1; i++){
+    var k = parts[i];
+    if (/^\d+$/.test(k)) cur = cur[+k];
+    else cur = cur[k];
+  }
+  var last = parts[parts.length - 1];
+  cur[last] = isMoney ? toCents(value) : value;
+  saveState();
+}
+
+/* ======================= Event Delegation (Strictly Scoped to #faa) ======================= */
+var root = $('#faa');
+
+root.addEventListener('click', function(e){
+  if (e.target.closest('#moLayer')) return;
+  var t = e.target.closest('button,[data-go],[data-tab]');
+  if (!t || !root.contains(t)) return;
+
+  var tab = t.getAttribute('data-tab');
+  if (tab && t.closest('#moNav')){ goTab(tab, {fromNav:true}); return; }
+
+  var go = t.getAttribute('data-go');
+  if (go){ goTab(go); return; }
+
+  var ts = t.getAttribute('data-tsize');
+  if (ts){ st.textSize = ts === 'lg' ? 'lg' : 'std'; applyTextSize(); saveState(); renderAll(); return; }
+
+  var bchip = t.getAttribute('data-bchip');
+  if (bchip){ billFilt.chip = bchip; renderBills(); return; }
+
+  var pdoc = t.getAttribute('data-pdoc');
+  if (pdoc){ printDoc = pdoc; renderPrint(); return; }
+  var pap = t.getAttribute('data-paper');
+  if (pap){ printPaper = pap === 'a4' ? 'a4' : 'letter'; renderPrint(); return; }
+  var pvw = t.getAttribute('data-pview');
+  if (pvw){ printView = pvw; renderPrint(); return; }
+
+  if (t.hasAttribute('data-edit-plan')){ var pid = t.getAttribute('data-edit-plan'); ensureOwnData(function(){ openPlanModal(pid); }); return; }
+  if (t.hasAttribute('data-edit-rx')){ var rid = t.getAttribute('data-edit-rx'); ensureOwnData(function(){ openRxModal(rid); }); return; }
+  if (t.hasAttribute('data-edit-bill')){ var bid = t.getAttribute('data-edit-bill'); ensureOwnData(function(){ openBillModal(bid); }); return; }
+  if (t.hasAttribute('data-edit-call')){ var cid = t.getAttribute('data-edit-call'); ensureOwnData(function(){ openCallModal(cid); }); return; }
+  if (t.hasAttribute('data-log-call-for')){ var lbid = t.getAttribute('data-log-call-for'); ensureOwnData(function(){ openCallModal('new', lbid); }); return; }
+  if (t.hasAttribute('data-edit-appeal')){ var aid = t.getAttribute('data-edit-appeal'); ensureOwnData(function(){ openAppealModal(aid); }); return; }
+  if (t.hasAttribute('data-start-appeal')){ var sbid = t.getAttribute('data-start-appeal'); ensureOwnData(function(){ openAppealModal('new', sbid); }); return; }
+
+  var act = t.getAttribute('data-act');
+  if (act === 'sample'){ cycleSample(); return; }
+  if (act === 'import'){ openImportModal(); return; }
+  if (act === 'undo-import' && lastImportSummary && lastImportSummary.undo){ lastImportSummary.undo(); return; }
+  if (act === 'dismiss-landed'){ lastImportSummary = null; renderAll(); return; }
+  if (act === 'print-now'){ updatePageSizeCSS(); setTimeout(function(){ window.print(); }, 50); return; }
+  if (act === 'backup'){
+    var payload = {app:'medicare-organizer', v:1, savedAt:new Date().toISOString(), data:st.user};
+    downloadFile('Medicare-Organizer-Backup-' + todayISO() + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    showToast('Backup file saved on this device.');
+    return;
+  }
+  if (act === 'restore'){ var rf = $('#moRestoreFile'); if (rf) rf.click(); return; }
+  if (act === 'export-bills-csv'){
+    var rows = [['Service Date','Provider','Service Description','Claim or MSN Number','Billed Amount','Medicare or Plan Paid','MSN/EOB Max You May Owe','Provider Bill Amount','Status','Paid Date','Payment Method','Notes']];
+    D().bills.forEach(function(b){
+      rows.push([b.serviceDate, b.provider, b.service, b.claimNo, fmtInputMoney(b.billedCents), fmtInputMoney(b.planPaidCents), fmtInputMoney(b.msnMaxCents), fmtInputMoney(b.providerBillCents), BILL_STATUS_MAP[b.status] || b.status, b.paidDate, b.paidMethod, b.notes]);
+    });
+    downloadFile('Medicare-Organizer-Bills-' + todayISO() + '.csv', rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n', 'text/csv');
+    showToast('Bills CSV saved.');
+    return;
+  }
+  if (act === 'export-rx-csv'){
+    var rxs = [['Medication Name','Dose or Strength','Schedule','Prescriber','Pharmacy','Monthly Copay','Notes']];
+    D().prescriptions.forEach(function(r){
+      rxs.push([r.name, r.dose, r.schedule, r.prescriber, r.pharmacy, fmtInputMoney(r.monthlyCopayCents), r.notes]);
+    });
+    downloadFile('Medicare-Organizer-Prescriptions-' + todayISO() + '.csv', rxs.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n', 'text/csv');
+    showToast('Prescriptions CSV saved.');
+    return;
+  }
+  if (act === 'erase'){
+    askDialog(
+      'Erase your records from this device?',
+      '<p>This removes your own saved Medicare Organizer records from this browser. The fictional sample year is unaffected. Save a JSON backup first if you may want your records back.</p>',
+      [
+        ['Keep my records', null, ''],
+        ['Erase my records', function(){ st.user = emptyData(); st.mode = 'mine'; lastImportSummary = null; saveState(); renderAll(); showToast('Your records were erased from this device.'); }, 'danger']
+      ]
+    );
+  }
+});
+
+/* Sample read-only focus guard on Coverage/OE inputs */
+root.addEventListener('focusin', function(e){
+  var t = e.target;
+  if (!isSample() || t.closest('#moLayer')) return;
+  if ((t.matches('input,textarea') && t.hasAttribute('readonly')) || (t.matches('select') && t.getAttribute('data-ro'))){
+    var p = t.getAttribute('data-p');
+    t.blur();
+    ensureOwnData(function(){
+      if (p){ var nxt = $('[data-p="' + p + '"]'); if (nxt) nxt.focus(); }
+    });
+  }
+});
+
+root.addEventListener('input', function(e){
+  var t = e.target;
+  if (t.closest('#moLayer')) return;
+  if (t.id === 'moBillSearch'){ billFilt.q = t.value; var p1 = t.selectionStart; renderBills(); var el1 = $('#moBillSearch'); if (el1){ el1.focus(); try{ el1.setSelectionRange(p1, p1); }catch(x){} } return; }
+  if (t.id === 'moCallSearch'){ callFilt.q = t.value; var p2 = t.selectionStart; renderCalls(); var el2 = $('#moCallSearch'); if (el2){ el2.focus(); try{ el2.setSelectionRange(p2, p2); }catch(x){} } return; }
+  if (t.id === 'moHelpSearch'){ helpQ = t.value; var p3 = t.selectionStart; renderHelp(); var el3 = $('#moHelpSearch'); if (el3){ el3.focus(); try{ el3.setSelectionRange(p3, p3); }catch(x){} } return; }
+  if (isSample()) return;
+  var path = t.getAttribute('data-p');
+  if (!path) return;
+  var isMoney = t.getAttribute('data-money') === '1';
+  if (t.maxLength === 4){
+    var c4 = cleanLast4(t.value);
+    if (c4 !== t.value) t.value = c4;
+  }
+  setPathVal(path, t.value, isMoney);
+  var sw = $('[data-sw="' + path + '"]');
+  if (sw) sw.hidden = !hasSecretPattern(t.value);
+  if (path.indexOf('oePlans.') === 0){
+    var ix = +path.split('.')[1];
+    var totBox = $('[data-oe-total="' + ix + '"] b');
+    if (totBox) totBox.textContent = fmtMoney(oePlanAnnualCents(st.user.oePlans[ix]));
+  }
+});
+
+root.addEventListener('change', function(e){
+  var t = e.target;
+  if (t.id === 'moRestoreFile' && t.files && t.files[0]){
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var j = JSON.parse(String(r.result));
+        if (!j || j.app !== 'medicare-organizer' || !j.data) throw new Error('bad');
+        var dt = fmtDate(String(j.savedAt || '').slice(0, 10)) || 'an earlier date';
+        var bCnt = Array.isArray(j.data.bills) ? j.data.bills.length : 0;
+        var pCnt = Array.isArray(j.data.plans) ? j.data.plans.length : 0;
+        askDialog(
+          'Restore this backup?',
+          '<p>Backup from <b>' + esc(dt) + '</b> (' + pCnt + ' plan' + (pCnt === 1 ? '' : 's') + ', ' + bCnt + ' bill' + (bCnt === 1 ? '' : 's') + '). Restoring replaces your current saved records on this device.</p>',
+          [
+            ['Restore backup', function(){ st.user = normalize(j.data); st.mode = 'mine'; lastImportSummary = null; saveState(); renderAll(); showToast('Backup restored.'); }, 'pri'],
+            ['Cancel', null, '']
+          ]
+        );
+      } catch(err){
+        showToast('That file is not a Medicare Organizer backup.');
+      }
+    };
+    r.readAsText(t.files[0]);
+    t.value = '';
+    return;
+  }
+  if (isSample() || t.closest('#moLayer')) return;
+  var path = t.getAttribute('data-p');
+  if (path && t.tagName === 'SELECT'){
+    setPathVal(path, t.value, false);
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && $('#moOv')) closeLayer();
+});
+$('#moNav').addEventListener('scroll', updateNavCue, {passive:true});
+var prevW = innerWidth;
+window.addEventListener('resize', function(){
+  if (Math.abs(innerWidth - prevW) > 2){
+    prevW = innerWidth;
+    if (curTab === 'print' && printView === 'auto') renderPrint();
+  }
+  updateNavCue();
+});
+window.addEventListener('storage', function(e){
+  if (e.key === LS){ st = loadState(); applyTextSize(); renderAll(); }
+});
+
+/* ======================= Boot ======================= */
+(function boot(){
+  var hash = (location.hash || '').replace(/^#/, '');
+  goTab(TABS.indexOf(hash) >= 0 ? hash : 'home', {keepScroll:true});
+  if ('serviceWorker' in navigator && location.protocol === 'https:'){
+    try { navigator.serviceWorker.register('sw.js'); } catch(e){}
+  }
+})();
+
+/* Read-only diagnostic hook for automated testing */
+window.__medicareOrg = {
+  state: function(){ return st; },
+  data: function(){ return D(); },
+  metrics: function(){ return calcBillMetrics(D()); },
+  oeAnnual: function(i){ return oePlanAnnualCents(D().oePlans[i]); },
+  parseCSV: parseCSV,
+  toCents: toCents,
+  fmtMoney: fmtMoney
+};
+})();
+</script>
+<style id="fa189-header-tab-flush-css">
+/* ==========================================================================
+   app189 Scoped Header Tab Flush Fix (DPL-70) — Medicare Organizer
+   (1) Active first tab bottom indicator bar reaches x=0 (left edge of frame)
+   (2) Active first tab teal tint background (--ac-tint) reaches x=0
+   (3) Active tab background touches the header rule with 0px top seam
+   Preserves label inset, >=44px tap height, scroll/cue, and header geometry.
+   ========================================================================== */
+header.faa-hd {
+  background:
+    linear-gradient(var(--ac),var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--ac),var(--ac)) 0 calc(100% - 3px)/100% 1px no-repeat,
+    linear-gradient(var(--ac-bd),var(--ac-bd)) 0 100%/100% 1px no-repeat,
+    var(--ar-sheet) !important;
+}
+.faa-navwrap > nav.faa-nav#moNav,
+nav.faa-nav#moNav {
+  align-items: stretch !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 0 !important;
+}
+nav.faa-nav#moNav > button:not([hidden]) {
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 44px !important;
+  max-height: none !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  margin-left: 0 !important;
+  box-sizing: border-box !important;
+}
+@media (max-width: 899px) {
+  nav.faa-nav#moNav > button:not([hidden]):first-of-type {
+    padding-left: 21px !important;
+    padding-right: 13px !important;
+  }
+  .faa-navwrap > .fa47-swipe-cue,
+  .faa-navwrap > .fa47-swipe-cue-l {
+    height: 100% !important;
+    min-height: 44px !important;
+  }
+}
+@media (min-width: 900px) {
+  nav.faa-nav#moNav > button:not([hidden]):first-of-type {
+    padding-left: 40px !important;
+    padding-right: 16px !important;
+  }
+}
+</style>
+</body>
+</html>
