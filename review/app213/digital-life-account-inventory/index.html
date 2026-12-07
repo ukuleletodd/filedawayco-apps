@@ -1587,20 +1587,126 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/i.test(tok) && !/[!@#$%^&*+=~?]/.test(tok)) return true;
     return false;
   }
+  var KNOWN_SAFE_MIXED_TOK_RE = /^(?:1password|office365|microsoft365|windows\d+|iphone\d+\w*|ipad\d*\w*|macbook\d*\w*|pixel\d+\w*|galaxy\w*\d+|macos\d+|wifi\d+|401k|403b|529|1099-[a-z]{1,4}|w-?[249]|k-?1)$/i;
+  var COMPOUND_CONNECTOR_WORDS = {
+    "by":1,"to":1,"of":1,"in":1,"on":1,"at":1,"for":1,"or":1,"and":1,"the":1,
+    "a":1,"an":1,"as":1,"per":1,"up":1,"out":1,"off":1,"non":1,"pre":1,"re":1,
+    "co":1,"sub":1,"mid":1,"self":1,"all":1,"no":1,"not":1,"from":1,"with":1,"into":1
+  };
+  var COMMON_PW_BASE_RE = /^(?:passw?o?r?d|p@ssw0?rd|qwerty|letmein|hunter|secret|admin|welcome|dragon|monkey|iloveyou|trustno|master|shadow|sunshine|princess|football|baseball)\d+[a-z0-9!@#$%^&*_-]*$/i;
+  var NON_SEED_GLUE_WORDS = {
+    "the":1,"a":1,"an":1,"is":1,"are":1,"was":1,"were":1,"be":1,"been":1,"being":1,
+    "in":1,"on":1,"at":1,"to":1,"of":1,"for":1,"with":1,"from":1,"by":1,"as":1,
+    "and":1,"or":1,"but":1,"if":1,"that":1,"this":1,"these":1,"those":1,"it":1,"its":1,
+    "my":1,"your":1,"his":1,"her":1,"our":1,"their":1,"not":1,"no":1,"do":1,"does":1,
+    "did":1,"will":1,"would":1,"should":1,"could":1,"has":1,"have":1,"had":1,"into":1,
+    "inside":1,"under":1,"during":1,"before":1,"after":1,"then":1,"than":1,"so":1,
+    "he":1,"she":1,"they":1,"we":1,"i":1,"me":1,"him":1,"us":1,"them":1,"where":1,
+    "when":1,"while":1,"which":1,"what":1,"because":1,"also":1,"only":1,"just":1,
+    "very":1,"too":1,"here":1,"there":1,"kept":1,"stored":1,"saved":1,"lives":1,
+    "password":1,"passwords":1,"account":1,"accounts":1,"family":1,"drawer":1,
+    "binder":1,"notebook":1,"safe":1,"phone":1,"email":1,"bank":1,"card":1,"ending":1,
+    "printed":1,"locked":1,"written":1,"desktop":1,"folder":1,"closet":1,"kitchen":1
+  };
+
   function isPasswordShapedToken(rawTok){
     var tok = String(rawTok || "").replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
     if (/^[A-Za-z0-9_-]{1,16}[:=]/.test(tok)) {
       tok = tok.replace(/^[A-Za-z0-9_-]{1,16}[:=]/, "");
     }
-    if (tok.length < 8) return false;
+    if (tok.length < 7) return false;
+    if (tok.indexOf("**") >= 0) return false;
     if (isValidEmailToken(tok) || isUrlOrDomainToken(tok)) return false;
     if (/^\$?[\d,]+(?:\.\d{1,2})?(?:\/[a-z]+)?$/i.test(tok)) return false;
+    if (/^\d{4}[-\u2013]\d{2}[-\u2013]\d{2}$/.test(tok) || /^\d{4}[-\u2013]\d{4}$/.test(tok)) return false;
+    if (/^1-8(?:00|88|77|66|55|44|33)-[A-Za-z0-9-]+$/i.test(tok)) return false;
+    if (/\.(?:pdf|csv|json|html?|txt|docx?|xlsx?|png|jpe?g|webp)$/i.test(tok)) return false;
+    if (KNOWN_SAFE_MIXED_TOK_RE.test(tok)) return false;
+    if (COMMON_PW_BASE_RE.test(tok)) return true;
+    if (tok.length < 8) return false;
     var hasLo = /[a-z]/.test(tok);
     var hasUp = /[A-Z]/.test(tok);
     var hasDi = /\d/.test(tok);
     var hasStrongSy = /[!@#$%^&*+=~?<>\\/|]/.test(tok);
     if (hasLo && hasUp && hasDi && hasStrongSy) return true;
     if (tok.length >= 10 && (hasLo || hasUp) && hasDi && hasStrongSy) return true;
+    if (/[-_]/.test(tok) && /^[A-Za-z0-9!@#$%^&*+=~?_-]+$/.test(tok)) {
+      var parts = tok.split(/[-_]+/).filter(Boolean);
+      if (parts.length >= 2) {
+        var anyMixedSeg = parts.some(function(p){ return /[a-zA-Z]/.test(p) && /\d/.test(p); });
+        if (tok.length >= 10 && anyMixedSeg && !/^(?:v|ver|rev|step|phase|part|item|acct|no|num)\d+$/i.test(parts[parts.length - 1])) {
+          return true;
+        }
+        if (parts.length >= 3 && tok.length >= 10 && (hasLo || hasUp) && hasDi) {
+          return true;
+        }
+        if (parts.length >= 4 && tok.length >= 18 && parts.every(function(p){ return /^[A-Za-z0-9]{3,}$/.test(p) && !COMPOUND_CONNECTOR_WORDS[p.toLowerCase()]; })) {
+          return true;
+        }
+      }
+    }
+    if (tok.length >= 8 && hasLo && hasUp && hasDi && /[a-zA-Z]\d+[a-zA-Z]|\d+[a-z][A-Z]/.test(tok)) {
+      return true;
+    }
+    return false;
+  }
+
+  function looksLikeApiKeyToken(rawTok){
+    var tok = String(rawTok || "").replace(/^["'(\[]+/, "").replace(/[,;.)\]]+$/, "");
+    if (/^[A-Za-z0-9_-]{1,16}[:=]/.test(tok)) {
+      tok = tok.replace(/^[A-Za-z0-9_-]{1,16}[:=]/, "");
+    }
+    if (tok.length < 16) return false;
+    if (tok.indexOf("**") >= 0) return false;
+    if (isValidEmailToken(tok) || isUrlOrDomainToken(tok)) return false;
+    if (/^(?:sk|pk|rk)[-_](?:live|test|proj|ant|api|org|svcacct|admin|user)[-_][A-Za-z0-9_-]{12,}$/i.test(tok)) return true;
+    if (/^(?:sk|rk)-[A-Za-z0-9_-]{20,}$/.test(tok)) return true;
+    if (/^AIza[0-9A-Za-z_-]{30,}$/.test(tok)) return true;
+    if (/^(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}$/.test(tok)) return true;
+    if (/^(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|xox[baprs]-[A-Za-z0-9-]{12,}|shp(?:at|ca|pa|ss)_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|SK[0-9a-f]{32})$/.test(tok)) return true;
+    if (/^eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}$/.test(tok)) return true;
+    if (/^(?:api|tok|token|key|secret|bearer|pat|access)[-_](?:live|test|prod|dev|key|tok|sec|v\d)[-_][A-Za-z0-9_-]{12,}$/i.test(tok)) return true;
+    if (tok.length >= 20 && /^[A-Za-z0-9_-]+$/.test(tok) && /[a-z]/.test(tok) && /[A-Z]/.test(tok) && /\d/.test(tok)) {
+      var trans = 0;
+      var prevCls = "";
+      for (var i = 0; i < tok.length; i++) {
+        var c = tok.charAt(i);
+        var cls = /\d/.test(c) ? "d" : (/[A-Z]/.test(c) ? "u" : (/[a-z]/.test(c) ? "l" : "s"));
+        if (prevCls && cls !== prevCls) trans++;
+        prevCls = cls;
+      }
+      if (trans >= 4) return true;
+    }
+    return false;
+  }
+
+  function looksLikeSeedPhrase(s){
+    var norm = String(s || "")
+      .replace(/(?:^|[\s,;])\d{1,2}[.)]\s*/g, " ")
+      .replace(/,/g, " ");
+    var rawTokens = norm.trim().split(/\s+/).filter(Boolean);
+    if (rawTokens.length < 12) return false;
+    var run = [];
+    for (var i = 0; i < rawTokens.length; i++) {
+      var t = rawTokens[i];
+      var isFirst = run.length === 0;
+      var validWord = isFirst
+        ? (/^(?:[A-Z]?[a-z]{2,7}|[A-Z]{3,8})$/.test(t) && t.length >= 3 && t.length <= 8)
+        : (/^(?:[a-z]{3,8}|[A-Z]{3,8})$/.test(t));
+      if (validWord && !NON_SEED_GLUE_WORDS[t.toLowerCase()]) {
+        run.push(t.toLowerCase());
+        if (run.length >= 12) {
+          var uniq = {};
+          var uCount = 0;
+          for (var u = 0; u < run.length; u++) {
+            if (!uniq[run[u]]) { uniq[run[u]] = 1; uCount++; }
+          }
+          if (uCount >= 8) return true;
+        }
+      } else {
+        run = [];
+      }
+    }
     return false;
   }
 
@@ -1648,7 +1754,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       add("PIN", "looks like a PIN number");
     }
 
-    /* 5. OTP / TOTP / Authenticator secret */
+    /* 5. OTP / TOTP / Authenticator secret & one-time verification codes */
     if (/otpauth:\/\//i.test(s) ||
         /(?:^|[\s,;(])(?:t?otp|2fa|mfa|authenticator|auth)\s*(?:secret|key|seed|token)\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)[A-Za-z0-9+\/_=-]{4,}/i.test(s)) {
       add("OTP / TOTP", "looks like an OTP/TOTP authenticator secret");
@@ -1659,6 +1765,20 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         if (/[2-7=]/.test(bm[1])) {
           add("OTP / TOTP", "looks like a TOTP secret key");
           break;
+        }
+      }
+    }
+    if (!seen["OTP / TOTP"] && fieldClass !== "last4-recovery" && fieldClass !== "last4-paidby") {
+      var otpClean = s
+        .replace(/[A-Za-z0-9._%*+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, " ")
+        .replace(/https?:\/\/\S+/gi, " ")
+        .replace(/\bwww\.\S+/gi, " ");
+      if (/(?:^|[\s,;(])(?:one[\s-]*time|t?otp|2fa|mfa|verification|verify|auth(?:entication)?|login|sign[\s-]*in|sms|text(?:ed)?|6[\s-]*digit|six[\s-]*digit|8[\s-]*digit|temporary|temp)\s*(?:pass)?code\s*(?:is\s*[:=#-]?\s*|[:=#-]\s*|\s+)\d{3}[\s-]?\d{3,5}(?=$|[\s,;.)\]])/i.test(otpClean) ||
+          /(?:^|[\s,;(])\d{6,8}\s+is\s+(?:your|the|my)\s+(?:one[\s-]*time|t?otp|2fa|verification|login|sign[\s-]*in|security)\s*code(?=$|[\s,;.)\]])/i.test(otpClean)) {
+        add("OTP / one-time code", "looks like a one-time verification code (OTP)");
+      } else if (!seen["full card number"] && !seen["SSN"] && !seen["PIN"] && !seen["CVV / CVC"]) {
+        if (/(?:^|[^\d$.,-])\d{6,8}(?:$|[^\d.,-])/.test(otpClean) || /^\d{3}[\s-]\d{3}$/.test(otpClean.trim())) {
+          add("OTP / one-time code", "looks like a bare one-time verification code (OTP)");
         }
       }
     }
@@ -1701,11 +1821,19 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         break;
       }
     }
-    if (/(?:^|[\s,;(])(?:seed\s*phrase|recovery\s*phrase|mnemonic)\s*(?:is\s*[:=#]?\s*|[:=#]\s*)\S+/i.test(s)) {
+    if (/(?:^|[\s,;(])(?:seed\s*phrase|recovery\s*phrase|mnemonic)\s*(?:is\s*[:=#]?\s*|[:=#]\s*)\S+/i.test(s) || looksLikeSeedPhrase(s)) {
       add("seed phrase", "looks like a wallet seed or recovery phrase");
     }
     if (/(?:^|[\s,;(])security\s*(?:question\s*)?answer\s*\d*\s*(?:is\s*[:=#]?\s*|[:=#]\s*)\S+/i.test(s)) {
       add("security answer", "looks like a security-question answer");
+    }
+    var allTokens = s.split(/\s+/);
+    var apiMatchedTok = {};
+    for (var ai = 0; ai < allTokens.length; ai++) {
+      if (looksLikeApiKeyToken(allTokens[ai])) {
+        apiMatchedTok[ai] = true;
+        add("API key / token", "looks like an API key or access token");
+      }
     }
 
     /* 8. Password / passcode / passphrase / pw / pwd */
@@ -1747,9 +1875,9 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       }
     }
     if (!seen["password"] && !seen["passcode"]) {
-      var tokens = s.split(/\s+/);
-      for (var ti = 0; ti < tokens.length; ti++) {
-        if (isPasswordShapedToken(tokens[ti])) {
+      for (var ti = 0; ti < allTokens.length; ti++) {
+        if (apiMatchedTok[ti]) continue;
+        if (isPasswordShapedToken(allTokens[ti])) {
           add("password", "contains a password-shaped token");
           break;
         }
@@ -1799,7 +1927,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     if (fieldClass === "last4-paidby") {
       return "enter only the card or bank name and last 4 digits (for example: \"Chase Visa ending 3042\") — never a full card/account number, CVV, or PIN.";
     }
-    return "keep real passwords, PINs, recovery codes, OTP/TOTP keys, CVVs, SSNs, and full card numbers out of this map.";
+    return "keep real passwords, seed phrases, API keys, PINs, recovery codes, OTP/one-time codes, CVVs, SSNs, and full card numbers out of this map.";
   }
 
   function fieldGuidanceText(fieldClass, cats){
@@ -1880,7 +2008,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       } else {
         h += '<div class="guard-box guard-confirm" role="alert">' +
           '<h3>Hold on &mdash; possible sensitive text detected</h3>' +
-          '<p class="guard-sub">Our safety check spotted text that looks like a sensitive value (password, passcode, PIN, OTP/TOTP, recovery code, CVV, SSN, or full card number):</p>' +
+          '<p class="guard-sub">Our safety check spotted text that looks like a sensitive value (password, passphrase, seed phrase, API key, PIN, OTP/one-time code, recovery code, CVV, SSN, or full card number):</p>' +
           '<ul>' +
             res.warnings.map(function(item){
               return '<li><b>' + esc(item.field.label) + ':</b> detected <b>' + esc(item.cats) + '</b></li>';
@@ -2138,8 +2266,15 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     return sign + "$" + dollars.toLocaleString("en-US") + "." + cents;
   }
   function parseDollarsToCents(str){
-    var clean = String(str || "").replace(/[$,\s]/g,"");
+    var raw = String(str || "").trim();
+    if (!raw) return 0;
+    var clean = raw.replace(/[$,\s]/g,"");
     if (!clean || isNaN(Number(clean))) return 0;
+    /* Never store a card-length number (13-19 digits) or absurd >=10-digit integer as a dollar amount */
+    var intDigits = clean.split(".")[0].replace(/\D/g, "");
+    if (intDigits.length >= 10 || detectSecretsInValue(raw, "general").some(function(h){ return h.cat === "full card number"; })) {
+      return 0;
+    }
     return Math.max(0, Math.round(Number(clean) * 100));
   }
   function subAnnualCents(sub){
@@ -2817,11 +2952,23 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       : "@page{size:letter;margin:0.42in}";
   }
 
+  function safePrintText(val, fieldClass){
+    var s = String(val == null ? "" : val).trim();
+    if (!s) return "";
+    if (detectSecretsInValue(s, fieldClass || "general").length) {
+      return "[Redacted on printout: looked like a sensitive value]";
+    }
+    return s;
+  }
+
   function buildPrintableHTML(d){
     var cov = d.cover || {};
+    var covHouseholdPrint = safePrintText(cov.household, "general");
+    var covPasswordHomePrint = safePrintText(cov.passwordHome, "location");
+    var covHelperPrint = safePrintText(cov.helper, "general");
     var pgCls = "pg" + (printCfg.paper === "a4" ? " a4" : "");
     var dateStr = todayISO();
-    var sampleNote = isSample() ? "SAMPLE FICTIONAL DATA — Arthur & Margaret Hollis" : (cov.household || "Household Digital Life Inventory");
+    var sampleNote = isSample() ? "SAMPLE FICTIONAL DATA — Arthur & Margaret Hollis" : (covHouseholdPrint || "Household Digital Life Inventory");
 
     if (printCfg.doc === "inventory") {
       var pages = "";
@@ -2832,9 +2979,9 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '</div>' +
         '<div class="pg-notice"><b>SECURITY REMINDER:</b> This printout maps <em>where</em> accounts and password records live. It intentionally contains <b>zero passwords, PINs, or full card numbers</b>. Store it with your household binder.</div>' +
         '<table><tbody>' +
-          '<tr><th style="width:28%">Household / Owner</th><td>' + (cov.household ? esc(cov.household) : '<div class="wline"></div>') + '</td></tr>' +
-          '<tr><th>Where master password book / kit lives</th><td>' + (cov.passwordHome ? esc(cov.passwordHome) : '<div class="wline"></div>') + '</td></tr>' +
-          '<tr><th>Trusted family helper</th><td>' + (cov.helper ? esc(cov.helper) : '<div class="wline"></div>') + '</td></tr>' +
+          '<tr><th style="width:28%">Household / Owner</th><td>' + (covHouseholdPrint ? esc(covHouseholdPrint) : '<div class="wline"></div>') + '</td></tr>' +
+          '<tr><th>Where master password book / kit lives</th><td>' + (covPasswordHomePrint ? esc(covPasswordHomePrint) : '<div class="wline"></div>') + '</td></tr>' +
+          '<tr><th>Trusted family helper</th><td>' + (covHelperPrint ? esc(covHelperPrint) : '<div class="wline"></div>') + '</td></tr>' +
         '</tbody></table>';
 
       var accts = d.accounts || [];
@@ -2855,11 +3002,20 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
               '<th style="width:24%">Wish &amp; Legacy Note</th>' +
             '</tr></thead><tbody>' +
             rows.map(function(a){
+              var pName = safePrintText(a.name, "general");
+              var pSite = safePrintText(a.site, "general");
+              var pOwner = safePrintText(a.owner, "general");
+              var pUser = safePrintText(a.userHint, "general");
+              var pRec = safePrintText(a.recovery, "last4-recovery");
+              var pWhere = safePrintText(a.passWhere, "location");
+              var p2fa = safePrintText(a.twofa, "general");
+              var pWish = safePrintText(a.wish, "general");
+              var pLeg = safePrintText(a.legacyContact, "general");
               return '<tr>' +
-                '<td data-lbl="Account"><b>' + esc(a.name) + '</b>' + (a.site ? '<br>' + esc(a.site) : '') + (a.owner ? '<br><em>' + esc(a.owner) + '</em>' : '') + '</td>' +
-                '<td data-lbl="Username &amp; recovery">' + esc(a.userHint || "—") + (a.recovery ? '<br>' + esc(a.recovery) : '') + '</td>' +
-                '<td data-lbl="Where password lives">' + esc(a.passWhere || "Not filled yet") + (a.twofa ? '<br>2-step: ' + esc(a.twofa) : '') + '</td>' +
-                '<td data-lbl="Wish">' + esc(a.wish || "Undecided") + (a.legacyContact ? '<br>' + esc(a.legacyContact) : '') + '</td>' +
+                '<td data-lbl="Account"><b>' + esc(pName) + '</b>' + (pSite ? '<br>' + esc(pSite) : '') + (pOwner ? '<br><em>' + esc(pOwner) + '</em>' : '') + '</td>' +
+                '<td data-lbl="Username &amp; recovery">' + esc(pUser || "—") + (pRec ? '<br>' + esc(pRec) : '') + '</td>' +
+                '<td data-lbl="Where password lives">' + esc(pWhere || "Not filled yet") + (p2fa ? '<br>2-step: ' + esc(p2fa) : '') + '</td>' +
+                '<td data-lbl="Wish">' + esc(pWish || "Undecided") + (pLeg ? '<br>' + esc(pLeg) : '') + '</td>' +
               '</tr>';
             }).join("") +
             '</tbody></table>';
@@ -2895,11 +3051,15 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '<table class="resp-tbl"><thead><tr><th style="width:6%">Done</th><th style="width:28%">Account &amp; Owner</th><th style="width:24%">After-Death Wish</th><th style="width:22%">Legacy Contact / Note</th><th style="width:20%">Date &amp; Ref #</th></tr></thead><tbody>' +
           (acctsC.length
             ? acctsC.map(function(a){
+                var cName = safePrintText(a.name, "general");
+                var cOwner = safePrintText(a.owner, "general");
+                var cWish = safePrintText(a.wish, "general");
+                var cNote = safePrintText(a.legacyContact || a.notes, "general");
                 return '<tr>' +
                   '<td data-lbl="Done">' + (a.status === "done" ? '&#9745;' : '&#9744;') + '</td>' +
-                  '<td data-lbl="Account"><b>' + esc(a.name) + '</b>' + (a.owner ? ' (' + esc(a.owner) + ')' : '') + '</td>' +
-                  '<td data-lbl="Wish">' + esc(a.wish || "Undecided") + '</td>' +
-                  '<td data-lbl="Legacy note">' + esc(a.legacyContact || a.notes || "—") + '</td>' +
+                  '<td data-lbl="Account"><b>' + esc(cName) + '</b>' + (cOwner ? ' (' + esc(cOwner) + ')' : '') + '</td>' +
+                  '<td data-lbl="Wish">' + esc(cWish || "Undecided") + '</td>' +
+                  '<td data-lbl="Legacy note">' + esc(cNote || "—") + '</td>' +
                   '<td data-lbl="Date &amp; Ref"><div class="wline"></div></td>' +
                 '</tr>';
               }).join("")
@@ -2930,12 +3090,16 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '<table class="resp-tbl"><thead><tr><th style="width:6%">Done</th><th style="width:24%">Service</th><th style="width:16%">Cost</th><th style="width:18%">Paid By &amp; Renewal</th><th style="width:22%">Action &amp; How to Cancel</th><th style="width:14%">Ref #</th></tr></thead><tbody>' +
           (subs.length
             ? subs.map(function(s){
+                var sName = safePrintText(s.name, "general");
+                var sPay = safePrintText(s.payMethod, "last4-paidby");
+                var sRen = safePrintText(s.renewal, "general");
+                var sHow = safePrintText(s.howToCancel, "general");
                 return '<tr>' +
                   '<td data-lbl="Done">' + (s.status === "cancelled" ? '&#9745;' : '&#9744;') + '</td>' +
-                  '<td data-lbl="Service"><b>' + esc(s.name) + '</b></td>' +
+                  '<td data-lbl="Service"><b>' + esc(sName) + '</b></td>' +
                   '<td data-lbl="Cost">' + fmtCents(s.amountCents) + ' / ' + esc(subCycleLabel(s.cycle).toLowerCase()) + '<br><span style="color:#555">' + fmtCents(subAnnualCents(s)) + '/yr</span></td>' +
-                  '<td data-lbl="Paid by">' + esc(s.payMethod || "—") + (s.renewal ? '<br>' + esc(s.renewal) : '') + '</td>' +
-                  '<td data-lbl="Action"><b>' + esc(s.action) + '</b>' + (s.howToCancel ? '<br>' + esc(s.howToCancel) : '') + '</td>' +
+                  '<td data-lbl="Paid by">' + esc(sPay || "—") + (sRen ? '<br>' + esc(sRen) : '') + '</td>' +
+                  '<td data-lbl="Action"><b>' + esc(s.action) + '</b>' + (sHow ? '<br>' + esc(sHow) : '') + '</td>' +
                   '<td data-lbl="Ref #"><div class="wline"></div></td>' +
                 '</tr>';
               }).join("")
@@ -3323,7 +3487,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         '</select></label>' +
       '</div>' +
       '<div class="two">' +
-        '<label class="fld"><span>Amount ($)</span><input type="text" inputmode="decimal" id="mSubAmt" value="' + esc(amtDisplay) + '" placeholder="e.g., 14.99"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Amount ($)</span><input type="text" inputmode="decimal" id="mSubAmt" value="' + esc(amtDisplay) + '" placeholder="e.g., 14.99"' + (ro ? ' readonly' : '') + '><em class="secret-warn secret-caution" id="mSubAmtWarn" hidden></em></label>' +
         '<label class="fld"><span>Paid by (card or bank, last 4 only)</span><input type="text" id="mSubPay" value="' + esc(s.payMethod) + '" placeholder="e.g., Visa ending 3042"' + (ro ? ' readonly' : '') + '><em class="secret-warn" id="mSubPayWarn" hidden></em></label>' +
       '</div>' +
       '<div class="two">' +
@@ -3377,6 +3541,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       };
       var subGuard = wireFormSecretGuard([
         { sel:"#mSubName", warnSel:"#mSubNameWarn", label:"Subscription or service name", fieldClass:"general" },
+        { sel:"#mSubAmt",  warnSel:"#mSubAmtWarn",  label:"Amount ($)", fieldClass:"general" },
         { sel:"#mSubPay",  warnSel:"#mSubPayWarn",  label:"Paid by (card or bank, last 4 only)", fieldClass:"last4-paidby" },
         { sel:"#mSubRen",  warnSel:"#mSubRenWarn",  label:"Renewal date or timing", fieldClass:"general" },
         { sel:"#mSubHow",  warnSel:"#mSubHowWarn",  label:"How to cancel or update", fieldClass:"general" }
@@ -3576,7 +3741,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       });
     }
 
-    function buildMappedAccount(row){
+    function buildMappedAccount(row, metaOut){
       var g = function(k){
         var idx = impState.map[k];
         return (idx >= 0 && idx < row.length) ? String(row[idx] || "").trim() : "";
@@ -3584,10 +3749,16 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       var site = g("site");
       var name = g("name") || site.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0] || "Unnamed account";
       var userRaw = g("userHint");
+      if (userRaw && detectSecretsInValue(userRaw, "general").length) userRaw = "";
       var userHint = impState.maskUser ? maskUsernameHint(userRaw) : userRaw;
       var passWhereRaw = g("passWhere");
-      if (passWhereRaw && detectSecretsInValue(passWhereRaw, "location").length) passWhereRaw = "";
-      var passWhere = passWhereRaw || impState.defaultWhere;
+      var passWhereOmitted = false;
+      if (passWhereRaw && detectSecretsInValue(passWhereRaw, "location").length) {
+        passWhereRaw = "";
+        passWhereOmitted = true;
+      }
+      var safeDefWhere = (impState.defaultWhere && !detectSecretsInValue(impState.defaultWhere, "location").length) ? impState.defaultWhere : "";
+      var passWhere = passWhereRaw || safeDefWhere;
       var recVal = g("recovery");
       if (recVal && detectSecretsInValue(recVal, "last4-recovery").length) recVal = "";
       var cat = mapCategoryValue(g("cat"), name + " " + site);
@@ -3596,6 +3767,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
       var notes = g("notes");
       /* Extra defense-in-depth: scrub accidental inline secrets in notes */
       if (looksLikeSecretText(notes)) notes = "[Note omitted: looked like a password or full number]";
+      if (metaOut) metaOut.passWhereOmitted = passWhereOmitted;
       return {
         id: uid("imp"),
         name: name,
@@ -3678,8 +3850,12 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         }
         if (!box) return;
         box.innerHTML = impState.safeRows.map(function(row, idx){
-          var a = buildMappedAccount(row);
+          var meta = {};
+          var a = buildMappedAccount(row, meta);
           var catNm = (CAT_MAP[a.cat] || { short:"Other" }).short;
+          var pwLabel = a.passWhere
+            ? esc(a.passWhere)
+            : (meta.passWhereOmitted ? '<span class="miss">omitted (looked like a secret)</span>' : 'not set');
           return '<div class="prev-row">' +
             '<input type="checkbox" data-prow="' + idx + '"' + (impState.selected[idx] ? ' checked' : '') + ' aria-label="Include ' + esc(a.name) + '">' +
             '<div>' +
@@ -3687,7 +3863,7 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
               '<div class="small muted">' +
                 (a.site ? esc(a.site) + ' &middot; ' : '') +
                 (a.userHint ? 'User: ' + esc(a.userHint) + ' &middot; ' : '') +
-                'Password location: ' + esc(a.passWhere || "not set") +
+                'Password location: ' + pwLabel +
               '</div>' +
             '</div>' +
           '</div>';
@@ -3726,13 +3902,17 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
         });
         if (!added.length) return;
         /* Always land imported rows into user's own data, separate from sample! */
+        var prevMode = st.mode;
+        var prevVisitedUser = st.visitedUser;
         st.mode = "user";
         st.visitedUser = true;
         st.user.accounts = added.concat(st.user.accounts || []);
         lastImportUndo = {
           addedIds: added.map(function(x){ return x.id; }),
           droppedCols: impState.droppedCols.slice(),
-          count: added.length
+          count: added.length,
+          prevMode: prevMode,
+          prevVisitedUser: prevVisitedUser
         };
         saveState();
         closeModal();
@@ -3762,6 +3942,8 @@ details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
     lastImportUndo.addedIds.forEach(function(id){ removeSet[id] = true; });
     var count = lastImportUndo.count;
     st.user.accounts = (st.user.accounts || []).filter(function(a){ return !removeSet[a.id]; });
+    if (lastImportUndo.prevMode) st.mode = lastImportUndo.prevMode;
+    if (typeof lastImportUndo.prevVisitedUser === "boolean") st.visitedUser = lastImportUndo.prevVisitedUser;
     lastImportUndo = null;
     saveState();
     renderCurrent();
