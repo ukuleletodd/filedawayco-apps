@@ -1,5 +1,5 @@
-/* FiledAwayCo freelance-proposal-pipeline-desk offline cache (app131). Page: network first, cache fallback. Files: cache first. Nothing leaves your device. */
-var C = 'faa131-freelance-proposal-pipeline-desk-v131a';
+/* FiledAwayCo freelance-proposal-pipeline-desk offline cache (app192). Page: network first, cache fallback. Files: cache first. Nothing leaves your device. */
+var C = 'faa192-freelance-proposal-pipeline-desk-v192a';
 var F = [
   './',
   'index.html',

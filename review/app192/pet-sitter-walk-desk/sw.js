@@ -1,5 +1,5 @@
-/* FiledAwayCo pet-sitter-walk-desk offline cache (app136, 2026-12-06). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa136-pet-sitter-walk-desk-v1';
+/* FiledAwayCo pet-sitter-walk-desk offline cache (app192, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
+var C = 'faa192-pet-sitter-walk-desk-v192a';
 var F = [
   './',
   'index.html',
@@ -20,7 +20,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(
-        keys.filter(function (k) { return k.indexOf('faa136-pet-sitter-walk-desk-') === 0 && k !== C; })
+        keys.filter(function (k) { return /^faa\d+-pet-sitter-walk-desk-/.test(k) && k !== C; })
           .map(function (k) { return caches.delete(k); })
       );
     }).then(function () { return self.clients.claim(); })
