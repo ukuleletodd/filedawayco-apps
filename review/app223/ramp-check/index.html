@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramp Check — Slope, Rise and Run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2343586E'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='34' font-weight='bold' fill='%23FAF7F0' text-anchor='middle'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --slate:#43586E; --slate-deep:#22303E; --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--slate)}
+  header.suite .mark{width:34px;height:34px;flex:0 0 auto;border-radius:7px;background:var(--slate);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .byline{font-size:12px;color:#5a5344}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;margin:0;padding:0;background:var(--card);border-bottom:2px solid var(--slate)}
+  nav.tabs button{flex:1 1 0;min-height:48px;margin:0;padding:10px 2px;border:0;border-radius:0;background:transparent;color:var(--slate-deep);font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;cursor:pointer}
+  nav.tabs button[aria-current="page"]{background:var(--slate);color:#FAF7F0;box-shadow:inset 0 -4px 0 var(--amber)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .readout{background:var(--slate-deep);color:#F3EFE2;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05}
+  .readout .unit{font-size:15px;opacity:.85}
+  .readout .ratio{font-family:Georgia,serif;font-size:26px;font-weight:bold;margin-top:6px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.accent{background:var(--slate);border-color:var(--slate)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .steps{font-size:14px}
+  .steps li{margin:6px 0}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  .kv b{text-align:right}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .fact{font-family:Georgia,serif;font-size:21px;font-weight:bold;text-align:center;padding:12px 10px;border-radius:10px;margin-top:12px;background:#EFE7D8;border:2px solid var(--slate);color:var(--slate-deep)}
+  .samplebar{border:1px dashed var(--slate);background:#EDF1F4;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .pane{display:none}
+  .pane.on{display:block}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true">R</div>
+  <div>
+    <div class="name">Ramp Check</div>
+    <div class="byline">Rule of Thumb</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Ramp Check sections">
+  <button type="button" data-tab="measure" aria-current="page">Measure</button>
+  <button type="button" data-tab="plan">Plan</button>
+  <button type="button" data-tab="saved">Saved</button>
+  <button type="button" data-tab="help">Help</button>
+</nav>
+<main>
+  <div class="samplebar" id="sampleBar">
+    <span id="sampleBarText">New here? Tap <b>See a sample check</b> to see a finished check, or tap <b>Start measuring</b> below to measure your own ramp.</span>
+    <div class="row">
+      <button id="sampleBtn" type="button" class="accent">See a sample check</button>
+      <button id="backBtn" type="button" class="secondary hidden">Back to my data</button>
+    </div>
+  </div>
+
+  <!-- MEASURE -->
+  <section class="pane on" id="pane-measure">
+    <section class="card">
+      <h2>What this check covers — and what it does not</h2>
+      <div class="notice red"><b>Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</b> This tool reports the slope it measures, as a fact. It never passes or fails a ramp. And one working rule: <b>rest the phone on a straight edge laid on the ramp — a phone alone bridges bumps and lies.</b></div>
+    </section>
+
+    <section class="card" id="measureCard">
+      <h2>Measure a slope</h2>
+      <p style="font-size:14px">Lay a straight edge (a level, a straight board) along the slope. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>uphill</b>. Keep it still and read the slope.</p>
+      <div class="readout">
+        <div class="big"><span id="liveAngle">—</span></div>
+        <div class="unit">slope angle (degrees)</div>
+        <div class="ratio" id="liveRatio">—</div>
+      </div>
+      <div class="kv"><span>Grade</span><b id="liveGrade">—</b></div>
+      <div class="kv"><span>Drop per foot</span><b id="liveDrop">—</b></div>
+      <div class="kv"><span>Calibration</span><b id="calState">not calibrated</b></div>
+      <div id="factBox" class="fact hidden">—</div>
+      <p style="font-size:13.5px" id="factNote"></p>
+      <div class="row">
+        <button id="startBtn" type="button">Start measuring</button>
+      </div>
+      <p id="sensorMsg" style="font-size:13.5px">Tap Start measuring, then lay the phone on the straight edge.</p>
+      <h3 style="margin-top:14px">Flip calibration (recommended)</h3>
+      <ol class="steps">
+        <li>Phone on the straight edge, top edge uphill. Tap <b>Capture side 1</b>.</li>
+        <li>Without moving the edge, turn the phone end-for-end on the same spot — top edge now points downhill. Tap <b>Capture side 2</b>.</li>
+        <li>The app averages the two faces, which cancels the phone's own tilt error. Readings are corrected from then on.</li>
+      </ol>
+      <div class="row">
+        <button id="cal1Btn" type="button" class="secondary" disabled>Capture side 1</button>
+        <button id="cal2Btn" type="button" class="secondary" disabled>Capture side 2</button>
+        <button id="calClearBtn" type="button" class="secondary">Clear calibration</button>
+      </div>
+      <p id="calMsg" style="font-size:13.5px"></p>
+    </section>
+
+    <section class="card hidden" id="noSensorCard">
+      <h2>No tilt sensor in this browser</h2>
+      <p style="font-size:14px" id="noSensorMsg">This browser is not sending tilt readings, so live measuring cannot work here. On iPhone, tap Start measuring and allow motion access when asked. On Android, open this page in Chrome. The Plan tab needs no sensor and works everywhere — and if you read a slope off another level or app, you can save it by typing the angle in the Save card below.</p>
+    </section>
+
+    <section class="card">
+      <h2>Save this check</h2>
+      <label for="checkName">Name (e.g. "Front step ramp, north side")</label>
+      <input id="checkName" type="text" placeholder="Name this check">
+      <label for="manAngle">Angle in degrees — only if you are typing one in (leave blank to save the live reading)</label>
+      <input id="manAngle" type="number" step="0.1" min="0" inputmode="decimal" placeholder="optional">
+      <div class="row"><button id="saveBtn" type="button">Save this check</button></div>
+      <p id="saveMsg" style="font-size:13.5px"></p>
+    </section>
+  </section>
+
+  <!-- PLAN -->
+  <section class="pane" id="pane-plan">
+    <section class="card">
+      <h2>Rise and run calculator</h2>
+      <p style="font-size:14px">Enter the rise — the height the ramp has to climb — and this works out the run a 1:12 slope needs, how many runs that takes, and where the landings go, using the 2010 ADA Standards §405 figures as the reference.</p>
+      <label for="riseUnit">Units</label>
+      <select id="riseUnit">
+        <option value="in">Inches</option>
+        <option value="mm">Millimetres</option>
+      </select>
+      <label for="riseIn" id="riseLabel">Rise — the height the ramp has to climb (inches)</label>
+      <input id="riseIn" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 24">
+      <div class="row"><button id="calcBtn" type="button">Work out the run</button></div>
+      <p id="calcMsg" style="font-size:13.5px"></p>
+      <div id="calcOut" class="hidden">
+        <div class="kv"><span>Run needed at 1:12</span><b id="runNeeded">—</b></div>
+        <div class="kv"><span>Runs needed (max 30 in rise each)</span><b id="runsNeeded">—</b></div>
+        <div class="kv"><span>Landings (60 in long, top, bottom and between runs)</span><b id="landingsOut">—</b></div>
+        <div class="kv"><span>Total footprint, straight ramp</span><b id="footprint">—</b></div>
+        <p style="font-size:14px" id="planExplain"></p>
+        <div class="notice red"><b>Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</b> The 2010 ADA Standards figures are a national reference, not a permit and not a substitute for a local inspector or a qualified builder. Wrong slope or missing landings can cause a fall. Not checked here: surface, handrails, width, edge protection, load, local amendments.</div>
+        <div class="row"><button id="savePlanBtn" type="button" class="secondary">Save this plan as a check</button></div>
+        <p id="savePlanMsg" style="font-size:13.5px"></p>
+      </div>
+      <h3 style="margin-top:14px">Check a rise/run pair you already have</h3>
+      <label for="pairRise">Rise (inches)</label>
+      <input id="pairRise" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 18">
+      <label for="pairRun">Run (feet)</label>
+      <input id="pairRun" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 15">
+      <div class="row"><button id="pairBtn" type="button">Check this pair</button></div>
+      <p id="pairOut" style="font-size:14px"></p>
+    </section>
+  </section>
+
+  <!-- SAVED -->
+  <section class="pane" id="pane-saved">
+    <section class="card">
+      <h2>Saved checks</h2>
+      <div id="savedList"><p style="font-size:14px">No checks saved yet.</p></div>
+      <div class="row">
+        <button id="exportBtn" type="button" class="secondary">Export CSV</button>
+      </div>
+      <h3 style="margin-top:14px">Import CSV</h3>
+      <p style="font-size:14px">Pick a CSV file, match its columns to the check fields, then tap Import CSV. A sample CSV shows the shape.</p>
+      <label for="csvFile">CSV file</label>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <div id="mapper" class="hidden">
+        <label for="mapName">Name column</label><select id="mapName"></select>
+        <label for="mapDate">Date column</label><select id="mapDate"></select>
+        <label for="mapAngle">Angle (degrees) column</label><select id="mapAngle"></select>
+        <label for="mapRatio">Slope ratio (the x in 1:x) column</label><select id="mapRatio"></select>
+        <label for="mapRise">Rise (inches) column</label><select id="mapRise"></select>
+        <label for="mapRun">Run (feet) column</label><select id="mapRun"></select>
+        <div class="row"><button id="importBtn" type="button">Import CSV</button></div>
+      </div>
+      <p id="importMsg" style="font-size:13.5px"></p>
+      <div class="row">
+        <button id="sampleCsvBtn" type="button" class="secondary">Download a sample CSV</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- HELP -->
+  <section class="pane" id="pane-help">
+    <section class="card">
+      <h2>Help &amp; About</h2>
+      <p style="font-size:14px">Ramp Check measures slope with the phone's tilt sensor, works out rise-and-run arithmetic, and keeps your saved checks on this device only. Nothing is uploaded.</p>
+      <p style="font-size:14px">It reports a measured fact — for example, "Slope measures 1:12.4" — beside what it did not check. It never calls a ramp compliant or up to code: a measured slope is one fact, and surface, handrails, width, edge protection, load and local amendments are separate questions. Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</p>
+      <p style="font-size:14px">The planning figures come from the 2010 ADA Standards for Accessible Design, Chapter 4, section 405 (Ramps): §405.2 running slope not steeper than 1:12; §405.6 rise for any one run 30 inches (760 mm) maximum; §405.7 landings at the top and bottom of each run; §405.7.3 landings 60 inches (1525 mm) long minimum; §405.7.4 a 60 × 60 inch landing where a ramp changes direction. Those figures are a national reference, not a permit.</p>
+      <p style="font-size:14px">A phone is a consumer sensor, not a surveyor's level: calibrate with the flip method, rest it on a straight edge, and treat the last decimal as an estimate. After flip-averaging on a straight edge, a careful reading is good to about a tenth of a degree.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </section>
+  </section>
+</main>
+<footer>
+  <p>Ramp Check stores your saved checks and calibration on this device only. Nothing is uploaded.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var KEY = "fac_ramp_check_v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var liveBeta = null, listening = false, gotEvent = false, nullCount = 0;
+  var calSide1 = null;
+  var lastPlan = null;
+  var csvRows = null;
+
+  var SAMPLE_CHECKS = [
+    {name:"Front steps — planned ramp", when:"Sample", kind:"plan", riseIn:24, runFt:24, runs:1, footprintFt:34, angle:null, ratio:null},
+    {name:"Side door ramp — as built", when:"Sample", kind:"measured", riseIn:null, runFt:null, runs:null, footprintFt:null, angle:5.1, ratio:11.2}
+  ];
+
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {offset:0, checks:[], sample:false};
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.checks)) return {offset:0, checks:[], sample:false};
+      if (typeof p.offset !== "number") p.offset = 0;
+      if (typeof p.sample !== "boolean") p.sample = false;
+      return p;
+    } catch (e) { return {offset:0, checks:[], sample:false}; }
+  }
+  function saveStore(s){
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function fmt(n, d){ return n.toFixed(d == null ? 1 : d); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll("nav.tabs button");
+  function showTab(name){
+    for (var i = 0; i < tabBtns.length; i++){
+      var on = tabBtns[i].getAttribute("data-tab") === name;
+      if (on) tabBtns[i].setAttribute("aria-current","page");
+      else tabBtns[i].removeAttribute("aria-current");
+    }
+    var panes = document.querySelectorAll(".pane");
+    for (var j = 0; j < panes.length; j++){
+      panes[j].classList.toggle("on", panes[j].id === "pane-" + name);
+    }
+  }
+  for (var t = 0; t < tabBtns.length; t++){
+    tabBtns[t].addEventListener("click", function(){ showTab(this.getAttribute("data-tab")); });
+  }
+
+  /* ---------- sample mode ---------- */
+  function refreshSampleBar(){
+    var s = loadStore();
+    if (s.sample){
+      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — two finished checks that ship with the app. Your own checks are untouched.";
+      $("sampleBtn").classList.add("hidden");
+      $("backBtn").classList.remove("hidden");
+    } else {
+      $("sampleBarText").innerHTML = "New here? Tap <b>See a sample check</b> to see a finished check, or tap <b>Start measuring</b> below to measure your own ramp.";
+      $("sampleBtn").classList.remove("hidden");
+      $("backBtn").classList.add("hidden");
+    }
+  }
+  $("sampleBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = true; saveStore(s);
+    refreshSampleBar(); renderSaved(); showTab("saved");
+  });
+  $("backBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = false; saveStore(s);
+    refreshSampleBar(); renderSaved();
+  });
+
+  /* ---------- measuring ---------- */
+  function slopeFacts(angleDeg){
+    var a = Math.abs(angleDeg);
+    if (a < 0.05) return {angle:a, ratio:null, grade:0, drop:0};
+    var t = Math.tan(a * Math.PI / 180);
+    return {angle:a, ratio:1 / t, grade:t * 100, drop:12 * t};
+  }
+  function compareText(r){
+    if (r === null) return "Slope measures level (0.0°).";
+    var base = "Slope measures 1:" + fmt(r) + ".";
+    if (Math.abs(r - 12) <= 0.25) return base + " That is about equal to 1:12.";
+    return base + (r > 12 ? " That is shallower than 1:12." : " That is steeper than 1:12.");
+  }
+  function currentAngle(){
+    if (liveBeta === null) return null;
+    return liveBeta - loadStore().offset;
+  }
+  function refreshCalState(){
+    var s = loadStore();
+    $("calState").textContent = s.offset ? ("flip-calibrated (offset " + fmt(s.offset) + "°)") : "not calibrated";
+  }
+  function onOrient(e){
+    if (e.beta === null || e.beta === undefined){
+      nullCount++;
+      if (nullCount > 40 && !gotEvent) showNoSensor("This browser is receiving tilt events but they carry no angle — the sensor is not really available here.");
+      return;
+    }
+    gotEvent = true;
+    liveBeta = e.beta;
+    var ang = currentAngle();
+    var f = slopeFacts(ang);
+    $("liveAngle").textContent = fmt(f.angle) + "°";
+    $("liveRatio").textContent = f.ratio === null ? "level — no slope" : ("1 : " + fmt(f.ratio));
+    $("liveGrade").textContent = fmt(f.grade, 2) + " %";
+    $("liveDrop").textContent = fmt(f.drop, 2) + " in per ft";
+    var fb = $("factBox");
+    fb.textContent = compareText(f.ratio);
+    fb.classList.remove("hidden");
+    $("factNote").textContent = "That is the measured fact. Not checked: surface, handrails, width, edge protection, load, local amendments.";
+  }
+  function showNoSensor(msg){
+    if (msg) $("noSensorMsg").textContent = msg;
+    $("noSensorCard").classList.remove("hidden");
+    $("sensorMsg").textContent = "No live reading — the Plan tab still works, and you can save a slope by typing its angle in the Save card.";
+  }
+  function startListening(){
+    if (listening) return;
+    listening = true;
+    window.addEventListener("deviceorientation", onOrient, true);
+    $("cal1Btn").disabled = false;
+    $("sensorMsg").textContent = "Measuring live. Lay the phone on the straight edge, top edge uphill.";
+    setTimeout(function(){ if (!gotEvent) showNoSensor(); }, 3000);
+  }
+  $("startBtn").addEventListener("click", function(){
+    if (typeof DeviceOrientationEvent === "undefined"){
+      showNoSensor("This browser does not offer tilt readings to web pages at all, so live measuring cannot work here. The Plan tab still works.");
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if (res === "granted"){ startListening(); }
+        else { showNoSensor("Motion access was not allowed, so live measuring cannot work here. You can allow it in the browser's site settings; the Plan tab still works."); }
+      }).catch(function(){
+        showNoSensor("Motion access could not be requested. The Plan tab still works.");
+      });
+    } else {
+      startListening();
+    }
+  });
+  $("cal1Btn").addEventListener("click", function(){
+    if (liveBeta === null){ $("calMsg").textContent = "No reading yet — hold the phone still on the edge for a moment."; return; }
+    calSide1 = liveBeta;
+    $("cal2Btn").disabled = false;
+    $("calMsg").textContent = "Side 1 captured (" + fmt(calSide1) + "°). Turn the phone end-for-end on the same spot — top edge downhill now — then capture side 2.";
+  });
+  $("cal2Btn").addEventListener("click", function(){
+    if (liveBeta === null || calSide1 === null){ $("calMsg").textContent = "Capture side 1 first, and hold the phone still for side 2."; return; }
+    var s = loadStore();
+    s.offset = (calSide1 + liveBeta) / 2;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Calibration set. Turn the phone back (top edge uphill) and read the slope — it is corrected now.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+  $("calClearBtn").addEventListener("click", function(){
+    var s = loadStore();
+    s.offset = 0;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Calibration cleared. Readings are the phone's raw tilt again.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+
+  /* ---------- planning ---------- */
+  function ftIn(totalInches){
+    var ft = Math.floor(totalInches / 12);
+    var inch = totalInches - ft * 12;
+    return ft + " ft " + fmt(inch, inch % 1 === 0 ? 0 : 1) + " in";
+  }
+  $("riseUnit").addEventListener("change", function(){
+    $("riseLabel").textContent = this.value === "mm"
+      ? "Rise — the height the ramp has to climb (millimetres)"
+      : "Rise — the height the ramp has to climb (inches)";
+    $("riseIn").placeholder = this.value === "mm" ? "e.g. 610" : "e.g. 24";
+  });
+  $("calcBtn").addEventListener("click", function(){
+    var raw = parseFloat($("riseIn").value);
+    if (isNaN(raw) || raw <= 0){ $("calcMsg").textContent = "Enter the rise, in the units you picked."; $("calcOut").classList.add("hidden"); return; }
+    var riseInches = $("riseUnit").value === "mm" ? raw / 25.4 : raw;
+    var runInches = riseInches * 12;
+    var runs = Math.ceil(riseInches / 30);
+    var landings = runs + 1;
+    var landingInches = landings * 60;
+    var footInches = runInches + landingInches;
+    lastPlan = {riseIn: Math.round(riseInches * 100) / 100, runFt: runInches / 12, runs: runs, footprintFt: footInches / 12};
+    $("runNeeded").textContent = ftIn(runInches) + " (" + fmt(runInches / 12) + " ft · " + fmt(runInches * 0.0254, 2) + " m)";
+    $("runsNeeded").textContent = runs + (runs === 1 ? " run" : " runs") + " — each run climbs at most 30 in (760 mm), so a " + fmt(riseInches) + " in rise takes " + runs + ".";
+    $("landingsOut").textContent = landings + " landings × 60 in = " + ftIn(landingInches) + " of landing. Where the ramp changes direction, the landing is 60 × 60 in.";
+    $("footprint").textContent = fmt(footInches / 12) + " ft end to end (" + fmt(footInches * 0.0254, 2) + " m)";
+    $("planExplain").textContent = "The arithmetic: run at 1:12 is 12 × the rise — 12 × " + fmt(riseInches) + " in = " + ftIn(runInches) + " of sloped run. Add " + landings + " landings at 60 in (1525 mm) each, top, bottom and between runs, and the straight-line footprint is " + fmt(footInches / 12) + " ft. A switchback layout folds the same run and landings into a shorter, wider shape.";
+    $("calcMsg").textContent = "";
+    $("calcOut").classList.remove("hidden");
+  });
+  $("savePlanBtn").addEventListener("click", function(){
+    if (!lastPlan){ $("savePlanMsg").textContent = "Work out the run first."; return; }
+    var s = loadStore();
+    s.checks.push({name:"Planned ramp — " + fmt(lastPlan.riseIn) + " in rise", when:new Date().toLocaleDateString(),
+      kind:"plan", riseIn:lastPlan.riseIn, runFt:Math.round(lastPlan.runFt * 100) / 100,
+      runs:lastPlan.runs, footprintFt:Math.round(lastPlan.footprintFt * 100) / 100, angle:null, ratio:null});
+    s.sample = false;
+    saveStore(s);
+    refreshSampleBar(); renderSaved();
+    $("savePlanMsg").textContent = "Saved to your checks on this device. See it on the Saved tab.";
+  });
+  $("pairBtn").addEventListener("click", function(){
+    var rise = parseFloat($("pairRise").value);
+    var runFt = parseFloat($("pairRun").value);
+    if (isNaN(rise) || rise <= 0 || isNaN(runFt) || runFt <= 0){
+      $("pairOut").textContent = "Enter both the rise (inches) and the run (feet).";
+      return;
+    }
+    var runIn = runFt * 12;
+    var ratio = runIn / rise;
+    var ang = Math.atan(rise / runIn) * 180 / Math.PI;
+    var cmp = Math.abs(ratio - 12) <= 0.25 ? "about equal to 1:12" : (ratio > 12 ? "shallower than 1:12" : "steeper than 1:12");
+    $("pairOut").innerHTML = "That pair measures <b>1:" + fmt(ratio) + "</b> — " + fmt(ang, 2) + "°, dropping " + fmt(12 * rise / runIn, 2) + " in per ft — " + cmp + ". A measured fact about those two numbers; what the slope must be is a local-code question.";
+  });
+
+  /* ---------- saved checks ---------- */
+  function visibleChecks(){
+    var s = loadStore();
+    return s.sample ? SAMPLE_CHECKS : s.checks;
+  }
+  function checkLine(c){
+    var bits = [];
+    if (c.kind === "plan"){
+      bits.push("rise " + fmt(c.riseIn) + " in · run " + fmt(c.runFt) + " ft · " + c.runs + (c.runs === 1 ? " run" : " runs") + " · footprint " + fmt(c.footprintFt) + " ft");
+    } else {
+      bits.push((c.ratio === null || c.ratio === undefined ? "level" : ("1:" + fmt(c.ratio))) + " · " + fmt(c.angle) + "°");
+    }
+    return bits.join(" ");
+  }
+  function renderSaved(){
+    var s = loadStore();
+    var box = $("savedList");
+    var list = visibleChecks();
+    if (!list.length){
+      box.innerHTML = '<p style="font-size:14px">No checks saved yet.</p>';
+      return;
+    }
+    var html = "";
+    list.forEach(function(c, i){
+      html += '<div class="kv"><span>' + esc(c.name) + ' · ' + esc(c.when) + '</span><b>' + esc(checkLine(c)) + '</b></div>';
+      if (!s.sample) html += '<div style="text-align:right"><button type="button" class="secondary" data-del="' + i + '">Delete</button></div>';
+    });
+    if (s.sample) html += '<p style="font-size:13.5px">Sample checks — tap Back to my data to return to your own.</p>';
+    box.innerHTML = html;
+    var btns = box.querySelectorAll("[data-del]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-del"), 10);
+        var st = loadStore();
+        st.checks.splice(idx, 1);
+        saveStore(st);
+        renderSaved();
+      });
+    }
+  }
+  $("saveBtn").addEventListener("click", function(){
+    var man = $("manAngle").value;
+    var ang = null;
+    if (man !== "" && !isNaN(parseFloat(man))){
+      ang = Math.abs(parseFloat(man));
+    } else {
+      var cur = currentAngle();
+      if (cur === null){ $("saveMsg").textContent = "No live reading yet — start measuring first, or type an angle in."; return; }
+      ang = Math.abs(cur);
+    }
+    var f = slopeFacts(ang);
+    var name = $("checkName").value.trim() || "Unnamed check";
+    var s = loadStore();
+    s.checks.push({name:name, when:new Date().toLocaleDateString(), kind:"measured",
+      riseIn:null, runFt:null, runs:null, footprintFt:null,
+      angle:Math.round(f.angle * 10) / 10, ratio:f.ratio === null ? null : Math.round(f.ratio * 10) / 10});
+    s.sample = false;
+    saveStore(s);
+    refreshSampleBar(); renderSaved();
+    $("saveMsg").textContent = "Saved: " + compareText(f.ratio) + " It stays on this device.";
+  });
+
+  /* ---------- CSV ---------- */
+  function csvCell(v){
+    if (v === null || v === undefined) return "";
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function download(name, text){
+    var blob = new Blob([text], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var list = visibleChecks();
+    var lines = ["Name,Date,Kind,Angle (deg),Slope ratio (1:x),Rise (in),Run (ft),Runs,Footprint (ft)"];
+    list.forEach(function(c){
+      lines.push([c.name, c.when, c.kind, c.angle, c.ratio, c.riseIn, c.runFt, c.runs, c.footprintFt].map(csvCell).join(","));
+    });
+    download("ramp-checks.csv", lines.join("\n"));
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    download("ramp-check-sample.csv",
+      "Name,Date,Angle (deg),Slope ratio (1:x),Rise (in),Run (ft)\n" +
+      "\"Side door ramp — as built\",2026-12-01,5.1,11.2,,\n" +
+      "\"Front steps — planned ramp\",2026-12-02,,,24,24\n");
+  });
+  function parseCSV(text){
+    var rows = [], row = [], cell = "", inQ = false;
+    for (var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if (inQ){
+        if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else inQ = false; }
+        else cell += ch;
+      } else if (ch === '"'){ inQ = true; }
+      else if (ch === ","){ row.push(cell); cell = ""; }
+      else if (ch === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r"){ cell += ch; }
+    }
+    if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0] !== ""); });
+  }
+  $("csvFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var rows = parseCSV(String(reader.result || ""));
+      if (rows.length < 2){ $("importMsg").textContent = "That file has no data rows under a header row."; return; }
+      csvRows = rows;
+      var headers = rows[0];
+      var sels = ["mapName","mapDate","mapAngle","mapRatio","mapRise","mapRun"];
+      sels.forEach(function(id){
+        var sel = $(id);
+        sel.innerHTML = "";
+        var none = document.createElement("option");
+        none.value = "-1"; none.textContent = "— not in the file —";
+        sel.appendChild(none);
+        headers.forEach(function(h, idx){
+          var o = document.createElement("option");
+          o.value = String(idx); o.textContent = h;
+          sel.appendChild(o);
+        });
+      });
+      function guess(id, test){
+        var sel = $(id);
+        headers.forEach(function(h, idx){ if (test(h.toLowerCase())) sel.value = String(idx); });
+      }
+      guess("mapName", function(h){ return h.indexOf("name") >= 0; });
+      guess("mapDate", function(h){ return h.indexOf("date") >= 0; });
+      guess("mapAngle", function(h){ return h.indexOf("angle") >= 0 || h.indexOf("deg") >= 0; });
+      guess("mapRatio", function(h){ return h.indexOf("ratio") >= 0 || h.indexOf("slope") >= 0; });
+      guess("mapRise", function(h){ return h.indexOf("rise") >= 0; });
+      guess("mapRun", function(h){ return h.indexOf("run") >= 0; });
+      $("mapper").classList.remove("hidden");
+      $("importMsg").textContent = "Match the columns, then tap Import CSV.";
+    };
+    reader.readAsText(file);
+  });
+  $("importBtn").addEventListener("click", function(){
+    if (!csvRows) return;
+    function col(id){ return parseInt($(id).value, 10); }
+    var ci = {name:col("mapName"), date:col("mapDate"), angle:col("mapAngle"), ratio:col("mapRatio"), rise:col("mapRise"), run:col("mapRun")};
+    var s = loadStore();
+    var added = 0;
+    for (var r = 1; r < csvRows.length; r++){
+      var row = csvRows[r];
+      function val(k){ return ci[k] >= 0 && row[ci[k]] !== undefined ? String(row[ci[k]]).trim() : ""; }
+      function num(k){ var v = parseFloat(val(k)); return isNaN(v) ? null : v; }
+      var rise = num("rise"), run = num("run"), angle = num("angle"), ratio = num("ratio");
+      var kind = (rise !== null || run !== null) && angle === null && ratio === null ? "plan" : "measured";
+      if (angle === null && ratio !== null) angle = Math.round(Math.atan(1 / ratio) * 180 / Math.PI * 10) / 10;
+      if (ratio === null && angle !== null && angle > 0.04) ratio = Math.round((1 / Math.tan(angle * Math.PI / 180)) * 10) / 10;
+      s.checks.push({name: val("name") || "Imported check", when: val("date") || new Date().toLocaleDateString(),
+        kind: kind, riseIn: rise, runFt: run,
+        runs: kind === "plan" && rise !== null ? Math.ceil(rise / 30) : null,
+        footprintFt: kind === "plan" && rise !== null ? Math.round(((rise * 12) + (Math.ceil(rise / 30) + 1) * 60) / 12 * 100) / 100 : null,
+        angle: angle, ratio: ratio});
+      added++;
+    }
+    s.sample = false;
+    saveStore(s);
+    refreshSampleBar(); renderSaved();
+    $("importMsg").textContent = "Imported " + added + (added === 1 ? " check" : " checks") + ". See them on the Saved list above.";
+  });
+
+  refreshCalState();
+  refreshSampleBar();
+  renderSaved();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where I Buried It — Find Buried Things Again</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235D4037'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-size='36' fill='%23FAF7F0' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --soil:#5D4037; --soil-deep:#3E2723; --soil-soft:#EFE7DC; --card:#FFFDF7; --line:#E4DCCB;
+    --muted:#5a5344;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  /* ---- Suite header ---- */
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--soil)}
+  header.suite .mark{width:34px;height:34px;flex:none;border-radius:7px;background:var(--soil);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .eyebrow{font-size:11px;letter-spacing:.14em;font-weight:bold;color:var(--soil);text-transform:uppercase;line-height:1.2}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .tagline{font-size:12px;color:var(--muted);line-height:1.3}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  /* ---- Tab bar: first tab flush to the left edge, no seam under the header rule ---- */
+  nav.tabs{display:flex;background:var(--paper);border-bottom:1px solid var(--line);margin:0;padding:0}
+  nav.tabs button{flex:1 1 0;min-height:48px;margin:0;border:0;border-radius:0;background:transparent;color:var(--muted);font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;cursor:pointer;padding:12px 4px 9px;border-bottom:3px solid transparent}
+  nav.tabs button[aria-selected="true"]{background:var(--soil-soft);color:var(--soil-deep);border-bottom:3px solid var(--soil)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  button.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.btn.secondary{background:#fff;color:var(--navy)}
+  button.btn.accent{background:var(--soil);border-color:var(--soil)}
+  button.btn.danger{background:#fff;color:var(--terra);border-color:var(--terra)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .samplebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soil-soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13.5px}
+  .hidden{display:none}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:12px 0 4px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=number],textarea,select{width:100%;min-height:44px;padding:10px;border:1px solid #B9AE94;border-radius:8px;font-family:Verdana,sans-serif;font-size:15px;background:#fff;color:var(--ink)}
+  textarea{min-height:70px}
+  .distrow{display:flex;gap:8px;flex-wrap:nowrap}
+  .distrow .val{flex:1 1 auto}
+  .distrow .inch{flex:0 0 84px}
+  .distrow .unit{flex:0 0 104px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px;gap:10px}
+  .kv b{text-align:right}
+  .tape{background:var(--soil-deep);color:#F3EFE2;border-radius:10px;padding:16px 14px}
+  .tape .big{font-family:Georgia,serif;font-size:30px;font-weight:bold;line-height:1.15}
+  .tape .from{font-size:13.5px;opacity:.85}
+  .tape .one{margin-bottom:14px}
+  .tape .one:last-child{margin-bottom:0}
+  img.photo{max-width:100%;border-radius:8px;display:block;margin-top:8px}
+  .rec{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:#fff}
+  .rec h3{font-size:16px}
+  .rec .meta{font-size:12.5px;color:var(--muted)}
+  .diagram{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+  .sidepick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  table.preview{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+  table.preview th,table.preview td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+  .mapgrid{display:grid;grid-template-columns:1fr;gap:2px}
+  @media (min-width:640px){ .mapgrid{grid-template-columns:1fr 1fr;gap:2px 18px} }
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 2px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true">B</div>
+  <div>
+    <div class="eyebrow">Rule of Thumb</div>
+    <div class="name">Where I Buried It</div>
+    <div class="tagline">Pin a buried lid or valve with two tape measurements.</div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" id="tabbtn-record" aria-selected="true" data-tab="record">Record</button>
+  <button type="button" role="tab" id="tabbtn-find" aria-selected="false" data-tab="find">Find</button>
+  <button type="button" role="tab" id="tabbtn-data" aria-selected="false" data-tab="data">Data</button>
+  <button type="button" role="tab" id="tabbtn-help" aria-selected="false" data-tab="help">Help</button>
+</nav>
+
+<main>
+  <div class="samplebar" id="sampleBarOwn">
+    <span>New here? See a finished record first:</span>
+    <button type="button" class="btn accent" id="sampleBtn">Try the sample</button>
+  </div>
+  <div class="samplebar hidden" id="sampleBarSample">
+    <span><b>You are looking at the sample.</b> Your own records are untouched.</span>
+    <button type="button" class="btn secondary" id="backBtn">Back to my data</button>
+  </div>
+
+  <!-- ================= RECORD ================= -->
+  <section id="tab-record" role="tabpanel">
+    <section class="card">
+      <h2>Record a buried or hidden thing</h2>
+      <p style="font-size:14px">Septic lid, sprinkler valve, cleanout, shut-off, time capsule — anything you will need to find again in five years. Stand at the spot, take two tape measurements from two fixed points, and save. Tap <b>Save this record</b> when the form below is filled in.</p>
+      <div class="notice red"><b>GPS is ±3–5 m; your tape distances are what makes it exact. CALL 811 BEFORE YOU DIG.</b> 811 is free and marks the utility lines — this app does not locate utility lines and does not replace a locate request.</div>
+
+      <label for="fName">What is it?</label>
+      <input type="text" id="fName" placeholder="e.g. Septic tank lid">
+      <label for="fPhoto">Photo of the spot (with something recognisable in frame)</label>
+      <input type="file" id="fPhoto" accept="image/*" capture="environment">
+      <img id="photoPreview" class="photo hidden" alt="Photo of the spot">
+      <p class="hint" id="photoMsg"></p>
+
+      <label>GPS fix (backup only — it is the least exact part)</label>
+      <div class="row" style="margin-top:0">
+        <button id="gpsBtn" class="btn secondary" type="button">Get GPS fix</button>
+      </div>
+      <p class="hint" id="gpsMsg">No fix yet. GPS gets you to the right few metres; the tape distances below get you to the spot.</p>
+
+      <label>Compass bearing (backup)</label>
+      <div class="row" style="margin-top:0">
+        <button id="compassBtn" class="btn secondary" type="button">Read compass bearing</button>
+      </div>
+      <p class="hint" id="compassMsg">Stand at a fixed point, point the top of the phone at the spot, and read the bearing. Not available on every phone — the record works without it.</p>
+      <label for="fFacing">Facing, typed by you (only if the compass gives nothing)</label>
+      <input type="text" id="fFacing" placeholder="e.g. Facing the back fence, gate on my left">
+      <p class="hint">If a compass bearing is captured above, it is saved instead and labelled as a compass reading. A typed facing is saved as your own words — this app never invents a bearing.</p>
+    </section>
+
+    <section class="card">
+      <h2>The method: two tape distances</h2>
+      <p style="font-size:14px">Measure from <b>two different fixed points</b> to the centre of the spot. Two distances from two known points pin one place on the ground — years later, with the grass grown over, they still work.</p>
+      <div class="notice">Pick fixed points that will still be there in five years — a house corner beats a fence post. A tree can be cut down; a foundation corner cannot.</div>
+      <label for="p1Name">Fixed point 1</label>
+      <input type="text" id="p1Name" placeholder="e.g. SE corner of house">
+      <label for="p1Dist">Tape distance from fixed point 1 to the spot</label>
+      <div class="distrow">
+        <input type="number" class="val" id="p1Dist" inputmode="decimal" step="any" min="0" placeholder="e.g. 14.5">
+        <input type="number" class="inch" id="p1In" inputmode="decimal" step="any" min="0" max="11.99" placeholder="in" aria-label="Extra inches for fixed point 1">
+        <select class="unit" id="p1Unit" aria-label="Unit for fixed point 1 distance"><option value="ft">feet</option><option value="m">metres</option></select>
+      </div>
+      <p class="hint">Feet can be whole, decimal (14.5), or feet plus the inches box (14 and 6 = 14 ft 6 in).</p>
+      <label for="p2Name">Fixed point 2</label>
+      <input type="text" id="p2Name" placeholder="e.g. NW corner of garage">
+      <label for="p2Dist">Tape distance from fixed point 2 to the spot</label>
+      <div class="distrow">
+        <input type="number" class="val" id="p2Dist" inputmode="decimal" step="any" min="0" placeholder="e.g. 22">
+        <input type="number" class="inch" id="p2In" inputmode="decimal" step="any" min="0" max="11.99" placeholder="in" aria-label="Extra inches for fixed point 2">
+        <select class="unit" id="p2Unit" aria-label="Unit for fixed point 2 distance"><option value="ft">feet</option><option value="m">metres</option></select>
+      </div>
+      <label for="sepDist">Distance between the two fixed points (optional — draws the diagram)</label>
+      <div class="distrow">
+        <input type="number" class="val" id="sepDist" inputmode="decimal" step="any" min="0" placeholder="e.g. 26">
+        <input type="number" class="inch" id="sepIn" inputmode="decimal" step="any" min="0" max="11.99" placeholder="in" aria-label="Extra inches between the fixed points">
+        <select class="unit" id="sepUnit" aria-label="Unit for the distance between fixed points"><option value="ft">feet</option><option value="m">metres</option></select>
+      </div>
+      <p class="hint">With all three distances, the app draws the two circles. They cross in two places — tap the one that is your spot, so the record says which side it is on.</p>
+      <div id="formDiagram"></div>
+      <label for="fNotes">Notes (depth, what it looks like, which way the lid lifts…)</label>
+      <textarea id="fNotes" placeholder="e.g. About 18 inches down. Green plastic lid, lifts toward the house."></textarea>
+      <div class="row">
+        <button id="saveBtn" class="btn" type="button">Save this record</button>
+      </div>
+      <p class="hint" id="saveMsg"></p>
+    </section>
+  </section>
+
+  <!-- ================= FIND ================= -->
+  <section id="tab-find" role="tabpanel" class="hidden">
+    <div id="findListWrap">
+      <section class="card">
+        <h2>Your records</h2>
+        <p style="font-size:14px" id="findIntro">Pick a record and tap <b>Find it</b> — the tape distances lead, everything else is backup.</p>
+        <div id="recList"><p style="font-size:14px">No records yet. Record your first spot on the Record tab.</p></div>
+      </section>
+    </div>
+    <div id="findDetailWrap" class="hidden">
+      <section class="card">
+        <h2 id="findTitle">Find it</h2>
+        <p style="font-size:14px">Start with the tape. Stretch each distance out from its fixed point; where the two measurements meet is the spot.</p>
+        <div class="tape" id="findTape"></div>
+        <div id="findDiagram"></div>
+        <div id="findBackup" style="margin-top:12px"></div>
+        <img id="findPhoto" class="photo hidden" alt="Photo of the spot">
+        <div class="notice red"><b>GPS is ±3–5 m; your tape distances are what makes it exact. CALL 811 BEFORE YOU DIG.</b> This app does not locate utility lines and does not replace a locate request.</div>
+        <div class="row">
+          <button id="findCloseBtn" class="btn secondary" type="button">Back to records</button>
+          <button id="findDeleteBtn" class="btn danger" type="button">Delete this record</button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section id="tab-data" role="tabpanel" class="hidden">
+    <section class="card">
+      <h2>Export your records</h2>
+      <p style="font-size:14px">A CSV file of your own records — keep a copy in your files or a notebook drawer. Photos and diagrams stay in the app; the numbers travel.</p>
+      <div class="row" style="margin-top:0">
+        <button id="exportBtn" class="btn" type="button">Export CSV</button>
+        <button id="sampleCsvBtn" class="btn secondary" type="button">Download a sample CSV</button>
+      </div>
+      <p class="hint" id="exportMsg"></p>
+    </section>
+    <section class="card">
+      <h2>Import records from a CSV</h2>
+      <p style="font-size:14px">Bring records in from a spreadsheet or from a file this app exported. Pick the file, then match each item below to a column in your file — nothing is imported until you tap <b>Import these records</b>.</p>
+      <label for="csvFile">CSV file</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
+      <p class="hint" id="csvMsg"></p>
+      <div id="mapperWrap" class="hidden">
+        <h3 style="margin-top:12px">Match the columns</h3>
+        <div class="mapgrid" id="mapperGrid"></div>
+        <div id="csvPreview"></div>
+        <div class="row">
+          <button id="importBtn" class="btn" type="button">Import these records</button>
+          <button id="importCancelBtn" class="btn secondary" type="button">Cancel import</button>
+        </div>
+        <p class="hint" id="importMsg"></p>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Start over</h2>
+      <p style="font-size:14px">Delete every one of your own records from this device. The sample is not affected. Export first if any of them matter.</p>
+      <div class="row" style="margin-top:0">
+        <button id="clearBtn" class="btn danger" type="button">Delete all my records</button>
+      </div>
+      <p class="hint" id="clearMsg"></p>
+    </section>
+  </section>
+
+  <!-- ================= HELP ================= -->
+  <section id="tab-help" role="tabpanel" class="hidden">
+    <section class="card">
+      <h2>Help &amp; about</h2>
+      <p style="font-size:14px"><b>Why two tape distances?</b> GPS on a phone is only accurate to about ±3–5 metres on a good day, and worse near walls and trees — enough to dig three wrong holes. Two tape distances from two fixed points cross at exactly one place on your side of the wall line, and a tape does not drift, lose signal or need a satellite. That is ordinary two-distance layout — the same trilateration surveyors use to fix a point from two known points.</p>
+      <p style="font-size:14px"><b>Why the diagram shows two spots.</b> Two circles cross in two places. One is your spot; the other is usually on the wrong side of the wall line. When you give the distance between the two fixed points, the app draws both crossings and lets you tap the real one, so the record keeps that choice.</p>
+      <p style="font-size:14px"><b>Why a photo and a bearing too?</b> Backup. If one fixed point disappears (the tree comes down), the photo, bearing and GPS still get you close — and then you re-measure from a new fixed point and update the record. If your phone offers no compass to web pages, type what you were facing in your own words; the app saves that as a typed facing and never invents a bearing.</p>
+      <p style="font-size:14px"><b>811:</b> in the US, call 811 (or your state one-call centre) before digging. It is free, usually needs a few days' notice, and marks public utility lines. This app records your own things; it does not locate utility lines and does not replace a locate request.</p>
+      <p style="font-size:14px"><b>Where records live.</b> Records are stored on this device only, in this browser. Nothing is uploaded. If you clear the browser's data, the records go with it — for a record that truly matters, export the CSV from the Data tab and also write the two distances in a notebook.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </section>
+  </section>
+</main>
+<footer>
+  <p>Where I Buried It stores its records on this device only. GPS readings are consumer-phone estimates (±3–5 m on a good day, worse near walls and trees); the tape distances are the exact part of every record.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "fac_buried_it_v1";
+  var pendingPhoto = null, pendingGps = null, pendingBearing = null, compassOn = false;
+  var sampleMode = false, viewingId = null, formSide = null;
+
+  // ---------- storage ----------
+  function loadOwn(){
+    try { var raw = localStorage.getItem(KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; }
+    catch (e) { return []; }
+  }
+  function saveOwn(records){
+    try { localStorage.setItem(KEY, JSON.stringify(records)); return true; }
+    catch (e) { return false; }
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // ---------- the built-in sample (never written into the buyer's records) ----------
+  var SAMPLE = [{
+    id: "sample-1", sample: true,
+    name: "Septic tank lid (sample)",
+    when: "Sample record",
+    p1: { name: "SE corner of house", val: 14.5, inch: 0, unit: "ft" },
+    p2: { name: "NW corner of garage", val: 22, inch: 0, unit: "ft" },
+    sep: { val: 26, inch: 0, unit: "ft" },
+    side: 1,
+    notes: "Green plastic lid, about 18 inches down. Lifts toward the house. (Sample notes.)",
+    gps: null, bearing: null, facing: "Facing the back fence, gate on the left (typed, sample)",
+    photo: null
+  }];
+  function visibleRecords(){ return sampleMode ? SAMPLE : loadOwn(); }
+
+  // ---------- units ----------
+  function toMetres(d){
+    if (!d || d.val === "" || d.val == null || isNaN(parseFloat(d.val))) return null;
+    var v = parseFloat(d.val);
+    if (d.unit === "m") return v;
+    var inches = d.inch === "" || d.inch == null || isNaN(parseFloat(d.inch)) ? 0 : parseFloat(d.inch);
+    return (v + inches / 12) * 0.3048;
+  }
+  function distText(d){
+    if (!d) return "";
+    var v = parseFloat(d.val);
+    if (isNaN(v)) return "";
+    if (d.unit === "m") return v + " m";
+    var inches = d.inch === "" || d.inch == null ? 0 : parseFloat(d.inch);
+    if (inches) return v + " ft " + inches + " in";
+    return v + " ft";
+  }
+  function readDist(valId, inId, unitId){
+    return { val: $(valId).value, inch: $(inId).value, unit: $(unitId).value };
+  }
+
+  // ---------- two-circle geometry (ordinary trilateration) ----------
+  // Corners at (0,0) and (d,0); returns {a, h} or null when the circles cannot meet.
+  function circleGeom(dM, r1M, r2M){
+    if (dM == null || r1M == null || r2M == null || dM <= 0) return null;
+    var a = (r1M * r1M - r2M * r2M + dM * dM) / (2 * dM);
+    var h2 = r1M * r1M - a * a;
+    if (h2 < -1e-9) return null;
+    return { a: a, h: Math.sqrt(Math.max(0, h2)) };
+  }
+  function diagramSVG(rec, pickedSide, interactive){
+    var dM = rec.sep ? toMetres(rec.sep) : null;
+    var r1M = toMetres(rec.p1), r2M = toMetres(rec.p2);
+    var g = circleGeom(dM, r1M, r2M);
+    if (!g) return "";
+    var W = 340, H = 240, pad = 34;
+    var maxX = Math.max(dM, r1M, r2M), maxY = Math.max(g.h, r1M, r2M) ;
+    var scale = Math.min((W - 2 * pad) / (2 * maxX), (H - 2 * pad) / (2 * maxY));
+    if (!isFinite(scale) || scale <= 0) scale = 1;
+    var cx = W / 2, cy = H / 2;
+    var X = function(x){ return cx + (x - dM / 2) * scale; };
+    var Y = function(y){ return cy - y * scale; };
+    var c1x = X(0), c2x = X(dM), baseY = Y(0);
+    var px = X(g.a), pyA = Y(g.h), pyB = Y(-g.h);
+    var chosen = pickedSide === 1 ? pyA : (pickedSide === -1 ? pyB : null);
+    var s = '';
+    s += '<svg class="diagram" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Two-circle diagram of the buried spot">';
+    s += '<line x1="' + c1x.toFixed(1) + '" y1="' + baseY.toFixed(1) + '" x2="' + c2x.toFixed(1) + '" y2="' + baseY.toFixed(1) + '" stroke="#5D4037" stroke-width="3"/>';
+    s += '<circle cx="' + c1x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="' + (r1M * scale).toFixed(1) + '" fill="none" stroke="#B9AE94" stroke-dasharray="4 4"/>';
+    s += '<circle cx="' + c2x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="' + (r2M * scale).toFixed(1) + '" fill="none" stroke="#B9AE94" stroke-dasharray="4 4"/>';
+    s += '<circle cx="' + c1x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="5" fill="#3E2723"/>';
+    s += '<circle cx="' + c2x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="5" fill="#3E2723"/>';
+    s += '<text x="' + c1x.toFixed(1) + '" y="' + (baseY + 18).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + esc(rec.p1.name || "Point 1") + '</text>';
+    s += '<text x="' + c2x.toFixed(1) + '" y="' + (baseY + 18).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + esc(rec.p2.name || "Point 2") + '</text>';
+    function dot(py, side){
+      var isChosen = pickedSide === side;
+      var fill = isChosen ? "#C05A2E" : "#FFFDF7";
+      var stroke = isChosen ? "#C05A2E" : "#5D4037";
+      var tap = interactive ? ' data-side="' + side + '" style="cursor:pointer"' : '';
+      return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (isChosen ? 9 : 7) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"' + tap + '/>' +
+        '<text x="' + px.toFixed(1) + '" y="' + (py - 13).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + (isChosen ? "the spot" : "or here") + '</text>';
+    }
+    s += dot(pyA, 1) + dot(pyB, -1);
+    s += '</svg>';
+    return s;
+  }
+
+  // ---------- form diagram (live, while recording) ----------
+  function refreshFormDiagram(){
+    var wrap = $("formDiagram");
+    var rec = {
+      p1: { name: $("p1Name").value.trim(), val: $("p1Dist").value, inch: $("p1In").value, unit: $("p1Unit").value },
+      p2: { name: $("p2Name").value.trim(), val: $("p2Dist").value, inch: $("p2In").value, unit: $("p2Unit").value },
+      sep: { val: $("sepDist").value, inch: $("sepIn").value, unit: $("sepUnit").value }
+    };
+    var dM = toMetres(rec.sep), r1M = toMetres(rec.p1), r2M = toMetres(rec.p2);
+    if (dM == null || r1M == null || r2M == null){
+      wrap.innerHTML = "";
+      return;
+    }
+    var g = circleGeom(dM, r1M, r2M);
+    if (!g){
+      wrap.innerHTML = '<div class="notice">Those three distances cannot meet: the two tape distances and the distance between the fixed points do not form a spot. One of the three is off — re-measure before saving.</div>';
+      return;
+    }
+    var html = diagramSVG(rec, formSide, true);
+    html += '<div class="sidepick"><span style="font-size:13.5px">Which crossing is the spot?</span>' +
+      '<button type="button" class="btn secondary" data-pickside="1">The top crossing</button>' +
+      '<button type="button" class="btn secondary" data-pickside="-1">The bottom crossing</button></div>';
+    if (formSide == null) html += '<p class="hint">Tap a dot in the diagram, or use the buttons — the other crossing is usually on the wrong side of the wall line.</p>';
+    wrap.innerHTML = html;
+    var dots = wrap.querySelectorAll("[data-side]");
+    for (var i = 0; i < dots.length; i++){
+      dots[i].addEventListener("click", function(){ formSide = parseInt(this.getAttribute("data-side"), 10); refreshFormDiagram(); });
+    }
+    var btns = wrap.querySelectorAll("[data-pickside]");
+    for (var j = 0; j < btns.length; j++){
+      btns[j].addEventListener("click", function(){
+        // The diagram's top candidate is side 1 by construction, the bottom one side -1.
+        formSide = parseInt(this.getAttribute("data-pickside"), 10);
+        refreshFormDiagram();
+      });
+    }
+  }
+  ["p1Dist","p1In","p1Unit","p2Dist","p2In","p2Unit","sepDist","sepIn","sepUnit","p1Name","p2Name"].forEach(function(id){
+    $(id).addEventListener("input", refreshFormDiagram);
+    $(id).addEventListener("change", refreshFormDiagram);
+  });
+
+  // ---------- photo: downscale before storing so records fit in local storage ----------
+  $("fPhoto").addEventListener("change", function(){
+    var file = $("fPhoto").files && $("fPhoto").files[0];
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var max = 1000, w = img.width, h = img.height;
+      if (w > max || h > max){ var s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+      var c = document.createElement("canvas"); c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      try {
+        pendingPhoto = c.toDataURL("image/jpeg", 0.72);
+        $("photoPreview").src = pendingPhoto;
+        $("photoPreview").classList.remove("hidden");
+        $("photoMsg").textContent = "Photo ready — it is stored with the record, on this device only.";
+      } catch (e) {
+        pendingPhoto = null;
+        $("photoMsg").textContent = "That photo could not be prepared for storage. The record can still be saved without it.";
+      }
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      $("photoMsg").textContent = "That photo could not be read. The record can still be saved without it.";
+    };
+    img.src = url;
+  });
+
+  // ---------- GPS (backup only) ----------
+  $("gpsBtn").addEventListener("click", function(){
+    var msg = $("gpsMsg");
+    if (!("geolocation" in navigator)){
+      msg.textContent = "This browser does not offer location to web pages, so no GPS fix is possible here. The tape distances still make the record exact.";
+      return;
+    }
+    msg.textContent = "Getting a fix… stand still, ideally with a clear view of the sky.";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      pendingGps = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+      msg.textContent = "Fix saved as backup: " + pendingGps.lat.toFixed(6) + ", " + pendingGps.lon.toFixed(6) +
+        " — accurate to about ±" + Math.round(pendingGps.acc) + " m. That is a hint, not the spot; the tape distances below are the record.";
+    }, function(err){
+      pendingGps = null;
+      msg.textContent = "No GPS fix (" + (err && err.message ? err.message : "location unavailable") + "). You can still save the record — the tape distances are the exact part.";
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+
+  // ---------- compass (never faked) ----------
+  function onOrient(e){
+    var h = null;
+    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+    else if (typeof e.alpha === "number" && e.absolute) h = 360 - e.alpha;
+    if (h == null || isNaN(h)) return;
+    pendingBearing = Math.round(((h % 360) + 360) % 360);
+    $("compassMsg").textContent = "Compass bearing now: " + pendingBearing + "°. Keep the top of the phone pointed at the spot — the latest reading is the one saved.";
+  }
+  $("compassBtn").addEventListener("click", function(){
+    var msg = $("compassMsg");
+    function start(){
+      if (compassOn){ msg.textContent = "Compass is already reading — point the top of the phone at the spot."; return; }
+      window.addEventListener("deviceorientation", onOrient, true);
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+      compassOn = true;
+      msg.textContent = "Compass reading… if the number does not move, this phone is not sharing a compass with web pages — type what you were facing below instead. The record works either way.";
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(state){
+        if (state === "granted") start();
+        else msg.textContent = "Compass permission was not granted, so no bearing will be saved. Type what you were facing below instead — the tape distances still make the record exact.";
+      }).catch(function(){
+        msg.textContent = "The compass could not be started on this phone. Type what you were facing below instead.";
+      });
+    } else if (typeof DeviceOrientationEvent !== "undefined") {
+      start();
+    } else {
+      msg.textContent = "This browser does not offer a compass to web pages. Type what you were facing below instead.";
+    }
+  });
+
+  // ---------- save ----------
+  $("saveBtn").addEventListener("click", function(){
+    var msg = $("saveMsg");
+    var name = $("fName").value.trim();
+    var p1n = $("p1Name").value.trim(), p2n = $("p2Name").value.trim();
+    var p1 = readDist("p1Dist", "p1In", "p1Unit"), p2 = readDist("p2Dist", "p2In", "p2Unit");
+    var sep = readDist("sepDist", "sepIn", "sepUnit");
+    if (!name){ msg.textContent = "Give the thing a name first — future you will thank you."; return; }
+    if (!p1n || !p2n){ msg.textContent = "Name both fixed points. The record is only as good as the points it hangs from."; return; }
+    if (toMetres(p1) == null || toMetres(p2) == null){
+      msg.textContent = "Enter both tape distances. Without them this is just a pin on a map, and GPS alone is ±3–5 m.";
+      return;
+    }
+    var hasSep = toMetres(sep) != null;
+    var rec = {
+      id: Date.now(),
+      name: name,
+      when: new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+      p1: { name: p1n, val: p1.val, inch: p1.inch, unit: p1.unit },
+      p2: { name: p2n, val: p2.val, inch: p2.inch, unit: p2.unit },
+      sep: hasSep ? { val: sep.val, inch: sep.inch, unit: sep.unit } : null,
+      side: hasSep ? formSide : null,
+      notes: $("fNotes").value.trim(),
+      gps: pendingGps,
+      bearing: pendingBearing,
+      facing: pendingBearing == null ? $("fFacing").value.trim() : "",
+      photo: pendingPhoto
+    };
+    var records = loadOwn(); records.push(rec);
+    if (!saveOwn(records)){
+      msg.textContent = "Storage is full or blocked, so the record was NOT saved. Photos are the usual cause — try again without the photo, or clear old browser data.";
+      return;
+    }
+    if (sampleMode) setSampleMode(false);
+    msg.textContent = "Saved. “" + name + "” is in your records on the Find tab.";
+    pendingPhoto = null; pendingGps = null; pendingBearing = null; formSide = null;
+    $("photoPreview").classList.add("hidden"); $("photoPreview").removeAttribute("src");
+    ["fName","p1Name","p2Name","p1Dist","p1In","p2Dist","p2In","sepDist","sepIn","fNotes","fFacing","fPhoto"].forEach(function(id){ $(id).value = ""; });
+    $("gpsMsg").textContent = "No fix yet. GPS gets you to the right few metres; the tape distances below get you to the spot.";
+    $("compassMsg").textContent = "Stand at a fixed point, point the top of the phone at the spot, and read the bearing. Not available on every phone — the record works without it.";
+    $("formDiagram").innerHTML = "";
+    renderList();
+  });
+
+  // ---------- sample mode ----------
+  function setSampleMode(on){
+    sampleMode = on;
+    $("sampleBarOwn").classList.toggle("hidden", on);
+    $("sampleBarSample").classList.toggle("hidden", !on);
+    $("findIntro").textContent = on
+      ? "This is the sample record. Tap Find it to see how a record leads you back to the spot."
+      : "Pick a record and tap Find it — the tape distances lead, everything else is backup.";
+    closeFind();
+    renderList();
+  }
+  $("sampleBtn").addEventListener("click", function(){ setSampleMode(true); showTab("find"); });
+  $("backBtn").addEventListener("click", function(){ setSampleMode(false); });
+
+  // ---------- tabs ----------
+  function showTab(name){
+    ["record","find","data","help"].forEach(function(t){
+      $("tab-" + t).classList.toggle("hidden", t !== name);
+      $("tabbtn-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+    });
+    if (name === "find") renderList();
+    window.scrollTo(0, 0);
+  }
+  ["record","find","data","help"].forEach(function(t){
+    $("tabbtn-" + t).addEventListener("click", function(){ showTab(t); });
+  });
+
+  // ---------- find ----------
+  function renderList(){
+    var records = visibleRecords(), box = $("recList");
+    if (!records.length){
+      box.innerHTML = '<p style="font-size:14px">No records yet. Record your first spot on the Record tab.</p>';
+      return;
+    }
+    var html = "";
+    records.forEach(function(r){
+      html += '<div class="rec"><h3>' + esc(r.name) + '</h3>' +
+        '<div class="meta">' + esc(r.when) + ' · from ' + esc(r.p1.name) + ' and ' + esc(r.p2.name) + '</div>' +
+        '<div class="row"><button type="button" class="btn secondary" data-find="' + esc(r.id) + '">Find it</button></div></div>';
+    });
+    box.innerHTML = html;
+    var btns = box.querySelectorAll("[data-find]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){ showFind(this.getAttribute("data-find")); });
+    }
+  }
+  function closeFind(){
+    $("findDetailWrap").classList.add("hidden");
+    $("findListWrap").classList.remove("hidden");
+    viewingId = null;
+  }
+  function showFind(id){
+    var records = visibleRecords(), r = null;
+    records.forEach(function(x){ if (String(x.id) === String(id)) r = x; });
+    if (!r) return;
+    viewingId = r.id;
+    $("findTitle").textContent = "Find it: " + r.name;
+    $("findTape").innerHTML =
+      '<div class="one"><div class="from">From ' + esc(r.p1.name) + '</div><div class="big">' + esc(distText(r.p1)) + '</div></div>' +
+      '<div class="one"><div class="from">From ' + esc(r.p2.name) + '</div><div class="big">' + esc(distText(r.p2)) + '</div></div>';
+    var dw = $("findDiagram");
+    if (r.sep && toMetres(r.sep) != null){
+      var svg = diagramSVG(r, r.side, false);
+      dw.innerHTML = svg
+        ? '<p style="font-size:14px;margin-top:12px"><b>The diagram.</b> Two circles, one from each fixed point. ' +
+          (r.side != null ? 'The spot you marked is the orange one; the other crossing is usually on the wrong side of the wall line.' :
+            'Both crossings are shown — the record was saved without marking which one is the spot; the tape distances still pin it on the ground.') + '</p>' + svg
+        : '<p class="hint" style="margin-top:12px">The three distances in this record do not meet on paper — one of them was measured or typed off. The two tape distances above are still the way back; re-measure the distance between the fixed points to fix the diagram.</p>';
+    } else {
+      dw.innerHTML = '<p class="hint" style="margin-top:12px">No diagram for this record: the distance between the two fixed points was not recorded. The two tape distances above still pin the spot on the ground.</p>';
+    }
+    var b = "";
+    if (r.bearing != null) b += '<div class="kv"><span>Compass bearing recorded (backup)</span><b>' + r.bearing + '°</b></div>';
+    if (r.facing) b += '<div class="kv"><span>Facing, typed at the time (backup)</span><b>' + esc(r.facing) + '</b></div>';
+    if (r.gps) b += '<div class="kv"><span>GPS (backup only, ±' + Math.round(r.gps.acc) + ' m)</span><b>' + r.gps.lat.toFixed(6) + ', ' + r.gps.lon.toFixed(6) + '</b></div>';
+    if (r.notes) b += '<div class="kv"><span>Notes</span><b>' + esc(r.notes) + '</b></div>';
+    b += '<div class="kv"><span>Recorded</span><b>' + esc(r.when) + '</b></div>';
+    $("findBackup").innerHTML = b;
+    if (r.photo){ $("findPhoto").src = r.photo; $("findPhoto").classList.remove("hidden"); }
+    else { $("findPhoto").removeAttribute("src"); $("findPhoto").classList.add("hidden"); }
+    $("findDeleteBtn").style.display = r.sample ? "none" : "";
+    $("findListWrap").classList.add("hidden");
+    $("findDetailWrap").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+  $("findCloseBtn").addEventListener("click", closeFind);
+  $("findDeleteBtn").addEventListener("click", function(){
+    if (viewingId == null || sampleMode) return;
+    var records = loadOwn().filter(function(x){ return String(x.id) !== String(viewingId); });
+    saveOwn(records);
+    closeFind();
+    renderList();
+  });
+
+  // ---------- CSV ----------
+  function csvEscape(v){
+    var s = String(v == null ? "" : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function downloadFile(name, text, type){
+    var blob = new Blob([text], { type: type || "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  var CSV_HEADERS = ["name","point1_label","point1_distance","point1_unit","point2_label","point2_distance","point2_unit","points_apart","points_apart_unit","side","gps_lat","gps_lon","gps_accuracy_m","bearing_deg","facing","notes","date"];
+  function recordToRow(r){
+    function dec(d){ if (!d) return ""; var v = parseFloat(d.val); if (isNaN(v)) return ""; var inch = d.inch === "" || d.inch == null ? 0 : parseFloat(d.inch); return d.unit === "ft" ? String(Math.round((v + inch / 12) * 100) / 100) : String(v); }
+    return [r.name, r.p1.name, dec(r.p1), r.p1.unit, r.p2.name, dec(r.p2), r.p2.unit,
+      r.sep ? dec(r.sep) : "", r.sep ? r.sep.unit : "",
+      r.side == null ? "" : String(r.side),
+      r.gps ? r.gps.lat : "", r.gps ? r.gps.lon : "", r.gps ? Math.round(r.gps.acc) : "",
+      r.bearing == null ? "" : r.bearing, r.facing || "", r.notes || "", r.when || ""];
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var records = loadOwn();
+    if (!records.length){ $("exportMsg").textContent = "No records of your own to export yet."; return; }
+    var lines = [CSV_HEADERS.join(",")];
+    records.forEach(function(r){ lines.push(recordToRow(r).map(csvEscape).join(",")); });
+    downloadFile("where-i-buried-it-records.csv", lines.join("\n") + "\n");
+    $("exportMsg").textContent = "Exported " + records.length + " record" + (records.length === 1 ? "" : "s") + ".";
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    var lines = [CSV_HEADERS.join(",")];
+    SAMPLE.forEach(function(r){ lines.push(recordToRow(r).map(csvEscape).join(",")); });
+    downloadFile("where-i-buried-it-sample.csv", lines.join("\n") + "\n");
+    $("exportMsg").textContent = "Sample CSV downloaded — the same columns the importer expects.";
+  });
+  $("clearBtn").addEventListener("click", function(){
+    if (!loadOwn().length){ $("clearMsg").textContent = "There are no records of yours on this device."; return; }
+    if (!window.confirm("Delete ALL of your own records from this device? This cannot be undone.")) return;
+    saveOwn([]);
+    if (sampleMode) setSampleMode(false);
+    closeFind(); renderList();
+    $("clearMsg").textContent = "All your records are deleted from this device.";
+  });
+
+  // --- import: small CSV parser (quotes, commas, newlines inside quotes) ---
+  function parseCSV(text){
+    var rows = [], row = [], field = "", i = 0, inQ = false;
+    text = String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    while (i < text.length){
+      var ch = text[i];
+      if (inQ){
+        if (ch === '"'){
+          if (text[i + 1] === '"'){ field += '"'; i += 2; continue; }
+          inQ = false; i++; continue;
+        }
+        field += ch; i++; continue;
+      }
+      if (ch === '"'){ inQ = true; i++; continue; }
+      if (ch === ","){ row.push(field); field = ""; i++; continue; }
+      if (ch === "\n"){ row.push(field); field = ""; rows.push(row); row = []; i++; continue; }
+      field += ch; i++;
+    }
+    row.push(field); rows.push(row);
+    return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0].trim() !== ""); });
+  }
+  var IMPORT_FIELDS = [
+    { key: "name", label: "What it is (name)", match: ["name","item","what","site name","label","thing"] },
+    { key: "p1name", label: "Fixed point 1 label", match: ["point1_label","point 1","corner 1","p1"] },
+    { key: "p1dist", label: "Distance from point 1", match: ["point1_distance","distance 1","dist 1","d1"] },
+    { key: "p2name", label: "Fixed point 2 label", match: ["point2_label","point 2","corner 2","p2"] },
+    { key: "p2dist", label: "Distance from point 2", match: ["point2_distance","distance 2","dist 2","d2"] },
+    { key: "unit", label: "Unit for the distances", match: ["unit","units","point1_unit"] },
+    { key: "sep", label: "Distance between the points (optional)", match: ["points_apart","apart","between","separation"] },
+    { key: "lat", label: "GPS latitude (optional)", match: ["gps_lat","lat","latitude"] },
+    { key: "lon", label: "GPS longitude (optional)", match: ["gps_lon","lon","lng","longitude"] },
+    { key: "notes", label: "Notes (optional)", match: ["notes","note","description"] },
+    { key: "date", label: "Date (optional)", match: ["date","recorded","when"] }
+  ];
+  var parsedRows = null, parsedHeaders = null;
+  $("csvFile").addEventListener("change", function(){
+    var file = $("csvFile").files && $("csvFile").files[0];
+    $("csvMsg").textContent = "";
+    $("mapperWrap").classList.add("hidden");
+    parsedRows = null; parsedHeaders = null;
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var rows = parseCSV(reader.result);
+      if (rows.length < 2){ $("csvMsg").textContent = "That file has no data rows under its header row. Nothing was imported."; return; }
+      parsedHeaders = rows[0].map(function(h){ return String(h).trim(); });
+      parsedRows = rows.slice(1);
+      buildMapper();
+      $("csvMsg").textContent = "Read " + parsedRows.length + " data row" + (parsedRows.length === 1 ? "" : "s") + ". Match the columns below, then import.";
+    };
+    reader.onerror = function(){ $("csvMsg").textContent = "That file could not be read. Nothing was imported."; };
+    reader.readAsText(file);
+  });
+  function guessColumn(field){
+    if (!parsedHeaders) return -1;
+    var best = -1;
+    parsedHeaders.forEach(function(h, idx){
+      var hl = h.toLowerCase();
+      field.match.forEach(function(m){ if (hl === m || hl.indexOf(m) !== -1) best = idx; });
+    });
+    return best;
+  }
+  function buildMapper(){
+    var grid = $("mapperGrid");
+    var opts = '<option value="-1">— not in my file —</option>';
+    parsedHeaders.forEach(function(h, idx){ opts += '<option value="' + idx + '">' + esc(h || ("Column " + (idx + 1))) + '</option>'; });
+    var html = "";
+    IMPORT_FIELDS.forEach(function(f){
+      html += '<div><label for="map-' + f.key + '">' + esc(f.label) + '</label><select id="map-' + f.key + '">' + opts + '</select></div>';
+    });
+    grid.innerHTML = html;
+    IMPORT_FIELDS.forEach(function(f){
+      var sel = $("map-" + f.key), g = guessColumn(f);
+      if (g >= 0) sel.value = String(g);
+    });
+    var prev = '<table class="preview"><tr>' + parsedHeaders.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join("") + '</tr>';
+    parsedRows.slice(0, 3).forEach(function(r){
+      prev += '<tr>' + parsedHeaders.map(function(h, idx){ return '<td>' + esc(r[idx] || "") + '</td>'; }).join("") + '</tr>';
+    });
+    prev += '</table>';
+    $("csvPreview").innerHTML = prev;
+    $("mapperWrap").classList.remove("hidden");
+  }
+  function colVal(row, key){
+    var sel = $("map-" + key);
+    if (!sel) return "";
+    var idx = parseInt(sel.value, 10);
+    if (isNaN(idx) || idx < 0) return "";
+    return String(row[idx] == null ? "" : row[idx]).trim();
+  }
+  function parseDistCell(s){
+    // Accepts "14.5", "14.5 ft", "14 ft 6 in", "6.7 m"
+    if (!s) return null;
+    var t = String(s).toLowerCase();
+    var inch = 0;
+    var im = t.match(/(\d+(?:\.\d+)?)\s*(?:in\b|")/);
+    if (im) inch = parseFloat(im[1]);
+    var main = t.match(/(\d+(?:\.\d+)?)/);
+    if (!main) return null;
+    var unit = "ft";
+    if (/^\s*\d+(?:\.\d+)?\s*(m|metre|metres|meter|meters)\s*$/.test(t)) unit = "m";
+    return { val: String(parseFloat(main[1])), inch: inch ? String(inch) : "", unit: unit };
+  }
+  $("importCancelBtn").addEventListener("click", function(){
+    $("mapperWrap").classList.add("hidden");
+    $("csvFile").value = "";
+    parsedRows = null; parsedHeaders = null;
+    $("csvMsg").textContent = "Import cancelled. Nothing was added.";
+  });
+  $("importBtn").addEventListener("click", function(){
+    if (!parsedRows){ return; }
+    var unitCol = colVal(parsedRows[0], "unit");
+    var added = 0, skipped = 0;
+    var records = loadOwn();
+    parsedRows.forEach(function(row){
+      var name = colVal(row, "name");
+      var p1n = colVal(row, "p1name"), p2n = colVal(row, "p2name");
+      var p1 = parseDistCell(colVal(row, "p1dist")), p2 = parseDistCell(colVal(row, "p2dist"));
+      if (!name || !p1n || !p2n || !p1 || !p2){ skipped++; return; }
+      var unitRaw = colVal(row, "unit") || unitCol;
+      if (unitRaw){
+        var u = /m|metre|meter/i.test(unitRaw) ? "m" : "ft";
+        if (!/(ft|feet|foot|in)/i.test(colVal(row, "p1dist"))) p1.unit = u;
+        if (!/(ft|feet|foot|in)/i.test(colVal(row, "p2dist"))) p2.unit = u;
+      }
+      var sep = parseDistCell(colVal(row, "sep"));
+      var lat = parseFloat(colVal(row, "lat")), lon = parseFloat(colVal(row, "lon"));
+      records.push({
+        id: Date.now() + added,
+        name: name,
+        when: colVal(row, "date") || new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }),
+        p1: { name: p1n, val: p1.val, inch: p1.inch, unit: p1.unit },
+        p2: { name: p2n, val: p2.val, inch: p2.inch, unit: p2.unit },
+        sep: sep ? { val: sep.val, inch: sep.inch, unit: sep.unit } : null,
+        side: null,
+        notes: colVal(row, "notes"),
+        gps: (!isNaN(lat) && !isNaN(lon)) ? { lat: lat, lon: lon, acc: 5 } : null,
+        bearing: null, facing: "", photo: null
+      });
+      added++;
+    });
+    if (!saveOwn(records)){
+      $("importMsg").textContent = "Storage is full or blocked, so nothing was imported.";
+      return;
+    }
+    if (sampleMode) setSampleMode(false);
+    renderList();
+    $("importMsg").textContent = "Imported " + added + " record" + (added === 1 ? "" : "s") +
+      (skipped ? "; skipped " + skipped + " row" + (skipped === 1 ? "" : "s") + " missing a name, a fixed point, or a distance." : ".") +
+      " Find them on the Find tab.";
+    $("mapperWrap").classList.add("hidden");
+    parsedRows = null; parsedHeaders = null;
+    $("csvFile").value = "";
+  });
+
+  renderList();
+})();
+</script>
+</body>
+</html>
