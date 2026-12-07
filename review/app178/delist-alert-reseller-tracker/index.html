@@ -256,7 +256,7 @@ details.drawer .inner{padding:0 14px 14px}
 .tabbar button{min-height:46px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0 6px}
 .tabbar button[aria-current="page"]{color:var(--brand);background:#fff;box-shadow:0 1px 3px rgba(30,41,59,.14)}
 .badge-dot{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--alert-ink);color:#fff;font-size:11px;font-weight:800;margin-left:4px}
-.toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(90px);opacity:0;visibility:hidden;pointer-events:none;background:var(--brand);color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .2s ease,opacity .2s ease;z-index:60;max-width:calc(100vw - 24px);font-size:14px}
+.toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(90px);opacity:0;visibility:hidden;pointer-events:none;background:var(--brand);color:#fff;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .2s ease,opacity .2s ease;z-index:2147483008;max-width:calc(100vw - 24px);font-size:14px}
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 .toast button{min-height:44px;padding:0 14px;border-radius:8px;border:0;background:var(--mint-on-dark);color:var(--brand);font-weight:800;cursor:pointer}
 .pane{display:none}
@@ -941,6 +941,10 @@ html.dl30-typing .toast.on{opacity:0;visibility:hidden;pointer-events:none}
 /* v30: a closed drawer's fields take no space at all (some browsers kept them laid out, which confused focus checks) */
 details.drawer:not([open]) > .inner{display:none}
 details.drawer:not([open]) > summary::after{content:"Show"} /* v30: a closed drawer inside an open one said Hide */
+/* app178: inline sales CSV import Undo bar inside #pane-queue */
+#salesImportUndoBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;background:var(--auto-bg,#F3EAD3);color:var(--ink,#2A1F3D);border:1px solid var(--line,#D5C7A6);border-left:3.5px solid #4B2A7A;border-radius:4px;font-size:13.5px;line-height:1.4}
+#salesImportUndoBar button{min-height:44px;padding:8px 14px;border-radius:4px;border:1.5px solid #4B2A7A;background:#4B2A7A;color:#FFFDF6;font:700 13.5px/1.2 var(--font-body,inherit);cursor:pointer;white-space:nowrap}
+@media print{#salesImportUndoBar{display:none!important}}
 </style>
 <style id="fa31-delist-alert-reseller-tracker">/* v31 Delist Alert Reseller Tracker: "the thrift aisle". Hang tags, shelf labels, stickers. Replaces the shared hero card,
    sample banner, tile grid and bottom bar. Colours measured on their real backgrounds (see the design-evidence note). */
@@ -4071,7 +4075,7 @@ function renderTaxYear(){
   if (Math.abs(M.logCost - L.l4) > 0.005) notes.push("Check: the item costs on this year's sales add up to " + fmt$(M.logCost) + ". Cost of goods from inventory is " + fmt$(L.l4) + ". They differ when a sale has no matching inventory item, an item's cost was changed, or items left your stock without a sale.");
   if (M.noDate) notes.push(M.noDate + " item(s) have no date bought or listed, so they are left out of inventory.");
   box.innerHTML = '<div class="tbl-wrap"><table class="grid ty30"><thead><tr><th>Line</th><th>What it adds up</th><th class="r">Amount</th></tr></thead><tbody>' +
-    yearRows(L).map(function(r){ var key = /^(3|5|42 \/ 4|28|29)$/.test(r[1]); return '<tr' + (key ? ' class="ty30-k"' : '') + '><td class="num"><b>' + esc(r[1]) + '</b><div class="cap" style="font-size:11px">' + esc(r[0]) + '</div></td><td>' + esc(r[2]) + '</td><td class="r num">' + (key ? '<b>' : '') + fmt$(r[3]) + (key ? '</b>' : '') + '</td></tr>'; }).join("") +
+    yearRows(L).map(function(r){ var key = /^(3|5|42 \/ 4|28|29)$/.test(r[1]); return '<tr' + (key ? ' class="ty30-k"' : '') + '><td class="num"><b>' + esc(r[1]) + '</b><div class="cap" style="font-size:12px">' + esc(r[0]) + '</div></td><td>' + esc(r[2]) + '</td><td class="r num">' + (key ? '<b>' : '') + fmt$(r[3]) + (key ? '</b>' : '') + '</td></tr>'; }).join("") +
     '</tbody></table></div>' +
     '<p class="cap" style="margin:8px 0 0">' + M.sold + ' sale' + (M.sold === 1 ? '' : 's') + ' dated ' + esc(tyYear) + '. Where an expense belongs on the form depends on your business; these are the lines most resellers use for these categories. Change a category on the expense if it belongs elsewhere.</p>' +
     (notes.length ? '<p class="cap" style="margin:6px 0 0">' + notes.map(esc).join(" ") + '</p>' : '');
@@ -4338,6 +4342,7 @@ function download(name, text, mime){
   setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 500);
 }
 function showToast(msg, fn){
+  if (fn) document.documentElement.classList.remove("dl30-typing");
   var el = document.getElementById("toast");
   document.getElementById("toastMsg").textContent = msg;
   var ub = document.getElementById("toastUndo");
@@ -4345,7 +4350,7 @@ function showToast(msg, fn){
   ub.style.display = fn ? "inline-flex" : "none";
   el.classList.add("on");
   clearTimeout(toastT);
-  toastT = setTimeout(function(){ el.classList.remove("on"); undoFn = null; }, fn ? 7000 : 2800);
+  toastT = setTimeout(function(){ el.classList.remove("on"); undoFn = null; }, fn ? 8000 : 2800);
 }
 
 /* ---------- Renders ---------- */
@@ -5653,8 +5658,52 @@ document.addEventListener("click", function(e){
       }
     });
     draft = []; document.getElementById("reviewCard").style.display = "none";
+    var spEl = document.getElementById("salesPaste"); if (spEl) { spEl.value = ""; try { spEl.blur(); } catch(e){} }
+    var cfEl = document.getElementById("csvFile"); if (cfEl) cfEl.value = "";
+    document.documentElement.classList.remove("dl30-typing");
     persist(); renderAll();
-    showToast(addable.length + (addable.length === 1 ? " row" : " rows") + " imported and the delist list updated" + ((skDup + skPlat + skCap) ? ", " + (skDup + skPlat + skCap) + " skipped because " + [skDup ? skDup + " already imported" : "", skPlat ? skPlat + " had no marketplace" : "", skCap ? skCap + " were over $100,000 and not included" : ""].filter(Boolean).join(", ") : ". Nothing skipped") + ".", function(){ state = snap; persist(); renderAll(); });
+    var impMsg = addable.length + (addable.length === 1 ? " row" : " rows") + " imported and the delist list updated" + ((skDup + skPlat + skCap) ? ", " + (skDup + skPlat + skCap) + " skipped because " + [skDup ? skDup + " already imported" : "", skPlat ? skPlat + " had no marketplace" : "", skCap ? skCap + " were over $100,000 and not included" : ""].filter(Boolean).join(", ") : ". Nothing skipped") + ".";
+    var impUndone = false;
+    function undoSalesImport(){
+      if (impUndone) return;
+      impUndone = true;
+      state = JSON.parse(JSON.stringify(snap));
+      persist(); renderAll();
+      var bar = document.getElementById("salesImportUndoBar"); if (bar) bar.remove();
+      if (window.FA38 && window.FA38.closeModal) window.FA38.closeModal();
+      showToast("Sales import undone. Nothing from that import was kept.");
+    }
+    (function mountUndoBar(){
+      var oldBar = document.getElementById("salesImportUndoBar"); if (oldBar) oldBar.remove();
+      var pasteBtn = document.getElementById("salesPasteBtn");
+      var hostCard = pasteBtn && pasteBtn.closest ? pasteBtn.closest(".card") : null;
+      if (!hostCard) return;
+      var bar = document.createElement("div");
+      bar.id = "salesImportUndoBar";
+      bar.setAttribute("role", "status");
+      bar.innerHTML = '<span><b>Import saved:</b> ' + esc(impMsg) + '</span><button type="button" id="salesImportUndoBtn">Undo last import</button>';
+      hostCard.appendChild(bar);
+      var b = bar.querySelector("#salesImportUndoBtn");
+      if (b) b.addEventListener("click", undoSalesImport);
+    })();
+    if (window.FA38 && window.FA38.openModal) {
+      var doneCard = window.FA38.openModal(
+        '<h2>Import done</h2><p><b>' + esc(impMsg) + '</b></p><p class="fa38-note">Imported rows were added to your own sales log and delist list. You can undo this import now.</p><div class="fa38-act-row"><button type="button" class="fa38-btn-sec" id="fa44ImpOk">Close</button><button type="button" class="fa38-btn-pri" id="fa44ImpUndo">Undo this import</button></div>',
+        'Import done'
+      );
+      var okBtn = doneCard ? doneCard.querySelector("#fa44ImpOk") : document.getElementById("fa44ImpOk");
+      var unBtn = doneCard ? doneCard.querySelector("#fa44ImpUndo") : document.getElementById("fa44ImpUndo");
+      var xBtn = doneCard ? doneCard.querySelector("#fa38ModalX") : document.getElementById("fa38ModalX");
+      function closeAndToast(){
+        if (window.FA38 && window.FA38.closeModal) window.FA38.closeModal();
+        if (!impUndone) showToast(impMsg, undoSalesImport);
+      }
+      if (okBtn) okBtn.addEventListener("click", closeAndToast);
+      if (xBtn) xBtn.addEventListener("click", function(){ if (!impUndone) setTimeout(function(){ if (!impUndone) showToast(impMsg, undoSalesImport); }, 0); });
+      if (unBtn) unBtn.addEventListener("click", undoSalesImport);
+    } else {
+      showToast(impMsg, undoSalesImport);
+    }
   } else if (t.id === "exportCsvBtn") {
     if (!state.sales.length) { showToast("No confirmed sales to export yet."); return; }
     var head = ["Date","SKU","Title","Sold on","Price","Fee (2026 table)","Item cost","True net","Label cost","Ad fee","Returned","Refund","Notes"];
@@ -14937,7 +14986,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #pane-export .fa31-jump {
   margin-bottom: 14px !important;
 }
 html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #pane-export .fa31-jump button {
-  min-height: 36px !important;
+  min-height: 44px !important;
   padding: 6px 11px !important;
   border: 1px solid var(--d81-plum-line) !important;
   border-radius: 3px !important;
