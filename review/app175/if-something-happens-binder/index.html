@@ -185,6 +185,24 @@ p{margin:0 0 12px;text-wrap:pretty}
 .trust-text{font-size:14.5px;line-height:1.5;color:var(--ink);margin:0 0 5px}
 .trust-note{font-size:13.5px;line-height:1.45;color:var(--muted);margin:0;padding-top:5px;border-top:1px solid var(--hair-soft)}
 @media (min-width:700px){.trust-title{line-height:1.32;margin:0 0 4px}.trust-text{line-height:1.55;margin:0 0 6px}.trust-note{line-height:1.5;padding-top:6px}}
+@media (max-width:375px){
+  .hero{grid-template-columns:12px minmax(0,1fr)}
+  .hero-spine{padding:12px 0}
+  .hero-spine i{width:6px;height:6px}
+  .hero-body{padding:9px 10px 10px;gap:7px}
+  .hero-top{grid-template-columns:76px minmax(0,1fr);gap:10px}
+  .seal-svg{width:76px;height:76px}
+  .hero .tag{font-size:12px;line-height:1.25;padding:2px 7px;margin:0 0 4px}
+  .hero .big{font-size:19.5px;line-height:1.15;margin:0 0 5px}
+  .hero .bar{height:8px}
+  .hero .sub{font-size:13.5px;line-height:1.36;margin:4px 0 0}
+  .trust-ribbon{padding:8px 10px;grid-template-columns:28px minmax(0,1fr);gap:8px}
+  .trust-ic{width:28px;height:28px}
+  .trust-title{font-size:15px;line-height:1.24;margin:0 0 2px}
+  .trust-text{font-size:13.5px;line-height:1.38;margin:0 0 4px}
+  .trust-note{font-size:13px;line-height:1.36;padding-top:4px}
+  .hero-cta{margin:0}
+}
 
 /* ---- empty-binder gentle welcome strip & collapsible 10-second sample tour ---- */
 .empty-welcome{background:var(--sheet);border:1.5px solid var(--brass-bd);border-left:5px solid var(--brass);padding:18px;margin:0 0 20px;display:grid;grid-template-columns:1fr;gap:14px;align-items:center}
@@ -1825,10 +1843,12 @@ var toastT = null;
 function positionToast(){
  var t=$('#bdToast'); if (!t || t.hidden) return;
  t.classList.remove('is-top');
- var seal=$('#bdTrustSeal');
- if (!seal || seal.offsetParent===null) return;
- var sr=seal.getBoundingClientRect(), tr=t.getBoundingClientRect();
- if (sr.width>0 && sr.height>0 && tr.top < sr.bottom + 8 && tr.bottom > sr.top - 8) t.classList.add('is-top');
+ var tr=t.getBoundingClientRect(), guards=['#bdTrustSeal','#bdCoverOpenBtn'];
+ for (var i=0;i<guards.length;i++){
+  var el=$(guards[i]); if (!el || el.offsetParent===null) continue;
+  var r=el.getBoundingClientRect();
+  if (r.width>0 && r.height>0 && tr.top < r.bottom + 8 && tr.bottom > r.top - 8){ t.classList.add('is-top'); return; }
+ }
 }
 function toast(msg, undo, ms){ var t=$('#bdToast'); t.innerHTML = '<span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="bdUndo">Undo</button>':'')+'<button type="button" class="toast-x" id="bdToastX" aria-label="Dismiss message">×</button>'; t.hidden=false; positionToast(); clearTimeout(toastT); if (undo) $('#bdUndo').onclick = function(){ undo(); hideToast(); }; var bx=$('#bdToastX'); if (bx) bx.onclick = hideToast; toastT = setTimeout(hideToast, ms || (undo?4200:3600)); }
 
@@ -2380,7 +2400,7 @@ root.addEventListener('input', function(e){
 root.addEventListener('change', function(e){
  var t = e.target;
  if (t.id==='bdShareAck'){ shareUi.ack = t.checked; shareUi.savedFile = ''; syncShareControls(); return; }
- if (t.id==='bdRestoreFile' && t.files && t.files[0]){ var r = new FileReader(); r.onload = function(){ try{ var j = JSON.parse(String(r.result)); if (!j || j.app!=='if-something-happens-binder' || !j.data) throw 0; ask('Restore this backup?', '<p>Backup from '+esc(fmtDate(String(j.savedAt||'').slice(0,10))||'an earlier date')+'. It replaces the binder on this device.</p>', [['Restore it', function(){ st.user = normalize(j.data); st.mode='mine'; save(); render(); toast('Backup restored.'); }],['Cancel',null]]); }catch(x){ toast('That file is not a binder backup.'); } }; r.readAsText(t.files[0]); t.value=''; return; }
+ if (t.id==='bdRestoreFile' && t.files && t.files[0]){ var r = new FileReader(); r.onload = function(){ try{ var j = JSON.parse(String(r.result)); if (!j || j.app!=='if-something-happens-binder' || !j.data) throw 0; ask('Restore this backup?', '<p>Backup from '+esc(fmtDate(String(j.savedAt||'').slice(0,10))||'an earlier date')+'. It replaces the binder on this device. You can undo right after.</p>', [['Restore it', function(){ clearTimeout(saveT); var before = clone(st); st.user = normalize(clone(j.data)); st.mode='mine'; shareUi.savedFile=''; save(); render(); toast('Backup restored.', function(){ clearTimeout(saveT); st = clone(before); shareUi.savedFile=''; save(); render(); }, 8000); }],['Cancel',null]]); }catch(x){ toast('That file is not a binder backup.'); } }; r.readAsText(t.files[0]); t.value=''; return; }
  if (isSample() && !t.closest('#bdLayer')) return;
  if (t.hasAttribute('data-na')){ st.user.na[t.getAttribute('data-na')] = t.checked; save(); renderBinder(); return; }
  if (t.hasAttribute('data-nokids')){ st.user.noKids = t.checked; save(); renderBinder(); return; }
