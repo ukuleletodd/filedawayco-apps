@@ -4,18 +4,20 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0F5A5E">
+<meta name="theme-color" content="#4F7A62">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Med Schedule">
+<meta name="apple-mobile-web-app-title" content="Carefully Kept">
 <meta name="description" content="Enter each medication once from the bottle label. Get today's schedule, a given / not-given log with who gave it, refill run-out dates, a fridge sheet and a doctor-visit list. Stored only on this device.">
-<title>Medication Schedule Log · Caregiver Medication-Schedule Tool</title>
+<title>Carefully Kept · Medication Schedule Log (Design Edition)</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
 <style id="fa-csv-help-css">
-/* Shared Component: CSV Import Instructions (2026-12-05 standard, compact app95 layout)
-   Lives alongside sample-data row and CSV mapper patterns.
+/* Shared Component: CSV Import Instructions (Carefully Kept Design Edition)
    Strictly namespaced (.fa-csv-help*) — never touches html/body or host layout. */
 .fa-csv-help,
 #fa38ModalCard .fa-csv-help{
@@ -23,17 +25,18 @@
   width:100%;
   max-width:100%;
   min-width:0;
-  margin:10px 0 0 0 !important;
-  background:var(--fa-csv-bg,#FAF7F0);
-  color:var(--fa-csv-ink,#1A1814);
-  border:1px solid var(--fa-csv-bd,#CFC8B4);
-  border-left:3px solid var(--fa-csv-accent,#0F5A5E);
-  border-radius:var(--fa-csv-radius,0px);
-  font-family:var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif);
-  font-size:12px;
-  line-height:1.35;
+  margin:14px 0 0 0 !important;
+  background:var(--fa-csv-bg,#F7F4EF);
+  color:var(--fa-csv-ink,#2B2A27);
+  border:1.5px solid var(--fa-csv-bd,#E4DED4);
+  border-left:4px solid var(--fa-csv-accent,#4F7A62);
+  border-radius:var(--fa-csv-radius,14px);
+  font-family:var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Verdana,sans-serif);
+  font-size:15px;
+  line-height:1.45;
   text-align:left;
   overflow-wrap:break-word;
+  overflow:hidden;
 }
 .fa-csv-help *,.fa-csv-help *::before,.fa-csv-help *::after{
   box-sizing:border-box;
@@ -43,27 +46,24 @@
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:10px;
   width:100%;
-  min-height:44px;
-  padding:6px 10px;
+  min-height:50px;
+  padding:10px 14px;
   margin:0;
   border:0;
-  background:var(--fa-csv-card,#FFFDF7);
-  color:var(--fa-csv-head,#0B4548);
-  font:700 13.5px/1.25 var(--fa-csv-head-font,Georgia,"Times New Roman",serif);
+  background:var(--fa-csv-card,#FFFDF9);
+  color:var(--fa-csv-head,#2F5340);
+  font:700 17px/1.25 var(--fa-csv-head-font,'Atkinson Hyperlegible',system-ui,sans-serif);
   text-align:left;
   cursor:pointer;
-  border-radius:var(--fa-csv-radius,0px);
 }
 .fa-csv-help[data-open="1"] .fa-csv-help-hd{
-  border-bottom:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-  border-bottom-left-radius:0;
-  border-bottom-right-radius:0;
+  border-bottom:1.5px solid var(--fa-csv-bd-soft,#E4DED4);
 }
 .fa-csv-help .fa-csv-help-hd:focus-visible{
-  outline:2px solid var(--fa-csv-accent,#0F5A5E);
-  outline-offset:-2px;
+  outline:3px solid #B07A24;
+  outline-offset:-3px;
 }
 .fa-csv-help .fa-csv-help-hd-title{
   display:inline-flex;
@@ -74,14 +74,14 @@
 .fa-csv-help .fa-csv-help-hd-cue{
   display:inline-flex;
   align-items:center;
-  gap:4px;
+  gap:5px;
   flex-shrink:0;
-  font:600 12px/1.2 var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif);
-  color:var(--fa-csv-muted,#4A463E);
+  font:700 15px/1.2 var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,sans-serif);
+  color:var(--fa-csv-muted,#5F5B54);
 }
 .fa-csv-help .fa-csv-help-chev{
   display:inline-block;
-  font-size:11px;
+  font-size:13px;
   line-height:1;
   transition:transform 0.14s ease;
 }
@@ -89,10 +89,10 @@
   transform:rotate(180deg);
 }
 .fa-csv-help .fa-csv-help-body{
-  padding:6px 10px 7px 10px;
+  padding:12px 14px 14px;
   display:flex;
   flex-direction:column;
-  gap:4px;
+  gap:10px;
 }
 .fa-csv-help .fa-csv-help-body[hidden]{
   display:none !important;
@@ -100,584 +100,883 @@
 .fa-csv-help p.fa-csv-help-lead,
 #fa38ModalCard .fa-csv-help p.fa-csv-help-lead{
   margin:0 !important;
-  padding:0 0 4px 0 !important;
-  border-bottom:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-  color:var(--fa-csv-ink,#1A1814) !important;
-  font-family:var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif) !important;
-  font-size:11.5px !important;
-  line-height:1.32 !important;
-  font-weight:600 !important;
+  padding:0 0 8px 0 !important;
+  border-bottom:1px solid var(--fa-csv-bd-soft,#E4DED4);
+  color:var(--fa-csv-ink,#2B2A27) !important;
+  font-family:var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,sans-serif) !important;
+  font-size:15px !important;
+  line-height:1.45 !important;
+  font-weight:700 !important;
 }
 .fa-csv-help .fa-csv-help-grid{
   display:grid;
   grid-template-columns:1fr;
-  gap:0;
+  gap:8px;
 }
 .fa-csv-help .fa-csv-help-part{
   min-width:0;
-  padding:3.5px 0;
-  background:transparent;
-  border:0;
-  border-top:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-  border-radius:0;
-}
-.fa-csv-help .fa-csv-help-part:first-child{
-  border-top:0;
-  padding-top:1px;
+  padding:10px 12px;
+  background:var(--fa-csv-card,#FFFDF9);
+  border:1px solid var(--fa-csv-bd-soft,#E4DED4);
+  border-radius:10px;
 }
 .fa-csv-help h3.fa-csv-help-h,
 #fa38ModalCard .fa-csv-help h3.fa-csv-help-h{
-  margin:0 0 1.5px 0 !important;
+  margin:0 0 4px 0 !important;
   padding:0 !important;
-  font:700 12px/1.22 var(--fa-csv-head-font,Georgia,"Times New Roman",serif) !important;
-  color:var(--fa-csv-head,#0B4548) !important;
-  letter-spacing:0.01em;
+  font:700 15.5px/1.25 var(--fa-csv-head-font,'Atkinson Hyperlegible',system-ui,sans-serif) !important;
+  color:var(--fa-csv-head,#2F5340) !important;
 }
 .fa-csv-help p.fa-csv-help-p,
 #fa38ModalCard .fa-csv-help p.fa-csv-help-p{
   margin:0 !important;
   padding:0 !important;
-  font-family:var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif) !important;
-  font-size:11.5px !important;
-  line-height:1.32 !important;
+  font-family:var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,sans-serif) !important;
+  font-size:15px !important;
+  line-height:1.45 !important;
   font-weight:400 !important;
-  color:var(--fa-csv-ink,#1A1814) !important;
+  color:var(--fa-csv-ink,#2B2A27) !important;
 }
 .fa-csv-help ol.fa-csv-help-steps,
 #fa38ModalCard .fa-csv-help ol.fa-csv-help-steps{
   margin:0 !important;
-  padding:0 0 0 15px !important;
-  font-family:var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif) !important;
-  font-size:11.5px !important;
-  line-height:1.32 !important;
-  color:var(--fa-csv-ink,#1A1814) !important;
+  padding:0 0 0 18px !important;
+  font-family:var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,sans-serif) !important;
+  font-size:15px !important;
+  line-height:1.45 !important;
+  color:var(--fa-csv-ink,#2B2A27) !important;
 }
 .fa-csv-help ol.fa-csv-help-steps li{
-  margin:0 0 1.5px 0 !important;
+  margin:0 0 4px 0 !important;
   padding:0 !important;
 }
 .fa-csv-help ol.fa-csv-help-steps li:last-child{
   margin-bottom:0 !important;
 }
 .fa-csv-help .fa-csv-help-privacy{
-  margin-top:2px;
-  padding:4px 7px;
-  background:var(--fa-csv-privacy-bg,#EAF4F4);
-  border-top:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-  display:flex;
-  flex-wrap:wrap;
-  align-items:baseline;
-  gap:1px 6px;
-}
-.fa-csv-help .fa-csv-help-privacy h3.fa-csv-help-h,
-#fa38ModalCard .fa-csv-help .fa-csv-help-privacy h3.fa-csv-help-h{
-  margin:0 !important;
-  flex-shrink:0;
+  background:var(--fa-csv-privacy-bg,#E5EEE7);
+  border-color:#B6CEBF;
 }
 @media (min-width:640px){
-  .fa-csv-help,
-  #fa38ModalCard .fa-csv-help{
-    margin-top:10px !important;
-    font-size:12.5px;
-    line-height:1.38;
-  }
-  .fa-csv-help .fa-csv-help-hd,
-  #fa38ModalCard .fa-csv-help .fa-csv-help-hd{
-    padding:7px 12px;
-  }
-  .fa-csv-help .fa-csv-help-body{
-    padding:8px 11px 9px 11px;
-    gap:6px;
-  }
-  .fa-csv-help p.fa-csv-help-lead,
-  #fa38ModalCard .fa-csv-help p.fa-csv-help-lead{
-    padding-bottom:6px !important;
-    font-size:12.5px !important;
-    line-height:1.38 !important;
-  }
   .fa-csv-help .fa-csv-help-grid{
     grid-template-columns:1fr 1fr;
-    gap:7px;
-  }
-  .fa-csv-help .fa-csv-help-part,
-  .fa-csv-help .fa-csv-help-part:first-child{
-    padding:7px 9px;
-    background:var(--fa-csv-card,#FFFDF7);
-    border:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-    border-radius:var(--fa-csv-radius,0px);
-  }
-  .fa-csv-help .fa-csv-help-privacy{
-    display:block;
-    margin-top:0;
-    padding:7px 9px;
-    background:var(--fa-csv-privacy-bg,#EAF4F4);
-    border:1px solid var(--fa-csv-bd-soft,#E5DFCE);
-  }
-  .fa-csv-help .fa-csv-help-privacy h3.fa-csv-help-h,
-  #fa38ModalCard .fa-csv-help .fa-csv-help-privacy h3.fa-csv-help-h{
-    margin:0 0 3px 0 !important;
-  }
-  .fa-csv-help h3.fa-csv-help-h,
-  #fa38ModalCard .fa-csv-help h3.fa-csv-help-h{
-    margin-bottom:3px !important;
-    font-size:12.5px !important;
-  }
-  .fa-csv-help p.fa-csv-help-p,
-  #fa38ModalCard .fa-csv-help p.fa-csv-help-p,
-  .fa-csv-help ol.fa-csv-help-steps,
-  #fa38ModalCard .fa-csv-help ol.fa-csv-help-steps{
-    font-size:12.5px !important;
-    line-height:1.38 !important;
+    gap:10px;
   }
 }
 .fa-csv-help-compact,
 #fa38ModalCard .fa-csv-help-compact{
-  margin:10px 0 0 0 !important;
-  padding:7px 10px !important;
-  background:var(--fa-csv-bg,#FAF7F0);
-  color:var(--fa-csv-ink,#1A1814) !important;
-  border:1px solid var(--fa-csv-bd,#CFC8B4);
-  border-left:3px solid var(--fa-csv-accent,#0F5A5E);
-  border-radius:var(--fa-csv-radius,0px);
-  font:600 12.5px/1.38 var(--fa-csv-font,Verdana,Geneva,Arial,sans-serif) !important;
+  margin:12px 0 0 0 !important;
+  padding:10px 14px !important;
+  background:var(--fa-csv-bg,#F7F4EF);
+  color:var(--fa-csv-ink,#2B2A27) !important;
+  border:1.5px solid var(--fa-csv-bd,#E4DED4);
+  border-left:4px solid var(--fa-csv-accent,#4F7A62);
+  border-radius:var(--fa-csv-radius,14px);
+  font:700 15px/1.45 var(--fa-csv-font,'Atkinson Hyperlegible',system-ui,sans-serif) !important;
 }
 @media print{
   .fa-csv-help,.fa-csv-help-compact{display:none !important;}
 }
 </style>
-</head>
 <style>
+/* ======================= Carefully Kept — Design Edition (app210) =======================
+   Warm paper ground, sage green for taken/primary, soft amber for next/due,
+   very large Atkinson Hyperlegible type, Newsreader editorial wordmark,
+   60px Mark-as-taken targets, words + marks for every status (never color alone). */
 :root{
-  --paper:#F4F7F6;--sheet:#FCFDFC;--well:#EDF4F3;--ink:#162020;--muted:#415050;--hair:#C6D3D1;
-  --in-bg:#FDF6E3;--in-bd:#C2AB74;
-  --ac:#0F5A5E;--ac-deep:#0B3F42;--ac-mid:#237478;--tint:#E6F2F1;--tint-bd:#9CC2C2;--head:#0B3F42;
-  --good:#14553D;--good-bg:#E5F3EC;--good-bd:#98C5B0;--warn:#734200;--warn-bg:#FDF4DF;--warn-bd:#D3B983;--urg:#8E1F24;--urg-bg:#FCECEC;--urg-bd:#DEAAB0;
-  --serif:Georgia,"Times New Roman",serif;--sans:Verdana,Geneva,Arial,sans-serif;
+  --paper:#F7F4EF;
+  --sheet:#FFFDF9;
+  --well:#EFEBE3;
+  --ink:#2B2A27;
+  --muted:#5F5B54;
+  --hair:#E4DED4;
+  --hair-strong:#D6CFC3;
+  --ring-empty:#B9B1A4;
+  --in-bg:#FCF8EE;
+  --in-bd:#C8B696;
+  --sage:#4F7A62;
+  --sage-deep:#3F6B54;
+  --sage-ink:#2F5340;
+  --sage-tint:#E5EEE7;
+  --sage-bd:#B6CEBF;
+  --amber-bg:#F6EAD6;
+  --amber-ink:#6B4A12;
+  --amber-sub:#5A4A33;
+  --amber-bd:#D9BF93;
+  --amber-ring:#B07A24;
+  --urg:#8C2D2B;
+  --urg-bg:#FDF0EE;
+  --urg-bd:#E2B6B2;
+  --serif:'Newsreader',Georgia,'Times New Roman',serif;
+  --sans:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Verdana,sans-serif;
+  --r-card:18px;
+  --r-hero:24px;
+  --r-btn:14px;
+  --r-pill:12px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:clip;background:var(--paper);color:var(--ink);font:16px/1.58 var(--sans);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-padding-block-start:116px}
-body{padding-bottom:34px;caret-color:var(--ac)}
-::selection{background:#CBE5E4;color:#0B3F42}
+html,body{
+  margin:0;padding:0;overflow-x:clip;
+  background:var(--paper);color:var(--ink);
+  font:400 18px/1.5 var(--sans);
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  scroll-padding-block-start:126px;
+}
+body{padding-bottom:44px;caret-color:var(--sage-deep)}
+::selection{background:var(--sage-tint);color:var(--sage-ink)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-a{color:var(--ac-deep);text-underline-offset:3px}
+a{color:var(--sage-deep);text-underline-offset:3px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+:focus-visible{outline:3px solid var(--amber-ring);outline-offset:2px}
 .tn{font-variant-numeric:tabular-nums}
 
-/* ---- shared header geometry (app48 kit): phone logo 34 at 14,15 · name x=58 · byline y=36 · tabs y=64 ---- */
-.faa-hd{display:flex;align-items:center;gap:10px;height:64px;padding:12px 14px;margin:0;background:
-  linear-gradient(var(--ac-deep),var(--ac-deep)) top/100% 4px no-repeat,
-  linear-gradient(var(--ac),var(--ac)) 0 calc(100% - 2px)/100% 2px no-repeat, var(--sheet)}
-.faa-mk{display:block;width:34px;height:34px;flex:0 0 34px}
-.faa-mk svg{display:block;width:100%;height:100%}
-.faa-hd .t{min-width:0;display:flex;flex-direction:column}
-.faa-hd h1{margin:0;font:700 18px/22px var(--serif);letter-spacing:-.34px;color:var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.faa-hd small{display:block;margin-top:2px;font:500 12px/16px var(--sans);color:var(--muted);white-space:nowrap}
-.faa-navwrap{position:relative;background:var(--sheet);border-bottom:1px solid var(--hair)}
-.faa-nav{display:flex;gap:2px;height:48px;padding:2px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.faa-nav::-webkit-scrollbar{display:none}
-.faa-nav button{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:5px;height:44px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:transparent;font:700 13px/13px var(--sans);color:var(--head);white-space:nowrap}
-.faa-nav button[aria-selected="true"]{background:var(--tint);border-bottom-color:var(--ac);color:var(--ink)}
-@media (hover:hover){.faa-nav button:not([aria-selected="true"]):hover{background:var(--well)}}
-.faa-nav .badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);font:700 11px/1 var(--sans);font-variant-numeric:tabular-nums}
-.fa47-swipe-cue{position:absolute;right:0;top:0;bottom:0;width:40px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;pointer-events:none;background:linear-gradient(90deg,rgba(252,253,252,0),var(--sheet) 60%)}
-.fa47-cue-pill{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:var(--ac-deep);color:#fff;font:700 16px/1 var(--sans)}
-@media (min-width:410px){
-  .faa-nav{gap:4px;padding:2px 10px}
-  .faa-nav button{padding:0 13px;gap:6px}
+/* ---- Header: Carefully Kept · Design Edition ---- */
+.faa-hd{
+  display:flex;align-items:center;gap:12px;min-height:70px;padding:12px 16px;margin:0;
+  background:linear-gradient(var(--sage),var(--sage)) top/100% 4px no-repeat, var(--sheet);
+  border-bottom:1.5px solid var(--hair);
 }
-@media (min-width:900px){
-  .faa-hd{height:70px;padding:14px 24px;gap:12px}
-  .faa-mk{width:36px;height:36px;flex-basis:36px}
-  .faa-hd h1{font-size:20px;line-height:24px;letter-spacing:-.2px}
-  .faa-nav{padding:2px 24px;gap:6px}
-  .faa-nav button{padding:0 15px}
+.faa-mk{display:block;width:38px;height:38px;flex:0 0 38px}
+.faa-mk svg{display:block;width:100%;height:100%}
+.faa-hd .t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.faa-hd-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-width:0}
+.faa-hd h1{
+  margin:0;
+  font:600 22px/1.15 var(--serif);
+  letter-spacing:-.01em;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.de-pill{
+  display:inline-flex;align-items:center;
+  padding:3px 9px;border-radius:999px;
+  background:var(--sage-tint);border:1px solid var(--sage-bd);
+  color:var(--sage-ink);
+  font:700 12px/1.2 var(--sans);
+  letter-spacing:.03em;white-space:nowrap;
+}
+.faa-hd small{
+  display:block;
+  font:400 14px/1.25 var(--sans);
+  color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 
-/* ---- layout ---- */
-main{max-width:1180px;margin:0 auto;padding:5px 12px 0}
-@media (min-width:900px){main{padding:16px 24px 0}}
-.panel{background:var(--sheet);border:1px solid var(--hair);padding:14px;margin:0 0 14px}
-.kick{font:700 11px/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
-h2{font:700 21px/1.25 var(--serif);color:var(--head);margin:0 0 6px;text-wrap:balance}
-h3{font:700 17px/1.28 var(--serif);color:var(--head);margin:0 0 6px}
-p{margin:0 0 10px}
+/* ---- Top Navigation Strip (DPL-70 flush-left active tab) ---- */
+.faa-navwrap{position:relative;background:var(--sheet);border-bottom:1.5px solid var(--hair)}
+.faa-nav{
+  display:flex;align-items:stretch;gap:4px;height:54px;padding:0 10px 0 0;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav button{
+  position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  height:54px;min-width:48px;padding:0 13px;border:0;border-bottom:3.5px solid transparent;
+  background:transparent;font:700 16px/1.1 var(--sans);color:var(--muted);white-space:nowrap;
+  transition:background .12s ease,color .12s ease;
+}
+.faa-nav button:first-of-type{padding-left:18px;padding-right:15px}
+.faa-nav button[aria-selected="true"]{
+  color:var(--sage-ink);border-bottom-color:var(--sage);background:rgba(229,238,231,.45);
+}
+@media (hover:hover){
+  .faa-nav button:not([aria-selected="true"]):hover{background:var(--paper);color:var(--ink)}
+}
+.faa-nav .badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--amber-bg);color:var(--amber-ink);border:1px solid var(--amber-bd);
+  font:700 13px/1 var(--sans);font-variant-numeric:tabular-nums;
+}
+.fa47-swipe-cue{
+  position:absolute;right:0;top:0;bottom:0;width:44px;
+  display:flex;align-items:center;justify-content:flex-end;padding-right:8px;
+  pointer-events:none;background:linear-gradient(90deg,rgba(255,253,249,0),var(--sheet) 60%);
+}
+.fa47-cue-pill{
+  width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  background:var(--sage-deep);color:#fff;font:700 17px/1 var(--sans);
+}
+@media (min-width:900px){
+  .faa-hd{min-height:76px;padding:14px 28px;gap:14px}
+  .faa-mk{width:42px;height:42px;flex-basis:42px}
+  .faa-hd h1{font-size:25px}
+  .faa-hd small{font-size:15px}
+  .faa-nav{padding:0 24px 0 0;gap:8px;height:56px}
+  .faa-nav button{height:56px;padding:0 18px;font-size:17px}
+  .faa-nav button:first-of-type{padding-left:28px;padding-right:20px}
+}
+
+/* ---- Main Layout & Shared Components ---- */
+main{max-width:1160px;margin:0 auto;padding:10px 14px 0}
+@media (min-width:900px){main{padding:22px 28px 0}}
+
+.panel{
+  background:var(--sheet);border:1.5px solid var(--hair);border-radius:var(--r-card);
+  padding:20px 18px;margin:0 0 18px;
+}
+.kick{
+  font:700 13px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--sage-deep);margin:0 0 4px;
+}
+h2{font:700 26px/1.2 var(--sans);color:var(--ink);margin:0 0 8px;text-wrap:balance}
+h3{font:700 21px/1.25 var(--sans);color:var(--ink);margin:0 0 8px}
+p{margin:0 0 12px}
 .muted{color:var(--muted)}
-.small{font-size:13.5px;line-height:1.52}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--ac-deep);background:var(--sheet);color:var(--ac-deep);font:700 14px/1.25 var(--sans);text-align:center;text-decoration:none}
-@media (hover:hover){.btn:hover{background:var(--well)}.btn.pri:hover{background:var(--ac-deep)}.btn.danger:hover{background:var(--urg-bg)}}
-.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.btn.link{border:0;background:transparent;color:var(--ac-deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0;justify-content:flex-start;text-align:left}
+.small{font-size:16px;line-height:1.5}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:50px;padding:10px 18px;border-radius:var(--r-btn);
+  border:2px solid var(--sage);background:var(--sheet);color:var(--sage-ink);
+  font:700 17px/1.2 var(--sans);text-align:center;text-decoration:none;
+  transition:background .12s ease,border-color .12s ease;
+}
+@media (hover:hover){
+  .btn:hover{background:var(--sage-tint)}
+  .btn.pri:hover{background:var(--sage-deep);border-color:var(--sage-deep)}
+  .btn.soft:hover{background:var(--well)}
+  .btn.danger:hover{background:var(--urg-bg)}
+}
+.btn.pri{background:var(--sage);border-color:var(--sage);color:#fff}
+.btn.soft{background:var(--sheet);border:1.5px solid var(--hair-strong);color:var(--muted)}
+.btn.link{
+  border:0;background:transparent;color:var(--sage-ink);
+  text-decoration:underline;text-underline-offset:4px;
+  padding:10px 2px;min-height:46px;justify-content:flex-start;text-align:left;border-radius:8px;
+}
 @media (hover:hover){.btn.link:hover{background:transparent;color:var(--ink)}}
 .btn.wide{width:100%}
-.btn.sm{min-height:44px;font-size:13px;padding:6px 10px}
-.btn.danger{border-color:var(--urg);color:var(--urg)}
+.btn.sm{min-height:46px;font-size:16px;padding:8px 14px}
+.btn.danger{border-color:var(--urg);color:var(--urg);background:var(--sheet)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.two-col{display:grid;grid-template-columns:1fr;gap:0 18px}
-@media (min-width:1000px){.two-col{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
 
-/* ---- sample / import ribbon (exact fixed button geometry across all 4 states) ---- */
-.samplebar{border:1px solid var(--hair);border-left:4px solid var(--warn);background:var(--sheet);padding:4px 10px;margin:0 0 5px}
-.sb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-items:start}
+/* ---- Sample / Import Ribbon (Calm Warm Card, 44px+ fixed button geometry) ---- */
+.samplebar{
+  border:1.5px solid var(--hair);box-shadow:inset 4px 0 0 var(--amber-ring);
+  background:var(--sheet);border-radius:14px;padding:8px 12px 8px 14px;margin:0 0 9px;
+}
+.sb-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-items:center}
 #fa38HomeBar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#fa38HomeBar .btn{width:100%;height:44px;min-height:44px;padding:4px 8px;font-size:13px;line-height:1.15}
+#fa38HomeBar .btn{
+  width:100%;min-height:44px;padding:6px 10px;font-size:15px;line-height:1.15;
+  border-radius:11px;border-width:1.5px;
+}
 .sb-copy{min-width:0}
-.fa42-contract{margin:0;font-size:11.5px;line-height:1.26;color:var(--ink)}
-.clocknote{margin:1px 0 0;font-size:11.5px;line-height:1.22;color:var(--muted)}
+.fa42-contract{margin:0;font-size:13.5px;line-height:1.32;color:var(--ink)}
+.clocknote{margin:2px 0 0;font-size:13px;line-height:1.28;color:var(--muted)}
 .sb-clock-long{display:none}
 @media (min-width:900px){
-  .samplebar{padding:9px 16px;margin:0 0 10px}
-  .sb-grid{grid-template-columns:560px minmax(0,1fr);gap:0 18px;align-items:center}
-  #fa38HomeBar{width:560px;max-width:560px;gap:10px}
-  #fa38HomeBar .btn{height:48px;min-height:48px;padding:6px 10px;font-size:13.5px;line-height:1.2}
-  .fa42-contract{font-size:12.5px;line-height:1.38}
-  .clocknote{margin:2px 0 0;font-size:12px;line-height:1.35}
+  .samplebar{padding:12px 18px;margin:0 0 16px}
+  .sb-grid{grid-template-columns:480px minmax(0,1fr);gap:0 20px}
+  #fa38HomeBar{width:480px;max-width:480px;gap:12px}
+  #fa38HomeBar .btn{min-height:48px;font-size:16px}
+  .fa42-contract{font-size:15px;line-height:1.4}
+  .clocknote{font-size:14px}
   .sb-clock-long{display:inline}
 }
 
-/* ---- alert strip (Refill Watch: 1 compact row on phone, full detail on desktop) ---- */
-.alert{display:flex;align-items:center;gap:6px;border:1px solid var(--warn-bd);border-left:4px solid var(--warn);background:var(--warn-bg);color:var(--warn);padding:1px 8px;margin:0 0 5px;font-size:12.5px;line-height:1.24}
-.alert .al-ico{width:18px;height:18px;flex:0 0 18px;display:block}
-.alert .al-body{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+/* ---- Refill Watch Alert Strip (Soft Warm Amber, compact 1-row on phone) ---- */
+.alert{
+  display:flex;align-items:center;gap:8px;
+  border:1.5px solid var(--amber-bd);box-shadow:inset 4px 0 0 var(--amber-ring);
+  background:var(--amber-bg);color:var(--amber-ink);border-radius:14px;
+  padding:4px 10px 4px 14px;margin:0 0 9px;font-size:14.5px;line-height:1.28;
+}
+.alert .al-ico{width:20px;height:20px;flex:0 0 20px;display:block}
+.alert .al-body{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}
 .alert .al-copy{min-width:0;flex:1 1 auto}
-.alert .al-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
-.alert b{letter-spacing:.05em;font-size:11.5px}
+.alert .al-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.alert b{letter-spacing:.05em;font-size:13px}
 .alert .al-win{display:none}
-.alert .al-list{margin:1px 0 0;color:var(--ink);font-size:11.5px;line-height:1.22}
+.alert .al-list{margin:1px 0 0;color:var(--ink);font-size:14px;line-height:1.28}
 .alert .al-list-full{display:none}
 .alert .al-list-mob{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alert .al-link{flex:0 0 auto;margin:0}
-.alert .btn.link{color:var(--warn);padding:0 2px;min-height:44px;font-size:12px;white-space:nowrap;align-items:center}
+.alert .btn.link{color:var(--amber-ink);padding:4px 2px;min-height:44px;font-size:14.5px;white-space:nowrap}
 @media (min-width:760px){
-  .alert{gap:8px;padding:6px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.42}
+  .alert{padding:10px 16px 10px 18px;margin:0 0 16px;font-size:16px}
   .alert .al-ico{width:22px;height:22px;flex-basis:22px}
-  .alert .al-body{gap:12px}
-  .alert b{font-size:12px;letter-spacing:.07em}
+  .alert b{font-size:14px}
   .alert .al-mob-u{display:none}
   .alert .al-win{display:inline}
-  .alert .al-list{margin:2px 0 0;font-size:13px;line-height:1.4}
+  .alert .al-list{font-size:15.5px}
   .alert .al-list-full{display:block}
   .alert .al-list-mob{display:none}
-  .alert .btn.link{min-height:44px;font-size:13px}
+  .alert .btn.link{font-size:15.5px}
 }
 
-/* ---- Signature Element: 4-Compartment Day Pill-Organizer Tray ---- */
-.hero.cg-tray{display:block;border:1.5px solid var(--ac-deep);background:var(--sheet);padding:0;margin:0 0 10px}
-.cg-tray-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;background:var(--ac-deep);color:#FCFDFC;padding:6px 11px}
-.cg-tray-id{display:flex;align-items:center;gap:8px;min-width:0}
-.cg-tray-emblem{width:24px;height:24px;flex:0 0 24px;display:block}
-.cg-tray-who{font:700 14.5px/1.2 var(--serif);color:#FCFDFC;margin:0}
-.cg-tray-date{font:500 11.5px/1.22 var(--sans);color:#CFE3E2;margin:1px 0 0;font-variant-numeric:tabular-nums}
-.cg-tray-badges{display:flex;flex-wrap:nowrap;gap:6px;align-items:center}
-@media (max-width:520px){.cg-tray-badges{width:100%;justify-content:space-between}}
-.cg-tray-sample{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);padding:2px 6px;white-space:nowrap}
-.cg-tray-pill{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.03em;background:var(--tint);color:var(--ac-deep);border:1px solid var(--tint-bd);padding:2px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cg-tray-pill.done{background:var(--good-bg);color:var(--good);border-color:var(--good-bd)}
-.cg-tray-body{padding:8px 11px 9px}
-.cg-tray-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:0 0 5px}
-.hero .big{font:700 21px/1.16 var(--serif);font-variant-numeric:tabular-nums;color:var(--head);margin:0}
-.hero .sub{font-size:13px;color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
-.cg-pips{display:flex;gap:4px;margin:0 0 7px}
-.cg-pip{flex:1 1 0;height:6px;background:var(--well);border:1px solid var(--tint-bd)}
-.cg-pip.g{background:var(--good);border-color:var(--good)}
-.cg-pip.ng{background:var(--urg);border-color:var(--urg)}
-.cg-pip.nx{background:var(--ac);border-color:var(--ac)}
-.cg-wells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 8px}
-@media (min-width:600px){.cg-wells{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
-.cg-well{display:flex;flex-direction:column;text-align:left;padding:0;min-height:62px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--ink)}
-.cg-well .wl-lid{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 7px;background:var(--well);border-bottom:1px solid var(--tint-bd);font:700 11px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--ac-deep)}
-.cg-well .wl-in{padding:5px 7px 6px;display:flex;flex-direction:column;gap:2px}
-.cg-well .wl-st{font:700 12.5px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink)}
-.cg-well .wl-tm{font:500 13px/1.22 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
-.cg-well.is-done{border-color:var(--good-bd);background:var(--good-bg)}
-.cg-well.is-done .wl-lid{background:var(--good);color:#FCFDFC;border-bottom-color:var(--good)}
-.cg-well.is-done .wl-st{color:var(--good)}
-.cg-well.is-next{border:2px solid var(--ac);background:var(--tint)}
-.cg-well.is-next .wl-lid{background:var(--ac);color:#FCFDFC;border-bottom-color:var(--ac)}
-.cg-well.is-next .wl-st{color:var(--ac-deep)}
-.cg-well.is-ng{border-color:var(--urg-bd);background:var(--urg-bg)}
-.cg-well.is-ng .wl-lid{background:var(--urg);color:#FCFDFC;border-bottom-color:var(--urg)}
-.cg-well.is-empty{border-color:var(--hair);background:var(--paper)}
-.cg-well.is-empty .wl-lid{background:#E6ECEB;color:var(--muted);border-bottom-color:var(--hair)}
-.cg-well.is-empty .wl-st{color:var(--muted);font-weight:500}
-@media (hover:hover){.cg-well:not(:disabled):hover{border-color:var(--ac-deep)}}
-.cg-well:disabled{cursor:default}
-.cg-nextstrip{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;background:var(--tint);border:1px solid var(--tint-bd);border-left:4px solid var(--ac);padding:5px 8px;margin:0 0 7px}
-.cg-nextstrip.done{background:var(--good-bg);border-color:var(--good-bd);border-left-color:var(--good)}
-.cg-nextstrip .ns-txt{min-width:0;flex:1 1 auto;font-size:13px;line-height:1.34;color:var(--ink)}
-.cg-nextstrip .ns-lab{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ac-deep);margin-right:5px}
-.cg-nextstrip.done .ns-lab{color:var(--good)}
-.cg-nextstrip .ns-jump{flex:0 0 auto;min-height:44px;padding:6px 10px;border:1px solid var(--ac-deep);background:var(--sheet);color:var(--ac-deep);font:700 12.5px/1.1 var(--sans);white-space:nowrap}
-.gvbar{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin:0;border-top:1px solid var(--hair);padding-top:7px}
-.gvbar .lab{flex:0 0 100%;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:0}
-.gvbar button{min-height:44px;min-width:44px;padding:5px 10px;border:1.5px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep)}
-.gvbar button[aria-pressed="true"]{background:var(--ac);color:#FCFDFC;border-color:var(--ac)}
-.practice{font-size:11.5px;line-height:1.32;color:var(--muted);margin:6px 0 0;padding-top:5px;border-top:1px dashed var(--hair)}
-.cg-tray-trust{display:flex;align-items:center;gap:7px;padding:6px 11px;background:var(--tint);border-top:1px solid var(--tint-bd);color:var(--head);font:600 12px/1.3 var(--sans)}
-.cg-tray-trust .cg-tt-txt{min-width:0}
-.cg-tray-trust .cg-tt-ico{flex:0 0 15px;display:block}
-@media (min-width:900px){
-  .hero.cg-tray{margin:0 0 12px}
-  .cg-tray-hd{padding:9px 13px;gap:6px 10px}
-  .cg-tray-body{padding:11px 13px 12px}
-  .hero .big{font-size:22px}
-  .cg-nextstrip{padding:7px 10px;margin:0 0 10px}
-  .cg-nextstrip .ns-txt{font-size:13px;line-height:1.38}
-  .gvbar{gap:6px;padding-top:8px}
-  .gvbar .lab{font-size:12.5px;margin-bottom:1px}
-  .practice{font-size:12px;line-height:1.4;margin:7px 0 0;padding-top:6px}
-}
-@media (min-width:1000px){.cg-tray-trust{display:none}}
-
-/* ---- Designed First-Screen Trust & Scope Plaque (Move #4) ---- */
-.cg-trust{background:var(--sheet);border:1px solid var(--tint-bd);border-top:3px solid var(--ac);padding:10px 13px;margin:0 0 12px}
-.cg-tp-top{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:start}
-.cg-tp-ico{width:32px;height:32px;display:block;margin-top:1px}
-.cg-tp-h{font:700 14px/1.25 var(--serif);color:var(--head);margin:0 0 2px}
-.cg-tp-p{font-size:12.5px;line-height:1.44;color:var(--ink);margin:0}
-.cg-tp-foot{margin:7px 0 0;padding:7px 0 0;border-top:1px solid var(--hair);font-size:12px;line-height:1.42;color:var(--muted)}
-.cg-tp-acts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:2px 0 0}
-.cg-tp-acts .btn.link{min-height:44px;padding:4px 0;font-size:12.5px}
-
-/* ---- Shift Handoff Card (Extra E2) ---- */
-.cg-handoff{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac-deep);padding:13px 14px;margin:0 0 14px}
-.cg-ho-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
-.cg-ho-hd h3{margin:0;font-size:16px}
-.cg-ho-tag{font:700 11px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.cg-ho-dl{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);gap:5px 10px;font-size:13.5px;line-height:1.42;margin:0 0 11px;font-variant-numeric:tabular-nums}
-.cg-ho-dl dt{color:var(--muted);font-weight:700;font-size:12.5px}
-.cg-ho-dl dd{margin:0;color:var(--ink);word-break:break-word}
-.cg-ho-pre{margin:10px 0 0;padding:9px 10px;background:var(--paper);border:1px solid var(--hair);font:12.5px/1.5 var(--sans);white-space:pre-wrap;color:var(--ink)}
-
-/* ---- today grid: alert first, Tray + Schedule + Trust beside desktop right rail ---- */
-.tgrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"alert" "hero" "sched" "trust" "side"}
+/* ---- Today Grid ---- */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"alert" "hero" "sched" "side" "trust"}
 .tgrid.is-empty{grid-template-areas:"hero" "trust"}
 .a-alert{grid-area:alert}.a-hero{grid-area:hero}.a-trust{grid-area:trust}.a-sched{grid-area:sched}.a-side{grid-area:side}
-@media (min-width:1000px){
-  .tgrid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);column-gap:22px;grid-template-areas:"alert alert" "hero side" "trust side" "sched side";align-items:start}
+@media (min-width:1020px){
+  .tgrid{
+    grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);column-gap:26px;
+    grid-template-areas:"alert alert" "hero side" "sched side" "trust side";
+    align-items:start;
+  }
   .tgrid.is-empty{grid-template-areas:"hero trust"}
   .tgrid:not(.is-empty) .a-side{grid-row:2/span 3}
   .a-side .prn{margin-top:0}
 }
 
-/* ---- dose cards ---- */
-.grp{font:700 13px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ac-deep);margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--hair);display:flex;justify-content:space-between;gap:8px;scroll-margin-top:124px}
-.grp:first-of-type{margin-top:2px}
-.dose{background:var(--sheet);border:1px solid var(--hair);border-left:4px solid var(--tint-bd);padding:12px 13px;margin:0 0 10px;scroll-margin-top:124px}
-.dose.next{border:1.5px solid var(--ac);border-left:5px solid var(--ac);background:var(--tint)}
-.dose.given{background:var(--good-bg);border-color:var(--good-bd);border-left:4px solid var(--good)}
-.dose.notgiven{background:var(--urg-bg);border-color:var(--urg-bd);border-left:4px solid var(--urg)}
-.dose.cg-flash{outline:3px solid var(--warn);outline-offset:2px}
-.dose .dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.dose .tm{font:700 15px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--head);white-space:nowrap}
-.dose .nm{font:700 16.5px/1.3 var(--serif);color:var(--ink);word-break:break-word;margin-top:2px}
-.dose .amt{font-size:14px;color:var(--ink);font-weight:500}
-.dose .note{font-size:13px;color:var(--muted);margin:4px 0 0}
-.dose .stamp{display:inline-flex;align-items:center;gap:5px;margin:8px 0 0;font:700 13px/1.35 var(--sans);font-variant-numeric:tabular-nums;color:var(--good);letter-spacing:.01em}
-.dose.notgiven .stamp{color:var(--urg)}
-.dose .st{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--ac-deep);white-space:nowrap}
-.dose.next .st{background:var(--ac);color:#FCFDFC;border-color:var(--ac)}
-.dose .st.late{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
-.dose.compact{padding:9px 12px}
-.dose.compact .nm{font-size:15px;margin-top:0}
-.dose.compact .amt{font:400 13px/1.3 var(--sans);color:var(--muted)}
-.dose.compact .stamp{margin:0;text-align:right}
-.dose.compact .btn.link{min-height:44px;padding:0;white-space:nowrap}
-.dose.compact .dh+.dh{align-items:center}
-.dose .acts{display:grid;grid-template-columns:1fr auto;gap:8px;margin:11px 0 0}
-.dose .acts .btn{min-height:48px}
-.route{font-size:12.5px;line-height:1.45;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);padding:7px 9px;margin:8px 0 0}
-.prn{border:1px dashed var(--ac-mid);background:var(--sheet);padding:13px 14px;margin:0 0 14px}
-.prn .pi{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-top:1px solid var(--hair);padding:9px 0 0;margin:9px 0 0}
-.prn .pi:first-of-type{border-top:0;margin-top:6px;padding-top:0}
-
-/* ---- Warm Empty State (Move #1 / #3) ---- */
-.empty{border:1.5px solid var(--tint-bd);border-top:4px solid var(--ac);background:var(--sheet);padding:12px 13px;margin:0 0 10px}
-.cg-em-top{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;margin:0 0 9px}
-.cg-em-top svg{width:48px;height:48px;display:block}
-.cg-em-top .small{font-size:13px;line-height:1.42}
-.cg-em-steps{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 10px;padding:8px 0 0;border-top:1px solid var(--hair)}
-@media (min-width:640px){
-  .empty{padding:18px 16px;margin:0 0 14px}
-  .cg-em-top{grid-template-columns:56px minmax(0,1fr);gap:12px;margin:0 0 12px}
-  .cg-em-top svg{width:56px;height:56px}
-  .cg-em-top .small{font-size:13.5px;line-height:1.52}
-  .cg-em-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:10px 0 0}
+/* ---- Hero & 3 a.m. Next-Dose Tray (Fusing Claude Design 1a + 1b + 1c) ---- */
+.hero.cg-tray{
+  display:block;background:var(--sheet);border:1.5px solid var(--hair);
+  border-radius:var(--r-hero);padding:15px 15px 16px;margin:0 0 18px;
 }
-.cg-em-st{background:var(--paper);border:1px solid var(--hair);padding:6px 9px}
-.cg-em-st b{display:block;font-size:13px;color:var(--head);margin:0 0 1px}
-.cg-em-st span{display:block;font-size:12.5px;line-height:1.36;color:var(--muted)}
-.footstrip{border-top:1px solid var(--hair);padding:10px 0 0;margin:8px 0 0}
-.scope{font-size:12.5px;line-height:1.48;color:var(--muted)}
-.hist{border:1px solid var(--hair);background:var(--sheet);padding:4px 13px;margin:0 0 14px}
-.hist summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--head);cursor:pointer}
-.hist .hd{font:700 12.5px/1.3 var(--sans);color:var(--ac-deep);margin:10px 0 4px;letter-spacing:.04em;border-bottom:1px solid var(--paper);padding-bottom:2px}
-.hist .hl{font-size:13px;line-height:1.48;font-variant-numeric:tabular-nums;padding:2px 0}
+.cg-tray-hd{
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 10px;
+  margin:0 0 8px;
+}
+.cg-tray-date{font:400 16px/1.25 var(--sans);color:var(--muted);margin:0 0 2px;font-variant-numeric:tabular-nums}
+.cg-tray-who{font:700 26px/1.15 var(--sans);color:var(--ink);margin:0;letter-spacing:-.015em;text-wrap:balance}
+.cg-tray-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cg-tray-sample{
+  display:inline-flex;align-items:center;font:700 12px/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;
+  background:var(--amber-bg);color:var(--amber-ink);border:1px solid var(--amber-bd);
+  border-radius:999px;padding:4px 10px;white-space:nowrap;
+}
+.cg-tray-pill{
+  display:inline-flex;align-items:center;font:700 13px/1.2 var(--sans);
+  background:var(--sage-tint);color:var(--sage-ink);border:1px solid var(--sage-bd);
+  border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.cg-tray-pill.done{background:var(--sage);color:#fff;border-color:var(--sage)}
 
-/* ---- meds ---- */
-.med-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;margin:0 0 12px;border-bottom:1.5px solid var(--tint-bd)}
-.searchrow input{width:100%;min-height:46px;padding:9px 12px;font-size:16px;border:1.5px solid var(--ac-deep);background:var(--sheet)}
-.hint{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
-.chips button{min-height:44px;padding:6px 12px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
-.chips button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
-.count{font-size:13px;color:var(--muted);margin:0 0 10px}
-.medgrid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 16px}
-@media (min-width:760px){.medgrid{grid-template-columns:1fr 1fr}}
-.med{background:var(--sheet);border:1px solid var(--tint-bd);border-top:3px solid var(--ac);padding:13px 14px}
-.med.is-watch{border-color:var(--warn-bd);border-top-color:var(--warn)}
-.med.paused{border-top-color:var(--hair);opacity:.92}
-.med .nm{font:700 16.5px/1.28 var(--serif);color:var(--head);word-break:break-word;margin:0 0 3px}
-.med .sc{font-size:13.5px;color:var(--ink);margin:0 0 6px}
-.med .note{font-size:12.5px;color:var(--muted);margin:0 0 9px}
-.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--hair);background:var(--paper);margin:0 0 10px}
-.stat3 div{padding:7px 8px;border-left:1px solid var(--hair);min-width:0}
+.cg-tray-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 8px}
+.hero .big{font:700 19px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:var(--sage-deep);margin:0}
+.hero .sub{font:400 16px/1.25 var(--sans);color:var(--muted);margin:0;font-variant-numeric:tabular-nums}
+
+/* Segmented progress bar (from 1c) */
+.cg-pips{display:flex;gap:6px;margin:0 0 12px}
+.cg-pip{flex:1 1 0;height:9px;border-radius:5px;background:#DCD5C9}
+.cg-pip.g{background:var(--sage)}
+.cg-pip.ng{background:var(--urg)}
+.cg-pip.nx{background:var(--amber-ring)}
+
+/* Soft Amber Next-Dose Spotlight Card (from 1b — 3 a.m. tray leads here!) */
+.cg-nextstrip{
+  background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:20px;
+  padding:15px 15px;margin:0 0 14px;display:flex;flex-direction:column;gap:5px;
+}
+.cg-nextstrip.done{
+  background:var(--sage-tint);border-color:var(--sage-bd);
+}
+.cg-nextstrip .ns-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cg-nextstrip .ns-txt{
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;
+  font:700 17.5px/1.25 var(--sans);color:var(--amber-ink);
+}
+.cg-nextstrip.done .ns-txt{color:var(--sage-ink)}
+.cg-nextstrip .ns-dot{
+  width:14px;height:14px;border-radius:50%;flex:0 0 14px;
+  border:3px solid var(--amber-ring);background:var(--sheet);display:inline-block;
+}
+.cg-nextstrip.done .ns-dot{
+  width:24px;height:24px;flex:0 0 24px;border:0;background:var(--sage);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;
+}
+.cg-nextstrip .ns-lab{font:700 17.5px/1.25 var(--sans);color:var(--amber-ink)}
+.cg-nextstrip.done .ns-lab{color:var(--sage-ink)}
+.cg-nextstrip .ns-name{font:700 26px/1.15 var(--sans);color:var(--ink);margin:2px 0 0;word-break:break-word}
+.cg-nextstrip .ns-dose{font:400 18.5px/1.3 var(--sans);color:var(--ink)}
+.cg-nextstrip .ns-note{font:400 16.5px/1.32 var(--sans);color:var(--amber-sub)}
+.cg-nextstrip .ns-done-title{font:700 25px/1.2 var(--sans);color:var(--sage-ink);margin:0}
+.cg-nextstrip .ns-done-sub{font:400 18px/1.4 var(--sans);color:var(--sage-ink);margin:0}
+.cg-nextstrip .ns-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cg-nextstrip .ns-take{
+  width:100%;min-height:60px;border-radius:15px;border:0;
+  background:var(--sage);color:#fff;font:700 20.5px/1.2 var(--sans);
+  padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+@media (min-width:900px){
+  .hero.cg-tray{padding:20px 18px 18px}
+  .cg-tray-date{font-size:18px}
+  .cg-tray-who{font-size:30px}
+  .cg-nextstrip{padding:20px 18px;gap:7px}
+  .cg-nextstrip .ns-name{font-size:29px}
+  .cg-nextstrip .ns-take{min-height:64px;font-size:21px}
+}
+@media (hover:hover){.cg-nextstrip .ns-take:hover{background:var(--sage-deep)}}
+.cg-nextstrip .ns-subacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cg-nextstrip .ns-jump,
+.cg-nextstrip .ns-ng{
+  min-height:50px;padding:10px 12px;border-radius:13px;
+  border:1.5px solid var(--amber-bd);background:var(--sheet);color:var(--ink);
+  font:700 16px/1.15 var(--sans);text-align:center;
+}
+@media (hover:hover){
+  .cg-nextstrip .ns-jump:hover,.cg-nextstrip .ns-ng:hover{background:var(--paper)}
+}
+
+/* 4-Compartment Time-of-Day Wells */
+.cg-wells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media (min-width:600px){.cg-wells{grid-template-columns:repeat(4,minmax(0,1fr))}.cg-well{padding:12px 10px 13px}.cg-well .wl-tm{font-size:14px;letter-spacing:-.01em;white-space:nowrap}}
+.cg-well{
+  display:flex;flex-direction:column;text-align:left;padding:12px 12px 13px;
+  min-height:82px;border-radius:16px;border:1.5px solid var(--hair);
+  background:var(--paper);color:var(--ink);gap:4px;
+}
+.cg-well .wl-lid{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;
+  font:700 16px/1.2 var(--sans);color:var(--ink);
+}
+.cg-well .wl-in{display:flex;flex-direction:column;gap:2px}
+.cg-well .wl-st{font:700 15px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.cg-well .wl-tm{font:400 15px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
+.cg-well.is-done{background:var(--sage-tint);border-color:var(--sage-bd)}
+.cg-well.is-done .wl-lid,.cg-well.is-done .wl-st{color:var(--sage-ink)}
+.cg-well.is-next{background:var(--amber-bg);border:2px solid var(--amber-ring)}
+.cg-well.is-next .wl-lid,.cg-well.is-next .wl-st{color:var(--amber-ink)}
+.cg-well.is-ng{background:var(--urg-bg);border-color:var(--urg-bd)}
+.cg-well.is-ng .wl-lid,.cg-well.is-ng .wl-st{color:var(--urg)}
+.cg-well.is-empty{opacity:.82}
+@media (hover:hover){.cg-well:not(:disabled):hover{border-color:var(--sage)}}
+.cg-well:disabled{cursor:default}
+
+/* Caregiver Switcher */
+.gvbar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  border-top:1.5px solid var(--hair);padding-top:14px;margin:0;
+}
+.gvbar .lab{flex:0 0 100%;font:700 15.5px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}
+.gvbar button{
+  min-height:46px;min-width:52px;padding:8px 16px;border-radius:999px;
+  border:1.5px solid var(--hair-strong);background:var(--paper);
+  font:700 16px/1.1 var(--sans);color:var(--ink);
+}
+.gvbar button[aria-pressed="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.practice{
+  font-size:15px;line-height:1.42;color:var(--muted);
+  margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--hair-strong);
+}
+.cg-tray-trust{
+  display:flex;align-items:center;gap:8px;margin:14px -15px -16px;
+  padding:11px 15px;background:var(--sage-tint);border-top:1px solid var(--sage-bd);
+  border-radius:0 0 22px 22px;color:var(--sage-ink);font:700 15px/1.3 var(--sans);
+}
+@media (min-width:900px){
+  .cg-tray-trust{margin:14px -18px -18px;padding:11px 18px}
+}
+.cg-tray-trust .cg-tt-ico{flex:0 0 18px;display:block}
+
+/* ---- Grouped Medications by Time of Day (from 1a) ---- */
+.grp{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font:700 24px/1.2 var(--sans);color:var(--ink);
+  margin:28px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--hair);
+  scroll-margin-top:130px;
+}
+.grp:first-of-type{margin-top:4px}
+.grp .tn{font:400 19px/1.2 var(--sans);color:var(--muted);white-space:nowrap}
+
+.dose{
+  background:var(--sheet);border:1.5px solid var(--hair);border-radius:var(--r-card);
+  padding:18px;margin:0 0 14px;display:flex;flex-direction:column;gap:14px;
+  scroll-margin-top:130px;
+}
+.dose.next{border:2px solid var(--amber-ring);background:#FFFBF4}
+.dose.given{background:var(--sheet);border-color:var(--hair)}
+.dose.notgiven{background:var(--urg-bg);border-color:var(--urg-bd)}
+.dose.cg-flash{outline:3px solid var(--amber-ring);outline-offset:3px}
+
+.dose-top{display:flex;gap:14px;align-items:flex-start}
+.dose-mark{
+  flex:0 0 40px;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font:700 22px/1 var(--sans);margin-top:2px;
+}
+.dose-mark.is-taken{background:var(--sage);color:#fff}
+.dose-mark.is-next{background:var(--amber-bg);border:3px solid var(--amber-ring)}
+.dose-mark.is-open{background:var(--sheet);border:3px solid var(--ring-empty)}
+.dose-mark.is-ng{background:var(--urg);color:#fff;font-size:20px}
+
+.dose-main{flex:1 1 auto;min-width:0}
+.dose-meta-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:3px}
+.dose .tm{font:700 18px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--sage-deep);white-space:nowrap}
+.dose.next .tm{color:var(--amber-ink)}
+.dose .nm{font:700 23px/1.2 var(--sans);color:var(--ink);word-break:break-word;margin:0}
+.dose .amt{font:400 19px/1.35 var(--sans);color:var(--muted);margin:3px 0 0}
+.dose .note{font:400 17px/1.4 var(--sans);color:var(--muted);margin:5px 0 0}
+
+.dose .st{
+  display:inline-flex;align-items:center;font:700 14px/1.2 var(--sans);
+  padding:4px 10px;border-radius:999px;border:1.5px solid var(--hair-strong);
+  background:var(--paper);color:var(--muted);white-space:nowrap;
+}
+.dose.next .st{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-bd)}
+.dose .st.late{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-bd)}
+
+/* Soft sage "Taken at ..." pill bar (from 1a) */
+.dose-takenbar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  background:var(--sage-tint);border-radius:12px;padding:10px 14px;
+  font:700 18px/1.3 var(--sans);color:var(--sage-ink);font-variant-numeric:tabular-nums;
+}
+.dose-takenbar .undo-btn{
+  border:0;background:transparent;color:var(--sage-ink);text-decoration:underline;
+  text-underline-offset:4px;font:700 17.5px/1.2 var(--sans);min-height:44px;padding:6px 6px;
+}
+.dose-ngbar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  background:var(--sheet);border:1.5px solid var(--urg-bd);border-radius:12px;padding:10px 14px;
+  font:700 17px/1.3 var(--sans);color:var(--urg);font-variant-numeric:tabular-nums;
+}
+.dose-ngbar .undo-btn{
+  border:0;background:transparent;color:var(--urg);text-decoration:underline;
+  text-underline-offset:4px;font:700 17px/1.2 var(--sans);min-height:44px;padding:6px 6px;
+}
+
+/* Big 60px Mark as taken button (from 1a / 1b) */
+.dose .acts{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:480px){.dose .acts{grid-template-columns:1fr auto}}
+.dose .acts .btn-take{
+  min-height:60px;padding:14px 18px;border-radius:14px;
+  border:2px solid var(--sage);background:var(--sheet);color:var(--sage-ink);
+  font:700 20px/1.2 var(--sans);width:100%;
+}
+.dose.next .acts .btn-take{background:var(--sage);border-color:var(--sage);color:#fff}
+@media (hover:hover){
+  .dose .acts .btn-take:hover{background:var(--sage-tint)}
+  .dose.next .acts .btn-take:hover{background:var(--sage-deep);border-color:var(--sage-deep)}
+}
+.dose .acts .btn-ng{
+  min-height:54px;padding:12px 18px;border-radius:14px;
+  border:1.5px solid var(--hair-strong);background:var(--paper);color:var(--muted);
+  font:700 17px/1.2 var(--sans);white-space:nowrap;
+}
+@media (hover:hover){.dose .acts .btn-ng:hover{background:var(--well);color:var(--ink)}}
+
+.route{
+  font-size:15.5px;line-height:1.45;color:var(--amber-ink);
+  background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:12px;
+  padding:10px 13px;margin:0;
+}
+
+/* ---- Trust Plaque, Shift Handoff, PRN, History, Empty State ---- */
+.cg-trust{
+  background:var(--sheet);border:1.5px solid var(--sage-bd);border-top:4px solid var(--sage);
+  border-radius:var(--r-card);padding:16px 18px;margin:0 0 18px;
+}
+.cg-tp-top{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.cg-tp-ico{width:36px;height:36px;display:block;margin-top:2px}
+.cg-tp-h{font:700 18px/1.25 var(--sans);color:var(--sage-ink);margin:0 0 4px}
+.cg-tp-p{font-size:16px;line-height:1.45;color:var(--ink);margin:0}
+.cg-tp-foot{
+  margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--hair);
+  font-size:15px;line-height:1.45;color:var(--muted);
+}
+.cg-tp-acts{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:4px 0 0}
+.cg-tp-acts .btn.link{min-height:46px;font-size:16px}
+
+.cg-handoff{
+  background:var(--sheet);border:1.5px solid var(--hair);border-top:4px solid var(--sage);
+  border-radius:var(--r-card);padding:18px;margin:0 0 18px;
+}
+.cg-ho-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 12px}
+.cg-ho-hd h3{margin:0;font-size:21px}
+.cg-ho-tag{font:700 13px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cg-ho-dl{
+  display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);
+  gap:8px 12px;font-size:16.5px;line-height:1.4;margin:0 0 14px;font-variant-numeric:tabular-nums;
+}
+.cg-ho-dl dt{color:var(--muted);font-weight:700;font-size:15px}
+.cg-ho-dl dd{margin:0;color:var(--ink);word-break:break-word}
+.cg-ho-pre{
+  margin:12px 0 0;padding:12px 14px;background:var(--paper);border:1.5px solid var(--hair);
+  border-radius:12px;font:15px/1.5 var(--sans);white-space:pre-wrap;color:var(--ink);
+}
+
+.prn{
+  border:1.5px dashed var(--sage-bd);background:var(--sheet);
+  border-radius:var(--r-card);padding:18px;margin:0 0 18px;
+}
+.prn .pi{
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+  border-top:1px solid var(--hair);padding:12px 0 0;margin:12px 0 0;
+}
+.prn .pi:first-of-type{border-top:0;margin-top:8px;padding-top:0}
+
+.empty{
+  border:1.5px solid var(--sage-bd);border-top:5px solid var(--sage);
+  background:var(--sheet);border-radius:var(--r-hero);padding:20px 18px;margin:0 0 18px;
+}
+.cg-em-top{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 16px}
+.cg-em-top svg{width:56px;height:56px;display:block}
+.cg-em-steps{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 16px;padding:14px 0 0;border-top:1.5px solid var(--hair)}
+@media (min-width:640px){.cg-em-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cg-em-st{background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:12px}
+.cg-em-st b{display:block;font-size:16px;color:var(--sage-ink);margin:0 0 3px}
+.cg-em-st span{display:block;font-size:15px;line-height:1.4;color:var(--muted)}
+
+.footstrip{border-top:1.5px solid var(--hair);padding:14px 0 0;margin:14px 0 0}
+.scope{font-size:15px;line-height:1.5;color:var(--muted)}
+
+.hist{
+  border:1.5px solid var(--hair);background:var(--sheet);border-radius:var(--r-card);
+  padding:6px 16px;margin:0 0 18px;
+}
+.hist summary{min-height:52px;display:flex;align-items:center;font-weight:700;font-size:17.5px;color:var(--ink);cursor:pointer}
+.hist .hd{font:700 15.5px/1.3 var(--sans);color:var(--sage-deep);margin:12px 0 6px;border-bottom:1px solid var(--hair);padding-bottom:4px}
+.hist .hl{font-size:16px;line-height:1.48;font-variant-numeric:tabular-nums;padding:4px 0}
+
+/* ---- Meds View ---- */
+.med-hd{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  padding-bottom:14px;margin:0 0 16px;border-bottom:2px solid var(--hair);
+}
+.searchrow input{
+  width:100%;min-height:52px;padding:10px 14px;font-size:18px;
+  border:1.5px solid var(--hair-strong);border-radius:14px;background:var(--sheet);
+}
+.hint{font-size:15px;color:var(--muted);margin:6px 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.chips button{
+  min-height:46px;padding:8px 15px;border-radius:999px;
+  border:1.5px solid var(--hair-strong);background:var(--sheet);
+  font:700 15.5px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.chips button[aria-pressed="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.count{font-size:15.5px;color:var(--muted);margin:0 0 12px}
+.medgrid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 18px}
+@media (min-width:780px){.medgrid{grid-template-columns:1fr 1fr}}
+.med{
+  background:var(--sheet);border:1.5px solid var(--hair);border-top:4px solid var(--sage);
+  border-radius:var(--r-card);padding:18px;
+}
+.med.is-watch{border-color:var(--amber-bd);border-top-color:var(--amber-ring)}
+.med.paused{border-top-color:var(--hair-strong);opacity:.9}
+.med .nm{font:700 21px/1.25 var(--sans);color:var(--ink);word-break:break-word;margin:0 0 4px}
+.med .sc{font-size:17px;color:var(--ink);margin:0 0 6px}
+.med .note{font-size:15.5px;color:var(--muted);margin:0 0 12px}
+.stat3{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1.5px solid var(--hair);border-radius:12px;background:var(--paper);margin:0 0 14px;overflow:hidden;
+}
+.stat3 div{padding:9px 10px;border-left:1px solid var(--hair);min-width:0}
 .stat3 div:first-child{border-left:0}
-.stat3 dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.stat3 dd{margin:2px 0 0;font:700 13.5px/1.3 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);word-break:break-word}
-.pill{font:700 11px/1 var(--sans);padding:5px 7px;white-space:nowrap;border:1px solid var(--tint-bd);background:var(--tint);color:var(--ac-deep)}
-.pill.warn{border-color:var(--warn-bd);background:var(--warn-bg);color:var(--warn)}
-.hh{border:1px solid var(--tint-bd);border-left:4px solid var(--ac);background:var(--sheet);padding:4px 14px;margin:0 0 14px}
-.hh summary{min-height:48px;display:flex;align-items:center;font:700 15.5px/1.3 var(--serif);color:var(--head);cursor:pointer}
-.hh dl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:5px 12px;font-size:14px;margin:0 0 10px}
+.stat3 dt{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.stat3 dd{margin:3px 0 0;font:700 16px/1.28 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);word-break:break-word}
+.pill{
+  font:700 13px/1 var(--sans);padding:6px 10px;border-radius:999px;white-space:nowrap;
+  border:1px solid var(--sage-bd);background:var(--sage-tint);color:var(--sage-ink);
+}
+.pill.warn{border-color:var(--amber-bd);background:var(--amber-bg);color:var(--amber-ink)}
+.hh{
+  border:1.5px solid var(--sage-bd);border-left:5px solid var(--sage);
+  background:var(--sheet);border-radius:var(--r-card);padding:6px 18px;margin:0 0 18px;
+}
+.hh summary{min-height:54px;display:flex;align-items:center;font:700 19px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.hh dl{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:8px 14px;font-size:16.5px;margin:6px 0 14px}
 .hh dt{color:var(--muted);font-weight:700}
 .hh dd{margin:0;word-break:break-word}
 
-/* ---- refills + Supply Runway Bar + Pharmacy Call-Slip (Extra E3) ---- */
-.rf-top{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac);padding:14px;margin:0 0 14px}
-.lead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 8px}
-.lead .lab{flex:0 0 100%;font-size:13.5px;font-weight:700;color:var(--ink)}
-.lead button{min-height:44px;min-width:54px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 13px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
-.lead button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
-.cg-slip{border:1px solid var(--warn-bd);border-left:4px solid var(--warn);background:var(--warn-bg);padding:4px 13px;margin:0 0 14px}
-.cg-slip summary{min-height:46px;display:flex;align-items:center;font:700 14px/1.35 var(--sans);color:var(--warn);cursor:pointer}
-.cg-slip-body{padding:4px 0 12px;color:var(--ink);font-size:13.5px;line-height:1.5}
-.cg-slip-box{background:var(--sheet);border:1px solid var(--warn-bd);padding:10px 12px;margin:0 0 10px;font-variant-numeric:tabular-nums}
-.cg-slip-box ul{margin:6px 0 0;padding-left:18px}
-.cg-slip-box li{margin:0 0 4px}
-.rfgrid{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 12px}
+/* ---- Refills View ---- */
+.rf-top{
+  background:var(--sheet);border:1.5px solid var(--hair);border-top:4px solid var(--sage);
+  border-radius:var(--r-card);padding:18px;margin:0 0 16px;
+}
+.lead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+.lead .lab{flex:0 0 100%;font-size:16px;font-weight:700;color:var(--ink)}
+.lead button{
+  min-height:46px;min-width:60px;border-radius:999px;border:1.5px solid var(--hair-strong);
+  background:var(--sheet);font:700 16px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.lead button[aria-pressed="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.cg-slip{
+  border:1.5px solid var(--amber-bd);border-left:5px solid var(--amber-ring);
+  background:var(--amber-bg);border-radius:var(--r-card);padding:6px 16px;margin:0 0 16px;
+}
+.cg-slip summary{min-height:52px;display:flex;align-items:center;font:700 17px/1.35 var(--sans);color:var(--amber-ink);cursor:pointer}
+.cg-slip-body{padding:6px 0 14px;color:var(--ink);font-size:16px;line-height:1.5}
+.cg-slip-box{background:var(--sheet);border:1px solid var(--amber-bd);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-variant-numeric:tabular-nums}
+.cg-slip-box ul{margin:8px 0 0;padding-left:20px}
+.cg-slip-box li{margin:0 0 6px}
+.rfgrid{display:grid;grid-template-columns:1fr;gap:14px;margin:0 0 14px}
 .rfgrid .rf{margin:0}
-@media (min-width:900px){.rfgrid{grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
-.rf{background:var(--sheet);border:1px solid var(--hair);border-top:3px solid var(--ac);padding:13px 14px;margin:0 0 10px}
-.rf.watch{background:var(--warn-bg);border-color:var(--warn-bd);border-top-color:var(--warn)}
+@media (min-width:900px){.rfgrid{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+.rf{
+  background:var(--sheet);border:1.5px solid var(--hair);border-top:4px solid var(--sage);
+  border-radius:var(--r-card);padding:18px;margin:0 0 12px;
+}
+.rf.watch{background:#FFFBF4;border-color:var(--amber-bd);border-top-color:var(--amber-ring)}
 .rf.low{background:var(--urg-bg);border-color:var(--urg-bd);border-top-color:var(--urg)}
-.rf .nm{font:700 16.5px/1.28 var(--serif);color:var(--head);word-break:break-word}
-.rf .big{font:700 20px/1.25 var(--serif);font-variant-numeric:tabular-nums;margin:5px 0 4px;color:var(--ink)}
-.rf .meta{font-size:13px;line-height:1.48;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-word;margin:0 0 4px}
+.rf .nm{font:700 21px/1.25 var(--sans);color:var(--ink);word-break:break-word}
+.rf .big{font:700 26px/1.2 var(--sans);font-variant-numeric:tabular-nums;margin:6px 0 6px;color:var(--sage-ink)}
+.rf.watch .big{color:var(--amber-ink)}
+.rf.low .big{color:var(--urg)}
+.rf .meta{font-size:16px;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums;word-break:break-word;margin:0 0 5px}
 .rf .meta b{color:var(--ink)}
-.rf .flag{display:inline-block;font:700 11px/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid currentColor;background:var(--sheet);margin:0 0 6px}
-.rf.watch .flag{color:var(--warn)}
+.rf .flag{
+  display:inline-flex;align-items:center;font:700 13px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;border:1.5px solid currentColor;background:var(--sheet);margin:0 0 8px;
+}
+.rf.watch .flag{color:var(--amber-ink)}
 .rf.low .flag{color:var(--urg)}
-.cg-runway{margin:8px 0 9px}
-.cg-rw-track{position:relative;height:10px;background:var(--paper);border:1px solid var(--hair)}
-.rf.watch .cg-rw-track{background:var(--sheet);border-color:var(--warn-bd)}
-.rf.low .cg-rw-track{background:var(--sheet);border-color:var(--urg-bd)}
-.cg-rw-fill{height:100%;background:var(--ac)}
-.rf.watch .cg-rw-fill{background:var(--warn)}
+.cg-runway{margin:10px 0 12px}
+.cg-rw-track{position:relative;height:12px;border-radius:6px;background:#E4DED4;overflow:visible}
+.rf.watch .cg-rw-track,.rf.low .cg-rw-track{background:var(--sheet);border:1px solid var(--hair-strong)}
+.cg-rw-fill{height:100%;border-radius:6px;background:var(--sage)}
+.rf.watch .cg-rw-fill{background:var(--amber-ring)}
 .rf.low .cg-rw-fill{background:var(--urg)}
-.cg-rw-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.cg-rw-cap{position:relative;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.cg-rw-tick{position:absolute;top:-3px;bottom:-3px;width:2.5px;border-radius:2px;background:var(--ink)}
+.cg-rw-cap{position:relative;display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:5px;font-variant-numeric:tabular-nums}
 .cg-rw-mid{position:absolute;top:0;transform:translateX(-50%);font-weight:700;color:var(--ink);white-space:nowrap}
-.rf .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0 0}
+.rf .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 0}
+.rf .acts .btn.sm{padding:8px 6px;font-size:15px}
 
-/* ---- print studio ---- */
-.pick{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
+/* ---- Print Studio (Warm Sage, 1 Letter Page, >=13.5px Times) ---- */
+.pick{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 14px}
 @media (min-width:700px){.pick{grid-template-columns:1fr 1fr}}
-.pick button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;text-align:left;min-height:68px;padding:11px 12px;border:1px solid var(--tint-bd);background:var(--sheet);color:var(--head)}
-.pick button svg{width:34px;height:34px;display:block;margin-top:1px}
-.pick button b{display:block;font:700 15.5px/1.25 var(--serif);margin-bottom:2px}
-.pick button span{display:block;font-size:12.5px;line-height:1.42;color:var(--muted)}
-.pick button[aria-pressed="true"]{border:2px solid var(--ac);background:var(--tint)}
-.print-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
-.print-acts .btn{width:100%;min-height:48px;padding:8px 10px;font-size:13.5px;line-height:1.2}
-@media (min-width:700px){.print-acts{display:flex;flex-wrap:wrap;gap:10px}.print-acts .btn{width:auto;padding:8px 16px;font-size:14px}}
-.pv{position:relative;overflow:hidden;border:1px solid var(--hair);background:#DDE5E4;margin:0 0 12px}
+.pick button{
+  display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;text-align:left;
+  min-height:78px;padding:14px 16px;border-radius:var(--r-card);
+  border:1.5px solid var(--hair-strong);background:var(--sheet);color:var(--ink);
+}
+.pick button svg{width:38px;height:38px;display:block;margin-top:2px}
+.pick button b{display:block;font:700 18.5px/1.25 var(--sans);margin-bottom:3px;color:var(--ink)}
+.pick button span{display:block;font-size:15.5px;line-height:1.4;color:var(--muted)}
+.pick button[aria-pressed="true"]{border:2px solid var(--sage);background:var(--sage-tint)}
+.pick button[aria-pressed="true"] b{color:var(--sage-ink)}
+.print-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.print-acts .btn{width:100%;min-height:54px;padding:10px 12px;font-size:16.5px;line-height:1.2}
+@media (min-width:700px){.print-acts{display:flex;flex-wrap:wrap;gap:12px}.print-acts .btn{width:auto;padding:10px 20px;font-size:17px}}
+.pv{position:relative;overflow:hidden;border:1.5px solid var(--hair-strong);border-radius:14px;background:#E6E1D8;margin:0 0 14px}
 .pv-in{width:816px;transform-origin:0 0;padding:16px 0}
-.pg{width:8.5in;height:11in;overflow:hidden;margin:0 auto 16px;background:#fff;padding:.42in .45in .4in;color:#162020;font:10pt/1.36 var(--sans);border-top:5px solid #0B3F42;box-shadow:0 1px 0 var(--hair)}
-.pg-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1.5px solid #0F5A5E;margin-bottom:8px}
+.pg{
+  width:8.5in;height:11in;overflow:hidden;margin:0 auto 16px;background:#fff;
+  padding:.4in .44in .38in;color:#2B2A27;font:10pt/1.34 var(--sans);
+  border-top:6px solid #4F7A62;box-shadow:0 2px 6px rgba(43,42,39,.08);
+}
+.pg-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1.5px solid #4F7A62;margin-bottom:8px}
 .pg-hd-l{display:flex;align-items:center;gap:10px;min-width:0}
-.pg-hd svg{width:30px;height:30px;flex:0 0 30px;display:block}
-.pg h1{font:700 19pt/1.15 var(--serif);color:#0B3F42;margin:0}
-.pg .pk{font:700 7.8pt/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#415050;margin:0 0 2px}
-.pg .pg-tag{font:700 8pt/1.25 var(--sans);letter-spacing:.06em;text-transform:uppercase;background:#E6F2F1;color:#0B3F42;border:1px solid #9CC2C2;padding:4px 8px;white-space:nowrap}
-.pg .idbar{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;border:1.5px solid #0B3F42;background:#F7FAF9;padding:7px 10px;margin:0 0 9px;font-size:9.3pt}
-.pg .idbar b{font-weight:700;color:#0B3F42}
+.pg-hd svg{width:32px;height:32px;flex:0 0 32px;display:block}
+.pg h1{font:600 19pt/1.12 var(--serif);color:#2B2A27;margin:0}
+.pg .pk{font:700 8pt/1.25 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#3F6B54;margin:0 0 2px}
+.pg .pg-tag{font:700 8pt/1.2 var(--sans);letter-spacing:.04em;text-transform:uppercase;background:#E5EEE7;color:#2F5340;border:1px solid #B6CEBF;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.pg .idbar{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;border:1.5px solid #B6CEBF;background:#F7F4EF;padding:7px 10px;margin:0 0 8px;font-size:9.3pt}
+.pg .idbar b{font-weight:700;color:#2F5340}
 .pg table{width:100%;border-collapse:collapse;font-size:9.4pt}
-.pg td,.pg th{border:1px solid #B6C5C3;padding:4px 5px;text-align:left;vertical-align:top}
-.pg th{font:700 7.6pt/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:#0B3F42;background:#E6F2F1}
-.pg tbody tr:nth-child(even) td:not(.off){background:#FAFDFC}
-.pg td.t{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0B3F42}
-.pg td.bx{width:.46in;text-align:center;font-size:7pt;color:#556363}
-.pg td.off{background:#EAEFED}
-.pg .med-n{font-weight:700;color:#162020}
-.pg .band{background:#0B3F42;color:#fff;padding:5px 9px;font:700 8.6pt/1.2 var(--sans);letter-spacing:.06em;text-transform:uppercase;margin:9px 0 5px}
-.pg .box{border:1px solid #B6C5C3;padding:6px 9px;margin:0 0 8px;font-size:9pt}
-.pg .line{border-bottom:1px solid #6E7E7D;height:22px}
-.pg .foot{margin-top:8px;padding-top:6px;border-top:1px solid #9EB0AE;font-size:7.9pt;line-height:1.35;color:#334040}
-.pg .blank{color:#667474}
-.pg.dense{font-size:8.8pt}
+.pg td,.pg th{border:1px solid #CFC8BC;padding:4px 5px;text-align:left;vertical-align:top}
+.pg th{font:700 7.8pt/1.2 var(--sans);text-transform:uppercase;letter-spacing:.05em;color:#2F5340;background:#E5EEE7}
+.pg tbody tr:nth-child(even) td:not(.off){background:#FAF8F4}
+.pg td.t{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:#2F5340}
+.pg td.bx{width:.46in;text-align:center;font-size:7.5pt;color:#5F5B54}
+.pg td.off{background:#EDE9E1}
+.pg .med-n{font-weight:700;color:#2B2A27}
+.pg .band{background:#3F6B54;color:#fff;padding:5px 9px;font:700 8.6pt/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;margin:8px 0 5px}
+.pg .box{border:1px solid #CFC8BC;padding:6px 9px;margin:0 0 7px;font-size:9pt}
+.pg .line{border-bottom:1px solid #969084;height:21px}
+.pg .foot{margin-top:7px;padding-top:6px;border-top:1px solid #CFC8BC;font-size:7.9pt;line-height:1.34;color:#4B4842}
+.pg .blank{color:#7A756C}
+.pg.dense{font-size:8.7pt}
 .pg.dense td,.pg.dense th{padding:2px 4px;font-size:8.3pt}
-.pg.dense td.t{font-size:13px}
+.pg.dense td.t{font-size:13.5px}
 
-/* ---- help ---- */
-.dnd{border:2px solid var(--ac-deep);border-top:5px solid var(--ac-deep);background:var(--sheet);padding:15px 16px;margin:0 0 14px}
-.dnd h2{font-size:18.5px;letter-spacing:.01em;margin-bottom:8px}
-.dnd ul{margin:0;padding-left:20px;font-size:14px;line-height:1.58}
-.dnd li{margin:0 0 7px}
-details.faq{border-top:1px solid var(--hair);padding:4px 0}
-details.faq summary{min-height:46px;display:flex;align-items:center;font-weight:700;color:var(--head);cursor:pointer}
-details.faq div{padding:0 0 12px;font-size:14.5px;line-height:1.56;max-width:72ch}
-.pledge{border:1.5px solid var(--ac-deep);border-left:4px solid var(--ac);background:var(--tint);padding:11px 13px;font-size:13.5px;line-height:1.52;margin:0 0 12px;color:var(--ink)}
+/* ---- Help View ---- */
+.dnd{
+  border:2px solid var(--sage-deep);border-top:6px solid var(--sage-deep);
+  background:var(--sheet);border-radius:var(--r-card);padding:20px 18px;margin:0 0 18px;
+}
+.dnd h2{font-size:22px;margin-bottom:10px;color:var(--sage-ink)}
+.dnd ul{margin:0;padding-left:22px;font-size:17px;line-height:1.55}
+.dnd li{margin:0 0 9px}
+details.faq{border-top:1.5px solid var(--hair);padding:4px 0}
+details.faq summary{min-height:52px;display:flex;align-items:center;font-weight:700;font-size:17.5px;color:var(--ink);cursor:pointer}
+details.faq div{padding:2px 0 14px;font-size:16.5px;line-height:1.55;max-width:68ch;color:var(--ink)}
+.pledge{
+  border:1.5px solid var(--sage-bd);box-shadow:inset 4px 0 0 var(--sage);
+  background:var(--sage-tint);border-radius:14px;
+  padding:14px 16px 14px 18px;font-size:16px;line-height:1.5;margin:0 0 14px;color:var(--ink);
+}
 
-/* ---- sheets / modals (always inside #faa) ---- */
-.ov{position:fixed;inset:0;background:rgba(11,63,66,.48);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-@media (min-width:700px){.ov{align-items:center}}
-.sheet{background:var(--sheet);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;border-top:4px solid var(--ac-deep);padding:12px 13px}
-@media (min-width:640px){.sheet{padding:16px}}
-.sheet .x{float:right;min-width:44px;min-height:44px;margin:0 0 8px 8px;border:1px solid var(--hair);background:var(--paper);font:700 18px/1 var(--sans);color:var(--head)}
-.sheet h2{padding-right:52px;margin:0 0 10px}
-.imp-acts{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.imp-acts .btn.pri{padding:8px 11px;font-size:13.5px}
-.imp-acts .btn.link{font-size:12.5px}
+/* ---- Sheets / Modals (always inside #faa) ---- */
+.ov{position:fixed;inset:0;background:rgba(43,42,39,.52);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.ov{align-items:center;padding:16px}}
+.sheet{
+  background:var(--sheet);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;
+  overscroll-behavior:contain;border-top:5px solid var(--sage);
+  border-radius:22px 22px 0 0;padding:18px 16px 24px;
+}
+@media (min-width:700px){.sheet{border-radius:22px;padding:22px}}
+.sheet .x{
+  float:right;min-width:46px;min-height:46px;margin:0 0 8px 8px;
+  border:1.5px solid var(--hair-strong);border-radius:12px;background:var(--paper);
+  font:700 22px/1 var(--sans);color:var(--ink);
+}
+.sheet h2{padding-right:56px;margin:0 0 12px;font-size:24px}
+.imp-acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.imp-acts .btn.pri{padding:10px 16px;font-size:16px}
+.imp-acts .btn.link{font-size:15.5px}
 .sheet .seg,.sheet h3,.sheet .prev{clear:both}
-.fld{display:block;margin:0 0 11px}
-.fld>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 4px}
-.fld input,.fld textarea,.fld select{width:100%;min-height:46px;padding:9px 11px;font-size:16px;line-height:1.35;background:var(--in-bg);border:1.5px solid var(--in-bd);border-radius:0;color:var(--ink)}
-.fld textarea{min-height:72px;resize:vertical}
-.fld input::placeholder,.fld textarea::placeholder{color:#665D4C}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 6px}
-.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.qchips button{min-height:44px;padding:6px 10px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 12.5px/1 var(--sans);color:var(--ac-deep);font-variant-numeric:tabular-nums}
-.days{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.days label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:1px solid var(--tint-bd);background:var(--sheet);font-size:14px}
-.days input{width:20px;height:20px;accent-color:var(--ac)}
-.err{color:var(--urg);font-size:13.5px;font-weight:700;margin:0 0 8px}
-.scopebox{font-size:13px;line-height:1.5;color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-bd);border-left:4px solid var(--warn);padding:9px 11px;margin:0 0 12px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
-.seg button{min-height:48px;padding:6px 8px;border:1px solid var(--tint-bd);background:var(--sheet);font:700 12.5px/1.2 var(--sans);color:var(--ac-deep)}
-.seg button[aria-pressed="true"]{background:var(--ac-deep);color:#FCFDFC;border-color:var(--ac-deep)}
-.map{display:grid;grid-template-columns:1fr;gap:0 10px}
+.fld{display:block;margin:0 0 14px}
+.fld>span{display:block;font-size:15.5px;font-weight:700;color:var(--muted);margin:0 0 5px}
+.fld input,.fld textarea,.fld select{
+  width:100%;min-height:50px;padding:10px 13px;font-size:17.5px;line-height:1.35;
+  background:var(--in-bg);border:1.5px solid var(--in-bd);border-radius:12px;color:var(--ink);
+}
+.fld textarea{min-height:84px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#756C5B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:0 0 8px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.qchips button{
+  min-height:46px;padding:8px 12px;border-radius:10px;
+  border:1.5px solid var(--hair-strong);background:var(--paper);
+  font:700 15px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.days{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.days label{
+  display:flex;align-items:center;gap:7px;min-height:46px;padding:0 12px;
+  border-radius:10px;border:1.5px solid var(--hair-strong);background:var(--paper);font-size:16px;
+}
+.days input{width:22px;height:22px;accent-color:var(--sage)}
+.err{color:var(--urg);font-size:16px;font-weight:700;margin:0 0 10px}
+.scopebox{
+  font-size:15.5px;line-height:1.48;color:var(--amber-ink);
+  background:var(--amber-bg);border:1.5px solid var(--amber-bd);box-shadow:inset 4px 0 0 var(--amber-ring);
+  border-radius:12px;padding:11px 13px 11px 16px;margin:0 0 14px;
+}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.seg button{
+  min-height:50px;padding:8px 8px;border-radius:12px;
+  border:1.5px solid var(--hair-strong);background:var(--paper);
+  font:700 15px/1.2 var(--sans);color:var(--ink);
+}
+.seg button[aria-pressed="true"]{background:var(--sage);color:#fff;border-color:var(--sage)}
+.map{display:grid;grid-template-columns:1fr;gap:0 12px}
 @media (min-width:560px){.map{grid-template-columns:1fr 1fr}}
-.prev{border:1px solid var(--hair);max-height:52vh;overflow-y:auto;overscroll-behavior:contain;margin:6px 0 10px}
-.prow{display:grid;grid-template-columns:44px 1fr;gap:6px 8px;align-items:start;padding:10px 8px;border-top:1px solid var(--hair)}
+.prev{border:1.5px solid var(--hair);border-radius:14px;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;margin:8px 0 12px}
+.prow{display:grid;grid-template-columns:46px 1fr;gap:6px 10px;align-items:start;padding:12px 10px;border-top:1px solid var(--hair)}
 .prow:first-child{border-top:0}
-.prow input[type=checkbox]{width:22px;height:22px;margin:20px auto 0;accent-color:var(--ac)}
-.prow .pf{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.prow input[type=checkbox]{width:24px;height:24px;margin:22px auto 0;accent-color:var(--sage)}
+.prow .pf{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prow .pfi{display:block;min-width:0}
-.prow .pfi>span{display:block;font-size:11.5px;font-weight:700;line-height:1.25;color:var(--muted);margin:0 0 4px}
-.prow .pf input{min-height:44px;font-size:16px;border:1.5px solid var(--in-bd);background:var(--in-bg);padding:6px 8px;width:100%;min-width:0}
+.prow .pfi>span{display:block;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--muted);margin:0 0 4px}
+.prow .pf input{min-height:46px;font-size:16.5px;border:1.5px solid var(--in-bd);border-radius:10px;background:var(--in-bg);padding:6px 10px;width:100%;min-width:0}
 .prow .pf .w{grid-column:1/-1}
-.prow .pm{font-size:12.5px;color:var(--muted);grid-column:2}
+.prow .pm{font-size:14.5px;color:var(--muted);grid-column:2}
 .prow .bad{color:var(--urg);font-weight:700}
-.prow .dup{color:var(--warn);font-weight:700}
-.toast{position:fixed;left:0;right:0;bottom:16px;z-index:60;display:flex;justify-content:center;padding:0 14px;pointer-events:none}
-.toast .t-in{background:var(--ac-deep);color:#FCFDFC;padding:10px 14px;font-size:14px;display:inline-flex;gap:10px;align-items:center;max-width:100%;border:1px solid var(--ac);pointer-events:auto}
-.toast button{min-height:44px;border:1px solid #FCFDFC;background:transparent;color:#FCFDFC;font-weight:700;padding:4px 10px;white-space:nowrap}
-.toast .t-x{min-width:44px;min-height:44px;padding:2px 8px;border-color:rgba(252,253,252,.45)}
-textarea.copybox{width:100%;min-height:120px;font-size:14px;border:1.5px solid var(--in-bd);background:var(--in-bg);padding:8px}
+.prow .dup{color:var(--amber-ink);font-weight:700}
+
+.toast{position:fixed;left:0;right:0;bottom:18px;z-index:60;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+.toast .t-in{
+  background:var(--sage-ink);color:#FFFDF9;padding:12px 16px;border-radius:16px;
+  font-size:16px;display:inline-flex;gap:12px;align-items:center;max-width:100%;
+  border:1.5px solid var(--sage);box-shadow:0 10px 26px rgba(43,42,39,.25);pointer-events:auto;
+}
+.toast button{
+  min-height:44px;border:1.5px solid #FFFDF9;border-radius:10px;background:transparent;
+  color:#FFFDF9;font-weight:700;font-size:16px;padding:6px 12px;white-space:nowrap;
+}
+.toast .t-x{min-width:44px;min-height:44px;padding:4px 8px;border-color:rgba(255,253,249,.45)}
+textarea.copybox{width:100%;min-height:140px;font-size:16px;border:1.5px solid var(--in-bd);border-radius:12px;background:var(--in-bg);padding:10px}
 
 @media print{
   @page{size:letter;margin:0}
@@ -688,17 +987,21 @@ textarea.copybox{width:100%;min-height:120px;font-size:14px;border:1.5px solid v
   main>.view{display:none!important}
   main>#v-print{display:block!important}
   #v-print>*:not(.pv){display:none!important}
-  .pv{border:0;background:#fff;overflow:visible;height:auto!important;margin:0}
+  .pv{border:0;border-radius:0;background:#fff;overflow:visible;height:auto!important;margin:0}
   .pv-in{transform:none!important;width:auto;padding:0}
   .pg{margin:0;box-shadow:none;break-after:auto;page-break-after:auto}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
+</head>
 <body>
 <div id="faa">
 <header class="faa-hd">
-  <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" width="34" height="34"><rect x="0" y="0" width="34" height="34" fill="#125B5E"/><rect x="5" y="5" width="11" height="11" fill="#FFFDF7"/><rect x="18" y="5" width="11" height="11" fill="#FFFDF7"/><rect x="5" y="18" width="11" height="11" fill="none" stroke="#FFFDF7" stroke-width="1.6"/><rect x="18" y="18" width="11" height="11" fill="none" stroke="#FFFDF7" stroke-width="1.6"/><path d="M7.6 10.6 L9.9 12.8 L13.6 8.2" fill="none" stroke="#165A42" stroke-width="1.9" stroke-linecap="square"/><path d="M20.6 10.6 L22.9 12.8 L26.6 8.2" fill="none" stroke="#165A42" stroke-width="1.9" stroke-linecap="square"/><path d="M23.5 20.6 L23.5 23.5 L26.2 23.5" fill="none" stroke="#FFFDF7" stroke-width="1.6" stroke-linecap="square"/></svg></span>
-  <div class="t"><h1>Medication Schedule Log</h1><small id="cgByline" data-placeholder="shop-name">Offline caregiver organizer</small></div>
+  <span class="faa-mk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="38" height="38"><rect x="0" y="0" width="38" height="38" rx="11" fill="#4F7A62"/><rect x="6" y="6" width="11.5" height="11.5" rx="3" fill="#FFFDF9"/><rect x="20.5" y="6" width="11.5" height="11.5" rx="3" fill="#FFFDF9"/><rect x="6" y="20.5" width="11.5" height="11.5" rx="3" fill="none" stroke="#FFFDF9" stroke-width="1.8"/><rect x="20.5" y="20.5" width="11.5" height="11.5" rx="3" fill="none" stroke="#FFFDF9" stroke-width="1.8"/><path d="M8.8 11.8 L11.1 14 L14.8 9.6" fill="none" stroke="#2F5340" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.3 11.8 L25.6 14 L29.3 9.6" fill="none" stroke="#2F5340" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.2 23.4 L26.2 26.4 L29 26.4" fill="none" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div class="t">
+    <div class="faa-hd-row"><h1>Carefully Kept</h1><span class="de-pill">Design Edition</span></div>
+    <small id="cgByline" data-placeholder="shop-name">Offline caregiver medication log</small>
+  </div>
 </header>
 <div class="faa-navwrap">
   <nav class="faa-nav" role="tablist" aria-label="Medication organizer" id="cgNav">
@@ -727,10 +1030,10 @@ textarea.copybox{width:100%;min-height:120px;font-size:14px;border:1.5px solid v
 (function(){
 /* ======================= shop identity (one place to swap at launch) ======================= */
 var SHOP_CONFIG = {
-  byline: 'Offline caregiver organizer',          /* PLACEHOLDER: becomes "by <shop name>" once Todd names the new shop */
-  shopName: '',                                   /* PLACEHOLDER: empty until the new shop is named */
-  supportEmail: '',                               /* PLACEHOLDER: the new shop's support email, set at launch */
-  version: 'v1 (app176 type+bake fix, 2026-12-06)'
+  byline: 'Offline caregiver medication log',
+  shopName: '',
+  supportEmail: '',
+  version: 'v1 (app210 Design Edition, 2026-12-07)'
 };
 var LS = 'cg_med_schedule_v1';
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -761,6 +1064,7 @@ function validHM(s){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s||'')); }
 function fmtDate(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
 function fmtShort(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return DOW[dowOf(iso)]+', '+MONTHS[+p[1]-1]+' '+(+p[2]); }
 function fmtLong(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return DOW[dowOf(iso)]+', '+MONTHS[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
+function fmtFull(iso){ if(!validISO(iso)) return ''; var p=iso.split('-'); return DOW_L[dowOf(iso)]+', '+MONTHS_L[+p[1]-1]+' '+(+p[2])+', '+p[0]; }
 function fmtDateCompact(iso, today){ return iso && today && iso.slice(0,4)===today.slice(0,4) ? fmtShort(iso) : fmtLong(iso); }
 function fmtTime(hm){ if(!validHM(hm)) return hm||''; var h=+hm.slice(0,2), m=hm.slice(3); return ((h%12)||12)+':'+m+' '+(h<12?'AM':'PM'); }
 function num(v){ var n=parseFloat(String(v==null?'':v).replace(',','.')); return isFinite(n)?n:NaN; }
@@ -788,7 +1092,6 @@ function sampleData(){
   M('med-6','Alendronate 70 mg',1,'tablet','weekly',['07:00'],{weekdays:[0]},'2026-01-04',3,'Sundays only per pharmacy label'),
   M('med-7','Acetaminophen 500 mg',1,'tablet','prn',[],null,'2026-01-15',24,'As needed per bottle and prescriber instructions')
  ];
- // history: Jun 8-11 fully logged, rotating caregivers; Jun 12 morning per the plan
  var who = {'07:00':'Tessa','08:00':'Sarah','12:30':'Mark','20:00':'Sarah','21:00':'Mark'};
  var at = {'07:00':'7:04 AM','08:00':'8:06 AM','12:30':'12:34 PM','20:00':'8:03 PM','21:00':'9:05 PM'};
  ['2026-06-07','2026-06-08','2026-06-09','2026-06-10','2026-06-11'].forEach(function(day){
@@ -819,7 +1122,6 @@ function slotsFor(d, iso){
  return out;
 }
 function isCountUnset(m){ return !m.countSet && (+m.supply||0) <= 0; }
-/* Day-by-day forward projection from the entered count. Calendar-date stepping only, so DST never shifts a date. */
 function projectRefill(m, today, todayLogs){
  if (isPrn(m)) return {prn:true, unset:isCountUnset(m)};
  if (m.paused) return {paused:true, unset:isCountUnset(m)};
@@ -863,9 +1165,10 @@ function nextScheduled(m, fromIso, fromHm, todayLogs){
  for (var i=0;i<=400;i++){ var dd = addDays(fromIso,i); if (!scheduledOn(m, dd)) continue; var ts=m.times.slice().sort(); for (var j=0;j<ts.length;j++){ if (i===0 && todayLogs && todayLogs[m.id+'|'+ts[j]]) continue; if (i===0 && !todayLogs && ts[j] < fromHm) continue; return {iso:dd,t:ts[j]}; } }
  return null;
 }
+
 /* ======================= state ======================= */
 var SAMPLE = sampleData();
-var SBX = clone(SAMPLE);           /* sample practice copy: taps work, nothing is saved */
+var SBX = clone(SAMPLE);
 var st = load();
 function load(){
  var raw = null; try{ raw = JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ raw = null; }
@@ -886,7 +1189,6 @@ function commit(){ if (!isSample()) { st.user.touched = true; pruneLogs(st.user)
 function pruneLogs(d){ var keep = addDays(todayISO(), -400); Object.keys(d.logs).forEach(function(k){ if (k < keep) delete d.logs[k]; }); d.prn = d.prn.filter(function(p){ return p.date >= keep; }); }
 function hasUserData(d){ d = d||st.user; return d.meds.length>0 || !!d.profile.recipient || d.caregivers.length>0; }
 function sampleLabel(){ return isSample() ? (st.origin==='first' ? 'Clear sample' : 'Back to my data') : 'See a sample schedule'; }
-/* Sample mode is pinned to a fixed clock so its states stay steady; your own data always uses this device's live clock. */
 function todayISO(){ return isSample() ? SAMPLE_NOW.iso : isoOf(new Date()); }
 function nowHM(){ return isSample() ? SAMPLE_NOW.hm : hmOf(new Date()); }
 function nowStamp(){ return fmtTime(nowHM()); }
@@ -918,28 +1220,30 @@ function render(){
 function navCue(){ var n=$('#cgNav'), c=$('#cgNavCue'); if(!n||!c) return; c.hidden = !(n.scrollWidth > n.clientWidth+2 && n.scrollLeft + n.clientWidth < n.scrollWidth - 30); }
 function badge(){ var n = watchCount(D(), todayISO()), b=$('#cgRefBadge'); b.hidden = !n; b.textContent = n||''; b.setAttribute('aria-label', n ? n+(n===1?' medication':' medications')+' in the refill window' : ''); }
 
-/* ======================= today ======================= */
+/* ======================= icons ======================= */
 var handoffOpen = false;
 function trayMarkSvg(size){
- var s = size || 24;
- return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="0" width="34" height="34" fill="#0F5A5E"/><rect x="4" y="4" width="12" height="12" fill="#FCFDFC"/><rect x="18" y="4" width="12" height="12" fill="#FCFDFC"/><rect x="4" y="18" width="12" height="12" fill="none" stroke="#FCFDFC" stroke-width="1.6"/><rect x="18" y="18" width="12" height="12" fill="none" stroke="#FCFDFC" stroke-width="1.6"/><path d="M6.8 10.1 L9.3 12.5 L13.4 7.6" fill="none" stroke="#14553D" stroke-width="2" stroke-linecap="square"/><path d="M20.8 10.1 L23.3 12.5 L27.4 7.6" fill="none" stroke="#14553D" stroke-width="2" stroke-linecap="square"/><path d="M23.5 21 L23.5 24 L26.5 24" fill="none" stroke="#FCFDFC" stroke-width="1.6" stroke-linecap="square"/></svg>';
+ var s = size || 30;
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 38 38" aria-hidden="true"><rect x="0" y="0" width="38" height="38" rx="10" fill="#4F7A62"/><rect x="6" y="6" width="11.5" height="11.5" rx="3" fill="#FFFDF9"/><rect x="20.5" y="6" width="11.5" height="11.5" rx="3" fill="#FFFDF9"/><rect x="6" y="20.5" width="11.5" height="11.5" rx="3" fill="none" stroke="#FFFDF9" stroke-width="1.8"/><rect x="20.5" y="20.5" width="11.5" height="11.5" rx="3" fill="none" stroke="#FFFDF9" stroke-width="1.8"/><path d="M8.8 11.8 L11.1 14 L14.8 9.6" fill="none" stroke="#2F5340" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.3 11.8 L25.6 14 L29.3 9.6" fill="none" stroke="#2F5340" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.2 23.4 L26.2 26.4 L29 26.4" fill="none" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function trustIconSvg(){
- return '<svg class="cg-tp-ico" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 2.5 L31 7.2 V17.4 C31 25.2 25.4 30.8 18 33.5 C10.6 30.8 5 25.2 5 17.4 V7.2 Z" fill="#E6F2F1" stroke="#0B3F42" stroke-width="1.8"/><rect x="13" y="16.5" width="10" height="8.5" fill="#0F5A5E"/><path d="M15 16.5 V13.6 C15 11.9 16.3 10.6 18 10.6 C19.7 10.6 21 11.9 21 13.6 V16.5" stroke="#0B3F42" stroke-width="2" fill="none"/><rect x="17" y="19.2" width="2" height="3.2" fill="#FCFDFC"/></svg>';
+ return '<svg class="cg-tp-ico" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 2.5 L31 7.2 V17.4 C31 25.2 25.4 30.8 18 33.5 C10.6 30.8 5 25.2 5 17.4 V7.2 Z" fill="#E5EEE7" stroke="#2F5340" stroke-width="1.8"/><rect x="13" y="16.5" width="10" height="8.5" rx="2" fill="#4F7A62"/><path d="M15 16.5 V13.6 C15 11.9 16.3 10.6 18 10.6 C19.7 10.6 21 11.9 21 13.6 V16.5" stroke="#2F5340" stroke-width="2" fill="none"/><rect x="17" y="19.2" width="2" height="3.2" rx="1" fill="#FFFDF9"/></svg>';
 }
 function alertIconSvg(){
- return '<svg class="al-ico" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="4" y="5" width="14" height="15" fill="#FCFDFC" stroke="#734200" stroke-width="1.7"/><rect x="6.5" y="2" width="9" height="3.5" fill="#734200"/><path d="M11 8.5 V13 L14 14.5" stroke="#734200" stroke-width="1.8" stroke-linecap="square"/></svg>';
+ return '<svg class="al-ico" viewBox="0 0 22 22" fill="none" aria-hidden="true"><rect x="4" y="5" width="14" height="15" rx="3" fill="#FFFDF9" stroke="#6B4A12" stroke-width="1.7"/><rect x="6.5" y="2" width="9" height="3.5" rx="1.5" fill="#6B4A12"/><path d="M11 8.5 V13 L14 14.5" stroke="#6B4A12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 function emptyTraySvg(){
- return '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="52" height="52" fill="#EDF4F3" stroke="#0B3F42" stroke-width="1.8"/><rect x="2" y="2" width="52" height="11" fill="#0B3F42"/><rect x="8" y="18" width="18" height="14" fill="#FCFDFC" stroke="#0F5A5E" stroke-width="1.5"/><rect x="30" y="18" width="18" height="14" fill="#FCFDFC" stroke="#0F5A5E" stroke-width="1.5"/><rect x="8" y="36" width="18" height="13" fill="#FCFDFC" stroke="#9CC2C2" stroke-width="1.4"/><rect x="30" y="36" width="18" height="13" fill="#FCFDFC" stroke="#9CC2C2" stroke-width="1.4"/><path d="M13 25 L16 28 L22 22" stroke="#14553D" stroke-width="2" fill="none"/><path d="M39 22 V25.5 H42.5" stroke="#0F5A5E" stroke-width="1.8" fill="none"/></svg>';
+ return '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true"><rect x="2" y="2" width="52" height="52" rx="14" fill="#E5EEE7" stroke="#4F7A62" stroke-width="2"/><rect x="8" y="12" width="17" height="14" rx="4" fill="#FFFDF9" stroke="#4F7A62" stroke-width="1.6"/><rect x="31" y="12" width="17" height="14" rx="4" fill="#FFFDF9" stroke="#4F7A62" stroke-width="1.6"/><rect x="8" y="32" width="17" height="14" rx="4" fill="#FFFDF9" stroke="#B6CEBF" stroke-width="1.5"/><rect x="31" y="32" width="17" height="14" rx="4" fill="#FFFDF9" stroke="#B6CEBF" stroke-width="1.5"/><path d="M13 19 L16 22 L21.5 16" stroke="#2F5340" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M39.5 16 V19.5 H43" stroke="#4F7A62" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 }
 function wellIconSvg(kind){
- if (kind==='done') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.2 7.4 L5.4 10.6 L11.8 3.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg>';
- if (kind==='next') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 4.2 V7.2 L9.3 8.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
- if (kind==='ng') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7 H11" stroke="currentColor" stroke-width="2.2"/></svg>';
- if (kind==='empty') return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 7 H10" stroke="currentColor" stroke-width="1.6"/></svg>';
- return '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ if (kind==='done') return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#4F7A62"/><path d="M5.2 9.4 L7.8 12 L13 6.4" fill="none" stroke="#FFFDF9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if (kind==='next') return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="#FFFDF9" stroke="#B07A24" stroke-width="2.4"/></svg>';
+ if (kind==='ng') return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#8C2D2B"/><path d="M5.5 9 H12.5" stroke="#FFFDF9" stroke-width="2.2" stroke-linecap="round"/></svg>';
+ if (kind==='empty') return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 9 H13" stroke="#9C9589" stroke-width="2" stroke-linecap="round"/></svg>';
+ return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.8" fill="none" stroke="#B9B1A4" stroke-width="2.2"/></svg>';
 }
+
+/* ======================= today ======================= */
 function sampleRow(){
  var lab = sampleLabel();
  return '<div class="samplebar"><div class="sb-grid"><div id="fa38HomeBar"><button type="button" class="btn" id="fa38SampleBtn" data-act="sample">'+esc(lab)+'</button><button type="button" class="btn" id="fa38ImportBtn" data-act="import">Import list</button></div>'+
@@ -953,12 +1257,12 @@ function trustPlaque(){
   '</div></div><div class="cg-tp-foot">Organizes and calculates only — not medical or pharmacy advice. Ask your pharmacist or clinician about any dose question.'+
   '<div class="cg-tp-acts"><button type="button" class="btn link" id="cgHomeHelpLink" data-go="help">Open Help, privacy &amp; what this tool does not do ›</button><button type="button" class="btn link" data-act="backup">Save backup</button></div></div></div>';
 }
-function pillTrayCard(d, today, slots, given, notg, open, nextSlot){
+function pillTrayCard(d, today, slots, given, notg, open, nextSlot, nowHm){
  var blocks = [
-  {win:'AM', a:0, b:12, grp:'Morning'},
-  {win:'Noon', a:12, b:17, grp:'Midday'},
-  {win:'PM', a:17, b:21, grp:'Evening'},
-  {win:'Night', a:21, b:24, grp:'Evening'}
+  {win:'Morning', a:0, b:12},
+  {win:'Midday', a:12, b:17},
+  {win:'Evening', a:17, b:21},
+  {win:'Bedtime', a:21, b:24}
  ];
  var allDone = slots.length > 0 && open === 0;
  var pips = slots.length ? '<div class="cg-pips" aria-hidden="true">'+slots.map(function(s){
@@ -972,7 +1276,7 @@ function pillTrayCard(d, today, slots, given, notg, open, nextSlot){
   var hasNext = !!(nextSlot && inb.some(function(s){ return s.key===nextSlot.key; }));
   var kind = !inb.length ? 'empty' : (gN===inb.length ? 'done' : (hasNext ? 'next' : (ngN && gN+ngN===inb.length ? 'ng' : 'open')));
   var cls = 'cg-well is-'+kind;
-  var stat = !inb.length ? 'No doses' : (gN===inb.length ? gN+'/'+inb.length+' given' : (ngN ? gN+'/'+inb.length+' · '+ngN+' not given' : gN+'/'+inb.length+' due'));
+  var stat = !inb.length ? 'No doses' : (gN===inb.length ? gN+'/'+inb.length+' taken' : (ngN ? gN+'/'+inb.length+' · '+ngN+' not given' : gN+'/'+inb.length+' due'));
   var ts = inb.map(function(s){ return s.t; });
   var tm = !ts.length ? 'Nothing scheduled' : (ts.length===1 ? fmtTime(ts[0]) : fmtTime(ts[0])+'–'+fmtTime(ts[ts.length-1]));
   var jumpSlot = inb.length ? inb[0].key : '';
@@ -980,18 +1284,35 @@ function pillTrayCard(d, today, slots, given, notg, open, nextSlot){
    '<span class="wl-lid"><span>'+b.win+'</span>'+wellIconSvg(kind)+'</span>'+
    '<span class="wl-in"><span class="wl-st">'+esc(stat)+'</span><span class="wl-tm">'+esc(tm)+'</span></span></button>';
  }).join('')+'</div>';
- var nextBar = nextSlot
-  ? '<div class="cg-nextstrip" id="cgTrayNext"><div class="ns-txt"><span class="ns-lab">Next to log</span><b class="tn">'+fmtTime(nextSlot.t)+'</b> · '+esc(nextSlot.med.name)+' <span class="muted">('+esc(amountText(nextSlot.med))+')</span></div><button type="button" class="ns-jump" data-jumpslot="'+esc(nextSlot.key)+'">Jump to dose ↓</button></div>'
-  : (slots.length ? '<div class="cg-nextstrip done" id="cgTrayNext"><div class="ns-txt"><span class="ns-lab">Today logged</span>All scheduled doses for today have a log entry.</div></div>' : '');
+
+ var nextBar = '';
+ if (nextSlot){
+  var isPast = nextSlot.t < nowHm;
+  nextBar = '<div class="cg-nextstrip" id="cgTrayNext">'+
+   '<div class="ns-top"><div class="ns-txt"><span class="ns-dot" aria-hidden="true"></span><span class="ns-lab">'+(isPast?'Not yet logged':'Next to log')+'</span> · <b class="tn">'+fmtTime(nextSlot.t)+'</b></div></div>'+
+   '<div class="ns-name">'+esc(nextSlot.med.name)+'</div>'+
+   '<div class="ns-dose">'+esc(amountText(nextSlot.med))+'</div>'+
+   (nextSlot.med.note ? '<div class="ns-note">'+esc(nextSlot.med.note)+'</div>' : '')+
+   (isPast ? '<p class="route" style="margin-top:6px">Not yet logged (scheduled '+fmtTime(nextSlot.t)+'). '+esc(ROUTE_LINE)+'</p>' : '')+
+   '<div class="ns-acts">'+
+     '<button type="button" class="ns-take" data-give="'+esc(nextSlot.key)+'">Mark as taken'+(d.active?' (as '+esc(d.active)+')':'')+'</button>'+
+     '<div class="ns-subacts"><button type="button" class="ns-ng" data-notgiven="'+esc(nextSlot.key)+'">Not given</button><button type="button" class="ns-jump" data-jumpslot="'+esc(nextSlot.key)+'">Jump to dose ↓</button></div>'+
+   '</div></div>';
+ } else if (slots.length){
+  nextBar = '<div class="cg-nextstrip done" id="cgTrayNext">'+
+   '<div class="ns-txt"><span class="ns-dot" aria-hidden="true">✓</span><span class="ns-lab">All done for today</span></div>'+
+   '<p class="ns-done-sub">All '+slots.length+' scheduled doses for today have a log entry.</p></div>';
+ }
+
+ var heading = d.profile.recipient ? d.profile.recipient+'’s medicines today' : 'Today’s medicines';
  return '<div class="hero cg-tray a-hero" id="cgTrayCard">'+
-  '<div class="cg-tray-hd"><div class="cg-tray-id"><span class="cg-tray-emblem">'+trayMarkSvg(24)+'</span><div><p class="cg-tray-who">'+esc(d.profile.recipient||'Daily medication tray')+'</p><p class="cg-tray-date">'+esc(fmtLong(today))+'</p></div></div>'+
+  '<div class="cg-tray-hd"><div><p class="cg-tray-date">'+esc(fmtFull(today))+'</p><h2 class="cg-tray-who">'+esc(heading)+'</h2></div>'+
   '<div class="cg-tray-badges">'+(isSample()?'<span class="cg-tray-sample">Sample household</span>':'')+
-  '<span class="cg-tray-pill'+(allDone?' done':'')+'">'+(allDone?'All '+slots.length+' logged':(given+notg)+' / '+slots.length+' logged')+'</span></div></div>'+
-  '<div class="cg-tray-body"><div class="cg-tray-top"><p class="big">'+given+' of '+slots.length+' doses given</p><p class="sub">'+(notg?notg+' marked not given · ':'')+open+' still to log'+(slots.length?'':' (nothing scheduled today)')+'</p></div>'+
-  pips + wells + nextBar + caregiverBar(d)+
-  (isSample()?'<p class="practice">Practice freely: taps on the sample work (try 12:30 PM Famotidine below) and are not saved.</p>':'')+
-  '</div>'+
-  '<div class="cg-tray-trust" id="cgTrayTrust"><svg class="cg-tt-ico" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 1.5 L15.5 3.8 V8.8 C15.5 12.6 12.7 15.3 9 16.6 C5.3 15.3 2.5 12.6 2.5 8.8 V3.8 Z" fill="#FCFDFC" stroke="#0B3F42" stroke-width="1.4"/><rect x="6.5" y="8.2" width="5" height="4.2" fill="#0F5A5E"/><path d="M7.5 8.2 V6.8 C7.5 6 8.2 5.4 9 5.4 C9.8 5.4 10.5 6 10.5 6.8 V8.2" stroke="#0B3F42" stroke-width="1.3" fill="none"/></svg><span class="cg-tt-txt">Private on this device · Not medical advice</span></div></div>';
+  '<span class="cg-tray-pill'+(allDone?' done':'')+'">'+(allDone?'All '+slots.length+' logged':(given+notg)+' of '+slots.length+' logged')+'</span></div></div>'+
+  '<div class="cg-tray-top"><p class="big">'+given+' of '+slots.length+' doses given</p><p class="sub">'+(notg?notg+' marked not given · ':'')+open+' still to log'+(slots.length?'':' (nothing scheduled today)')+'</p></div>'+
+  pips + nextBar + wells + caregiverBar(d)+
+  (isSample()?'<p class="practice">Practice freely: taps on the sample work (try 12:30 PM Famotidine above or below) and are not saved.</p>':'')+
+  '<div class="cg-tray-trust" id="cgTrayTrust"><svg class="cg-tt-ico" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 1.5 L15.5 3.8 V8.8 C15.5 12.6 12.7 15.3 9 16.6 C5.3 15.3 2.5 12.6 2.5 8.8 V3.8 Z" fill="#FFFDF9" stroke="#2F5340" stroke-width="1.4"/><rect x="6.5" y="8.2" width="5" height="4.2" rx="1" fill="#4F7A62"/><path d="M7.5 8.2 V6.8 C7.5 6 8.2 5.4 9 5.4 C9.8 5.4 10.5 6 10.5 6.8 V8.2" stroke="#2F5340" stroke-width="1.3" fill="none"/></svg><span class="cg-tt-txt">Private on this device · Not medical advice</span></div></div>';
 }
 function shiftHandoffCard(d, today, slots, watch, nextSlot){
  var logged = slots.filter(function(s){ return s.log; });
@@ -1003,9 +1324,9 @@ function shiftHandoffCard(d, today, slots, watch, nextSlot){
  return '<div class="cg-handoff" id="cgHandoffCard"><div class="cg-ho-hd"><h3>Shift handoff</h3><span class="cg-ho-tag">For the next caregiver</span></div>'+
   '<dl class="cg-ho-dl"><dt>Last logged</dt><dd>'+esc(lastTxt)+'</dd><dt>Next due</dt><dd>'+esc(nextTxt)+'</dd><dt>Refill watch</dt><dd>'+esc(watchTxt)+'</dd>'+
   (prToday.length?'<dt>As needed</dt><dd>'+esc(prToday.join('; '))+'</dd>':'')+'</dl>'+
-  '<div class="row"><button type="button" class="btn" data-act="copylog">Copy today’s log summary</button><button type="button" class="btn sm" id="cgHandoffPreviewToggle" data-act="togglehandoff" aria-expanded="'+handoffOpen+'">'+(handoffOpen?'Hide text':'Preview text')+'</button></div>'+
+  '<div class="row"><button type="button" class="btn sm" data-act="copylog">Copy today’s log summary</button><button type="button" class="btn soft sm" id="cgHandoffPreviewToggle" data-act="togglehandoff" aria-expanded="'+handoffOpen+'">'+(handoffOpen?'Hide text':'Preview text')+'</button></div>'+
   (handoffOpen?'<pre class="cg-ho-pre" id="cgHandoffPreview">'+esc(logSummary(d))+'</pre>':'')+
-  '<p class="small muted" style="margin:8px 0 0">A plain-text handoff to paste into a text to a sibling or aide. Nothing syncs; this file stays on this device.</p></div>';
+  '<p class="small muted" style="margin:10px 0 0">A plain-text handoff to paste into a text to a sibling or aide. Nothing syncs; this file stays on this device.</p></div>';
 }
 function caregiverBar(d){
  var h = '<div class="gvbar" role="group" aria-label="Logging as"><span class="lab">Logging as (tap your name first):</span>';
@@ -1013,25 +1334,39 @@ function caregiverBar(d){
  h += '<button type="button" data-act="addname">+ Name</button></div>';
  return h;
 }
-function groupOf(t){ var h=+t.slice(0,2); return h<12?'Morning':h<17?'Midday':'Evening'; }
+function groupOf(t){ var h=+t.slice(0,2); return h<12?'Morning':h<17?'Midday':h<21?'Evening':'Bedtime'; }
 function doseCard(s, d, isNext, nowHm){
  var m = s.med, lg = s.log, cls = 'dose', h = '';
  if (lg && lg.s==='given'){
-  return '<div class="dose given compact" data-slot="'+esc(s.key)+'"><div class="dh"><span class="tm">'+fmtTime(s.t)+'</span><span class="stamp">GIVEN ✓ — '+esc(lg.by||'someone')+' · '+esc(lg.at)+'</span></div>'+
-   '<div class="dh"><span class="nm">'+esc(m.name)+' <span class="amt">· '+esc(amountText(m))+'</span></span><button type="button" class="btn link sm" data-undo="'+esc(s.key)+'">Edit / Undo</button></div></div>';
+  return '<div class="dose given" data-slot="'+esc(s.key)+'">'+
+   '<div class="dose-top">'+
+     '<div class="dose-mark is-taken" aria-hidden="true">✓</div>'+
+     '<div class="dose-main">'+
+       '<div class="dose-meta-row"><span class="tm">'+fmtTime(s.t)+'</span></div>'+
+       '<div class="nm">'+esc(m.name)+'</div>'+
+       '<div class="amt">'+esc(amountText(m))+(m.note?' · '+esc(m.note):'')+'</div>'+
+     '</div>'+
+   '</div>'+
+   '<div class="dose-takenbar"><span>Taken at '+esc(lg.at)+' · '+esc(lg.by||'someone')+'</span><button type="button" class="undo-btn" data-undo="'+esc(s.key)+'">Undo</button></div>'+
+  '</div>';
  }
  if (lg && lg.s==='not_given') cls += ' notgiven'; else if (isNext) cls += ' next';
- h += '<div class="'+cls+'" data-slot="'+esc(s.key)+'"><div class="dh"><span class="tm">'+fmtTime(s.t)+'</span>';
- if (!lg) h += (s.t < nowHm ? '<span class="st late">Not yet logged</span>' : (isNext ? '<span class="st">Next to log</span>' : '<span class="st">Later today</span>'));
+ var markCls = (lg && lg.s==='not_given') ? 'is-ng' : (isNext ? 'is-next' : 'is-open');
+ var markTxt = (lg && lg.s==='not_given') ? '—' : '';
+ h += '<div class="'+cls+'" data-slot="'+esc(s.key)+'"><div class="dose-top">'+
+  '<div class="dose-mark '+markCls+'" aria-hidden="true">'+markTxt+'</div>'+
+  '<div class="dose-main"><div class="dose-meta-row"><span class="tm">'+fmtTime(s.t)+'</span>';
+ if (!lg) h += (s.t < nowHm ? '<span class="st late">Not yet logged</span>' : (isNext ? '<span class="st">Next up</span>' : '<span class="st">Later today</span>'));
  h += '</div><div class="nm">'+esc(m.name)+'</div><div class="amt">'+esc(amountText(m))+'</div>';
  if (m.note) h += '<p class="note">Label note (entered by you): '+esc(m.note)+'</p>';
+ h += '</div></div>';
  if (lg && lg.s==='not_given'){
-  h += '<span class="stamp">NOT GIVEN — recorded by '+esc(lg.by||'someone')+' · '+esc(lg.at)+'</span>';
-  if (lg.note) h += '<p class="note">Note: '+esc(lg.note)+'</p>';
-  h += '<p class="route">'+esc(ROUTE_LINE)+'</p><div><button type="button" class="btn link" data-undo="'+esc(s.key)+'">Edit / Undo</button></div>';
+  h += '<div class="dose-ngbar"><span>Not given · '+esc(lg.by||'someone')+' · '+esc(lg.at)+'</span><button type="button" class="undo-btn" data-undo="'+esc(s.key)+'">Edit / Undo</button></div>';
+  if (lg.note) h += '<p class="note" style="margin:0">Note: '+esc(lg.note)+'</p>';
+  h += '<p class="route">'+esc(ROUTE_LINE)+'</p>';
  } else {
   if (s.t < nowHm) h += '<p class="route">Not yet logged (scheduled '+fmtTime(s.t)+'). '+esc(ROUTE_LINE)+'</p>';
-  h += '<div class="acts"><button type="button" class="btn'+(isNext?' pri':'')+'" data-give="'+esc(s.key)+'">Mark given'+(d.active?' (as '+esc(d.active)+')':'')+'</button><button type="button" class="btn" data-notgiven="'+esc(s.key)+'">Not given</button></div>';
+  h += '<div class="acts"><button type="button" class="btn-take" data-give="'+esc(s.key)+'">Mark as taken'+(d.active?' (as '+esc(d.active)+')':'')+'</button><button type="button" class="btn-ng" data-notgiven="'+esc(s.key)+'">Not given</button></div>';
  }
  return h+'</div>';
 }
@@ -1053,15 +1388,15 @@ function renderToday(){
    '<div class="al-link"><button type="button" class="btn link" data-go="refills">Open Refills ›</button></div></div></div>';
  }
  if (!d.meds.length){
-  h += '<div class="empty a-hero" id="cgEmptyWelcome"><div class="cg-em-top">'+emptyTraySvg()+'<div><h2 style="margin:0 0 4px">Start with one bottle at a time</h2><p class="small" style="margin:0">Type each medication once from the pharmacy label. This log builds today’s schedule, records who gave each dose, and calculates refill run-out dates on this device.</p></div></div>'+
+  h += '<div class="empty a-hero" id="cgEmptyWelcome"><div class="cg-em-top">'+emptyTraySvg()+'<div><h2 style="margin:0 0 6px">Start with one bottle at a time</h2><p class="small" style="margin:0">Type each medication once from the pharmacy label. This log builds today’s schedule, records who gave each dose, and calculates refill run-out dates on this device.</p></div></div>'+
    '<div class="cg-em-steps"><div class="cg-em-st"><b>1. Copy one bottle</b><span>Name, dose, label times, and count (~30 sec)</span></div>'+
    '<div class="cg-em-st"><b>2. Add caregiver names</b><span>Tap your name so each entry shows who gave it</span></div>'+
    '<div class="cg-em-st"><b>3. Print for the fridge</b><span>1-page weekly chart and doctor-visit list</span></div></div>'+
-   '<button type="button" class="btn pri" data-act="addmed">+ Add medication</button><p class="small muted" style="margin:10px 0 0">Have a spreadsheet CSV, MyChart .xml, or text list? Use Import list above.</p></div>';
+   '<button type="button" class="btn pri" data-act="addmed" style="min-height:58px;font-size:19px">+ Add medication</button><p class="small muted" style="margin:12px 0 0">Have a spreadsheet CSV, MyChart .xml, or text list? Use Import list above.</p></div>';
   h += trustPlaque();
  } else {
   var nextSlot = null; for (var i=0;i<slots.length;i++){ if (!slots[i].log){ nextSlot = slots[i]; break; } }
-  h += pillTrayCard(d, today, slots, given, notg, open, nextSlot);
+  h += pillTrayCard(d, today, slots, given, notg, open, nextSlot, nowHm);
   h += trustPlaque();
   var g = ''; h += '<div class="a-sched">';
   if (!slots.length) h += '<div class="panel"><p style="margin:0">Nothing is scheduled for today. As-needed medications are below.</p></div>';
@@ -1076,7 +1411,7 @@ function renderToday(){
   if (prns.length){
    h += '<div class="prn"><h3>As needed · '+prns.length+(prns.length===1?' item':' items')+'</h3><p class="small muted" style="margin:0">Log each one when it is given. Check your bottle label or pharmacist for timing limits.</p>';
    prns.forEach(function(m){ var last = d.prn.filter(function(p){ return p.med===m.id; }).sort(function(a,b){ return (a.date+a.at)<(b.date+b.at)?1:-1; })[0];
-    h += '<div class="pi"><div><b>'+esc(m.name)+'</b> · '+esc(amountText(m))+'<br><span class="small muted">'+(last?'Last logged: '+esc(fmtShort(last.date))+', '+esc(last.at)+' by '+esc(last.by):'Not logged yet')+'</span></div><button type="button" class="btn sm" data-prn="'+esc(m.id)+'">Log dose</button></div>'; });
+    h += '<div class="pi"><div><b>'+esc(m.name)+'</b><div class="small" style="color:var(--ink);margin:2px 0 0">'+esc(amountText(m))+'</div><div class="small muted">'+(last?'Last logged: '+esc(fmtShort(last.date))+', '+esc(last.at)+' by '+esc(last.by):'Not logged yet')+'</div></div><button type="button" class="btn sm" data-prn="'+esc(m.id)+'">Log dose</button></div>'; });
    h += '</div>';
   }
   h += historyBlock(d, today);
@@ -1108,6 +1443,7 @@ function logSummary(d){
  var pr = d.prn.filter(function(p){ return p.date===today; }).map(function(p){ var m=d.meds.filter(function(x){ return x.id===p.med; })[0]; return (m?m.name:'')+' '+p.at+' ('+p.by+')'; });
  return (d.profile.recipient||'Medication log')+' · '+fmtLong(today)+'\nGiven: '+(g.join('; ')||'none yet')+(ng.length?'\nNot given: '+ng.join('; '):'')+'\nStill to log: '+(open.join('; ')||'none')+(pr.length?'\nAs needed today: '+pr.join('; '):'')+'\n(Copied from the caregiver log on our home device. Questions about any dose: call the pharmacist.)';
 }
+
 /* ======================= meds ======================= */
 var filt = {q:'', chip:'all'};
 function medKind(m){ if (m.paused) return 'paused'; if (isPrn(m)) return 'prn'; if (m.freq==='daily') return 'daily'; return 'custom'; }
@@ -1125,7 +1461,7 @@ function renderMeds(){
  h += '<div class="chips" role="group" aria-label="Filter">'+chips.map(function(c){ return '<button type="button" data-chip="'+c[0]+'" aria-pressed="'+(filt.chip===c[0])+'">'+c[1]+' ('+cnt[c[0]]+')</button>'; }).join('')+'</div>';
  h += '<p class="count" role="status">Showing '+list.length+' of '+d.meds.length+'</p>';
  if (!d.meds.length) h += '<div class="empty"><h3>No medications yet</h3><p class="small" style="margin:0">Tap + Add medication and copy the first bottle’s label. Each one takes about 30 seconds.</p></div>';
- else if (!list.length) h += '<div class="empty"><p style="margin:0">Nothing matches. <button type="button" class="btn link" data-act="clearfilt" style="display:inline;padding:0;min-height:0">Show all</button></p></div>';
+ else if (!list.length) h += '<div class="empty"><p style="margin:0 0 10px">Nothing matches.</p><button type="button" class="btn sm" data-act="clearfilt">Show all</button></div>';
  h += '<div class="medgrid">';
  var todayLogs = d.logs[today]||{};
  list.forEach(function(m){
@@ -1135,7 +1471,7 @@ function renderMeds(){
   h += '<article class="med'+(m.paused?' paused':r.watch?' is-watch':'')+'"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><p class="nm">'+esc(m.name)+'</p>'+tag+'</div>'+
    '<p class="sc">'+esc(amountText(m))+' · '+esc(scheduleText(m))+'</p>'+(m.note?'<p class="note">Label note: '+esc(m.note)+'</p>':'')+
    '<dl class="stat3"><div><dt>On hand</dt><dd>'+esc(isCountUnset(m)?'Not set':supplyText(m))+'</dd></div><div><dt>Next</dt><dd>'+(nx?(nx.iso===today?'Today ':esc(DOW[dowOf(nx.iso)])+' ')+fmtTime(nx.t):'—')+'</dd></div><div><dt>Covered to</dt><dd>'+esc(out)+'</dd></div></dl>'+
-   '<div class="row"><button type="button" class="btn sm" data-edit="'+esc(m.id)+'">Edit</button><button type="button" class="btn sm" data-pause="'+esc(m.id)+'">'+(m.paused?'Resume':'Pause')+'</button></div></article>';
+   '<div class="row"><button type="button" class="btn sm" data-edit="'+esc(m.id)+'">Edit</button><button type="button" class="btn soft sm" data-pause="'+esc(m.id)+'">'+(m.paused?'Resume':'Pause')+'</button></div></article>';
  });
  h += '</div>';
  var p = d.profile;
@@ -1143,7 +1479,7 @@ function renderMeds(){
   '<dt>Care recipient</dt><dd>'+esc(p.recipient||'—')+'</dd><dt>Caregivers</dt><dd>'+esc(d.caregivers.join(', ')||'—')+'</dd>'+
   '<dt>Allergies note</dt><dd>'+esc(p.allergies||'—')+'</dd><dt>Pharmacy</dt><dd>'+esc([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · ')||'—')+'</dd>'+
   '<dt>Primary clinician</dt><dd>'+esc([p.clinician,p.clinicianPhone].filter(Boolean).join(' · ')||'—')+'</dd></dl>'+
-  '<p class="small muted">Printed on the fridge sheet and the doctor-visit list.</p><button type="button" class="btn" data-act="editprofile" style="margin:0 0 12px">Edit details</button></details>';
+  '<p class="small muted">Printed on the fridge sheet and the doctor-visit list.</p><button type="button" class="btn sm" data-act="editprofile" style="margin:0 0 14px">Edit details</button></details>';
  h += '<p class="scope">'+esc(SCOPE_LINE)+'</p>';
  $('#v-meds').innerHTML = h;
 }
@@ -1196,7 +1532,7 @@ function renderRefills(){
  sched.forEach(function(r){
   var m = r.med, cls = 'rf'+(r.low?' low':r.watch?' watch':'');
   h += '<article class="'+cls+'">'+(r.low?'<span class="flag">Low supply</span>':r.watch?'<span class="flag">Refill watch</span>':'')+'<div class="nm">'+esc(m.name)+'</div>';
-  if (r.unset) h += '<p class="big">Count not set</p><p class="meta">Count not set — <button type="button" class="btn link sm" data-setcount="'+esc(m.id)+'" style="display:inline;padding:0;min-height:0">tap Set count</button> to project a run-out date.</p>';
+  if (r.unset) h += '<p class="big">Count not set</p><p class="meta">Count not set — tap Set count below to project a run-out date.</p>';
   else if (r.empty) h += '<p class="big">No doses left on your count</p><p class="meta">'+esc(supplyText(m))+' on hand · next scheduled dose needs '+esc(amountText(m))+'</p>';
   else if (r.toEnd) h += '<p class="big">Covers to the end date</p><p class="meta">'+esc(supplyText(m))+' left · last scheduled dose '+esc(fmtLong(r.last||m.end))+' · end date '+esc(fmtDate(r.end))+'</p>';
   else if (r.beyond) h += '<p class="big">More than 2 years on hand</p><p class="meta">'+esc(supplyText(m))+' left</p>';
@@ -1208,12 +1544,12 @@ function renderRefills(){
   }
   else h += '<p class="big">'+plural(r.days,'day')+' left</p>'+runwayHTML(r, d.lead)+'<p class="meta"><b>Last dose covered: '+esc(fmtLong(r.last))+'</b> · first day not covered: '+esc(fmtShort(r.out))+'</p><p class="meta">'+esc(supplyText(m))+' left'+(m.freq!=='daily'?' · '+esc(scheduleText(m)):'')+'</p>';
   if (d.profile.pharmacy) h += '<p class="meta">'+esc([d.profile.pharmacy,d.profile.pharmacyPhone].filter(Boolean).join(' · '))+'</p>';
-  h += '<div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>';
+  h += '<div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn soft sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>';
  });
  if (sched.length) h += '</div>';
  if (other.length){
-  h += '<h3 style="margin-top:18px">No run-out date</h3><div class="rfgrid">';
-  other.forEach(function(r){ var m=r.med; h += '<article class="rf"><div class="nm">'+esc(m.name)+'</div><p class="meta">'+(r.unset?'Count not set — <button type="button" class="btn link sm" data-setcount="'+esc(m.id)+'" style="display:inline;padding:0;min-height:0">tap Set count</button>':esc(supplyText(m))+' on hand')+' · '+(r.prn?'as needed, so there is no daily run-out date to project':r.paused?'paused':'no scheduled times entered')+'</p><div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>'; });
+  h += '<h3 style="margin-top:20px">No run-out date</h3><div class="rfgrid">';
+  other.forEach(function(r){ var m=r.med; h += '<article class="rf"><div class="nm">'+esc(m.name)+'</div><p class="meta">'+(r.unset?'Count not set — tap Set count below':esc(supplyText(m))+' on hand')+' · '+(r.prn?'as needed, so there is no daily run-out date to project':r.paused?'paused':'no scheduled times entered')+'</p><div class="acts"><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="30">+30 refill</button><button type="button" class="btn sm" data-add="'+esc(m.id)+'" data-n="90">+90 refill</button><button type="button" class="btn soft sm" data-setcount="'+esc(m.id)+'">Set count</button></div></article>'; });
   h += '</div>';
  }
  if (d.refills && d.refills.length){
@@ -1222,13 +1558,14 @@ function renderRefills(){
  h += '<p class="scope">'+esc(SCOPE_LINE)+'</p>';
  $('#v-refills').innerHTML = h;
 }
+
 /* ======================= print studio ======================= */
 var pmode = 'fridge';
 function pv(s){ return s && String(s).trim() ? esc(s) : '<span class="blank">________________</span>'; }
 function weekOf(iso){ var w = dowOf(iso), mon = addDays(iso, -((w+6)%7)); var out=[]; for (var i=0;i<7;i++) out.push(addDays(mon,i)); return out; }
 function printIconSvg(kind){
- if (kind==='fridge') return '<svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="2" y="2" width="30" height="30" fill="#FCFDFC" stroke="#0B3F42" stroke-width="1.6"/><rect x="2" y="2" width="30" height="7" fill="#0B3F42"/><path d="M10 9 V32 M18 9 V32 M25 9 V32 M2 16 H32 M2 24 H32" stroke="#9CC2C2" stroke-width="1.2"/><path d="M12.2 12.6 L13.7 14.1 L16.2 11.2" stroke="#14553D" stroke-width="1.6" fill="none"/></svg>';
- return '<svg viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="4" y="5" width="26" height="27" fill="#FCFDFC" stroke="#0B3F42" stroke-width="1.6"/><rect x="11" y="2" width="12" height="5" fill="#0F5A5E"/><path d="M9 13 H25 M9 18 H25 M9 23 H20 M9 27 H23" stroke="#0F5A5E" stroke-width="1.6"/></svg>';
+ if (kind==='fridge') return '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="5" fill="#FFFDF9" stroke="#2F5340" stroke-width="1.8"/><rect x="3" y="3" width="30" height="7" rx="3" fill="#4F7A62"/><path d="M11 10 V33 M19 10 V33 M26 10 V33 M3 17 H33 M3 25 H33" stroke="#B6CEBF" stroke-width="1.3"/><path d="M13 13.6 L14.6 15.1 L17.2 12.2" stroke="#2F5340" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+ return '<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="5" y="6" width="26" height="27" rx="5" fill="#FFFDF9" stroke="#2F5340" stroke-width="1.8"/><rect x="12" y="2.5" width="12" height="5.5" rx="2" fill="#4F7A62"/><path d="M10 14 H26 M10 19 H26 M10 24 H21 M10 28 H24" stroke="#4F7A62" stroke-width="1.8" stroke-linecap="round"/></svg>';
 }
 function fridgeSheet(d){
  var today = todayISO(), wk = weekOf(today), p = d.profile;
@@ -1236,9 +1573,9 @@ function fridgeSheet(d){
  d.meds.forEach(function(m){ if (isPrn(m) || m.paused) return; if (!wk.some(function(x){ return scheduledOn(m,x); })) return; m.times.slice().sort().forEach(function(t){ rows.push({m:m,t:t}); }); });
  rows.sort(function(a,b){ return a.t<b.t?-1:a.t>b.t?1:(a.m.name<b.m.name?-1:1); });
  var dense = rows.length > 12;
- var h = '<div class="pg'+(dense?' dense':'')+'" id="cgFridge"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(30)+'<div><p class="pk">Fridge medication schedule · week of '+esc(fmtShort(wk[0]))+' – '+esc(fmtShort(wk[6]))+', '+wk[6].slice(0,4)+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Weekly Fridge Chart</span></div>';
+ var h = '<div class="pg'+(dense?' dense':'')+'" id="cgFridge"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(32)+'<div><p class="pk">Carefully Kept · Design Edition · week of '+esc(fmtShort(wk[0]))+' – '+esc(fmtShort(wk[6]))+', '+wk[6].slice(0,4)+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Weekly Fridge Chart</span></div>';
  h += '<div class="idbar"><div><b>Allergies (entered):</b> '+pv(p.allergies)+'</div><div><b>Updated:</b> '+esc(fmtDate(today))+'</div><div><b>Pharmacy:</b> '+pv([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · '))+'</div><div><b>Clinician:</b> '+pv([p.clinician,p.clinicianPhone].filter(Boolean).join(' · '))+'</div></div>';
- h += '<table><thead><tr><th style="width:.75in">Time</th><th>Medication &amp; amount</th><th>Label note (entered)</th>'+wk.map(function(x){ return '<th class="bx" style="text-align:center">'+DOW[dowOf(x)].slice(0,2)+'<br>'+(+x.slice(8))+'</th>'; }).join('')+'</tr></thead><tbody>';
+ h += '<table><thead><tr><th style="width:.78in">Time</th><th>Medication &amp; amount</th><th>Label note (entered)</th>'+wk.map(function(x){ return '<th class="bx" style="text-align:center">'+DOW[dowOf(x)].slice(0,2)+'<br>'+(+x.slice(8))+'</th>'; }).join('')+'</tr></thead><tbody>';
  if (!rows.length){ for (var i=0;i<11;i++) h += '<tr><td class="t">&nbsp;</td><td></td><td></td>'+wk.map(function(){ return '<td class="bx"></td>'; }).join('')+'</tr>'; }
  rows.forEach(function(r){ h += '<tr><td class="t">'+fmtTime(r.t)+'</td><td><span class="med-n">'+esc(r.m.name)+'</span><br>'+esc(amountText(r.m))+'</td><td>'+esc(r.m.note||'')+'</td>'+wk.map(function(x){ return scheduledOn(r.m,x) ? '<td class="bx"></td>' : '<td class="bx off">—</td>'; }).join('')+'</tr>'; });
  h += '</tbody></table><p class="small" style="font-size:8pt;margin:4px 0 0">Write your initials in the box when a dose is given. Shaded boxes are days with no dose scheduled.</p>';
@@ -1254,7 +1591,7 @@ function fridgeSheet(d){
 function visitList(d){
  var today = todayISO(), p = d.profile, act = d.meds.filter(function(m){ return !m.paused; }), paused = d.meds.filter(function(m){ return m.paused; });
  var dense = act.length > 12;
- var h = '<div class="pg'+(dense?' dense':'')+'" id="cgVisit"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(30)+'<div><p class="pk">Doctor / clinic visit medication list · printed '+esc(fmtDate(today))+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Clinic Visit List</span></div>';
+ var h = '<div class="pg'+(dense?' dense':'')+'" id="cgVisit"><div class="pg-hd"><div class="pg-hd-l">'+trayMarkSvg(32)+'<div><p class="pk">Carefully Kept · Design Edition · Doctor / clinic visit list · '+esc(fmtDate(today))+'</p><h1>'+pv(p.recipient)+'</h1></div></div><span class="pg-tag">Clinic Visit List</span></div>';
  h += '<div class="idbar"><div><b>Allergies (entered):</b> '+pv(p.allergies)+'</div><div><b>Pharmacy:</b> '+pv([p.pharmacy,p.pharmacyPhone].filter(Boolean).join(' · '))+'</div><div><b>Primary clinician:</b> '+pv(p.clinician)+'</div><div><b>Clinician phone:</b> '+pv(p.clinicianPhone)+'</div></div>';
  h += '<div class="band">Current medications as recorded by the caregiver</div><table><thead><tr><th>Medication &amp; strength</th><th>Amount &amp; schedule (entered)</th><th>Started</th><th>Prescriber</th><th>Bottle label note</th></tr></thead><tbody>';
  if (!act.length){ for (var i=0;i<11;i++) h += '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'; }
@@ -1273,7 +1610,7 @@ function renderPrint(){
   '<button type="button" data-pmode="fridge" aria-pressed="'+(pmode==='fridge')+'">'+printIconSvg('fridge')+'<div><b>Fridge medication schedule</b><span>1 page · this week’s times with initials boxes for whoever gives each dose</span></div></button>'+
   '<button type="button" data-pmode="visit" aria-pressed="'+(pmode==='visit')+'">'+printIconSvg('visit')+'<div><b>Doctor-visit medication list</b><span>1 page · hand it to the nurse or pharmacist, with space for questions</span></div></button></div>';
  h += '<div class="print-acts noprint"><button type="button" class="btn'+(pmode==='fridge'?' pri':'')+'" data-act="printsheet" data-sheet="fridge">Print fridge sheet</button><button type="button" class="btn'+(pmode==='visit'?' pri':'')+'" data-act="printsheet" data-sheet="visit">Print doctor-visit list</button></div>';
- h += '<p class="small muted noprint" style="margin:0 0 12px">Choose Save as PDF in your print dialog. Each sheet prints to 1 Letter page; blank spots print as lines to write on.</p>';
+ h += '<p class="small muted noprint" style="margin:0 0 14px">Choose Save as PDF in your print dialog. Each sheet prints to 1 Letter page; blank spots print as lines to write on.</p>';
  h += '<div class="pv" id="cgPv"><div class="pv-in" id="cgPrintStage">'+(pmode==='fridge'?fridgeSheet(d):visitList(d))+'</div></div>';
  h += '<p class="scope noprint">'+esc(SCOPE_LINE)+'</p>';
  $('#v-print').innerHTML = h; fitPreview();
@@ -1308,28 +1645,28 @@ function renderHelp(){
  shown.forEach(function(f,i){ h += '<details class="faq"'+(q&&i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><div>'+esc(f[1])+'</div></details>'; });
  h += '</div>';
  h += '<div class="panel"><h3>Your data stays on this device</h3><p class="pledge">'+esc(PRIVACY_LINE)+' Caregivers have lost medication lists before when an app closed down. This file keeps working offline, and the backup is yours to keep.</p>'+
-  '<div class="row"><button type="button" class="btn" data-act="backup">Save backup (.json)</button><button type="button" class="btn" data-act="restore">Restore backup</button><button type="button" class="btn" data-act="exportcsv">Export medication list (.csv)</button><button type="button" class="btn danger" data-act="erase">Delete my data</button></div>'+
-  '<p class="small muted" style="margin:10px 0 0">Your entries are saved in this browser only'+(isSample()?'. You are looking at the sample now; your own entries are kept separately.':'.')+'</p></div>';
- h += '<div class="panel"><h3>Setting up</h3><ol class="small" style="padding-left:20px;margin:0">'+
+  '<div class="row"><button type="button" class="btn sm" data-act="backup">Save backup (.json)</button><button type="button" class="btn sm" data-act="restore">Restore backup</button><button type="button" class="btn sm" data-act="exportcsv">Export medication list (.csv)</button><button type="button" class="btn danger sm" data-act="erase">Delete my data</button></div>'+
+  '<p class="small muted" style="margin:12px 0 0">Your entries are saved in this browser only'+(isSample()?'. You are looking at the sample now; your own entries are kept separately.':'.')+'</p></div>';
+ h += '<div class="panel"><h3>Setting up</h3><ol class="small" style="padding-left:22px;margin:0">'+
   '<li>Gather the bottles. In Meds, tap + Add medication and copy one label at a time: name and strength, amount per dose, the times, and how many are in the bottle now.</li>'+
   '<li>Add the caregiver names (the + Name button on Today) so each log entry shows who gave it.</li>'+
   '<li>Add the pharmacy, clinician and allergies note under Household &amp; clinician details.</li>'+
   '<li>Print the fridge sheet for the week, and the doctor-visit list before appointments.</li>'+
   '<li>Already have a list? Import list on Today reads a spreadsheet CSV, a MyChart .xml summary, or pasted text. You confirm every row first.<br><button type="button" class="btn link" data-act="template">Download the blank CSV template</button></li></ol></div>';
- h += '<div class="panel"><h3>About</h3><p class="small">Medication Schedule Log (Caregiver Medication-Schedule Tool), '+esc(SHOP_CONFIG.version)+'. '+esc(SCOPE_LINE)+'</p>'+
+ h += '<div class="panel"><h3>About</h3><p class="small">Carefully Kept · Medication Schedule Log (Design Edition), '+esc(SHOP_CONFIG.version)+'. '+esc(SCOPE_LINE)+'</p>'+
   '<p class="small" id="cgAI">This app was designed and built with help from AI tools and checked by a person. The sample household, names, phone numbers and medications are made up.</p>'+
-  '<p class="small muted" id="cgShopNote">'+(SHOP_CONFIG.shopName?'Made by '+esc(SHOP_CONFIG.shopName)+'.':'Shop name: placeholder until launch.')+' Support: '+(SHOP_CONFIG.supportEmail?esc(SHOP_CONFIG.supportEmail):'support email is set at launch (placeholder).')+'</p></div>';
+  '<p class="small muted" id="cgShopNote">'+(SHOP_CONFIG.shopName?'Made by '+esc(SHOP_CONFIG.shopName)+'.':'Carefully Kept line — Design Edition.')+' Support: '+(SHOP_CONFIG.supportEmail?esc(SHOP_CONFIG.supportEmail):'support email is set at launch (placeholder).')+'</p></div>';
  $('#v-help').innerHTML = h;
 }
+
 /* ======================= layers (always inside #faa) ======================= */
 function layer(html, onMount){ var L = $('#cgLayer'); L.innerHTML = '<div class="ov" id="cgOv"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>'; var ov=$('#cgOv'); ov.addEventListener('pointerdown', function(e){ if (e.isTrusted && e.target===ov) closeLayer(); }); if (onMount) onMount(ov); var f = ov.querySelector('input:not([type=hidden]),select,textarea,button:not(.x)'); if (f) try{ f.focus({preventScroll:true}); }catch(e){} }
 function closeLayer(){ $('#cgLayer').innerHTML=''; }
-function ask(title, body, buttons){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title)+'</h2><div class="small">'+body+'</div><div class="row" style="margin-top:12px">'+buttons.map(function(b,i){ return '<button type="button" class="btn'+(i===0?' pri':'')+'" data-ask="'+i+'">'+esc(b[0])+'</button>'; }).join('')+'</div>', function(ov){ ov.addEventListener('click', function(e){ var t=e.target.closest('[data-ask],[data-x]'); if(!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; } var b=buttons[+t.getAttribute('data-ask')]; closeLayer(); if (b[1]) b[1](); }); }); }
+function ask(title, body, buttons){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title)+'</h2><div class="small">'+body+'</div><div class="row" style="margin-top:16px">'+buttons.map(function(b,i){ return '<button type="button" class="btn'+(i===0?' pri':'')+'" data-ask="'+i+'">'+esc(b[0])+'</button>'; }).join('')+'</div>', function(ov){ ov.addEventListener('click', function(e){ var t=e.target.closest('[data-ask],[data-x]'); if(!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; } var b=buttons[+t.getAttribute('data-ask')]; closeLayer(); if (b[1]) b[1](); }); }); }
 var toastT = null;
 function toast(msg, undo){ var t=$('#cgToast'); t.innerHTML = '<div class="t-in"><span>'+esc(msg)+'</span>'+(undo?'<button type="button" id="cgUndo">Undo</button>':'')+'<button type="button" class="t-x" id="cgToastX" aria-label="Dismiss notice">×</button></div>'; t.hidden=false; clearTimeout(toastT); if (undo) $('#cgUndo').onclick = function(){ undo(); t.hidden=true; }; $('#cgToastX').onclick = function(){ t.hidden=true; }; toastT = setTimeout(function(){ t.hidden=true; }, undo?4500:3200); }
 
-/* ======================= sample boundary ======================= */
-/* Adding or editing your own medications while the sample is showing asks first. Sample practice taps (given, not given, refills) never need this. */
+/* ======================= sample boundary (§6 KEEP default) ======================= */
 function boundary(then){
  if (!isSample()) { then && then(); return; }
  if (hasUserData()){
@@ -1351,7 +1688,7 @@ function toggleSample(){
 function findMed(d, id){ return d.meds.filter(function(m){ return m.id===id; })[0]; }
 function markGiven(key){
  var d = D(), today = todayISO(), m = findMed(d, key.split('|')[0]); if (!m) return;
- var L = d.logs[today] = d.logs[today]||{}; if (L[key]) return;          /* already logged: the button is gone, never double-count */
+ var L = d.logs[today] = d.logs[today]||{}; if (L[key]) return;
  if (!d.active) { pickName(function(){ markGiven(key); }); return; }
  L[key] = {s:'given', by:d.active, at:nowStamp(), note:''};
  var didDec = !isCountUnset(m);
@@ -1362,8 +1699,8 @@ function markNotGiven(key){
  var d = D(), m = findMed(d, key.split('|')[0]); if (!m) return;
  if (!d.active) { pickName(function(){ markNotGiven(key); }); return; }
  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Record not given</h2><p class="small"><b>'+esc(m.name)+'</b> · '+fmtTime(key.split('|')[1])+' · recorded by '+esc(d.active)+'</p>'+
-  '<label class="fld"><span>Note (optional), e.g. what happened or who you called</span><input id="cgNgNote" maxlength="160" autocomplete="off"></label><p class="route">'+esc(ROUTE_LINE)+'</p>'+
-  '<div class="row" style="margin-top:12px"><button type="button" class="btn pri" id="cgNgSave">Record not given</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+  '<label class="fld"><span>Note (optional), e.g. what happened or who you called</span><input id="cgNgNote" maxlength="160" autocomplete="off"></label><p class="route" style="margin-bottom:14px">'+esc(ROUTE_LINE)+'</p>'+
+  '<div class="row"><button type="button" class="btn pri" id="cgNgSave">Record not given</button><button type="button" class="btn soft" data-x="1">Cancel</button></div>', function(ov){
   ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
    if (t.id==='cgNgSave'){ var today = todayISO(), L = d.logs[today] = d.logs[today]||{}; if (!L[key]) L[key] = {s:'not_given', by:d.active, at:nowStamp(), note:$('#cgNgNote').value.trim()}; closeLayer(); commit(); render(); toast('Recorded as not given. The count was not changed.'); } });
  });
@@ -1393,8 +1730,8 @@ function setCount(id){
  var d = D(), m = findMed(d, id); if (!m) return;
  var initVal = isCountUnset(m) ? '' : fmtNum(m.supply);
  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Set count</h2><p class="small"><b>'+esc(m.name)+'</b> · count the bottle and enter how many '+esc(unitWord(m.unit,2))+' are in it right now.</p>'+
-  '<label class="fld"><span>Count on hand now</span><input id="cgCount" type="number" inputmode="decimal" min="0" step="0.5" value="'+initVal+'" placeholder="e.g. 30"></label><p class="err" id="cgCountErr" hidden></p>'+
-  '<div class="row"><button type="button" class="btn pri" id="cgCountSave">Save count</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+  '<label class="fld"><span>Count on hand now</span><input id="cgCount" type="number" inputmode="decimal" min="0" step="any" value="'+initVal+'" placeholder="e.g. 30"></label><p class="err" id="cgCountErr" hidden></p>'+
+  '<div class="row"><button type="button" class="btn pri" id="cgCountSave">Save count</button><button type="button" class="btn soft" data-x="1">Cancel</button></div>', function(ov){
   ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
    if (t.id==='cgCountSave'){ var v = num($('#cgCount').value); if (!(v>=0) || v>100000){ var er=$('#cgCountErr'); er.hidden=false; er.textContent='Enter a number from 0 up.'; return; } var before=m.supply, beforeSet=m.countSet; m.supply = Math.round(v*100)/100; m.countSet = true; (d.refills=d.refills||[]).push({date:todayISO(), med:id, set:m.supply}); closeLayer(); commit(); render(); toast(m.name+': count set to '+fmtNum(m.supply)+'.', function(){ m.supply=before; m.countSet=beforeSet; d.refills.pop(); commit(); render(); }); } });
  });
@@ -1406,7 +1743,7 @@ function pickName(then){
 }
 function addName(then){
  var go2 = function(){ var d = D();
-  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Add a caregiver name</h2><p class="small">Whoever gives a dose taps their name first, so each entry shows who gave it.</p><label class="fld"><span>Name</span><input id="cgName" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label><p class="err" id="cgNameErr" hidden></p><div class="row"><button type="button" class="btn pri" id="cgNameSave">Add name</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+  layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Add a caregiver name</h2><p class="small">Whoever gives a dose taps their name first, so each entry shows who gave it.</p><label class="fld"><span>Name</span><input id="cgName" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label><p class="err" id="cgNameErr" hidden></p><div class="row"><button type="button" class="btn pri" id="cgNameSave">Add name</button><button type="button" class="btn soft" data-x="1">Cancel</button></div>', function(ov){
    ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
     if (t.id==='cgNameSave'){ var v = $('#cgName').value.trim().replace(/\s+/g,' '); var er=$('#cgNameErr'); if (!v){ er.hidden=false; er.textContent='Type a name.'; return; } if (d.caregivers.some(function(n){ return n.toLowerCase()===v.toLowerCase(); })){ er.hidden=false; er.textContent='That name is already on the list.'; return; } d.caregivers.push(v); d.active = v; closeLayer(); commit(); render(); toast('Logging as '+v+'.'); then && then(); } });
   }); };
@@ -1416,12 +1753,13 @@ function editProfile(){
  boundary(function(){ var d = st.user, p = d.profile;
   var F = function(k,l,ph){ return '<label class="fld"><span>'+l+'</span><input data-pf="'+k+'" value="'+esc(p[k])+'" placeholder="'+esc(ph||'')+'" autocomplete="off"></label>'; };
   layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Household &amp; clinician details</h2>'+F('recipient','Care recipient name','e.g. Mom')+F('allergies','Allergies note (as written in the chart)','e.g. Penicillin')+'<div class="two">'+F('pharmacy','Pharmacy','Name')+F('pharmacyPhone','Pharmacy phone','')+'</div><div class="two">'+F('clinician','Primary clinician','Name and practice')+F('clinicianPhone','Clinician phone','')+'</div>'+
-   '<label class="fld"><span>Caregiver names (comma separated)</span><input id="cgCgs" value="'+esc(d.caregivers.join(', '))+'" autocomplete="off"></label><div class="row"><button type="button" class="btn pri" id="cgPfSave">Save details</button><button type="button" class="btn" data-x="1">Cancel</button></div>', function(ov){
+   '<label class="fld"><span>Caregiver names (comma separated)</span><input id="cgCgs" value="'+esc(d.caregivers.join(', '))+'" autocomplete="off"></label><div class="row"><button type="button" class="btn pri" id="cgPfSave">Save details</button><button type="button" class="btn soft" data-x="1">Cancel</button></div>', function(ov){
    ov.addEventListener('click', function(e){ var t=e.target.closest('button'); if (!t) return; if (t.hasAttribute('data-x')) { closeLayer(); return; }
     if (t.id==='cgPfSave'){ $$('[data-pf]', ov).forEach(function(i){ p[i.getAttribute('data-pf')] = i.value.trim(); }); var seen={}; d.caregivers = $('#cgCgs').value.split(',').map(function(s){ return s.trim().replace(/\s+/g,' ').slice(0,24); }).filter(function(s){ var k=s.toLowerCase(); if (!s||seen[k]) return false; seen[k]=1; return true; }); if (d.caregivers.indexOf(d.active)<0) d.active = d.caregivers[0]||''; closeLayer(); commit(); render(); toast('Details saved.'); } });
   });
  });
 }
+
 /* ======================= guided bottle-by-bottle form ======================= */
 var fm = null;
 var QUICK = ['07:00','08:00','09:00','12:00','12:30','14:00','17:00','18:00','20:00','21:00','22:00'];
@@ -1451,19 +1789,19 @@ function drawMedForm(err){
  h += '<p class="scopebox">Enter exact instructions from your pharmacy bottle or prescriber. This tool organizes what you enter and does not verify doses.</p>';
  if (err) h += '<p class="err" role="alert">'+esc(err)+'</p>';
  h += '<label class="fld"><span>Medication name &amp; strength (as on the label)</span><input id="mfName" value="'+esc(fm.name)+'" placeholder="e.g. Lisinopril 10 mg" autocomplete="off" maxlength="80"></label>';
- h += '<div class="two"><label class="fld"><span>Amount per dose</span><input id="mfUnits" type="number" inputmode="decimal" min="0" step="0.25" value="'+esc(fm.units)+'"></label><label class="fld"><span>Unit</span><select id="mfUnit">'+UNITS.map(function(u){ return '<option value="'+u+'"'+(fm.unit===u?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></label></div>';
+ h += '<div class="two"><label class="fld"><span>Amount per dose</span><input id="mfUnits" type="number" inputmode="decimal" min="0" step="any" value="'+esc(fm.units)+'"></label><label class="fld"><span>Unit</span><select id="mfUnit">'+UNITS.map(function(u){ return '<option value="'+u+'"'+(fm.unit===u?' selected':'')+'>'+u+'</option>'; }).join('')+'</select></label></div>';
  h += '<label class="fld"><span>How often (from the label)</span><select id="mfFreq">'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(fm.fk===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></label>';
- if (fm.fk==='weekly'){ h += '<p class="small" style="margin:0 0 4px">Which days</p><div class="days">'+[1,2,3,4,5,6,0].map(function(w){ return '<label><input type="checkbox" value="'+w+'"'+(fm.weekdays.indexOf(w)>=0?' checked':'')+'>'+DOW[w]+'</label>'; }).join('')+'</div>'; }
+ if (fm.fk==='weekly'){ h += '<p class="small" style="margin:0 0 6px">Which days</p><div class="days">'+[1,2,3,4,5,6,0].map(function(w){ return '<label><input type="checkbox" value="'+w+'"'+(fm.weekdays.indexOf(w)>=0?' checked':'')+'>'+DOW[w]+'</label>'; }).join('')+'</div>'; }
  if (fm.fk==='every_n') h += '<label class="fld"><span>Every how many days (counted from the start date)</span><input id="mfInterval" type="number" inputmode="numeric" min="2" max="60" step="1" value="'+esc(fm.interval)+'"></label>';
  if (fm.fk==='weekly'||fm.fk==='every_n') h += '<label class="fld"><span>Times on each of those days</span><select id="mfPerDay">'+[1,2,3,4].map(function(k){ return '<option value="'+k+'"'+(fm.perDay===k?' selected':'')+'>'+k+'</option>'; }).join('')+'</select></label>';
- if (n){ h += '<p class="small" style="margin:0 0 4px">Scheduled time'+(n>1?'s':'')+' (as written on the label or by the prescriber)</p><div class="times">'+fm.times.map(function(t,i){ return '<label class="fld" style="margin:0"><span class="sr">Time '+(i+1)+'</span><input type="time" data-mft="'+i+'" value="'+esc(t)+'"></label>'; }).join('')+'</div>';
+ if (n){ h += '<p class="small" style="margin:0 0 6px">Scheduled time'+(n>1?'s':'')+' (as written on the label or by the prescriber)</p><div class="times">'+fm.times.map(function(t,i){ return '<label class="fld" style="margin:0"><span class="sr">Time '+(i+1)+'</span><input type="time" data-mft="'+i+'" value="'+esc(t)+'"></label>'; }).join('')+'</div>';
   h += '<div class="qchips" aria-label="Quick-fill a time">'+QUICK.map(function(t){ return '<button type="button" data-qt="'+t+'">'+fmtTime(t)+'</button>'; }).join('')+'</div>'; }
  else h += '<p class="small muted">As-needed medications have no schedule. Log each one on Today when it is given.</p>';
  h += '<div class="two"><label class="fld"><span>Start date</span><input id="mfStart" type="date" value="'+esc(fm.start)+'"></label><label class="fld"><span>End date (optional, for a short course)</span><input id="mfEnd" type="date" value="'+esc(fm.end)+'"></label></div>';
- h += '<label class="fld"><span>Count in the bottle right now</span><input id="mfSupply" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(fm.supply)+'" placeholder="e.g. 30"></label>';
+ h += '<label class="fld"><span>Count in the bottle right now</span><input id="mfSupply" type="number" inputmode="decimal" min="0" step="any" value="'+esc(fm.supply)+'" placeholder="e.g. 30"></label>';
  h += '<label class="fld"><span>Label note (from the bottle or prescriber)</span><input id="mfNote" value="'+esc(fm.note)+'" placeholder="e.g. With evening meal per bottle" maxlength="120" autocomplete="off"></label>';
  h += '<div class="two"><label class="fld"><span>Prescriber (optional)</span><input id="mfPresc" value="'+esc(fm.prescriber)+'" autocomplete="off"></label><label class="fld"><span>Pharmacy / Rx # (optional, stays local)</span><input id="mfRx" value="'+esc(fm.rx)+'" autocomplete="off"></label></div>';
- h += '<div class="row" style="margin-top:6px"><button type="button" class="btn pri" id="mfSave">'+(fm.id?'Save changes':'Add to cabinet')+'</button><button type="button" class="btn" data-x="1">Cancel</button>'+(fm.id?'<button type="button" class="btn danger" id="mfDel">Remove</button>':'')+'</div>';
+ h += '<div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="mfSave">'+(fm.id?'Save changes':'Add to cabinet')+'</button><button type="button" class="btn soft" data-x="1">Cancel</button>'+(fm.id?'<button type="button" class="btn danger" id="mfDel">Remove</button>':'')+'</div>';
  var keepScroll = $('#cgOv .sheet') ? $('#cgOv .sheet').scrollTop : 0;
  layer(h, function(ov){
   ov.addEventListener('change', function(e){ if (e.target.id==='mfFreq'){ readMedForm(); fm.fk = e.target.value; drawMedForm(); } else if (e.target.id==='mfPerDay'){ readMedForm(); drawMedForm(); } });
@@ -1496,11 +1834,12 @@ function saveMedForm(){
 }
 function removeMed(id){
  var d = st.user, m = findMed(d, id); if (!m) return;
- ask('Remove '+m.name+'?', '<p>It leaves the cabinet, Today and the printables. Past log entries stay in the history. You can undo right after.</p>', [['Remove it', function(){ var before = clone(d.meds); d.meds = d.meds.filter(function(x){ return x.id!==id; }); commit(); render(); toast('Removed '+m.name+'.', function(){ d.meds = before; commit(); render(); }); }],['Keep it', null]]);
+ ask('Remove '+m.name+'?', '<p>It leaves the cabinet, Today and the printables. Past log entries stay in the history. You can undo right after.</p>', [['Keep it', null],['Remove it', function(){ var before = clone(d.meds); d.meds = d.meds.filter(function(x){ return x.id!==id; }); commit(); render(); toast('Removed '+m.name+'.', function(){ d.meds = before; commit(); render(); }); }]]);
 }
 function togglePause(id){
  boundary(function(){ var m = findMed(st.user, id); if (!m) return; m.paused = !m.paused; commit(); render(); toast(m.paused ? m.name+' paused. It is off Today and the printables until you resume it.' : m.name+' resumed.'); });
 }
+
 /* ======================= import: spreadsheet CSV, MyChart C-CDA .xml, pasted text ======================= */
 var imp = null;
 var TEMPLATE_CSV = 'Medication,Dose,Frequency,Times,Supply,Label Note,Start Date,Prescriber\r\nExample: Lisinopril 10 mg,1 tablet,Once daily,08:00,30,Morning per bottle label,2026-01-15,Dr. Example\r\n';
@@ -1530,7 +1869,6 @@ function parseTimes(s){
  while ((mm = re.exec(s))){ var h=+mm[2], mi = mm[3]?+mm[3]:0, ap = (mm[4]||'').toLowerCase().replace(/[.\s]/g,''); if (!mm[3] && !ap) continue; if (ap==='pm' && h<12) h+=12; if (ap==='am' && h===12) h=0; if (h>23||mi>59) continue; out.push(pad(h)+':'+pad(mi)); }
  return out.filter(function(t,i){ return out.indexOf(t)===i; }).sort();
 }
-/* Reads the schedule text exactly as entered. Anything it cannot read stays flagged for you to fill in; it never guesses times. */
 function parseSchedule(freq, times){
  var f = String(freq||'').toLowerCase(), all = (f+' '+String(times||'')).trim(), ts = parseTimes(times||'');
  if (!ts.length) ts = parseTimes(freq||'');
@@ -1675,11 +2013,11 @@ function buildImportedMed(r, today){
  return {id:uid('m'), name:String(r.name||'').trim(), units:Math.round((num(r.units)>0?num(r.units):1)*100)/100, unit:r.unit||'tablet', freq:s.freq, times:(s.times||[]).slice(), weekdays:(s.weekdays||[]).slice(), interval:s.interval||1, start:r.start||today, end:'', supply:hasCount?sup:0, countSet:hasCount, note:String(r.note||'').trim(), prescriber:String(r.presc||'').trim(), rx:'', paused:false, added:today};
 }
 function drawImport(){
- var honest = '<p class="pledge" style="margin:12px 0 0"><b>Honest note:</b> most pharmacies and MyChart do not offer a one-click CSV download of active medications. Typing each bottle in Meds is usually the fastest, cleanest start (about 30 seconds per bottle). If you already have a spreadsheet CSV, a MyChart .xml health summary, or a copied text list, bring it in here. You review and confirm every row before anything is saved.</p>';
+ var honest = '<p class="pledge" style="margin:14px 0 0"><b>Honest note:</b> most pharmacies and MyChart do not offer a one-click CSV download of active medications. Typing each bottle in Meds is usually the fastest, cleanest start (about 30 seconds per bottle). If you already have a spreadsheet CSV, a MyChart .xml health summary, or a copied text list, bring it in here. You review and confirm every row before anything is saved.</p>';
  var h = '<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>Import a medication list</h2>';
  if (!imp.list){
   h += '<div class="seg" role="group" aria-label="Import source">'+[['csv','Spreadsheet CSV'],['xml','MyChart .xml'],['paste','Paste text']].map(function(o){ return '<button type="button" data-imode="'+o[0]+'" aria-pressed="'+(imp.mode===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>';
-  if (imp.mode==='csv') h += '<p class="small" style="margin:0 0 8px">A .csv or .tsv from Excel or Google Sheets. Columns are matched automatically (medication, dose, frequency, times, supply, label note) and you can change any match.</p><div class="row imp-acts"><button type="button" class="btn pri" data-act="pickfile">Choose CSV file</button><button type="button" class="btn link" data-act="template">Download blank CSV template</button></div>';
+  if (imp.mode==='csv') h += '<p class="small" style="margin:0 0 10px">A .csv or .tsv from Excel or Google Sheets. Columns are matched automatically (medication, dose, frequency, times, supply, label note) and you can change any match.</p><div class="row imp-acts"><button type="button" class="btn pri" data-act="pickfile">Choose CSV file</button><button type="button" class="btn link" data-act="template">Download blank CSV template</button></div>';
   if (imp.mode==='xml') h += '<p class="small">In MyChart, look for Download my record (often under Sharing Hub or Document Center) and save the health summary as an .xml file. Names and any dose text come in; you add the times and bottle counts, which that file does not hold.</p><div class="row"><button type="button" class="btn pri" data-act="pickfile">Choose .xml file</button></div>';
   if (imp.mode==='paste') h += '<label class="fld"><span>Paste one medication per line, e.g. “Lisinopril 10 mg - 1 tablet once daily 8:00 AM, 30 tablets”</span><textarea id="cgPaste" rows="6">'+esc(imp.paste)+'</textarea></label><div class="row"><button type="button" class="btn pri" data-act="readpaste">Read these lines</button></div>';
   h += (window.FA_CSV_HELP ? window.FA_CSV_HELP.renderHTML('caregiver-medication-schedule') : '');
@@ -1692,11 +2030,11 @@ function drawImport(){
   h += '<h3>Review before saving</h3><p class="small" id="cgImpSummary">'+imp.list.length+' found · '+on+' selected'+(dups?' · '+dups+' already in your cabinet':'')+(bad?' · '+bad+' need times':'')+'. Fix anything flagged; nothing is saved until you tap Add.</p><div class="prev">';
   imp.list.forEach(function(r,i){ h += '<div class="prow" data-row-i="'+i+'"><input type="checkbox" data-ion="'+i+'"'+(r.on?' checked':'')+(r.sched.ok?'':' disabled')+' aria-label="Include '+esc(r.name)+'"><div class="pf">'+
    '<label class="pfi w"><span>Medication name</span><input data-if="name" data-i="'+i+'" value="'+esc(r.name)+'" aria-label="Medication name"></label>'+
-   '<label class="pfi"><span>Amount / dose</span><input data-if="units" data-i="'+i+'" type="number" inputmode="decimal" step="0.25" min="0" value="'+esc(r.units)+'" aria-label="Amount per dose"></label>'+
-   '<label class="pfi"><span>Count in bottle</span><input data-if="supply" data-i="'+i+'" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(r.supply)+'" placeholder="Count now" aria-label="Count in bottle"></label>'+
+   '<label class="pfi"><span>Amount / dose</span><input data-if="units" data-i="'+i+'" type="number" inputmode="decimal" step="any" min="0" value="'+esc(r.units)+'" aria-label="Amount per dose"></label>'+
+   '<label class="pfi"><span>Count in bottle</span><input data-if="supply" data-i="'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(r.supply)+'" placeholder="Count now" aria-label="Count in bottle"></label>'+
    '<label class="pfi w"><span>Schedule / times</span><input data-if="freqText" data-i="'+i+'" value="'+esc(r.freqText)+'" placeholder="e.g. Twice daily 08:00; 20:00" aria-label="Schedule"></label></div>'+
    '<div class="pm" data-pm="'+i+'">'+rowMetaHTML(r)+'</div></div>'; });
-  h += '</div><div class="row"><button type="button" class="btn pri" id="cgImpCommit" data-act="commitimp"'+(on?'':' disabled')+'>Add '+on+' confirmed medication'+(on===1?'':'s')+'</button><button type="button" class="btn" data-act="impback">Start over</button></div>';
+  h += '</div><div class="row"><button type="button" class="btn pri" id="cgImpCommit" data-act="commitimp"'+(on?'':' disabled')+'>Add '+on+' confirmed medication'+(on===1?'':'s')+'</button><button type="button" class="btn soft" data-act="impback">Start over</button></div>';
   h += honest;
  }
  var keep = $('#cgOv .sheet') ? $('#cgOv .sheet').scrollTop : 0;
@@ -1766,6 +2104,7 @@ function commitImport(){
  if (isSample()){ st.mode='mine'; save(); }
  apply();
 }
+
 /* ======================= files ======================= */
 function download(name, text, type){ var b = new Blob([text], {type:type}); var u = URL.createObjectURL(b); var a = document.createElement('a'); a.href=u; a.download=name; $('#faa').appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 500); }
 function csvCell(v){ v = String(v==null?'':v); if (/^[=+\-@\t\r]/.test(v)) v = "'"+v; return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
@@ -1778,9 +2117,14 @@ function restoreFrom(text){
  var data = o && o.app==='caregiver-medication-schedule' && o.data ? o.data : null;
  if (!data || !Array.isArray(data.meds)) { toast('That file is not a backup from this tool.'); return; }
  var doRestore = function(){
+  var beforeRaw = localStorage.getItem(LS);
   var before = clone(st);
   st.user = normalize(data); st.user.touched = true; st.mode = 'mine'; save(); render();
-  toast('Backup restored: '+st.user.meds.length+' medication'+(st.user.meds.length===1?'':'s')+'.', function(){ st = before; save(); render(); });
+  toast('Backup restored: '+st.user.meds.length+' medication'+(st.user.meds.length===1?'':'s')+'.', function(){
+   st = before;
+   try{ if (beforeRaw === null) localStorage.removeItem(LS); else localStorage.setItem(LS, beforeRaw); }catch(e){ save(); }
+   render();
+  });
  };
  if (hasUserData()){
   var savedOn = o.savedAt && validISO(String(o.savedAt).slice(0,10)) ? fmtDate(String(o.savedAt).slice(0,10)) : '';
@@ -1795,7 +2139,7 @@ function restoreFrom(text){
 }
 function copyText(text, okMsg, title){
  var done = function(){ toast(okMsg || 'Today’s log summary copied. Paste it into a text.'); };
- var fallback = function(){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title||'Today’s log summary')+'</h2><p class="small">Select the text and copy it.</p><textarea class="copybox" readonly>'+esc(text)+'</textarea><div class="row" style="margin-top:10px"><button type="button" class="btn" data-x="1">Done</button></div>', function(ov){ ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); }); var ta=$('textarea',ov); ta.focus(); ta.select(); }); };
+ var fallback = function(){ layer('<button type="button" class="x" data-x="1" aria-label="Close">×</button><h2>'+esc(title||'Today’s log summary')+'</h2><p class="small">Select the text and copy it.</p><textarea class="copybox" readonly>'+esc(text)+'</textarea><div class="row" style="margin-top:12px"><button type="button" class="btn pri" data-x="1">Done</button></div>', function(ov){ ov.addEventListener('click', function(e){ if (e.target.closest('[data-x]')) closeLayer(); }); var ta=$('textarea',ov); ta.focus(); ta.select(); }); };
  try{ if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); }catch(e){ fallback(); }
 }
 
@@ -1849,7 +2193,6 @@ $('#cgNav').addEventListener('scroll', navCue, {passive:true});
 window.addEventListener('resize', function(){ navCue(); if (cur==='print') fitPreview(); });
 window.addEventListener('storage', function(e){ if (e.key===LS){ st = load(); render(); } });
 document.addEventListener('keydown', function(e){ if (e.key==='Escape' && $('#cgOv')) closeLayer(); });
-/* live clock for your own data: re-draw Today each minute and at midnight, never while a sheet is open or you are typing */
 var lastDay = isoOf(new Date()), lastMin = hmOf(new Date());
 setInterval(function(){ if (isSample()) return; var n = new Date(), dd = isoOf(n), mm = hmOf(n); if (mm===lastMin) return; lastMin = mm; if ($('#cgOv') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return; if (dd!==lastDay || cur==='today' || cur==='refills') { lastDay = dd; render(); } }, 15000);
 
@@ -1865,7 +2208,7 @@ window.__cg = {state:function(){ return st; }, data:function(){ return D(); }, t
 })();
 </script>
 <script id="fa-csv-help-js">
-/* Shared Component: CSV Import Instructions (2026-12-05 standard)
+/* Shared Component: CSV Import Instructions (Carefully Kept Design Edition)
    Exposes window.FA_CSV_HELP — zero dependencies, works offline via file://.
    Renders open by default until one import is completed in the app/surface,
    then collapses to a "How importing works" toggle bar on the same screen. */
@@ -1990,7 +2333,6 @@ window.__cg = {state:function(){ return st; }, data:function(){ return D(); }, t
     hostEl.innerHTML = renderHTML(id, opts);
   }
 
-  /* Single delegated toggle handler — works across static & dynamically re-rendered sheets */
   D.addEventListener('click', function(e){
     var hd = e.target && e.target.closest ? e.target.closest('.fa-csv-help-hd') : null;
     if (!hd) return;
@@ -2019,10 +2361,10 @@ window.__cg = {state:function(){ return st; }, data:function(){ return D(); }, t
   W.FA_CSV_HELP.register("caregiver-medication-schedule", {
     "id": "caregiver-medication-schedule",
     "storageKey": "caregiver-medication-schedule",
-    "accent": "#0F5A5E",
-    "headColor": "#0B4548",
-    "radius": "0px",
-    "privacyBg": "#EAF4F4",
+    "accent": "#4F7A62",
+    "headColor": "#2F5340",
+    "radius": "14px",
+    "privacyBg": "#E5EEE7",
     "firstLine": "A CSV is a simple spreadsheet file (rows and columns of plain text) that a spreadsheet or portal can export — it's how an existing medication list gets into this schedule tool.",
     "getFile": "Download a medication CSV from your pharmacy/portal where offered (or use the blank template above), or in MyChart open Sharing Hub/Document Center → Download my record (.xml) — most portals omit dose times and bottle counts, so keep bottles nearby.",
     "bringIn": [
