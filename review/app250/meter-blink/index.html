@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meter Blink — Read Live Watts from Your Meter's Blink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232A1C02'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='34' font-weight='bold' fill='%23F5C04A' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
   :root{
     --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
@@ -165,12 +166,69 @@
   .ds-irpair svg{display:block;width:100%;height:auto;border-radius:8px}
   .ds-flick{animation:dsFlick .9s infinite}
   @keyframes dsFlick{0%,100%{opacity:.9}30%{opacity:.3}55%{opacity:1}75%{opacity:.45}}
-  @media (min-width:1100px){
-    main{max-width:1180px;padding:18px 24px}
+  /* app250 compact first-screen & persistent sample bar */
+  header.suite{padding:7px 12px 6px;gap:8px;align-items:center}
+  header.suite .mark{width:30px;height:30px;font-size:17px}
+  header.suite .linename{font-size:10px;line-height:1.1}
+  header.suite .name{font-size:17px;line-height:1.1}
+  header.suite .tagline{font-size:11.5px;line-height:1.22}
+  nav.tabs button{flex-direction:row;gap:5px;min-height:44px;padding:6px 4px;font-size:13.5px}
+  nav.tabs button svg{width:18px;height:18px}
+  main{padding:6px 12px 14px}
+  #sampleBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 5px}
+  #sampleBar button{min-height:44px;padding:6px 12px;font-size:13px}
+  #sampleBar .sampletag{padding:4px 10px;border-radius:999px;background:var(--pulse-soft);border:1px solid #E2C68A;color:var(--pulse-deep);font-size:11.5px}
+  .ds-dup-sample{display:none !important}
+  .ds-steps{padding:3px 0;margin:0 0 6px;gap:4px}
+  .ds-step{min-height:44px;padding:4px 5px;font-size:11.5px;gap:4px;border-radius:8px}
+  .ds-step .dot{width:20px;height:20px;font-size:11px}
+  .ds-step .dot svg{width:12px;height:12px}
+  .card{padding:9px 11px;margin:0 0 7px}
+  #dsCard0{padding:7px 10px;margin:0 0 7px}
+  .ds-hero-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
+  .ds-hero-lead{margin:0;font-size:12.5px;line-height:1.32}
+  .ds-herofig{margin:0}
+  .ds-herofig svg{max-height:68px}
+  .ds-safety-inline{margin:5px 0 0;padding:4px 7px;border-left:3px solid var(--terra);background:#F9E9E0;border-radius:0 6px 6px 0;font-size:11.5px;line-height:1.25;color:var(--ink)}
+  #dsCard1 h2,#dsCard2 h2,#dsCard3 h2{font-size:15.5px;line-height:1.2}
+  .ds-step1-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ds-step1-head h2{display:flex;align-items:center;gap:6px;min-width:0}
+  .ds-platefig{margin:0;flex:none;width:110px}
+  .ds-platefig svg{width:100%;max-width:110px;height:auto}
+  .ds-platefig figcaption.hint{display:none}
+  .ds-inputs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:8px;margin-top:4px;align-items:end}
+  .ds-inputs-grid label.f{margin:0 0 3px;font-size:12px;line-height:1.2}
+  .ds-inputs-grid input{min-height:44px;padding:7px 8px;font-size:14px}
+  .ds-where{margin-top:5px;font-size:12px;color:#5a5344}
+  .ds-where summary{cursor:pointer;font-weight:bold;color:var(--pulse-deep);line-height:1.3;padding:2px 0}
+  .ds-where p.hint{margin:4px 0 0;font-size:12px;line-height:1.32}
+  #dsCard2 .ds-watch-intro{margin:4px 0 0;font-size:12.5px;line-height:1.3}
+  #dsCard2 .row{margin-top:6px;gap:6px}
+  #dsCard2 .row button{padding:7px 10px;font-size:13px}
+  #dsCard2 .ds-tap-head{font-size:13.5px;margin:7px 0 0}
+  #dsCard2 .ds-tap-copy{margin:2px 0 0;font-size:12px;line-height:1.28}
+  .ds-aimfig{margin:10px 0 0}
+  .ds-aimfig svg{max-width:340px}
+  @media (min-width:680px){
+    .ds-hero-top{grid-template-columns:minmax(0,1fr) 126px;gap:14px}
+    .ds-hero-lead{font-size:13.5px;line-height:1.38}
+    .ds-herofig svg{max-height:76px}
+    .ds-safety-inline{font-size:12px;padding:4px 9px}
+    .ds-platefig{width:136px}
+    .ds-platefig svg{max-width:136px}
+  }
+  @media (min-width:900px){
+    header.suite{padding:8px 24px 7px}
+    header.suite .mark{width:34px;height:34px;font-size:18px}
+    header.suite .name{font-size:19px}
+  }
+  @media (min-width:1024px){
+    main{max-width:1180px;padding:8px 24px 16px}
     footer{max-width:1180px;padding-left:24px;padding-right:24px}
-    .ds-cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 18px;align-items:start}
+    .ds-cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 18px;align-items:start}
     .ds-col{display:block}
     #screen-sessions,#screen-help{max-width:860px;margin:0 auto}
+    #sampleBar{max-width:1180px}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
@@ -184,85 +242,15 @@
 <script>
 (function(){
   var ua = navigator.userAgent || "";
-  if (!/Android/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
   var bar = document.getElementById('oicBar');
   var btn = document.getElementById('oicBtn');
   if (!bar || !btn) return;
   btn.href = 'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;end';
-  // Tap behaviour: try the Chrome handoff; if this browser swallows it (the
-  // page never loses visibility), show a fallback panel after ~1 second with
-  // the page URL, a copy button and the menu route into Chrome.
-  btn.addEventListener('click', function(){
-    var gone = false;
-    function markGone(){ gone = true; }
-    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') markGone(); });
-    window.addEventListener('pagehide', markGone);
-    setTimeout(function(){
-      if (gone || document.visibilityState === 'hidden') return;
-      if (document.getElementById('oicPanel')) return;
-      var panel = document.createElement('div');
-      panel.id = 'oicPanel';
-      panel.style.cssText = 'margin:8px 2px 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;';
-      var url = location.href;
-      panel.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">Opening Chrome did not work in this browser.</div>' +
-        '<div>Copy this page\'s link and paste it into Chrome, or use this app\'s menu \u2192 <b>Open in Chrome</b>:</div>' +
-        '<div style="margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;font-size:12px;">' + url + '</div>';
-      var copy = document.createElement('button');
-      copy.type = 'button';
-      copy.textContent = 'Copy link';
-      copy.style.cssText = 'font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;';
-      copy.addEventListener('click', function(){
-        function done(){ copy.textContent = 'Copied'; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(); });
-        } else { fallbackCopy(); }
-        function fallbackCopy(){
-          var ta = document.createElement('textarea');
-          ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); done(); } catch(e) { copy.textContent = 'Select the link above'; }
-          document.body.removeChild(ta);
-        }
-      });
-      var close = document.createElement('button');
-      close.type = 'button';
-      close.textContent = 'Close';
-      close.style.cssText = 'font:600 13px/1 Verdana, sans-serif;color:#1A1814;background:transparent;border:1px solid #bbb;border-radius:999px;padding:9px 14px;margin-left:8px;cursor:pointer;';
-      close.addEventListener('click', function(){ panel.remove(); });
-      panel.appendChild(copy);
-      panel.appendChild(close);
-      bar.parentNode.insertBefore(panel, bar.nextSibling);
-    }, 1000);
-  });
-  var isWebView = /; wv\)/.test(ua);
-  var isPlainChrome = /Chrome\//.test(ua) && !isWebView && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
-  if (!isPlainChrome) { bar.style.display = 'block'; return; }
-  // Plain-Chrome token: hide the button only if the sensor path actually goes
-  // live. Feature detection, not UA — a WebView that merely carries a Chrome
-  // token never delivers a magnetometer reading, so the button shows there.
-  if (!('Magnetometer' in window)) { bar.style.display = 'block'; return; }
-  var settled = false;
-  try {
-    var probe = new Magnetometer({frequency: 1});
-    var timer = setTimeout(function(){
-      if (settled) return; settled = true;
-      try { probe.stop(); } catch(e) {}
-      bar.style.display = 'block';
-    }, 1800);
-    probe.addEventListener('reading', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      try { probe.stop(); } catch(e) {}
-      // A reading arrived: the sensor path is live; the button stays hidden.
-    });
-    probe.addEventListener('error', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      bar.style.display = 'block';
-    });
-    probe.start();
-  } catch(e) { bar.style.display = 'block'; }
+  bar.style.display = 'block';
 })();
 </script>
 
@@ -280,6 +268,11 @@
   <button id="tab-help" role="tab" aria-selected="false"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg><span>Help</span></button>
 </nav>
 <main>
+<div id="sampleBar" class="samplebar">
+  <button id="btnSample" class="accent">Try the sample</button>
+  <button id="btnBackMine" class="secondary hidden">Back to my data</button>
+  <span id="sampleTag" class="sampletag hidden">Sample data — not yours</span>
+</div>
 <!-- ============ MEASURE ============ -->
 <section id="screen-measure">
   <nav class="ds-steps" id="dsSteps" aria-label="Measure steps">
@@ -287,10 +280,10 @@
     <button type="button" class="ds-step" data-target="dsCard2"><span class="dot">2</span><span>Test light</span></button>
     <button type="button" class="ds-step" data-target="dsCard3"><span class="dot">3</span><span>Live watts</span></button>
   </nav>
-  <div class="ds-cols">
-  <div class="ds-col ds-colA">
-  <div class="card ds-o1" id="dsCard0">
-  <figure class="ds-herofig" role="img" aria-label="A phone held up to an electricity meter. The meter's small test light sits in the middle of the phone's picture; the gap between two blinks becomes watts.">
+  <div class="card" id="dsCard0">
+    <div class="ds-hero-top">
+      <p class="ds-hero-lead">Meter Blink times the blinking test light on your electricity meter and turns the gaps into live whole-house watts. Enter your blinks-per-kWh below, then tap <b>Start camera</b> or count by eye.</p>
+      <figure class="ds-herofig" role="img" aria-label="A phone held up to an electricity meter. The meter's small test light sits in the middle of the phone's picture; the gap between two blinks becomes watts.">
     <svg viewBox="0 0 340 250" aria-hidden="true" focusable="false">
       <rect x="0" y="0" width="340" height="250" rx="14" fill="#F1EADB"/>
       <rect x="26" y="18" width="136" height="160" rx="18" fill="#DCD3C0" stroke="#8A8273" stroke-width="2"/>
@@ -319,36 +312,15 @@
       <text x="260" y="200" text-anchor="middle" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">gap</text>
     </svg>
   </figure>
-    <p style="margin:0 0 6px">Meter Blink times the blinking test light on your electricity meter and turns the gaps into live whole-house watts.</p>
-    <p style="margin:0">To start: type your meter's blinks-per-kWh below, then tap <b>Start camera</b> and hold the phone so the test light fills the middle of the picture.</p>
-    <div class="row samplebar">
-      <button id="btnSample" class="accent">Try the sample</button>
-      <button id="btnBackMine" class="secondary hidden">Back to my data</button>
-      <span id="sampleTag" class="sampletag hidden">Sample data — not yours</span>
     </div>
+    <p class="ds-safety-inline"><b>Safety:</b> the meter is utility property — removable tape only; never disturb the meter seal or open the meter can.</p>
   </div>
-
-  <div class="card ds-o2" id="sampleCard">
-    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 17h4.5l1.5-11 1.5 11h5l1.5-11 1.5 11H22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Sample reading</h2>
-    <p style="margin:6px 0 0">A meter marked <b>1,000 imp/kWh</b> blinking once every <b>3.6 seconds</b> is passing <b>1,000 W</b> — one blink is 1/1,000 of a kilowatt-hour, and 3,600 seconds ÷ 3.6 ÷ 1,000 = 1 kW. Tap <b>Try the sample</b> to see sample sessions on the Sessions tab.</p>
-    <figure class="ds-samplefig" role="img" aria-label="Blinks spaced 3.6 seconds apart on a time line.">
-      <svg viewBox="0 0 320 96" aria-hidden="true" focusable="false">
-        <rect x="0" y="0" width="320" height="96" rx="10" fill="#2A1C02"/>
-        <circle cx="30" cy="48" r="17" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
-        <circle cx="30" cy="48" r="7.5" fill="#F5C04A" class="ds-led-core"/>
-        <path d="M62 74h8M70 74v-34M70 74h80M150 74v-34M150 74h80M230 74v-34M230 74h80M310 74v-34" fill="none" stroke="#F5C04A" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M72 30v-6h76v6M152 30v-6h76v6M232 30v-6h76v6" fill="none" stroke="#E9DCBC" stroke-width="1.3"/>
-        <text x="110" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
-        <text x="190" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
-        <text x="270" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
-      </svg>
-    </figure>
-    <div class="ds-eq" aria-label="1,000 imp/kWh and a 3.6 s gap make 1,000 W"><span class="ds-chip">1,000 imp/kWh</span><span aria-hidden="true">+</span><span class="ds-chip">3.6 s gap</span><span aria-hidden="true">&rarr;</span><span class="ds-chip out">1,000 W</span></div>
-  </div>
-
-  <div class="card ds-o3" id="dsCard1">
-    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.5h5M6 13.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="13" y="9.5" width="5.5" height="5" rx="1" fill="#F7E8C8" stroke="currentColor" stroke-width="1.3"/></svg>1 · Your meter's pulse constant</h2>
-    <figure class="ds-platefig" role="img" aria-label="Where the pulse constant sits on the meter face, with the number you type shown beside imp/kWh.">
+  <div class="ds-cols">
+  <div class="ds-col ds-colA">
+  <div class="card ds-o1" id="dsCard1">
+    <div class="ds-step1-head">
+      <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.5h5M6 13.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="13" y="9.5" width="5.5" height="5" rx="1" fill="#F7E8C8" stroke="currentColor" stroke-width="1.3"/></svg>1 · Your meter's pulse constant</h2>
+      <figure class="ds-platefig" role="img" aria-label="Where the pulse constant sits on the meter face, with the number you type shown beside imp/kWh.">
       <svg viewBox="0 0 300 110" aria-hidden="true" focusable="false">
         <rect x="10" y="10" width="100" height="90" rx="12" fill="#DCD3C0" stroke="#8A8273" stroke-width="1.5"/>
         <rect x="20" y="20" width="80" height="70" rx="7" fill="#FFFDF7" stroke="#B9AE94"/>
@@ -362,16 +334,44 @@
       </svg>
       <figcaption class="hint">Your number shows here as you type it.</figcaption>
     </figure>
-    <label class="f" for="impInput">Blinks per kWh (imp/kWh) printed on your meter</label>
-    <input type="number" id="impInput" inputmode="decimal" min="1" step="any" placeholder="e.g. 1000">
-    <p class="hint">Where to find it: printed on the meter's face or nameplate, labelled "imp/kWh", "P/kWh" or "LED pulse constant". Common values are 800, 1,000 and 3,200, but they vary — type the number on <i>your</i> meter. The reading is only right if this number is.</p>
-    <label class="f" for="labelInput">Session label (optional)</label>
-    <input type="text" id="labelInput" placeholder="e.g. dryer on · after flipping breaker 4">
+    </div>
+    <div class="ds-inputs-grid">
+      <div>
+        <label class="f" for="impInput">Blinks per kWh (imp/kWh)</label>
+        <input type="number" id="impInput" inputmode="decimal" min="1" step="any" placeholder="e.g. 1000">
+      </div>
+      <div>
+        <label class="f" for="labelInput">Session label (optional)</label>
+        <input type="text" id="labelInput" placeholder="e.g. dryer on">
+      </div>
+    </div>
+    <details class="ds-where">
+      <summary>Where to find imp/kWh on your meter</summary>
+      <p class="hint">Where to find it: printed on the meter's face or nameplate, labelled "imp/kWh", "P/kWh" or "LED pulse constant". Common values are 800, 1,000 and 3,200, but they vary — type the number on <i>your</i> meter. The reading is only right if this number is.</p>
+    </details>
   </div>
 
-  <div class="card ds-o4" id="dsCard2">
+  <div class="card ds-o2" id="dsCard2">
     <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="8.5" width="6" height="7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.5"/><circle cx="12" cy="12" r="1.8" fill="#E8A317"/></svg>2 · Watch the test light</h2>
-    <p style="margin:6px 0 0">Tap <b>Start camera</b>, then hold the phone steady so the blinking test light fills the middle of the picture. Keep it there — each blink updates the watts.</p>
+    <p class="ds-watch-intro">Tap <b>Start camera</b>, then hold the phone steady so the blinking test light fills the middle of the picture. Keep it there — each blink updates the watts.</p>
+    <div class="row">
+      <button id="btnCam" class="accent">Start camera</button>
+      <button id="btnFacing" class="secondary">Use front camera</button>
+    </div>
+    <div class="ds-camwrap"><video id="cam" class="hidden" playsinline muted autoplay></video><div class="ds-cambox ds-off" id="dsCamBox" aria-hidden="true"></div></div>
+    <p class="hint ds-cap ds-off" id="dsCamCap">The camera reads the light inside this box.</p>
+    <div class="levelwrap hidden" id="levelWrap">
+      <div style="font-size:12.5px;margin-bottom:4px"><span class="blinkdot" id="blinkDot"></span><span id="levelText">Light level: —</span></div>
+      <div class="levelbar"><div class="levelfill" id="levelFill"></div></div>
+    </div>
+    <p class="notice red hidden" id="camError" style="margin-top:10px"></p>
+    <p class="notice hidden" id="noBlinkNote" style="margin-top:10px">No blink seen yet. If your meter's light is infrared it may be invisible to this camera — tap <b>Use front camera</b>. Some meters have no pulse light at all (an LCD segment blinks instead); this tool cannot read those. You can also count by eye with the tap button below.</p>
+    <h3 class="ds-tap-head">No camera luck? Count by eye</h3>
+    <p class="ds-tap-copy">Tap <b>Tap — the light just blinked</b> at the moment the light blinks, each time it blinks. The same maths runs on your taps.</p>
+    <div class="row">
+      <button id="btnTap" class="secondary">Tap — the light just blinked</button>
+      <button id="btnResetCount" class="secondary">Reset count</button>
+    </div>
     <figure class="ds-aimfig" id="dsAim" role="img" aria-label="Aim so the test light sits inside the dashed box in the middle of the picture, not at the edge.">
       <svg viewBox="0 0 300 132" aria-hidden="true" focusable="false">
         <rect x="20" y="10" width="120" height="90" rx="6" fill="#2A1C02"/>
@@ -391,29 +391,11 @@
       </svg>
       <figcaption class="hint ds-cap">Put the test light inside the dashed box &mdash; the camera reads only that middle part of the picture.</figcaption>
     </figure>
-    <div class="row">
-      <button id="btnCam" class="accent">Start camera</button>
-      <button id="btnFacing" class="secondary">Use front camera</button>
-    </div>
     <p class="hint" id="facingHint">Rear camera is showing. Many meter pulse lights are infrared: if the light looks invisible on the rear camera, tap <b>Use front camera</b> — front cameras often see infrared as a purple flicker.</p>
-    <div class="ds-camwrap"><video id="cam" class="hidden" playsinline muted autoplay></video><div class="ds-cambox ds-off" id="dsCamBox" aria-hidden="true"></div></div>
-    <p class="hint ds-cap ds-off" id="dsCamCap">The camera reads the light inside this box.</p>
-    <div class="levelwrap hidden" id="levelWrap">
-      <div style="font-size:12.5px;margin-bottom:4px"><span class="blinkdot" id="blinkDot"></span><span id="levelText">Light level: —</span></div>
-      <div class="levelbar"><div class="levelfill" id="levelFill"></div></div>
-    </div>
-    <p class="notice red hidden" id="camError" style="margin-top:12px"></p>
-    <p class="notice hidden" id="noBlinkNote" style="margin-top:12px">No blink seen yet. If your meter's light is infrared it may be invisible to this camera — tap <b>Use front camera</b>. Some meters have no pulse light at all (an LCD segment blinks instead); this tool cannot read those. You can also count by eye with the tap button below.</p>
-    <h3 style="font-size:15px;margin-top:14px">No camera luck? Count by eye</h3>
-    <p style="margin:6px 0 0">Tap <b>Tap — the light just blinked</b> at the moment the light blinks, each time it blinks. The same maths runs on your taps.</p>
-    <div class="row">
-      <button id="btnTap" class="secondary">Tap — the light just blinked</button>
-      <button id="btnResetCount" class="secondary">Reset count</button>
-    </div>
   </div>
   </div>
   <div class="ds-col ds-colB">
-  <div class="card ds-o5" id="dsCard3">
+  <div class="card ds-o3" id="dsCard3">
     <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2.5 5.5 13.5h5.5l-1 8 8-11h-5.5z" fill="#F7E8C8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>3 · Live watts</h2>
     <div class="readout" style="margin-top:10px">
       <svg class="ds-bigled" id="dsBigLed" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><circle class="g" cx="21" cy="21" r="20"/><circle class="c" cx="21" cy="21" r="8.5"/></svg>
@@ -443,7 +425,25 @@
     <p class="hint">Saving stores the average watts with the time, your imp/kWh and the session label on the Sessions tab — on this phone only.</p>
   </div>
 
-  <div class="card ds-o6" id="dsCard4">
+  <div class="card ds-o4" id="sampleCard">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 17h4.5l1.5-11 1.5 11h5l1.5-11 1.5 11H22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Sample reading</h2>
+    <p style="margin:6px 0 0">A meter marked <b>1,000 imp/kWh</b> blinking once every <b>3.6 seconds</b> is passing <b>1,000 W</b> — one blink is 1/1,000 of a kilowatt-hour, and 3,600 seconds ÷ 3.6 ÷ 1,000 = 1 kW. Tap <b>Try the sample</b> to see sample sessions on the Sessions tab.</p>
+    <figure class="ds-samplefig" role="img" aria-label="Blinks spaced 3.6 seconds apart on a time line.">
+      <svg viewBox="0 0 320 96" aria-hidden="true" focusable="false">
+        <rect x="0" y="0" width="320" height="96" rx="10" fill="#2A1C02"/>
+        <circle cx="30" cy="48" r="17" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
+        <circle cx="30" cy="48" r="7.5" fill="#F5C04A" class="ds-led-core"/>
+        <path d="M62 74h8M70 74v-34M70 74h80M150 74v-34M150 74h80M230 74v-34M230 74h80M310 74v-34" fill="none" stroke="#F5C04A" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M72 30v-6h76v6M152 30v-6h76v6M232 30v-6h76v6" fill="none" stroke="#E9DCBC" stroke-width="1.3"/>
+        <text x="110" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+        <text x="190" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+        <text x="270" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+      </svg>
+    </figure>
+    <div class="ds-eq" aria-label="1,000 imp/kWh and a 3.6 s gap make 1,000 W"><span class="ds-chip">1,000 imp/kWh</span><span aria-hidden="true">+</span><span class="ds-chip">3.6 s gap</span><span aria-hidden="true">&rarr;</span><span class="ds-chip out">1,000 W</span></div>
+  </div>
+
+  <div class="card ds-o5" id="dsCard4">
     <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.2" fill="currentColor"/></svg>What this reading can and cannot say</h2>
     <div class="ds-lim"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="7" y="3" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#1A1814" stroke-width="1.6"/><rect x="10" y="7" width="12" height="6" rx="1" fill="#2E2A22"/><circle cx="12.5" cy="20" r="2.6" fill="#F5C04A" stroke="#B96A00"/><path d="M17 19h4M17 22h3" stroke="#1A1814" stroke-width="1.3" stroke-linecap="round"/></svg></span><p style="margin:8px 0 0">Reads only meters with a blinking test light. Accurate if you enter the right blinks-per-kWh printed on your meter. Whole-house only; it can't see a single outlet.</p></div>
     <div class="ds-lim"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="9" y="3" width="14" height="26" rx="3" fill="#16233F"/><rect x="11" y="7" width="10" height="17" rx="1.5" fill="#2A1C02"/><circle cx="16" cy="15.5" r="5" fill="#9B6FD0" opacity=".55" class="ds-flick"/><circle cx="16" cy="15.5" r="2.4" fill="#C9A8F0"/></svg></span><p>Many smart-meter pulse lights are infrared, not visible light. Rear phone cameras usually filter infrared out; front cameras often see it as a purple flicker. If the light looks invisible, try the front camera. Some meters have no pulse light at all (an LCD segment instead) — this tool cannot read those, and it will not invent a number for them.</p></div>
@@ -469,7 +469,7 @@
       <tbody id="sessBody"></tbody>
     </table>
     </div>
-    <div class="row">
+    <div class="row ds-dup-sample">
       <button id="btnSample2" class="accent">Try the sample</button>
       <button id="btnBackMine2" class="secondary hidden">Back to my data</button>
     </div>
