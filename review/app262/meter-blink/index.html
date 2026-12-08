@@ -678,6 +678,68 @@ var cv = document.createElement("canvas"); cv.width = 96; cv.height = 72;
 var cx = cv.getContext("2d", { willReadFrequently: true });
 var samples = []; // {t, L} rolling 2.5 s window
 var armed = true;
+var wakeLock = null;
+function tryWakeLock() {
+  if (!camRunning || document.visibilityState === "hidden") return;
+  if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+  if (wakeLock && !wakeLock.released) return;
+  try {
+    var p = navigator.wakeLock.request("screen");
+    if (p && typeof p.then === "function") {
+      p.then(function (wl) {
+        if (!camRunning || document.visibilityState === "hidden") {
+          try {
+            var r = wl && wl.release ? wl.release() : null;
+            if (r && typeof r.catch === "function") r.catch(function () {});
+          } catch (e) {}
+          return;
+        }
+        wakeLock = wl;
+        try {
+          if (wl && typeof wl.addEventListener === "function") {
+            wl.addEventListener("release", function () {
+              if (wakeLock === wl) wakeLock = null;
+            });
+          }
+        } catch (e) {}
+      }).catch(function () {
+        wakeLock = null;
+      });
+    }
+  } catch (e) {
+    wakeLock = null;
+  }
+}
+function releaseWakeLock() {
+  var wl = wakeLock;
+  wakeLock = null;
+  if (wl) {
+    try {
+      var r = wl.release ? wl.release() : null;
+      if (r && typeof r.catch === "function") r.catch(function () {});
+    } catch (e) {}
+  }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") {
+    releaseWakeLock();
+  } else if (document.visibilityState === "visible" && camRunning) {
+    tryWakeLock();
+  }
+});
+function cameraErrorMessage(err) {
+  var name = (err && err.name) ? String(err.name) : "";
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    return "Camera permission was not given, so the camera watch cannot run. You can still count by eye with the tap button below.";
+  }
+  if (name === "NotFoundError" || name === "OverconstrainedError") {
+    return "No camera was found on this device, so the camera watch cannot run. You can still count by eye with the tap button below.";
+  }
+  if (name === "NotReadableError") {
+    return "The camera is busy or could not be started, so the camera watch cannot run. You can still count by eye with the tap button below.";
+  }
+  return "The camera could not be started, so the camera watch cannot run. You can still count by eye with the tap button below.";
+}
 
 function frameLuminance() {
   var v = $("cam");
@@ -713,7 +775,10 @@ function analyse(now) {
 }
 function stopCamera() {
   camRunning = false;
-  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  releaseWakeLock();
+  var old = stream;
+  stream = null;
+  if (old) { old.getTracks().forEach(function (t) { t.stop(); }); }
   $("cam").classList.add("hidden");
   $("levelWrap").classList.add("hidden");
   $("btnCam").textContent = "Start camera";
@@ -727,6 +792,13 @@ function startCamera() {
   }
   navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }).then(function (s) {
     stream = s;
+    s.getTracks().forEach(function (t) {
+      if (typeof t.addEventListener === "function") {
+        t.addEventListener("ended", function () {
+          if (stream === s && camRunning) stopCamera();
+        });
+      }
+    });
     var v = $("cam");
     v.srcObject = s;
     v.classList.remove("hidden");
@@ -734,9 +806,11 @@ function startCamera() {
     camRunning = true; camStartAt = performance.now(); noBlinkShown = false;
     samples = []; armed = true;
     $("btnCam").textContent = "Stop camera";
+    tryWakeLock();
     requestAnimationFrame(analyse);
-  }).catch(function () {
-    $("camError").textContent = "Camera permission was not given, so the camera watch cannot run. You can still count by eye with the tap button below.";
+  }).catch(function (err) {
+    releaseWakeLock();
+    $("camError").textContent = cameraErrorMessage(err);
     $("camError").classList.remove("hidden");
   });
 }
