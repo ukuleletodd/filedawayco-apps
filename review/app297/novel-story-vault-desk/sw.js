@@ -1,5 +1,5 @@
 /* FiledAwayCo novel-story-vault-desk offline cache (app192). Page: network first, cache fallback. Files: cache first. Nothing leaves your device. */
-var C = 'faa192-novel-story-vault-desk-v192a';
+var C = 'faa192-novel-story-vault-desk-v297';
 var F = [
   './',
   'index.html',

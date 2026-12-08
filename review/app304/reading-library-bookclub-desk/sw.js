@@ -1,5 +1,5 @@
 /* FiledAwayCo reading-library-bookclub-desk offline cache (app193, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Nothing leaves this device. */
-var C = 'faa193-reading-library-bookclub-desk-v193a';
+var C = 'faa193-reading-library-bookclub-desk-v304';
 var F = [
   './',
   'index.html',

@@ -1,5 +1,5 @@
 /* FiledAwayCo downsizing-companion offline cache (app194, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa125-downsizing-companion-v194a';
+var C = 'faa125-downsizing-companion-v307';
 var F = [
   './',
   'index.html',

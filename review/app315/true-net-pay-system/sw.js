@@ -1,5 +1,5 @@
 /* FiledAwayCo true-net-pay-system Design Edition offline cache (app211) (2026-12-07). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
-var C = 'faa211-true-net-pay-system-design-v1';
+var C = 'faa211-true-net-pay-system-design-v315';
 var F = [
   './',
   'index.html',

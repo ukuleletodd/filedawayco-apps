@@ -1,5 +1,5 @@
 /* FiledAwayCo Startup Financial Model & Cash Runway Desk offline cache (app190, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Nothing leaves your device. */
-var C = 'faa190-startup-cash-runway-desk-v190a';
+var C = 'faa190-startup-cash-runway-desk-v295';
 var F = [
   './',
   'index.html',

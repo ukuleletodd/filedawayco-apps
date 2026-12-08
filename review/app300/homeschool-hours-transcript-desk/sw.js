@@ -1,5 +1,5 @@
 /* FiledAwayCo Homeschool Hours and Transcript Desk offline cache (app192, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Nothing leaves your device. */
-var C = 'faa192-homeschool-hours-transcript-desk-v192a';
+var C = 'faa192-homeschool-hours-transcript-desk-v300';
 var F = [
   './',
   'index.html',

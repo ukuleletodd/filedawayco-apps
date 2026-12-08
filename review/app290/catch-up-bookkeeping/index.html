@@ -2299,6 +2299,116 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
 </head>
 <body>
 <a class="skip-link" href="#cuMain">Skip to content</a>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;max-width:760px;margin:0 auto;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+
+<script>
+/* OIC v4: 530 B name check + Android WebView/in-app detection + v3 fallback panel. No sensor probe. */
+(function(){
+  try {
+  var ua = navigator.userAgent || "";
+  if (!/Android/i.test(ua)) return; // never desktop, never iOS
+  var other = /SamsungBrowser|EdgA|Edg\/|OPR\/|OPT\/|Opera|Brave|Vivaldi|YaBrowser|YaApp|UCBrowser|UCWEB|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|DuckDuckGo|Silk\/|Whale\/|QQBrowser|Quark|Puffin|OculusBrowser|Ecosia/i;
+  var inApp = /;\s*wv\)|Version\/[\d.]+ Chrome\/|FBAN|FBAV|FB_IAB|FB4A|Instagram|Barcelona|musical_ly|Bytedance|TikTok|trill_|\bLine\/|MicroMessenger|GSA\/|LinkedInApp|Twitter|Snapchat|Pinterest|Telegram|KAKAOTALK|NAVER\(|DaumApps|Discord|Reddit/i;
+  // Optional UA-CH / Brave signals: can only reveal the bar; plain Chrome never matches.
+  var extra = false;
+  try {
+    var b = navigator.userAgentData && navigator.userAgentData.brands, s = "";
+    for (var i = 0; b && i < b.length; i++) s += b[i].brand + "|";
+    extra = /Brave|Edge|Opera|Samsung|Yandex|Vivaldi|DuckDuckGo|WebView|Whale|Huawei|Miui/i.test(s) ||
+      !!(navigator.brave && typeof navigator.brave.isBrave == "function");
+  } catch (e) {}
+  var isPlainChrome = /Chrome\//.test(ua) && !other.test(ua) && !inApp.test(ua) && !extra;
+  if (isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+
+  // Fallback panel if the tap doesn't take us away (no pagehide / hidden) within ~1 s.
+  var pending, panel;
+  function disarm(){
+    if (!pending) return;
+    clearTimeout(pending.t);
+    document.removeEventListener('visibilitychange', pending.v);
+    window.removeEventListener('pagehide', disarm);
+    pending = null;
+  }
+  btn.addEventListener('click', function(){
+    disarm();
+    pending = {
+      v: function(){ if (document.visibilityState == 'hidden') disarm(); },
+      t: setTimeout(function(){ disarm(); try { if (document.visibilityState != 'hidden') show(); } catch (e) {} }, 1000)
+    };
+    document.addEventListener('visibilitychange', pending.v);
+    window.addEventListener('pagehide', disarm);
+  });
+  function el(tag, css, text){
+    var n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text || '';
+    return n;
+  }
+  function focusPanel(){
+    try { panel.focus({preventScroll: true}); } catch (e) { panel.focus(); }
+    var r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) panel.scrollIntoView({block: 'nearest'});
+  }
+  function close(){
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+    btn.focus();
+  }
+  function show(){
+    if (panel && panel.parentNode) return focusPanel();
+    var url = location.href, pill = 'font:600 13px/1 Verdana, sans-serif;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;';
+    panel = el('div', 'margin:8px 0 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;box-sizing:border-box;');
+    panel.id = 'oicPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-labelledby', 'oicPanelTitle');
+    panel.setAttribute('tabindex', '-1');
+    var title = el('div', 'font-weight:700;margin-bottom:4px;', 'Chrome did not open from here.');
+    title.id = 'oicPanelTitle';
+    var link = el('div', 'margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;overflow-wrap:anywhere;font-size:12px;', url);
+    var status = el('div', 'font-size:12px;margin-top:6px;');
+    status.setAttribute('role', 'status');
+    var copy = el('button', pill + 'color:#16233F;background:#E8A317;border:0;', 'Copy link');
+    var shut = el('button', pill + 'color:#1A1814;background:transparent;border:1px solid #bbb;margin-left:8px;', 'Close');
+    copy.type = shut.type = 'button';
+    function copied(){ status.textContent = 'Link copied. Open Chrome and paste it into the address bar.'; }
+    function fallbackCopy(){
+      var ok = false, ta = el('textarea', 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      copy.focus();
+      if (ok) return copied();
+      status.textContent = 'Copy is blocked here. Press and hold the link above to copy it.';
+      try { var r = document.createRange(); r.selectNodeContents(link); getSelection().removeAllRanges(); getSelection().addRange(r); } catch (e) {}
+    }
+    copy.addEventListener('click', function(){
+      try { navigator.clipboard.writeText(url).then(copied, fallbackCopy); } catch (e) { fallbackCopy(); }
+    });
+    shut.addEventListener('click', close);
+    panel.addEventListener('keydown', function(e){ if (e.key == 'Escape') close(); });
+    panel.appendChild(title);
+    panel.appendChild(el('div', '', 'Copy this page’s link and paste it into Chrome, or open this app’s menu (⋮ or ⋯) and choose Open in Chrome or Open in browser:'));
+    panel.appendChild(link);
+    panel.appendChild(copy);
+    panel.appendChild(shut);
+    panel.appendChild(status);
+    bar.appendChild(panel);
+    focusPanel();
+  }
+  } catch (e) {}
+})();
+</script>
 
 <div id="faa">
   <!-- SHARED HEADER: exact 64px phone / 70px desktop geometry -->

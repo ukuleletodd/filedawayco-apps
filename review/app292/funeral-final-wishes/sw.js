@@ -1,5 +1,5 @@
 /* FiledAwayCo funeral-final-wishes offline cache (app189 DPL-70 header tab flush, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var CACHE = 'faa-funeral-final-wishes-v189a';
+var CACHE = 'faa-funeral-final-wishes-v292';
 var ASSETS = [
   './',
   'index.html',

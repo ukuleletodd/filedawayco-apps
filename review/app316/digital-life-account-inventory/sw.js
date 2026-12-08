@@ -1,6 +1,6 @@
 /* FiledAwayCo Digital Life & Account Inventory offline cache (app213, 2026-12-07).
    Page: network first, cache fallback. Static assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa213-digital-life-account-inventory-v1',
+var C = 'faa213-digital-life-account-inventory-v316',
     F = [
       './',
       'index.html',

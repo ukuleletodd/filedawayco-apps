@@ -1,5 +1,5 @@
 /* FiledAwayCo creator-content-system offline cache (app194, v194a). Network-first for HTML, cache-first for icons/manifest. Nothing is sent anywhere. */
-var C = 'faa90-creator-content-system-v194a';
+var C = 'faa90-creator-content-system-v305';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e) {
   e.waitUntil(caches.open(C).then(function(c) { return c.addAll(F); }).then(function() { return self.skipWaiting(); }));

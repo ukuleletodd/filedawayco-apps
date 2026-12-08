@@ -1,5 +1,5 @@
 /* FiledAwayCo trades-quote-desk offline cache (app192). Page: network first, cache fallback. Files: cache first. Nothing is sent anywhere. */
-var C = 'faa192-trades-quote-desk-v192a';
+var C = 'faa192-trades-quote-desk-v299';
 var F = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-32.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(C).then(function(c){ return c.addAll(F); }).then(function(){ return self.skipWaiting(); }));

@@ -1,5 +1,5 @@
 /* FiledAwayCo pet-sitter-walk-desk offline cache (app192, 2026-12-07). Page: network first, cache fallback. Assets: cache first. Same-origin only. Nothing leaves this device. */
-var C = 'faa192-pet-sitter-walk-desk-v192a';
+var C = 'faa192-pet-sitter-walk-desk-v302';
 var F = [
   './',
   'index.html',
