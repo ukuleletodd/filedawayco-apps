@@ -1,0 +1,3592 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1C5B63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Digital Life">
+<meta name="description" content="A calm, offline digital life and online account inventory for seniors and their families. Maps where accounts and password records live — never stores passwords. Builds printable account maps and after-death closure checklists.">
+<title>Digital Life &amp; Account Inventory · FiledAwayCo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style id="dlPageSizeStyle">@page{size:letter;margin:0.42in}</style>
+<style>
+/* ==========================================================================
+   Digital Life & Account Inventory (app123) · FiledAwayCo
+   Archivist Spruce-Teal & Brass Key-Tag Ledger · Comfort-first offline app.
+   Arrival zero-radius geometry, no drop shadows, overflow-x:clip only.
+   ========================================================================== */
+:root{
+  /* FiledAwayCo House Semantic Tokens (FIGMA-LIBRARY locked) */
+  --paper:#FAF7F0;
+  --sheet:#FFFDF7;
+  --linen:#F1ECE0;
+  --linen-soft:#F7F3E9;
+  --ink:#1A1814;
+  --muted:#4A463E;
+  --navy:#16233F;
+  --navy-soft:#3A4A6B;
+  --hair:#CFC8B4;
+  --hair-soft:#E5DFCE;
+  --in-bg:#FFF4D6;
+  --in-bd:#D9C79A;
+  --calc-bg:#F2EFE6;
+  --co:#9C5F0E;
+
+  /* App-unique Archivist Spruce-Teal & Brass Key-Tag identity (WCAG AA/AAA) */
+  --ac:#1C5B63;
+  --ac-deep:#134248;
+  --ac-soft:#E7F2F3;
+  --ac-bd:#AAC9CD;
+  --brass:#8F550B;
+  --brass-bg:#F9EED7;
+  --brass-bd:#D6BC88;
+
+  /* Status tokens (FIGMA-LIBRARY locked) */
+  --good:#16533C;
+  --good-bg:#E6F3EC;
+  --good-bd:#9CC7B1;
+  --warn:#7A4700;
+  --warn-bg:#FFF4D6;
+  --warn-bd:#D9C79A;
+  --alert:#962324;
+  --alert-bg:#FBEAEA;
+  --alert-bd:#E5B4B4;
+
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:Verdana,Geneva,Arial,sans-serif;
+  --body-sz:17px;
+}
+
+html.dl-large{--body-sz:20px}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+
+html{
+  margin:0;
+  padding:0;
+  overflow-x:clip;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 var(--body-sz)/1.6 var(--sans);
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+}
+body{
+  margin:0;
+  padding:0 0 42px;
+  overflow-x:clip;
+  background:var(--paper);
+  color:var(--ink);
+  font:400 var(--body-sz)/1.6 var(--sans);
+}
+
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer}
+button,a,summary,label{touch-action:manipulation}
+a{color:var(--ac-deep);text-underline-offset:3px}
+a:hover{color:var(--navy)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.skip-link{
+  position:absolute;left:14px;top:-64px;z-index:200;
+  padding:10px 14px;background:var(--navy);color:#FFFDF7;
+  font:700 14px/1.2 var(--sans);text-decoration:none;
+}
+.skip-link:focus{top:10px}
+
+#faa{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  width:100%;
+  background:var(--paper);
+}
+
+/* ==========================================================================
+   SHARED HEADER GEOMETRY (FIGMA-LIBRARY locked: 64px phone / 70px desktop)
+   Logo 34x34 at (14,15) phone · 36x36 at (24,17) desktop
+   Name Georgia Bold 18/22 at x=58 y=12 phone · 20/24 at x=72 y=14 desktop
+   Byline Verdana 12/16 at y=36 phone · y=40 desktop · Tab row at y=64 / y=70
+   ========================================================================== */
+header.faa-hd{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:10px;
+  height:64px;
+  min-height:64px;
+  max-height:64px;
+  padding:12px 14px;
+  margin:0;
+  width:100%;
+  background:
+    linear-gradient(var(--ac),var(--ac)) top/100% 4px no-repeat,
+    linear-gradient(var(--brass-bd),var(--brass-bd)) 0 calc(100% - 1px)/100% 1px no-repeat,
+    var(--sheet);
+}
+.faa-mk{
+  display:block;
+  width:34px;
+  height:34px;
+  min-width:34px;
+  flex:0 0 34px;
+}
+.faa-mk svg{display:block;width:100%;height:100%}
+header.faa-hd .t{
+  min-width:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+}
+header.faa-hd h1{
+  margin:0;
+  font:700 18px/22px var(--serif);
+  letter-spacing:-0.25px;
+  color:var(--navy);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+header.faa-hd small{
+  display:block;
+  margin:0;
+  font:500 12px/16px var(--sans);
+  color:var(--muted);
+  white-space:nowrap;
+}
+header.faa-hd small b{color:var(--co);font-weight:700}
+
+/* Shared Tab Bar (y=64 phone / y=70 desktop, 48px tall, identical list everywhere) */
+.faa-navwrap{
+  position:relative;
+  background:var(--sheet);
+  border-bottom:1px solid var(--hair);
+  box-shadow:inset 0 -1px 0 var(--ac-bd);
+}
+.faa-nav{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:4px;
+  height:48px;
+  padding:2px 8px 0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.faa-nav::-webkit-scrollbar{display:none}
+.faa-nav::after{content:"";flex:0 0 48px}
+.faa-nav button{
+  position:relative;
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:45px;
+  padding:0 12px;
+  border:0;
+  border-bottom:3px solid transparent;
+  background:transparent;
+  font:700 14px/14px var(--sans);
+  color:var(--navy);
+  white-space:nowrap;
+}
+.faa-nav button:hover{background:var(--linen-soft)}
+.faa-nav button[aria-selected="true"]{
+  background:var(--ac-soft);
+  border-bottom-color:var(--ac);
+  color:var(--ac-deep);
+}
+.nav-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  height:18px;
+  padding:0 5px;
+  font:700 11px/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  background:var(--linen);
+  border:1px solid var(--hair);
+  color:var(--navy);
+}
+.faa-nav button[aria-selected="true"] .nav-badge{
+  background:var(--ac);
+  border-color:var(--ac);
+  color:#FFFDF7;
+}
+.fa47-swipe-cue{
+  position:absolute;
+  right:0;top:0;bottom:1px;
+  width:56px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding-right:6px;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,253,247,0) 0%,rgba(255,253,247,0.92) 50%,var(--sheet) 78%);
+}
+.fa47-swipe-cue-l{
+  position:absolute;
+  left:0;top:0;bottom:1px;
+  width:24px;
+  pointer-events:none;
+  background:linear-gradient(270deg,rgba(255,253,247,0),var(--sheet) 85%);
+}
+.fa47-cue-pill{
+  width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ac);color:#FFFDF7;
+  font:700 16px/1 var(--sans);
+}
+
+@media (min-width:900px){
+  header.faa-hd{height:70px;min-height:70px;max-height:70px;padding:14px 24px;gap:12px}
+  .faa-mk{width:36px;height:36px;min-width:36px;flex-basis:36px}
+  header.faa-hd h1{font-size:20px;line-height:24px;letter-spacing:-0.2px}
+  .faa-nav{padding:2px 24px 0;gap:8px}
+  .faa-nav button{padding:0 15px}
+}
+
+/* ==========================================================================
+   MAIN CANVAS & COMFORT TYPOGRAPHY
+   ========================================================================== */
+main{
+  width:100%;
+  max-width:1160px;
+  margin:0 auto;
+  padding:16px 14px 0;
+}
+@media (min-width:900px){main{padding:24px 28px 0}}
+
+.view{display:block}
+.panel{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  padding:16px;
+  margin:0 0 18px;
+}
+@media (min-width:900px){.panel{padding:22px;margin:0 0 22px}}
+
+.kick{
+  font:700 12px/1.35 var(--sans);
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ac-deep);
+  margin:0 0 6px;
+}
+h2{font:700 22px/1.28 var(--serif);color:var(--navy);margin:0 0 8px}
+@media (min-width:900px){h2{font-size:25px}}
+h3{font:700 18.5px/1.32 var(--serif);color:var(--navy);margin:0 0 8px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:max(14.5px, calc(var(--body-sz) - 2px));line-height:1.58}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Buttons (Arrival sharp corners, 48px comfort tap height) */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  padding:10px 16px;
+  border:1.5px solid var(--navy);
+  background:var(--sheet);
+  color:var(--navy);
+  font:700 15px/1.25 var(--sans);
+  text-align:center;
+  text-decoration:none;
+}
+.btn:hover{background:var(--linen-soft)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#FFFDF7}
+.btn.pri:hover{background:var(--ac-deep);border-color:var(--ac-deep)}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#FFFDF7}
+.btn.navy:hover{background:var(--navy-soft);border-color:var(--navy-soft)}
+.btn.warm{background:var(--brass-bg);border-color:var(--brass);color:var(--navy)}
+.btn.warm:hover{background:#F4E2BE}
+.btn.danger{background:var(--alert-bg);border-color:var(--alert);color:var(--alert)}
+.btn.danger:hover{background:#F6D7D7}
+.btn.sm{min-height:44px;padding:8px 13px;font-size:14px}
+.btn.link{
+  border:0;background:transparent;color:var(--ac-deep);
+  text-decoration:underline;text-underline-offset:3px;
+  padding:10px 0;justify-content:flex-start;min-height:44px;
+}
+.btn.link:hover{background:transparent;color:var(--navy)}
+.btn[disabled]{opacity:0.5;cursor:not-allowed}
+
+/* ==========================================================================
+   SAMPLE / IMPORT BAR (Fixed-width sample button, contract in all 4 states)
+   ========================================================================== */
+.samplebar{
+  border:1px solid var(--hair);
+  border-left:5px solid var(--brass);
+  background:var(--sheet);
+  padding:14px 16px;
+  margin:0 0 18px;
+}
+#fa38HomeBar{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+#fa38HomeBar .btn{
+  width:100%;
+  min-height:48px;
+  padding:8px 10px;
+  font-size:14px;
+  line-height:1.25;
+}
+#fa38SampleBtn{
+  background:var(--ac-soft);
+  border-color:var(--ac);
+  color:var(--ac-deep);
+}
+#fa38SampleBtn:hover{background:#D9EAEB}
+.fa42-contract{
+  margin:10px 0 0;
+  font-size:14px;
+  line-height:1.52;
+  color:var(--ink);
+}
+@media (min-width:900px){
+  .samplebar{
+    display:grid;
+    grid-template-columns:540px minmax(0,1fr);
+    gap:20px;
+    align-items:center;
+    padding:16px 22px;
+    margin:0 0 22px;
+  }
+  #fa38HomeBar{width:540px;max-width:540px}
+  .samplebar .fa42-contract{margin:0}
+}
+
+/* ==========================================================================
+   ARCHIVIST KEY-TAG INDEX HERO (App-unique motif)
+   ========================================================================== */
+.hero{
+  border:1.5px solid var(--ac-deep);
+  background:var(--sheet);
+  margin:0 0 20px;
+  display:grid;
+  grid-template-columns:14px minmax(0,1fr);
+}
+.hero-rail{
+  background:var(--ac);
+  border-right:2px solid var(--brass-bd);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  align-items:center;
+  padding:16px 0;
+}
+.hero-rail i{
+  display:block;
+  width:6px;
+  height:14px;
+  background:var(--brass-bg);
+  border:1px solid var(--ac-deep);
+}
+.hero-body{
+  padding:16px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+@media (min-width:900px){
+  .hero{grid-template-columns:18px minmax(0,1fr);margin:0 0 24px}
+  .hero-body{padding:24px 26px 20px;gap:16px}
+}
+.hero-top{
+  display:grid;
+  grid-template-columns:96px minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+}
+@media (min-width:700px){
+  .hero-top{grid-template-columns:120px minmax(0,1fr);gap:22px}
+}
+.seal-svg{display:block;width:96px;height:96px}
+@media (min-width:700px){.seal-svg{width:120px;height:120px}}
+.sample-tag{
+  display:inline-block;
+  font:700 11.5px/1.25 var(--sans);
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  background:var(--brass-bg);
+  color:var(--warn);
+  border:1px solid var(--brass-bd);
+  padding:3px 8px;
+  margin:0 0 6px;
+}
+.hero-big{
+  font:700 22px/1.22 var(--serif);
+  color:var(--navy);
+  margin:0 0 8px;
+  font-variant-numeric:tabular-nums;
+}
+@media (min-width:700px){.hero-big{font-size:27px}}
+.bar{height:10px;background:var(--linen);border:1px solid var(--hair);position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ac)}
+.bar.thin{height:6px;border:0;background:var(--linen)}
+.hero-sub{
+  font-size:14.5px;
+  line-height:1.52;
+  color:var(--muted);
+  margin:8px 0 0;
+  font-variant-numeric:tabular-nums;
+}
+.hero-sub b{color:var(--ac-deep)}
+
+/* Stat triad inside hero */
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+}
+@media (min-width:640px){.hero-stats{gap:12px}}
+.hstat{
+  background:var(--linen-soft);
+  border:1px solid var(--hair);
+  border-top:3px solid var(--ac);
+  padding:9px 8px;
+  min-width:0;
+}
+@media (min-width:640px){.hstat{padding:11px 13px}}
+.hstat.brass{border-top-color:var(--brass)}
+.hstat.good{border-top-color:var(--good)}
+.hstat-l{font:700 10.5px/1.22 var(--sans);letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+@media (min-width:640px){.hstat-l{font-size:11.5px;letter-spacing:0.06em;margin-bottom:4px}}
+.hstat-v{font:700 16.5px/1.2 var(--serif);color:var(--navy);font-variant-numeric:tabular-nums;margin:0 0 2px}
+@media (min-width:640px){.hstat-v{font-size:20px}}
+.hstat-s{font-size:11.5px;line-height:1.35;color:var(--muted);margin:0}
+@media (min-width:640px){.hstat-s{font-size:13px;line-height:1.4}}
+
+/* Safety Pledge Ribbon */
+.trust-ribbon{
+  background:var(--ac-soft);
+  border:1px solid var(--ac-bd);
+  border-left:5px solid var(--ac);
+  padding:14px 16px;
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+}
+.trust-ic{width:36px;height:36px;display:block}
+.trust-title{font:700 16px/1.32 var(--serif);color:var(--navy);margin:0 0 4px}
+.trust-text{font-size:14.5px;line-height:1.54;color:var(--ink);margin:0 0 6px}
+.trust-why{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0;padding-top:6px;border-top:1px solid var(--ac-bd)}
+
+/* Reading-size comfort bar */
+.comfort-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-top:10px;
+  border-top:1px solid var(--hair-soft);
+}
+.comfort-bar span{font-size:14px;font-weight:700;color:var(--muted)}
+.sz-group{display:inline-flex;gap:6px}
+.sz-group button{
+  min-height:44px;
+  padding:6px 12px;
+  border:1px solid var(--hair);
+  background:var(--sheet);
+  color:var(--navy);
+  font:700 13.5px/1.2 var(--sans);
+}
+.sz-group button[aria-pressed="true"]{
+  background:var(--ac);
+  border-color:var(--ac);
+  color:#FFFDF7;
+}
+
+/* ==========================================================================
+   MASTER KEY LOCATOR CARD & CATEGORY DRAWER GRID
+   ========================================================================== */
+.cover-card{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  border-top:4px solid var(--brass);
+  padding:16px;
+  margin:0 0 20px;
+}
+@media (min-width:900px){.cover-card{padding:20px 22px;margin:0 0 22px}}
+.cover-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin:12px 0 0;
+}
+@media (min-width:760px){.cover-grid{grid-template-columns:1fr 1fr;gap:14px}}
+.cover-item{
+  background:var(--linen-soft);
+  border:1px solid var(--hair-soft);
+  padding:12px 14px;
+}
+.cover-item b{
+  display:block;
+  font:700 12px/1.3 var(--sans);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--ac-deep);
+  margin:0 0 4px;
+}
+.cover-item span{display:block;font-size:15px;line-height:1.5;color:var(--ink)}
+
+.sec-intro{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.sec-intro h2{margin:0;font-size:21px}
+.sec-intro span{font-size:14.5px;color:var(--muted)}
+
+.drawer-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  margin:0 0 22px;
+}
+@media (min-width:720px){.drawer-grid{grid-template-columns:1fr 1fr;gap:16px}}
+@media (min-width:1080px){.drawer-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+
+.drawer-wrap{display:flex;flex-direction:column;height:100%}
+.drawer-tab{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--linen);
+  border:1px solid var(--hair);
+  border-bottom:0;
+  border-top:3px solid var(--ac);
+  padding:3px 11px 2px;
+  margin-left:12px;
+  font:700 11px/1.25 var(--sans);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ac-deep);
+}
+.drawer-tab.done{
+  background:var(--good-bg);
+  border-color:var(--good-bd);
+  border-top-color:var(--good);
+  border-bottom:0;
+  color:var(--good);
+}
+.drawer-btn{
+  flex:1 1 auto;
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) auto 14px;
+  gap:12px;
+  align-items:center;
+  width:100%;
+  text-align:left;
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  padding:15px 14px;
+  min-height:88px;
+}
+.drawer-btn:hover{background:#FFFFFF;border-color:var(--ac)}
+.drawer-ic{width:36px;height:36px;color:var(--ac)}
+.drawer-nm{display:block;font:700 16.5px/1.28 var(--serif);color:var(--navy)}
+.drawer-ds{display:block;font-size:13.5px;line-height:1.45;color:var(--muted);margin:3px 0 8px}
+.frac{
+  font:700 13.5px/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  background:var(--linen-soft);
+  color:var(--ac-deep);
+  border:1px solid var(--hair);
+  padding:6px 8px;
+  white-space:nowrap;
+}
+.frac.done{background:var(--good-bg);color:var(--good);border-color:var(--good-bd)}
+.chev{font:700 20px/1 var(--sans);color:var(--ac)}
+
+.callout{
+  border:1.5px solid var(--hair);
+  border-top:4px solid var(--ac);
+  background:var(--linen-soft);
+  padding:18px;
+  margin:0 0 20px;
+}
+@media (min-width:900px){.callout{padding:22px}}
+.footstrip{
+  border-top:1px solid var(--hair);
+  padding:14px 0 0;
+  margin:8px 0 0;
+}
+.scope{font-size:13.5px;line-height:1.55;color:var(--muted)}
+
+/* ==========================================================================
+   ACCOUNTS & SUBSCRIPTIONS WORKSPACE
+   ========================================================================== */
+.ws-head{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  margin:0 0 14px;
+}
+.banner-info{
+  background:var(--good-bg);
+  border:1px solid var(--good-bd);
+  border-left:5px solid var(--good);
+  padding:13px 15px;
+  margin:0 0 16px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  font-size:14.5px;
+  color:var(--ink);
+}
+.banner-warn{
+  background:var(--warn-bg);
+  border:1px solid var(--warn-bd);
+  border-left:5px solid var(--brass);
+  padding:13px 15px;
+  margin:0 0 16px;
+  font-size:14.5px;
+  line-height:1.52;
+  color:var(--ink);
+}
+.banner-warn b{color:var(--warn)}
+
+.filter-box{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  padding:14px 16px;
+  margin:0 0 16px;
+}
+.search-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  margin:0 0 8px;
+}
+.search-row input{
+  width:100%;
+  min-height:48px;
+  padding:10px 12px;
+  font-size:16px;
+  border:1.5px solid var(--navy);
+  background:#FFFFFF;
+  color:var(--ink);
+}
+.hint{font-size:13.5px;line-height:1.48;color:var(--muted);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chips button{
+  min-height:44px;
+  padding:6px 10px;
+  border:1px solid var(--hair);
+  background:var(--sheet);
+  color:var(--navy);
+  font:700 13px/1.15 var(--sans);
+}
+.chips.chips-scroll{
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:2px;
+}
+.chips.chips-scroll::-webkit-scrollbar{display:none}
+.chips.chips-scroll button{flex:0 0 auto;white-space:nowrap}
+.chips.chips-scroll::after{content:"";flex:0 0 18px}
+@media (min-width:900px){
+  .chips.chips-scroll{flex-wrap:wrap;overflow-x:visible}
+  .chips.chips-scroll::after{display:none}
+}
+.owner-sel{
+  min-height:44px;
+  padding:6px 10px;
+  border:1px solid var(--hair);
+  background:var(--linen-soft);
+  color:var(--navy);
+  font:700 13.5px/1.2 var(--sans);
+}
+.chips button[aria-pressed="true"]{
+  background:var(--ac);
+  border-color:var(--ac);
+  color:#FFFDF7;
+}
+.count-line{
+  font-size:14px;
+  font-weight:700;
+  color:var(--navy);
+  margin:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* Account Card (Index-Card Ledger Style) */
+.acct-list{display:flex;flex-direction:column;gap:14px;margin:0 0 20px}
+.acct-card{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  border-left:5px solid var(--ac);
+  padding:16px;
+}
+.acct-card.needs{border-left-color:var(--brass)}
+.acct-card.closed{border-left-color:var(--good);background:#FAFDFB}
+@media (min-width:900px){.acct-card{padding:18px 20px}}
+.acct-top{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px 12px;
+  margin:0 0 10px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--hair-soft);
+}
+.acct-name{font:700 18px/1.28 var(--serif);color:var(--navy);margin:0}
+.acct-site{font-size:14px;color:var(--ac-deep);margin:2px 0 0;word-break:break-word}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  font:700 12px/1.2 var(--sans);
+  padding:5px 9px;
+  border:1px solid var(--hair);
+  background:var(--linen-soft);
+  color:var(--navy);
+  white-space:nowrap;
+}
+.pill.ok{background:var(--good-bg);border-color:var(--good-bd);color:var(--good)}
+.pill.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn)}
+.pill.ac{background:var(--ac-soft);border-color:var(--ac-bd);color:var(--ac-deep)}
+.pill.alert{background:var(--alert-bg);border-color:var(--alert-bd);color:var(--alert)}
+
+.acct-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin:0 0 12px;
+}
+@media (min-width:760px){.acct-grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+.afield{
+  background:var(--linen-soft);
+  border:1px solid var(--hair-soft);
+  padding:10px 12px;
+}
+.afield > b{
+  display:block;
+  font:700 11.5px/1.3 var(--sans);
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 3px;
+}
+.afield .wish-val{font-weight:700;color:var(--navy)}
+.afield span{display:block;font-size:14.5px;line-height:1.48;color:var(--ink);word-break:break-word}
+.afield .miss{color:var(--warn);font-weight:700}
+.acct-note{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 12px}
+.acct-foot{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+}
+
+/* Subscriptions Totals Strip */
+.sub-totals{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin:0 0 16px;
+}
+@media (min-width:700px){.sub-totals{grid-template-columns:repeat(3,1fr);gap:14px}}
+.sub-card{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  border-top:4px solid var(--ac);
+  padding:14px 16px;
+}
+.sub-card.cancel{border-top-color:var(--alert)}
+.sub-card.brass{border-top-color:var(--brass)}
+
+/* Closure Guide & Official Legacy Cards */
+.phase-box{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  border-left:5px solid var(--ac);
+  padding:16px;
+  margin:0 0 16px;
+}
+@media (min-width:900px){.phase-box{padding:20px 22px}}
+.chk{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  min-height:46px;
+  padding:7px 0;
+  border-top:1px solid var(--hair-soft);
+  cursor:pointer;
+  font-size:15.5px;
+  line-height:1.5;
+}
+.chk:first-of-type{border-top:0}
+.chk input{width:24px;height:24px;flex:0 0 24px;margin-top:2px;accent-color:var(--ac)}
+.chk.done-item span{text-decoration:line-through;color:var(--muted)}
+
+.legacy-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  margin:0 0 20px;
+}
+@media (min-width:860px){.legacy-grid{grid-template-columns:1fr 1fr;gap:16px}}
+.legacy-card{
+  background:var(--sheet);
+  border:1px solid var(--hair);
+  border-top:4px solid var(--ac);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.legacy-card.setup-done{border-top-color:var(--good)}
+.legacy-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.legacy-top h3{margin:0;font-size:18px}
+.legacy-sec{
+  background:var(--linen-soft);
+  border:1px solid var(--hair-soft);
+  padding:10px 12px;
+  font-size:14.5px;
+  line-height:1.52;
+}
+.legacy-sec b{display:block;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ac-deep);margin:0 0 4px}
+.legacy-links{display:flex;flex-direction:column;gap:5px;font-size:13.5px;line-height:1.45}
+.legacy-links a{font-weight:700;word-break:break-word}
+.legacy-ctrl{
+  margin-top:auto;
+  padding-top:10px;
+  border-top:1px solid var(--hair-soft);
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+}
+.legacy-ctrl select{
+  min-height:44px;
+  padding:6px 10px;
+  border:1px solid var(--in-bd);
+  background:var(--in-bg);
+  font-size:14.5px;
+  font-weight:700;
+  color:var(--navy);
+}
+
+/* ==========================================================================
+   FORM FIELDS & MODALS (Always mounted inside #faa)
+   ========================================================================== */
+.fld{display:block;margin:0 0 13px}
+.fld>span{display:block;font-size:14.5px;line-height:1.45;font-weight:700;color:var(--navy);margin:0 0 5px}
+.fld input,.fld select,.fld textarea{
+  width:100%;
+  min-height:48px;
+  padding:10px 12px;
+  font-size:16.5px;
+  line-height:1.4;
+  background:var(--in-bg);
+  border:1px solid var(--in-bd);
+  color:var(--ink);
+}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input::placeholder,.fld textarea::placeholder{color:#5E574A}
+.fld input[readonly],.fld textarea[readonly]{background:var(--calc-bg);border-color:var(--hair)}
+.two{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media (min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.secret-warn{
+  display:block;
+  margin:6px 0 0;
+  padding:9px 11px;
+  font-size:14px;
+  line-height:1.48;
+  font-style:normal;
+  color:var(--alert);
+  background:var(--alert-bg);
+  border:1px solid var(--alert-bd);
+  border-left:4px solid var(--alert);
+}
+
+.ov{
+  position:fixed;
+  inset:0;
+  background:rgba(22,35,63,0.52);
+  z-index:80;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+@media (min-width:720px){.ov{align-items:center;padding:18px}}
+.modal-sheet{
+  background:var(--sheet);
+  width:100%;
+  max-width:740px;
+  max-height:92vh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border-top:5px solid var(--ac);
+  border-left:1px solid var(--hair);
+  border-right:1px solid var(--hair);
+  border-bottom:1px solid var(--hair);
+  padding:18px;
+}
+@media (min-width:720px){.modal-sheet{padding:24px}}
+.modal-hd{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 12px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--hair-soft);
+}
+.modal-hd h2{margin:0;font-size:21px}
+.modal-x{
+  flex:0 0 auto;
+  min-width:48px;
+  min-height:48px;
+  border:1px solid var(--hair);
+  background:var(--linen-soft);
+  color:var(--navy);
+  font:700 20px/1 var(--sans);
+}
+.modal-foot{
+  margin-top:16px;
+  padding-top:14px;
+  border-top:1px solid var(--hair);
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:flex-end;
+  align-items:center;
+}
+
+/* Import Mapper */
+.drop-strip{
+  background:var(--ac-soft);
+  border:1.5px solid var(--ac);
+  padding:14px 16px;
+  margin:0 0 14px;
+  font-size:14.5px;
+  line-height:1.55;
+}
+.drop-strip b{color:var(--ac-deep)}
+.stripped-alert{
+  background:var(--good-bg);
+  border:1.5px solid var(--good);
+  border-left:6px solid var(--good);
+  padding:13px 15px;
+  margin:0 0 14px;
+  font-size:14.5px;
+  line-height:1.52;
+  color:var(--ink);
+}
+.stripped-alert b{color:var(--good)}
+.mapper-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px 14px;
+  margin:0 0 14px;
+}
+@media (min-width:600px){.mapper-grid{grid-template-columns:1fr 1fr}}
+.prev-list{
+  border:1px solid var(--hair);
+  max-height:38vh;
+  overflow-y:auto;
+  margin:10px 0 14px;
+}
+.prev-row{
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  gap:8px;
+  align-items:start;
+  padding:10px;
+  border-top:1px solid var(--hair-soft);
+  font-size:14px;
+}
+.prev-row:first-child{border-top:0}
+.prev-row input[type="checkbox"]{width:22px;height:22px;margin:2px auto 0;accent-color:var(--ac)}
+
+/* ==========================================================================
+   PRINT & BACKUP STUDIO (Letter + A4 Safe)
+   ========================================================================== */
+.pick-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+  margin:0 0 14px;
+}
+@media (min-width:720px){.pick-grid{grid-template-columns:1fr 1fr;gap:12px}}
+.pick-btn{
+  text-align:left;
+  min-height:74px;
+  padding:13px 15px;
+  border:1px solid var(--hair);
+  border-left:4px solid var(--ac-bd);
+  background:var(--sheet);
+  color:var(--navy);
+}
+.pick-btn b{display:block;font:700 16px/1.3 var(--serif);margin:0 0 3px}
+.pick-btn span{display:block;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.pick-btn[aria-pressed="true"]{
+  border:2px solid var(--ac);
+  border-left:6px solid var(--ac);
+  background:var(--ac-soft);
+}
+
+.pv-ctrl{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:space-between;
+  margin:0 0 12px;
+}
+.pv-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.pv-seg button{
+  min-height:44px;
+  padding:7px 12px;
+  border:1px solid var(--hair);
+  background:var(--sheet);
+  color:var(--navy);
+  font:700 13.5px/1.2 var(--sans);
+}
+.pv-seg button[aria-pressed="true"]{
+  background:var(--ac);
+  border-color:var(--ac);
+  color:#FFFDF7;
+}
+
+.pv{
+  border:1px solid var(--hair);
+  background:#E5DFD2;
+  padding:14px;
+  margin:0 0 18px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.pv.read{
+  background:transparent;
+  border:0;
+  padding:0;
+  overflow-x:visible;
+}
+.pg{
+  width:7.66in;
+  min-height:10.1in;
+  margin:0 auto 14px;
+  background:#FFFFFF;
+  color:#111111;
+  border:1px solid #CFC8B4;
+  padding:0.42in;
+  font:10.2pt/1.42 var(--sans);
+}
+.pg.a4{width:7.4in;min-height:10.8in}
+.pv.read .pg{
+  width:100%;
+  min-height:0;
+  padding:16px;
+  border:1px solid var(--hair);
+  font:15px/1.55 var(--sans);
+}
+.pg-hd{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:12px;
+  border-bottom:2.5px solid var(--ac);
+  padding-bottom:8px;
+  margin:0 0 12px;
+}
+.pg h1{font:700 19pt/1.15 var(--serif);color:var(--navy);margin:0}
+.pv.read .pg h1{font-size:21px}
+.pg .pk{font:700 8pt/1.2 var(--sans);letter-spacing:0.1em;text-transform:uppercase;color:var(--ac-deep);margin:0 0 3px}
+.pv.read .pg .pk{font-size:11.5px}
+.pg .pg-meta{font-size:8.5pt;color:#444;text-align:right}
+.pv.read .pg .pg-meta{font-size:13px}
+.pg .pg-band{
+  background:var(--ac);
+  color:#FFFFFF;
+  padding:5px 10px;
+  font:700 9.5pt/1.2 var(--sans);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  margin:12px 0 6px;
+}
+.pv.read .pg .pg-band{font-size:13.5px;padding:7px 11px}
+.pg .pg-notice{
+  border:1px solid #D6BC88;
+  border-left:4px solid #8F550B;
+  background:#FBF4E3;
+  padding:8px 10px;
+  margin:0 0 10px;
+  font-size:9pt;
+}
+.pv.read .pg .pg-notice{font-size:14px}
+.pg table{width:100%;border-collapse:collapse;font-size:9pt;margin:0 0 10px}
+.pv.read .pg table{font-size:14px}
+.pg th,.pg td{border-bottom:1px solid #D4CCB8;padding:5px 6px;text-align:left;vertical-align:top}
+.pg th{font:700 7.8pt/1.2 var(--sans);text-transform:uppercase;letter-spacing:0.05em;color:#333;background:#F6F3EC}
+.pv.read .pg th{font-size:11.5px}
+.pg .wline{border-bottom:1px solid #8E877A;height:22px}
+.pg .pg-foot{
+  margin-top:12px;
+  padding-top:7px;
+  border-top:1px solid #AAA;
+  font-size:8pt;
+  color:#444;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.pv.read .pg .pg-foot{font-size:12.5px}
+
+/* Mobile readable-view stacked print tables */
+@media screen and (max-width:740px){
+  .pv.read .pg table.resp-tbl,
+  .pv.read .pg table.resp-tbl tbody,
+  .pv.read .pg table.resp-tbl tr,
+  .pv.read .pg table.resp-tbl td{display:block;width:100%}
+  .pv.read .pg table.resp-tbl thead{display:none}
+  .pv.read .pg table.resp-tbl tr{padding:8px 0;border-bottom:1px solid var(--hair)}
+  .pv.read .pg table.resp-tbl td{border:0;padding:2px 0;word-break:break-word}
+  .pv.read .pg table.resp-tbl td[data-lbl]::before{
+    content:attr(data-lbl) ": ";
+    font-weight:700;
+    color:var(--muted);
+  }
+}
+
+/* FAQ & Sources */
+details.faq{border-top:1px solid var(--hair-soft);padding:4px 0}
+details.faq summary{
+  min-height:50px;
+  display:flex;
+  align-items:center;
+  font-weight:700;
+  font-size:16px;
+  color:var(--navy);
+  cursor:pointer;
+  line-height:1.4;
+}
+details.faq div{padding:2px 0 14px;font-size:15px;line-height:1.6}
+.src-list{list-style:none;margin:0;padding:0;border:1px solid var(--hair);background:var(--linen-soft)}
+.src-list li{padding:11px 14px;border-top:1px solid var(--hair-soft);font-size:14.5px;line-height:1.52}
+.src-list li:first-child{border-top:0}
+.src-list li a{font-weight:700;word-break:break-word}
+
+/* Toast (inside #faa, sits below modal scrim so it never covers open dialogs) */
+.toast{
+  position:fixed;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:18px;
+  z-index:75;
+  background:var(--navy);
+  color:#FFFDF7;
+  border:1.5px solid var(--brass-bd);
+  padding:12px 16px;
+  font-size:14.5px;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  max-width:calc(100% - 28px);
+}
+.toast button{
+  min-height:40px;
+  border:1.5px solid #FFFDF7;
+  background:transparent;
+  color:#FFFDF7;
+  font:700 13.5px/1 var(--sans);
+  padding:6px 12px;
+  white-space:nowrap;
+}
+
+/* ==========================================================================
+   PRINT MEDIA (Letter + A4 Safe)
+   ========================================================================== */
+@media print{
+  html,body{background:#FFFFFF!important;color:#111111!important;padding:0!important;font:10pt/1.4 var(--sans)!important}
+  header.faa-hd,.faa-navwrap,.noprint,.toast,.ov{display:none!important}
+  main{max-width:none!important;padding:0!important;margin:0!important}
+  main>.view{display:none!important}
+  main>#v-print{display:block!important}
+  #v-print>*:not(.pv){display:none!important}
+  .pv,.pv.read{border:0!important;background:#FFFFFF!important;padding:0!important;margin:0!important;overflow:visible!important}
+  .pg,.pg.a4,.pv.read .pg{
+    width:100%!important;
+    min-height:0!important;
+    border:0!important;
+    padding:0!important;
+    margin:0 0 12pt!important;
+    font:9.8pt/1.38 var(--sans)!important;
+    break-after:page;
+    page-break-after:always;
+  }
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .pg table,.pg tr,.pg .pg-notice{break-inside:avoid}
+  .pg table.resp-tbl thead{display:table-header-group!important}
+  .pg table.resp-tbl,.pg table.resp-tbl tbody{display:table!important;width:100%!important}
+  .pg table.resp-tbl tbody{display:table-row-group!important}
+  .pg table.resp-tbl tr{display:table-row!important;padding:0!important}
+  .pg table.resp-tbl td{display:table-cell!important;width:auto!important;padding:4px 5px!important;border-bottom:1px solid #CFC8B4!important}
+  .pg table.resp-tbl td[data-lbl]::before{content:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#dlMain">Skip to main content</a>
+<div id="faa">
+  <header class="faa-hd">
+    <span class="faa-mk" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+        <rect x="6" y="6" width="228" height="228" rx="48" fill="#16283C"/>
+        <g transform="translate(63,40) scale(1.14)">
+          <rect x="0" y="0" width="28" height="140" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="0" width="100" height="26" rx="3.2" fill="#F5F0E4"/>
+          <rect x="0" y="54" width="72" height="24" rx="3.2" fill="#F5F0E4"/>
+        </g>
+        <rect x="148" y="148" width="74" height="74" rx="16" fill="#E79A28" stroke="#F5F0E4" stroke-width="5"/>
+        <path d="M167.24,186.48 L180.56,199.80 L204.24,170.20" fill="none" stroke="#16283C" stroke-width="13.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <div class="t">
+      <h1>Digital Life Inventory</h1>
+      <small>by FiledAway<b>Co</b></small>
+    </div>
+  </header>
+
+  <div class="faa-navwrap">
+    <span class="fa47-swipe-cue-l" id="dlNavCueL" aria-hidden="true" hidden></span>
+    <nav class="faa-nav" role="tablist" aria-label="Digital Life Inventory screens" id="dlNav">
+      <button type="button" role="tab" data-tab="home" aria-selected="true">Home</button>
+      <button type="button" role="tab" data-tab="accounts" aria-selected="false">Accounts <span class="nav-badge" id="nbAccounts">0</span></button>
+      <button type="button" role="tab" data-tab="subscriptions" aria-selected="false">Subscriptions <span class="nav-badge" id="nbSubs">0</span></button>
+      <button type="button" role="tab" data-tab="closure" aria-selected="false">Closure Guide</button>
+      <button type="button" role="tab" data-tab="print" aria-selected="false">Print &amp; Backup</button>
+      <button type="button" role="tab" data-tab="help" aria-selected="false">Help</button>
+    </nav>
+    <span class="fa47-swipe-cue" id="dlNavCueR" aria-hidden="true" hidden><span class="fa47-cue-pill">&rsaquo;</span></span>
+  </div>
+
+  <main id="dlMain" tabindex="-1">
+    <section class="view" id="v-home" aria-label="Home"></section>
+    <section class="view" id="v-accounts" aria-label="Accounts" hidden></section>
+    <section class="view" id="v-subscriptions" aria-label="Subscriptions" hidden></section>
+    <section class="view" id="v-closure" aria-label="Closure Guide" hidden></section>
+    <section class="view" id="v-print" aria-label="Print and Backup" hidden></section>
+    <section class="view" id="v-help" aria-label="Help and Official Sources" hidden></section>
+  </main>
+
+  <div id="dlLayer"></div>
+  <div class="toast" id="dlToast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script>
+"use strict";
+(function(){
+  var STORE_KEY = "fac_digital_life_inventory_v1";
+
+  /* ========================================================================
+     CATEGORIES, WISH OPTIONS, OFFICIAL LEGACY SOURCES (verified 2026-12-06)
+     ======================================================================== */
+  var CATEGORIES = [
+    { key:"email",   name:"Email & Cloud",        short:"Email & Cloud",   ds:"Main email, photo storage, cloud drives, Apple & Microsoft accounts" },
+    { key:"banking", name:"Banking & Money",      short:"Banking & Money", ds:"Checking, savings, credit cards, retirement, brokerage, pension" },
+    { key:"gov",     name:"Government & Health",  short:"Gov & Health",    ds:"Social Security, Medicare, doctor portals, pharmacy accounts" },
+    { key:"home",    name:"Shopping & Utilities", short:"Shopping & Bills",ds:"Electric, gas, water, phone, internet, online shopping" },
+    { key:"social",  name:"Social & Photos",      short:"Social & Photos", ds:"Facebook, Instagram, LinkedIn, shared photo albums" },
+    { key:"devices", name:"Devices & Wi-Fi",      short:"Devices & Wi-Fi", ds:"Phone, tablet, computer logins, home Wi-Fi router" },
+    { key:"media",   name:"Memberships & Media",  short:"Media & Clubs",   ds:"Streaming, news, auto clubs, books, recurring services" }
+  ];
+  var CAT_MAP = {};
+  CATEGORIES.forEach(function(c){ CAT_MAP[c.key] = c; });
+
+  var WISHES = [
+    "Close account",
+    "Memorialise",
+    "Keep open for spouse",
+    "Download / transfer first, then close",
+    "Cancel billing, then close",
+    "Undecided"
+  ];
+
+  var CLOSURE_STATUS = [
+    { key:"open",     label:"Active (not started)" },
+    { key:"progress", label:"In progress" },
+    { key:"done",     label:"Closed / complete" }
+  ];
+
+  var SUB_CYCLES = [
+    { key:"monthly",   label:"Monthly",   perYear:12 },
+    { key:"yearly",    label:"Yearly",    perYear:1 },
+    { key:"quarterly", label:"Quarterly", perYear:4 },
+    { key:"weekly",    label:"Weekly",    perYear:52 }
+  ];
+
+  var SUB_ACTIONS = [
+    "Cancel after death",
+    "Review now (may cancel)",
+    "Keep for spouse",
+    "Transfer or remove line",
+    "Download files, then cancel"
+  ];
+
+  /* Verified official platform legacy & deceased-account pages (all opened 2026-12-06) */
+  var LEGACY_TOOLS = [
+    {
+      id:"google",
+      platform:"Google Account (Gmail, Drive, Photos, YouTube)",
+      toolName:"Google Inactive Account Manager",
+      before:"Set an inactivity wait period and choose up to 10 trusted people to notify or receive specific data (or choose automatic deletion). Set it up in your Google Account settings.",
+      after:"If no plan was set up, immediate family or representatives can submit a deceased-user request. Google cannot give out passwords. Important: complete any content request BEFORE asking Google to close the account — once closed, contents cannot be recovered.",
+      links:[
+        { label:"Google Help: About Inactive Account Manager", url:"https://support.google.com/accounts/answer/3036546?hl=en", checked:"2026-12-06" },
+        { label:"Google Help: Submit a request regarding a deceased user's account", url:"https://support.google.com/accounts/troubleshooter/6357590?hl=en", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"apple",
+      platform:"Apple Account (iPhone, iPad, Mac, iCloud Photos)",
+      toolName:"Apple Legacy Contact",
+      before:"Add one or more Legacy Contacts in Settings on your iPhone, iPad, or Mac, and save a printed copy of the Access Key with your household binder. Note from Apple: a Legacy Contact can access photos, messages, notes, files, and backups — but CANNOT access iCloud Keychain passwords, passkeys, payment info, or purchased media.",
+      after:"Your Legacy Contact submits BOTH the printed Access Key and a copy of the death certificate. Without a Legacy Contact, Apple requires legal documentation (generally a death certificate and potentially a court order) to request access or delete the account.",
+      links:[
+        { label:"Apple Support: How to add a Legacy Contact for your Apple Account", url:"https://support.apple.com/en-us/102631", checked:"2026-12-06" },
+        { label:"Apple Support: Request access to a deceased family member's Apple Account", url:"https://support.apple.com/en-us/102431", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"facebook",
+      platform:"Facebook",
+      toolName:"Facebook Legacy Contact & Memorialization",
+      before:"In Facebook settings, choose either a Legacy Contact for your main profile (who can write a pinned post, update your profile/cover photo, or request removal after memorialization) OR choose permanent deletion after death. Applies to your main profile.",
+      after:"Family or friends can submit a valid memorialization request (which locks sign-ins so nobody can log in while preserving memories), or immediate family can request account removal.",
+      links:[
+        { label:"Facebook Help: About legacy contacts on Facebook", url:"https://www.facebook.com/help/1568013990080948", checked:"2026-12-06" },
+        { label:"Facebook Help: How to request memorialization of a Facebook account", url:"https://www.facebook.com/help/150486848354038", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"instagram",
+      platform:"Instagram",
+      toolName:"Instagram Memorialization / Removal",
+      before:"Record your Instagram username, linked email, and whether you want the profile memorialised or removed.",
+      after:"Anyone with valid proof can request memorialization of a deceased person's profile; immediate family members can request profile removal.",
+      links:[
+        { label:"Instagram Help: Report a deceased person's profile on Instagram", url:"https://help.instagram.com/264154560391256", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"microsoft",
+      platform:"Microsoft (Outlook.com, Hotmail, OneDrive, Microsoft 365)",
+      toolName:"Microsoft Deceased Account Policy",
+      before:"Keep a clear note of where important OneDrive files are backed up and which payment card pays for any Microsoft 365 subscription.",
+      after:"Microsoft generally cannot provide account information to non-account holders. You do not need to notify Microsoft: if nobody signs in, the account closes automatically after 2 years of inactivity. To stop paid subscriptions without signing in, contact the bank or card issuer.",
+      links:[
+        { label:"Microsoft Support: Accessing Outlook.com, OneDrive and other Microsoft services when someone has died", url:"https://support.microsoft.com/en-us/accounts-billing/manage/accessing-outlook-com-onedrive-and-other-microsoft-services-when-someone-has-died", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"linkedin",
+      platform:"LinkedIn",
+      toolName:"LinkedIn Memorialization & Closure",
+      before:"Note your LinkedIn profile URL and whether you want it closed or memorialised.",
+      after:"An authorized representative with required documentation can request account closure. Connected or related people can report a member as deceased to memorialise the profile (locking all access). LinkedIn never discloses usernames or passwords.",
+      links:[
+        { label:"LinkedIn Help: Memorialize or close the account of a deceased member", url:"https://www.linkedin.com/help/linkedin/answer/a1336663", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"yahoo",
+      platform:"Yahoo Mail & Yahoo Accounts (U.S.)",
+      toolName:"Yahoo Deceased Account Request (U.S.)",
+      before:"Note whether your Yahoo email is used as a recovery address for banks or utilities, and list any paid Yahoo services.",
+      after:"For U.S. accounts, family can request account closure, suspension/cancellation of billing and premium services, or (in certain circumstances) content review. Yahoo accounts are non-transferable and Yahoo cannot provide passwords or login details.",
+      links:[
+        { label:"Yahoo Help: Options available if a Yahoo account owner passes away", url:"https://help.yahoo.com/kb/options-available-family-member-passes-sln2021.html", checked:"2026-12-06" }
+      ]
+    },
+    {
+      id:"x",
+      platform:"X (formerly Twitter)",
+      toolName:"X Deceased Family Member Deactivation",
+      before:"Record your @handle and the email linked to the account.",
+      after:"An authorized estate representative or verified immediate family member can request deactivation (X emails follow-up instructions for ID and death certificate). X cannot grant account access to anyone regardless of relationship.",
+      links:[
+        { label:"X Help Center: Contact X about a deceased family member's account", url:"https://help.x.com/en/rules-and-policies/contact-x-about-a-deceased-family-members-account", checked:"2026-12-06" }
+      ]
+    }
+  ];
+
+  var FAMILY_PHASES = [
+    {
+      id:"p1",
+      title:"Phase 1 · First 7 Days — Keep Core Access Open",
+      note:"Do not cancel the primary phone line or email right away. Many banks and portals send verification texts or emails there.",
+      steps:[
+        { id:"p1_1", text:"Locate the household password book or password manager emergency kit using the Master Locator on Home." },
+        { id:"p1_2", text:"Keep the primary cell phone number active until banks, utilities, and cloud accounts have been handled." },
+        { id:"p1_3", text:"Keep the primary email account open so password resets, statements, and receipts remain reachable." },
+        { id:"p1_4", text:"Order enough certified copies of the death certificate (banks, brokerages, and legacy tools each ask for copies)." }
+      ]
+    },
+    {
+      id:"p2",
+      title:"Phase 2 · First 2–4 Weeks — Money, Auto-Pays & Credit Protection",
+      note:"Work directly with each institution's Estate Services or Bereavement department.",
+      steps:[
+        { id:"p2_1", text:"Review the Banking & Money drawer and notify each bank, credit card, and investment firm (ask for Estate Services)." },
+        { id:"p2_2", text:"Check which household utilities (electric, gas, water, internet) are on auto-pay so essential home services stay on." },
+        { id:"p2_3", text:"Work down the Subscriptions to Cancel sheet to stop unwanted recurring charges before renewal dates." },
+        { id:"p2_4", text:"Protect against identity theft by contacting Equifax, Experian, and TransUnion regarding the deceased person's credit file." }
+      ]
+    },
+    {
+      id:"p3",
+      title:"Phase 3 · Next 1–3 Months — Save Memories, Then Close or Memorialise",
+      note:"Always download photos, tax files, and family messages BEFORE requesting permanent deletion.",
+      steps:[
+        { id:"p3_1", text:"Use Apple Legacy Contact (Access Key + death certificate) or Google Inactive Account Manager to download family photos and files." },
+        { id:"p3_2", text:"Submit memorialization or removal requests for Facebook, Instagram, LinkedIn, and X according to each account's wish." },
+        { id:"p3_3", text:"Close shopping, loyalty, and unused web accounts, writing the date and confirmation number on your printed checklist." },
+        { id:"p3_4", text:"Finally, close or transfer remaining email accounts and extra mobile phone lines once nothing depends on them." }
+      ]
+    }
+  ];
+
+  /* Secret column & inline password detection patterns (BINDING security rule) */
+  var SECRET_COL_RE = /^(password|passwd|pwd|pass|passcode|passphrase|pin|otp|totp|totp[\s_-]*secret|2fa[\s_-]*secret|2fa[\s_-]*key|mfa[\s_-]*secret|secret|secrets|secret[\s_-]*key|private[\s_-]*key|seed|seed[\s_-]*phrase|recovery[\s_-]*key|recovery[\s_-]*code|backup[\s_-]*codes?|security[\s_-]*answer\d*|cvv|cvc|card[\s_-]*code|ssn|social[\s_-]*security|auth[\s_-]*token|api[\s_-]*key|login[\s_-]*password|current[\s_-]*password|new[\s_-]*password|master[\s_-]*password)$/i;
+  var SECRET_COL_LOOSE_RE = /(password|passwd|passcode|passphrase|\bpwd\b|\bpin\b|\botp\b|totp|2fa.*secret|recovery.*key|recovery.*code|private.*key|seed.*phrase|security.*answer|\bcvv\b|\bcvc\b|\bssn\b|social\s*security)/i;
+
+  function isSecretHeader(h){
+    var s = String(h || "").trim();
+    if (!s) return false;
+    /* Allow legitimate locator columns like "Where password lives" or "Password location" */
+    if (/(where|location|stored|kept|record|lives|hint|manager|book)/i.test(s) && !/(secret|totp|otp|pin|cvv|ssn|seed|token)/i.test(s)) {
+      return false;
+    }
+    return SECRET_COL_RE.test(s) || SECRET_COL_LOOSE_RE.test(s);
+  }
+
+  function looksLikeSecretText(val){
+    var s = String(val || "").trim();
+    if (!s) return false;
+    if (/\b\d{3}-\d{2}-\d{4}\b/.test(s)) return true; /* SSN */
+    if (/\b(?:\d[ -]?){15,16}\b/.test(s)) return true; /* Full 15-16 digit card */
+    if (/(?:^|\s)(?:password|passwd|pwd|pin|passcode)\s*[:=]\s*\S+/i.test(s)) return true;
+    /* High-entropy single token that looks like a pasted password (no spaces, >=10 chars, upper+lower+digit+symbol) */
+    if (/^\S{10,}$/.test(s) && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s) && /[^A-Za-z0-9]/.test(s) && !/^https?:\/\//i.test(s) && s.indexOf("@") < 0) return true;
+    return false;
+  }
+
+  var SECRET_WARN_MSG = "Keep passwords and full numbers out of this map. Write only WHERE the password lives (for example: \"Blue password book, letter G\" or \"1Password kit in safe\").";
+
+  /* ========================================================================
+     SAMPLE DATA: FICTIONAL COUPLE — ARTHUR & MARGARET HOLLIS (25 ACCOUNTS, 10 SUBS)
+     Exact integer-cent subscription totals: $225.00/mo avg · $2,700.00/yr
+     ======================================================================== */
+  function buildSample(){
+    return {
+      cover:{
+        household:"Arthur & Margaret Hollis (Sample)",
+        passwordHome:"Blue A–Z spiral password notebook in locked top desk drawer (home office) + printed 1Password Emergency Kit in the hall-closet fireproof safe.",
+        helper:"Clara Hollis (daughter) — knows where the safe key is kept.",
+        lastReviewed:"2026-11-15"
+      },
+      legacyStatus:{
+        google:"setup",
+        apple:"setup",
+        facebook:"setup",
+        instagram:"todo",
+        microsoft:"todo",
+        linkedin:"todo",
+        yahoo:"na",
+        x:"na"
+      },
+      phaseChecks:{ p1_1:false, p1_2:false, p1_3:false, p1_4:false, p2_1:false, p2_2:false, p2_3:false, p2_4:false, p3_1:false, p3_2:false, p3_3:false, p3_4:false },
+      accounts:[
+        /* Email & Cloud (4) */
+        { id:"sa1",  name:"Gmail — Arthur Primary", site:"mail.google.com", cat:"email", owner:"Arthur", userHint:"arthur.h***@gmail.com", passWhere:"Blue password book (letter G) & 1Password safe kit", recovery:"Backup email: margaret.h***@gmail.com · Phone ending 4821", twofa:"Text to Arthur's iPhone (ending 4821)", wish:"Download / transfer first, then close", legacyTool:"Set up", legacyContact:"Clara Hollis (Google Inactive Account Manager)", status:"open", notes:"Primary login for utilities and banks — keep open during the first 60 days." },
+        { id:"sa2",  name:"Gmail — Margaret Primary", site:"mail.google.com", cat:"email", owner:"Margaret", userHint:"margaret.h***@gmail.com", passWhere:"Blue password book (letter G) & 1Password safe kit", recovery:"Backup email: arthur.h***@gmail.com · Phone ending 4822", twofa:"Text to Margaret's iPhone (ending 4822)", wish:"Keep open for spouse", legacyTool:"Set up", legacyContact:"Arthur Hollis & Clara Hollis", status:"open", notes:"Receives family calendar invites and medical appointment reminders." },
+        { id:"sa3",  name:"Apple Account — Arthur (iCloud & Photos)", site:"icloud.com", cat:"email", owner:"Arthur", userHint:"arthur.h***@icloud.com", passWhere:"Blue password book (letter A) · Legacy Access Key in fireproof safe", recovery:"Trusted phone ending 4821 & Margaret's iPhone ending 4822", twofa:"Six-digit code on Arthur's iPhone / iPad", wish:"Download / transfer first, then close", legacyTool:"Set up", legacyContact:"Clara Hollis (printed Access Key in safe)", status:"open", notes:"Holds 12 years of family vacation photos. Save photos before closing." },
+        { id:"sa4",  name:"Microsoft Outlook & OneDrive", site:"account.microsoft.com", cat:"email", owner:"Joint", userHint:"hollis.home***@outlook.com", passWhere:"Blue password book (letter M)", recovery:"Recovery email: arthur.h***@gmail.com", twofa:"Email code to Arthur's Gmail", wish:"Download / transfer first, then close", legacyTool:"Not offered / contact estate desk", legacyContact:"Clara Hollis to download home tax folder first", status:"open", notes:"Stores household tax return copies (2020–2025) and home repair receipts." },
+
+        /* Banking & Money (5) */
+        { id:"sa5",  name:"Oakridge Community Bank — Joint Checking", site:"oakridgebank.example", cat:"banking", owner:"Joint", userHint:"arthur_hollis (last 4 of acct: 4108)", passWhere:"1Password safe kit + Blue password book (letter O)", recovery:"Phone ending 4821 · Paper statements in desk file drawer", twofa:"Text code to Arthur's iPhone (ending 4821)", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Joint right of survivorship with Margaret", status:"open", notes:"Main household auto-pays draw from this checking account." },
+        { id:"sa6",  name:"Oakridge Community Bank — Joint Savings", site:"oakridgebank.example", cat:"banking", owner:"Joint", userHint:"Same login as Oakridge Checking (last 4: 4192)", passWhere:"Same login as Oakridge Checking", recovery:"Phone ending 4821", twofa:"Text code to Arthur's iPhone (ending 4821)", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Joint account with Margaret", status:"open", notes:"Emergency reserve fund." },
+        { id:"sa7",  name:"Fidelity Investments — IRA & Brokerage", site:"fidelity.com", cat:"banking", owner:"Arthur", userHint:"ahollis*** (last 4: 8834)", passWhere:"1Password safe kit (not in desk notebook)", recovery:"Phone ending 4821 · Advisor: M. Patel (phone in Binder)", twofa:"Symantec VIP / text to ending 4821", wish:"Download / transfer first, then close", legacyTool:"Not offered / contact estate desk", legacyContact:"Beneficiary forms on file with Fidelity", status:"open", notes:"Call Fidelity Estate Services with certified death certificate." },
+        { id:"sa8",  name:"Vanguard — Margaret IRA", site:"vanguard.com", cat:"banking", owner:"Margaret", userHint:"mhollis*** (last 4: 5519)", passWhere:"1Password safe kit", recovery:"Phone ending 4822", twofa:"Text to Margaret's iPhone (ending 4822)", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Beneficiary forms on file with Vanguard", status:"open", notes:"Quarterly statements mailed to home address." },
+        { id:"sa9",  name:"Chase Freedom Credit Card", site:"chase.com", cat:"banking", owner:"Joint", userHint:"arthurh*** (card ending 3042)", passWhere:"Blue password book (letter C) & 1Password safe kit", recovery:"Phone ending 4821", twofa:"Text or Chase app prompt on iPhone", wish:"Cancel billing, then close", legacyTool:"Not offered / contact estate desk", legacyContact:"Margaret is authorized user — move recurring bills before closing", status:"open", notes:"Several streaming & membership subscriptions bill to card ending 3042." },
+
+        /* Government & Health (4) */
+        { id:"sa10", name:"Social Security (my Social Security)", site:"ssa.gov", cat:"gov", owner:"Arthur", userHint:"Login.gov via arthur.h***@gmail.com", passWhere:"Blue password book (letter S — Login.gov entry)", recovery:"Backup codes printed inside fireproof safe", twofa:"Text to ending 4821", wish:"Close account", legacyTool:"Not offered / contact estate desk", legacyContact:"Funeral home typically notifies SSA; family verifies", status:"open", notes:"Keep latest benefit letter in household binder." },
+        { id:"sa11", name:"Medicare.gov Portal", site:"medicare.gov", cat:"gov", owner:"Joint", userHint:"Arthur: ahollis_med · Margaret: mhollis_med", passWhere:"Blue password book (letter M)", recovery:"Gmail accounts", twofa:"None currently set", wish:"Close account", legacyTool:"Not offered / contact estate desk", legacyContact:"Call 1-800-MEDICARE if questions on claims", status:"open", notes:"Drug plan and Medigap cards are in both wallets." },
+        { id:"sa12", name:"Valley Health MyChart", site:"mychart.valleyhealth.example", cat:"gov", owner:"Arthur", userHint:"arthur.h***@gmail.com", passWhere:"Blue password book (letter V)", recovery:"Phone ending 4821", twofa:"Email code to Arthur's Gmail", wish:"Download / transfer first, then close", legacyTool:"Not offered / contact estate desk", legacyContact:"Margaret listed as proxy on MyChart", status:"open", notes:"Download medication list and visit summaries if needed." },
+        { id:"sa13", name:"Main Street Pharmacy Online Refills", site:"mainstpharmacy.example", cat:"gov", owner:"Joint", userHint:"margaret.h***@gmail.com", passWhere:"Blue password book (letter P)", recovery:"Phone ending 4822", twofa:"None", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Margaret manages refill orders", status:"open", notes:"Auto-refill active for blood pressure prescriptions." },
+
+        /* Shopping & Utilities (5) */
+        { id:"sa14", name:"Amazon Household & Prime", site:"amazon.com", cat:"home", owner:"Joint", userHint:"arthur.h***@gmail.com", passWhere:"Blue password book (letter A)", recovery:"Phone ending 4821", twofa:"Text to Arthur's iPhone", wish:"Cancel billing, then close", legacyTool:"Not offered / contact estate desk", legacyContact:"Cancel Prime annual renewal & check Subscribe & Save orders", status:"open", notes:"Check for any auto-ship household supplies." },
+        { id:"sa15", name:"Maplewood Electric & Gas", site:"maplewoodenergy.example", cat:"home", owner:"Joint", userHint:"Acct ending 7721 · arthur.h***@gmail.com", passWhere:"Blue password book (letter E)", recovery:"Email: arthur.h***@gmail.com", twofa:"None", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Update name on account to Margaret only if needed", status:"open", notes:"Auto-pay from Oakridge Checking ending 4108." },
+        { id:"sa16", name:"City Water & Sewer Billing", site:"citywater.example", cat:"home", owner:"Joint", userHint:"Acct ending 2094", passWhere:"Blue password book (letter W)", recovery:"Paper bills mailed quarterly", twofa:"None", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Margaret knows billing portal", status:"open", notes:"Billed quarterly; paid online from checking." },
+        { id:"sa17", name:"Verizon Wireless Family Plan", site:"verizon.com", cat:"home", owner:"Joint", userHint:"Account owner: Arthur (phone ending 4821)", passWhere:"Blue password book (letter V)", recovery:"Account PIN recorded in locked desk notebook only", twofa:"Text to ending 4821", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Keep Arthur's line open 60+ days for bank 2FA codes, then transfer plan to Margaret", status:"open", notes:"CRITICAL: Do not cancel Arthur's phone line first." },
+        { id:"sa18", name:"Xfinity Home Internet", site:"xfinity.com", cat:"home", owner:"Joint", userHint:"arthur.h***@gmail.com", passWhere:"Blue password book (letter X)", recovery:"Phone ending 4821", twofa:"Text to ending 4821", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Auto-pay on Oakridge Checking", status:"open", notes:"Modem sits in the living room credenza." },
+
+        /* Social & Photos (4) */
+        { id:"sa19", name:"Facebook — Margaret Profile", site:"facebook.com", cat:"social", owner:"Margaret", userHint:"margaret.h***@gmail.com", passWhere:"Blue password book (letter F)", recovery:"Phone ending 4822", twofa:"Code via Margaret's iPhone", wish:"Memorialise", legacyTool:"Set up", legacyContact:"Clara Hollis named as Facebook Legacy Contact", status:"open", notes:"Family group and neighborhood gardening club." },
+        { id:"sa20", name:"Instagram — Margaret Garden Photos", site:"instagram.com", cat:"social", owner:"Margaret", userHint:"@margaret.gardens.sample", passWhere:"Blue password book (letter I)", recovery:"Email: margaret.h***@gmail.com", twofa:"Not yet set", wish:"Memorialise", legacyTool:"Not yet set up", legacyContact:"Clara Hollis to request memorialization", status:"open", notes:"Linked to same Meta email as Facebook." },
+        { id:"sa21", name:"LinkedIn — Arthur (Retired Engineer)", site:"linkedin.com", cat:"social", owner:"Arthur", userHint:"arthur.h***@gmail.com", passWhere:"", recovery:"Email: arthur.h***@gmail.com", twofa:"None", wish:"Close account", legacyTool:"Not yet set up", legacyContact:"Clara can submit LinkedIn deceased closure form", status:"open", notes:"Rarely used since retirement — still needs password location recorded." },
+        { id:"sa22", name:"Google Photos Family Albums", site:"photos.google.com", cat:"social", owner:"Joint", userHint:"Shared under arthur.h***@gmail.com", passWhere:"Same login as Arthur's Gmail", recovery:"Same as Arthur's Gmail", twofa:"Same as Arthur's Gmail", wish:"Download / transfer first, then close", legacyTool:"Set up", legacyContact:"Clara Hollis included in Google Inactive Account Manager", status:"open", notes:"Includes Grandkids 2018–2026 and Anniversary albums." },
+
+        /* Devices & Wi-Fi (2) */
+        { id:"sa23", name:"Home Wi-Fi Router (Living Room Eero)", site:"eero app on Arthur's iPhone", cat:"devices", owner:"Joint", userHint:"Network: HollisHome-WiFi", passWhere:"Printed label inside hall-closet utility folder (not taped to router)", recovery:"Arthur's Gmail", twofa:"Email code", wish:"Keep open for spouse", legacyTool:"Not offered / contact estate desk", legacyContact:"Margaret & Clara know folder location", status:"open", notes:"Restart button on back of living room unit." },
+        { id:"sa24", name:"Arthur's iPhone & iPad Device Access", site:"Physical devices", cat:"devices", owner:"Arthur", userHint:"Apple Account: arthur.h***@icloud.com", passWhere:"", recovery:"Passcode envelope sealed inside fireproof home safe (needs check)", twofa:"Physical device", wish:"Download / transfer first, then close", legacyTool:"Set up", legacyContact:"Clara Hollis (Apple Legacy Contact)", status:"open", notes:"Reminder: confirm sealed safe note matches current screen passcode." },
+
+        /* Memberships & Media (1 — detailed recurring list in Subscriptions tab) */
+        { id:"sa25", name:"Maplewood Herald Digital Newspaper", site:"maplewoodherald.example", cat:"media", owner:"Arthur", userHint:"arthur.h***@gmail.com", passWhere:"Blue password book (letter N)", recovery:"Email: arthur.h***@gmail.com", twofa:"None", wish:"", legacyTool:"Not offered / contact estate desk", legacyContact:"Cancel via subscriber phone line", status:"open", notes:"Decide whether to keep or cancel subscription (missing wish on purpose to show Needs details)." }
+      ],
+      subscriptions:[
+        /* Monthly billed (6 items): $75.00 + $92.00 + $15.50 + $3.00 + $12.00 + $5.00 = $202.50/mo ($2,430.00/yr) */
+        { id:"ss1",  name:"Xfinity Home Internet",        amountCents:7500,  cycle:"monthly", payMethod:"Checking ending 4108", renewal:"14th of each month", action:"Keep for spouse",             status:"active", howToCancel:"Call Xfinity or transfer billing name to Margaret." },
+        { id:"ss2",  name:"Verizon Wireless Family Plan", amountCents:9200,  cycle:"monthly", payMethod:"Checking ending 4108", renewal:"22nd of each month", action:"Transfer or remove line",      status:"active", howToCancel:"Keep both lines 60 days for 2FA, then remove Arthur's line." },
+        { id:"ss3",  name:"Sample StreamTV Standard",     amountCents:1550,  cycle:"monthly", payMethod:"Chase Visa ending 3042", renewal:"5th of each month", action:"Cancel after death",           status:"active", howToCancel:"Sign in under Account > Membership > Cancel." },
+        { id:"ss4",  name:"Apple iCloud+ Photo Storage",  amountCents:300,   cycle:"monthly", payMethod:"Chase Visa ending 3042", renewal:"11th of each month", action:"Download files, then cancel",  status:"active", howToCancel:"Download all family photos first, then cancel in Apple Settings." },
+        { id:"ss5",  name:"Maplewood Herald Digital",     amountCents:1200,  cycle:"monthly", payMethod:"Chase Visa ending 3042", renewal:"18th of each month", action:"Review now (may cancel)",      status:"review", howToCancel:"Call subscriber desk on billing email to stop auto-renew." },
+        { id:"ss6",  name:"HomeCam Doorbell Plan",        amountCents:500,   cycle:"monthly", payMethod:"Chase Visa ending 3042", renewal:"27th of each month", action:"Keep for spouse",              status:"active", howToCancel:"Keep active while Margaret lives in the house." },
+        /* Yearly billed (4 items): $120 + $84 + $48 + $18 = $270.00/yr ($22.50/mo exact) -> Grand Total = $225.00/mo avg, $2,700.00/yr exact! */
+        { id:"ss7",  name:"Sample Prime Shopping Club",   amountCents:12000, cycle:"yearly",  payMethod:"Chase Visa ending 3042", renewal:"Renews every October", action:"Cancel after death",           status:"active", howToCancel:"Account > Memberships > End Membership before October." },
+        { id:"ss8",  name:"Sample Auto Club Roadside",    amountCents:8400,  cycle:"yearly",  payMethod:"Checking ending 4108",   renewal:"Renews every March",   action:"Keep for spouse",              status:"active", howToCancel:"Keep Margaret's roadside coverage; remove second driver." },
+        { id:"ss9",  name:"Sample Consumer Reviews",      amountCents:4800,  cycle:"yearly",  payMethod:"Chase Visa ending 3042", renewal:"Renews every June",    action:"Review now (may cancel)",      status:"review", howToCancel:"Online account > Turn off auto-renew." },
+        { id:"ss10", name:"Sample Senior Club Dues",      amountCents:1800,  cycle:"yearly",  payMethod:"Chase Visa ending 3042", renewal:"Renews every January", action:"Cancel after death",           status:"active", howToCancel:"Call member desk or turn off auto-renew online." }
+      ]
+    };
+  }
+
+  function emptyUserData(){
+    return {
+      cover:{ household:"", passwordHome:"", helper:"", lastReviewed:"" },
+      legacyStatus:{},
+      phaseChecks:{},
+      accounts:[],
+      subscriptions:[]
+    };
+  }
+
+  /* ========================================================================
+     STATE MANAGEMENT (Sample strictly separate from User data!)
+     ======================================================================== */
+  var SAMPLE_DATA = buildSample();
+  var st = loadState();
+  var curTab = "home";
+  var filtAcct = { q:"", cat:"all", owner:"all", onlyNeeds:false };
+  var filtSub  = { action:"all" };
+  var printCfg = { doc:"inventory", view:"read", paper:"letter" };
+  var lastImportUndo = null; /* { addedIds:[], droppedCols:[], count:0 } */
+  var lastRestoreUndo = null;
+  var toastTimer = null;
+
+  function loadState(){
+    var def = {
+      mode:"sample",        /* 'sample' | 'user' */
+      visitedUser:false,    /* true once user cleared sample or added own data */
+      largeText:false,
+      user:emptyUserData()
+    };
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return def;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return def;
+      def.mode = parsed.mode === "user" ? "user" : "sample";
+      def.visitedUser = !!parsed.visitedUser;
+      def.largeText = !!parsed.largeText;
+      if (parsed.user && typeof parsed.user === "object") {
+        def.user = {
+          cover: Object.assign({ household:"", passwordHome:"", helper:"", lastReviewed:"" }, parsed.user.cover || {}),
+          legacyStatus: Object.assign({}, parsed.user.legacyStatus || {}),
+          phaseChecks: Object.assign({}, parsed.user.phaseChecks || {}),
+          accounts: Array.isArray(parsed.user.accounts) ? parsed.user.accounts : [],
+          subscriptions: Array.isArray(parsed.user.subscriptions) ? parsed.user.subscriptions : []
+        };
+      }
+      return def;
+    } catch (e) {
+      return def;
+    }
+  }
+
+  function saveState(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function isSample(){ return st.mode === "sample"; }
+  function D(){ return isSample() ? SAMPLE_DATA : st.user; }
+
+  function hasUserEntries(){
+    var u = st.user;
+    return (u.accounts && u.accounts.length > 0) ||
+           (u.subscriptions && u.subscriptions.length > 0) ||
+           !!(u.cover && (u.cover.household || u.cover.passwordHome || u.cover.helper));
+  }
+
+  function sampleButtonLabel(){
+    if (isSample()) return st.visitedUser ? "Back to my data" : "Clear sample";
+    return "See a sample account list";
+  }
+
+  function contractSentence(){
+    if (isSample() && !st.visitedUser) {
+      return "Your own entries stay separate from the sample. You are looking at fictional accounts for Arthur & Margaret Hollis \u2014 tap Clear sample to start your own list.";
+    }
+    if (!isSample()) {
+      return "Your own entries stay separate from the sample. Anything you add stays on this device and comes right back whenever you tap Back to my data.";
+    }
+    return "Your own entries stay separate from the sample. Your own saved inventory is waiting untouched \u2014 tap Back to my data anytime to return.";
+  }
+
+  /* ========================================================================
+     HELPERS & EXACT INTEGER-CENT ARITHMETIC
+     ======================================================================== */
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function uid(prefix){
+    return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7);
+  }
+  function todayISO(){
+    var d = new Date();
+    var m = String(d.getMonth()+1).padStart(2,"0");
+    var day = String(d.getDate()).padStart(2,"0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function fmtCents(c){
+    var n = Math.round(Number(c) || 0);
+    var sign = n < 0 ? "-" : "";
+    var abs = Math.abs(n);
+    var dollars = Math.floor(abs / 100);
+    var cents = String(abs % 100).padStart(2,"0");
+    return sign + "$" + dollars.toLocaleString("en-US") + "." + cents;
+  }
+  function parseDollarsToCents(str){
+    var clean = String(str || "").replace(/[$,\s]/g,"");
+    if (!clean || isNaN(Number(clean))) return 0;
+    return Math.max(0, Math.round(Number(clean) * 100));
+  }
+  function subAnnualCents(sub){
+    var c = Number(sub.amountCents) || 0;
+    if (sub.cycle === "monthly") return c * 12;
+    if (sub.cycle === "quarterly") return c * 4;
+    if (sub.cycle === "weekly") return c * 52;
+    return c; /* yearly */
+  }
+  function subCycleLabel(cycle){
+    var f = SUB_CYCLES.find(function(x){ return x.key === cycle; });
+    return f ? f.label : "Yearly";
+  }
+  function calcSubTotals(subs){
+    var annualTotal = 0;
+    var monthlyDirect = 0;
+    var yearlyDirect = 0;
+    var cancelAnnual = 0;
+    var cancelCount = 0;
+    (subs || []).forEach(function(s){
+      if (s.status === "cancelled") return;
+      var ann = subAnnualCents(s);
+      annualTotal += ann;
+      if (s.cycle === "monthly") monthlyDirect += (Number(s.amountCents) || 0);
+      if (s.cycle === "yearly") yearlyDirect += (Number(s.amountCents) || 0);
+      if (s.action === "Cancel after death" || s.action === "Review now (may cancel)" || s.action === "Download files, then cancel") {
+        cancelAnnual += ann;
+        cancelCount++;
+      }
+    });
+    return {
+      activeCount: (subs || []).filter(function(s){ return s.status !== "cancelled"; }).length,
+      annualCents: annualTotal,
+      monthlyAvgCents: Math.round(annualTotal / 12),
+      monthlyDirectCents: monthlyDirect,
+      yearlyDirectCents: yearlyDirect,
+      cancelCount: cancelCount,
+      cancelAnnualCents: cancelAnnual,
+      cancelMonthlyCents: Math.round(cancelAnnual / 12)
+    };
+  }
+  function acctReady(a){
+    return !!(a && String(a.passWhere || "").trim() && String(a.wish || "").trim() && a.wish !== "Undecided");
+  }
+  function calcStats(d){
+    var accts = d.accounts || [];
+    var ready = accts.filter(acctReady).length;
+    var pct = accts.length ? Math.round((ready / accts.length) * 100) : 0;
+    var legacySet = LEGACY_TOOLS.filter(function(t){ return (d.legacyStatus || {})[t.id] === "setup"; }).length;
+    var subs = calcSubTotals(d.subscriptions || []);
+    return { total:accts.length, ready:ready, needs:accts.length - ready, pct:pct, legacySet:legacySet, subs:subs };
+  }
+
+  function showToast(msg, actionLabel, actionFn){
+    var el = $("#dlToast");
+    if (!el) return;
+    clearTimeout(toastTimer);
+    el.innerHTML = "<span>" + esc(msg) + "</span>" + (actionLabel ? '<button type="button" id="dlToastBtn">' + esc(actionLabel) + "</button>" : "");
+    el.hidden = false;
+    if (actionLabel && actionFn) {
+      var b = $("#dlToastBtn");
+      if (b) b.addEventListener("click", function(){
+        el.hidden = true;
+        actionFn();
+      });
+    }
+    toastTimer = setTimeout(function(){ el.hidden = true; }, actionLabel ? 9000 : 4200);
+  }
+
+  /* ========================================================================
+     BESPOKE VEGAN SVG ART MOTIFS (Brass Key-Tag & Index-Card Cabinet)
+     ======================================================================== */
+  function keyTagSealSVG(pct, ready, total){
+    var r = 47, circ = 2 * Math.PI * r;
+    var offset = circ * (1 - (pct / 100));
+    return '<svg class="seal-svg" viewBox="0 0 116 116" role="img" aria-label="' + pct + ' percent of accounts mapped with password location and wish">' +
+      '<rect x="3" y="3" width="110" height="110" fill="#FAF7F0" stroke="#1C5B63" stroke-width="2"/>' +
+      '<rect x="7" y="7" width="102" height="102" fill="none" stroke="#D6BC88" stroke-width="1"/>' +
+      '<circle cx="58" cy="58" r="47" fill="none" stroke="#E5DFCE" stroke-width="5.5"/>' +
+      '<circle cx="58" cy="58" r="47" fill="none" stroke="#1C5B63" stroke-width="5.5" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" transform="rotate(-90 58 58)"/>' +
+      /* Brass key-tag emblem */
+      '<path d="M49 23 L67 23 L70 28 L70 36 L46 36 L46 28 Z" fill="#F9EED7" stroke="#8F550B" stroke-width="1.4"/>' +
+      '<circle cx="58" cy="29.5" r="2.2" fill="#1C5B63"/>' +
+      '<text x="58" y="64" text-anchor="middle" fill="#16233F" font-family="Georgia,serif" font-size="22" font-weight="700">' + pct + '%</text>' +
+      '<text x="58" y="80" text-anchor="middle" fill="#4A463E" font-family="Verdana,sans-serif" font-size="9" font-weight="700">' + ready + ' OF ' + total + '</text>' +
+    '</svg>';
+  }
+
+  function shieldMapSVG(){
+    return '<svg class="trust-ic" viewBox="0 0 40 40" fill="none" aria-hidden="true">' +
+      '<rect x="3" y="5" width="34" height="30" fill="#FFFDF7" stroke="#1C5B63" stroke-width="1.8"/>' +
+      '<rect x="3" y="5" width="14" height="6" fill="#1C5B63"/>' +
+      '<line x1="9" y1="18" x2="23" y2="18" stroke="#16233F" stroke-width="1.6"/>' +
+      '<line x1="9" y1="24" x2="20" y2="24" stroke="#4A463E" stroke-width="1.4"/>' +
+      '<circle cx="29" cy="25" r="7" fill="#F9EED7" stroke="#8F550B" stroke-width="1.6"/>' +
+      '<path d="M26 25 L28.2 27.3 L32.5 22.8" stroke="#16533C" stroke-width="1.8" stroke-linecap="square"/>' +
+    '</svg>';
+  }
+
+  function catIconSVG(key){
+    var inner = "";
+    if (key === "email") {
+      inner = '<rect x="5" y="9" width="26" height="18" fill="#E7F2F3" stroke="#1C5B63" stroke-width="1.6"/><path d="M5 10 L18 19 L31 10" stroke="#1C5B63" stroke-width="1.6" fill="none"/>';
+    } else if (key === "banking") {
+      inner = '<polygon points="18,6 32,13 4,13" fill="#F9EED7" stroke="#1C5B63" stroke-width="1.6"/><line x1="9" y1="13" x2="9" y2="26" stroke="#1C5B63" stroke-width="2"/><line x1="18" y1="13" x2="18" y2="26" stroke="#1C5B63" stroke-width="2"/><line x1="27" y1="13" x2="27" y2="26" stroke="#1C5B63" stroke-width="2"/><rect x="4" y="26" width="28" height="4" fill="#1C5B63"/>';
+    } else if (key === "gov") {
+      inner = '<rect x="7" y="6" width="22" height="24" fill="#FFFDF7" stroke="#1C5B63" stroke-width="1.6"/><path d="M18 12 V22 M13 17 H23" stroke="#8F550B" stroke-width="2.4"/><line x1="11" y1="26" x2="25" y2="26" stroke="#1C5B63" stroke-width="1.4"/>';
+    } else if (key === "home") {
+      inner = '<path d="M6 17 L18 7 L30 17 V29 H6 Z" fill="#E7F2F3" stroke="#1C5B63" stroke-width="1.6"/><rect x="14" y="20" width="8" height="9" fill="#F9EED7" stroke="#8F550B" stroke-width="1.4"/>';
+    } else if (key === "social") {
+      inner = '<rect x="5" y="7" width="26" height="22" fill="#FFFDF7" stroke="#1C5B63" stroke-width="1.6"/><circle cx="13" cy="14" r="3" fill="#F9EED7" stroke="#8F550B" stroke-width="1.4"/><path d="M6 26 L14 19 L20 24 L25 20 L30 26" stroke="#1C5B63" stroke-width="1.5" fill="none"/>';
+    } else if (key === "devices") {
+      inner = '<rect x="10" y="5" width="16" height="26" fill="#E7F2F3" stroke="#1C5B63" stroke-width="1.6"/><line x1="14" y1="9" x2="22" y2="9" stroke="#1C5B63" stroke-width="1.4"/><circle cx="18" cy="27" r="1.5" fill="#8F550B"/>';
+    } else {
+      inner = '<rect x="5" y="8" width="26" height="20" fill="#F9EED7" stroke="#1C5B63" stroke-width="1.6"/><line x1="5" y1="14" x2="31" y2="14" stroke="#1C5B63" stroke-width="1.5"/><line x1="10" y1="20" x2="22" y2="20" stroke="#8F550B" stroke-width="1.8"/><line x1="10" y1="24" x2="18" y2="24" stroke="#1C5B63" stroke-width="1.4"/>';
+    }
+    return '<svg class="drawer-ic" viewBox="0 0 36 36" fill="none" aria-hidden="true">' + inner + '</svg>';
+  }
+
+  /* ========================================================================
+     NAVIGATION & SWIPE CUE
+     ======================================================================== */
+  function updateNavBadges(){
+    var d = D();
+    var nbA = $("#nbAccounts");
+    var nbS = $("#nbSubs");
+    if (nbA) nbA.textContent = String((d.accounts || []).length);
+    if (nbS) nbS.textContent = String((d.subscriptions || []).filter(function(s){ return s.status !== "cancelled"; }).length);
+  }
+
+  function navCue(){
+    var n = $("#dlNav"), rCue = $("#dlNavCueR"), lCue = $("#dlNavCueL");
+    if (!n || !rCue || !lCue) return;
+    var btns = n.querySelectorAll("button");
+    var last = btns[btns.length - 1];
+    if (!last) return;
+    var over = (last.offsetLeft + last.offsetWidth) > (n.clientWidth + 2);
+    var remRight = (last.offsetLeft + last.offsetWidth) - n.scrollLeft - n.clientWidth;
+    rCue.hidden = !(over && remRight > 4);
+    lCue.hidden = !(over && n.scrollLeft > 8);
+  }
+
+  function applyTextSize(){
+    document.documentElement.classList.toggle("dl-large", !!st.largeText);
+  }
+
+  function switchTab(tab, opts){
+    opts = opts || {};
+    curTab = tab;
+    $$("#dlNav button[role=tab]").forEach(function(b){
+      b.setAttribute("aria-selected", b.getAttribute("data-tab") === tab ? "true" : "false");
+    });
+    $$("main > .view").forEach(function(sec){
+      sec.hidden = (sec.id !== "v-" + tab);
+    });
+    renderCurrent();
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+    var activeBtn = $('#dlNav button[data-tab="' + tab + '"]');
+    if (activeBtn) {
+      var nav = $("#dlNav");
+      var br = activeBtn.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+      var safeRight = nr.right - 56;
+      if (br.right > safeRight) {
+        nav.scrollLeft += (br.right - safeRight) + 8;
+      } else if (br.left < nr.left + 8) {
+        nav.scrollLeft -= (nr.left + 8 - br.left) + 8;
+      }
+    }
+    navCue();
+  }
+
+  function renderCurrent(){
+    updateNavBadges();
+    applyTextSize();
+    if (curTab === "home") renderHome();
+    else if (curTab === "accounts") renderAccounts();
+    else if (curTab === "subscriptions") renderSubscriptions();
+    else if (curTab === "closure") renderClosure();
+    else if (curTab === "print") renderPrint();
+    else if (curTab === "help") renderHelp();
+  }
+
+  /* ========================================================================
+     1. HOME VIEW
+     ======================================================================== */
+  function renderHome(){
+    var d = D();
+    var S = calcStats(d);
+    var lab = sampleButtonLabel();
+    var h = "";
+
+    /* Standard under-header sample + import bar (EXACTLY ONE sample button & ONE import button) */
+    h += '<div class="samplebar">' +
+      '<div id="fa38HomeBar">' +
+        '<button type="button" class="btn" id="fa38SampleBtn" data-act="toggle-sample">' + esc(lab) + '</button>' +
+        '<button type="button" class="btn" id="fa38ImportBtn" data-act="open-import">Import accounts CSV</button>' +
+      '</div>' +
+      '<p class="fa42-contract" id="fa42Contract">' + esc(contractSentence()) + '</p>' +
+    '</div>';
+
+    /* Archivist Key-Tag Hero */
+    h += '<div class="hero" id="dlHero">' +
+      '<div class="hero-rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="hero-body">' +
+        '<div class="hero-top">' +
+          keyTagSealSVG(S.pct, S.ready, S.total) +
+          '<div>' +
+            (isSample() ? '<span class="sample-tag">Sample &middot; Arthur &amp; Margaret Hollis (fictional)</span>' : '') +
+            '<p class="kick">Digital Life &amp; Account Inventory</p>' +
+            '<p class="hero-big">' + (S.total ? (S.ready + ' of ' + S.total + ' accounts ready for family') : 'Start your account map, one drawer at a time') + '</p>' +
+            '<div class="bar" role="img" aria-label="' + S.pct + ' percent of accounts ready"><i style="width:' + S.pct + '%"></i></div>' +
+            '<p class="hero-sub">' +
+              (S.total
+                ? '<b>' + S.pct + '% mapped</b> &middot; ' + (S.needs ? (S.needs + ' need password location or wish') : 'Every listed account has location &amp; wish')
+                : 'Add your main email and primary bank first &mdash; everything else connects to those two.') +
+            '</p>' +
+          '</div>' +
+        '</div>';
+
+    /* Safety Pledge Ribbon first (immediately visible above the fold on phone!) */
+    h += '<div class="trust-ribbon">' +
+      shieldMapSVG() +
+      '<div>' +
+        '<p class="trust-title">A map of where accounts live &mdash; never a password vault</p>' +
+        '<p class="trust-text">Record only <b>where</b> your password book or manager lives, never passwords, PINs, or full card numbers. Everything stays on this device with no cloud account and no subscription.</p>' +
+        '<p class="trust-why"><b>Why print-first &amp; no passwords is safer:</b> a paper map tucked with your household binder still works if a phone breaks or a service shuts down &mdash; and someone holding the map still cannot log in without your separate password book or vault.</p>' +
+      '</div>' +
+    '</div>';
+
+    /* Three clean stat boxes (3-across compact on phone, spacious on desktop) */
+    h += '<div class="hero-stats">' +
+      '<div class="hstat">' +
+        '<p class="hstat-l">Accounts</p>' +
+        '<p class="hstat-v">' + S.total + ' mapped</p>' +
+        '<p class="hstat-s">' + S.ready + ' ready &middot; ' + S.needs + ' open</p>' +
+      '</div>' +
+      '<div class="hstat brass">' +
+        '<p class="hstat-l">Charges</p>' +
+        '<p class="hstat-v">' + fmtCents(S.subs.monthlyAvgCents) + '/mo</p>' +
+        '<p class="hstat-s">' + fmtCents(S.subs.annualCents) + '/yr' + (isSample() ? ' (sample)' : '') + '</p>' +
+      '</div>' +
+      '<div class="hstat good">' +
+        '<p class="hstat-l">Legacy tools</p>' +
+        '<p class="hstat-v">' + S.legacySet + ' of ' + LEGACY_TOOLS.length + '</p>' +
+        '<p class="hstat-s">Google, Apple &amp; more</p>' +
+      '</div>' +
+    '</div>';
+
+    /* Reading Size Comfort Toggle */
+    h += '<div class="comfort-bar">' +
+      '<span>Reading size on screen:</span>' +
+      '<div class="sz-group" role="group" aria-label="Text size">' +
+        '<button type="button" data-act="set-size" data-large="0" aria-pressed="' + (!st.largeText) + '">Standard (17px)</button>' +
+        '<button type="button" data-act="set-size" data-large="1" aria-pressed="' + (!!st.largeText) + '">Larger (20px)</button>' +
+      '</div>' +
+    '</div>';
+
+    h += '</div></div>'; /* end hero */
+
+    /* Household Master Key Locator Card */
+    var cov = d.cover || {};
+    h += '<div class="cover-card">' +
+      '<div class="ws-head" style="margin-bottom:6px">' +
+        '<div><p class="kick" style="margin-bottom:4px">Start-here family cover note</p><h2 style="margin:0;font-size:20px">Where your master password records live</h2></div>' +
+        '<button type="button" class="btn sm" data-act="edit-cover">' + (isSample() ? 'View cover note' : 'Edit cover note') + '</button>' +
+      '</div>' +
+      '<p class="small muted" style="margin-bottom:0">Prints at the top of your paper Account Map so your family knows where to look first.</p>' +
+      '<div class="cover-grid">' +
+        '<div class="cover-item"><b>Household / Name</b><span>' + (cov.household ? esc(cov.household) : '<em class="muted">Not filled yet</em>') + '</span></div>' +
+        '<div class="cover-item"><b>Trusted family helper</b><span>' + (cov.helper ? esc(cov.helper) : '<em class="muted">Not filled yet</em>') + '</span></div>' +
+        '<div class="cover-item" style="grid-column:1 / -1"><b>Where the password book or password-manager kit lives (never the password)</b><span>' + (cov.passwordHome ? esc(cov.passwordHome) : '<em class="muted">Not filled yet &mdash; e.g., &ldquo;Blue A&ndash;Z password book in top desk drawer&rdquo;</em>') + '</span></div>' +
+      '</div>' +
+      '<div class="row" style="margin-top:12px;justify-content:space-between">' +
+        '<span class="small muted">Last reviewed: <b>' + (cov.lastReviewed ? esc(cov.lastReviewed) : 'Not marked yet') + '</b></span>' +
+        (!isSample() ? '<button type="button" class="btn sm" data-act="mark-reviewed">Mark reviewed today</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    /* Category Drawers Grid */
+    h += '<div class="sec-intro"><h2>Your account drawers</h2><span>Tap any drawer to view or add accounts.</span></div>';
+    h += '<div class="drawer-grid">';
+    CATEGORIES.forEach(function(cat){
+      var list = (d.accounts || []).filter(function(a){ return a.cat === cat.key; });
+      var rdy = list.filter(acctReady).length;
+      var allDone = list.length > 0 && rdy === list.length;
+      var w = list.length ? Math.round((rdy / list.length) * 100) : 0;
+      h += '<div class="drawer-wrap">' +
+        '<span class="drawer-tab' + (allDone ? ' done' : '') + '" aria-hidden="true">' + esc(cat.short) + '</span>' +
+        '<button type="button" class="drawer-btn" data-open-cat="' + cat.key + '">' +
+          catIconSVG(cat.key) +
+          '<span>' +
+            '<span class="drawer-nm">' + esc(cat.name) + '</span>' +
+            '<span class="drawer-ds">' + esc(cat.ds) + '</span>' +
+            '<span class="bar thin" aria-hidden="true"><i style="width:' + w + '%"></i></span>' +
+          '</span>' +
+          '<span class="frac' + (allDone ? ' done' : '') + '">' + (list.length ? (rdy + '/' + list.length) : '0') + '</span>' +
+          '<span class="chev" aria-hidden="true">&rsaquo;</span>' +
+        '</button>' +
+      '</div>';
+    });
+    h += '</div>';
+
+    /* Print & Closure Callout */
+    h += '<div class="callout">' +
+      '<h3>Ready for paper copies or family hand-off?</h3>' +
+      '<p class="small">Your printable Account Inventory Map, After-Death Closure Checklist, and Subscriptions-to-Cancel sheet build automatically from your entries &mdash; sized for US Letter or A4.</p>' +
+      '<div class="row">' +
+        '<button type="button" class="btn pri" data-go="print">Preview printable sheets &amp; backup &rsaquo;</button>' +
+        '<button type="button" class="btn warm" data-go="closure">Open after-death closure guide &rsaquo;</button>' +
+      '</div>' +
+    '</div>';
+
+    /* Footer Strip with ALWAYS-VISIBLE Help link on phone! */
+    h += '<div class="footstrip">' +
+      '<button type="button" class="btn link" id="dlHomeHelpLink" data-go="help">Open Help, safety rules &amp; verified official sources &rsaquo;</button>' +
+      '<p class="small">Saved only in this browser on this device. Nothing is uploaded. <button type="button" class="btn link" data-go="print" style="display:inline;min-height:0;padding:0">Save a backup file in Print &amp; Backup &rsaquo;</button></p>' +
+      '<p class="scope">Organisation tool only &mdash; never stores passwords, and not legal, estate-planning, financial, or tax advice.</p>' +
+    '</div>';
+
+    $("#v-home").innerHTML = h;
+  }
+
+  /* ========================================================================
+     2. ACCOUNTS TAB
+     ======================================================================== */
+  function renderAccounts(){
+    var d = D();
+    var all = d.accounts || [];
+    var S = calcStats(d);
+
+    var owners = [];
+    all.forEach(function(a){
+      var o = String(a.owner || "").trim();
+      if (o && owners.indexOf(o) < 0) owners.push(o);
+    });
+
+    var q = filtAcct.q.trim().toLowerCase();
+    var filtered = all.filter(function(a){
+      if (filtAcct.cat !== "all" && a.cat !== filtAcct.cat) return false;
+      if (filtAcct.owner !== "all" && (a.owner || "") !== filtAcct.owner) return false;
+      if (filtAcct.onlyNeeds && acctReady(a)) return false;
+      if (q) {
+        var hay = [a.name, a.site, a.owner, a.userHint, a.passWhere, a.recovery, a.wish, a.legacyContact, a.notes].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    var h = "";
+    h += '<div class="ws-head">' +
+      '<div>' +
+        '<p class="kick">Online Account Map' + (isSample() ? ' &middot; Sample couple' : '') + '</p>' +
+        '<h2>Your online accounts</h2>' +
+        '<p class="small muted" style="margin:0">' + S.total + ' listed &middot; ' + S.ready + ' family-ready &middot; ' + S.needs + ' still need password location or wish</p>' +
+      '</div>' +
+      '<div class="row">' +
+        (!isSample() ? '<button type="button" class="btn pri" data-act="add-account">+ Add an account</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    if (isSample()) {
+      h += '<div class="banner-warn"><b>Viewing sample accounts (Arthur &amp; Margaret Hollis).</b> Tap any account to inspect its details, or <button type="button" class="btn link" data-go="home" style="display:inline;min-height:0;padding:0;font-weight:700">go to Home</button> and tap <b>' + esc(sampleButtonLabel()) + '</b> to work in your own list.</div>';
+    }
+
+    /* Landed-rows summary + Undo banner after CSV import */
+    if (!isSample() && lastImportUndo && lastImportUndo.count > 0) {
+      h += '<div class="banner-info" id="dlImportSummary">' +
+        '<div>' +
+          '<b>Imported ' + lastImportUndo.count + ' account' + (lastImportUndo.count === 1 ? '' : 's') + '.</b> ' +
+          (lastImportUndo.droppedCols.length
+            ? ('Automatically dropped ' + lastImportUndo.droppedCols.length + ' sensitive column' + (lastImportUndo.droppedCols.length === 1 ? '' : 's') + ' (' + esc(lastImportUndo.droppedCols.join(", ")) + ') before storing. 0 passwords saved.')
+            : 'No password columns were present in the file. 0 passwords saved.') +
+        '</div>' +
+        '<div class="row">' +
+          '<button type="button" class="btn sm warm" id="dlUndoImportBtn" data-act="undo-import">Undo import</button>' +
+          '<button type="button" class="btn sm" data-act="dismiss-import-banner">Dismiss</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    /* Filter & Search Bar */
+    h += '<div class="filter-box">' +
+      '<div class="search-row">' +
+        '<label class="sr" for="dlAcctSearch">Search accounts</label>' +
+        '<input type="search" id="dlAcctSearch" value="' + esc(filtAcct.q) + '" placeholder="Search by account, website, owner, or where password lives\u2026">' +
+        (filtAcct.q ? '<button type="button" class="btn sm" data-act="clear-acct-search">Clear</button>' : '') +
+      '</div>' +
+      '<p class="hint">Swipe categories sideways on phone, or tap &ldquo;Needs details&rdquo; to spot missing locations or wishes.</p>' +
+      '<div class="chips chips-scroll" role="group" aria-label="Filter accounts by category">' +
+        '<button type="button" data-fcat="all" aria-pressed="' + (filtAcct.cat === "all" && !filtAcct.onlyNeeds) + '">All (' + all.length + ')</button>' +
+        '<button type="button" data-fneeds="1" aria-pressed="' + (!!filtAcct.onlyNeeds) + '">Needs details (' + S.needs + ')</button>' +
+        CATEGORIES.map(function(c){
+          var cnt = all.filter(function(a){ return a.cat === c.key; }).length;
+          return '<button type="button" data-fcat="' + c.key + '" aria-pressed="' + (filtAcct.cat === c.key && !filtAcct.onlyNeeds) + '">' + esc(c.short) + ' (' + cnt + ')</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="count-line">' +
+        '<span>Showing ' + filtered.length + ' of ' + all.length + ' accounts</span>' +
+        '<div class="row" style="gap:8px">' +
+          (owners.length > 1
+            ? '<label class="sr" for="dlOwnerFilter">Filter by person</label><select id="dlOwnerFilter" class="owner-sel">' +
+                '<option value="all"' + (filtAcct.owner === "all" ? ' selected' : '') + '>All people</option>' +
+                owners.map(function(o){ return '<option value="' + esc(o) + '"' + (filtAcct.owner === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join("") +
+              '</select>'
+            : '') +
+          ((filtAcct.cat !== "all" || filtAcct.owner !== "all" || filtAcct.onlyNeeds || filtAcct.q)
+            ? '<button type="button" class="btn sm" data-act="reset-acct-filters">Reset</button>'
+            : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    /* Accounts list or calm empty state (NO duplicate sample or import buttons!) */
+    if (!all.length) {
+      h += '<div class="panel">' +
+        '<h3>Your account list is empty</h3>' +
+        '<p>Start with your primary email account and your main bank. Record only <b>where</b> each password lives &mdash; never the password itself.</p>' +
+        '<p class="small muted">Already have a spreadsheet or password-manager export? Use <b>Import accounts CSV</b> on Home &mdash; the importer strips any password, PIN, or OTP columns automatically before saving.</p>' +
+        '<div class="row" style="margin-top:12px">' +
+          '<button type="button" class="btn pri" data-act="add-account">+ Add your first account</button>' +
+        '</div>' +
+      '</div>';
+    } else if (!filtered.length) {
+      h += '<div class="panel">' +
+        '<h3>No accounts match that filter</h3>' +
+        '<p class="small muted">Try clearing your search or choosing All categories.</p>' +
+        '<button type="button" class="btn sm" data-act="reset-acct-filters">Show all ' + all.length + ' accounts</button>' +
+      '</div>';
+    } else {
+      h += '<div class="acct-list">';
+      filtered.forEach(function(a){
+        var rdy = acctReady(a);
+        var catObj = CAT_MAP[a.cat] || { short:"Other" };
+        var stObj = CLOSURE_STATUS.find(function(x){ return x.key === a.status; }) || CLOSURE_STATUS[0];
+        var cardCls = "acct-card" + (a.status === "done" ? " closed" : (!rdy ? " needs" : ""));
+        h += '<article class="' + cardCls + '" data-acct-id="' + esc(a.id) + '">' +
+          '<div class="acct-top">' +
+            '<div>' +
+              '<h3 class="acct-name">' + esc(a.name) + '</h3>' +
+              (a.site ? '<p class="acct-site">' + esc(a.site) + '</p>' : '') +
+            '</div>' +
+            '<div class="badges">' +
+              '<span class="pill ac">' + esc(catObj.short) + '</span>' +
+              (a.owner ? '<span class="pill">' + esc(a.owner) + '</span>' : '') +
+              '<span class="pill ' + (rdy ? 'ok' : 'warn') + '">' + (rdy ? 'Ready \u2713' : 'Needs details') + '</span>' +
+              (a.status === "done" ? '<span class="pill ok">Closed</span>' : (a.status === "progress" ? '<span class="pill warn">Closing</span>' : '')) +
+            '</div>' +
+          '</div>' +
+          '<div class="acct-grid">' +
+            '<div class="afield"><b>Username &amp; recovery hint</b><span>' +
+              (a.userHint ? esc(a.userHint) : '<em class="muted">No username hint</em>') +
+              (a.recovery ? '<br><span class="muted">' + esc(a.recovery) + '</span>' : '') +
+            '</span></div>' +
+            '<div class="afield"><b>Where password record lives</b><span>' +
+              (a.passWhere ? esc(a.passWhere) : '<span class="miss">Missing &mdash; add where password is kept</span>') +
+              (a.twofa ? '<br><span class="muted">2-step: ' + esc(a.twofa) + '</span>' : '') +
+            '</span></div>' +
+            '<div class="afield"><b>After-death wish &amp; legacy tool</b><span>' +
+              (a.wish && a.wish !== "Undecided" ? '<strong class="wish-val">' + esc(a.wish) + '</strong>' : '<span class="miss">Missing &mdash; choose what should happen</span>') +
+              (a.legacyContact ? '<br><span class="muted">' + esc(a.legacyContact) + '</span>' : '') +
+            '</span></div>' +
+          '</div>' +
+          (a.notes ? '<p class="acct-note"><b>Note:</b> ' + esc(a.notes) + '</p>' : '') +
+          '<div class="acct-foot">' +
+            '<span class="small muted">Closure status: <b>' + esc(stObj.label) + '</b></span>' +
+            '<div class="row">' +
+              '<button type="button" class="btn sm" data-edit-acct="' + esc(a.id) + '">' + (isSample() ? 'View details' : 'Edit details') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      });
+      h += '</div>';
+    }
+
+    $("#v-accounts").innerHTML = h;
+  }
+
+  /* ========================================================================
+     3. SUBSCRIPTIONS TAB (Exact Cent Totals & Cancel Priority)
+     ======================================================================== */
+  function renderSubscriptions(){
+    var d = D();
+    var subs = d.subscriptions || [];
+    var T = calcSubTotals(subs);
+
+    var filtered = subs.filter(function(s){
+      if (filtSub.action === "all") return true;
+      if (filtSub.action === "cancel") {
+        return s.action === "Cancel after death" || s.action === "Review now (may cancel)" || s.action === "Download files, then cancel";
+      }
+      if (filtSub.action === "keep") return s.action === "Keep for spouse" || s.action === "Transfer or remove line";
+      if (filtSub.action === "done") return s.status === "cancelled";
+      return true;
+    });
+
+    var h = "";
+    h += '<div class="ws-head">' +
+      '<div>' +
+        '<p class="kick">Recurring Charges Register' + (isSample() ? ' &middot; Sample figures' : '') + '</p>' +
+        '<h2>Subscriptions &amp; recurring bills</h2>' +
+        '<p class="small muted" style="margin:0">Buyer-entered recurring charges so your family knows what to cancel and what to keep running.</p>' +
+      '</div>' +
+      '<div class="row">' +
+        (!isSample() ? '<button type="button" class="btn pri" data-act="add-sub">+ Add recurring charge</button>' : '') +
+      '</div>' +
+    '</div>';
+
+    if (isSample()) {
+      h += '<div class="banner-warn"><b>Sample fictional household (Arthur &amp; Margaret Hollis).</b> Dollar figures shown below are made-up sample amounts, not current vendor prices. <button type="button" class="btn link" data-go="home" style="display:inline;min-height:0;padding:0;font-weight:700">Go to Home</button> to switch to your own list.</div>';
+    }
+
+    /* Exact reconciled totals strip */
+    h += '<div class="sub-totals">' +
+      '<div class="sub-card">' +
+        '<p class="hstat-l">Total annual recurring cost</p>' +
+        '<p class="hstat-v">' + fmtCents(T.annualCents) + ' / yr</p>' +
+        '<p class="hstat-s">' + T.activeCount + ' active recurring charge' + (T.activeCount === 1 ? '' : 's') + '</p>' +
+      '</div>' +
+      '<div class="sub-card brass">' +
+        '<p class="hstat-l">Monthly average (exact)</p>' +
+        '<p class="hstat-v">' + fmtCents(T.monthlyAvgCents) + ' / mo</p>' +
+        '<p class="hstat-s">Monthly bills ' + fmtCents(T.monthlyDirectCents) + '/mo + yearly bills ' + fmtCents(T.yearlyDirectCents) + '/yr &divide; 12</p>' +
+      '</div>' +
+      '<div class="sub-card cancel">' +
+        '<p class="hstat-l">Flagged to cancel or review</p>' +
+        '<p class="hstat-v">' + fmtCents(T.cancelMonthlyCents) + ' / mo</p>' +
+        '<p class="hstat-s">' + T.cancelCount + ' item' + (T.cancelCount === 1 ? '' : 's') + ' &middot; ' + fmtCents(T.cancelAnnualCents) + '/yr</p>' +
+      '</div>' +
+    '</div>';
+
+    h += '<div class="chips" role="group" aria-label="Filter subscriptions">' +
+      '<button type="button" data-fsub="all" aria-pressed="' + (filtSub.action === "all") + '">All (' + subs.length + ')</button>' +
+      '<button type="button" data-fsub="cancel" aria-pressed="' + (filtSub.action === "cancel") + '">Cancel or review (' + T.cancelCount + ')</button>' +
+      '<button type="button" data-fsub="keep" aria-pressed="' + (filtSub.action === "keep") + '">Keep / transfer</button>' +
+      '<button type="button" data-fsub="done" aria-pressed="' + (filtSub.action === "done") + '">Cancelled</button>' +
+    '</div>';
+
+    if (!subs.length) {
+      h += '<div class="panel">' +
+        '<h3>No recurring charges listed yet</h3>' +
+        '<p>Add streaming plans, memberships, cloud storage, phone plans, and annual renewals so your family can stop unwanted auto-charges right away.</p>' +
+        '<button type="button" class="btn pri" data-act="add-sub">+ Add your first recurring charge</button>' +
+      '</div>';
+    } else if (!filtered.length) {
+      h += '<div class="panel"><p class="small muted">No recurring charges match this filter.</p><button type="button" class="btn sm" data-fsub="all">Show all</button></div>';
+    } else {
+      h += '<div class="acct-list">';
+      filtered.forEach(function(s){
+        var ann = subAnnualCents(s);
+        var isCancel = (s.action === "Cancel after death" || s.action === "Review now (may cancel)" || s.action === "Download files, then cancel");
+        var isDone = s.status === "cancelled";
+        h += '<article class="acct-card' + (isDone ? ' closed' : (isCancel ? ' needs' : '')) + '">' +
+          '<div class="acct-top">' +
+            '<div>' +
+              '<h3 class="acct-name">' + esc(s.name) + '</h3>' +
+              '<p class="acct-site num"><b>' + fmtCents(s.amountCents) + '</b> / ' + esc(subCycleLabel(s.cycle).toLowerCase()) + ' &middot; ' + fmtCents(ann) + '/yr</p>' +
+            '</div>' +
+            '<div class="badges">' +
+              '<span class="pill ' + (isDone ? 'ok' : (isCancel ? 'alert' : 'ac')) + '">' + esc(isDone ? 'Cancelled \u2713' : s.action) + '</span>' +
+              (s.status === "review" && !isDone ? '<span class="pill warn">Review now</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="acct-grid">' +
+            '<div class="afield"><b>Paid by (last 4 only)</b><span>' + (s.payMethod ? esc(s.payMethod) : '<em class="muted">Not noted</em>') + '</span></div>' +
+            '<div class="afield"><b>Renewal timing</b><span>' + (s.renewal ? esc(s.renewal) : '<em class="muted">Not noted</em>') + '</span></div>' +
+            '<div class="afield"><b>How to cancel or update</b><span>' + (s.howToCancel ? esc(s.howToCancel) : '<em class="muted">Not noted</em>') + '</span></div>' +
+          '</div>' +
+          '<div class="acct-foot">' +
+            '<span class="small muted">Status: <b>' + (isDone ? 'Cancelled' : (s.status === "review" ? 'Flagged for review' : 'Active')) + '</b></span>' +
+            '<button type="button" class="btn sm" data-edit-sub="' + esc(s.id) + '">' + (isSample() ? 'View details' : 'Edit') + '</button>' +
+          '</div>' +
+        '</article>';
+      });
+      h += '</div>';
+    }
+
+    $("#v-subscriptions").innerHTML = h;
+  }
+
+  /* ========================================================================
+     4. CLOSURE GUIDE TAB (After-Death Checklist + Verified Official Legacy Tools)
+     ======================================================================== */
+  function renderClosure(){
+    var d = D();
+    var ls = d.legacyStatus || {};
+    var pc = d.phaseChecks || {};
+    var ro = isSample();
+
+    var h = "";
+    h += '<div class="ws-head">' +
+      '<div>' +
+        '<p class="kick">After-Death Closure Workflow</p>' +
+        '<h2>Closure checklist &amp; official legacy tools</h2>' +
+        '<p class="small muted" style="margin:0">Set up official legacy tools now while everything is calm, and leave a plain step-by-step order for your family later.</p>' +
+      '</div>' +
+      '<button type="button" class="btn pri" data-go-print="closure">Print family closure checklist &rsaquo;</button>' +
+    '</div>';
+
+    if (ro) {
+      h += '<div class="banner-warn"><b>Viewing sample checklist.</b> To save your own legacy-tool progress and ticks, switch to your own list on Home.</div>';
+    }
+
+    /* Official Platform Legacy Tools */
+    h += '<div class="sec-intro" style="margin-top:6px"><h2>Official legacy &amp; deceased-account tools</h2><span>Every official page below was opened and verified on 2026-12-06.</span></div>';
+    h += '<div class="legacy-grid">';
+    LEGACY_TOOLS.forEach(function(tool){
+      var val = ls[tool.id] || "todo";
+      h += '<article class="legacy-card' + (val === "setup" ? ' setup-done' : '') + '">' +
+        '<div class="legacy-top">' +
+          '<div>' +
+            '<p class="kick" style="margin-bottom:3px">' + esc(tool.toolName) + '</p>' +
+            '<h3>' + esc(tool.platform) + '</h3>' +
+          '</div>' +
+          '<span class="pill ' + (val === "setup" ? 'ok' : (val === "na" ? '' : 'warn')) + '">' +
+            (val === "setup" ? 'Set up \u2713' : (val === "na" ? 'Not used' : 'To do')) +
+          '</span>' +
+        '</div>' +
+        '<div class="legacy-sec"><b>Beforehand (do while alive)</b>' + esc(tool.before) + '</div>' +
+        '<div class="legacy-sec"><b>For family later (after death)</b>' + esc(tool.after) + '</div>' +
+        '<div class="legacy-links">' +
+          tool.links.map(function(lk){
+            return '<a href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + ' &nearr;</a>' +
+              '<span class="muted" style="font-size:12.5px">Official source &middot; checked ' + esc(lk.checked) + '</span>';
+          }).join("") +
+        '</div>' +
+        '<div class="legacy-ctrl">' +
+          '<label for="leg_' + tool.id + '" class="small" style="font-weight:700;color:var(--navy)">Your status:</label>' +
+          '<select id="leg_' + tool.id + '" data-legacy-id="' + tool.id + '"' + (ro ? ' disabled' : '') + '>' +
+            '<option value="todo"' + (val === "todo" ? ' selected' : '') + '>Not yet set up</option>' +
+            '<option value="setup"' + (val === "setup" ? ' selected' : '') + '>Set up \u2713</option>' +
+            '<option value="na"' + (val === "na" ? ' selected' : '') + '>Do not use this service</option>' +
+          '</select>' +
+        '</div>' +
+      '</article>';
+    });
+    h += '</div>';
+
+    /* Banks, Financial & Credit Freeze Honesty Card */
+    h += '<div class="panel" style="border-left:5px solid var(--brass)">' +
+      '<h3>Banks, Brokerages, PayPal, Amazon &amp; Credit Files</h3>' +
+      '<p class="small"><b>Banks, brokerages, utilities, PayPal, and Amazon:</b> Direct deceased-account URLs vary by institution and were not verified as single universal portals on 2026-12-06 (marked <em>not verified</em> rather than guessed). Call the customer-service number on the statement or card and ask for <b>Estate Services</b> or <b>Bereavement Support</b>, with certified death certificates ready.</p>' +
+      '<p class="small" style="margin-bottom:0"><b>Credit freezes &amp; identity protection:</b> Free credit freezes are explained at <a href="https://www.usa.gov/credit-freeze" target="_blank" rel="noopener noreferrer">USA.gov: How to place or lift a security freeze &nearr;</a> (checked 2026-12-06). For a deceased person&rsquo;s credit report, an executor contacts Equifax, Experian, and TransUnion directly with a certified death certificate.</p>' +
+    '</div>';
+
+    /* Step-by-Step Family Phases */
+    h += '<div class="sec-intro"><h2>Step-by-step order for your family</h2><span>In the order that prevents lockouts and surprise renewals.</span></div>';
+    FAMILY_PHASES.forEach(function(ph){
+      h += '<div class="phase-box">' +
+        '<h3>' + esc(ph.title) + '</h3>' +
+        '<p class="small muted">' + esc(ph.note) + '</p>' +
+        ph.steps.map(function(step){
+          var ck = !!pc[step.id];
+          return '<label class="chk' + (ck ? ' done-item' : '') + '">' +
+            '<input type="checkbox" data-phase-step="' + step.id + '"' + (ck ? ' checked' : '') + (ro ? ' disabled' : '') + '>' +
+            '<span>' + esc(step.text) + '</span>' +
+          '</label>';
+        }).join("") +
+      '</div>';
+    });
+
+    h += '<p class="scope">General organisation guide only &mdash; not legal or estate-administration advice. Estate rules vary by state and country.</p>';
+
+    $("#v-closure").innerHTML = h;
+  }
+
+  /* ========================================================================
+     5. PRINT & BACKUP TAB (Letter + A4 Safe Printables + JSON Backup/Restore)
+     ======================================================================== */
+  function syncPrintPageSize(){
+    var stEl = $("#dlPageSizeStyle");
+    if (!stEl) return;
+    stEl.textContent = printCfg.paper === "a4"
+      ? "@page{size:A4;margin:11mm}"
+      : "@page{size:letter;margin:0.42in}";
+  }
+
+  function buildPrintableHTML(d){
+    var cov = d.cover || {};
+    var pgCls = "pg" + (printCfg.paper === "a4" ? " a4" : "");
+    var dateStr = todayISO();
+    var sampleNote = isSample() ? "SAMPLE FICTIONAL DATA — Arthur & Margaret Hollis" : (cov.household || "Household Digital Life Inventory");
+
+    if (printCfg.doc === "inventory") {
+      var pages = "";
+      pages += '<div class="' + pgCls + '">' +
+        '<div class="pg-hd">' +
+          '<div><p class="pk">Digital Life &amp; Account Inventory &middot; Map Only (No Passwords)</p><h1>Online Account Inventory Map</h1></div>' +
+          '<div class="pg-meta"><b>' + esc(sampleNote) + '</b><br>Printed: ' + esc(dateStr) + '</div>' +
+        '</div>' +
+        '<div class="pg-notice"><b>SECURITY REMINDER:</b> This printout maps <em>where</em> accounts and password records live. It intentionally contains <b>zero passwords, PINs, or full card numbers</b>. Store it with your household binder.</div>' +
+        '<table><tbody>' +
+          '<tr><th style="width:28%">Household / Owner</th><td>' + (cov.household ? esc(cov.household) : '<div class="wline"></div>') + '</td></tr>' +
+          '<tr><th>Where master password book / kit lives</th><td>' + (cov.passwordHome ? esc(cov.passwordHome) : '<div class="wline"></div>') + '</td></tr>' +
+          '<tr><th>Trusted family helper</th><td>' + (cov.helper ? esc(cov.helper) : '<div class="wline"></div>') + '</td></tr>' +
+        '</tbody></table>';
+
+      var accts = d.accounts || [];
+      if (!accts.length) {
+        pages += '<div class="pg-band">Blank Account Map &mdash; Write By Hand (Pencil Recommended)</div>' +
+          '<table><thead><tr><th>Account &amp; Site</th><th>Username / Recovery Hint</th><th>Where Password Lives (Not Password)</th><th>After-Death Wish</th></tr></thead><tbody>' +
+          Array(10).fill('<tr><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td></tr>').join("") +
+          '</tbody></table>';
+      } else {
+        CATEGORIES.forEach(function(cat){
+          var rows = accts.filter(function(a){ return a.cat === cat.key; });
+          if (!rows.length) return;
+          pages += '<div class="pg-band">' + esc(cat.name) + ' (' + rows.length + ')</div>' +
+            '<table class="resp-tbl"><thead><tr>' +
+              '<th style="width:22%">Account / Owner</th>' +
+              '<th style="width:24%">Username &amp; Recovery</th>' +
+              '<th style="width:30%">Where Password Lives &amp; 2-Step</th>' +
+              '<th style="width:24%">Wish &amp; Legacy Note</th>' +
+            '</tr></thead><tbody>' +
+            rows.map(function(a){
+              return '<tr>' +
+                '<td data-lbl="Account"><b>' + esc(a.name) + '</b>' + (a.site ? '<br>' + esc(a.site) : '') + (a.owner ? '<br><em>' + esc(a.owner) + '</em>' : '') + '</td>' +
+                '<td data-lbl="Username &amp; recovery">' + esc(a.userHint || "—") + (a.recovery ? '<br>' + esc(a.recovery) : '') + '</td>' +
+                '<td data-lbl="Where password lives">' + esc(a.passWhere || "Not filled yet") + (a.twofa ? '<br>2-step: ' + esc(a.twofa) : '') + '</td>' +
+                '<td data-lbl="Wish">' + esc(a.wish || "Undecided") + (a.legacyContact ? '<br>' + esc(a.legacyContact) : '') + '</td>' +
+              '</tr>';
+            }).join("") +
+            '</tbody></table>';
+        });
+      }
+      pages += '<div class="pg-foot"><span>Digital Life &amp; Account Inventory &middot; FiledAwayCo</span><span>Organisation map only &mdash; never stores passwords; not legal or financial advice.</span></div></div>';
+      return pages;
+    }
+
+    if (printCfg.doc === "closure") {
+      var acctsC = d.accounts || [];
+      return '<div class="' + pgCls + '">' +
+        '<div class="pg-hd">' +
+          '<div><p class="pk">For the Family &middot; Step-by-Step Closure Sheet</p><h1>After-Death Account Closure Checklist</h1></div>' +
+          '<div class="pg-meta"><b>' + esc(sampleNote) + '</b><br>Printed: ' + esc(dateStr) + '</div>' +
+        '</div>' +
+        '<div class="pg-notice"><b>START HERE:</b> Keep the primary phone line and primary email account open first so verification codes still arrive while you settle banks and utilities. Always save family photos and files BEFORE closing cloud accounts.</div>' +
+        '<div class="pg-band">1. Order of Steps</div>' +
+        '<table><tbody>' +
+          FAMILY_PHASES.map(function(ph){
+            return '<tr><th style="width:32%">' + esc(ph.title) + '</th><td>' +
+              ph.steps.map(function(s){ return '&#9744; ' + esc(s.text); }).join("<br>") +
+            '</td></tr>';
+          }).join("") +
+        '</tbody></table>' +
+        '<div class="pg-band">2. Official Platform Legacy Tools (Verified 2026-12-06)</div>' +
+        '<table class="resp-tbl"><thead><tr><th>Platform</th><th>Official Tool / Policy</th><th>Official Help URL</th></tr></thead><tbody>' +
+          LEGACY_TOOLS.map(function(t){
+            return '<tr><td data-lbl="Platform"><b>' + esc(t.platform) + '</b></td><td data-lbl="Tool">' + esc(t.toolName) + '</td><td data-lbl="URL">' + esc(t.links[0].url) + '</td></tr>';
+          }).join("") +
+        '</tbody></table>' +
+        '<div class="pg-band">3. Account-by-Account Closure Tracker</div>' +
+        '<table class="resp-tbl"><thead><tr><th style="width:6%">Done</th><th style="width:28%">Account &amp; Owner</th><th style="width:24%">After-Death Wish</th><th style="width:22%">Legacy Contact / Note</th><th style="width:20%">Date &amp; Ref #</th></tr></thead><tbody>' +
+          (acctsC.length
+            ? acctsC.map(function(a){
+                return '<tr>' +
+                  '<td data-lbl="Done">' + (a.status === "done" ? '&#9745;' : '&#9744;') + '</td>' +
+                  '<td data-lbl="Account"><b>' + esc(a.name) + '</b>' + (a.owner ? ' (' + esc(a.owner) + ')' : '') + '</td>' +
+                  '<td data-lbl="Wish">' + esc(a.wish || "Undecided") + '</td>' +
+                  '<td data-lbl="Legacy note">' + esc(a.legacyContact || a.notes || "—") + '</td>' +
+                  '<td data-lbl="Date &amp; Ref"><div class="wline"></div></td>' +
+                '</tr>';
+              }).join("")
+            : Array(8).fill('<tr><td>&#9744;</td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td></tr>').join("")
+          ) +
+        '</tbody></table>' +
+        '<div class="pg-foot"><span>Digital Life &amp; Account Inventory &middot; FiledAwayCo</span><span>General organisation checklist only &mdash; not legal advice.</span></div></div>';
+    }
+
+    if (printCfg.doc === "subs") {
+      var subs = (d.subscriptions || []).slice().sort(function(a, b){
+        var score = function(x){
+          if (x.action === "Cancel after death") return 1;
+          if (x.action === "Download files, then cancel") return 2;
+          if (x.action === "Review now (may cancel)") return 3;
+          if (x.action === "Transfer or remove line") return 4;
+          return 5;
+        };
+        return score(a) - score(b);
+      });
+      var T = calcSubTotals(subs);
+      return '<div class="' + pgCls + '">' +
+        '<div class="pg-hd">' +
+          '<div><p class="pk">Recurring Charges to Stop or Keep</p><h1>Subscriptions &amp; Auto-Pay Sheet</h1></div>' +
+          '<div class="pg-meta"><b>' + esc(sampleNote) + '</b><br>Printed: ' + esc(dateStr) + '</div>' +
+        '</div>' +
+        '<div class="pg-notice"><b>TOTALS:</b> ' + T.activeCount + ' active recurring charges &middot; <b>' + fmtCents(T.monthlyAvgCents) + '/mo average</b> &middot; <b>' + fmtCents(T.annualCents) + '/year</b>. Flagged to cancel/review: <b>' + T.cancelCount + ' items (' + fmtCents(T.cancelAnnualCents) + '/yr)</b>.' + (isSample() ? ' (Fictional sample figures.)' : '') + '</div>' +
+        '<table class="resp-tbl"><thead><tr><th style="width:6%">Done</th><th style="width:24%">Service</th><th style="width:16%">Cost</th><th style="width:18%">Paid By &amp; Renewal</th><th style="width:22%">Action &amp; How to Cancel</th><th style="width:14%">Ref #</th></tr></thead><tbody>' +
+          (subs.length
+            ? subs.map(function(s){
+                return '<tr>' +
+                  '<td data-lbl="Done">' + (s.status === "cancelled" ? '&#9745;' : '&#9744;') + '</td>' +
+                  '<td data-lbl="Service"><b>' + esc(s.name) + '</b></td>' +
+                  '<td data-lbl="Cost">' + fmtCents(s.amountCents) + ' / ' + esc(subCycleLabel(s.cycle).toLowerCase()) + '<br><span style="color:#555">' + fmtCents(subAnnualCents(s)) + '/yr</span></td>' +
+                  '<td data-lbl="Paid by">' + esc(s.payMethod || "—") + (s.renewal ? '<br>' + esc(s.renewal) : '') + '</td>' +
+                  '<td data-lbl="Action"><b>' + esc(s.action) + '</b>' + (s.howToCancel ? '<br>' + esc(s.howToCancel) : '') + '</td>' +
+                  '<td data-lbl="Ref #"><div class="wline"></div></td>' +
+                '</tr>';
+              }).join("")
+            : Array(8).fill('<tr><td>&#9744;</td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td><td><div class="wline"></div></td></tr>').join("")
+          ) +
+        '</tbody></table>' +
+        '<div class="pg-foot"><span>Digital Life &amp; Account Inventory &middot; FiledAwayCo</span><span>Buyer-entered figures; organisation sheet only.</span></div></div>';
+    }
+
+    /* Blank Large-Print Write-By-Hand Worksheets */
+    return '<div class="' + pgCls + '">' +
+      '<div class="pg-hd">' +
+        '<div><p class="pk">Large-Print Blank Worksheet &middot; Write in Pencil</p><h1>Online Accounts &mdash; Write-By-Hand Page</h1></div>' +
+        '<div class="pg-meta">Page _____ of _____<br>Updated: ____ / ____ / 20____</div>' +
+      '</div>' +
+      '<div class="pg-notice"><b>WRITE WHERE THE PASSWORD LIVES &mdash; NEVER THE PASSWORD ITSELF.</b> Keep this sheet inside your household binder, separate from your password book or password manager.</div>' +
+      '<table><thead><tr><th style="width:24%">Account &amp; Website</th><th style="width:22%">Username / Recovery Hint</th><th style="width:30%">Where Password Record Lives</th><th style="width:24%">Wish (Close / Keep / Memorialise)</th></tr></thead><tbody>' +
+        Array(12).fill('<tr><td><div class="wline"></div><div class="wline"></div></td><td><div class="wline"></div><div class="wline"></div></td><td><div class="wline"></div><div class="wline"></div></td><td><div class="wline"></div><div class="wline"></div></td></tr>').join("") +
+      '</tbody></table>' +
+      '<div class="pg-foot"><span>Digital Life &amp; Account Inventory &middot; FiledAwayCo</span><span>Tip: write in pencil so updates stay neat.</span></div></div>';
+  }
+
+  function renderPrint(){
+    var d = D();
+    syncPrintPageSize();
+    var h = "";
+
+    h += '<div class="ws-head noprint">' +
+      '<div>' +
+        '<p class="kick">Print-First Packets &amp; Device Backup</p>' +
+        '<h2>Print sheets &amp; save a backup</h2>' +
+        '<p class="small muted" style="margin:0">Paper copies work even if a phone is lost or locked. Everything formats cleanly for US Letter and A4.</p>' +
+      '</div>' +
+      '<button type="button" class="btn pri" id="dlPrintBtn" data-act="print-now">Print / Save as PDF</button>' +
+    '</div>';
+
+    /* Packet Picker */
+    h += '<div class="pick-grid noprint" role="group" aria-label="Choose printable packet">' +
+      '<button type="button" class="pick-btn" data-pdoc="inventory" aria-pressed="' + (printCfg.doc === "inventory") + '"><b>1. Account Inventory Map</b><span>Every account by category, where password records live, recovery hints &amp; wishes.</span></button>' +
+      '<button type="button" class="pick-btn" data-pdoc="closure" aria-pressed="' + (printCfg.doc === "closure") + '"><b>2. Family Closure Checklist</b><span>3-phase order, verified official legacy-tool URLs, and check-off table for family.</span></button>' +
+      '<button type="button" class="pick-btn" data-pdoc="subs" aria-pressed="' + (printCfg.doc === "subs") + '"><b>3. Subscriptions to Cancel</b><span>Recurring charges sorted Cancel-first with exact monthly &amp; annual totals.</span></button>' +
+      '<button type="button" class="pick-btn" data-pdoc="blank" aria-pressed="' + (printCfg.doc === "blank") + '"><b>4. Blank Large-Print Sheets</b><span>Spacious ruled pages to fill in by hand with a pencil for a physical binder.</span></button>' +
+    '</div>';
+
+    /* View & Paper Size Controls */
+    h += '<div class="pv-ctrl noprint">' +
+      '<div class="pv-seg" role="group" aria-label="Preview style">' +
+        '<button type="button" data-pview="read" aria-pressed="' + (printCfg.view === "read") + '">Readable view</button>' +
+        '<button type="button" data-pview="page" aria-pressed="' + (printCfg.view === "page") + '">Page layout</button>' +
+      '</div>' +
+      '<div class="pv-seg" role="group" aria-label="Paper size">' +
+        '<button type="button" data-ppaper="letter" aria-pressed="' + (printCfg.paper === "letter") + '">US Letter</button>' +
+        '<button type="button" data-ppaper="a4" aria-pressed="' + (printCfg.paper === "a4") + '">A4 paper</button>' +
+      '</div>' +
+    '</div>';
+
+    /* Live Preview Container (this is the ONLY block shown during @media print!) */
+    h += '<div class="pv' + (printCfg.view === "read" ? ' read' : '') + '" id="dlPrintPreview">' +
+      buildPrintableHTML(d) +
+    '</div>';
+
+    /* Backup & Restore Panel (stays 100% on-device) */
+    var uCount = (st.user.accounts || []).length;
+    var uSubs = (st.user.subscriptions || []).length;
+    h += '<div class="panel noprint" style="border-top:4px solid var(--navy)">' +
+      '<p class="kick">Private On-Device Backup &amp; Export</p>' +
+      '<h3>Save or restore your backup file</h3>' +
+      '<p class="small">Because this app uses no cloud server, saving a backup file to a USB drive or folder lets you move to a new computer or restore your list if browser history is ever cleared.</p>' +
+      '<p class="small muted">Currently saved in <b>My data</b> on this device: <b>' + uCount + ' account' + (uCount === 1 ? '' : 's') + '</b> and <b>' + uSubs + ' subscription' + (uSubs === 1 ? '' : 's') + '</b>.' + (isSample() ? ' (Backups always save your own entries, separate from the sample.)' : '') + '</p>' +
+      '<div class="row" style="margin-top:10px">' +
+        '<button type="button" class="btn pri" id="dlExportBackupBtn" data-act="export-backup">Download backup (.json)</button>' +
+        '<button type="button" class="btn" id="dlRestoreBackupBtn" data-act="open-restore">Restore from backup (.json)</button>' +
+        '<button type="button" class="btn" id="dlExportCsvBtn" data-act="export-csv">Export account list (.csv)</button>' +
+        (lastRestoreUndo ? '<button type="button" class="btn warm" data-act="undo-restore">Undo last restore</button>' : '') +
+      '</div>' +
+      '<input type="file" id="dlRestoreFile" accept=".json,application/json" hidden>' +
+    '</div>';
+
+    /* Bonus Printables Downloads */
+    h += '<div class="panel noprint">' +
+      '<p class="kick">Ready-To-Print PDF Bonus Sheets</p>' +
+      '<h3>Included PDFs &amp; blank CSV template</h3>' +
+      '<p class="small muted">Keep these files in your binder folder or print them anytime.</p>' +
+      '<div class="row">' +
+        '<a class="btn sm" href="bonus/Digital-Life-Account-Inventory-Start-Here.pdf" download>Start Here Guide (PDF)</a>' +
+        '<a class="btn sm" href="bonus/Digital-Life-Account-Inventory-Blank-Worksheets.pdf" download>Blank Large-Print Worksheets (PDF)</a>' +
+        '<a class="btn sm" href="bonus/Digital-Life-Account-Inventory-Import-Template.csv" download>Blank Accounts CSV Template (.csv)</a>' +
+      '</div>' +
+    '</div>';
+
+    $("#v-print").innerHTML = h;
+  }
+
+  /* ========================================================================
+     6. HELP & VERIFIED SOURCES TAB
+     ======================================================================== */
+  function renderHelp(){
+    var h = "";
+    h += '<div class="ws-head">' +
+      '<div>' +
+        '<p class="kick">Help, Safety Pledge &amp; Official Sources</p>' +
+        '<h2>How this inventory works</h2>' +
+        '<p class="small muted" style="margin:0">Plain answers, why print-first &amp; no-passwords is safer, and every official source checked on 2026-12-06.</p>' +
+      '</div>' +
+    '</div>';
+
+    /* Comfort reading size */
+    h += '<div class="panel">' +
+      '<h3>Reading comfort</h3>' +
+      '<p class="small">Choose the screen text size that feels easiest on your eyes. This setting stays on your device.</p>' +
+      '<div class="sz-group" role="group" aria-label="Text size">' +
+        '<button type="button" data-act="set-size" data-large="0" aria-pressed="' + (!st.largeText) + '">Standard text (17px)</button>' +
+        '<button type="button" data-act="set-size" data-large="1" aria-pressed="' + (!!st.largeText) + '">Larger text (20px)</button>' +
+      '</div>' +
+    '</div>';
+
+    /* Why print-first & no passwords is safer */
+    h += '<div class="panel" style="border-left:5px solid var(--ac)">' +
+      '<h3>Why this is NOT a password vault (and why that keeps you safer)</h3>' +
+      '<p>Many people write passwords in a notebook or store them in a password manager, yet families still get stuck after an illness or death because <b>they do not even know which accounts exist</b>.</p>' +
+      '<p>Keeping the <b>map</b> (this inventory) separate from the <b>keys</b> (your password book or password manager) gives you two layers of safety:</p>' +
+      '<ul style="margin:0 0 12px 20px;padding:0">' +
+        '<li style="margin-bottom:6px"><b>If someone sees the printed map,</b> they still cannot log in to your bank or email because no passwords, PINs, or full card numbers are written on it.</li>' +
+        '<li style="margin-bottom:6px"><b>If a phone breaks, a browser clears, or an online vault shuts down,</b> your printed account map and local backup file remain in your own hands &mdash; with zero monthly fees.</li>' +
+        '<li><b>When you import a password-manager CSV export</b> (from Chrome, Safari, 1Password, Bitwarden, or LastPass), this app detects and discards every password, PIN, OTP, and secret column <em>before</em> anything is previewed or stored.</li>' +
+      '</ul>' +
+    '</div>';
+
+    /* Plain-language glossary + FAQ */
+    h += '<div class="panel">' +
+      '<h3>Common questions &amp; plain-English terms</h3>' +
+      '<details class="faq" open><summary>What happens if I import a CSV exported from Chrome, 1Password, Bitwarden, or LastPass?</summary>' +
+        '<div>Before any row is shown or stored, the importer scans the column headings and <b>immediately removes and discards</b> any column named password, passcode, PIN, OTP, TOTP, secret, recovery key, CVV, or SSN. It tells you exactly which columns it dropped, keeps only the safe map fields (site name, web address, username hint, notes), and never saves the raw file.</div>' +
+      '</details>' +
+      '<details class="faq"><summary>What is &ldquo;Two-step sign-in (2FA)&rdquo;?</summary>' +
+        '<div>Two-step sign-in means an account asks for both your password and a second code &mdash; usually texted to your cell phone or shown in an app on your phone or tablet. That is why your family should keep your main cell phone line active while closing bank and email accounts.</div>' +
+      '</details>' +
+      '<details class="faq"><summary>What is a &ldquo;Legacy Contact&rdquo; vs. &ldquo;Memorialise&rdquo;?</summary>' +
+        '<div>A <b>Legacy Contact</b> is a trusted person you name in advance (through Apple, Google, or Facebook) who is allowed to handle selected data or your profile after you pass away. To <b>Memorialise</b> a social media profile means locking sign-ins so nobody can log in while leaving the page up as a place for family and friends to remember you.</div>' +
+      '</details>' +
+      '<details class="faq"><summary>Where is my data stored, and can FiledAwayCo see it?</summary>' +
+        '<div>Your entries are stored only inside this browser on your own device (using browser localStorage). Nothing is uploaded to FiledAwayCo or any cloud server. Save a backup JSON file in <b>Print &amp; Backup</b> whenever you make major updates.</div>' +
+      '</details>' +
+      '<details class="faq"><summary>How is this different from the &ldquo;If Something Happens&rdquo; Binder?</summary>' +
+        '<div>The Binder covers your whole household (emergency contacts, medical notes, legal document locations, home info, and a brief accounts section). This Digital Life &amp; Account Inventory goes deep on every online login, recurring subscription, CSV import from password managers, and platform-by-platform after-death closure steps. The two printouts sit naturally side by side in the same folder.</div>' +
+      '</details>' +
+    '</div>';
+
+    /* Verified Official Sources (checked 2026-12-06) */
+    h += '<div class="panel" id="dlSourcesPanel">' +
+      '<p class="kick">Verified Official Sources &middot; Checked 2026-12-06</p>' +
+      '<h3>Official platform &amp; government help pages</h3>' +
+      '<p class="small muted">Every link below was opened and verified on <b>2026-12-06</b>. Platform policies can change; check the official page directly before submitting documents.</p>' +
+      '<ul class="src-list">';
+    LEGACY_TOOLS.forEach(function(t){
+      t.links.forEach(function(lk){
+        h += '<li><b>' + esc(t.platform) + ':</b> <a href="' + esc(lk.url) + '" target="_blank" rel="noopener noreferrer">' + esc(lk.label) + ' &nearr;</a> <span class="muted">(checked ' + esc(lk.checked) + ')</span></li>';
+      });
+    });
+    h += '<li><b>Credit Reports &amp; Identity Protection:</b> <a href="https://www.usa.gov/credit-freeze" target="_blank" rel="noopener noreferrer">USA.gov: How to place or lift a security freeze on your credit report &nearr;</a> <span class="muted">(checked 2026-12-06)</span></li>' +
+      '<li><b>Individual Banks, Brokerages, PayPal &amp; Amazon Estate Portals:</b> <span class="muted">Not verified as single universal URLs on 2026-12-06; contact the institution&rsquo;s Estate Services or Bereavement desk directly using the phone number on your statement or card.</span></li>' +
+    '</ul></div>';
+
+    /* Advice Disclaimer + Plain AI Disclosure Line (BINDING) */
+    h += '<div class="panel" style="border-left:5px solid var(--brass)">' +
+      '<h3>Important limits &amp; about this app</h3>' +
+      '<p class="small"><b>Organisation tool, not advice:</b> This app is a personal organisation tool only &mdash; it is <b>not legal, estate-planning, financial, or tax advice</b>, and it is not a will, power of attorney, or password manager. Digital-asset laws and institution rules vary; consult an estate attorney or each institution directly for legal requirements.</p>' +
+      '<p class="small" id="dlAiDisclosure"><b>AI disclosure:</b> This app was designed and built with help from AI tools and checked by a person.</p>' +
+      '<p class="small muted" style="margin-bottom:0">Questions or help? Support email: <a href="mailto:filedawayco@gmail.com">filedawayco@gmail.com</a> &middot; FiledAwayCo</p>' +
+    '</div>';
+
+    $("#v-help").innerHTML = h;
+  }
+
+  /* ========================================================================
+     MODALS (Mounted strictly inside #dlLayer inside #faa)
+     ======================================================================== */
+  function closeModal(){
+    $("#dlLayer").innerHTML = "";
+  }
+
+  function openModalHTML(title, bodyHTML, footHTML){
+    var tEl = $("#dlToast");
+    if (tEl) tEl.hidden = true;
+    $("#dlLayer").innerHTML =
+      '<div class="ov" id="dlOv" role="dialog" aria-modal="true" aria-labelledby="dlModalTitle">' +
+        '<div class="modal-sheet">' +
+          '<div class="modal-hd">' +
+            '<h2 id="dlModalTitle">' + esc(title) + '</h2>' +
+            '<button type="button" class="modal-x" data-act="close-modal" aria-label="Close">&times;</button>' +
+          '</div>' +
+          '<div id="dlModalBody">' + bodyHTML + '</div>' +
+          (footHTML ? '<div class="modal-foot">' + footHTML + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    var closeBtn = $("#dlLayer .modal-x");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  /* Cover Note Modal */
+  function openCoverModal(){
+    var cov = D().cover || {};
+    var ro = isSample();
+    var body = (ro ? '<div class="banner-warn">Viewing sample household cover note (read-only). Tap <b>' + esc(sampleButtonLabel()) + '</b> on Home to enter your own cover note.</div>' : '') +
+      '<label class="fld"><span>Household or owner name(s)</span><input type="text" id="mCovHouse" value="' + esc(cov.household || "") + '" placeholder="e.g., Robert &amp; Elena Morales"' + (ro ? ' readonly' : '') + '></label>' +
+      '<label class="fld"><span>Where your master password book or password-manager kit lives (never the password itself)</span><textarea id="mCovPass" placeholder="e.g., Blue A\u2013Z notebook in locked desk drawer; 1Password kit in fireproof safe"' + (ro ? ' readonly' : '') + '>' + esc(cov.passwordHome || "") + '</textarea><em class="secret-warn" id="mCovWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em></label>' +
+      '<label class="fld"><span>Trusted family helper or executor</span><input type="text" id="mCovHelper" value="' + esc(cov.helper || "") + '" placeholder="e.g., David (son) \u2014 knows safe location"' + (ro ? ' readonly' : '') + '></label>' +
+      '<label class="fld"><span>Last reviewed date</span><input type="date" id="mCovDate" value="' + esc(cov.lastReviewed || "") + '"' + (ro ? ' readonly' : '') + '></label>';
+    var foot = ro
+      ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
+      : '<button type="button" class="btn" data-act="close-modal">Cancel</button><button type="button" class="btn pri" id="mSaveCover">Save cover note</button>';
+    openModalHTML(ro ? "Sample cover note" : "Edit household cover note", body, foot);
+
+    var passIn = $("#mCovPass"), warnEl = $("#mCovWarn");
+    if (passIn && warnEl) {
+      passIn.addEventListener("input", function(){ warnEl.hidden = !looksLikeSecretText(passIn.value); });
+      warnEl.hidden = !looksLikeSecretText(passIn.value);
+    }
+    var saveBtn = $("#mSaveCover");
+    if (saveBtn) saveBtn.addEventListener("click", function(){
+      st.user.cover = {
+        household: ($("#mCovHouse").value || "").trim(),
+        passwordHome: ($("#mCovPass").value || "").trim(),
+        helper: ($("#mCovHelper").value || "").trim(),
+        lastReviewed: ($("#mCovDate").value || "").trim()
+      };
+      st.visitedUser = true;
+      saveState();
+      closeModal();
+      renderCurrent();
+      showToast("Cover note saved on this device.");
+    });
+  }
+
+  /* Account Add / Edit / Detail Modal */
+  function openAccountModal(acctId){
+    var ro = isSample();
+    var list = D().accounts || [];
+    var existing = acctId ? list.find(function(x){ return x.id === acctId; }) : null;
+    var a = existing ? Object.assign({}, existing) : {
+      id:"", name:"", site:"", cat:(filtAcct.cat !== "all" ? filtAcct.cat : "email"),
+      owner:"", userHint:"", passWhere:"", recovery:"", twofa:"",
+      wish:"Close account", legacyTool:"Not yet set up", legacyContact:"", status:"open", notes:""
+    };
+
+    var body = (ro ? '<div class="banner-warn">Viewing a sample account (read-only). Your own entries stay separate from the sample.</div>' : '') +
+      '<div class="two">' +
+        '<label class="fld"><span>Account or service name *</span><input type="text" id="mAcName" value="' + esc(a.name) + '" placeholder="e.g., Gmail \u2014 Primary Email"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Category</span><select id="mAcCat"' + (ro ? ' disabled' : '') + '>' +
+          CATEGORIES.map(function(c){ return '<option value="' + c.key + '"' + (a.cat === c.key ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join("") +
+        '</select></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Website or app</span><input type="text" id="mAcSite" value="' + esc(a.site) + '" placeholder="e.g., mail.google.com"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Account owner</span><input type="text" id="mAcOwner" value="' + esc(a.owner) + '" placeholder="e.g., Arthur, Margaret, or Joint"' + (ro ? ' readonly' : '') + '></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Username or email hint</span><input type="text" id="mAcUser" value="' + esc(a.userHint) + '" placeholder="e.g., name***@gmail.com"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Recovery email or phone (last 4 only)</span><input type="text" id="mAcRec" value="' + esc(a.recovery) + '" placeholder="e.g., Phone ending 4821"' + (ro ? ' readonly' : '') + '></label>' +
+      '</div>' +
+      '<label class="fld"><span>Where the password record lives (write the PLACE, never the password)</span>' +
+        '<input type="text" id="mAcPassWhere" value="' + esc(a.passWhere) + '" placeholder="e.g., Blue A\u2013Z password book (letter G) or 1Password safe kit"' + (ro ? ' readonly' : '') + '>' +
+        '<em class="secret-warn" id="mAcPassWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em>' +
+      '</label>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Two-step sign-in (2FA) device</span><input type="text" id="mAc2fa" value="' + esc(a.twofa) + '" placeholder="e.g., Text to iPhone ending 4821"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>What should happen after death</span><select id="mAcWish"' + (ro ? ' disabled' : '') + '>' +
+          WISHES.map(function(w){ return '<option value="' + esc(w) + '"' + ((a.wish || "Undecided") === w ? ' selected' : '') + '>' + esc(w) + '</option>'; }).join("") +
+        '</select></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Official legacy tool status</span><select id="mAcLegTool"' + (ro ? ' disabled' : '') + '>' +
+          ["Set up","Not yet set up","Not offered / contact estate desk"].map(function(x){
+            return '<option value="' + esc(x) + '"' + ((a.legacyTool || "Not yet set up") === x ? ' selected' : '') + '>' + esc(x) + '</option>';
+          }).join("") +
+        '</select></label>' +
+        '<label class="fld"><span>Family closure status</span><select id="mAcStatus"' + (ro ? ' disabled' : '') + '>' +
+          CLOSURE_STATUS.map(function(s){ return '<option value="' + s.key + '"' + ((a.status || "open") === s.key ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join("") +
+        '</select></label>' +
+      '</div>' +
+      '<label class="fld"><span>Named legacy contact or hand-off note</span><input type="text" id="mAcLegContact" value="' + esc(a.legacyContact) + '" placeholder="e.g., Clara Hollis (Google Inactive Account Manager)"' + (ro ? ' readonly' : '') + '></label>' +
+      '<label class="fld"><span>Extra notes for family (never passwords or full account numbers)</span>' +
+        '<textarea id="mAcNotes" placeholder="e.g., Keep open 60 days for bank alerts; paper statements in filing cabinet"' + (ro ? ' readonly' : '') + '>' + esc(a.notes) + '</textarea>' +
+        '<em class="secret-warn" id="mAcNotesWarn" hidden>' + esc(SECRET_WARN_MSG) + '</em>' +
+      '</label>';
+
+    var foot = ro
+      ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
+      : (existing ? '<button type="button" class="btn danger" id="mDelAcct" style="margin-right:auto">Delete</button>' : '') +
+        '<button type="button" class="btn" data-act="close-modal">Cancel</button>' +
+        '<button type="button" class="btn pri" id="mSaveAcct">Save account</button>';
+
+    openModalHTML(ro ? (a.name || "Account details") : (existing ? "Edit account details" : "Add an online account"), body, foot);
+
+    /* Real-time password-typing guard */
+    [["#mAcPassWhere","#mAcPassWarn"],["#mAcNotes","#mAcNotesWarn"]].forEach(function(pair){
+      var inp = $(pair[0]), wrn = $(pair[1]);
+      if (inp && wrn) {
+        var chk = function(){ wrn.hidden = !looksLikeSecretText(inp.value); };
+        inp.addEventListener("input", chk);
+        chk();
+      }
+    });
+
+    var saveBtn = $("#mSaveAcct");
+    if (saveBtn) saveBtn.addEventListener("click", function(){
+      var nm = ($("#mAcName").value || "").trim();
+      if (!nm) { $("#mAcName").focus(); showToast("Please enter an account or service name."); return; }
+      var rec = {
+        id: existing ? existing.id : uid("ac"),
+        name: nm,
+        site: ($("#mAcSite").value || "").trim(),
+        cat: $("#mAcCat").value || "email",
+        owner: ($("#mAcOwner").value || "").trim(),
+        userHint: ($("#mAcUser").value || "").trim(),
+        passWhere: ($("#mAcPassWhere").value || "").trim(),
+        recovery: ($("#mAcRec").value || "").trim(),
+        twofa: ($("#mAc2fa").value || "").trim(),
+        wish: $("#mAcWish").value || "Undecided",
+        legacyTool: $("#mAcLegTool").value || "Not yet set up",
+        legacyContact: ($("#mAcLegContact").value || "").trim(),
+        status: $("#mAcStatus").value || "open",
+        notes: ($("#mAcNotes").value || "").trim()
+      };
+      if (existing) {
+        var idx = st.user.accounts.findIndex(function(x){ return x.id === existing.id; });
+        if (idx >= 0) st.user.accounts[idx] = rec;
+      } else {
+        st.user.accounts.unshift(rec);
+      }
+      st.visitedUser = true;
+      saveState();
+      closeModal();
+      renderCurrent();
+      showToast(existing ? "Account updated." : "Account added to your inventory.");
+    });
+
+    var delBtn = $("#mDelAcct");
+    if (delBtn && existing) delBtn.addEventListener("click", function(){
+      var removed = Object.assign({}, existing);
+      var idx = st.user.accounts.findIndex(function(x){ return x.id === existing.id; });
+      if (idx >= 0) st.user.accounts.splice(idx, 1);
+      saveState();
+      closeModal();
+      renderCurrent();
+      showToast('Removed "' + removed.name + '".', "Undo", function(){
+        st.user.accounts.splice(Math.min(idx, st.user.accounts.length), 0, removed);
+        saveState();
+        renderCurrent();
+      });
+    });
+  }
+
+  /* Subscription Add / Edit Modal */
+  function openSubModal(subId){
+    var ro = isSample();
+    var list = D().subscriptions || [];
+    var existing = subId ? list.find(function(x){ return x.id === subId; }) : null;
+    var s = existing ? Object.assign({}, existing) : {
+      id:"", name:"", amountCents:0, cycle:"monthly", payMethod:"", renewal:"",
+      action:"Cancel after death", status:"active", howToCancel:""
+    };
+    var amtDisplay = s.amountCents ? (s.amountCents / 100).toFixed(2) : "";
+
+    var body = (ro ? '<div class="banner-warn">Viewing a sample recurring charge (read-only). Figures are fictional sample examples.</div>' : '') +
+      '<div class="two">' +
+        '<label class="fld"><span>Subscription or service name *</span><input type="text" id="mSubName" value="' + esc(s.name) + '" placeholder="e.g., Streaming TV or Auto Club"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Billing cycle</span><select id="mSubCycle"' + (ro ? ' disabled' : '') + '>' +
+          SUB_CYCLES.map(function(c){ return '<option value="' + c.key + '"' + (s.cycle === c.key ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join("") +
+        '</select></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Amount ($)</span><input type="text" inputmode="decimal" id="mSubAmt" value="' + esc(amtDisplay) + '" placeholder="e.g., 14.99"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>Paid by (card or bank, last 4 only)</span><input type="text" id="mSubPay" value="' + esc(s.payMethod) + '" placeholder="e.g., Visa ending 3042"' + (ro ? ' readonly' : '') + '></label>' +
+      '</div>' +
+      '<div class="two">' +
+        '<label class="fld"><span>Renewal date or timing</span><input type="text" id="mSubRen" value="' + esc(s.renewal) + '" placeholder="e.g., 15th of month or Every October"' + (ro ? ' readonly' : '') + '></label>' +
+        '<label class="fld"><span>What should happen</span><select id="mSubAct"' + (ro ? ' disabled' : '') + '>' +
+          SUB_ACTIONS.map(function(a){ return '<option value="' + esc(a) + '"' + (s.action === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join("") +
+        '</select></label>' +
+      '</div>' +
+      '<label class="fld"><span>Status</span><select id="mSubStat"' + (ro ? ' disabled' : '') + '>' +
+        '<option value="active"' + (s.status === "active" ? ' selected' : '') + '>Active</option>' +
+        '<option value="review"' + (s.status === "review" ? ' selected' : '') + '>Review now (check if still used)</option>' +
+        '<option value="cancelled"' + (s.status === "cancelled" ? ' selected' : '') + '>Cancelled \u2713</option>' +
+      '</select></label>' +
+      '<label class="fld"><span>How to cancel or update</span><textarea id="mSubHow" placeholder="e.g., Account settings > Membership, or call subscriber phone number"' + (ro ? ' readonly' : '') + '>' + esc(s.howToCancel) + '</textarea></label>';
+
+    var foot = ro
+      ? '<button type="button" class="btn pri" data-act="close-modal">Close</button>'
+      : (existing ? '<button type="button" class="btn danger" id="mDelSub" style="margin-right:auto">Delete</button>' : '') +
+        '<button type="button" class="btn" data-act="close-modal">Cancel</button>' +
+        '<button type="button" class="btn pri" id="mSaveSub">Save recurring charge</button>';
+
+    openModalHTML(ro ? (s.name || "Subscription details") : (existing ? "Edit recurring charge" : "Add a recurring charge"), body, foot);
+
+    var saveBtn = $("#mSaveSub");
+    if (saveBtn) saveBtn.addEventListener("click", function(){
+      var nm = ($("#mSubName").value || "").trim();
+      if (!nm) { $("#mSubName").focus(); showToast("Please enter a service name."); return; }
+      var rec = {
+        id: existing ? existing.id : uid("sb"),
+        name: nm,
+        amountCents: parseDollarsToCents($("#mSubAmt").value),
+        cycle: $("#mSubCycle").value || "monthly",
+        payMethod: ($("#mSubPay").value || "").trim(),
+        renewal: ($("#mSubRen").value || "").trim(),
+        action: $("#mSubAct").value || "Cancel after death",
+        status: $("#mSubStat").value || "active",
+        howToCancel: ($("#mSubHow").value || "").trim()
+      };
+      if (existing) {
+        var idx = st.user.subscriptions.findIndex(function(x){ return x.id === existing.id; });
+        if (idx >= 0) st.user.subscriptions[idx] = rec;
+      } else {
+        st.user.subscriptions.unshift(rec);
+      }
+      st.visitedUser = true;
+      saveState();
+      closeModal();
+      renderCurrent();
+      showToast(existing ? "Recurring charge updated." : "Recurring charge added.");
+    });
+
+    var delBtn = $("#mDelSub");
+    if (delBtn && existing) delBtn.addEventListener("click", function(){
+      var removed = Object.assign({}, existing);
+      var idx = st.user.subscriptions.findIndex(function(x){ return x.id === existing.id; });
+      if (idx >= 0) st.user.subscriptions.splice(idx, 1);
+      saveState();
+      closeModal();
+      renderCurrent();
+      showToast('Removed "' + removed.name + '".', "Undo", function(){
+        st.user.subscriptions.splice(Math.min(idx, st.user.subscriptions.length), 0, removed);
+        saveState();
+        renderCurrent();
+      });
+    });
+  }
+
+  /* ========================================================================
+     CSV IMPORTER WITH MANDATORY PASSWORD/SECRET COLUMN STRIPPING + MAPPER
+     ======================================================================== */
+  function parseCSV(text){
+    var rows = [], row = [], field = "", inQ = false;
+    var s = String(text || "").replace(/^\uFEFF/, "");
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (inQ) {
+        if (ch === '"' && s[i+1] === '"') { field += '"'; i++; }
+        else if (ch === '"') { inQ = false; }
+        else { field += ch; }
+      } else {
+        if (ch === '"') { inQ = true; }
+        else if (ch === ",") { row.push(field); field = ""; }
+        else if (ch === "\r" || ch === "\n") {
+          if (ch === "\r" && s[i+1] === "\n") i++;
+          row.push(field);
+          if (row.some(function(c){ return String(c).trim() !== ""; })) rows.push(row);
+          row = []; field = "";
+        } else { field += ch; }
+      }
+    }
+    row.push(field);
+    if (row.some(function(c){ return String(c).trim() !== ""; })) rows.push(row);
+    return rows;
+  }
+
+  function guessCategoryFromText(text){
+    var s = String(text || "").toLowerCase();
+    if (/gmail|outlook|hotmail|icloud|yahoo|proton|mail|dropbox|drive|onedrive/.test(s)) return "email";
+    if (/bank|chase|wells|bofa|citi|fidelity|vanguard|schwab|credit|visa|amex|paypal|venmo|ira|401k|retirement|mortgage/.test(s)) return "banking";
+    if (/ssa\.gov|medicare|medicaid|irs|gov|mychart|health|clinic|hospital|pharmacy|cvs|walgreens|doctor|dental|insurance/.test(s)) return "gov";
+    if (/amazon|walmart|target|costco|electric|power|gas|water|utility|verizon|att|t-mobile|xfinity|comcast|spectrum|internet/.test(s)) return "home";
+    if (/facebook|instagram|linkedin|twitter|x\.com|youtube|flickr|pinterest|nextdoor|photo/.test(s)) return "social";
+    if (/wi-fi|wifi|router|eero|iphone|ipad|mac|windows|laptop|apple\s*tv|device/.test(s)) return "devices";
+    if (/netflix|hulu|disney|spotify|prime|herald|times|journal|news|aaa|aarp|club|magazine|audible|kindle/.test(s)) return "media";
+    return "home";
+  }
+
+  function mapCategoryValue(raw, fallbackText){
+    var s = String(raw || "").trim().toLowerCase();
+    if (!s) return guessCategoryFromText(fallbackText);
+    if (/email|cloud|mail/.test(s)) return "email";
+    if (/bank|money|financ|credit|invest|retire/.test(s)) return "banking";
+    if (/gov|health|medic|pharm/.test(s)) return "gov";
+    if (/shop|util|home|bill|phone|internet/.test(s)) return "home";
+    if (/social|photo/.test(s)) return "social";
+    if (/device|wi-?fi|router|phone/.test(s)) return "devices";
+    if (/media|sub|member|news|club/.test(s)) return "media";
+    return guessCategoryFromText(s + " " + fallbackText);
+  }
+
+  function detectSourcePreset(allHeaders){
+    var lower = allHeaders.map(function(h){ return String(h || "").trim().toLowerCase(); });
+    if (lower.indexOf("login_uri") >= 0 && lower.indexOf("login_username") >= 0) return "Bitwarden CSV";
+    if (lower.indexOf("extra") >= 0 && lower.indexOf("grouping") >= 0) return "LastPass CSV";
+    if (lower.indexOf("title") >= 0 && lower.indexOf("website") >= 0 && lower.indexOf("otpauth") >= 0) return "Apple Passwords / 1Password CSV";
+    if (lower.indexOf("name") >= 0 && lower.indexOf("url") >= 0 && lower.indexOf("username") >= 0) return "Chrome / Edge / Browser Passwords CSV";
+    return "Generic Accounts CSV";
+  }
+
+  function guessColumnMapping(safeHeaders){
+    var map = { name:-1, site:-1, userHint:-1, cat:-1, owner:-1, passWhere:-1, recovery:-1, wish:-1, notes:-1 };
+    safeHeaders.forEach(function(h, idx){
+      var l = String(h || "").trim().toLowerCase();
+      if (map.name < 0 && /^(name|title|account|account[\s_-]*name|service|site[\s_-]*name|company|institution)$/.test(l)) map.name = idx;
+      else if (map.site < 0 && /^(url|website|site|login_uri|domain|web[\s_-]*address|link|app)$/.test(l)) map.site = idx;
+      else if (map.userHint < 0 && /^(username|user|login_username|email|login|account[\s_-]*email|user[\s_-]*hint|username[\s_-]*hint)$/.test(l)) map.userHint = idx;
+      else if (map.cat < 0 && /^(category|cat|folder|grouping|group|type|drawer)$/.test(l)) map.cat = idx;
+      else if (map.owner < 0 && /^(owner|person|member|whose)$/.test(l)) map.owner = idx;
+      else if (map.passWhere < 0 && /(where|password.*loc|password.*where|password.*kept|password.*book|password.*record|vault)/.test(l)) map.passWhere = idx;
+      else if (map.recovery < 0 && /(recovery|backup[\s_-]*email|backup[\s_-]*phone|2fa|two[\s_-]*step|phone)/.test(l)) map.recovery = idx;
+      else if (map.wish < 0 && /(wish|action|after[\s_-]*death|closure|instruction|disposition)/.test(l)) map.wish = idx;
+      else if (map.notes < 0 && /^(notes?|extra|comment|comments|details|memo)$/.test(l)) map.notes = idx;
+    });
+    if (map.name < 0 && safeHeaders.length > 0) map.name = 0;
+    return map;
+  }
+
+  function maskUsernameHint(u){
+    var s = String(u || "").trim();
+    if (!s) return "";
+    var at = s.indexOf("@");
+    if (at > 2) return s.slice(0, Math.min(4, at - 1)) + "***" + s.slice(at);
+    if (s.length > 4) return s.slice(0, 3) + "***";
+    return s;
+  }
+
+  function openImportModal(){
+    var impState = null; /* { preset, safeHeaders, safeRows, droppedCols, map, defaultWhere, maskUser, selected:[] } */
+
+    function renderStep1(){
+      var body =
+        '<div class="drop-strip">' +
+          '<b>Automatic password protection:</b> Many people export a CSV from Chrome, Safari, 1Password, Bitwarden, LastPass, or a spreadsheet. This importer <b>detects and immediately discards every password, passcode, PIN, OTP, TOTP, recovery-key, and secret column</b> before anything is previewed or saved. The raw file is never kept.' +
+        '</div>' +
+        '<p class="small">Choose a CSV file from your computer or phone. Your imported rows land in <b>My data</b> (separate from the sample), with a full preview and one-tap Undo.</p>' +
+        '<div class="row" style="margin:14px 0">' +
+          '<button type="button" class="btn pri" id="dlPickCsvBtn">Choose CSV file&hellip;</button>' +
+          '<a class="btn sm" href="bonus/Digital-Life-Account-Inventory-Import-Template.csv" download>Download blank CSV template</a>' +
+        '</div>' +
+        '<input type="file" id="dlCsvInput" accept=".csv,text/csv,text/plain" hidden>' +
+        '<p class="small muted">Supported one-tap formats: Chrome/Edge/Safari password exports, 1Password, Bitwarden, LastPass, Apple Passwords, or any spreadsheet CSV via the column mapper.</p>';
+      var foot = '<button type="button" class="btn" data-act="close-modal">Cancel</button>';
+      openModalHTML("Import accounts CSV", body, foot);
+
+      var inp = $("#dlCsvInput");
+      $("#dlPickCsvBtn").addEventListener("click", function(){ inp.click(); });
+      inp.addEventListener("change", function(){
+        var file = inp.files && inp.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          /* Immediately parse, strip secret columns, and drop raw text from memory */
+          var rawText = String(reader.result || "");
+          reader.onload = null;
+          inp.value = ""; /* Clear file input immediately so raw file handle is not retained */
+          var parsed = parseCSV(rawText);
+          rawText = ""; /* Drop raw CSV string immediately */
+          if (!parsed || parsed.length < 2) {
+            showToast("That file has no data rows. Make sure row 1 has column headings.");
+            return;
+          }
+          var origHeaders = parsed[0];
+          var preset = detectSourcePreset(origHeaders);
+          var safeIndices = [];
+          var safeHeaders = [];
+          var droppedCols = [];
+          origHeaders.forEach(function(h, idx){
+            if (isSecretHeader(h)) {
+              droppedCols.push(String(h || "").trim() || ("Column " + (idx + 1)));
+            } else {
+              safeIndices.push(idx);
+              safeHeaders.push(String(h || "").trim() || ("Column " + (idx + 1)));
+            }
+          });
+          /* Rebuild rows using ONLY safe column indices — secret values are never stored even in impState! */
+          var safeRows = [];
+          for (var r = 1; r < parsed.length; r++) {
+            var srcRow = parsed[r];
+            var cleanRow = safeIndices.map(function(ci){ return String(srcRow[ci] || "").trim(); });
+            if (cleanRow.some(function(v){ return v !== ""; })) safeRows.push(cleanRow);
+          }
+          parsed = null; /* Release original parsed array */
+
+          if (!safeHeaders.length || !safeRows.length) {
+            showToast("No safe account columns were left after dropping sensitive columns.");
+            return;
+          }
+
+          var defaultWhere = droppedCols.length
+            ? ("Stored in " + preset.replace(" CSV", "") + " (see master password record)")
+            : "";
+
+          impState = {
+            preset: preset,
+            safeHeaders: safeHeaders,
+            safeRows: safeRows,
+            droppedCols: droppedCols,
+            map: guessColumnMapping(safeHeaders),
+            defaultWhere: defaultWhere,
+            maskUser: false,
+            selected: safeRows.map(function(){ return true; })
+          };
+          renderStep2();
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function buildMappedAccount(row){
+      var g = function(k){
+        var idx = impState.map[k];
+        return (idx >= 0 && idx < row.length) ? String(row[idx] || "").trim() : "";
+      };
+      var site = g("site");
+      var name = g("name") || site.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0] || "Unnamed account";
+      var userRaw = g("userHint");
+      var userHint = impState.maskUser ? maskUsernameHint(userRaw) : userRaw;
+      var passWhere = g("passWhere") || impState.defaultWhere;
+      var cat = mapCategoryValue(g("cat"), name + " " + site);
+      var wishRaw = g("wish");
+      var wish = WISHES.indexOf(wishRaw) >= 0 ? wishRaw : (wishRaw ? wishRaw : "Close account");
+      var notes = g("notes");
+      /* Extra defense-in-depth: scrub accidental inline secrets in notes */
+      if (looksLikeSecretText(notes)) notes = "[Note omitted: looked like a password or full number]";
+      return {
+        id: uid("imp"),
+        name: name,
+        site: site,
+        cat: cat,
+        owner: g("owner"),
+        userHint: userHint,
+        passWhere: passWhere,
+        recovery: g("recovery"),
+        twofa: "",
+        wish: wish,
+        legacyTool: "Not yet set up",
+        legacyContact: "",
+        status: "open",
+        notes: notes
+      };
+    }
+
+    function renderStep2(){
+      var FIELDS = [
+        { k:"name",      l:"Account / Service Name *" },
+        { k:"site",      l:"Website / URL" },
+        { k:"userHint",  l:"Username / Email Hint" },
+        { k:"cat",       l:"Category / Folder" },
+        { k:"owner",     l:"Owner (optional)" },
+        { k:"passWhere", l:"Where Password Lives" },
+        { k:"recovery",  l:"Recovery Hint" },
+        { k:"wish",      l:"After-Death Wish" },
+        { k:"notes",     l:"Notes" }
+      ];
+
+      var colOpts = function(selectedIdx){
+        var o = '<option value="-1"' + (selectedIdx < 0 ? ' selected' : '') + '>\u2014 Skip this field \u2014</option>';
+        impState.safeHeaders.forEach(function(hd, idx){
+          o += '<option value="' + idx + '"' + (selectedIdx === idx ? ' selected' : '') + '>' + esc(hd) + '</option>';
+        });
+        return o;
+      };
+
+      var body = "";
+      if (impState.droppedCols.length) {
+        body += '<div class="stripped-alert" id="dlDroppedAlert">' +
+          '<b>Protected automatically: ' + impState.droppedCols.length + ' sensitive column' + (impState.droppedCols.length === 1 ? '' : 's') + ' dropped before reading (' + esc(impState.droppedCols.join(", ")) + ').</b> ' +
+          'Those values were discarded immediately, will never be saved, and the raw CSV file is not kept.' +
+        '</div>';
+      } else {
+        body += '<div class="drop-strip">Detected format: <b>' + esc(impState.preset) + '</b> &middot; ' + impState.safeRows.length + ' rows found. No password columns were present in this file.</div>';
+      }
+
+      body += '<p class="small" style="margin-bottom:8px"><b>Step 1: Check your column mapping</b> (auto-detected for ' + esc(impState.preset) + ')</p>' +
+        '<div class="mapper-grid">' +
+          FIELDS.map(function(f){
+            return '<label class="fld" style="margin-bottom:6px"><span>' + esc(f.l) + '</span><select data-map-field="' + f.k + '">' + colOpts(impState.map[f.k]) + '</select></label>';
+          }).join("") +
+        '</div>' +
+        '<label class="fld"><span>Default &ldquo;Where password record lives&rdquo; for rows without one</span>' +
+          '<input type="text" id="dlImpDefWhere" value="' + esc(impState.defaultWhere) + '" placeholder="e.g., Saved in Chrome Passwords or Blue password book">' +
+        '</label>' +
+        '<label class="chk" style="border-top:0;padding:4px 0"><input type="checkbox" id="dlImpMask"' + (impState.maskUser ? ' checked' : '') + '><span>Mask usernames into short hints (e.g., <code>arth***@gmail.com</code>) for extra paper privacy</span></label>';
+
+      var selCount = impState.selected.filter(Boolean).length;
+      body += '<p class="small" style="margin:10px 0 4px"><b>Step 2: Preview rows to import (' + selCount + ' of ' + impState.safeRows.length + ' selected)</b></p>' +
+        '<div class="prev-list" id="dlImpPreview"></div>';
+
+      var foot = '<button type="button" class="btn" id="dlImpBack">Choose another file</button>' +
+        '<button type="button" class="btn" data-act="close-modal">Cancel</button>' +
+        '<button type="button" class="btn pri" id="dlImpCommit">Import ' + selCount + ' account' + (selCount === 1 ? '' : 's') + '</button>';
+
+      openModalHTML("Map columns & preview import", body, foot);
+
+      function updatePreview(){
+        var box = $("#dlImpPreview");
+        var commitBtn = $("#dlImpCommit");
+        var chosen = impState.selected.filter(Boolean).length;
+        if (commitBtn) {
+          commitBtn.textContent = "Import " + chosen + " account" + (chosen === 1 ? "" : "s");
+          commitBtn.disabled = chosen === 0;
+        }
+        if (!box) return;
+        box.innerHTML = impState.safeRows.map(function(row, idx){
+          var a = buildMappedAccount(row);
+          var catNm = (CAT_MAP[a.cat] || { short:"Other" }).short;
+          return '<div class="prev-row">' +
+            '<input type="checkbox" data-prow="' + idx + '"' + (impState.selected[idx] ? ' checked' : '') + ' aria-label="Include ' + esc(a.name) + '">' +
+            '<div>' +
+              '<b>' + esc(a.name) + '</b> <span class="pill ac" style="margin-left:4px">' + esc(catNm) + '</span>' +
+              '<div class="small muted">' +
+                (a.site ? esc(a.site) + ' &middot; ' : '') +
+                (a.userHint ? 'User: ' + esc(a.userHint) + ' &middot; ' : '') +
+                'Password location: ' + esc(a.passWhere || "not set") +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      updatePreview();
+
+      $$("#dlModalBody select[data-map-field]").forEach(function(sel){
+        sel.addEventListener("change", function(){
+          impState.map[sel.getAttribute("data-map-field")] = Number(sel.value);
+          updatePreview();
+        });
+      });
+      $("#dlImpDefWhere").addEventListener("input", function(e){
+        impState.defaultWhere = e.target.value;
+        updatePreview();
+      });
+      $("#dlImpMask").addEventListener("change", function(e){
+        impState.maskUser = !!e.target.checked;
+        updatePreview();
+      });
+      $("#dlImpPreview").addEventListener("change", function(e){
+        var idx = e.target.getAttribute("data-prow");
+        if (idx !== null) {
+          impState.selected[Number(idx)] = !!e.target.checked;
+          updatePreview();
+        }
+      });
+      $("#dlImpBack").addEventListener("click", renderStep1);
+      $("#dlImpCommit").addEventListener("click", function(){
+        var added = [];
+        impState.safeRows.forEach(function(row, idx){
+          if (!impState.selected[idx]) return;
+          added.push(buildMappedAccount(row));
+        });
+        if (!added.length) return;
+        /* Always land imported rows into user's own data, separate from sample! */
+        st.mode = "user";
+        st.visitedUser = true;
+        st.user.accounts = added.concat(st.user.accounts || []);
+        lastImportUndo = {
+          addedIds: added.map(function(x){ return x.id; }),
+          droppedCols: impState.droppedCols.slice(),
+          count: added.length
+        };
+        saveState();
+        closeModal();
+        filtAcct = { q:"", cat:"all", owner:"all", onlyNeeds:false };
+        switchTab("accounts");
+        showToast(
+          "Imported " + added.length + " account" + (added.length === 1 ? "" : "s") +
+          (lastImportUndo.droppedCols.length ? " (" + lastImportUndo.droppedCols.length + " secret columns dropped)." : "."),
+          "Undo",
+          undoLastImport
+        );
+      });
+    }
+
+    renderStep1();
+  }
+
+  function undoLastImport(){
+    if (!lastImportUndo || !lastImportUndo.addedIds.length) return;
+    var removeSet = {};
+    lastImportUndo.addedIds.forEach(function(id){ removeSet[id] = true; });
+    var count = lastImportUndo.count;
+    st.user.accounts = (st.user.accounts || []).filter(function(a){ return !removeSet[a.id]; });
+    lastImportUndo = null;
+    saveState();
+    renderCurrent();
+    showToast("Undid import (" + count + " account" + (count === 1 ? "" : "s") + " removed).");
+  }
+
+  /* ========================================================================
+     BACKUP & RESTORE (JSON) + CLEAN CSV EXPORT
+     ======================================================================== */
+  function downloadBlob(filename, content, mime){
+    var blob = new Blob([content], { type:mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 150);
+  }
+
+  function exportBackupJSON(){
+    var payload = {
+      app: "FiledAwayCo Digital Life & Account Inventory",
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      passwordsStored: false,
+      user: st.user
+    };
+    downloadBlob("digital-life-inventory-backup-" + todayISO() + ".json", JSON.stringify(payload, null, 2), "application/json");
+    showToast("Backup file downloaded (" + (st.user.accounts || []).length + " accounts, " + (st.user.subscriptions || []).length + " subscriptions).");
+  }
+
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+    return s;
+  }
+
+  function exportAccountsCSV(){
+    var accts = D().accounts || [];
+    var headers = ["Account Name","Category","Owner","Website","Username Hint","Where Password Lives","Recovery Hint","Two-Step Device","After-Death Wish","Legacy Tool Status","Legacy Contact","Closure Status","Notes"];
+    var lines = [headers.map(csvCell).join(",")];
+    accts.forEach(function(a){
+      lines.push([
+        a.name, (CAT_MAP[a.cat] || { name:a.cat }).name, a.owner, a.site, a.userHint,
+        a.passWhere, a.recovery, a.twofa, a.wish, a.legacyTool, a.legacyContact, a.status, a.notes
+      ].map(csvCell).join(","));
+    });
+    downloadBlob("digital-life-account-map-" + todayISO() + ".csv", lines.join("\r\n"), "text/csv;charset=utf-8");
+    showToast("Exported " + accts.length + " accounts to CSV (no passwords included).");
+  }
+
+  function sanitizeRestoredAccount(a){
+    return {
+      id: String(a.id || uid("rst")),
+      name: String(a.name || "Unnamed account"),
+      site: String(a.site || ""),
+      cat: CAT_MAP[a.cat] ? a.cat : "home",
+      owner: String(a.owner || ""),
+      userHint: String(a.userHint || ""),
+      passWhere: String(a.passWhere || ""),
+      recovery: String(a.recovery || ""),
+      twofa: String(a.twofa || ""),
+      wish: String(a.wish || "Undecided"),
+      legacyTool: String(a.legacyTool || "Not yet set up"),
+      legacyContact: String(a.legacyContact || ""),
+      status: String(a.status || "open"),
+      notes: String(a.notes || "")
+    };
+  }
+
+  function sanitizeRestoredSub(s){
+    return {
+      id: String(s.id || uid("rsb")),
+      name: String(s.name || "Subscription"),
+      amountCents: Math.max(0, Math.round(Number(s.amountCents) || 0)),
+      cycle: SUB_CYCLES.some(function(c){ return c.key === s.cycle; }) ? s.cycle : "monthly",
+      payMethod: String(s.payMethod || ""),
+      renewal: String(s.renewal || ""),
+      action: String(s.action || "Cancel after death"),
+      status: String(s.status || "active"),
+      howToCancel: String(s.howToCancel || "")
+    };
+  }
+
+  function handleRestoreFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = JSON.parse(String(reader.result || ""));
+        var src = (data && data.user && typeof data.user === "object") ? data.user : data;
+        if (!src || (!Array.isArray(src.accounts) && !Array.isArray(src.subscriptions))) {
+          showToast("That file does not look like a Digital Life Inventory backup.");
+          return;
+        }
+        var prevSnapshot = JSON.parse(JSON.stringify(st.user));
+        var restoredUser = {
+          cover: Object.assign({ household:"", passwordHome:"", helper:"", lastReviewed:"" }, src.cover || {}),
+          legacyStatus: Object.assign({}, src.legacyStatus || {}),
+          phaseChecks: Object.assign({}, src.phaseChecks || {}),
+          accounts: (src.accounts || []).map(sanitizeRestoredAccount),
+          subscriptions: (src.subscriptions || []).map(sanitizeRestoredSub)
+        };
+        lastRestoreUndo = prevSnapshot;
+        st.user = restoredUser;
+        st.mode = "user";
+        st.visitedUser = true;
+        saveState();
+        renderCurrent();
+        showToast(
+          "Backup restored (" + restoredUser.accounts.length + " accounts, " + restoredUser.subscriptions.length + " subscriptions).",
+          "Undo",
+          undoRestore
+        );
+      } catch (e) {
+        showToast("Could not read that backup file. Please choose a valid .json backup.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function undoRestore(){
+    if (!lastRestoreUndo) return;
+    st.user = lastRestoreUndo;
+    lastRestoreUndo = null;
+    saveState();
+    renderCurrent();
+    showToast("Restored your previous inventory.");
+  }
+
+  /* ========================================================================
+     GLOBAL EVENT DELEGATION (Clean, zero leaked listeners)
+     ======================================================================== */
+  $("#dlNav").addEventListener("click", function(e){
+    var b = e.target.closest("button[data-tab]");
+    if (b) switchTab(b.getAttribute("data-tab"), { fromNav:true });
+  });
+  $("#dlNav").addEventListener("scroll", navCue, { passive:true });
+  window.addEventListener("resize", navCue);
+
+  $("#faa").addEventListener("click", function(e){
+    var t = e.target.closest("[data-act],[data-go],[data-go-print],[data-open-cat],[data-fcat],[data-fneeds],[data-fowner],[data-edit-acct],[data-fsub],[data-edit-sub],[data-pdoc],[data-pview],[data-ppaper]");
+    if (!t) return;
+
+    var act = t.getAttribute("data-act");
+    if (act === "toggle-sample") {
+      if (isSample()) {
+        st.mode = "user";
+        st.visitedUser = true;
+      } else {
+        st.mode = "sample";
+      }
+      saveState();
+      renderCurrent();
+      return;
+    }
+    if (act === "open-import") { openImportModal(); return; }
+    if (act === "close-modal") { closeModal(); return; }
+    if (act === "set-size") {
+      st.largeText = t.getAttribute("data-large") === "1";
+      saveState();
+      renderCurrent();
+      return;
+    }
+    if (act === "edit-cover") { openCoverModal(); return; }
+    if (act === "mark-reviewed") {
+      if (!isSample()) {
+        st.user.cover.lastReviewed = todayISO();
+        st.visitedUser = true;
+        saveState();
+        renderCurrent();
+        showToast("Marked reviewed today (" + st.user.cover.lastReviewed + ").");
+      }
+      return;
+    }
+    if (act === "add-account") { openAccountModal(null); return; }
+    if (act === "add-sub") { openSubModal(null); return; }
+    if (act === "undo-import") { undoLastImport(); return; }
+    if (act === "dismiss-import-banner") { lastImportUndo = null; renderAccounts(); return; }
+    if (act === "clear-acct-search") { filtAcct.q = ""; renderAccounts(); return; }
+    if (act === "reset-acct-filters") { filtAcct = { q:"", cat:"all", owner:"all", onlyNeeds:false }; renderAccounts(); return; }
+    if (act === "print-now") { syncPrintPageSize(); window.print(); return; }
+    if (act === "export-backup") { exportBackupJSON(); return; }
+    if (act === "export-csv") { exportAccountsCSV(); return; }
+    if (act === "open-restore") {
+      var rf = $("#dlRestoreFile");
+      if (rf) { rf.value = ""; rf.click(); }
+      return;
+    }
+    if (act === "undo-restore") { undoRestore(); return; }
+
+    var go = t.getAttribute("data-go");
+    if (go) { switchTab(go); return; }
+
+    var goPrint = t.getAttribute("data-go-print");
+    if (goPrint) { printCfg.doc = goPrint; switchTab("print"); return; }
+
+    var openCat = t.getAttribute("data-open-cat");
+    if (openCat) {
+      filtAcct = { q:"", cat:openCat, owner:"all", onlyNeeds:false };
+      switchTab("accounts");
+      return;
+    }
+
+    var fcat = t.getAttribute("data-fcat");
+    if (fcat) { filtAcct.cat = fcat; filtAcct.onlyNeeds = false; renderAccounts(); return; }
+
+    if (t.getAttribute("data-fneeds")) {
+      filtAcct.onlyNeeds = !filtAcct.onlyNeeds;
+      if (filtAcct.onlyNeeds) filtAcct.cat = "all";
+      renderAccounts();
+      return;
+    }
+
+    var fowner = t.getAttribute("data-fowner");
+    if (fowner) { filtAcct.owner = fowner; renderAccounts(); return; }
+
+    var editAcct = t.getAttribute("data-edit-acct");
+    if (editAcct) { openAccountModal(editAcct); return; }
+
+    var fsub = t.getAttribute("data-fsub");
+    if (fsub) { filtSub.action = fsub; renderSubscriptions(); return; }
+
+    var editSub = t.getAttribute("data-edit-sub");
+    if (editSub) { openSubModal(editSub); return; }
+
+    var pdoc = t.getAttribute("data-pdoc");
+    if (pdoc) { printCfg.doc = pdoc; renderPrint(); return; }
+
+    var pview = t.getAttribute("data-pview");
+    if (pview) { printCfg.view = pview; renderPrint(); return; }
+
+    var ppaper = t.getAttribute("data-ppaper");
+    if (ppaper) { printCfg.paper = ppaper; renderPrint(); return; }
+  });
+
+  /* Search input, legacy select, phase checkboxes, restore file input */
+  $("#faa").addEventListener("input", function(e){
+    if (e.target.id === "dlAcctSearch") {
+      filtAcct.q = e.target.value;
+      var pos = e.target.selectionStart;
+      renderAccounts();
+      var inp = $("#dlAcctSearch");
+      if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (err) {} }
+    }
+  });
+
+  $("#faa").addEventListener("change", function(e){
+    var legId = e.target.getAttribute("data-legacy-id");
+    if (legId && !isSample()) {
+      st.user.legacyStatus[legId] = e.target.value;
+      st.visitedUser = true;
+      saveState();
+      renderClosure();
+      showToast("Legacy-tool status saved.");
+      return;
+    }
+    var pStep = e.target.getAttribute("data-phase-step");
+    if (pStep && !isSample()) {
+      st.user.phaseChecks[pStep] = !!e.target.checked;
+      st.visitedUser = true;
+      saveState();
+      renderClosure();
+      return;
+    }
+    if (e.target.id === "dlOwnerFilter") {
+      filtAcct.owner = e.target.value || "all";
+      renderAccounts();
+      return;
+    }
+    if (e.target.id === "dlRestoreFile") {
+      var file = e.target.files && e.target.files[0];
+      if (file) handleRestoreFile(file);
+    }
+  });
+
+  /* Close modal on backdrop click or Escape */
+  $("#dlLayer").addEventListener("pointerdown", function(e){
+    if (e.isTrusted && e.target && e.target.id === "dlOv") closeModal();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && $("#dlOv")) closeModal();
+  });
+
+  /* Service worker registration (offline-first, same-origin only) */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+
+  /* Initial synchronous render at 0 ms */
+  renderCurrent();
+  navCue();
+})();
+</script>
+</body>
+</html>
