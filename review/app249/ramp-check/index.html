@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramp Check — Slope, Rise and Run</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2343586E'/%3E%3Cpath d='M8 50H56V30Z' fill='%23FAF7F0'/%3E%3Cg transform='rotate(-22.62 32 40)'%3E%3Crect x='22' y='34' width='20' height='6' rx='2' fill='%23E8A317'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --slate:#43586E; --slate-deep:#22303E; --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--slate)}
+  header.suite .mark{width:34px;height:34px;flex:0 0 auto;border-radius:7px;background:var(--slate);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .byline{font-size:12px;color:#5a5344}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;margin:0;padding:0;background:var(--card);border-bottom:2px solid var(--slate)}
+  nav.tabs button{flex:1 1 0;min-height:48px;margin:0;padding:10px 2px;border:0;border-radius:0;background:transparent;color:var(--slate-deep);font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;cursor:pointer}
+  nav.tabs button[aria-current="page"]{background:var(--slate);color:#FAF7F0;box-shadow:inset 0 -4px 0 var(--amber)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .readout{background:var(--slate-deep);color:#F3EFE2;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05}
+  .readout .unit{font-size:15px;opacity:.85}
+  .readout .ratio{font-family:Georgia,serif;font-size:26px;font-weight:bold;margin-top:6px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.accent{background:var(--slate);border-color:var(--slate)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .steps{font-size:14px}
+  .steps li{margin:6px 0}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  .kv b{text-align:right}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .fact{font-family:Georgia,serif;font-size:21px;font-weight:bold;text-align:center;padding:12px 10px;border-radius:10px;margin-top:12px;background:#EFE7D8;border:2px solid var(--slate);color:var(--slate-deep)}
+  .samplebar{border:1px dashed var(--slate);background:#EDF1F4;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:0 0 14px}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .pane{display:none}
+  .pane.on{display:block}
+</style>
+<style>
+  /* ---------- design layer ---------- */
+  html{overflow-x:clip}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  header.suite .mark{padding:3px}
+  header.suite .mark svg{width:100%;height:100%;display:block}
+  header.suite .tagline{font-size:12px;color:#5a5344}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px}
+  nav.tabs button svg{width:22px;height:22px;flex:none}
+  .card,#dsFlipHead,#dsReadout{scroll-margin-top:20px}
+  .kv{scroll-margin-top:24px;transition:background .6s}
+  @media (min-width:1000px){ main,footer{max-width:1080px} }
+  .hero{display:grid;gap:10px;background:linear-gradient(180deg,#EDF1F4,var(--card) 64%)}
+  .hero-art{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+  @media (min-width:900px){
+    .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:22px;align-items:center}
+    .hero>.hero-art{grid-column:1;grid-row:1 / span 2}
+    .hero>*:not(.hero-art){grid-column:2}
+  }
+  .nudge{animation:nudge 2.8s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+  .stepper{position:static;display:flex;gap:6px;padding:6px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
+  .stepper .step{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:13px}
+  .step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--slate);color:var(--slate);display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex:none;font-size:12.5px}
+  .step .dot svg{width:14px;height:14px}
+  .step[aria-current="step"]{background:#EDF1F4;border-color:var(--slate);font-weight:bold}
+  .step[aria-current="step"] .dot{background:var(--slate);color:#fff}
+  .step.done .dot{background:var(--slate-deep);border-color:var(--slate-deep);color:#fff}
+  .stephead{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+  .stephead .ic{width:40px;height:40px;flex:none}
+  .stephead .ic svg{width:100%;height:100%;display:block}
+  .stephead>h3{margin-top:0!important}
+  .bumps{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 12px}
+  .live-art{display:block;width:100%;max-width:340px;height:auto;margin:10px auto 0}
+  .wd .w-fill{fill:rgba(232,163,23,.3)}
+  .wd .w-edge{stroke:#E8A317;stroke-width:3;stroke-linecap:round}
+  .wd .w-arc{fill:none;stroke:#F3EFE2;stroke-width:2}
+  .wd .w-board{fill:#F3EFE2}
+  .wd .w-phone{fill:#16233F;stroke:#F3EFE2;stroke-width:1.2}
+  .wd .w-top{fill:#E8A317}
+  .wd .w-ground{stroke:#F3EFE2;stroke-opacity:.45;stroke-width:2}
+  .wd .w-ref{stroke:#F3EFE2;stroke-opacity:.8;stroke-width:1.6;stroke-dasharray:6 5}
+  .wd .w-lab{fill:#F3EFE2;font:bold 12px Verdana,sans-serif}
+  .live-art.idle #dsLiveG{opacity:.4}
+  .wl .w-fill{fill:rgba(67,88,110,.18)}
+  .wl .w-edge{stroke:var(--slate);stroke-width:3;stroke-linecap:round}
+  .wl .w-arc{fill:none;stroke:var(--terra);stroke-width:2}
+  .wl .w-ground{stroke:#8A8273;stroke-width:2}
+  .wl .w-ref{stroke:var(--slate-deep);stroke-width:1.6;stroke-dasharray:6 5}
+  .wl .w-lab{fill:var(--slate-deep);font:bold 12px Verdana,sans-serif}
+  .flip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+  .flipcard{margin:0;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px 6px 8px;text-align:center;transition:border-color .2s,box-shadow .2s}
+  .flipcard svg{display:block;width:100%;height:auto}
+  .flipcard figcaption{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:bold;color:var(--slate-deep)}
+  .fdot{width:20px;height:20px;border-radius:50%;border:2px solid var(--slate);display:inline-flex;align-items:center;justify-content:center;color:#fff}
+  .fdot svg{width:12px;height:12px;opacity:0}
+  .flipcard.active{border-color:var(--amber);box-shadow:0 0 0 2px rgba(232,163,23,.35)}
+  .flipcard.done .fdot{background:var(--slate)}
+  .flipcard.done .fdot svg{opacity:1}
+  .mcols,.pcols{display:block}
+  @media (min-width:1000px){
+    .mcols,.pcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+  }
+  .plan-art{display:block;width:100%;max-width:440px;height:auto;margin:4px auto 8px}
+  .planviz{margin:12px 0 4px}
+  .seq{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0;margin:0 0 8px}
+  .sq{display:inline-flex;animation:pop .3s ease-out both}
+  .sq svg{width:34px;height:22px;display:block}
+  .fbar{display:flex;height:18px;border-radius:6px;overflow:hidden;background:#E9E2CE}
+  .fb-run{background:var(--slate);transition:width .4s}
+  .fb-land{background:var(--amber);transition:width .4s}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:#5a5344;margin-top:6px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px}
+  .legend svg{width:22px;height:22px}
+  .lg-run{background:var(--slate)}
+  .lg-land{background:var(--amber)}
+  .pair-art{display:block;width:100%;max-width:360px;height:auto;margin:6px auto 0;animation:rise .3s ease-out}
+  .saved-legend{margin:4px 0 10px}
+  .saved-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+  .saved-card.sample{border-style:dashed;border-color:var(--slate);background:#FAFBFD;grid-template-columns:42px minmax(0,1fr)}
+  .saved-glyph{width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+  .saved-glyph svg{width:42px;height:42px;display:block}
+  .saved-card .kv{min-width:0;border-bottom:0;padding:0;flex-direction:column;gap:2px}
+  .saved-card .kv span{font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+  .saved-card .kv b{text-align:left;font-size:13.5px;color:var(--slate-deep);overflow-wrap:anywhere}
+  .saved-actions{justify-self:end}
+  .saved-actions button{padding:10px 16px;min-height:45px}
+  @media (max-width:480px){
+    .saved-card{grid-template-columns:42px minmax(0,1fr);align-items:start}
+    .saved-actions{grid-column:1 / -1;justify-self:end}
+  }
+  .help-art{display:block;width:100%;max-width:460px;height:auto;margin:4px auto 12px}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  if (!/Android/i.test(ua)) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  var isWebView = /; wv\)/.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !isWebView && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isPlainChrome) { bar.style.display = 'block'; return; }
+  // Plain-Chrome token: hide the button only if the sensor path actually goes
+  // live. Feature detection, not UA — a WebView that merely carries a Chrome
+  // token never delivers a magnetometer reading, so the button shows there.
+  if (!('Magnetometer' in window)) { bar.style.display = 'block'; return; }
+  var settled = false;
+  try {
+    var probe = new Magnetometer({frequency: 1});
+    var timer = setTimeout(function(){
+      if (settled) return; settled = true;
+      try { probe.stop(); } catch(e) {}
+      bar.style.display = 'block';
+    }, 1800);
+    probe.addEventListener('reading', function(){
+      if (settled) return; settled = true;
+      clearTimeout(timer);
+      try { probe.stop(); } catch(e) {}
+      // A reading arrived: the sensor path is live; the button stays hidden.
+    });
+    probe.addEventListener('error', function(){
+      if (settled) return; settled = true;
+      clearTimeout(timer);
+      bar.style.display = 'block';
+    });
+    probe.start();
+  } catch(e) { bar.style.display = 'block'; }
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 26H29V15Z" fill="#FAF7F0"/><g transform="rotate(-22.93 16 20.5)"><rect x="11" y="17.3" width="10" height="3.2" rx="1" fill="#E8A317"/></g></svg></div>
+  <div>
+    <div class="name">Ramp Check</div>
+    <div class="byline">Rule of Thumb</div>
+    <div class="tagline">Slope, Rise and Run</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Ramp Check sections">
+  <button type="button" data-tab="measure" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20.5h20M3 20l18-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><g transform="rotate(-23.96 13.5 15.33)"><rect x="9.5" y="12.4" width="8" height="2.9" rx="1" fill="currentColor"/></g><path d="M9 20A6 6 0 0 0 8.48 17.56" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Measure</span></button>
+  <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18H21V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 21.5H21M3 20v3M21 20v3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18 18v-3h3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Plan</span></button>
+  <button type="button" data-tab="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Saved</span></button>
+  <button type="button" data-tab="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg><span>Help</span></button>
+</nav>
+<main>
+  <div class="samplebar" id="sampleBar">
+    <span id="sampleBarText">New here? Tap <b>See a sample check</b> to see a finished check, or tap <b>Start measuring</b> below to measure your own ramp.</span>
+    <div class="row">
+      <button id="sampleBtn" type="button" class="accent">See a sample check</button>
+      <button id="backBtn" type="button" class="secondary hidden">Back to my data</button>
+    </div>
+  </div>
+
+  <!-- MEASURE -->
+  <section class="pane on" id="pane-measure">
+    <section class="card hero">
+      <svg class="hero-art" viewBox="0 0 360 205" role="img" aria-label="A ramp with a straight edge laid along it and a phone resting flat on the edge, top edge pointing uphill.">
+        <rect x="0" y="0" width="360" height="170" rx="8" fill="#EDF1F4"/>
+        <rect x="268" y="48" width="92" height="122" fill="#E4DCCB"/>
+        <rect x="292" y="74" width="34" height="78" rx="2" fill="#43586E"/>
+        <circle cx="319" cy="114" r="2.4" fill="#E8A317"/>
+        <rect x="250" y="152" width="110" height="18" fill="#C9BFA9"/>
+        <polygon points="34,170 250,152 250,170" fill="#B9AE94"/>
+        <line x1="34" y1="170" x2="250" y2="152" stroke="#6E6553" stroke-width="2"/>
+        <line x1="0" y1="170" x2="360" y2="170" stroke="#8A8273" stroke-width="2"/>
+        <path d="M78 170A44 44 0 0 0 77.85 166.35" fill="none" stroke="#C05A2E" stroke-width="2"/>
+        <g transform="translate(90 165.33) rotate(-4.764)">
+          <rect x="0" y="-5" width="132" height="5" rx="1" fill="#22303E"/>
+          <rect x="14" y="-4" width="16" height="3" rx="1.5" fill="#E8A317"/>
+          <rect x="44" y="-12" width="46" height="7" rx="2" fill="#16233F"/>
+          <rect x="46" y="-10.5" width="38" height="2" rx="1" fill="#7F93A8"/>
+          <rect x="86" y="-12" width="4" height="7" fill="#E8A317"/>
+          <g class="nudge"><path d="M40 -26H100" stroke="#C05A2E" stroke-width="2.6" stroke-linecap="round"/><path d="M107 -26l-9 -5v10z" fill="#C05A2E"/></g>
+        </g>
+        <path d="M84 186L108 164" stroke="#22303E" stroke-width="1.4"/>
+        <g font-family="Verdana,sans-serif" font-size="12" fill="#22303E" text-anchor="middle">
+          <text x="160" y="116">top edge uphill</text>
+          <text x="70" y="199">straight edge</text>
+        </g>
+      </svg>
+      <h2>What this check covers — and what it does not</h2>
+      <div class="notice red"><b>Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</b> This tool reports the slope it measures, as a fact. It never passes or fails a ramp. And one working rule: <b>rest the phone on a straight edge laid on the ramp — a phone alone bridges bumps and lies.</b></div>
+    </section>
+
+    <div class="stepper" id="dsSteps" role="group" aria-label="Measure steps">
+      <button type="button" class="step" data-target="measureCard"><span class="dot">1</span><span>Start</span></button>
+      <button type="button" class="step" data-target="dsFlipHead"><span class="dot">2</span><span>Flip</span></button>
+      <button type="button" class="step" data-target="dsReadout"><span class="dot">3</span><span>Read</span></button>
+      <button type="button" class="step" data-target="dsSaveCard"><span class="dot">4</span><span>Save</span></button>
+    </div>
+
+    <div class="mcols">
+    <section class="card" id="measureCard">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><path d="M7 31H33" stroke="#8A8273" stroke-width="2"/><path d="M8 30L32 20" stroke="#43586E" stroke-width="2.6" stroke-linecap="round"/><g transform="rotate(-22.62 20 25)"><rect x="13" y="20.6" width="14" height="4.4" rx="1.3" fill="#16233F"/><rect x="24.5" y="20.6" width="2.5" height="4.4" fill="#E8A317"/></g></svg></span><h2>Measure a slope</h2></div>
+      <p style="font-size:14px">Lay a straight edge (a level, a straight board) along the slope. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>uphill</b>. Keep it still and read the slope.</p>
+      <svg class="bumps" viewBox="0 0 320 96" role="img" aria-label="A phone alone tips on a bump; on a straight edge it sits flat across the bumps.">
+        <rect x="0" y="0" width="150" height="96" rx="8" fill="#F9E9E0"/>
+        <rect x="170" y="0" width="150" height="96" rx="8" fill="#EDF1F4"/>
+        <path d="M6 72H20Q28 62 36 72H54Q62 62 70 72H120Q128 62 136 72H144" fill="none" stroke="#6E6553" stroke-width="2.4"/>
+        <path d="M176 72H190Q198 62 206 72H224Q232 62 240 72H290Q298 62 306 72H314" fill="none" stroke="#6E6553" stroke-width="2.4"/>
+        <g transform="translate(62 67) rotate(12)"><rect x="-24" y="-7" width="48" height="7" rx="2" fill="#16233F"/></g>
+        <rect x="186" y="62" width="124" height="5" rx="1" fill="#22303E"/>
+        <rect x="226" y="55" width="48" height="7" rx="2" fill="#16233F"/>
+        <path d="M118 14l14 14M132 14l-14 14" stroke="#C05A2E" stroke-width="3" stroke-linecap="round"/>
+        <path d="M284 21l6 6 12-12" fill="none" stroke="#43586E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="readout" id="dsReadout">
+        <div class="big"><span id="liveAngle">—</span></div>
+        <div class="unit">slope angle (degrees)</div>
+        <div class="ratio" id="liveRatio">—</div>
+        <svg class="live-art wd idle" id="dsLive" viewBox="0 0 320 156" aria-hidden="true">
+          <line class="w-ground" x1="8" y1="136" x2="312" y2="136"/>
+          <g id="dsLiveG"></g>
+          <line class="w-ref" x1="22" y1="136" x2="305.02" y2="112.41"/>
+          <text class="w-lab" x="305" y="104" text-anchor="end">1:12</text>
+        </svg>
+      </div>
+      <div class="kv"><span>Grade</span><b id="liveGrade">—</b></div>
+      <div class="kv"><span>Drop per foot</span><b id="liveDrop">—</b></div>
+      <div class="kv"><span>Calibration</span><b id="calState">not calibrated</b></div>
+      <div id="factBox" class="fact hidden">—</div>
+      <p style="font-size:13.5px" id="factNote"></p>
+      <div class="row">
+        <button id="startBtn" type="button">Start measuring</button>
+      </div>
+      <p id="sensorMsg" style="font-size:13.5px">Tap Start measuring, then lay the phone on the straight edge.</p>
+      <h3 style="margin-top:14px" id="dsFlipHead">Flip calibration (recommended)</h3>
+      <ol class="steps">
+        <li>Phone on the straight edge, top edge uphill. Tap <b>Capture side 1</b>.</li>
+        <li>Without moving the edge, turn the phone end-for-end on the same spot — top edge now points downhill. Tap <b>Capture side 2</b>.</li>
+        <li>The app averages the two faces, which cancels the phone's own tilt error. Readings are corrected from then on.</li>
+      </ol>
+      <div class="flip" aria-hidden="true">
+        <figure class="flipcard" id="dsFlip1"><svg viewBox="0 0 150 84"><polygon points="8,74 142,48 142,74" fill="#E4DCCB"/><line x1="8" y1="74" x2="142" y2="48" stroke="#8A8273" stroke-width="2"/><g transform="translate(24 70.9) rotate(-10.98)"><rect x="0" y="-4" width="104" height="4" fill="#22303E"/><rect x="30" y="-11" width="44" height="7" rx="2" fill="#16233F"/><rect x="70" y="-11" width="4" height="7" fill="#E8A317"/><g class="nudge"><path d="M34 -22H74" stroke="#C05A2E" stroke-width="2.4" stroke-linecap="round"/><path d="M80 -22l-8 -4.5v9z" fill="#C05A2E"/></g></g></svg><figcaption><span class="fdot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Side 1</figcaption></figure>
+        <figure class="flipcard" id="dsFlip2"><svg viewBox="0 0 150 84"><polygon points="8,74 142,48 142,74" fill="#E4DCCB"/><line x1="8" y1="74" x2="142" y2="48" stroke="#8A8273" stroke-width="2"/><g transform="translate(24 70.9) rotate(-10.98)"><rect x="0" y="-4" width="104" height="4" fill="#22303E"/><rect x="30" y="-11" width="44" height="7" rx="2" fill="#16233F"/><rect x="30" y="-11" width="4" height="7" fill="#E8A317"/><path d="M70 -15C66 -34 38 -34 36 -19" fill="none" stroke="#C05A2E" stroke-width="2.4" stroke-linecap="round"/><path d="M36 -13l-4.5 -8 8.5 .5z" fill="#C05A2E"/></g></svg><figcaption><span class="fdot"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Side 2</figcaption></figure>
+      </div>
+      <div class="row">
+        <button id="cal1Btn" type="button" class="secondary" disabled>Capture side 1</button>
+        <button id="cal2Btn" type="button" class="secondary" disabled>Capture side 2</button>
+        <button id="calClearBtn" type="button" class="secondary">Clear calibration</button>
+      </div>
+      <p id="calMsg" style="font-size:13.5px"></p>
+    </section>
+    <div class="mside">
+    <section class="card hidden" id="noSensorCard">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><rect x="13" y="7" width="14" height="26" rx="3" fill="none" stroke="#43586E" stroke-width="2.4"/><path d="M9 31L31 9" stroke="#C05A2E" stroke-width="2.6" stroke-linecap="round"/></svg></span><h2>No tilt sensor in this browser</h2></div>
+      <p style="font-size:14px" id="noSensorMsg">This browser is not sending tilt readings, so live measuring cannot work here. On iPhone, tap Start measuring and allow motion access when asked. On Android, open this page in Chrome. The Plan tab needs no sensor and works everywhere — and if you read a slope off another level or app, you can save it by typing the angle in the Save card below.</p>
+    </section>
+
+    <section class="card" id="dsSaveCard">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><path d="M13 8h14v24l-7-5-7 5z" fill="none" stroke="#43586E" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 21L24 17V21Z" fill="#E8A317"/></svg></span><h2>Save this check</h2></div>
+      <label for="checkName">Name (e.g. "Front step ramp, north side")</label>
+      <input id="checkName" type="text" placeholder="Name this check">
+      <label for="manAngle">Angle in degrees — only if you are typing one in (leave blank to save the live reading)</label>
+      <input id="manAngle" type="number" step="0.1" min="0" inputmode="decimal" placeholder="optional">
+      <div class="row"><button id="saveBtn" type="button">Save this check</button></div>
+      <p id="saveMsg" style="font-size:13.5px"></p>
+    </section>
+    </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="pane" id="pane-plan">
+    <div class="pcols">
+    <section class="card" id="dsCalcCard">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><path d="M8 29H32V15Z" fill="#E4DCCB" stroke="#43586E" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 34H32M8 32v4M32 32v4" stroke="#22303E" stroke-width="1.6"/><path d="M28 29v-4h4" fill="none" stroke="#43586E" stroke-width="1.6"/></svg></span><h2>Rise and run calculator</h2></div>
+      <svg class="plan-art" viewBox="0 0 380 132" role="img" aria-label="A ramp drawn at a true 1:12 slope rising to a door landing, with its rise and run marked.">
+        <rect x="330" y="20" width="50" height="84" fill="#E4DCCB"/>
+        <rect x="340" y="30" width="28" height="56" rx="2" fill="#43586E"/>
+        <circle cx="362" cy="60" r="2" fill="#E8A317"/>
+        <rect x="256" y="86" width="74" height="18" fill="#C9BFA9"/>
+        <polygon points="40,104 256,86 256,104" fill="#B9AE94"/>
+        <line x1="40" y1="104" x2="256" y2="86" stroke="#6E6553" stroke-width="2"/>
+        <line x1="0" y1="104" x2="380" y2="104" stroke="#8A8273" stroke-width="2"/>
+        <path d="M40 116H256M40 111v10M256 111v10" stroke="#22303E" stroke-width="1.6"/>
+        <path d="M264 86V104M260 86h8M260 104h8" stroke="#22303E" stroke-width="1.6"/>
+        <g font-family="Verdana,sans-serif" font-size="12" fill="#22303E" text-anchor="middle">
+          <text x="148" y="129">run</text>
+          <text x="292" y="99">rise</text>
+          <text x="148" y="86" font-weight="bold">1:12</text>
+        </g>
+      </svg>
+      <p style="font-size:14px">Enter the rise — the height the ramp has to climb — and this works out the run a 1:12 slope needs, how many runs that takes, and where the landings go, using the 2010 ADA Standards §405 figures as the reference.</p>
+      <label for="riseUnit">Units</label>
+      <select id="riseUnit">
+        <option value="in">Inches</option>
+        <option value="mm">Millimetres</option>
+      </select>
+      <label for="riseIn" id="riseLabel">Rise — the height the ramp has to climb (inches)</label>
+      <input id="riseIn" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 24">
+      <div class="row"><button id="calcBtn" type="button">Work out the run</button></div>
+      <p id="calcMsg" style="font-size:13.5px"></p>
+      <div id="calcOut" class="hidden">
+        <div class="kv"><span>Run needed at 1:12</span><b id="runNeeded">—</b></div>
+        <div class="kv"><span>Runs needed (max 30 in rise each)</span><b id="runsNeeded">—</b></div>
+        <div class="kv"><span>Landings (60 in long, top, bottom and between runs)</span><b id="landingsOut">—</b></div>
+        <div class="kv"><span>Total footprint, straight ramp</span><b id="footprint">—</b></div>
+        <div class="planviz hidden" id="dsPlanViz" aria-hidden="true">
+          <div class="seq" id="dsSeq"></div>
+          <div class="fbar"><span class="fb-run" id="dsFbRun"></span><span class="fb-land" id="dsFbLand"></span></div>
+          <div class="legend"><span><i class="lg-run"></i>Sloped run</span><span><i class="lg-land"></i>Landings</span></div>
+        </div>
+        <p style="font-size:14px" id="planExplain"></p>
+        <div class="notice red"><b>Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</b> The 2010 ADA Standards figures are a national reference, not a permit and not a substitute for a local inspector or a qualified builder. Wrong slope or missing landings can cause a fall. Not checked here: surface, handrails, width, edge protection, load, local amendments.</div>
+        <div class="row"><button id="savePlanBtn" type="button" class="secondary">Save this plan as a check</button></div>
+        <p id="savePlanMsg" style="font-size:13.5px"></p>
+      </div>
+    </section>
+    <section class="card" id="dsPairCard">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><path d="M8 30H32V18Z" fill="none" stroke="#43586E" stroke-width="2.4" stroke-linejoin="round"/><path d="M16 30A8 8 0 0 0 15.16 26.42" fill="none" stroke="#C05A2E" stroke-width="2"/><path d="M35 18V30" stroke="#22303E" stroke-width="1.6"/><path d="M8 34H32" stroke="#22303E" stroke-width="1.6"/></svg></span><h3 style="margin-top:14px">Check a rise/run pair you already have</h3></div>
+      <label for="pairRise">Rise (inches)</label>
+      <input id="pairRise" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 18">
+      <label for="pairRun">Run (feet)</label>
+      <input id="pairRun" type="number" step="0.25" min="0" inputmode="decimal" placeholder="e.g. 15">
+      <div class="row"><button id="pairBtn" type="button">Check this pair</button></div>
+      <p id="pairOut" style="font-size:14px"></p>
+      <div id="dsPairWrap" class="hidden">
+        <svg class="pair-art wl" viewBox="0 0 320 130" aria-hidden="true">
+          <line class="w-ground" x1="6" y1="112" x2="314" y2="112"/>
+          <g id="dsPairG"></g>
+          <line class="w-ref" x1="18" y1="112" x2="307.0" y2="87.92"/>
+          <text class="w-lab" x="307" y="80" text-anchor="end">1:12</text>
+        </svg>
+      </div>
+    </section>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section class="pane" id="pane-saved">
+    <section class="card">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><rect x="9" y="8" width="22" height="25" rx="3" fill="none" stroke="#43586E" stroke-width="2.4"/><path d="M14 15h12M14 21h12M14 27h7" stroke="#43586E" stroke-width="2.2" stroke-linecap="round"/></svg></span><h2>Saved checks</h2></div>
+      <div id="dsSavedLegend" class="legend saved-legend hidden" aria-hidden="true"><span><svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="3,34 36,24 36,34" fill="rgba(67,88,110,.18)"/><line x1="3" y1="34" x2="36" y2="24" stroke="#43586E" stroke-width="3" stroke-linecap="round"/></svg>Measured slope</span><span><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="28" width="9" height="3" rx="1" fill="#E8A317"/><path d="M12 31L28 26V31Z" fill="#43586E"/><rect x="28" y="23" width="9" height="3" rx="1" fill="#E8A317"/></svg>Planned ramp</span></div>
+      <div id="savedList"><p style="font-size:14px">No checks saved yet.</p></div>
+      <div class="row">
+        <button id="exportBtn" type="button" class="secondary">Export CSV</button>
+      </div>
+      <h3 style="margin-top:14px">Import CSV</h3>
+      <p style="font-size:14px">Pick a CSV file, match its columns to the check fields, then tap Import CSV. A sample CSV shows the shape.</p>
+      <label for="csvFile">CSV file</label>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <div id="mapper" class="hidden">
+        <label for="mapName">Name column</label><select id="mapName"></select>
+        <label for="mapDate">Date column</label><select id="mapDate"></select>
+        <label for="mapAngle">Angle (degrees) column</label><select id="mapAngle"></select>
+        <label for="mapRatio">Slope ratio (the x in 1:x) column</label><select id="mapRatio"></select>
+        <label for="mapRise">Rise (inches) column</label><select id="mapRise"></select>
+        <label for="mapRun">Run (feet) column</label><select id="mapRun"></select>
+        <div class="row"><button id="importBtn" type="button">Import CSV</button></div>
+      </div>
+      <p id="importMsg" style="font-size:13.5px"></p>
+      <div class="row">
+        <button id="sampleCsvBtn" type="button" class="secondary">Download a sample CSV</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- HELP -->
+  <section class="pane" id="pane-help">
+    <section class="card">
+      <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><circle cx="20" cy="20" r="12" fill="none" stroke="#43586E" stroke-width="2.4"/><path d="M16.5 16.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.1-1.5 2.1v1" fill="none" stroke="#43586E" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="27.5" r="1.6" fill="#43586E"/></svg></span><h2>Help &amp; About</h2></div>
+      <p style="font-size:14px">Ramp Check measures slope with the phone's tilt sensor, works out rise-and-run arithmetic, and keeps your saved checks on this device only. Nothing is uploaded.</p>
+      <p style="font-size:14px">It reports a measured fact — for example, "Slope measures 1:12.4" — beside what it did not check. It never calls a ramp compliant or up to code: a measured slope is one fact, and surface, handrails, width, edge protection, load and local amendments are separate questions. Checks slope only, not surface, handrails or local code. Local inspectors have the final word.</p>
+      <p style="font-size:14px">The planning figures come from the 2010 ADA Standards for Accessible Design, Chapter 4, section 405 (Ramps): §405.2 running slope not steeper than 1:12; §405.6 rise for any one run 30 inches (760 mm) maximum; §405.7 landings at the top and bottom of each run; §405.7.3 landings 60 inches (1525 mm) long minimum; §405.7.4 a 60 × 60 inch landing where a ramp changes direction. Those figures are a national reference, not a permit.</p>
+      <svg class="help-art" viewBox="0 0 400 118" role="img" aria-label="Drawn to scale: one run at 1:12 climbing 30 inches, with a 60 inch landing at the bottom and at the top.">
+        <line x1="8" y1="84" x2="392" y2="84" stroke="#8A8273" stroke-width="2"/>
+        <polygon points="65.25,84 312.75,63.375 354,63.375 354,84" fill="#E4DCCB"/>
+        <path d="M65.25 84L312.75 63.375" stroke="#43586E" stroke-width="4" stroke-linecap="round"/>
+        <path d="M24 84H65.25M312.75 63.375H354" stroke="#E8A317" stroke-width="5" stroke-linecap="round"/>
+        <path d="M362 63.375V84M357 63.375h10M357 84h10" stroke="#22303E" stroke-width="1.6"/>
+        <g font-family="Verdana,sans-serif" font-size="11" fill="#22303E" text-anchor="middle">
+          <text x="44.6" y="100">landing</text><text x="44.6" y="113">60 in</text>
+          <text x="333.4" y="40">landing</text><text x="333.4" y="53">60 in</text>
+          <text x="189" y="64" font-weight="bold">1:12</text>
+          <text x="392" y="100" text-anchor="end">rise</text><text x="392" y="113" text-anchor="end">30 in max</text>
+        </g>
+      </svg>
+      <p style="font-size:14px">A phone is a consumer sensor, not a surveyor's level: calibrate with the flip method, rest it on a straight edge, and treat the last decimal as an estimate. After flip-averaging on a straight edge, a careful reading is good to about a tenth of a degree.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </section>
+  </section>
+</main>
+<footer>
+  <p>Ramp Check stores your saved checks and calibration on this device only. Nothing is uploaded.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var KEY = "fac_ramp_check_v1";
+  var $ = function(id){ return document.getElementById(id); };
+  var liveBeta = null, listening = false, gotEvent = false, nullCount = 0;
+  var calSide1 = null;
+  var lastPlan = null;
+  var csvRows = null;
+
+  var SAMPLE_CHECKS = [
+    {name:"Front steps — planned ramp", when:"Sample", kind:"plan", riseIn:24, runFt:24, runs:1, footprintFt:34, angle:null, ratio:null},
+    {name:"Side door ramp — as built", when:"Sample", kind:"measured", riseIn:null, runFt:null, runs:null, footprintFt:null, angle:5.1, ratio:11.2}
+  ];
+
+  function loadStore(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return {offset:0, checks:[], sample:false};
+      var p = JSON.parse(raw);
+      if (!p || !Array.isArray(p.checks)) return {offset:0, checks:[], sample:false};
+      if (typeof p.offset !== "number") p.offset = 0;
+      if (typeof p.sample !== "boolean") p.sample = false;
+      return p;
+    } catch (e) { return {offset:0, checks:[], sample:false}; }
+  }
+  function saveStore(s){
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function fmt(n, d){ return n.toFixed(d == null ? 1 : d); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  /* ---------- tabs ---------- */
+  var tabBtns = document.querySelectorAll("nav.tabs button");
+  function showTab(name){
+    for (var i = 0; i < tabBtns.length; i++){
+      var on = tabBtns[i].getAttribute("data-tab") === name;
+      if (on) tabBtns[i].setAttribute("aria-current","page");
+      else tabBtns[i].removeAttribute("aria-current");
+    }
+    var panes = document.querySelectorAll(".pane");
+    for (var j = 0; j < panes.length; j++){
+      panes[j].classList.toggle("on", panes[j].id === "pane-" + name);
+    }
+  }
+  for (var t = 0; t < tabBtns.length; t++){
+    tabBtns[t].addEventListener("click", function(){ showTab(this.getAttribute("data-tab")); });
+  }
+
+  /* ---------- sample mode ---------- */
+  function refreshSampleBar(){
+    var s = loadStore();
+    if (s.sample){
+      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — two finished checks that ship with the app. Your own checks are untouched.";
+      $("sampleBtn").classList.add("hidden");
+      $("backBtn").classList.remove("hidden");
+    } else {
+      $("sampleBarText").innerHTML = "New here? Tap <b>See a sample check</b> to see a finished check, or tap <b>Start measuring</b> below to measure your own ramp.";
+      $("sampleBtn").classList.remove("hidden");
+      $("backBtn").classList.add("hidden");
+    }
+  }
+  $("sampleBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = true; saveStore(s);
+    refreshSampleBar(); renderSaved(); showTab("saved");
+  });
+  $("backBtn").addEventListener("click", function(){
+    var s = loadStore(); s.sample = false; saveStore(s);
+    refreshSampleBar(); renderSaved();
+  });
+
+  /* ---------- measuring ---------- */
+  function slopeFacts(angleDeg){
+    var a = Math.abs(angleDeg);
+    if (a < 0.05) return {angle:a, ratio:null, grade:0, drop:0};
+    var t = Math.tan(a * Math.PI / 180);
+    return {angle:a, ratio:1 / t, grade:t * 100, drop:12 * t};
+  }
+  function compareText(r){
+    if (r === null) return "Slope measures level (0.0°).";
+    var base = "Slope measures 1:" + fmt(r) + ".";
+    if (Math.abs(r - 12) <= 0.25) return base + " That is about equal to 1:12.";
+    return base + (r > 12 ? " That is shallower than 1:12." : " That is steeper than 1:12.");
+  }
+  function currentAngle(){
+    if (liveBeta === null) return null;
+    return liveBeta - loadStore().offset;
+  }
+  function refreshCalState(){
+    var s = loadStore();
+    $("calState").textContent = s.offset ? ("flip-calibrated (offset " + fmt(s.offset) + "°)") : "not calibrated";
+  }
+  function onOrient(e){
+    if (e.beta === null || e.beta === undefined){
+      nullCount++;
+      if (nullCount > 40 && !gotEvent) showNoSensor("This browser is receiving tilt events but they carry no angle — the sensor is not really available here.");
+      return;
+    }
+    gotEvent = true;
+    liveBeta = e.beta;
+    var ang = currentAngle();
+    var f = slopeFacts(ang);
+    $("liveAngle").textContent = fmt(f.angle) + "°";
+    $("liveRatio").textContent = f.ratio === null ? "level — no slope" : ("1 : " + fmt(f.ratio));
+    $("liveGrade").textContent = fmt(f.grade, 2) + " %";
+    $("liveDrop").textContent = fmt(f.drop, 2) + " in per ft";
+    var fb = $("factBox");
+    fb.textContent = compareText(f.ratio);
+    fb.classList.remove("hidden");
+    $("factNote").textContent = "That is the measured fact. Not checked: surface, handrails, width, edge protection, load, local amendments.";
+  }
+  function showNoSensor(msg){
+    if (msg) $("noSensorMsg").textContent = msg;
+    $("noSensorCard").classList.remove("hidden");
+    $("sensorMsg").textContent = "No live reading — the Plan tab still works, and you can save a slope by typing its angle in the Save card.";
+  }
+  function startListening(){
+    if (listening) return;
+    listening = true;
+    window.addEventListener("deviceorientation", onOrient, true);
+    $("cal1Btn").disabled = false;
+    $("sensorMsg").textContent = "Measuring live. Lay the phone on the straight edge, top edge uphill.";
+    setTimeout(function(){ if (!gotEvent) showNoSensor(); }, 3000);
+  }
+  $("startBtn").addEventListener("click", function(){
+    if (typeof DeviceOrientationEvent === "undefined"){
+      showNoSensor("This browser does not offer tilt readings to web pages at all, so live measuring cannot work here. The Plan tab still works.");
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(function(res){
+        if (res === "granted"){ startListening(); }
+        else { showNoSensor("Motion access was not allowed, so live measuring cannot work here. You can allow it in the browser's site settings; the Plan tab still works."); }
+      }).catch(function(){
+        showNoSensor("Motion access could not be requested. The Plan tab still works.");
+      });
+    } else {
+      startListening();
+    }
+  });
+  $("cal1Btn").addEventListener("click", function(){
+    if (liveBeta === null){ $("calMsg").textContent = "No reading yet — hold the phone still on the edge for a moment."; return; }
+    calSide1 = liveBeta;
+    $("cal2Btn").disabled = false;
+    $("calMsg").textContent = "Side 1 captured (" + fmt(calSide1) + "°). Turn the phone end-for-end on the same spot — top edge downhill now — then capture side 2.";
+  });
+  $("cal2Btn").addEventListener("click", function(){
+    if (liveBeta === null || calSide1 === null){ $("calMsg").textContent = "Capture side 1 first, and hold the phone still for side 2."; return; }
+    var s = loadStore();
+    s.offset = (calSide1 + liveBeta) / 2;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Calibration set. Turn the phone back (top edge uphill) and read the slope — it is corrected now.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+  $("calClearBtn").addEventListener("click", function(){
+    var s = loadStore();
+    s.offset = 0;
+    saveStore(s);
+    calSide1 = null;
+    $("cal2Btn").disabled = true;
+    refreshCalState();
+    $("calMsg").textContent = "Calibration cleared. Readings are the phone's raw tilt again.";
+    if (liveBeta !== null) onOrient({beta: liveBeta});
+  });
+
+  /* ---------- planning ---------- */
+  function ftIn(totalInches){
+    var ft = Math.floor(totalInches / 12);
+    var inch = totalInches - ft * 12;
+    return ft + " ft " + fmt(inch, inch % 1 === 0 ? 0 : 1) + " in";
+  }
+  $("riseUnit").addEventListener("change", function(){
+    $("riseLabel").textContent = this.value === "mm"
+      ? "Rise — the height the ramp has to climb (millimetres)"
+      : "Rise — the height the ramp has to climb (inches)";
+    $("riseIn").placeholder = this.value === "mm" ? "e.g. 610" : "e.g. 24";
+  });
+  $("calcBtn").addEventListener("click", function(){
+    var raw = parseFloat($("riseIn").value);
+    if (isNaN(raw) || raw <= 0){ $("calcMsg").textContent = "Enter the rise, in the units you picked."; $("calcOut").classList.add("hidden"); return; }
+    var riseInches = $("riseUnit").value === "mm" ? raw / 25.4 : raw;
+    var runInches = riseInches * 12;
+    var runs = Math.ceil(riseInches / 30);
+    var landings = runs + 1;
+    var landingInches = landings * 60;
+    var footInches = runInches + landingInches;
+    lastPlan = {riseIn: Math.round(riseInches * 100) / 100, runFt: runInches / 12, runs: runs, footprintFt: footInches / 12};
+    $("runNeeded").textContent = ftIn(runInches) + " (" + fmt(runInches / 12) + " ft · " + fmt(runInches * 0.0254, 2) + " m)";
+    $("runsNeeded").textContent = runs + (runs === 1 ? " run" : " runs") + " — each run climbs at most 30 in (760 mm), so a " + fmt(riseInches) + " in rise takes " + runs + ".";
+    $("landingsOut").textContent = landings + " landings × 60 in = " + ftIn(landingInches) + " of landing. Where the ramp changes direction, the landing is 60 × 60 in.";
+    $("footprint").textContent = fmt(footInches / 12) + " ft end to end (" + fmt(footInches * 0.0254, 2) + " m)";
+    $("planExplain").textContent = "The arithmetic: run at 1:12 is 12 × the rise — 12 × " + fmt(riseInches) + " in = " + ftIn(runInches) + " of sloped run. Add " + landings + " landings at 60 in (1525 mm) each, top, bottom and between runs, and the straight-line footprint is " + fmt(footInches / 12) + " ft. A switchback layout folds the same run and landings into a shorter, wider shape.";
+    $("calcMsg").textContent = "";
+    $("calcOut").classList.remove("hidden");
+  });
+  $("savePlanBtn").addEventListener("click", function(){
+    if (!lastPlan){ $("savePlanMsg").textContent = "Work out the run first."; return; }
+    var s = loadStore();
+    s.checks.push({name:"Planned ramp — " + fmt(lastPlan.riseIn) + " in rise", when:new Date().toLocaleDateString(),
+      kind:"plan", riseIn:lastPlan.riseIn, runFt:Math.round(lastPlan.runFt * 100) / 100,
+      runs:lastPlan.runs, footprintFt:Math.round(lastPlan.footprintFt * 100) / 100, angle:null, ratio:null});
+    s.sample = false;
+    saveStore(s);
+    refreshSampleBar(); renderSaved();
+    $("savePlanMsg").textContent = "Saved to your checks on this device. See it on the Saved tab.";
+  });
+  $("pairBtn").addEventListener("click", function(){
+    var rise = parseFloat($("pairRise").value);
+    var runFt = parseFloat($("pairRun").value);
+    if (isNaN(rise) || rise <= 0 || isNaN(runFt) || runFt <= 0){
+      $("pairOut").textContent = "Enter both the rise (inches) and the run (feet).";
+      return;
+    }
+    var runIn = runFt * 12;
+    var ratio = runIn / rise;
+    var ang = Math.atan(rise / runIn) * 180 / Math.PI;
+    var cmp = Math.abs(ratio - 12) <= 0.25 ? "about equal to 1:12" : (ratio > 12 ? "shallower than 1:12" : "steeper than 1:12");
+    $("pairOut").innerHTML = "That pair measures <b>1:" + fmt(ratio) + "</b> — " + fmt(ang, 2) + "°, dropping " + fmt(12 * rise / runIn, 2) + " in per ft — " + cmp + ". A measured fact about those two numbers; what the slope must be is a local-code question.";
+  });
+
+  /* ---------- saved checks ---------- */
+  function visibleChecks(){
+    var s = loadStore();
+    return s.sample ? SAMPLE_CHECKS : s.checks;
+  }
+  function isFin(v){ return typeof v === "number" && isFinite(v); }
+  function checkLine(c){
+    var bits = [];
+    if (c.kind === "plan"){
+      if (isFin(c.riseIn)) bits.push("rise " + fmt(c.riseIn) + " in");
+      if (isFin(c.runFt)) bits.push("run " + fmt(c.runFt) + " ft");
+      if (isFin(c.runs)) bits.push(c.runs + (c.runs === 1 ? " run" : " runs"));
+      if (isFin(c.footprintFt)) bits.push("footprint " + fmt(c.footprintFt) + " ft");
+      return bits.length ? bits.join(" · ") : "planned ramp";
+    } else {
+      if (isFin(c.angle)){
+        bits.push((!isFin(c.ratio) ? "level" : ("1:" + fmt(c.ratio))) + " · " + fmt(c.angle) + "°");
+      } else if (isFin(c.ratio)){
+        bits.push("1:" + fmt(c.ratio));
+      } else {
+        bits.push("no slope recorded");
+      }
+    }
+    return bits.join(" ");
+  }
+  function renderSaved(){
+    var s = loadStore();
+    var box = $("savedList");
+    var list = visibleChecks();
+    if (!list.length){
+      box.innerHTML = '<p style="font-size:14px">No checks saved yet.</p>';
+      return;
+    }
+    var html = "";
+    list.forEach(function(c, i){
+      html += '<div class="kv"><span>' + esc(c.name) + ' · ' + esc(c.when) + '</span><b>' + esc(checkLine(c)) + '</b></div>';
+      if (!s.sample) html += '<div style="text-align:right"><button type="button" class="secondary" data-del="' + i + '">Delete</button></div>';
+    });
+    if (s.sample) html += '<p style="font-size:13.5px">Sample checks — tap Back to my data to return to your own.</p>';
+    box.innerHTML = html;
+    var btns = box.querySelectorAll("[data-del]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-del"), 10);
+        var st = loadStore();
+        st.checks.splice(idx, 1);
+        saveStore(st);
+        renderSaved();
+      });
+    }
+  }
+  $("saveBtn").addEventListener("click", function(){
+    var man = $("manAngle").value;
+    var ang = null;
+    if (man !== "" && !isNaN(parseFloat(man))){
+      ang = Math.abs(parseFloat(man));
+    } else {
+      var cur = currentAngle();
+      if (cur === null){ $("saveMsg").textContent = "No live reading yet — start measuring first, or type an angle in."; return; }
+      ang = Math.abs(cur);
+    }
+    var f = slopeFacts(ang);
+    var name = $("checkName").value.trim() || "Unnamed check";
+    var s = loadStore();
+    s.checks.push({name:name, when:new Date().toLocaleDateString(), kind:"measured",
+      riseIn:null, runFt:null, runs:null, footprintFt:null,
+      angle:Math.round(f.angle * 10) / 10, ratio:f.ratio === null ? null : Math.round(f.ratio * 10) / 10});
+    s.sample = false;
+    saveStore(s);
+    refreshSampleBar(); renderSaved();
+    $("saveMsg").textContent = "Saved: " + compareText(f.ratio) + " It stays on this device.";
+  });
+
+  /* ---------- CSV ---------- */
+  function csvCell(v){
+    if (v === null || v === undefined) return "";
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function download(name, text){
+    var blob = new Blob([text], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var list = visibleChecks();
+    var lines = ["Name,Date,Kind,Angle (deg),Slope ratio (1:x),Rise (in),Run (ft),Runs,Footprint (ft)"];
+    list.forEach(function(c){
+      lines.push([c.name, c.when, c.kind, c.angle, c.ratio, c.riseIn, c.runFt, c.runs, c.footprintFt].map(csvCell).join(","));
+    });
+    download("ramp-checks.csv", lines.join("\n"));
+  });
+  $("sampleCsvBtn").addEventListener("click", function(){
+    download("ramp-check-sample.csv",
+      "Name,Date,Angle (deg),Slope ratio (1:x),Rise (in),Run (ft)\n" +
+      "\"Side door ramp — as built\",2026-12-01,5.1,11.2,,\n" +
+      "\"Front steps — planned ramp\",2026-12-02,,,24,24\n");
+  });
+  function parseCSV(text){
+    var rows = [], row = [], cell = "", inQ = false;
+    for (var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if (inQ){
+        if (ch === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else inQ = false; }
+        else cell += ch;
+      } else if (ch === '"'){ inQ = true; }
+      else if (ch === ","){ row.push(cell); cell = ""; }
+      else if (ch === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r"){ cell += ch; }
+    }
+    if (cell !== "" || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0] !== ""); });
+  }
+  $("csvFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var rows = parseCSV(String(reader.result || ""));
+      if (rows.length < 2){ $("importMsg").textContent = "That file has no data rows under a header row."; return; }
+      csvRows = rows;
+      var headers = rows[0];
+      var sels = ["mapName","mapDate","mapAngle","mapRatio","mapRise","mapRun"];
+      sels.forEach(function(id){
+        var sel = $(id);
+        sel.innerHTML = "";
+        var none = document.createElement("option");
+        none.value = "-1"; none.textContent = "— not in the file —";
+        sel.appendChild(none);
+        headers.forEach(function(h, idx){
+          var o = document.createElement("option");
+          o.value = String(idx); o.textContent = h;
+          sel.appendChild(o);
+        });
+      });
+      function guess(id, test){
+        var sel = $(id);
+        headers.forEach(function(h, idx){ if (test(h.toLowerCase())) sel.value = String(idx); });
+      }
+      guess("mapName", function(h){ return h.indexOf("name") >= 0; });
+      guess("mapDate", function(h){ return h.indexOf("date") >= 0; });
+      guess("mapAngle", function(h){ return h.indexOf("angle") >= 0 || h.indexOf("deg") >= 0; });
+      guess("mapRatio", function(h){ return h.indexOf("ratio") >= 0 || h.indexOf("slope") >= 0; });
+      guess("mapRise", function(h){ return h.indexOf("rise") >= 0; });
+      guess("mapRun", function(h){ return h.indexOf("run") >= 0; });
+      $("mapper").classList.remove("hidden");
+      $("importMsg").textContent = "Match the columns, then tap Import CSV.";
+    };
+    reader.readAsText(file);
+  });
+  $("importBtn").addEventListener("click", function(){
+    if (!csvRows) return;
+    function col(id){ return parseInt($(id).value, 10); }
+    var ci = {name:col("mapName"), date:col("mapDate"), angle:col("mapAngle"), ratio:col("mapRatio"), rise:col("mapRise"), run:col("mapRun")};
+    var s = loadStore();
+    var added = 0, skipped = 0;
+    for (var r = 1; r < csvRows.length; r++){
+      var row = csvRows[r];
+      function val(k){ return ci[k] >= 0 && row[ci[k]] !== undefined ? String(row[ci[k]]).trim() : ""; }
+      function num(k){ var v = parseFloat(val(k)); return isFinite(v) ? v : null; }
+      var rise = num("rise"), run = num("run"), angle = num("angle"), ratio = num("ratio");
+      if (rise !== null && rise <= 0) rise = null;
+      if (run !== null && run <= 0) run = null;
+      if (ratio !== null && ratio <= 0) ratio = null;
+      if (angle !== null) angle = Math.abs(angle);
+      if (rise === null && run === null && angle === null && ratio === null){ skipped++; continue; }
+      var kind = (rise !== null || run !== null) && angle === null && ratio === null ? "plan" : "measured";
+      if (angle === null && ratio !== null) angle = Math.round(Math.atan(1 / ratio) * 180 / Math.PI * 10) / 10;
+      if (ratio === null && angle !== null && angle > 0.04) ratio = Math.round((1 / Math.tan(angle * Math.PI / 180)) * 10) / 10;
+      if (kind === "plan" && rise !== null && run === null) run = Math.round(rise * 100) / 100;
+      s.checks.push({name: val("name") || "Imported check", when: val("date") || new Date().toLocaleDateString(),
+        kind: kind, riseIn: rise, runFt: run,
+        runs: kind === "plan" && rise !== null ? Math.ceil(rise / 30) : null,
+        footprintFt: kind === "plan" && rise !== null ? Math.round(((rise * 12) + (Math.ceil(rise / 30) + 1) * 60) / 12 * 100) / 100 : null,
+        angle: angle, ratio: ratio});
+      added++;
+    }
+    if (added > 0){
+      s.sample = false;
+      saveStore(s);
+      refreshSampleBar(); renderSaved();
+    }
+    if (added === 0 && skipped > 0){
+      $("importMsg").textContent = "No checks imported — " + skipped + (skipped === 1 ? " row" : " rows") + " had no usable angle, ratio, rise or run.";
+    } else if (skipped > 0){
+      $("importMsg").textContent = "Imported " + added + (added === 1 ? " check" : " checks") + ". Skipped " + skipped + (skipped === 1 ? " row" : " rows") + " with no usable angle, ratio, rise or run. See them on the Saved list above.";
+    } else {
+      $("importMsg").textContent = "Imported " + added + (added === 1 ? " check" : " checks") + ". See them on the Saved list above.";
+    }
+  });
+
+  refreshCalState();
+  refreshSampleBar();
+  renderSaved();
+})();
+</script>
+<script>
+/* design layer: reads what the page already shows and enhances the page's own surfaces */
+(function () {
+  "use strict";
+  function q(id) { return document.getElementById(id); }
+  function f2(n) { return String(Math.round(n * 100) / 100); }
+  function shown(el) { return !!el && !el.classList.contains("hidden"); }
+  function num(re, t) { var m = re.exec(t); return m ? parseFloat(m[1]) : null; }
+  var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function go(el) { if (el) el.scrollIntoView({ block: "start", behavior: RM ? "auto" : "smooth" }); }
+
+  /* a slope drawn at the true angle of a figure the page shows: wedge, edge, optional arc and phone on a straight edge */
+  function wedge(deg, box, opt) {
+    deg = Math.max(0, Math.min(89.9, deg));
+    var a = deg * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), L = box.len;
+    if (s > 0 && box.oy - L * s < box.top) L = (box.oy - box.top) / s;
+    var tx = box.ox + L * c, ty = box.oy - L * s;
+    var h = '<polygon class="w-fill" points="' + box.ox + ',' + box.oy + ' ' + f2(tx) + ',' + f2(ty) + ' ' + f2(tx) + ',' + box.oy + '"/>' +
+      '<line class="w-edge" x1="' + box.ox + '" y1="' + box.oy + '" x2="' + f2(tx) + '" y2="' + f2(ty) + '"/>';
+    if (opt.arc && deg >= 0.05) {
+      var r = opt.arc;
+      h += '<path class="w-arc" d="M' + (box.ox + r) + ' ' + box.oy + ' A' + r + ' ' + r + ' 0 0 0 ' + f2(box.ox + r * c) + ' ' + f2(box.oy - r * s) + '"/>';
+    }
+    if (opt.phone) {
+      var d = L * 0.55, bl = Math.min(120, L * 0.8);
+      h += '<g transform="translate(' + f2(box.ox + d * c) + ' ' + f2(box.oy - d * s) + ') rotate(' + f2(-deg) + ')">' +
+        '<rect class="w-board" x="' + f2(-bl / 2) + '" y="-4" width="' + f2(bl) + '" height="4"/>' +
+        '<rect class="w-phone" x="-22" y="-11" width="44" height="7" rx="2"/>' +
+        '<rect class="w-top" x="18" y="-11" width="4" height="7"/></g>';
+    }
+    return h;
+  }
+
+  /* live slope picture: the angle the page prints in #liveAngle, nothing else */
+  var liveKey = null;
+  function paintLive() {
+    var m = /^([\d.]+)°$/.exec(q("liveAngle").textContent.trim());
+    var key = m ? m[1] : "none";
+    if (key === liveKey) return;
+    liveKey = key;
+    q("dsLive").classList.toggle("idle", !m);
+    q("dsLiveG").innerHTML = wedge(m ? parseFloat(m[1]) : 0, { ox: 22, oy: 136, len: 284, top: 14 }, { arc: 54, phone: true });
+  }
+
+  /* measure step bar: each step reads a state the page already shows */
+  var steps = document.querySelectorAll("#dsSteps .step");
+  Array.prototype.forEach.call(steps, function (b) {
+    b.addEventListener("click", function () { go(q(b.getAttribute("data-target"))); });
+  });
+  var stepKey = "";
+  function paintSteps() {
+    var done = [
+      !q("cal1Btn").disabled,
+      q("calState").textContent !== "not calibrated",
+      q("liveAngle").textContent !== "—",
+      /^Saved:/.test(q("saveMsg").textContent)
+    ];
+    var cur = done.indexOf(false);
+    var key = done.join(",") + "|" + cur;
+    if (key === stepKey) return;
+    stepKey = key;
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle("done", done[i]);
+      if (i === cur) steps[i].setAttribute("aria-current", "step"); else steps[i].removeAttribute("aria-current");
+      steps[i].querySelector(".dot").innerHTML = done[i] ? CHECK : String(i + 1);
+    }
+  }
+
+  /* flip calibration panels: follow the page's own capture buttons and calibration line */
+  var flipKey = "";
+  function paintFlip() {
+    var started = !q("cal1Btn").disabled, side1 = !q("cal2Btn").disabled,
+        cal = q("calState").textContent !== "not calibrated";
+    var key = [started, side1, cal].join(",");
+    if (key === flipKey) return;
+    flipKey = key;
+    q("dsFlip1").classList.toggle("done", side1 || cal);
+    q("dsFlip2").classList.toggle("done", cal && !side1);
+    q("dsFlip1").classList.toggle("active", started && !side1 && !cal);
+    q("dsFlip2").classList.toggle("active", side1);
+  }
+
+  /* plan picture: counts and lengths read back from the page's own result lines */
+  var LAND = '<svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="17" width="32" height="3" rx="1" fill="#E8A317"/></svg>';
+  var RUN = '<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 20V17L33 12V20Z" fill="#43586E"/></svg>';
+  var planKey = "";
+  function paintPlan() {
+    if (!shown(q("calcOut"))) return;
+    var runFt = num(/\(([\d.]+) ft/, q("runNeeded").textContent);
+    var runs = num(/^(\d+) runs?\b/, q("runsNeeded").textContent);
+    var lt = q("landingsOut").textContent;
+    var landings = num(/^(\d+) landings/, lt);
+    var lm = /= (\d+) ft ([\d.]+) in/.exec(lt);
+    var key = [runFt, runs, landings, lm ? lm[0] : ""].join("|");
+    if (key === planKey) return;
+    planKey = key;
+    var viz = q("dsPlanViz");
+    if (runFt === null || runs === null || landings === null || !lm) { viz.classList.add("hidden"); return; }
+    viz.classList.remove("hidden");
+    var landFt = parseInt(lm[1], 10) + parseFloat(lm[2]) / 12, tot = runFt + landFt;
+    q("dsFbRun").style.width = (tot > 0 ? runFt / tot * 100 : 0).toFixed(3) + "%";
+    q("dsFbLand").style.width = (tot > 0 ? landFt / tot * 100 : 0).toFixed(3) + "%";
+    var seq = "", climb = runs <= 8, n = 0;
+    if (runs <= 40) {
+      for (var i = 0; i < landings; i++) {
+        seq += '<span class="sq" style="animation-delay:' + Math.min(n++ * 40, 800) + 'ms;margin-bottom:' + (climb ? i * 5 : 0) + 'px">' + LAND + '</span>';
+        if (i < runs) seq += '<span class="sq" style="animation-delay:' + Math.min(n++ * 40, 800) + 'ms;margin-bottom:' + (climb ? i * 5 : 0) + 'px">' + RUN + '</span>';
+      }
+    }
+    q("dsSeq").innerHTML = seq;
+  }
+
+  /* pair picture: the angle the page prints for the pair */
+  var pairKey = null;
+  function paintPair() {
+    var m = /measures 1:([\d.]+) — ([\d.]+)°/.exec(q("pairOut").textContent);
+    var key = m ? m[2] : "";
+    if (key === pairKey) return;
+    pairKey = key;
+    q("dsPairWrap").classList.toggle("hidden", !m);
+    if (m) q("dsPairG").innerHTML = wedge(parseFloat(m[2]), { ox: 18, oy: 112, len: 290, top: 12 }, { arc: 46 });
+  }
+
+  /* single unified saved checks list: enhance #savedList rows in place (no duplicate tile strip) */
+  var MINIP = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="28" width="9" height="3" rx="1" fill="#E8A317"/><path d="M12 31L28 26V31Z" fill="#43586E"/><rect x="28" y="23" width="9" height="3" rx="1" fill="#E8A317"/></svg>';
+  var enhancingSaved = false;
+  function enhanceSaved() {
+    if (enhancingSaved) return;
+    enhancingSaved = true;
+    try {
+      var listBox = q("savedList");
+      var sample = shown(q("backBtn"));
+      var rawRows = Array.prototype.slice.call(listBox.children).filter(function (el) {
+        return el.classList && el.classList.contains("kv");
+      });
+      var existingCards = listBox.querySelectorAll(".saved-card");
+      if (rawRows.length > 0) {
+        rawRows.forEach(function (row, i) {
+          var next = row.nextElementSibling;
+          var delWrap = (next && next.querySelector && next.querySelector("[data-del]")) ? next : null;
+          var bb = row.querySelector("b");
+          var right = bb ? bb.textContent : "";
+          var am = /([\d.]+)°$/.exec(right), icon;
+          if (/^rise |^run |^planned ramp/.test(right)) icon = MINIP;
+          else if (am) icon = '<svg class="wl" viewBox="0 0 40 40" aria-hidden="true">' + wedge(parseFloat(am[1]), { ox: 3, oy: 34, len: 34, top: 4 }, {}) +
+            '<line class="w-ref" x1="3" y1="34" x2="36.88" y2="31.18"/></svg>';
+          else icon = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="6" fill="none" stroke="#8A8273" stroke-width="2"/></svg>';
+          var card = document.createElement("div");
+          card.className = "saved-card" + (sample ? " sample" : "");
+          card.style.animationDelay = Math.min(i * 40, 320) + "ms";
+          var g = document.createElement("span");
+          g.className = "saved-glyph";
+          g.setAttribute("aria-hidden", "true");
+          g.innerHTML = icon;
+          listBox.insertBefore(card, row);
+          card.appendChild(g);
+          card.appendChild(row);
+          if (delWrap) {
+            delWrap.className = "saved-actions";
+            delWrap.removeAttribute("style");
+            card.appendChild(delWrap);
+          }
+        });
+      } else if (existingCards.length > 0) {
+        Array.prototype.forEach.call(existingCards, function (c) { c.classList.toggle("sample", sample); });
+      }
+      var total = listBox.querySelectorAll(".saved-card").length;
+      q("dsSavedLegend").classList.toggle("hidden", total === 0);
+    } finally {
+      enhancingSaved = false;
+    }
+  }
+
+  var pending = false;
+  function paintAll() { pending = false; paintLive(); paintSteps(); paintFlip(); paintPlan(); paintPair(); }
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(paintAll);
+  }
+  var mo = new MutationObserver(schedule);
+  ["liveAngle", "calState", "saveMsg", "pairOut", "runNeeded", "runsNeeded", "landingsOut", "footprint"].forEach(function (id) {
+    mo.observe(q(id), { childList: true, characterData: true, subtree: true });
+  });
+  ["cal1Btn", "cal2Btn", "calcOut"].forEach(function (id) {
+    mo.observe(q(id), { attributes: true, attributeFilter: ["disabled", "class"] });
+  });
+  var mo2 = new MutationObserver(enhanceSaved);
+  mo2.observe(q("savedList"), { childList: true });
+  mo2.observe(q("backBtn"), { attributes: true, attributeFilter: ["class"] });
+  paintAll();
+  enhanceSaved();
+})();
+</script>
+</body>
+</html>
