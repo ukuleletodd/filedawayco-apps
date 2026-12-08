@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condition Proof Pack — Timestamped Photo Evidence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233E4A5A'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%23FAF7F0' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{ --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E; --accent:#3E4A5A; --accent2:#6B7B8D; --card:#FFFFFF; --line:#D8D2C4; --warn:#9A3B1E; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:Verdana,Geneva,sans-serif; background:var(--paper); color:var(--ink); font-size:15px; line-height:1.5; }
+  header.suite{ display:flex; align-items:center; gap:12px; padding:14px 16px 10px; max-width:820px; margin:0 auto; }
+  header.suite .mark{ width:44px; height:44px; flex:0 0 44px; border-radius:10px; background:var(--accent); color:var(--paper); font-family:Georgia,serif; font-weight:bold; font-size:24px; display:flex; align-items:center; justify-content:center; }
+  header.suite .name{ font-family:Georgia,serif; font-weight:bold; font-size:21px; line-height:1.15; color:var(--navy); }
+  header.suite .byline{ font-size:12px; color:#5A5344; margin-top:2px; }
+  main{ max-width:820px; margin:0 auto; padding:6px 14px 44px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  .honest{ border-left:5px solid var(--accent2); }
+  h1,h2,h3{ font-family:Georgia,serif; color:var(--navy); }
+  h2{ font-size:17px; margin:2px 0 8px; }
+  h3{ font-size:15px; margin:0 0 6px; }
+  p, li{ font-size:13.5px; line-height:1.55; }
+  .small{ font-size:12px; opacity:.85; }
+  button{ min-height:48px; font-size:15px; border:0; border-radius:10px; padding:10px 16px; background:var(--accent); color:#fff; cursor:pointer; font-family:Verdana,sans-serif; }
+  button.alt{ background:#E7E1D2; color:var(--ink); }
+  button.danger{ background:var(--terra); }
+  button:disabled{ opacity:.45; }
+  label{ display:block; font-size:12.5px; font-weight:bold; margin:10px 0 4px; }
+  select, input[type=text], input[type=number], textarea{ width:100%; min-height:44px; font-size:16px; padding:8px; border:1px solid #B9B09A; border-radius:8px; background:#fff; font-family:Verdana,sans-serif; }
+  textarea{ min-height:0; }
+  .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+  .tabs button{ background:#E7E1D2; color:var(--ink); }
+  .tabs button.on{ background:var(--navy); color:#fff; }
+  .room{ border:1px solid var(--line); border-radius:10px; padding:12px; margin:10px 0; }
+  .room.done{ border-color:var(--accent2); background:#F4F6F7; }
+  .photos{ display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+  .photo{ width:150px; border:1px solid var(--line); border-radius:8px; padding:6px; background:#fff; }
+  .photo img{ width:100%; height:100px; object-fit:cover; border-radius:5px; display:block; }
+  .photo .stamp{ font-size:10.5px; line-height:1.4; margin-top:5px; word-break:break-all; }
+  .hash{ font-family:monospace; font-size:10px; word-break:break-all; color:#444; }
+  .rowline{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .sumitem{ border-bottom:1px solid var(--line); padding:8px 0; font-size:12.5px; }
+  .pill{ display:inline-block; background:var(--amber); color:var(--ink); border-radius:999px; padding:2px 10px; font-size:11.5px; font-weight:bold; }
+  #printArea{ display:none; }
+  @media print{
+    body{ background:#fff; }
+    header.suite, main, #oicBar{ display:none !important; }
+    #printArea{ display:block; padding:10px; }
+    #printArea img{ max-width:220px; }
+  }
+</style>
+<style>
+/* ---------- design layer ---------- */
+:root{ --dl-tabs-h:76px; --wall:#EFE6D2; --floor:#D9C9A8; --slate-soft:#E9EDF1; }
+html{ overflow-x:clip; }
+:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+.vh{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; padding:0; margin:-1px; }
+.card, .room, #viewWalk, #viewSum, #viewReg, #viewHelp{ scroll-margin-top:calc(var(--dl-tabs-h) + 16px); }
+
+/* header */
+header.suite{ border-bottom:3px solid var(--accent); padding:10px 14px 8px; gap:10px; }
+header.suite .mark{ width:38px; height:38px; flex:0 0 38px; padding:4px; }
+header.suite .mark svg{ width:100%; height:100%; display:block; }
+header.suite .hd{ display:flex; flex-direction:column; min-width:0; }
+header.suite .name{ font-size:19px; line-height:1.15; }
+header.suite .byline{ order:-1; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; font-weight:bold; color:var(--accent); margin:0 0 1px; }
+header.suite .tagline{ font-size:11.5px; color:#5A5344; margin-top:1px; }
+
+/* tabs: top of the page, first tab flush left, sticky */
+main > .tabs{ position:sticky; top:0; z-index:20; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:0 -14px 6px; padding:6px 14px; background:rgba(250,247,240,.97); border-bottom:1px solid var(--line); }
+.tabs button{ display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; min-height:44px; padding:5px 8px; font-size:13.5px; line-height:1.18; text-align:left; border-radius:9px; background:#EFEADD; color:var(--ink); overflow-wrap:break-word; word-break:normal; }
+.tabs button .ti{ width:18px; height:18px; flex:none; }
+.tabs button.on{ background:var(--navy); color:#fff; }
+@media (min-width:700px){ main > .tabs{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:7px 14px; } .tabs button{ justify-content:center; font-size:14.5px; gap:7px; padding:8px 10px; min-height:46px; } .tabs button .ti{ width:20px; height:20px; } }
+
+/* house sample bar: near the top, above all tab panels */
+.dl-samplebar{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:#EFEADD; border:1px solid var(--line); border-radius:10px; padding:6px 10px; margin:6px 0 8px; }
+.dl-samplebar.is-sample{ background:#FFF4D6; border-color:var(--amber); }
+.dl-samplebar-msg{ font-size:12.5px; line-height:1.35; color:var(--navy); flex:1 1 160px; }
+.dl-samplebar-btns{ display:flex; gap:6px; flex-wrap:wrap; flex:none; }
+.dl-samplebar button{ min-height:44px; padding:6px 12px; font-size:13px; font-weight:bold; border-radius:8px; }
+.dl-samplebar button#trySampleBtn{ background:var(--navy); color:#fff; }
+.dl-samplebar button#backDataBtn{ background:var(--terra); color:#fff; }
+
+/* intro: compact hero + mandatory honesty seal above fold; details expandable */
+.card.dl-intro{ padding:10px 12px; margin:8px 0; }
+.dl-intro-top{ display:grid; grid-template-columns:96px minmax(0,1fr); gap:10px; align-items:center; }
+.dl-hero-art{ background:var(--wall); border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.dl-hero-art svg{ display:block; width:100%; height:auto; }
+.dl-intro-head h2{ font-size:15.5px; margin:0 0 3px; line-height:1.25; }
+.dl-intro-head .dl-lead{ font-size:12.5px; line-height:1.35; margin:0; color:#3B362C; }
+.dl-flow{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; list-style:none; margin:10px 0 6px; padding:0; }
+.dl-flow li{ display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11.5px; font-weight:bold; color:var(--accent); text-align:center; position:relative; overflow-wrap:break-word; word-break:normal; line-height:1.25; }
+.dl-flow .fi{ width:36px; height:36px; border-radius:50%; background:#fff; border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; color:var(--navy); position:relative; z-index:1; }
+.dl-flow .fi svg{ width:20px; height:20px; }
+.dl-flow li + li::before{ content:""; position:absolute; top:18px; right:calc(50% + 19px); width:calc(100% - 34px); border-top:2px dotted var(--accent2); }
+p.dl-seal{ position:relative; background:#FBF3DC; border-left:4px solid var(--amber); border-radius:0 8px 8px 0; padding:7px 10px 7px 36px; margin:8px 0 0; font-size:12.5px; line-height:1.38; }
+p.dl-seal > svg{ position:absolute; left:9px; top:8px; width:20px; height:20px; color:var(--navy); }
+details.dl-more{ margin-top:7px; }
+details.dl-more > summary{ cursor:pointer; font-size:12px; font-weight:bold; color:var(--accent); padding:4px 0; list-style-position:inside; }
+details.dl-more > .dl-more-body{ padding-top:6px; }
+details.dl-more > .dl-more-body p{ margin:6px 0; font-size:12.5px; }
+@media (min-width:900px){
+  .dl-intro-top{ grid-template-columns:168px minmax(0,1fr); gap:16px; }
+  .dl-intro-head h2{ font-size:17px; }
+  .dl-flow li{ font-size:12.5px; }
+}
+
+/* section headings with a drawn icon */
+h2.dl-h{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:16px; }
+h2.dl-h .hi{ width:28px; height:28px; flex:none; border-radius:7px; background:var(--slate-soft); color:var(--navy); padding:4px; }
+
+/* packet card */
+#dlPacketCard{ padding:11px 12px; margin:8px 0; }
+#dlPacketCard label{ margin:7px 0 3px; }
+#dlPacketCard .rowline{ margin-top:8px; }
+#dlPacketCard button#newPacket, #dlPacketCard button#delPacket{ min-height:44px; padding:8px 14px; font-size:14px; }
+.dl-lbl{ display:block; font-size:12px; font-weight:bold; margin:4px 0 4px; }
+.dl-kind{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:2px; }
+.dl-chip{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; min-height:58px; text-align:center; background:#fff; color:var(--ink); border:2px solid var(--line); border-radius:10px; padding:6px 5px; font-size:12px; line-height:1.2; }
+.dl-chip .ci{ width:24px; height:24px; flex:none; color:var(--accent2); display:inline-flex; }
+.dl-chip .ci svg{ width:100%; height:100%; }
+.dl-chip .cs{ display:none; font-size:11px; color:#5A5344; font-weight:normal; }
+.dl-chip[aria-checked="true"]{ border-color:var(--navy); background:var(--slate-soft); box-shadow:inset 0 0 0 1px var(--navy); }
+.dl-chip[aria-checked="true"] .ci{ color:var(--navy); }
+.dl-steps{ list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.dl-step{ width:100%; min-height:52px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:5px; background:#F4F1E8; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:6px 8px; font-size:12px; line-height:1.25; text-align:left; }
+.dl-step .row1{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 5px; font-weight:bold; }
+.dl-step .dot{ width:20px; height:20px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center; font-size:11.5px; background:#fff; border:2px solid var(--accent2); color:var(--ink); }
+.dl-step .dot svg{ width:13px; height:13px; }
+.dl-step.done .dot{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.dl-step[aria-current="step"]{ border-color:var(--navy); background:#fff; box-shadow:inset 0 0 0 1px var(--navy); }
+.dl-step[aria-current="step"] .dot{ border-color:var(--amber); background:#FFF4D6; }
+.dl-seg{ display:flex; gap:2px; width:100%; height:6px; }
+.dl-seg i{ flex:1; border-radius:2px; background:#E2DBC9; }
+.dl-seg i.f{ background:var(--accent); }
+@media (min-width:700px){ .dl-chip{ align-items:flex-start; text-align:left; padding:7px 9px; font-size:13px; } .dl-chip .ci{ width:26px; height:26px; } .dl-chip .cs{ display:block; } }
+@media (min-width:900px){ .dl-pk{ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:18px; align-items:start; } }
+
+/* CSV column mapper */
+.dl-csv-map{ margin-top:10px; padding:10px; background:#F4F6F7; border:1px solid var(--line); border-radius:10px; }
+.dl-csv-map[hidden]{ display:none; }
+.dl-csv-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; margin-top:6px; }
+.dl-csv-grid label{ margin:0 0 3px; font-size:12px; }
+.dl-csv-grid select{ min-height:40px; font-size:14px; padding:6px; }
+.dl-csv-prev{ overflow-x:auto; margin-top:8px; }
+.dl-csv-prev table{ width:100%; border-collapse:collapse; font-size:12px; background:#fff; }
+.dl-csv-prev th, .dl-csv-prev td{ border:1px solid var(--line); padding:5px 6px; text-align:left; }
+.dl-csv-prev th{ background:#EFEADD; color:var(--navy); }
+
+/* room map + room cards */
+.dl-roommap{ margin:10px 0 4px; }
+.dl-roommap[hidden]{ display:none; }
+.dl-bar{ display:flex; gap:3px; height:10px; margin:0 0 10px; }
+.dl-bar i{ flex:1; border-radius:3px; background:#E2DBC9; transition:background .3s; }
+.dl-bar i.f{ background:var(--accent); }
+.dl-tiles{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.dl-tile{ min-height:76px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:8px 4px; background:#fff; color:var(--ink); border:1.5px dashed #B9B09A; border-radius:10px; font-size:12px; line-height:1.25; text-align:center; overflow-wrap:break-word; word-break:normal; }
+.dl-tile .ri{ width:28px; height:28px; color:var(--accent2); display:inline-flex; }
+.dl-tile .ri svg{ width:100%; height:100%; }
+.dl-tile.f{ border-style:solid; border-color:var(--accent); background:#F4F6F7; }
+.dl-tile.f .ri{ color:var(--navy); }
+.dl-tile .pill{ font-size:10.5px; padding:1px 8px; }
+@media (min-width:700px){ .dl-tiles{ grid-template-columns:repeat(5,minmax(0,1fr)); } }
+.room h3{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.room .dl-rico{ width:28px; height:28px; flex:none; color:var(--accent2); display:inline-flex; }
+.room .dl-rico svg{ width:100%; height:100%; }
+.room.done .dl-rico{ color:var(--navy); }
+.room.dl-flash{ box-shadow:0 0 0 3px var(--amber); }
+label.dl-add{ display:grid; grid-template-columns:34px 1fr; align-items:center; column-gap:10px; row-gap:6px; min-height:52px; border:2px dashed var(--accent2); border-radius:10px; padding:10px 12px; background:#FBFAF6; font-size:13px; cursor:pointer; }
+label.dl-add > svg{ width:30px; height:30px; color:var(--navy); }
+label.dl-add input{ grid-column:1 / -1; min-height:44px; }
+.photos{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.photo{ width:100%; max-width:none; padding:8px; box-shadow:0 2px 0 rgba(22,35,63,.08); }
+.photo img{ height:150px; }
+.photo .stamp{ background:#FBF3DC; border-left:3px solid var(--amber); border-radius:0 4px 4px 0; padding:6px 8px; font-size:12px; line-height:1.45; word-break:normal; overflow-wrap:break-word; }
+.photo .stamp .dl-st-row{ display:flex; align-items:flex-start; gap:5px; }
+.photo .stamp .dl-st-row + .dl-st-row{ margin-top:3px; }
+.photo .stamp .dl-st-txt{ min-width:0; word-break:normal; overflow-wrap:break-word; }
+.photo .stamp svg{ width:13px; height:13px; flex:none; margin-top:2px; color:var(--navy); }
+.photo .hash{ font-size:11px; margin-top:5px; line-height:1.35; }
+.photo .hash svg{ width:12px; height:12px; vertical-align:-2px; margin-right:4px; color:var(--accent); }
+#roomsBox button[data-delphoto]{ min-height:44px !important; width:100%; }
+@media (max-width:699px){ #roomsBox input[data-read]{ flex:1 1 100% !important; min-width:0 !important; } }
+@media (min-width:700px){ .photo{ display:grid; grid-template-columns:140px minmax(0,1fr); gap:5px 12px; align-items:start; } .photo img{ grid-row:1 / span 3; height:112px; } .photo .stamp{ margin-top:0; } .photo .hash{ margin-top:0; } #roomsBox button[data-delphoto]{ width:auto; justify-self:start; padding:6px 14px; margin-top:2px !important; } #roomsBox input[data-read]{ font-size:13.5px; padding:6px 8px; min-width:130px !important; } }
+@media (min-width:900px){ #roomsBox{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; align-items:start; } #roomsBox > p{ grid-column:1 / -1; } }
+
+/* summary */
+.dl-sheet{ display:grid; gap:10px; margin:6px 0 12px; }
+.dl-sheet[hidden]{ display:none; }
+.dl-sheet figure{ margin:0; }
+.dl-sheet figcaption{ font-size:12.5px; font-weight:bold; color:var(--navy); display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.dl-sheet figcaption svg{ width:20px; height:20px; color:var(--accent); }
+.dl-thumbs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:6px; }
+.dl-thumbs img{ width:100%; aspect-ratio:1 / 1; object-fit:cover; border-radius:6px; border:1px solid var(--line); display:block; }
+button .bi{ width:20px; height:20px; vertical-align:-4px; margin-right:8px; }
+.dl-print{ display:flex; gap:12px; align-items:flex-start; margin-top:8px; }
+.dl-print .dl-doc{ width:58px; height:72px; flex:none; }
+.dl-print p{ margin-top:0; }
+
+/* registry */
+.dl-regart svg{ display:block; width:100%; max-width:520px; height:auto; margin:4px auto 8px; }
+.dl-regart .t{ font-family:Verdana,Geneva,sans-serif; font-size:12px; font-weight:bold; fill:#3E4A5A; }
+.dl-holds{ list-style:none; padding:0; margin:8px 0 10px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.dl-holds li{ display:flex; align-items:center; gap:8px; font-size:12px; line-height:1.3; background:#F4F6F7; border-radius:8px; padding:8px; }
+.dl-holds svg{ width:22px; height:22px; flex:none; color:var(--navy); }
+#regBox .sumitem{ position:relative; padding-left:34px; }
+#regBox .sumitem > .dl-fp{ position:absolute; left:0; top:9px; width:24px; height:24px; color:var(--accent); display:inline-flex; }
+#regBox .sumitem > .dl-fp svg{ width:100%; height:100%; }
+.dl-verify{ margin:10px 0 2px; }
+.dl-verify svg{ display:block; width:100%; max-width:300px; height:auto; margin:0 auto; }
+.dl-verify .g-idle, .dl-verify .g-match, .dl-verify .g-miss, .dl-verify .scan{ display:none; }
+.dl-verify.idle .g-idle, .dl-verify.working .g-idle, .dl-verify.match .g-match, .dl-verify.miss .g-miss, .dl-verify.working .scan{ display:inline; }
+@media (min-width:900px){ #viewReg{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; align-items:start; } #viewReg > .card:first-child{ grid-column:1 / -1; } }
+
+/* help */
+.dl-helpart{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0; }
+.dl-helpart figure{ margin:0; background:#F4F6F7; border-radius:10px; padding:10px; text-align:center; }
+.dl-helpart svg{ width:100%; max-width:210px; height:auto; }
+.dl-helpart .t{ font-family:Verdana,Geneva,sans-serif; font-size:11px; fill:#16233F; }
+.dl-helpart figcaption{ font-size:12px; font-weight:bold; color:var(--navy); margin-top:4px; }
+
+/* wide screens */
+@media (min-width:1000px){ header.suite, main{ max-width:1120px; } }
+
+/* motion: only when the person has not asked for less */
+@media (prefers-reduced-motion: no-preference){
+  .dl-hero .flash{ animation:dlFlash 6s ease-out infinite; }
+  .dl-hero .tag{ animation:dlTag 6s ease-out infinite; }
+  .dl-hero .frame{ animation:dlFrame 6s ease-in-out infinite; }
+  .dl-regart.sending .tok{ animation:dlTravel 1.2s ease-in-out infinite alternate; }
+  .dl-verify.working .scan{ animation:dlScan 1s ease-in-out infinite alternate; }
+  .dl-tile.new{ animation:dlPop .5s ease-out; }
+  .room.dl-flash{ transition:box-shadow .3s; }
+  .tabs button, .dl-chip, .dl-step, .dl-tile{ transition:background-color .2s, border-color .2s, box-shadow .2s; }
+}
+@keyframes dlFlash{ 0%,55%{ opacity:0; } 60%{ opacity:.95; } 75%,100%{ opacity:0; } }
+@keyframes dlTag{ 0%,58%{ opacity:0; transform:translateY(10px); } 70%,96%{ opacity:1; transform:translateY(0); } 100%{ opacity:0; transform:translateY(0); } }
+@keyframes dlFrame{ 0%,40%{ opacity:.35; } 55%,100%{ opacity:1; } }
+@keyframes dlTravel{ from{ transform:translateX(-26px); } to{ transform:translateX(30px); } }
+@keyframes dlScan{ from{ transform:translateY(0); } to{ transform:translateY(44px); } }
+@keyframes dlPop{ 0%{ transform:scale(.92); } 60%{ transform:scale(1.04); } 100%{ transform:scale(1); } }
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 2px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+/* OIC v4: 530 B name check + Android WebView/in-app detection + v3 fallback panel. No sensor probe. */
+(function(){
+  try {
+  var ua = navigator.userAgent || "";
+  if (!/Android/i.test(ua)) return; // never desktop, never iOS
+  var other = /SamsungBrowser|EdgA|Edg\/|OPR\/|OPT\/|Opera|Brave|Vivaldi|YaBrowser|YaApp|UCBrowser|UCWEB|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|DuckDuckGo|Silk\/|Whale\/|QQBrowser|Quark|Puffin|OculusBrowser|Ecosia/i;
+  var inApp = /;\s*wv\)|Version\/[\d.]+ Chrome\/|FBAN|FBAV|FB_IAB|FB4A|Instagram|Barcelona|musical_ly|Bytedance|TikTok|trill_|\bLine\/|MicroMessenger|GSA\/|LinkedInApp|Twitter|Snapchat|Pinterest|Telegram|KAKAOTALK|NAVER\(|DaumApps|Discord|Reddit/i;
+  // Optional UA-CH / Brave signals: can only reveal the bar; plain Chrome never matches.
+  var extra = false;
+  try {
+    var b = navigator.userAgentData && navigator.userAgentData.brands, s = "";
+    for (var i = 0; b && i < b.length; i++) s += b[i].brand + "|";
+    extra = /Brave|Edge|Opera|Samsung|Yandex|Vivaldi|DuckDuckGo|WebView|Whale|Huawei|Miui/i.test(s) ||
+      !!(navigator.brave && typeof navigator.brave.isBrave == "function");
+  } catch (e) {}
+  var isPlainChrome = /Chrome\//.test(ua) && !other.test(ua) && !inApp.test(ua) && !extra;
+  if (isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+
+  // Fallback panel if the tap doesn't take us away (no pagehide / hidden) within ~1 s.
+  var pending, panel;
+  function disarm(){
+    if (!pending) return;
+    clearTimeout(pending.t);
+    document.removeEventListener('visibilitychange', pending.v);
+    window.removeEventListener('pagehide', disarm);
+    pending = null;
+  }
+  btn.addEventListener('click', function(){
+    disarm();
+    pending = {
+      v: function(){ if (document.visibilityState == 'hidden') disarm(); },
+      t: setTimeout(function(){ disarm(); try { if (document.visibilityState != 'hidden') show(); } catch (e) {} }, 1000)
+    };
+    document.addEventListener('visibilitychange', pending.v);
+    window.addEventListener('pagehide', disarm);
+  });
+  function el(tag, css, text){
+    var n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text || '';
+    return n;
+  }
+  function focusPanel(){
+    try { panel.focus({preventScroll: true}); } catch (e) { panel.focus(); }
+    var r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) panel.scrollIntoView({block: 'nearest'});
+  }
+  function close(){
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+    btn.focus();
+  }
+  function show(){
+    if (panel && panel.parentNode) return focusPanel();
+    var url = location.href, pill = 'font:600 13px/1 Verdana, sans-serif;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;';
+    panel = el('div', 'margin:8px 0 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;box-sizing:border-box;');
+    panel.id = 'oicPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-labelledby', 'oicPanelTitle');
+    panel.setAttribute('tabindex', '-1');
+    var title = el('div', 'font-weight:700;margin-bottom:4px;', 'Chrome did not open from here.');
+    title.id = 'oicPanelTitle';
+    var link = el('div', 'margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;overflow-wrap:anywhere;font-size:12px;', url);
+    var status = el('div', 'font-size:12px;margin-top:6px;');
+    status.setAttribute('role', 'status');
+    var copy = el('button', pill + 'color:#16233F;background:#E8A317;border:0;', 'Copy link');
+    var shut = el('button', pill + 'color:#1A1814;background:transparent;border:1px solid #bbb;margin-left:8px;', 'Close');
+    copy.type = shut.type = 'button';
+    function copied(){ status.textContent = 'Link copied. Open Chrome and paste it into the address bar.'; }
+    function fallbackCopy(){
+      var ok = false, ta = el('textarea', 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      copy.focus();
+      if (ok) return copied();
+      status.textContent = 'Copy is blocked here. Press and hold the link above to copy it.';
+      try { var r = document.createRange(); r.selectNodeContents(link); getSelection().removeAllRanges(); getSelection().addRange(r); } catch (e) {}
+    }
+    copy.addEventListener('click', function(){
+      try { navigator.clipboard.writeText(url).then(copied, fallbackCopy); } catch (e) { fallbackCopy(); }
+    });
+    shut.addEventListener('click', close);
+    panel.addEventListener('keydown', function(e){ if (e.key == 'Escape') close(); });
+    panel.appendChild(title);
+    panel.appendChild(el('div', '', 'Copy this page’s link and paste it into Chrome, or open this app’s menu (⋮ or ⋯) and choose Open in Chrome or Open in browser:'));
+    panel.appendChild(link);
+    panel.appendChild(copy);
+    panel.appendChild(shut);
+    panel.appendChild(status);
+    bar.appendChild(panel);
+    focusPanel();
+  }
+  } catch (e) {}
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 34 34" focusable="false"><rect x="2" y="4" width="26" height="22" rx="2.5" fill="#FAF7F0"/><rect x="2" y="19" width="26" height="7" fill="#D9C9A8"/><path d="M13 8l2.6 3.2-1.6 2.6 2.6 2.6-1 2.6" stroke="#C05A2E" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="25" r="7.2" fill="#E8A317" stroke="#16233F" stroke-width="1.4"/><path d="M21.6 26.4a3.4 3.4 0 0 1 6.8 0M23.3 28.2a1.7 1.7 0 0 1 3.4 0M21.2 24a4.9 4.9 0 0 1 7.6 0" stroke="#16233F" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="hd">
+    <div class="name">Condition Proof Pack</div>
+    <div class="byline">Rule of Thumb</div>
+    <div class="tagline">Timestamped Photo Evidence</div>
+  </div>
+</header>
+<main>
+  <div class="tabs" role="tablist" id="dlTabs">
+    <button type="button" id="tabWalk" class="on"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></g></svg><span>Room checklist</span></button>
+    <button type="button" id="tabSum"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg><span>Packet summary &amp; print</span></button>
+    <button type="button" id="tabReg"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><span>Registry</span></button>
+    <button type="button" id="tabHelp"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.7v.5"/><path d="M12 17h.01"/></g></svg><span>Help &amp; about</span></button>
+  </div>
+
+  <div id="sampleBar" class="dl-samplebar" role="region" aria-label="Sample data controls">
+    <span id="sampleBarMsg" class="dl-samplebar-msg">Want to see a filled-in packet first?</span>
+    <div class="dl-samplebar-btns">
+      <button type="button" id="trySampleBtn" class="alt">Try the sample</button>
+      <button type="button" id="backDataBtn" style="display:none;">Back to my data</button>
+    </div>
+  </div>
+
+  <div class="card honest dl-intro">
+    <div class="dl-intro-top">
+      <div class="dl-hero-art"><svg class="dl-hero" viewBox="0 0 340 236" role="img" aria-label="A phone photographs a crack in a wall; the photo is stamped with the time, a GPS fix and a fingerprint of the exact file."><rect width="340" height="160" fill="#EFE6D2"/><rect y="160" width="340" height="76" fill="#D9C9A8"/><path d="M0 182H340M0 208H340M70 160v22M180 182v26M290 160v22M120 208v28M250 208v28" stroke="#C9B68F" stroke-width="1.5"/><rect y="151" width="340" height="9" fill="#FFFDF7" stroke="#D8D2C4"/><rect x="22" y="24" width="92" height="80" rx="3" fill="#DCE3EA" stroke="#16233F" stroke-width="4"/><path d="M68 24v80M22 64h92" stroke="#16233F" stroke-width="3"/><path d="M172 54l8 10-5 8 9 9-4 9 7 8" fill="none" stroke="#C05A2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="214" cy="141" rx="13" ry="4" fill="#B79E79" opacity=".75"/><g class="frame" stroke="#E8A317" stroke-width="3" fill="none" stroke-linecap="round"><path d="M154 46v-9h10"/><path d="M196 37h10v9"/><path d="M206 108v9h-10"/><path d="M164 117h-10v-9"/></g><path d="M246 140L206 116" stroke="#E8A317" stroke-width="2" stroke-dasharray="4 4"/><g transform="rotate(-8 266 176)"><rect x="236" y="122" width="62" height="106" rx="10" fill="#16233F"/><rect x="241" y="130" width="52" height="86" rx="4" fill="#EFE6D2"/><rect x="241" y="192" width="52" height="24" fill="#D9C9A8"/><path d="M263 144l4 5-2.5 4 4.5 4.5-2 4.5 3.5 4" stroke="#C05A2E" stroke-width="1.7" fill="none" stroke-linecap="round"/><g stroke="#E8A317" stroke-width="2" fill="none"><path d="M254 142v-4h5"/><path d="M276 138h5v4"/><path d="M281 170v4h-5"/><path d="M259 174h-5v-4"/></g><circle cx="267" cy="222" r="3" fill="#6B7B8D"/></g><circle class="flash" cx="262" cy="124" r="16" fill="#FFF4D6" opacity="0"/><g transform="translate(36 170)"><g class="tag"><rect width="158" height="56" rx="7" fill="#FFFFFF" stroke="#D8D2C4"/><rect width="5" height="56" rx="2" fill="#E8A317"/><svg x="14" y="4" width="14" height="14" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><rect x="36" y="9" width="96" height="5" rx="2.5" fill="#D8D2C4"/><svg x="14" y="21" width="14" height="14" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.4-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.6 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></g></svg><rect x="36" y="26" width="74" height="5" rx="2.5" fill="#D8D2C4"/><svg x="14" y="38" width="14" height="14" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><rect x="36" y="43" width="110" height="5" rx="2.5" fill="#D8D2C4"/></g></g></svg></div>
+      <div class="dl-intro-head">
+        <h2>What this proves — and what it does not</h2>
+        <p class="dl-lead">Walk room by room; each photo gets a time, GPS fix (when available) and SHA-256 file fingerprint — stored only on this phone.</p>
+      </div>
+    </div>
+    <p class="dl-seal"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M9.5 10l1.8 1.8 3.3-3.6"/><path d="M8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/></g></svg><strong>Proves these exact files existed by this time. It does NOT prove what they show is true or complete.</strong></p>
+    <details class="dl-more">
+      <summary>How stamps, readings &amp; local storage work</summary>
+      <div class="dl-more-body">
+        <ol class="dl-flow" aria-label="Photo, time, GPS, fingerprint"><li><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></g></svg></span>Photo</li><li><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg></span>Time</li><li><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.4-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.6 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></g></svg></span>GPS</li><li><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg></span>Fingerprint</li></ol>
+        <p>The pack is built for the day you move out (or move in) and someone later says <em>that damage was already there</em> — or wasn't. Readings are relative, not calibrated; a photo proves a condition existed at a time, never what caused it.</p>
+        <p class="small">Photos, notes and demo registry records stay on this phone — nothing leaves your device in this serverless edition. Keep your own copies of anything that matters — a phone can be lost.</p>
+        <p class="dl-seal"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M9.5 10l1.8 1.8 3.3-3.6"/><path d="M8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/></g></svg><strong>Everything stays on this phone. No server receives your photos or fingerprints.</strong></p>
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="dlPacketCard">
+    <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg>1 · The packet</h2>
+    <div class="dl-pk">
+    <div class="dl-pk-a">
+    <div class="dl-lbl" id="dlKindLbl">This packet is for</div>
+    <select id="pkKind" class="vh" tabindex="-1" aria-hidden="true">
+      <option value="Move-out">Move-out — leaving a rental</option>
+      <option value="Move-in">Move-in — arriving at a rental</option>
+      <option value="Condition record">Condition record — my own home</option>
+    </select>
+    <div class="dl-kind" id="dlKind" role="radiogroup" aria-labelledby="dlKindLbl" data-dl-own="1"></div>
+    <label for="pkLabel">Property (address or nickname)</label>
+    <input type="text" id="pkLabel" placeholder="e.g. 14 Maple St, Apt 2">
+    <div class="rowline">
+      <button type="button" id="newPacket">Start this packet</button>
+      <button type="button" id="delPacket" class="danger" disabled>Delete packet</button>
+    </div>
+    </div>
+    <div class="dl-pk-b">
+    <label for="pkPick">Your packets on this phone</label>
+    <select id="pkPick"></select>
+    <p class="small" id="pkStatus">No packet started yet. Starting one creates the room checklist below.</p>
+    <ol class="dl-steps" id="dlSteps" aria-label="Packet steps" data-dl-own="1">
+      <li><button type="button" class="dl-step" data-go="packet"><span class="row1"><span class="dot">1</span>The packet</span></button></li>
+      <li><button type="button" class="dl-step" data-go="walk"><span class="row1"><span class="dot">2</span>Room by room</span><span class="dl-seg" id="dlSeg" aria-hidden="true"></span></button></li>
+      <li><button type="button" class="dl-step" data-go="reg"><span class="row1"><span class="dot">3</span>Registry</span></button></li>
+    </ol>
+    </div>
+    </div>
+  </div>
+
+  <div id="viewWalk">
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></g></svg>2 · Room by room</h2>
+      <p class="small">Photograph each room's walls, floor, fittings and any marks. Add a plain note of what the photos show. The readings boxes are optional — use them for anything you checked with another tool (a noise diary entry, a light reading, a damp smell you can't photograph).</p>
+      <div id="dlRoomMap" class="dl-roommap" data-dl-own="1" hidden></div>
+      <div id="roomsBox"><p class="small">Start a packet above first.</p></div>
+      <label for="customRoom">Add a room or area</label>
+      <div class="rowline" style="margin-top:0;">
+        <input type="text" id="customRoom" placeholder="e.g. Hallway cupboard" style="flex:1; min-width:180px;">
+        <button type="button" id="addRoom" class="alt">Add room</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewSum" style="display:none;">
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg>Packet summary</h2>
+      <div id="dlSheet" class="dl-sheet" data-dl-own="1" hidden></div>
+      <div id="sumBox"><p class="small">Nothing to summarise yet.</p></div>
+      <div class="rowline">
+        <button type="button" id="printBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/></g></svg>Print / save the packet report</button>
+        <button type="button" id="exportCsvBtn" class="alt">Export room entries CSV</button>
+      </div>
+      <div class="dl-print"><svg class="dl-doc" viewBox="0 0 58 72" aria-hidden="true" focusable="false"><path d="M3 3h38l14 14v52H3z" fill="#FFFFFF" stroke="#3E4A5A" stroke-width="2" stroke-linejoin="round"/><path d="M41 3v14h14" fill="#E9EDF1" stroke="#3E4A5A" stroke-width="2" stroke-linejoin="round"/><rect x="9" y="22" width="18" height="14" fill="#EFE6D2"/><rect x="9" y="31" width="18" height="5" fill="#D9C9A8"/><rect x="31" y="22" width="18" height="14" fill="#EFE6D2"/><rect x="31" y="31" width="18" height="5" fill="#D9C9A8"/><path d="M17 24l2 3-1.5 2 2 2" stroke="#C05A2E" stroke-width="1.2" fill="none"/><path d="M9 42h40M9 48h32M9 54h36" stroke="#D8D2C4" stroke-width="2.4" stroke-linecap="round"/><circle cx="45" cy="60" r="7" fill="#E8A317" stroke="#16233F" stroke-width="1.3"/><path d="M42 61.5a3 3 0 0 1 6 0M43.6 63.3a1.4 1.4 0 0 1 2.8 0M41.6 59.3a4.4 4.4 0 0 1 6.8 0" stroke="#16233F" stroke-width="1" fill="none"/></svg>
+      <p class="small">The printed report lists every photo with its stamp and fingerprint, and your notes — one dated document for the packet. Proves these exact files existed by this time. It does NOT prove what they show is true or complete.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg>Import room entries from CSV</h2>
+      <p class="small">Bring in room names, condition notes and optional noise/light/damp readings from a CSV checklist. Choose your file, match the columns below, and import into the active packet (photos stay on this phone and are not stored in CSV).</p>
+      <div class="rowline" style="margin-top:6px;">
+        <label class="dl-add" style="margin:0; flex:1;"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg>Choose a CSV file to map &amp; import <input type="file" id="csvImportFile" accept=".csv,text/csv" style="margin-top:4px;"></label>
+      </div>
+      <div id="csvMapper" class="dl-csv-map" hidden>
+        <p class="small" id="csvFileMeta" style="margin:0 0 6px; font-weight:bold;"></p>
+        <div class="dl-csv-grid">
+          <div><label for="csvColRoom">Room name column</label><select id="csvColRoom"></select></div>
+          <div><label for="csvColNote">Condition note column</label><select id="csvColNote"></select></div>
+          <div><label for="csvColNoise">Noise note (optional)</label><select id="csvColNoise"></select></div>
+          <div><label for="csvColLight">Light note (optional)</label><select id="csvColLight"></select></div>
+          <div><label for="csvColDamp">Damp / leak note (optional)</label><select id="csvColDamp"></select></div>
+        </div>
+        <div id="csvPreview" class="dl-csv-prev"></div>
+        <div class="rowline">
+          <button type="button" id="csvApplyBtn">Import mapped rows</button>
+          <button type="button" id="csvCancelBtn" class="alt">Cancel</button>
+        </div>
+      </div>
+      <p class="small" id="csvImportStatus"></p>
+    </div>
+  </div>
+
+  <div id="viewReg" style="display:none;">
+    <div class="card honest">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg>3 · The fingerprint registry (local demo)</h2>
+      <div class="dl-regart" id="dlRegArt" data-dl-own="1"><svg viewBox="0 0 340 152" role="img" aria-label="Fingerprint and time are recorded from your packet into the local demo registry on this phone. Nothing leaves this phone."><rect x="16" y="12" width="66" height="114" rx="10" fill="#16233F"/><rect x="22" y="22" width="54" height="88" rx="3" fill="#EFE6D2"/><rect x="22" y="88" width="54" height="22" fill="#D9C9A8"/><path d="M46 38l4 6-3 5 5 5-2 6 4 5" stroke="#C05A2E" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="78" cy="106" r="13" fill="#FAF7F0" stroke="#3E4A5A" stroke-width="2"/><rect x="72" y="105" width="12" height="8.5" rx="1.5" fill="#3E4A5A"/><path d="M74.2 105v-3a3.8 3.8 0 0 1 7.6 0v3" stroke="#3E4A5A" stroke-width="1.8" fill="none"/><text x="49" y="144" text-anchor="middle" class="t">this phone</text><path d="M100 72H230" stroke="#6B7B8D" stroke-width="2" stroke-dasharray="5 5"/><path d="M224 65l8 7-8 7" stroke="#6B7B8D" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="165" y="44" text-anchor="middle" class="t">fingerprint + time</text><g class="tok"><rect x="134" y="59" width="62" height="26" rx="13" fill="#FFFFFF" stroke="#E8A317" stroke-width="2.5"/><svg x="142" y="62" width="20" height="20" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><svg x="168" y="62" width="20" height="20" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg></g><g transform="translate(244 22)"><rect width="76" height="26" rx="4" fill="#3E4A5A"/><rect y="34" width="76" height="26" rx="4" fill="#3E4A5A"/><rect y="68" width="76" height="26" rx="4" fill="#3E4A5A"/><circle cx="12" cy="13" r="3" fill="#E8A317"/><circle cx="12" cy="47" r="3" fill="#E8A317"/><circle cx="12" cy="81" r="3" fill="#E8A317"/><path d="M26 13h38M26 47h38M26 81h38" stroke="#6B7B8D" stroke-width="3" stroke-linecap="round"/></g><text x="282" y="144" text-anchor="middle" class="t">local registry</text></svg></div>
+      <p>Registering a packet writes each photo's SHA-256 fingerprint and capture time into a local demo registry stored on this phone. Later, you can pick a photo file, fingerprint it on this phone, and check the registry: a match confirms that exact file matches what was recorded here.</p>
+      <p class="dl-seal"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M9.5 10l1.8 1.8 3.3-3.6"/><path d="M8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/></g></svg><strong>Proves these exact files existed by this time. It does NOT prove what they show is true or complete.</strong></p>
+      <p class="dl-seal"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6"/><path d="M9.5 10l1.8 1.8 3.3-3.6"/><path d="M8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/></g></svg><strong>The registry holds fingerprints and times only — never your photos, no name, and no account.</strong> A fingerprint is a one-way code, and the photo cannot be rebuilt from it.</p>
+      <p class="small" id="regModeNote"><strong>Demo registry on this phone</strong> — no remote server or Worker is connected in this serverless edition. Records are kept only in this phone's own storage, and no photo or fingerprint ever leaves your device.</p>
+    </div>
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7.5 7h.01M7.5 17h.01"/></g></svg>Register this packet</h2>
+      <p>When you tap the button, the app records <strong>each photo's fingerprint and its capture time in the local demo registry on this phone — and nothing else</strong>. Nothing leaves this phone.</p>
+      <div class="rowline">
+        <button type="button" id="registerBtn"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg>Register this packet's fingerprints</button>
+      </div>
+      <p class="small" id="regStatus">Nothing registered yet.</p>
+    </div>
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7.5 7h.01M7.5 17h.01"/></g></svg>What the registry holds</h2>
+      <p class="small">Exactly this, per photo: its fingerprint, the time it was captured, the time it was registered, and the packet label. Nothing else is held.</p>
+      <ul class="dl-holds" aria-hidden="true"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg>fingerprint</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></g></svg>the time it was captured</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg>the time it was registered</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/></g></svg>the packet label</li></ul>
+      <div id="regBox"><p class="small">No fingerprints registered yet.</p></div>
+    </div>
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></g></svg>Verify a photo</h2>
+      <p>Pick a photo file — the original from your photo library works best — and the app fingerprints it on this phone and checks the registry. A match means that exact file was registered, so it existed by the registered time. The file you pick is not uploaded; only its fingerprint is compared.</p>
+      <div class="rowline"><label class="dl-add" style="margin:0; flex:1;"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg>Choose a photo to verify <input type="file" accept="image/*" id="verifyFile" style="margin-top:4px;"></label></div>
+      <div id="dlVerify" class="dl-verify idle" data-dl-own="1" aria-hidden="true"><svg viewBox="0 0 260 90" focusable="false"><path d="M16 14h30l12 12v50H16z" fill="#FFFFFF" stroke="#3E4A5A" stroke-width="2" stroke-linejoin="round"/><rect x="22" y="34" width="30" height="22" fill="#EFE6D2"/><rect x="22" y="48" width="30" height="8" fill="#D9C9A8"/><path d="M66 45h26M86 39l7 6-7 6" stroke="#6B7B8D" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><svg x="102" y="20" width="50" height="50" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><rect class="scan" x="98" y="20" width="58" height="4" rx="2" fill="#E8A317"/><path d="M164 45h26M184 39l7 6-7 6" stroke="#6B7B8D" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g class="g-idle"><circle cx="222" cy="45" r="22" fill="#F4F6F7" stroke="#6B7B8D" stroke-width="2" stroke-dasharray="4 4"/><svg x="210" y="33" width="24" height="24" viewBox="0 0 24 24" style="color:#6B7B8D"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7.5 7h.01M7.5 17h.01"/></g></svg></g><g class="g-match"><circle cx="222" cy="45" r="22" fill="#16233F"/><path d="M211 45.5l7.5 7.5 15-15" stroke="#E8A317" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g class="g-miss"><circle cx="222" cy="45" r="22" fill="#C05A2E"/><path d="M211 40h22M211 50h22M226 31l-8 28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></svg></div>
+      <p class="small" id="verifyStatus"></p>
+      <div id="verifyBox"></div>
+    </div>
+  </div>
+
+  <div id="viewHelp" style="display:none;">
+    <div class="card">
+      <h2 class="dl-h"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.7v.5"/><path d="M12 17h.01"/></g></svg>Help &amp; about</h2>
+      <p><strong>How a stamp is made.</strong> When you add a photo, the app writes down the moment you added it, asks the phone for a GPS fix and shows the accuracy the phone reported (for example ±8 m). If the phone refuses or can't get a fix, the stamp says "no GPS fix" — a location is never invented. The fingerprint is a SHA-256 hash of the exact photo file as stored, computed on this phone; if even one pixel changed later, the fingerprint would not match.</p>
+      <p><strong>Photo size.</strong> Photos are shrunk to at most 1024 pixels on the long side before they are stored, so a packet fits on the phone. The fingerprint covers the stored photo — keep the full-size originals in your phone's photo library as well if the detail matters.</p>
+      <div class="dl-helpart">
+        <figure><svg viewBox="0 0 210 120" aria-hidden="true" focusable="false"><rect x="8" y="14" width="96" height="78" rx="4" fill="#EFE6D2" stroke="#3E4A5A" stroke-width="2"/><rect x="9" y="70" width="94" height="21" fill="#D9C9A8"/><path d="M52 26l6 8-4 6 7 7-3 7 5 6" stroke="#C05A2E" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 54h10" stroke="#E8A317" stroke-width="2.5"/><rect x="114" y="22" width="88" height="66" rx="6" fill="#FFFFFF" stroke="#D8D2C4"/><rect x="114" y="22" width="5" height="66" rx="2" fill="#E8A317"/><svg x="124" y="28" width="16" height="16" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><rect x="146" y="34" width="48" height="5" rx="2.5" fill="#D8D2C4"/><svg x="124" y="48" width="16" height="16" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.4-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.6 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></g></svg><rect x="146" y="54" width="36" height="5" rx="2.5" fill="#D8D2C4"/><svg x="124" y="68" width="16" height="16" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><rect x="146" y="74" width="50" height="5" rx="2.5" fill="#D8D2C4"/></svg><figcaption>How a stamp is made.</figcaption></figure>
+        <figure><svg viewBox="0 0 210 120" aria-hidden="true" focusable="false"><rect x="16" y="10" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="10" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="10" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="10" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="10" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="18" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="18" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="18" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="18" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="18" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="26" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="26" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="26" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="26" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="26" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="34" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="34" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="34" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="34" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="34" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="42" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="42" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="42" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="42" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="42" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="66" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="66" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="66" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="66" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="66" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="74" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="74" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="74" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="74" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="74" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="82" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="82" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="82" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="82" width="8" height="8" fill="#C05A2E" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="82" width="8" height="8" fill="#EFE6D2" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="90" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="90" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="90" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="90" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="90" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="16" y="98" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="24" y="98" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="32" y="98" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="40" y="98" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><rect x="48" y="98" width="8" height="8" fill="#D9C9A8" stroke="#FFFFFF" stroke-width="1"/><path d="M62 30h36M92 24l7 6-7 6M62 86h36M92 80l7 6-7 6" stroke="#6B7B8D" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><svg x="108" y="10" width="40" height="40" viewBox="0 0 24 24" style="color:#16233F"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><svg x="108" y="66" width="40" height="40" viewBox="0 0 24 24" style="color:#C05A2E"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/></g></svg><path d="M162 52h30M162 62h30M184 44l-14 26" stroke="#3E4A5A" stroke-width="3" fill="none" stroke-linecap="round"/></svg><figcaption>SHA-256</figcaption></figure>
+        <figure><svg viewBox="0 0 210 120" aria-hidden="true" focusable="false"><rect x="10" y="8" width="190" height="104" rx="3" fill="none" stroke="#6B7B8D" stroke-width="2" stroke-dasharray="6 5"/><rect x="10" y="8" width="150" height="82" rx="3" fill="#EFE6D2" stroke="#3E4A5A" stroke-width="2"/><rect x="11" y="66" width="148" height="23" fill="#D9C9A8"/><path d="M16 22H154M22 16l-6 6 6 6M148 16l6 6-6 6" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="85" y="46" text-anchor="middle" class="t">at most 1024 pixels</text><path d="M194 106L168 96" stroke="#E8A317" stroke-width="2.5" stroke-linecap="round"/><path d="M168 89l-3 8 8 2" stroke="#E8A317" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>Photo size.</figcaption></figure>
+      </div>
+      <p><strong>Honesty, again.</strong> Readings are relative, not calibrated; a photo proves a condition existed at a time, never what caused it. This packet is your own organised record — whether it settles a dispute is for whoever reads it.</p>
+      <p><strong>The local demo registry.</strong> This serverless edition runs entirely on this phone: registering saves only each photo's SHA-256 fingerprint, its times and packet label into local storage on this phone — no remote server is connected, and nothing leaves your device. Verify with the original file from your photo library where you can: the registered fingerprint is taken from that exact file, so even one changed pixel will not match. Print or export your packet report if you need a copy to share or keep elsewhere.</p>
+      <p class="small">This app was designed and built with help from AI tools and checked by a person.</p>
+    </div>
+  </div>
+</main>
+<div id="printArea"></div>
+<script>
+"use strict";
+var KEY = "fac_condition_proof_v1";
+// Serverless edition: REGISTRY_WORKER_URL stays empty so the registry always
+// runs in LOCAL DEMO mode on this phone. Nothing leaves this device.
+var REGISTRY_WORKER_URL = "";
+var REGKEY = "fac_condition_proof_registry_v1";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+var DEFAULT_ROOMS = ["Entrance & hall","Living room","Kitchen","Bathroom","Bedroom 1","Bedroom 2","Floors & stairs","Windows & doors","Outside & meter readings"];
+
+function loadAll(){
+  try{ var d = JSON.parse(localStorage.getItem(KEY) || "null"); if(d && d.packets) return d; }catch(e){}
+  return { packets: [], currentId: null };
+}
+var state = loadAll();
+var sampleMode = false;
+var sampleState = null;
+var sampleRegistry = null;
+var savedLabelDraft = "";
+
+function activeState(){ return sampleMode && sampleState ? sampleState : state; }
+function saveAll(){
+  if(sampleMode) return;
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ alert("This phone's storage for the app is full. Print or copy out this packet, then delete old packets or some photos."); }
+}
+function current(){
+  var st = activeState();
+  for(var i=0;i<st.packets.length;i++) if(st.packets[i].id === st.currentId) return st.packets[i];
+  return null;
+}
+function fmtTime(iso){ try{ return new Date(iso).toLocaleString(); }catch(e){ return iso; } }
+
+function makeSampleImg(svgBody){
+  var full = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 210'>" + svgBody + "</svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(full);
+}
+function buildSamplePack(){
+  var hallImg = makeSampleImg("<rect width='320' height='148' fill='#EFE6D2'/><rect y='148' width='320' height='62' fill='#CBB68E'/><rect y='138' width='320' height='10' fill='#FAF7F0' stroke='#D8D2C4'/><rect x='20' y='14' width='96' height='124' fill='#E3D7BF' stroke='#6B7B8D' stroke-width='3'/><circle cx='104' cy='78' r='4' fill='#3E4A5A'/><path d='M188 98c10 4 19 3 28 9m-20 4c9 2 14 4 21 7' stroke='#8C6E58' stroke-width='3' fill='none' stroke-linecap='round' opacity='.75'/><circle cx='204' cy='108' r='24' fill='none' stroke='#C05A2E' stroke-width='2' stroke-dasharray='5 4'/><text x='16' y='196' font-family='Verdana,sans-serif' font-size='11' fill='#16233F'>Entrance wall — scuff near trim</text>");
+  var livingImg = makeSampleImg("<rect width='320' height='146' fill='#F2EBD9'/><rect y='146' width='320' height='64' fill='#D4BE96'/><path d='M0 166H320M0 186H320M90 146v20M210 166v20M140 186v24' stroke='#BFA77D' stroke-width='1.5'/><rect y='137' width='320' height='9' fill='#FFFDF7' stroke='#D8D2C4'/><rect x='96' y='20' width='128' height='92' rx='2' fill='#DCE6EE' stroke='#3E4A5A' stroke-width='4'/><path d='M160 20v92M96 66h128' stroke='#3E4A5A' stroke-width='3'/><circle cx='66' cy='56' r='2.5' fill='#5A5344'/><circle cx='66' cy='56' r='14' fill='none' stroke='#C05A2E' stroke-width='2' stroke-dasharray='4 3'/><text x='16' y='196' font-family='Verdana,sans-serif' font-size='11' fill='#16233F'>Living room — window wall &amp; pin hole</text>");
+  var kitchenImg = makeSampleImg("<rect width='320' height='122' fill='#E9EDF1'/><path d='M0 40H320M0 80H320M64 0v122M128 0v122M192 0v122M256 0v122' stroke='#D8D2C4' stroke-width='1.2'/><rect y='122' width='320' height='22' fill='#C7C2B6' stroke='#6B7B8D'/><rect y='144' width='320' height='66' fill='#EFE6D2'/><rect x='92' y='125' width='136' height='14' rx='4' fill='#9AA6B2'/><path d='M160 125V84a14 14 0 0 1 28 0v10' fill='none' stroke='#3E4A5A' stroke-width='5' stroke-linecap='round'/><text x='16' y='196' font-family='Verdana,sans-serif' font-size='11' fill='#16233F'>Kitchen — sink, tap &amp; ceramic tile</text>");
+  var bathImg = makeSampleImg("<rect width='320' height='210' fill='#F4F6F7'/><path d='M0 36H320M0 72H320M0 108H320M0 144H320M54 0v180M108 0v180M162 0v180M216 0v180M270 0v180' stroke='#D8D2C4' stroke-width='1.5'/><path d='M216 72l2 16-3 18 2 14' stroke='#C05A2E' stroke-width='2.2' fill='none' stroke-linecap='round'/><circle cx='216' cy='98' r='20' fill='none' stroke='#C05A2E' stroke-width='2' stroke-dasharray='4 3'/><text x='16' y='196' font-family='Verdana,sans-serif' font-size='11' fill='#16233F'>Bathroom — hairline grout line</text>");
+  var meterImg = makeSampleImg("<rect width='320' height='210' fill='#DDD7C9'/><rect x='52' y='24' width='216' height='140' rx='12' fill='#3E4A5A' stroke='#16233F' stroke-width='3'/><rect x='76' y='48' width='168' height='44' rx='5' fill='#FAF7F0'/><text x='160' y='78' text-anchor='middle' font-family='monospace' font-size='24' font-weight='bold' fill='#16233F'>04821 kWh</text><circle cx='160' cy='126' r='22' fill='#E9EDF1' stroke='#6B7B8D' stroke-width='2'/><path d='M160 126l12-8' stroke='#C05A2E' stroke-width='2.5' stroke-linecap='round'/><text x='16' y='196' font-family='Verdana,sans-serif' font-size='11' fill='#16233F'>Outside — electric meter reading</text>");
+
+  var hHall = "9b4f21c8e7a03d5512c64b0a9f88e1d73c4a5e2f6b81d90c3a7e1f4b2d80c5a1";
+  var hLiving = "4d8e7a13c92b605f18e4d2a7c3f90b516e8a4c2d7f103b9e5a6c8d2f4e1b7a30";
+  var hKitchen = "7c3a90f5e1d4b82a6f0c9e3d5b7a1f482c6e9d0a3b5f7c1e8a4d2b6f0c9e3a52";
+  var hBath = "2e6b84d1a9c5f0374b8e2d6a1f9c503e7b4a8d2c6f1e9a5b3d7c0f4e8a2b6d19";
+  var hMeter = "5a1d93e7c4b8f2061e5a9d3c7b4f820e6a1d5c9b3f7e2a4d8c0b6f1e9a3d5c74";
+
+  var rooms = DEFAULT_ROOMS.map(function(n){ return { name: n, note: "", readings: { noise: "", light: "", damp: "" }, photos: [] }; });
+  rooms[0].note = "Light painted-wall scuff beside front door trim; door latch and baseboard intact.";
+  rooms[0].readings.noise = "Hallway quiet (41 dB phone check)";
+  rooms[0].photos.push({ id: "sf1", ts: "2026-11-18T14:16:00.000Z", gpsText: "GPS 42.36010, -71.05890 (±9 m)", hash: hHall, fp: hHall, img: hallImg });
+
+  rooms[1].note = "North window opens smoothly; one small picture-pin hole left of window casing. Laminate planks clean.";
+  rooms[1].readings.light = "Bright afternoon daylight";
+  rooms[1].photos.push({ id: "sf2", ts: "2026-11-18T14:19:00.000Z", gpsText: "GPS 42.36011, -71.05889 (±8 m)", hash: hLiving, fp: hLiving, img: livingImg });
+
+  rooms[2].note = "Stainless sink, tap and laminate counter wiped clean; ceramic tile backsplash intact.";
+  rooms[2].readings.damp = "Under-sink trap dry to touch";
+  rooms[2].photos.push({ id: "sf3", ts: "2026-11-18T14:23:00.000Z", gpsText: "no GPS fix", hash: hKitchen, fp: hKitchen, img: kitchenImg });
+
+  rooms[3].note = "Hairline grout crack on vertical seam above basin; extractor fan working.";
+  rooms[3].readings.damp = "No standing moisture on vanity shelf";
+  rooms[3].photos.push({ id: "sf4", ts: "2026-11-18T14:27:00.000Z", gpsText: "GPS 42.36009, -71.05892 (±11 m)", hash: hBath, fp: hBath, img: bathImg });
+
+  rooms[8].note = "Final electric meter reading photographed before keys returned: 04821 kWh.";
+  rooms[8].photos.push({ id: "sf5", ts: "2026-11-18T14:34:00.000Z", gpsText: "GPS 42.36015, -71.05884 (±6 m)", hash: hMeter, fp: hMeter, img: meterImg });
+
+  var pkt = {
+    id: "sample_p1",
+    kind: "Move-out",
+    label: "24 Cedar Ln, Apt 3B (Sample)",
+    created: "2026-11-18T14:15:00.000Z",
+    rooms: rooms
+  };
+  sampleState = { packets: [pkt], currentId: pkt.id };
+  sampleRegistry = {
+    records: [
+      { fingerprint: hKitchen, capturedAt: "2026-11-18T14:23:00.000Z", packetLabel: "Move-out · 24 Cedar Ln, Apt 3B (Sample)", registeredAt: "2026-11-18T14:36:00.000Z" },
+      { fingerprint: hLiving, capturedAt: "2026-11-18T14:19:00.000Z", packetLabel: "Move-out · 24 Cedar Ln, Apt 3B (Sample)", registeredAt: "2026-11-18T14:36:00.000Z" },
+      { fingerprint: hHall, capturedAt: "2026-11-18T14:16:00.000Z", packetLabel: "Move-out · 24 Cedar Ln, Apt 3B (Sample)", registeredAt: "2026-11-18T14:36:00.000Z" }
+    ]
+  };
+}
+function renderSampleBar(){
+  var bar = $("sampleBar"), msg = $("sampleBarMsg"), tryBtn = $("trySampleBtn"), backBtn = $("backDataBtn");
+  if(!bar) return;
+  bar.classList.toggle("is-sample", sampleMode);
+  if(sampleMode){
+    msg.textContent = "Viewing sample packet — your own packets on this phone are untouched.";
+    tryBtn.style.display = "none";
+    backBtn.style.display = "";
+  }else{
+    msg.textContent = state.packets.length
+      ? "Viewing your packets on this phone (" + state.packets.length + " saved)."
+      : "Want to see a filled-in packet first?";
+    tryBtn.style.display = "";
+    backBtn.style.display = "none";
+  }
+}
+function enterSampleMode(){
+  if(!sampleMode){
+    savedLabelDraft = $("pkLabel") ? $("pkLabel").value : "";
+  }
+  buildSamplePack();
+  sampleMode = true;
+  if($("regStatus")) $("regStatus").textContent = "Sample packet loaded (3 of 5 fingerprints pre-registered in this local demo).";
+  if($("verifyStatus")) $("verifyStatus").textContent = "";
+  if($("verifyBox")) $("verifyBox").innerHTML = "";
+  closeCsvMapper();
+  renderSampleBar(); renderPicker(); renderRooms(); renderSummary(); renderRegistry();
+}
+function exitSampleMode(){
+  sampleMode = false;
+  if($("pkLabel")) $("pkLabel").value = savedLabelDraft;
+  if($("regStatus")) $("regStatus").textContent = "Nothing registered yet.";
+  if($("verifyStatus")) $("verifyStatus").textContent = "";
+  if($("verifyBox")) $("verifyBox").innerHTML = "";
+  closeCsvMapper();
+  renderSampleBar(); renderPicker(); renderRooms(); renderSummary(); renderRegistry();
+}
+$("trySampleBtn").addEventListener("click", enterSampleMode);
+$("backDataBtn").addEventListener("click", exitSampleMode);
+
+function renderPicker(){
+  var st = activeState();
+  var sel = $("pkPick"); sel.innerHTML = "";
+  if(!st.packets.length){ sel.innerHTML = "<option value=''>— none —</option>"; }
+  st.packets.forEach(function(p){
+    var o = document.createElement("option");
+    o.value = p.id; o.textContent = p.kind + " · " + (p.label || "Unnamed property") + " · " + fmtTime(p.created);
+    if(p.id === st.currentId) o.selected = true;
+    sel.appendChild(o);
+  });
+  var cur = current();
+  $("delPacket").disabled = !cur;
+  $("pkStatus").textContent = cur
+    ? (sampleMode ? "Sample packet: " : "Working on: ") + cur.kind + " · " + (cur.label || "Unnamed property") + " · started " + fmtTime(cur.created) + ". Photos so far: " + countPhotos(cur) + "."
+    : "No packet started yet. Starting one creates the room checklist below.";
+  renderSampleBar();
+}
+function countPhotos(p){ var n=0; p.rooms.forEach(function(r){ n += r.photos.length; }); return n; }
+
+$("newPacket").addEventListener("click", function(){
+  var st = activeState();
+  var p = { id: (sampleMode ? "sp" : "p") + Date.now(), kind: $("pkKind").value, label: $("pkLabel").value.trim(),
+    created: new Date().toISOString(),
+    rooms: DEFAULT_ROOMS.map(function(n){ return { name: n, note: "", readings: { noise: "", light: "", damp: "" }, photos: [] }; }) };
+  st.packets.unshift(p); st.currentId = p.id; saveAll();
+  renderPicker(); renderRooms(); renderSummary();
+});
+$("pkPick").addEventListener("change", function(){
+  var st = activeState();
+  st.currentId = $("pkPick").value || null; saveAll(); renderPicker(); renderRooms(); renderSummary();
+});
+$("delPacket").addEventListener("click", function(){
+  var st = activeState();
+  var cur = current(); if(!cur) return;
+  if(!confirm(sampleMode ? "Remove this sample packet from the preview?" : "Delete this packet and all its photos from this phone? This cannot be undone.")) return;
+  st.packets = st.packets.filter(function(p){ return p.id !== cur.id; });
+  st.currentId = st.packets.length ? st.packets[0].id : null;
+  saveAll(); renderPicker(); renderRooms(); renderSummary();
+});
+$("addRoom").addEventListener("click", function(){
+  var cur = current(); if(!cur){ alert("Start a packet first."); return; }
+  var name = $("customRoom").value.trim(); if(!name) return;
+  cur.rooms.push({ name: name, note: "", readings: { noise: "", light: "", damp: "" }, photos: [] });
+  $("customRoom").value = ""; saveAll(); renderRooms();
+});
+
+function renderRooms(){
+  var cur = current(); var box = $("roomsBox");
+  if(!cur){ box.innerHTML = "<p class='small'>Start a packet above first.</p>"; return; }
+  box.innerHTML = "";
+  cur.rooms.forEach(function(room, ri){
+    var div = document.createElement("div");
+    div.className = "room" + (room.photos.length ? " done" : "");
+    var h = "<h3>" + esc(room.name) + (room.photos.length ? " <span class='pill'>" + room.photos.length + " photo" + (room.photos.length === 1 ? "" : "s") + "</span>" : "") + "</h3>";
+    h += "<label>Condition note</label><textarea rows='2' data-note='" + ri + "' placeholder='What the photos show, in plain words'>" + esc(room.note) + "</textarea>";
+    h += "<div class='rowline' style='margin-top:6px; gap:6px;'>"
+      + "<input type='text' data-read='" + ri + ":noise' placeholder='Noise note (optional)' value='" + esc(room.readings.noise) + "' style='flex:1; min-width:150px;'>"
+      + "<input type='text' data-read='" + ri + ":light' placeholder='Light note (optional)' value='" + esc(room.readings.light) + "' style='flex:1; min-width:150px;'>"
+      + "<input type='text' data-read='" + ri + ":damp' placeholder='Damp / leak note (optional)' value='" + esc(room.readings.damp) + "' style='flex:1; min-width:150px;'>"
+      + "</div>";
+    h += "<div class='photos'>";
+    room.photos.forEach(function(ph, pi){
+      h += "<div class='photo'><img alt='Condition photo' src='" + ph.img + "'>"
+        + "<div class='stamp'>" + esc(fmtTime(ph.ts)) + "<br>" + esc(ph.gpsText) + "</div>"
+        + "<div class='hash'>SHA-256 " + esc(ph.hash ? ph.hash.slice(0, 24) + "…" : "pending") + "</div>"
+        + "<button type='button' class='alt' data-delphoto='" + ri + ":" + pi + "' style='min-height:36px; font-size:12.5px; padding:6px 10px; margin-top:5px;'>Remove</button></div>";
+    });
+    h += "</div>";
+    h += "<div class='rowline'><label style='margin:0; flex:1;'>Add a photo <input type='file' accept='image/*' capture='environment' data-addphoto='" + ri + "' style='margin-top:4px;'></label></div>";
+    h += "<p class='small' data-status='" + ri + "'></p>";
+    div.innerHTML = h;
+    box.appendChild(div);
+  });
+  box.querySelectorAll("textarea[data-note]").forEach(function(t){
+    t.addEventListener("change", function(){
+      var cur2 = current(); if(!cur2) return;
+      cur2.rooms[Number(t.getAttribute("data-note"))].note = t.value; saveAll(); renderSummary();
+    });
+  });
+  box.querySelectorAll("input[data-read]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      var cur2 = current(); if(!cur2) return;
+      var parts = inp.getAttribute("data-read").split(":");
+      cur2.rooms[Number(parts[0])].readings[parts[1]] = inp.value; saveAll(); renderSummary();
+    });
+  });
+  box.querySelectorAll("input[data-addphoto]").forEach(function(inp){
+    inp.addEventListener("change", function(){
+      if(inp.files && inp.files[0]) addPhoto(Number(inp.getAttribute("data-addphoto")), inp.files[0]);
+      inp.value = "";
+    });
+  });
+  box.querySelectorAll("button[data-delphoto]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var cur2 = current(); if(!cur2) return;
+      var parts = b.getAttribute("data-delphoto").split(":");
+      cur2.rooms[Number(parts[0])].photos.splice(Number(parts[1]), 1);
+      saveAll(); renderRooms(); renderSummary(); renderPicker();
+    });
+  });
+}
+
+function getFix(){
+  return new Promise(function(resolve){
+    if(!navigator.geolocation){ resolve({ ok: false }); return; }
+    var done = false;
+    var to = setTimeout(function(){ if(!done){ done = true; resolve({ ok: false }); } }, 9000);
+    navigator.geolocation.getCurrentPosition(function(pos){
+      if(done) return; done = true; clearTimeout(to);
+      resolve({ ok: true, lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy });
+    }, function(){ if(!done){ done = true; clearTimeout(to); resolve({ ok: false }); } },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
+  });
+}
+function sha256Hex(buf){
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", buf).then(function(d){
+      var bytes = new Uint8Array(d), out = "";
+      for(var i=0;i<bytes.length;i++){ var s = bytes[i].toString(16); out += (s.length === 1 ? "0" : "") + s; }
+      return out;
+    }).catch(function(){ return Promise.resolve(""); });
+  }
+  return Promise.resolve("");
+}
+function addPhoto(ri, file){
+  var cur = current(); if(!cur) return;
+  var statusEl = document.querySelector("[data-status='" + ri + "']");
+  if(statusEl) statusEl.textContent = "Stamping the photo — time, GPS fix and fingerprint…";
+  var ts = new Date().toISOString();
+  // The registry fingerprint is taken from the exact file picked, before any
+  // shrinking, so the original in the photo library can be verified later.
+  var fpPromise = (file.arrayBuffer
+    ? file.arrayBuffer().then(function(b){ return sha256Hex(b); }).catch(function(){ return ""; })
+    : Promise.resolve(""));
+  fpPromise.then(function(origHash){ addPhotoStamped(ri, file, ts, origHash, statusEl); });
+}
+function addPhotoStamped(ri, file, ts, origHash, statusEl){
+  var cur = current(); if(!cur) return;
+  var img = new Image();
+  var url = URL.createObjectURL(file);
+  img.onload = function(){
+    var max = 1024, w = img.naturalWidth, hgt = img.naturalHeight;
+    var scale = Math.min(1, max / Math.max(w, hgt));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(hgt * scale));
+    var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+    URL.revokeObjectURL(url);
+    cv.toBlob(function(blob){
+      if(!blob){ if(statusEl) statusEl.textContent = "That photo could not be read. Try another."; return; }
+      blob.arrayBuffer().then(function(buf){
+        return sha256Hex(buf).then(function(hash){
+          var reader = new FileReader();
+          reader.onload = function(){
+            getFix().then(function(fix){
+              var gpsText = fix.ok
+                ? "GPS " + fix.lat.toFixed(5) + ", " + fix.lng.toFixed(5) + " (±" + Math.round(fix.acc) + " m)"
+                : "no GPS fix";
+              cur.rooms[ri].photos.push({ id: "f" + Date.now(), ts: ts, gpsText: gpsText, hash: hash, fp: origHash, img: reader.result });
+              saveAll(); renderRooms(); renderSummary(); renderPicker();
+            });
+          };
+          reader.readAsDataURL(blob);
+        });
+      });
+    }, "image/jpeg", 0.78);
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); if(statusEl) statusEl.textContent = "That photo could not be read. Try another."; };
+  img.src = url;
+}
+
+/* ---------- Fingerprint registry (serverless local demo) ----------
+   Hash-only by design: the local demo registry keeps fingerprints and times
+   in this phone's storage only. No network calls are made and nothing leaves
+   this phone. Sample mode keeps its own registry purely in memory. */
+
+function loadRegistry(){
+  if(sampleMode){
+    if(!sampleRegistry) sampleRegistry = { records: [] };
+    return sampleRegistry;
+  }
+  try{ var d = JSON.parse(localStorage.getItem(REGKEY) || "null"); if(d && d.records) return d; }catch(e){}
+  return { records: [] };
+}
+function saveRegistry(reg){
+  if(sampleMode){ sampleRegistry = reg; return; }
+  try{ localStorage.setItem(REGKEY, JSON.stringify(reg)); }catch(e){}
+}
+function photoFingerprint(ph){ return ph.fp || ph.hash || ""; }
+function packetLabelOf(p){ return p.kind + " · " + (p.label || "Unnamed property"); }
+
+function registerPacket(){
+  var cur = current(); var st = $("regStatus");
+  if(!cur){ st.textContent = "Start a packet first."; return; }
+  var items = [];
+  cur.rooms.forEach(function(room){
+    room.photos.forEach(function(ph){
+      var fp = photoFingerprint(ph);
+      if(fp) items.push({ fingerprint: fp, capturedAt: ph.ts, packetLabel: packetLabelOf(cur) });
+    });
+  });
+  if(!items.length){ st.textContent = "This packet has no fingerprinted photos yet — add photos first."; return; }
+  var reg = loadRegistry(); var added = 0;
+  var now = new Date().toISOString();
+  items.forEach(function(it){
+    var found = false;
+    reg.records.forEach(function(rec){ if(rec.fingerprint === it.fingerprint) found = true; });
+    if(found) return;
+    reg.records.unshift({ fingerprint: it.fingerprint, capturedAt: it.capturedAt, packetLabel: it.packetLabel, registeredAt: now });
+    added++;
+  });
+  saveRegistry(reg);
+  st.textContent = added
+    ? "Registered " + added + " fingerprint" + (added === 1 ? "" : "s") + " in the demo registry on this phone. Only fingerprints and times were recorded — no photo left this phone."
+    : "Every fingerprint in this packet is already registered — registering again changes nothing.";
+  renderRegistry();
+}
+$("registerBtn").addEventListener("click", registerPacket);
+
+function renderRegistry(){
+  var box = $("regBox"); if(!box) return;
+  var reg = loadRegistry();
+  if(!reg.records.length){ box.innerHTML = "<p class='small'>No fingerprints registered yet.</p>"; return; }
+  var h = "";
+  reg.records.forEach(function(rec){
+    h += "<div class='sumitem'><span class='hash'>SHA-256 " + esc(rec.fingerprint) + "</span><br>"
+      + "Captured " + esc(fmtTime(rec.capturedAt)) + " · Registered " + esc(fmtTime(rec.registeredAt)) + "<br>"
+      + "Packet: " + esc(rec.packetLabel) + "</div>";
+  });
+  box.innerHTML = h;
+}
+
+function lookupFingerprint(fp){
+  if(!fp) return Promise.resolve(null);
+  var reg = loadRegistry(); var hit = null;
+  reg.records.forEach(function(rec){ if(rec.fingerprint === fp) hit = rec; });
+  return Promise.resolve(hit);
+}
+function pipelineHash(file){
+  // Fingerprint of the shrunk stored copy, made the same way addPhoto makes
+  // it — the fallback for photos whose registered fingerprint covers the
+  // packet's stored copy rather than the library original.
+  return new Promise(function(resolve){
+    var img = new Image(); var url = URL.createObjectURL(file);
+    img.onload = function(){
+      var max = 1024, w = img.naturalWidth, hgt = img.naturalHeight;
+      var scale = Math.min(1, max / Math.max(w, hgt));
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(hgt * scale));
+      var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+      cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+      URL.revokeObjectURL(url);
+      cv.toBlob(function(blob){
+        if(!blob){ resolve(""); return; }
+        blob.arrayBuffer().then(function(buf){ sha256Hex(buf).then(resolve); });
+      }, "image/jpeg", 0.78);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); resolve(""); };
+    img.src = url;
+  });
+}
+function showVerifyHit(rec, which){
+  $("verifyBox").innerHTML = "<p><strong>MATCH — " + esc(which) + " was registered.</strong><br>"
+    + "Captured " + esc(fmtTime(rec.capturedAt)) + " · Registered " + esc(fmtTime(rec.registeredAt)) + "<br>"
+    + "Packet: " + esc(rec.packetLabel || "") + "<br>"
+    + "<span class='hash'>SHA-256 " + esc(rec.fingerprint) + "</span></p>"
+    + "<p class='small'>That proves this exact file existed by the registered time. It does NOT prove what it shows is true or complete.</p>";
+}
+function showVerifyMiss(){
+  $("verifyBox").innerHTML = "<p><strong>No match.</strong> No registered fingerprint matches that file"
+    + (REGISTRY_WORKER_URL ? "" : " in the demo registry on this phone")
+    + " — it was not registered, or the file has changed since it was registered. Even one changed pixel changes the fingerprint.</p>";
+}
+function verifyPhoto(file){
+  var st = $("verifyStatus");
+  st.textContent = "Fingerprinting the file on this phone…"; $("verifyBox").innerHTML = "";
+  var rawPromise = (file.arrayBuffer
+    ? file.arrayBuffer().then(function(b){ return sha256Hex(b); }).catch(function(){ return ""; })
+    : Promise.resolve(""));
+  rawPromise.then(function(rawHash){
+    lookupFingerprint(rawHash).then(function(hit){
+      if(hit){ st.textContent = ""; showVerifyHit(hit, "the exact file you picked"); return; }
+      pipelineHash(file).then(function(pHash){
+        if(!pHash || pHash === rawHash){ st.textContent = ""; showVerifyMiss(); return; }
+        lookupFingerprint(pHash).then(function(hit2){
+          st.textContent = "";
+          if(hit2) showVerifyHit(hit2, "the packet's stored copy of that photo");
+          else showVerifyMiss();
+        });
+      });
+    });
+  });
+}
+$("verifyFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if(f) verifyPhoto(f);
+});
+
+function renderSummary(){
+  var cur = current(); var box = $("sumBox");
+  if(!cur){ box.innerHTML = "<p class='small'>Nothing to summarise yet.</p>"; $("printArea").innerHTML = ""; return; }
+  var h = "<p><strong>" + esc(cur.kind) + "</strong> · " + esc(cur.label || "Unnamed property") + "<br><span class='small'>Packet started " + esc(fmtTime(cur.created)) + " · " + countPhotos(cur) + " photos</span></p>";
+  var ph2 = "<h2 style='font-family:Georgia,serif;'>Condition Proof Pack — " + esc(cur.kind) + "</h2>"
+    + "<p>" + esc(cur.label || "Unnamed property") + " · packet started " + esc(fmtTime(cur.created)) + "</p>"
+    + "<p>Proves these exact files existed by this time. It does NOT prove what they show is true or complete. Readings are relative, not calibrated; a photo proves a condition existed at a time, never what caused it.</p>";
+  cur.rooms.forEach(function(room){
+    h += "<div class='sumitem'><strong>" + esc(room.name) + "</strong> — " + room.photos.length + " photo" + (room.photos.length === 1 ? "" : "s")
+      + (room.note ? "<br>Note: " + esc(room.note) : "")
+      + (room.readings.noise ? "<br>Noise: " + esc(room.readings.noise) : "")
+      + (room.readings.light ? "<br>Light: " + esc(room.readings.light) : "")
+      + (room.readings.damp ? "<br>Damp / leak: " + esc(room.readings.damp) : "") + "</div>";
+    ph2 += "<h3 style='font-family:Georgia,serif;'>" + esc(room.name) + "</h3>"
+      + (room.note ? "<p>Note: " + esc(room.note) + "</p>" : "")
+      + (room.readings.noise ? "<p>Noise: " + esc(room.readings.noise) + "</p>" : "")
+      + (room.readings.light ? "<p>Light: " + esc(room.readings.light) + "</p>" : "")
+      + (room.readings.damp ? "<p>Damp / leak: " + esc(room.readings.damp) + "</p>" : "");
+    room.photos.forEach(function(ph){
+      h += "<div class='sumitem' style='padding-left:14px;'>" + esc(fmtTime(ph.ts)) + " · " + esc(ph.gpsText)
+        + "<br><span class='hash'>SHA-256 " + esc(ph.hash || "not computed") + "</span></div>";
+      ph2 += "<p><img src='" + ph.img + "' alt='Condition photo'><br>" + esc(fmtTime(ph.ts)) + " · " + esc(ph.gpsText)
+        + "<br><span class='hash'>SHA-256 " + esc(ph.hash || "not computed") + "</span></p>";
+    });
+    if(!room.photos.length) ph2 += "<p><em>No photos recorded for this room.</em></p>";
+  });
+  box.innerHTML = h;
+  $("printArea").innerHTML = ph2;
+}
+$("printBtn").addEventListener("click", function(){ renderSummary(); window.print(); });
+
+/* ---------- Minimal CSV export & CSV import with column mapper ---------- */
+function csvCell(v){
+  var s = String(v == null ? "" : v);
+  if(/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportPacketCsv(){
+  var cur = current();
+  if(!cur){ alert("Start a packet (or try the sample) before exporting CSV."); return; }
+  var lines = [
+    ["Room","Condition Note","Noise Note","Light Note","Damp / Leak Note","Photo Count","Latest Timestamp","SHA-256 Fingerprints"].map(csvCell).join(",")
+  ];
+  cur.rooms.forEach(function(room){
+    var latestTs = room.photos.length ? room.photos[room.photos.length - 1].ts : "";
+    var fps = room.photos.map(function(ph){ return photoFingerprint(ph); }).filter(Boolean).join("; ");
+    lines.push([
+      room.name,
+      room.note || "",
+      (room.readings && room.readings.noise) || "",
+      (room.readings && room.readings.light) || "",
+      (room.readings && room.readings.damp) || "",
+      String(room.photos.length),
+      latestTs,
+      fps
+    ].map(csvCell).join(","));
+  });
+  var blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  var slug = (cur.label || cur.kind || "packet").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "packet";
+  a.href = URL.createObjectURL(blob);
+  a.download = "condition-proof-" + slug + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$("exportCsvBtn").addEventListener("click", exportPacketCsv);
+
+function parseCsvText(text){
+  var rows = [], row = [], cur = "", inQ = false;
+  var src = String(text || "").replace(/^\uFEFF/, "");
+  for(var i=0;i<src.length;i++){
+    var ch = src[i];
+    if(inQ){
+      if(ch === '"'){
+        if(src[i+1] === '"'){ cur += '"'; i++; }
+        else inQ = false;
+      } else { cur += ch; }
+    } else {
+      if(ch === '"'){ inQ = true; }
+      else if(ch === ","){ row.push(cur); cur = ""; }
+      else if(ch === "\r" || ch === "\n"){
+        if(ch === "\r" && src[i+1] === "\n") i++;
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else { cur += ch; }
+    }
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r && r.some(function(c){ return String(c || "").trim() !== ""; }); });
+}
+var csvPending = null;
+function fillColSelect(sel, headers, matchRe, required){
+  sel.innerHTML = "";
+  var noneOpt = document.createElement("option");
+  noneOpt.value = "-1"; noneOpt.textContent = required ? "— choose column —" : "— ignore —";
+  sel.appendChild(noneOpt);
+  var matched = -1;
+  headers.forEach(function(h, idx){
+    var o = document.createElement("option");
+    o.value = String(idx);
+    o.textContent = (h && h.trim()) ? h.trim() : ("Column " + (idx + 1));
+    if(matched < 0 && matchRe && matchRe.test(o.textContent)) matched = idx;
+    sel.appendChild(o);
+  });
+  if(matched >= 0) sel.value = String(matched);
+}
+function closeCsvMapper(){
+  csvPending = null;
+  if($("csvMapper")) $("csvMapper").hidden = true;
+  if($("csvPreview")) $("csvPreview").innerHTML = "";
+  if($("csvImportStatus")) $("csvImportStatus").textContent = "";
+}
+function renderCsvPreview(){
+  var box = $("csvPreview"); if(!box || !csvPending) return;
+  var map = {
+    room: Number($("csvColRoom").value),
+    note: Number($("csvColNote").value),
+    noise: Number($("csvColNoise").value),
+    light: Number($("csvColLight").value),
+    damp: Number($("csvColDamp").value)
+  };
+  var sampleRows = csvPending.rows.slice(0, 3);
+  var h = "<table><thead><tr><th>Room</th><th>Condition note</th><th>Noise</th><th>Light</th><th>Damp / leak</th></tr></thead><tbody>";
+  sampleRows.forEach(function(r){
+    if(!r) return;
+    h += "<tr><td>" + esc(map.room >= 0 ? (r[map.room] || "") : "") + "</td>"
+      + "<td>" + esc(map.note >= 0 ? (r[map.note] || "") : "") + "</td>"
+      + "<td>" + esc(map.noise >= 0 ? (r[map.noise] || "") : "") + "</td>"
+      + "<td>" + esc(map.light >= 0 ? (r[map.light] || "") : "") + "</td>"
+      + "<td>" + esc(map.damp >= 0 ? (r[map.damp] || "") : "") + "</td></tr>";
+  });
+  h += "</tbody></table>";
+  box.innerHTML = h;
+}
+function openCsvMapper(fileName, text){
+  var parsed = parseCsvText(text);
+  var st = $("csvImportStatus");
+  if(parsed.length < 2){
+    closeCsvMapper();
+    if(st) st.textContent = "That CSV needs a header row and at least one data row.";
+    return;
+  }
+  var headers = parsed[0];
+  var dataRows = parsed.slice(1);
+  csvPending = { headers: headers, rows: dataRows, fileName: fileName };
+  fillColSelect($("csvColRoom"), headers, /room|area|space|location/i, true);
+  fillColSelect($("csvColNote"), headers, /note|condition|desc|comment/i, false);
+  fillColSelect($("csvColNoise"), headers, /noise|sound|db/i, false);
+  fillColSelect($("csvColLight"), headers, /light|lux|bright/i, false);
+  fillColSelect($("csvColDamp"), headers, /damp|leak|moist|water/i, false);
+  $("csvFileMeta").textContent = fileName + " — " + dataRows.length + " row" + (dataRows.length === 1 ? "" : "s") + " found. Check the column match below:";
+  $("csvMapper").hidden = false;
+  if(st) st.textContent = "";
+  renderCsvPreview();
+}
+["csvColRoom","csvColNote","csvColNoise","csvColLight","csvColDamp"].forEach(function(id){
+  if($(id)) $(id).addEventListener("change", renderCsvPreview);
+});
+$("csvImportFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){ openCsvMapper(f.name, String(reader.result || "")); };
+  reader.readAsText(f);
+});
+$("csvCancelBtn").addEventListener("click", closeCsvMapper);
+$("csvApplyBtn").addEventListener("click", function(){
+  if(!csvPending) return;
+  var cRoom = Number($("csvColRoom").value);
+  var stEl = $("csvImportStatus");
+  if(cRoom < 0){ if(stEl) stEl.textContent = "Choose which column holds the Room name first."; return; }
+  var cNote = Number($("csvColNote").value);
+  var cNoise = Number($("csvColNoise").value);
+  var cLight = Number($("csvColLight").value);
+  var cDamp = Number($("csvColDamp").value);
+  var cur = current();
+  if(!cur){
+    var st = activeState();
+    cur = {
+      id: (sampleMode ? "sp" : "p") + Date.now(),
+      kind: $("pkKind").value || "Condition record",
+      label: ($("pkLabel").value || "").trim() || ("Imported from " + csvPending.fileName.replace(/\.csv$/i, "")),
+      created: new Date().toISOString(),
+      rooms: []
+    };
+    st.packets.unshift(cur);
+    st.currentId = cur.id;
+  }
+  var updated = 0, added = 0;
+  csvPending.rows.forEach(function(r){
+    if(!r) return;
+    var rName = String(r[cRoom] || "").trim();
+    if(!rName) return;
+    var noteVal = cNote >= 0 ? String(r[cNote] || "").trim() : "";
+    var noiseVal = cNoise >= 0 ? String(r[cNoise] || "").trim() : "";
+    var lightVal = cLight >= 0 ? String(r[cLight] || "").trim() : "";
+    var dampVal = cDamp >= 0 ? String(r[cDamp] || "").trim() : "";
+    var existing = null;
+    for(var i=0;i<cur.rooms.length;i++){
+      if(cur.rooms[i].name.toLowerCase() === rName.toLowerCase()){ existing = cur.rooms[i]; break; }
+    }
+    if(existing){
+      if(noteVal) existing.note = noteVal;
+      if(noiseVal) existing.readings.noise = noiseVal;
+      if(lightVal) existing.readings.light = lightVal;
+      if(dampVal) existing.readings.damp = dampVal;
+      updated++;
+    } else {
+      cur.rooms.push({ name: rName, note: noteVal, readings: { noise: noiseVal, light: lightVal, damp: dampVal }, photos: [] });
+      added++;
+    }
+  });
+  saveAll();
+  closeCsvMapper();
+  renderPicker(); renderRooms(); renderSummary();
+  if(stEl) stEl.textContent = "Imported " + (updated + added) + " room entr" + ((updated + added) === 1 ? "y" : "ies") + " (" + updated + " updated, " + added + " added). Photos stay on this phone and are not stored in CSV.";
+});
+
+function show(view){
+  $("viewWalk").style.display = view === "walk" ? "" : "none";
+  $("viewSum").style.display = view === "sum" ? "" : "none";
+  $("viewReg").style.display = view === "reg" ? "" : "none";
+  $("viewHelp").style.display = view === "help" ? "" : "none";
+  $("tabWalk").className = view === "walk" ? "on" : "";
+  $("tabSum").className = view === "sum" ? "on" : "";
+  $("tabReg").className = view === "reg" ? "on" : "";
+  $("tabHelp").className = view === "help" ? "on" : "";
+  if(view === "sum") renderSummary();
+  if(view === "reg") renderRegistry();
+}
+$("tabWalk").addEventListener("click", function(){ show("walk"); });
+$("tabSum").addEventListener("click", function(){ show("sum"); });
+$("tabReg").addEventListener("click", function(){ show("reg"); });
+$("tabHelp").addEventListener("click", function(){ show("help"); });
+
+renderSampleBar(); renderPicker(); renderRooms(); renderSummary(); renderRegistry();
+</script>
+<script>
+/* ---------- design layer: reads the engine's state and drives only its own controls ---------- */
+(function () {
+  "use strict";
+  function q(id) { return document.getElementById(id); }
+  var RM = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  function go(el) { if (el && el.scrollIntoView) el.scrollIntoView({ block: "start", behavior: RM.matches ? "auto" : "smooth" }); }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function curPacket() { try { return current(); } catch (e) { return null; } }
+  var PATHS = {
+    "camera": '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/>',
+    "clock": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    "pin": '<path d="M12 21s-6.5-6.4-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.6 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/>',
+    "fp": '<path d="M7 19a10 10 0 0 1-2-6 7 7 0 0 1 14 0v1"/><path d="M10 20a8 8 0 0 1-1.5-5v-2a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 13v2a6 6 0 0 0 1.5 4"/><path d="M15.5 18a9 9 0 0 0 .5-2"/><path d="M5 9a8 8 0 0 1 2.2-3"/><path d="M9.5 4.4A8 8 0 0 1 19 9"/>',
+    "server": '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M7.5 7h.01M7.5 17h.01"/>',
+    "doc": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 9h3"/>',
+    "printer": '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 14h10v6H7z"/>',
+    "help": '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.7v.5"/><path d="M12 17h.01"/>',
+    "seal": '<circle cx="12" cy="10" r="6"/><path d="M9.5 10l1.8 1.8 3.3-3.6"/><path d="M8.5 15l-1.5 6 5-2.5 5 2.5-1.5-6"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "door": '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M14.5 12.5h.01"/><path d="M3 21h18"/>',
+    "sofa": '<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3 12.5a1.5 1.5 0 0 1 3 0V14h12v-1.5a1.5 1.5 0 0 1 3 0V18H3z"/><path d="M5 18v2M19 18v2"/>',
+    "kitchen": '<path d="M4 10h16"/><path d="M5 10v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/><path d="M2.5 12H4M20 12h1.5"/><path d="M9 7c0-1 1-1 1-2M13 7c0-1 1-1 1-2"/>',
+    "bath": '<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><path d="M7 19l-1 2M17 19l1 2"/>',
+    "bed": '<path d="M3 19V6"/><path d="M3 15h18v4"/><path d="M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/>',
+    "stairs": '<path d="M3 20h5v-4h4v-4h4V8h5"/><path d="M3 20h18"/>',
+    "window": '<rect x="4.5" y="3.5" width="15" height="17" rx="1"/><path d="M12 3.5v17M4.5 12h15"/>',
+    "outside": '<path d="M2.5 11.5 9.5 5.5l7 6"/><path d="M4.5 10v10h10V10"/><circle cx="19" cy="16" r="2.8"/><path d="M19 16l1.2-1.2"/>',
+    "frame": '<rect x="3" y="5" width="18" height="15" rx="1.5"/><path d="M3 15l5-4 4 3 3-2 6 4"/>',
+    "moveout": '<path d="M4 21V4h9v17"/><path d="M10.5 12.5h.01"/><path d="M14 12h7m-3-3 3 3-3 3"/>',
+    "movein": '<path d="M11 21V4h9v17"/><path d="M17.5 12.5h.01"/><path d="M2 12h8m-3-3 3 3-3 3"/>',
+    "home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="m9.5 14.5 2 2 3.5-4"/>'
+  };
+  function svg(name, cls) {
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+      '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (PATHS[name] || PATHS.frame) + '</g></svg>';
+  }
+  function roomIcon(name) {
+    var n = String(name || "").toLowerCase();
+    if (/outside|meter|garden|yard|balcon/.test(n)) return "outside";
+    if (/window|door/.test(n)) return "window";
+    if (/floor|stair/.test(n)) return "stairs";
+    if (/bed/.test(n)) return "bed";
+    if (/bath|shower|toilet/.test(n)) return "bath";
+    if (/kitchen/.test(n)) return "kitchen";
+    if (/living|lounge|sitting/.test(n)) return "sofa";
+    if (/entrance|hall/.test(n)) return "door";
+    return "frame";
+  }
+  function photoWord(n) { return n + " photo" + (n === 1 ? "" : "s"); } /* the engine's own pill wording */
+
+  /* --- packet kind radiogroup: one accessible control synced to the engine's select --- */
+  var kindSel = q("pkKind"), kindWrap = q("dlKind"), kindChips = [];
+  var KIND_ICON = { "Move-out": "moveout", "Move-in": "movein", "Condition record": "home" };
+  function selectKind(val, focusChip) {
+    kindSel.value = val;
+    kindSel.dispatchEvent(new Event("change", { bubbles: true }));
+    paintKind();
+    if (focusChip) {
+      each(kindChips, function (c) { if (c.getAttribute("data-v") === val) c.focus(); });
+    }
+  }
+  each(kindSel.options, function (o, idx) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "dl-chip"; b.setAttribute("role", "radio"); b.setAttribute("data-v", o.value);
+    b.setAttribute("aria-label", o.textContent);
+    b.innerHTML = '<span class="ci">' + svg(KIND_ICON[o.value] || "home", "") + "</span>";
+    var parts = o.textContent.split(" — ");
+    var s = document.createElement("span"); s.textContent = parts[0] || o.value; b.appendChild(s);
+    if (parts[1]) {
+      var sub = document.createElement("span"); sub.className = "cs"; sub.textContent = parts[1]; b.appendChild(sub);
+    }
+    b.addEventListener("click", function () { selectKind(o.value, false); });
+    b.addEventListener("keydown", function (ev) {
+      var k = ev.key;
+      if (k === "ArrowRight" || k === "ArrowDown") {
+        ev.preventDefault();
+        selectKind(kindChips[(idx + 1) % kindChips.length].getAttribute("data-v"), true);
+      } else if (k === "ArrowLeft" || k === "ArrowUp") {
+        ev.preventDefault();
+        selectKind(kindChips[(idx - 1 + kindChips.length) % kindChips.length].getAttribute("data-v"), true);
+      }
+    });
+    kindWrap.appendChild(b); kindChips.push(b);
+  });
+  function paintKind() {
+    each(kindChips, function (c) {
+      var on = c.getAttribute("data-v") === kindSel.value;
+      c.setAttribute("aria-checked", on ? "true" : "false");
+      c.setAttribute("tabindex", on ? "0" : "-1");
+    });
+  }
+  kindSel.addEventListener("change", paintKind);
+  paintKind();
+
+  /* --- tabs: mark the current one, bring its view into sight --- */
+  var TABS = [["tabWalk", "viewWalk"], ["tabSum", "viewSum"], ["tabReg", "viewReg"], ["tabHelp", "viewHelp"]];
+  function tabsH() { var t = q("dlTabs"); return t ? t.offsetHeight : 0; }
+  function setTabsH() { document.documentElement.style.setProperty("--dl-tabs-h", tabsH() + "px"); }
+  function paintTabs() {
+    each(TABS, function (t) {
+      var b = q(t[0]);
+      if (b.className === "on") b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+  }
+  each(TABS, function (t) {
+    q(t[0]).addEventListener("click", function () {
+      setTabsH(); paintTabs(); schedule();
+      var v = q(t[1]); if (!v) return;
+      var top = v.getBoundingClientRect().top;
+      if (top < tabsH() + 8 || top > window.innerHeight * 0.55) go(v);
+    });
+  });
+  window.addEventListener("resize", setTabsH);
+
+  /* --- step bar: aligned to the engine's own flow (Step 2 >=1 photo; Step 3 local + live confirmed) --- */
+  var stepBtns = document.querySelectorAll("#dlSteps .dl-step");
+  var CHECK = svg("check", "");
+  var confirmedFps = {};
+  var pendingReg = null;
+  var lastRegStatusSeen = "";
+  function packetFps(p) {
+    var out = [];
+    if (!p || !p.rooms) return out;
+    p.rooms.forEach(function (r) { r.photos.forEach(function (ph) { var f = photoFingerprint(ph); if (f) out.push(f); }); });
+    return out;
+  }
+  var regBtnEl = q("registerBtn");
+  if (regBtnEl) {
+    regBtnEl.addEventListener("click", function () {
+      var cur = curPacket();
+      var fps = packetFps(cur);
+      pendingReg = (cur && fps.length) ? { id: cur.id, fps: fps } : null;
+    });
+  }
+  function observeLiveConfirmations(cur) {
+    var regText = (q("regStatus") && q("regStatus").textContent || "").trim();
+    if (regText !== lastRegStatusSeen) {
+      lastRegStatusSeen = regText;
+      if (pendingReg) {
+        if (/^Registered \d+ (?:new )?fingerprint|^Every fingerprint in this packet is already registered/.test(regText)) {
+          if (cur && cur.id === pendingReg.id) {
+            pendingReg.fps.forEach(function (f) { confirmedFps[f] = true; });
+          }
+          pendingReg = null;
+        } else if (!/^Sending/.test(regText)) {
+          pendingReg = null;
+        }
+      }
+    }
+    var vb = q("verifyBox");
+    if (vb && /^MATCH\b/.test((vb.textContent || "").trim())) {
+      var m = (vb.textContent || "").match(/SHA-256\s+([0-9a-f]{64})/i);
+      if (m) confirmedFps[m[1].toLowerCase()] = true;
+    }
+  }
+  each(stepBtns, function (b) {
+    b.addEventListener("click", function () {
+      var g = b.getAttribute("data-go");
+      if (g === "packet") go(q("dlPacketCard"));
+      else if (g === "walk") { q("tabWalk").click(); go(q("viewWalk")); }
+      else if (g === "reg") { q("tabReg").click(); go(q("viewReg")); }
+    });
+  });
+  var lastStepKey = "";
+  function paintSteps(cur) {
+    observeLiveConfirmations(cur);
+    var rooms = cur ? cur.rooms : [];
+    var filled = rooms.map(function (r) { return r.photos.length > 0; });
+    var filledCount = filled.filter(function (x) { return x; }).length;
+    var regSet = {};
+    try { loadRegistry().records.forEach(function (rec) { if (rec && rec.fingerprint) regSet[String(rec.fingerprint).toLowerCase()] = true; }); } catch (e) {}
+    var fps = packetFps(cur);
+    var allReg = fps.length > 0 && fps.every(function (f) { var k = String(f).toLowerCase(); return regSet[k] || confirmedFps[k]; });
+    var done = [!!cur, filledCount > 0, allReg];
+    var curIdx = done.indexOf(false);
+    var key = done.join(",") + "|" + filled.join(",") + "|" + fps.length;
+    if (key === lastStepKey) return;
+    lastStepKey = key;
+    each(stepBtns, function (b, i) {
+      b.classList.toggle("done", done[i]);
+      if (i === curIdx) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.querySelector(".dot").innerHTML = done[i] ? CHECK : String(i + 1);
+      if (i === 1 && rooms.length) {
+        b.setAttribute("aria-label", "Room by room, " + filledCount + " of " + rooms.length + " rooms photographed");
+      } else if (i === 1) {
+        b.removeAttribute("aria-label");
+      }
+    });
+    q("dlSeg").innerHTML = filled.map(function (f) { return f ? '<i class="f"></i>' : "<i></i>"; }).join("");
+  }
+
+  /* --- room map: one tile per room the engine lists --- */
+  var lastMapKey = null, lastFilled = {};
+  var map = q("dlRoomMap");
+  function escT(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function paintRoomMap(cur) {
+    if (!cur) { if (lastMapKey !== "") { map.hidden = true; map.innerHTML = ""; lastMapKey = ""; lastFilled = {}; } return; }
+    var key = cur.id + "|" + cur.rooms.map(function (r) { return r.name + ":" + r.photos.length; }).join("|");
+    if (key === lastMapKey) return;
+    var samePacket = lastMapKey && lastMapKey.split("|")[0] === cur.id;
+    var bar = "", tiles = "", nowFilled = {};
+    cur.rooms.forEach(function (r, i) {
+      var n = r.photos.length, f = n > 0;
+      nowFilled[i] = f;
+      bar += f ? '<i class="f"></i>' : "<i></i>";
+      tiles += '<button type="button" class="dl-tile' + (f ? " f" : "") + (f && samePacket && !lastFilled[i] ? " new" : "") + '" data-i="' + i + '">' +
+        '<span class="ri">' + svg(roomIcon(r.name), "") + "</span><span>" + escT(r.name) + "</span>" +
+        (f ? '<span class="pill">' + photoWord(n) + "</span>" : "") + "</button>";
+    });
+    map.innerHTML = '<div class="dl-bar" aria-hidden="true">' + bar + '</div><div class="dl-tiles">' + tiles + "</div>";
+    map.hidden = false;
+    lastMapKey = key; lastFilled = nowFilled;
+  }
+  map.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest(".dl-tile") : null;
+    if (!t) return;
+    var el = document.querySelectorAll("#roomsBox .room")[Number(t.getAttribute("data-i"))];
+    if (!el) return;
+    go(el);
+    el.classList.add("dl-flash");
+    setTimeout(function () { el.classList.remove("dl-flash"); }, 1400);
+  });
+
+  /* --- room cards rendered by the engine: icons only, nothing re-worded --- */
+  function decorateRooms(cur) {
+    each(document.querySelectorAll("#roomsBox .room"), function (el, i) {
+      if (el.getAttribute("data-dl")) return;
+      el.setAttribute("data-dl", "1");
+      var name = cur && cur.rooms[i] ? cur.rooms[i].name : "";
+      var h3 = el.querySelector("h3");
+      if (h3) h3.insertAdjacentHTML("afterbegin", '<span class="dl-rico" aria-hidden="true">' + svg(roomIcon(name), "") + "</span>");
+      var inp = el.querySelector("input[data-addphoto]");
+      if (inp && inp.parentNode && inp.parentNode.tagName === "LABEL") {
+        inp.parentNode.classList.add("dl-add");
+        inp.parentNode.insertAdjacentHTML("afterbegin", svg("camera", ""));
+      }
+      each(el.querySelectorAll(".photo .stamp"), function (st) {
+        var br = st.querySelector("br");
+        var timeTxt = "", gpsTxt = "";
+        if (br) {
+          var n = st.firstChild;
+          while (n && n !== br) { timeTxt += n.textContent || ""; n = n.nextSibling; }
+          n = br.nextSibling;
+          while (n) { gpsTxt += n.textContent || ""; n = n.nextSibling; }
+        } else {
+          timeTxt = st.textContent || "";
+        }
+        st.textContent = "";
+        var r1 = document.createElement("div"); r1.className = "dl-st-row";
+        r1.innerHTML = svg("clock", "");
+        var t1 = document.createElement("span"); t1.className = "dl-st-txt"; t1.textContent = timeTxt.trim();
+        r1.appendChild(t1); st.appendChild(r1);
+        if (gpsTxt.trim()) {
+          var r2 = document.createElement("div"); r2.className = "dl-st-row";
+          r2.innerHTML = svg("pin", "");
+          var t2 = document.createElement("span"); t2.className = "dl-st-txt"; t2.textContent = gpsTxt.trim();
+          r2.appendChild(t2); st.appendChild(r2);
+        }
+      });
+      each(el.querySelectorAll(".photo .hash"), function (h) { h.insertAdjacentHTML("afterbegin", svg("fp", "")); });
+    });
+  }
+
+  /* --- summary: the packet's own photos as a contact sheet --- */
+  var lastSheetKey = null, sheet = q("dlSheet");
+  function paintSheet(cur) {
+    var key = cur ? cur.id + "|" + cur.rooms.map(function (r) { return r.name + ":" + r.photos.map(function (p) { return p.id + p.ts; }).join(","); }).join("|") : "";
+    if (key === lastSheetKey) return;
+    lastSheetKey = key;
+    sheet.innerHTML = "";
+    var any = false;
+    if (cur) cur.rooms.forEach(function (r) {
+      if (!r.photos.length) return;
+      any = true;
+      var fig = document.createElement("figure");
+      var cap = document.createElement("figcaption");
+      cap.innerHTML = svg(roomIcon(r.name), "");
+      cap.appendChild(document.createTextNode(r.name));
+      var grid = document.createElement("div"); grid.className = "dl-thumbs";
+      r.photos.forEach(function (ph) {
+        if (typeof ph.img !== "string" || ph.img.indexOf("data:image/") !== 0) return;
+        var im = document.createElement("img");
+        im.alt = "Condition photo"; im.src = ph.img; im.title = fmtTime(ph.ts);
+        grid.appendChild(im);
+      });
+      fig.appendChild(cap); fig.appendChild(grid); sheet.appendChild(fig);
+    });
+    sheet.hidden = !any;
+  }
+
+  /* --- registry: icons on the engine's records, verify and send pictures follow the engine's own text --- */
+  function decorateReg() {
+    each(document.querySelectorAll("#regBox .sumitem"), function (it) {
+      if (it.getAttribute("data-dl")) return;
+      it.setAttribute("data-dl", "1");
+      it.insertAdjacentHTML("afterbegin", '<span class="dl-fp" aria-hidden="true">' + svg("fp", "") + "</span>");
+    });
+  }
+  function paintVerify() {
+    var st = (q("verifyStatus").textContent || "").trim();
+    var bx = (q("verifyBox").textContent || "").trim();
+    var s = st ? "working" : (/^MATCH/.test(bx) ? "match" : (/^No match/.test(bx) ? "miss" : "idle"));
+    var art = q("dlVerify");
+    if (art.getAttribute("data-s") !== s) { art.setAttribute("data-s", s); art.className = "dl-verify " + s; }
+  }
+  function paintRegSend() {
+    q("dlRegArt").classList.toggle("sending", /^Sending/.test(q("regStatus").textContent || ""));
+  }
+
+  /* --- repaint whenever the engine changes the page --- */
+  function paintAll() {
+    var cur = curPacket();
+    paintSteps(cur); paintRoomMap(cur); decorateRooms(cur); paintSheet(cur);
+    decorateReg(); paintVerify(); paintRegSend(); paintTabs();
+  }
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    var run = function () { pending = false; paintAll(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 16);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (t && t.nodeType !== 1) t = t.parentNode;
+        if (t && t.closest && !t.closest("[data-dl-own]")) { schedule(); return; }
+      }
+    }).observe(document.querySelector("main"), { childList: true, subtree: true, characterData: true });
+  }
+  setTabsH();
+  paintAll();
+})();
+</script>
+</body>
+</html>

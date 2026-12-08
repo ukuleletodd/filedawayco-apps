@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipe Freeze Warning — Rule of Thumb</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='7' fill='%232E5A78'/%3E%3Cpath d='M8 30V18a6 6 0 0 1 6-6h14' fill='none' stroke='%23FAF7F0' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M5.5 24.5h5M25.5 9v6' stroke='%23E7EEF3' stroke-width='2' stroke-linecap='round'/%3E%3Cg stroke='%23E8A317' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M24 20v10M19.7 22.5l8.6 5M19.7 27.5l8.6-5'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --ice:#2E5A78; --ice-deep:#173A52; --ice-tint:#E7EEF3; --card:#FFFDF7; --line:#E4DCCB;
+    --muted:#5a5344;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--ice)}
+  header.suite .mark{width:34px;height:34px;flex:none;border-radius:7px;background:var(--ice);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .tagline{font-size:12px;color:var(--muted);margin-top:2px}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.tabs button{flex:1 1 0;min-height:48px;padding:10px 4px;background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--ink);font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  nav.tabs button[aria-selected="true"]{background:var(--ice-tint);border-bottom-color:var(--ice);font-weight:bold}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .eyebrow{font-size:11px;font-weight:bold;letter-spacing:.08em;color:var(--ice);margin:0 0 6px}
+  button.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.btn.secondary{background:#fff;color:var(--navy)}
+  button.btn.accent{background:var(--ice);border-color:var(--ice)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .samplebar{border:1px solid var(--amber);background:#FBF3DC;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  .hidden{display:none}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:12px 0 4px}
+  label:first-child{margin-top:0}
+  label.check{font-weight:normal;display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+  label.check input{width:22px;height:22px;flex:none;margin-top:1px}
+  input[type=text],input[type=file],select{width:100%;min-height:44px;padding:10px;border:1px solid #B9AE94;border-radius:8px;font-family:Verdana,sans-serif;font-size:15px;background:#fff;color:var(--ink)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px;gap:10px}
+  .kv b{text-align:right}
+  .verdict{border-radius:10px;padding:16px 14px;color:#F3EFE2}
+  .verdict .big{font-family:Georgia,serif;font-size:28px;font-weight:bold;line-height:1.15}
+  .verdict.ok{background:var(--ice-deep)}
+  .verdict.freeze{background:#7A5A00}
+  .verdict.hard{background:#8C3B24}
+  .tag{display:inline-block;font-size:11px;font-weight:bold;letter-spacing:.06em;background:var(--navy);color:#FAF7F0;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  table.hist{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.hist th,table.hist td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:var(--muted)}
+</style>
+<style>
+  /* design layer: drawn imagery, live diagrams, layout; the engine's own styles above are unchanged */
+  html{overflow-x:clip}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .ds-vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  svg.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  header.suite .mark{padding:0;overflow:hidden}
+  header.suite .mark svg{width:100%;height:100%;display:block}
+  nav.tabs button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px;font-size:13.5px}
+  nav.tabs button svg.ic{width:22px;height:22px;color:var(--ice)}
+  nav.tabs button[aria-selected="true"] svg.ic{color:var(--ice-deep)}
+  button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  button.btn svg.ic{width:18px;height:18px}
+  .ds-head p{margin-bottom:0}
+  .ds-art{margin:12px 0 4px}
+  .ds-hero{border-radius:10px;overflow:hidden;background:var(--navy);line-height:0}
+  .ds-hero svg{width:100%;height:auto;display:block}
+  .ds-star{fill:#F3EFE2}
+  .ds-frost,.ds-ice,.ds-ice2,.ds-flakes,.ds-drip,.ds-door{opacity:0;transition:opacity .5s ease}
+  .ds-hero[data-band="freeze"] .ds-frost,.ds-hero[data-band="hard"] .ds-frost,
+  .ds-hero[data-band="freeze"] .ds-ice,.ds-hero[data-band="hard"] .ds-ice,.ds-hero[data-band="hard"] .ds-ice2,
+  .ds-hero[data-band="freeze"] .ds-flakes,.ds-hero[data-band="hard"] .ds-flakes,
+  .ds-hero[data-band="freeze"] .ds-drip,.ds-hero[data-band="hard"] .ds-drip,
+  .ds-hero[data-band="freeze"] .ds-door,.ds-hero[data-band="hard"] .ds-door{opacity:1}
+  .ds-hero[data-band="freeze"] .ds-door-shut,.ds-hero[data-band="hard"] .ds-door-shut{opacity:0}
+  .ds-wpchip{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--ice);border-radius:8px;background:var(--ice-tint);color:var(--ink);font-family:Verdana,sans-serif;font-size:13px;text-align:left;cursor:pointer}
+  .ds-wpchip svg.ic{color:var(--ice);width:24px;height:24px}
+  .ds-wpchip .ds-wptxt{flex:1;display:flex;flex-direction:column;line-height:1.3}
+  .ds-wpchip .ds-wptxt small{font-size:11.5px;color:var(--muted)}
+  .ds-wpchip .ds-go{font-weight:bold;color:var(--ice-deep);white-space:nowrap}
+  .ds-gauge{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px}
+  .ds-gauge-top{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:center}
+  @media (max-width:375px){.ds-gauge-top{grid-template-columns:60px minmax(0,1fr);gap:10px}}
+  .ds-gauge-top svg{width:100%;height:auto;display:block}
+  .ds-scale text{font-family:Verdana,sans-serif;font-size:11px;fill:var(--ink)}
+  .ds-scale .tk{fill:var(--muted);font-size:10px}
+  .ds-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink);margin-top:4px}
+  .ds-legend span{display:inline-flex;align-items:center;gap:6px}
+  .ds-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+  .sw-hard{background:#8C3B24}.sw-freeze{background:#7A5A00}.sw-ok{background:#173A52}
+  .sw-dash{background:none!important;border-top:2px dashed var(--ice-deep);height:0!important;width:18px!important}
+  .z-hard{fill:#F1D6CC}.z-freeze{fill:#F3E6BF}.z-ok{fill:#D5E2EB}
+  .m-hard{fill:#8C3B24}.m-freeze{fill:#7A5A00}.m-ok{fill:#173A52}.m-none{fill:#8a8170}
+  .ds-pipe .ds-frost,.ds-pipe .ds-ice2,.ds-pipe .ds-drop{opacity:0;transition:opacity .4s ease}
+  .ds-gauge[data-band="ok"] .ds-pipe .ds-drop{opacity:1}
+  .ds-gauge[data-band="freeze"] .ds-pipe .ds-frost,.ds-gauge[data-band="hard"] .ds-pipe .ds-frost,.ds-gauge[data-band="hard"] .ds-pipe .ds-ice2{opacity:1}
+  ul.ds-acts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  ul.ds-acts li{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:#FBF3DC;border-left:4px solid var(--amber)}
+  ul.ds-acts li svg.ic{width:28px;height:28px;color:var(--ice-deep)}
+  ul.ds-acts li span::first-letter{text-transform:uppercase}
+  .ds-house{margin:0;border-radius:10px;overflow:hidden;line-height:0}
+  .ds-house svg{width:100%;height:auto;display:block}
+  .ds-house text{font-family:Verdana,sans-serif;font-size:11px;fill:#1A1814}
+  .h-wall,.h-crawl,.h-slab,.h-route-a,.h-route-b,.h-crawl-a,.h-crawl-b,.h-sleeve,.h-fw,.h-fc{transition:opacity .35s ease}
+  #dsHouse[data-walls="0"] .h-route-a,#dsHouse[data-walls="1"] .h-route-b{opacity:0}
+  #dsHouse[data-walls="0"] .h-fw{opacity:0}
+  #dsHouse[data-walls="1"] .h-wall{fill:#C9DCE8}
+  #dsHouse[data-unheated="0"] .h-crawl,#dsHouse[data-unheated="0"] .h-fc{opacity:0}
+  #dsHouse[data-unheated="1"] .h-slab{opacity:0}
+  #dsHouse[data-unheated="0"] .h-crawl-a,#dsHouse[data-unheated="0"] .h-crawl-b,
+  #dsHouse[data-walls="0"] .h-crawl-a,#dsHouse[data-walls="1"] .h-crawl-b{opacity:0}
+  #dsHouse[data-insul="none"] .h-sleeve{opacity:0}
+  #dsHouse[data-insul="poor"] .h-sleeve{stroke-dasharray:14 10}
+  #dsHouse[data-insul="good"] .h-fw,#dsHouse[data-insul="good"] .h-fc{opacity:.45}
+  #dsHouse[data-walls="0"][data-insul="good"] .h-fw,#dsHouse[data-unheated="0"][data-insul="good"] .h-fc{opacity:0}
+  .h-room{transition:fill .35s ease;fill:#FFF1D8}
+  #dsHouse[data-indoor="cool"] .h-room{fill:#F7F3EA}
+  #dsHouse[data-indoor="cold"] .h-room{fill:#E7EEF3}
+  .h-bar{fill:#E4DCCB;transition:fill .35s ease}
+  #dsHouse[data-indoor="normal"] .h-bar,#dsHouse[data-indoor="cool"] .h-bar.b1,#dsHouse[data-indoor="cool"] .h-bar.b2,#dsHouse[data-indoor="cold"] .h-bar.b1{fill:#C05A2E}
+  .ds-opts{display:grid;gap:8px}
+  .ds-opt{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;padding:8px 12px;border:1px solid #B9AE94;border-radius:8px;background:#fff;color:var(--ink);font-family:Verdana,sans-serif;font-size:14px;text-align:left;cursor:pointer}
+  .ds-opt svg{width:40px;height:24px;flex:none}
+  .ds-opt[aria-pressed="true"]{border:2px solid var(--ice);background:var(--ice-tint);font-weight:bold}
+  .ds-wp{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px}
+  .ds-wp svg{width:100%;height:auto;display:block}
+  .ds-tiles{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;margin-top:10px;scroll-snap-type:x proximity}
+  .ds-tile{flex:0 0 auto;width:118px;min-height:44px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:Verdana,sans-serif;font-size:12px;text-align:left;cursor:pointer;scroll-snap-align:start}
+  .ds-tile.sample{border-style:dashed;border-color:var(--amber)}
+  .ds-tile svg{width:30px;height:auto;display:block}
+  .ds-tile b{display:block;font-size:15px;font-family:Georgia,serif}
+  .ds-tile .bd{display:block;color:var(--muted);font-size:11.5px;line-height:1.25}
+  .ds-tile .dt{display:block;font-size:11.5px;line-height:1.25;word-break:break-word}
+  .ds-tile[aria-pressed="true"]{border:2px solid var(--ice);background:var(--ice-tint)}
+  table.hist tr.ds-hl td{background:var(--ice-tint)}
+  .ds-fig{margin:12px 0 14px}
+  .ds-fig svg{width:100%;height:auto;display:block}
+  .ds-fig text{font-family:Verdana,sans-serif;font-size:11px;fill:#1A1814}
+  .ds-fig figcaption{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .ds-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ds-pair figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .ds-pair figcaption{padding:6px 8px 8px;font-size:12px;color:var(--ink);margin:0}
+  ul.ds-todo{list-style:none;padding:0;margin:10px 0 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  ul.ds-todo li{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12.5px}
+  ul.ds-todo li svg.ic{width:30px;height:30px;color:var(--ice-deep)}
+  .ds-samplerow{margin-top:6px}
+  .ds-rise{animation:dsRise .45s ease both}
+  @keyframes dsRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .ds-star{animation:dsTw 3.2s ease-in-out infinite}
+  .ds-star:nth-child(2n){animation-delay:1.1s}.ds-star:nth-child(3n){animation-delay:2s}
+  @keyframes dsTw{50%{opacity:.35}}
+  .ds-flakes circle{animation:dsFall 6s linear infinite}
+  .ds-flakes circle:nth-child(2n){animation-duration:8s;animation-delay:-3s}
+  .ds-flakes circle:nth-child(3n){animation-duration:7s;animation-delay:-5s}
+  @keyframes dsFall{from{transform:translate(0,-30px)}to{transform:translate(-10px,150px)}}
+  .ds-drip ellipse{animation:dsDrip 1.6s ease-in infinite}
+  @keyframes dsDrip{0%{transform:translateY(0);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+  #dsHouse[data-unheated="1"] .h-slabpipe{opacity:0}
+  .ds-pair figcaption::first-letter,ul.ds-todo li span::first-letter{text-transform:uppercase}
+  @media (min-width:1000px){#tab-help .card{max-width:860px;margin-left:auto;margin-right:auto}}
+  .ds-scale .tk,.ds-scale .mk{paint-order:stroke;stroke:#FFFFFF;stroke-width:3px;stroke-linejoin:round}
+  .ds-scale .mk{font-weight:bold;font-size:11.5px}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+  .ds-tonight{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "hero" "action" "verdict" "wp" "intro" "notice"}
+  .ds-tonight>.ds-head{grid-area:head}
+  .ds-tonight>.ds-art{display:contents}
+  .ds-tonight .ds-hero{grid-area:hero;margin:10px 0 8px}
+  .ds-tonight .ds-wpchip{grid-area:wp;margin-top:10px}
+  .ds-tonight>.ds-action{grid-area:action}
+  .ds-tonight>.ds-action>label{margin-top:2px}
+  .ds-tonight #checkMsg{margin-bottom:4px}
+  .ds-tonight>.ds-verdict{grid-area:verdict}
+  #verdictBox:empty{margin-top:0!important}
+  .ds-tonight>.ds-intro{grid-area:intro}
+  .ds-tonight>.ds-notice{grid-area:notice}
+  @media (min-width:1000px){
+    main,footer{max-width:1100px}
+    .ds-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"art head" "art body";column-gap:28px;padding:20px}
+    .ds-split>.ds-head{grid-area:head}
+    .ds-split>.ds-art{display:block;grid-area:art;align-self:start;position:sticky;top:12px;margin:0}
+    .ds-split>.ds-body{grid-area:body}
+    .ds-tonight{grid-template-areas:"art head" "art intro" "art action" "art verdict" "art notice";grid-template-rows:auto auto auto auto 1fr;align-items:start}
+    .ds-tonight .ds-hero{margin:0}
+    .ds-tonight .ds-wpchip{margin-top:10px}
+    .ds-tonight>.ds-action>label{margin-top:12px}
+    #tab-help .card{padding:20px 28px}
+    ul.ds-todo{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/><path d="M16 4.5v3M14.5 6h3"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M9 20v-4.5h2.5"/><path d="M14.5 20v-7"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v2.5H9z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2M4.6 10.5l3.1-.3-1.2-2.9M19.4 13.5l-3.1.3 1.2 2.9M4.6 13.5l3.1.3-1.2 2.9M19.4 10.5l-3.1-.3 1.2-2.9"/></symbol>
+  <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 4.5a2 2 0 0 1 4 0v9.8a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/><path d="M17 6h2M17 9h2M17 12h2"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+  <symbol id="i-sample" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 9.5h16M9.5 9.5V20"/><path d="M12.5 13.5h4.5M12.5 16.5h3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.5v5M9.5 15h5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 16.5v3h15v-3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 24 24"><path d="M3 7.5h3.5M4.75 5.5v2"/><path d="M3 10.5h9.5a3.5 3.5 0 0 1 3.5 3.5v1.5"/><path d="M3 10.5v-2h9.5a5.5 5.5 0 0 1 5.5 5.5v1.5h-2"/><path d="M17 18.5c0 0-1.2 1.6-1.2 2.4a1.2 1.2 0 0 0 2.4 0c0-.8-1.2-2.4-1.2-2.4z" fill="currentColor"/></symbol>
+  <symbol id="i-cabinet" viewBox="0 0 24 24"><path d="M3 6.5h18"/><path d="M4.5 6.5v14h7v-14"/><path d="M11.5 6.5l6-2v16.5l-6 2"/><circle cx="9.5" cy="13" r=".7" fill="currentColor"/></symbol>
+  <symbol id="i-dial" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="4"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l2.4-2.4"/><path d="M8 17.5h8"/></symbol>
+  <symbol id="i-valve" viewBox="0 0 24 24"><path d="M2.5 16h19M2.5 19.5h19"/><path d="M12 16v-5"/><circle cx="12" cy="7.5" r="3.5"/><path d="M12 4v7M8.5 7.5h7"/></symbol>
+</svg>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+/* OIC v4: 530 B name check + Android WebView/in-app detection + v3 fallback panel. No sensor probe. */
+(function(){
+  try {
+  var ua = navigator.userAgent || "";
+  if (!/Android/i.test(ua)) return; // never desktop, never iOS
+  var other = /SamsungBrowser|EdgA|Edg\/|OPR\/|OPT\/|Opera|Brave|Vivaldi|YaBrowser|YaApp|UCBrowser|UCWEB|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|DuckDuckGo|Silk\/|Whale\/|QQBrowser|Quark|Puffin|OculusBrowser|Ecosia/i;
+  var inApp = /;\s*wv\)|Version\/[\d.]+ Chrome\/|FBAN|FBAV|FB_IAB|FB4A|Instagram|Barcelona|musical_ly|Bytedance|TikTok|trill_|\bLine\/|MicroMessenger|GSA\/|LinkedInApp|Twitter|Snapchat|Pinterest|Telegram|KAKAOTALK|NAVER\(|DaumApps|Discord|Reddit/i;
+  // Optional UA-CH / Brave signals: can only reveal the bar; plain Chrome never matches.
+  var extra = false;
+  try {
+    var b = navigator.userAgentData && navigator.userAgentData.brands, s = "";
+    for (var i = 0; b && i < b.length; i++) s += b[i].brand + "|";
+    extra = /Brave|Edge|Opera|Samsung|Yandex|Vivaldi|DuckDuckGo|WebView|Whale|Huawei|Miui/i.test(s) ||
+      !!(navigator.brave && typeof navigator.brave.isBrave == "function");
+  } catch (e) {}
+  var isPlainChrome = /Chrome\//.test(ua) && !other.test(ua) && !inApp.test(ua) && !extra;
+  if (isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+
+  // Fallback panel if the tap doesn't take us away (no pagehide / hidden) within ~1 s.
+  var pending, panel;
+  function disarm(){
+    if (!pending) return;
+    clearTimeout(pending.t);
+    document.removeEventListener('visibilitychange', pending.v);
+    window.removeEventListener('pagehide', disarm);
+    pending = null;
+  }
+  btn.addEventListener('click', function(){
+    disarm();
+    pending = {
+      v: function(){ if (document.visibilityState == 'hidden') disarm(); },
+      t: setTimeout(function(){ disarm(); try { if (document.visibilityState != 'hidden') show(); } catch (e) {} }, 1000)
+    };
+    document.addEventListener('visibilitychange', pending.v);
+    window.addEventListener('pagehide', disarm);
+  });
+  function el(tag, css, text){
+    var n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text || '';
+    return n;
+  }
+  function focusPanel(){
+    try { panel.focus({preventScroll: true}); } catch (e) { panel.focus(); }
+    var r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) panel.scrollIntoView({block: 'nearest'});
+  }
+  function close(){
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+    btn.focus();
+  }
+  function show(){
+    if (panel && panel.parentNode) return focusPanel();
+    var url = location.href, pill = 'font:600 13px/1 Verdana, sans-serif;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;';
+    panel = el('div', 'margin:8px 0 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;box-sizing:border-box;');
+    panel.id = 'oicPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-labelledby', 'oicPanelTitle');
+    panel.setAttribute('tabindex', '-1');
+    var title = el('div', 'font-weight:700;margin-bottom:4px;', 'Chrome did not open from here.');
+    title.id = 'oicPanelTitle';
+    var link = el('div', 'margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;overflow-wrap:anywhere;font-size:12px;', url);
+    var status = el('div', 'font-size:12px;margin-top:6px;');
+    status.setAttribute('role', 'status');
+    var copy = el('button', pill + 'color:#16233F;background:#E8A317;border:0;', 'Copy link');
+    var shut = el('button', pill + 'color:#1A1814;background:transparent;border:1px solid #bbb;margin-left:8px;', 'Close');
+    copy.type = shut.type = 'button';
+    function copied(){ status.textContent = 'Link copied. Open Chrome and paste it into the address bar.'; }
+    function fallbackCopy(){
+      var ok = false, ta = el('textarea', 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      copy.focus();
+      if (ok) return copied();
+      status.textContent = 'Copy is blocked here. Press and hold the link above to copy it.';
+      try { var r = document.createRange(); r.selectNodeContents(link); getSelection().removeAllRanges(); getSelection().addRange(r); } catch (e) {}
+    }
+    copy.addEventListener('click', function(){
+      try { navigator.clipboard.writeText(url).then(copied, fallbackCopy); } catch (e) { fallbackCopy(); }
+    });
+    shut.addEventListener('click', close);
+    panel.addEventListener('keydown', function(e){ if (e.key == 'Escape') close(); });
+    panel.appendChild(title);
+    panel.appendChild(el('div', '', 'Copy this page’s link and paste it into Chrome, or open this app’s menu (⋮ or ⋯) and choose Open in Chrome or Open in browser:'));
+    panel.appendChild(link);
+    panel.appendChild(copy);
+    panel.appendChild(shut);
+    panel.appendChild(status);
+    bar.appendChild(panel);
+    focusPanel();
+  }
+  } catch (e) {}
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 36 36"><rect width="36" height="36" fill="#2E5A78"/><path d="M8 30V18a6 6 0 0 1 6-6h14" fill="none" stroke="#FAF7F0" stroke-width="4.5" stroke-linecap="round"/><path d="M5.5 24.5h5M25.5 9v6" stroke="#E7EEF3" stroke-width="2" stroke-linecap="round"/><g stroke="#E8A317" stroke-width="1.6" stroke-linecap="round"><path d="M24 20v10M19.7 22.5l8.6 5M19.7 27.5l8.6-5"/></g></svg></div>
+  <div>
+    <div class="name">Pipe Freeze Warning</div>
+    <div class="tagline">Rule of Thumb — tonight's pipe-freeze risk.</div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Pipe Freeze Warning sections">
+  <button type="button" role="tab" id="tabBtn-tonight" aria-selected="true" data-tab="tonight"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span>Tonight</span></button>
+  <button type="button" role="tab" id="tabBtn-place" aria-selected="false" data-tab="place"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg><span>My place</span></button>
+  <button type="button" role="tab" id="tabBtn-history" aria-selected="false" data-tab="history"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>History</span></button>
+  <button type="button" role="tab" id="tabBtn-help" aria-selected="false" data-tab="help"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></button>
+</nav>
+<main>
+  <div id="sampleBar" class="samplebar hidden">
+    <span><b>Sample data.</b> You are looking at a filled-in sample, not your own place.</span>
+    <button type="button" class="btn secondary" id="backToMineBtn">Back to my data</button>
+  </div>
+
+  <section id="tab-tonight">
+    <div class="card ds-split ds-tonight">
+      <div class="ds-head">
+      <p class="eyebrow">RULE OF THUMB</p>
+      <h2>Tonight's freeze check</h2>
+      </div>
+      <div class="ds-art">
+        <div class="ds-hero" id="dsHero" data-band="">
+          <svg viewBox="0 0 360 148" role="img" aria-label="A house on a cold night: a water pipe runs up inside its outside wall to the kitchen tap, and a thermometer stands outside.">
+            <rect width="360" height="148" fill="#16233F"/>
+            <g><circle class="ds-star" cx="26" cy="16" r="1.3"/><circle class="ds-star" cx="62" cy="30" r="1"/><circle class="ds-star" cx="112" cy="12" r="1.4"/><circle class="ds-star" cx="164" cy="24" r="1"/><circle class="ds-star" cx="212" cy="10" r="1.2"/><circle class="ds-star" cx="256" cy="28" r="1"/><circle class="ds-star" cx="342" cy="56" r="1.2"/><circle class="ds-star" cx="18" cy="64" r="1"/><circle class="ds-star" cx="102" cy="48" r="1"/></g>
+            <circle cx="316" cy="26" r="14" fill="#F3EFE2"/><circle cx="322" cy="21" r="12" fill="#16233F"/>
+            <g class="ds-flakes" fill="#E7EEF3"><circle cx="40" cy="16" r="1.6"/><circle cx="96" cy="0" r="1.4"/><circle cx="140" cy="24" r="1.7"/><circle cx="196" cy="6" r="1.4"/><circle cx="236" cy="18" r="1.6"/><circle cx="286" cy="4" r="1.5"/><circle cx="330" cy="14" r="1.4"/><circle cx="72" cy="36" r="1.5"/></g>
+            <path d="M0 134 Q90 127 180 132 T360 130 V148 H0 Z" fill="#E7EEF3"/>
+            <rect x="54" y="84" width="5" height="50" fill="#8a8170"/>
+            <rect x="44" y="38" width="25" height="58" rx="12.5" fill="#FAF7F0" stroke="#2E5A78" stroke-width="2"/>
+            <rect x="53.5" y="46" width="6" height="34" rx="3" fill="#E7EEF3" stroke="#2E5A78" stroke-width="1"/>
+            <circle cx="56.5" cy="85" r="6.5" fill="#2E5A78"/>
+            <path d="M62 52h4M62 60h4M62 68h4M62 76h4" stroke="#2E5A78" stroke-width="1.2"/>
+            <use href="#i-snow" x="76" y="42" width="18" height="18" style="color:#E7EEF3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="136" y="56" width="22" height="76" fill="#C9BFA8"/>
+            <rect x="158" y="56" width="144" height="76" fill="#FFFDF7"/>
+            <rect x="302" y="56" width="10" height="76" fill="#C9BFA8"/>
+            <path d="M136 56h22M136 132h22" stroke="#8a8170" stroke-width="1"/>
+            <polygon points="124,58 224,14 324,58" fill="#2E5A78" stroke="#173A52" stroke-width="2"/>
+            <g class="ds-ice" fill="#E7EEF3"><polygon points="142,58 148,58 145,69"/><polygon points="182,58 188,58 185,67"/><polygon points="234,58 240,58 237,71"/><polygon points="276,58 282,58 279,67"/><polygon points="306,58 312,58 309,69"/></g>
+            <g class="ds-ice2" fill="#E7EEF3"><polygon points="160,58 166,58 163,76"/><polygon points="208,58 214,58 211,74"/><polygon points="256,58 262,58 259,78"/><polygon points="292,58 298,58 295,74"/></g>
+            <rect x="252" y="70" width="38" height="32" rx="2" fill="#E8A317"/>
+            <path d="M271 70v32M252 86h38" stroke="#FFFDF7" stroke-width="2"/>
+            <g class="ds-frost" fill="#FFFFFF" opacity=".9"><polygon points="252,70 264,70 252,81"/><polygon points="290,70 278,70 290,81"/><polygon points="252,102 263,102 252,92"/><polygon points="290,102 279,102 290,92"/></g>
+            <rect x="172" y="106" width="60" height="6" fill="#5a5344"/>
+            <rect x="176" y="112" width="52" height="20" fill="#E4DCCB" stroke="#B9AE94"/>
+            <g class="ds-door-shut"><path d="M202 112v20" stroke="#B9AE94"/></g>
+            <g class="ds-door"><polygon points="202,112 211,109 211,134 202,132" fill="#D9CFB8" stroke="#B9AE94"/></g>
+            <path d="M147 134V80H196V90" fill="none" stroke="#2E5A78" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M192 90h13v6" fill="none" stroke="#2E5A78" stroke-width="4.5" stroke-linecap="round"/>
+            <g class="ds-drip"><ellipse cx="205" cy="99" rx="1.8" ry="2.6" fill="#2E5A78"/></g>
+            <g class="ds-frost" style="color:#FFFFFF" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-snow" x="140" y="90" width="15" height="15"/><use href="#i-snow" x="140" y="110" width="15" height="15"/></g>
+          </svg>
+        </div>
+        <button type="button" class="ds-wpchip" id="dsWpChip"><svg class="ic" aria-hidden="true"><use href="#i-house"/></svg><span class="ds-wptxt" id="dsWpText"></span><span class="ds-go" aria-hidden="true">My place ›</span></button>
+      </div>
+      <div class="ds-intro">
+        <p style="font-size:14px;margin:8px 0 0">This tool reads tonight's National Weather Service forecast for your place and says plainly whether it is a freeze night for your pipes. Enter your ZIP and tap <b>Check tonight's forecast</b>, or tap <b>Use my location</b>. To see the screens filled in first, tap <b>Load sample</b>.</p>
+      </div>
+      <div class="ds-action">
+        <label for="fZip">ZIP code (US)</label>
+        <input type="text" id="fZip" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 21201" maxlength="10">
+        <div class="row">
+          <button type="button" class="btn accent" id="checkBtn"><svg class="ic" aria-hidden="true"><use href="#i-thermo"/></svg>Check tonight's forecast</button>
+          <button type="button" class="btn secondary" id="locBtn"><svg class="ic" aria-hidden="true"><use href="#i-loc"/></svg>Use my location</button>
+          <button type="button" class="btn secondary" id="sampleBtn"><svg class="ic" aria-hidden="true"><use href="#i-sample"/></svg>Load sample</button>
+        </div>
+        <p class="hint" id="checkMsg">The check reads the real National Weather Service forecast (api.weather.gov — free, no key, no account). If it cannot be reached, this screen says so and shows no verdict rather than an invented forecast.</p>
+      </div>
+      <div class="ds-verdict">
+        <div id="verdictBox" style="margin-top:12px"></div>
+        <div id="dsGauge" class="ds-gauge hidden" data-band="">
+        <div class="ds-gauge-top">
+          <svg class="ds-pipe" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="38" fill="#E7EEF3"/>
+            <path d="M6 40h68" stroke="#2E5A78" stroke-width="13" stroke-linecap="butt"/>
+            <path d="M22 31v18M58 31v18" stroke="#173A52" stroke-width="4"/>
+            <g class="ds-ice2"><path d="M8 40h64" stroke="#FFFFFF" stroke-width="19" stroke-opacity=".55"/><polygon points="30,49 34,49 32,60" fill="#FFFFFF"/><polygon points="44,49 48,49 46,64" fill="#FFFFFF"/></g>
+            <g class="ds-frost" style="color:#FFFFFF" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><use href="#i-snow" x="27" y="32" width="16" height="16"/><use href="#i-snow" x="42" y="30" width="12" height="12"/><use href="#i-snow" x="8" y="33" width="12" height="12"/></g>
+            <path class="ds-drop" d="M40 52c0 0-4 5-4 7.5a4 4 0 0 0 8 0c0-2.5-4-7.5-4-7.5z" fill="#2E5A78"/>
+          </svg>
+          <div>
+            <svg class="ds-scale" id="dsScale" viewBox="0 0 340 96" role="img" aria-label=""></svg>
+          </div>
+        </div>
+        <div class="ds-legend"><span><i class="sw-hard"></i>Hard freeze · below 28°F</span><span><i class="sw-freeze"></i>Freeze · at or below 32°F</span><span><i class="sw-ok"></i>No freeze</span><span id="dsLegWp"><i class="sw-dash"></i>Your watch point</span></div>
+        <ul class="ds-acts" id="dsActs">
+          <li data-for="freeze hard"><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg><span>Drip the exposed taps</span></li>
+          <li data-for="freeze hard"><svg class="ic" aria-hidden="true"><use href="#i-cabinet"/></svg><span>open cabinet doors on outside walls</span></li>
+          <li data-for="hard"><svg class="ic" aria-hidden="true"><use href="#i-dial"/></svg><span>keep the heat at its daytime setting overnight</span></li>
+        </ul>
+      </div>
+        <div class="row hidden" id="verdictActions">
+          <button type="button" class="btn secondary" id="icsBtn"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Add to calendar</button>
+          <button type="button" class="btn secondary" id="saveCheckBtn"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Save this check</button>
+        </div>
+      </div>
+      <div class="ds-notice">
+        <div class="notice">US forecasts only; a forecast can be wrong; pipes in outside walls can freeze sooner. This is not a monitored alarm, and this first draft will not wake your phone at night — it works when you open it, plus any calendar reminder you add yourself.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-place" class="hidden">
+    <div class="card ds-split">
+      <div class="ds-head">
+      <h2>Your place, your watch point</h2>
+      <p style="font-size:14px;margin:8px 0 0">Tell it how exposed your pipes are. That produces your <b>watch point</b>: the forecast low at which your pipes deserve attention that night. It is a prompt to act, not a prediction — no single temperature is when a pipe freezes.</p>
+      </div>
+      <div class="ds-art">
+        <figure class="ds-house">
+          <svg id="dsHouse" viewBox="0 0 340 232" role="img" aria-label="Cross-section of a house that redraws as you answer: pipes in the outside wall or an inside wall, a crawlspace or a solid floor, wrapped or bare pipes, and how warm the house is kept." data-walls="0" data-unheated="0" data-insul="good" data-indoor="normal">
+            <rect width="340" height="232" fill="#E7EEF3"/>
+            <g style="color:#2E5A78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><use href="#i-snow" x="8" y="10" width="16" height="16"/><use href="#i-snow" x="310" y="14" width="14" height="14"/><use href="#i-snow" x="6" y="120" width="14" height="14"/></g>
+            <polygon points="32,80 170,22 308,80" fill="#2E5A78" stroke="#173A52" stroke-width="2"/>
+            <rect class="h-wall" x="40" y="80" width="18" height="100" fill="#D9CFB8"/>
+            <rect class="h-room" x="58" y="80" width="224" height="100"/>
+            <rect x="282" y="80" width="18" height="100" fill="#D9CFB8"/>
+            <rect x="196" y="98" width="36" height="30" rx="2" fill="#FBF3DC" stroke="#B9AE94"/>
+            <path d="M214 98v30M196 113h36" stroke="#B9AE94"/>
+            <rect x="246" y="100" width="26" height="38" rx="5" fill="#FFFFFF" stroke="#5a5344" stroke-width="1.5"/>
+            <rect class="h-bar b3" x="251" y="107" width="16" height="5" rx="1"/>
+            <rect class="h-bar b2" x="251" y="115" width="16" height="5" rx="1"/>
+            <rect class="h-bar b1" x="251" y="123" width="16" height="5" rx="1"/>
+            <rect x="70" y="134" width="64" height="6" fill="#5a5344"/>
+            <rect x="74" y="140" width="56" height="40" fill="#E4DCCB" stroke="#B9AE94"/>
+            <path d="M102 140v40" stroke="#B9AE94"/>
+            <text x="64" y="96">outside walls</text>
+            <path d="M62 92l-6 0" stroke="#1A1814" stroke-width="1.2"/>
+            <rect x="40" y="180" width="260" height="6" fill="#8a8170"/>
+            <g class="h-slab"><rect x="40" y="186" width="260" height="30" fill="#B9AE94"/><path d="M60 216l14-30M100 216l14-30M140 216l14-30M180 216l14-30M220 216l14-30M260 216l14-30" stroke="#A3977C"/></g>
+            <g class="h-crawl"><rect x="40" y="186" width="260" height="30" fill="#CFC6B2"/><rect x="40" y="186" width="8" height="30" fill="#A3977C"/><rect x="292" y="186" width="8" height="30" fill="#A3977C"/><text x="196" y="212">crawlspace</text></g>
+            <rect x="0" y="216" width="340" height="16" fill="#8a8170"/>
+            <g class="h-route-a"><path class="h-sleeve" d="M49 200V116H104" fill="none" stroke="#E8D9B0" stroke-width="11" stroke-linejoin="round"/><path d="M49 200V116H104V124" fill="none" stroke="#2E5A78" stroke-width="5" stroke-linejoin="round"/></g>
+            <g class="h-route-b"><path class="h-sleeve" d="M150 200V116H104" fill="none" stroke="#E8D9B0" stroke-width="11" stroke-linejoin="round"/><path d="M150 200V116H104V124" fill="none" stroke="#2E5A78" stroke-width="5" stroke-linejoin="round"/></g>
+            <g class="h-route-a h-slabpipe"><path d="M49 200V232" stroke="#2E5A78" stroke-width="5"/></g>
+            <g class="h-route-b h-slabpipe"><path d="M150 200V232" stroke="#2E5A78" stroke-width="5"/></g>
+            <g class="h-crawl-a"><path class="h-sleeve" d="M340 200H49" stroke="#E8D9B0" stroke-width="11"/><path d="M340 200H47" stroke="#2E5A78" stroke-width="5"/></g>
+            <g class="h-crawl-b"><path class="h-sleeve" d="M340 200H150" stroke="#E8D9B0" stroke-width="11"/><path d="M340 200H148" stroke="#2E5A78" stroke-width="5"/></g>
+            <rect x="98" y="122" width="12" height="4" fill="#2E5A78"/>
+            <g class="h-fw" style="color:#173A52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-snow" x="20" y="132" width="16" height="16"/><use href="#i-snow" x="20" y="156" width="16" height="16"/></g>
+            <g class="h-fc" style="color:#173A52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-snow" x="250" y="188" width="14" height="14"/><use href="#i-snow" x="90" y="188" width="14" height="14"/></g>
+          </svg>
+        </figure>
+      </div>
+      <div class="ds-body">
+      <label class="check"><input type="checkbox" id="fWalls"> <span>Some of my water pipes run in <b>outside walls</b></span></label>
+      <label class="check"><input type="checkbox" id="fUnheated"> <span>Some pipes run through a <b>crawlspace, garage or other unheated space</b></span></label>
+      <label for="fInsul" id="dsLblInsul">Pipe insulation</label>
+      <select id="fInsul" class="ds-vh" tabindex="-1" aria-hidden="true">
+        <option value="good">Good — pipes are wrapped / sleeved</option>
+        <option value="poor">Poor — some wrap, some bare</option>
+        <option value="none">None, or I don't know</option>
+      </select>
+      <div class="ds-opts" id="dsInsulOpts" role="group" aria-labelledby="dsLblInsul"></div>
+      <label for="fIndoor" id="dsLblIndoor">Lowest indoor temperature overnight (thermostat setback counts)</label>
+      <select id="fIndoor" class="ds-vh" tabindex="-1" aria-hidden="true">
+        <option value="normal">65°F or warmer</option>
+        <option value="cool">58–64°F</option>
+        <option value="cold">Below 58°F, or the house is sometimes empty and cool</option>
+      </select>
+      <div class="ds-opts" id="dsIndoorOpts" role="group" aria-labelledby="dsLblIndoor"></div>
+      <div class="row"><button type="button" class="btn accent" id="saveSetupBtn"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Save setup</button></div>
+      <div id="dsWp" class="ds-wp hidden"><svg class="ds-scale" id="dsWpScale" viewBox="0 0 340 92" role="img" aria-label=""></svg></div>
+      <div id="thresholdBox" style="margin-top:12px"></div>
+      <p class="hint">Saved on this device only. No account, nothing uploaded: this draft holds your ZIP and these answers in this browser and nowhere else.</p>
+      <div class="row ds-samplerow" data-ds-sample><button type="button" class="btn secondary" id="dsSamplePlace"><svg class="ic" aria-hidden="true"><use href="#i-sample"/></svg>Load sample</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <h2>Checks you saved</h2>
+      <p style="font-size:14px;margin:8px 0 0">Each saved check keeps the place, the date, the forecast low and the risk band, on this device only.</p>
+      <div id="dsTilesWrap" class="hidden">
+        <div class="ds-tiles" id="dsTiles"></div>
+        <div class="ds-legend"><span><i class="sw-hard"></i>Hard freeze</span><span><i class="sw-freeze"></i>Freeze</span><span><i class="sw-ok"></i>No freeze</span><span><i class="sw-dash"></i>32°F freeze line</span></div>
+      </div>
+      <div id="historyBox" style="margin-top:10px"></div>
+      <div class="row">
+        <button type="button" class="btn secondary" id="exportBtn"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export CSV</button>
+        <span data-ds-sample><button type="button" class="btn secondary" id="dsSampleHist"><svg class="ic" aria-hidden="true"><use href="#i-sample"/></svg>Load sample</button></span>
+      </div>
+      <h3 style="margin-top:18px">Import CSV</h3>
+      <p class="hint">Bring in checks from a spreadsheet: choose the file, match its columns to the four fields, then tap <b>Import rows</b>. Imported rows join your own saved checks.</p>
+      <label for="csvFile">CSV file</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+      <div id="mapperBox" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="tab-help" class="hidden">
+    <div class="card">
+      <h2>Help &amp; about</h2>
+      <p style="font-size:14px"><b>How the risk bands work.</b> The bands are the National Weather Service's own words (NWS glossary): a <b>freeze</b> is at or below 32°F, and a <b>hard freeze</b> is below 28°F for long enough to seriously damage or kill seasonal vegetation. This tool shows tonight's forecast low against those bands and against your own watch point from the My place tab.</p>
+      <figure class="ds-fig"><svg viewBox="0 0 340 74" role="img" aria-label="Temperature scale from 0°F to 50°F: hard freeze below 28°F, freeze at or below 32°F, no freeze above 32°F."><rect x="16" y="26" width="172.48" height="22" fill="#8C3B24"/><rect x="188.48" y="26" width="24.64" height="22" fill="#7A5A00"/><rect x="213.12" y="26" width="110.88" height="22" fill="#173A52"/><text x="102.24" y="41" text-anchor="middle" fill="#FFFFFF" style="fill:#FFFFFF">Hard freeze</text><text x="268.56" y="41" text-anchor="middle" style="fill:#FFFFFF">No freeze</text><text x="200.8" y="13" text-anchor="middle">Freeze</text><path d="M200.8 16v10" stroke="#1A1814"/><path d="M16 48v5" stroke="#5a5344"/><path d="M77.6 48v5" stroke="#5a5344"/><path d="M139.2 48v5" stroke="#5a5344"/><path d="M188.48 48v5" stroke="#5a5344"/><path d="M213.12 48v5" stroke="#5a5344"/><path d="M262.4 48v5" stroke="#5a5344"/><path d="M324 48v5" stroke="#5a5344"/><text class="tk" x="16" y="66" text-anchor="start">0°F</text><text class="tk" x="77.6" y="66" text-anchor="middle">10°F</text><text class="tk" x="139.2" y="66" text-anchor="middle">20°F</text><text class="tk" x="188.48" y="66" text-anchor="end">28°F</text><text class="tk" x="213.12" y="66" text-anchor="start">32°F</text><text class="tk" x="262.4" y="66" text-anchor="middle">40°F</text><text class="tk" x="324" y="66" text-anchor="end">50°F</text></svg></figure>
+      <p style="font-size:14px"><b>Why a watch point?</b> "Pipes freeze at 32°F" is the air temperature, not the pipe's. A wrapped pipe in a heated wall can ride out a colder night; a bare pipe in an outside wall above a crawlspace can freeze on a milder one. The My place questions turn that difference into one number to watch, and the factors that moved it are listed when you save — argue with them, don't just trust them. It is not a claim that a pipe freezes at that temperature.</p>
+      <div class="ds-pair ds-fig"><figure><svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#FFF1D8"/><rect x="68" y="0" width="24" height="110" fill="#E4DCCB"/><path d="M80 0v110" stroke="#E8D9B0" stroke-width="15"/><path d="M80 0v110" stroke="#2E5A78" stroke-width="6"/><g style="color:#C05A2E" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-dial" x="112" y="34" width="30" height="30"/></g></svg><figcaption>A wrapped pipe in a heated wall</figcaption></figure><figure><svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#E7EEF3"/><rect x="84" y="0" width="76" height="84" fill="#F7F3EA"/><rect x="60" y="0" width="24" height="84" fill="#C9DCE8"/><rect x="60" y="84" width="100" height="26" fill="#CFC6B2"/><path d="M72 110V0" stroke="#2E5A78" stroke-width="6"/><g style="color:#173A52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-snow" x="64" y="22" width="16" height="16"/><use href="#i-snow" x="64" y="54" width="16" height="16"/><use href="#i-snow" x="64" y="88" width="16" height="16"/><use href="#i-snow" x="14" y="16" width="22" height="22"/></g></svg><figcaption>a bare pipe in an outside wall above a crawlspace</figcaption></figure></div>
+      <p style="font-size:14px"><b>What to do on a risk night:</b> let a tap on the exposed run drip a pencil-thin stream, open cabinet doors under sinks on outside walls, and keep the thermostat at its daytime setting overnight. If a pipe does freeze, shut the water off at the main before it thaws — the burst is usually already there; the flood comes at the thaw.</p>
+      <ul class="ds-todo"><li><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg><span>drip a pencil-thin stream</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-cabinet"/></svg><span>open cabinet doors under sinks on outside walls</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-dial"/></svg><span>keep the thermostat at its daytime setting overnight</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-valve"/></svg><span>shut the water off at the main</span></li></ul>
+      <p style="font-size:14px"><b>Background alerts are not in this draft.</b> Real background alerts — a nightly check and a push that reaches your phone while it sleeps — would need the Cloudflare Workers Paid plan, about $5/month per account, which covers the shop's connected tools at small scale. That spend needs the shop owner's approval first, and it has not been given for this draft. Until then, this tool only works when you open it, plus any calendar reminder you add yourself.</p>
+      <p style="font-size:14px"><b>Data:</b> your setup and saved checks stay on this device. A check sends your ZIP (to a free ZIP lookup, zippopotam.us) or, if you tap it, your location, and then reads the forecast from the National Weather Service (api.weather.gov). That is a weather lookup, not an account, and nothing about you is kept by this app beyond what sits in this browser.</p>
+      <p style="font-size:14px"><b>Limits, plainly:</b> US forecasts only; a forecast can be wrong; pipes in outside walls can freeze sooner. This is not a monitored alarm and it will not wake your phone at night in this first draft. A burst pipe is a real risk; this app helps you look ahead, it does not watch the house.</p>
+      <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Pipe Freeze Warning — a Rule of Thumb tool. First draft: it checks the National Weather Service forecast when opened. No background alerts run from this page.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY = "fac_pipe_freeze_v1";
+  var FIELDS = ["place","date","low","band"];
+
+  function blankSetup(){ return { zip:"", walls:false, unheated:false, insul:"good", indoor:"normal", threshold:null, thresholdWhy:[] }; }
+  var user = { setup: blankSetup(), history: [] };
+  var sample = {
+    setup: { zip:"21201", walls:true, unheated:false, insul:"none", indoor:"normal", threshold:36,
+      thresholdWhy:["Base: 20°F — the usual watch point for wrapped pipes inside a heated house",
+        "+8°F — pipes in outside walls sit close to outdoor air",
+        "+8°F — bare or unknown insulation"] },
+    history: [
+      { place:"Baltimore, MD 21201", date:"2026-12-05", low:27, band:"Hard freeze", sample:true },
+      { place:"Baltimore, MD 21201", date:"2026-11-28", low:31, band:"Freeze", sample:true },
+      { place:"Baltimore, MD 21201", date:"2026-11-19", low:38, band:"No freeze", sample:true }
+    ]
+  };
+  var mode = "user";           // "user" | "sample"
+  var current = null;          // last forecast result shown
+  var csvRows = null, csvHeaders = null;
+
+  function data(){ return mode === "sample" ? sample : user; }
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw){ var s = JSON.parse(raw); if (s && typeof s === "object"){
+        if (s.setup) user.setup = Object.assign(blankSetup(), s.setup);
+        if (Array.isArray(s.history)) user.history = s.history;
+      } }
+    } catch (e) { /* start fresh */ }
+  }
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(user)); } catch (e) { /* storage blocked */ }
+  }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  // ---- Tabs ----
+  var tabNames = ["tonight","place","history","help"];
+  tabNames.forEach(function(name){
+    $("tabBtn-" + name).addEventListener("click", function(){
+      tabNames.forEach(function(n){
+        $("tabBtn-" + n).setAttribute("aria-selected", n === name ? "true" : "false");
+        $("tab-" + n).classList.toggle("hidden", n !== name);
+      });
+    });
+  });
+
+  // ---- Personal watch point (desk-sketch threshold model) ----
+  function computeThreshold(st){
+    var t = 20, why = ["Base: 20°F — the usual watch point for wrapped pipes inside a heated house"];
+    if (st.walls){ t += 8; why.push("+8°F — pipes in outside walls sit close to outdoor air"); }
+    if (st.unheated){ t += 6; why.push("+6°F — crawlspace / unheated runs get no warmth from the house"); }
+    if (st.insul === "poor"){ t += 5; why.push("+5°F — patchy insulation leaves bare sections"); }
+    if (st.insul === "none"){ t += 8; why.push("+8°F — bare or unknown insulation"); }
+    if (st.indoor === "cool"){ t += 3; why.push("+3°F — a cooler house gives pipes less margin"); }
+    if (st.indoor === "cold"){ t += 5; why.push("+5°F — a cold or sometimes-empty house gives pipes much less margin"); }
+    if (t > 40) t = 40;
+    return { t: t, why: why };
+  }
+  function renderThreshold(){
+    var box = $("thresholdBox"), st = data().setup;
+    if (st.threshold == null){
+      box.innerHTML = '<p class="hint">No watch point yet — answer the questions and tap Save setup to compute yours.</p>';
+      return;
+    }
+    var html = '<div class="kv"><span>Your watch point</span><b>Forecast low of ' + st.threshold + '°F or colder</b></div>';
+    (st.thresholdWhy || []).forEach(function(w){ html += '<p class="hint">' + esc(w) + '</p>'; });
+    html += '<p class="hint">A watch point is a prompt to act, not the temperature a pipe freezes at — no such single temperature exists.</p>';
+    box.innerHTML = html;
+  }
+  function applySetupToForm(){
+    var st = data().setup;
+    $("fZip").value = st.zip || "";
+    $("fWalls").checked = !!st.walls;
+    $("fUnheated").checked = !!st.unheated;
+    $("fInsul").value = st.insul;
+    $("fIndoor").value = st.indoor;
+  }
+  $("saveSetupBtn").addEventListener("click", function(){
+    if (mode === "sample"){ return; }
+    var st = user.setup;
+    st.zip = $("fZip").value.trim().slice(0, 10);
+    st.walls = $("fWalls").checked;
+    st.unheated = $("fUnheated").checked;
+    st.insul = $("fInsul").value;
+    st.indoor = $("fIndoor").value;
+    var r = computeThreshold(st);
+    st.threshold = r.t; st.thresholdWhy = r.why;
+    persist(); renderThreshold();
+  });
+
+  // ---- Risk bands (NWS glossary) ----
+  function bandFor(low){
+    if (low < 28) return "Hard freeze";
+    if (low <= 32) return "Freeze";
+    return "No freeze";
+  }
+  function bandClass(band){ return band === "Hard freeze" ? "hard" : (band === "Freeze" ? "freeze" : "ok"); }
+
+  // ---- Forecast rendering ----
+  function renderVerdict(res){
+    current = res;
+    var band = bandFor(res.low);
+    var st = data().setup;
+    var big, detail;
+    if (band === "Hard freeze"){
+      big = "HARD FREEZE — forecast low " + res.low + "°F";
+      detail = "Tonight (" + res.nightName + ") falls below 28°F, the National Weather Service's hard-freeze line. Drip the exposed taps, open cabinet doors on outside walls, and keep the heat at its daytime setting overnight.";
+    } else if (band === "Freeze"){
+      big = "FREEZE — forecast low " + res.low + "°F";
+      detail = "Tonight (" + res.nightName + ") is at or below 32°F, the National Weather Service's freeze line. Drip the exposed taps and open cabinet doors on outside walls tonight.";
+    } else {
+      big = "No freeze in tonight's forecast — low " + res.low + "°F";
+      detail = "Tonight (" + res.nightName + ") stays above 32°F. No pipe precautions needed on this forecast — and a forecast can be wrong, so a locally forecast hard freeze still wins over this screen.";
+    }
+    if (st.threshold != null){
+      if (res.low <= st.threshold){
+        detail += " That low is at or below your watch point of " + st.threshold + "°F, so your own setup says act tonight.";
+      } else {
+        detail += " Your watch point is " + st.threshold + "°F; tonight's low stays above it.";
+      }
+    } else {
+      detail += " Set your watch point in the My place tab to have this verdict measured against your own pipes.";
+    }
+    var html = (res.sample ? '<span class="tag">SAMPLE FORECAST — NOT A REAL READING</span>' : '') +
+      '<div class="verdict ' + bandClass(band) + '"><div class="big">' + esc(big) + '</div>' +
+      '<p style="margin:8px 0 0;font-size:14px">' + esc(detail) + '</p>' +
+      '<p style="margin:6px 0 0;font-size:12.5px;opacity:.85">For ' + esc(res.place) + ' · Source: National Weather Service' +
+      (res.sample ? ' (sample values)' : ' · Checked just now') + '</p></div>';
+    $("verdictBox").innerHTML = html;
+    $("verdictActions").classList.remove("hidden");
+    $("checkMsg").textContent = res.sample ? "Showing the sample forecast." : "Check complete.";
+  }
+  function fail(msg){
+    current = null;
+    $("checkMsg").textContent = msg;
+    $("verdictActions").classList.add("hidden");
+    $("verdictBox").innerHTML = '<div class="notice red"><b>No verdict.</b> The forecast check could not be completed, so nothing is shown rather than an invented forecast. You can still tap <b>Load sample</b> to see the screens with a clearly labelled sample forecast, and check a local forecast before a cold night.</div>';
+  }
+
+  // ---- Live NWS check (serverless, in-browser) ----
+  function getJSON(url){
+    return fetch(url, { headers: { "Accept": "application/geo+json, application/json" } }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+  function runForecast(lat, lon, placeLabel){
+    $("checkMsg").textContent = "Reading the National Weather Service forecast…";
+    $("verdictBox").innerHTML = "";
+    getJSON("https://api.weather.gov/points/" + lat.toFixed(4) + "," + lon.toFixed(4)).then(function(pt){
+      var url = pt && pt.properties && pt.properties.forecast;
+      if (!url) throw new Error("no forecast link for this location");
+      return getJSON(url);
+    }).then(function(fc){
+      var periods = fc && fc.properties && fc.properties.periods;
+      if (!periods || !periods.length) throw new Error("empty forecast");
+      var low = null, when = "";
+      for (var i = 0; i < periods.length; i++){
+        if (periods[i].isDaytime === false){ low = periods[i].temperature; when = periods[i].name; break; }
+      }
+      if (low == null){ low = periods[0].temperature; when = periods[0].name; }
+      if ((periods[0].temperatureUnit || "F") === "C") low = Math.round(low * 9/5 + 32);
+      renderVerdict({ place: placeLabel, low: low, nightName: when, sample: false });
+    }).catch(function(err){
+      fail("The National Weather Service could not be reached from this device just now (" + (err && err.message ? err.message : "network error") + ").");
+    });
+  }
+  $("checkBtn").addEventListener("click", function(){
+    if (mode === "sample"){ setMode("user"); }
+    var zip = $("fZip").value.trim().slice(0, 5);
+    if (!/^\d{5}$/.test(zip)){
+      fail("Enter a 5-digit US ZIP code first — the check needs somewhere to forecast for. Or tap Load sample to see the screens filled in.");
+      return;
+    }
+    user.setup.zip = zip; persist();
+    $("checkMsg").textContent = "Looking up ZIP " + zip + "…";
+    getJSON("https://api.zippopotam.us/us/" + zip).then(function(z){
+      var place = z && z.places && z.places[0];
+      if (!place) throw new Error("ZIP not found");
+      runForecast(parseFloat(place.latitude), parseFloat(place.longitude),
+        place["place name"] + ", " + place["state abbreviation"] + " " + zip);
+    }).catch(function(err){
+      fail("That ZIP could not be looked up just now (" + (err && err.message ? err.message : "network error") + "). Nothing is shown rather than an invented forecast.");
+    });
+  });
+  $("locBtn").addEventListener("click", function(){
+    if (mode === "sample"){ setMode("user"); }
+    if (!("geolocation" in navigator)){
+      fail("This browser does not offer location to web pages, so the location route is unavailable here. The ZIP route does the same job.");
+      return;
+    }
+    $("checkMsg").textContent = "Getting your location…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      runForecast(pos.coords.latitude, pos.coords.longitude, "your location (±" + Math.round(pos.coords.accuracy) + " m)");
+    }, function(err){
+      fail("No location was available (" + (err && err.message ? err.message : "unavailable") + "). The ZIP route does the same job.");
+    }, { timeout: 15000, maximumAge: 600000 });
+  });
+
+  // ---- Sample mode ----
+  function setMode(m){
+    mode = m;
+    $("sampleBar").classList.toggle("hidden", m !== "sample");
+    applySetupToForm(); renderThreshold(); renderHistory();
+  }
+  $("sampleBtn").addEventListener("click", function(){
+    setMode("sample");
+    renderVerdict({ place: "Baltimore, MD 21201", low: 24, nightName: "Tonight", sample: true });
+  });
+  $("backToMineBtn").addEventListener("click", function(){
+    setMode("user");
+    current = null;
+    $("verdictBox").innerHTML = "";
+    $("verdictActions").classList.add("hidden");
+    $("checkMsg").textContent = "Back to your own data. The check reads the real National Weather Service forecast (api.weather.gov — free, no key, no account).";
+  });
+
+  // ---- Save check + calendar ----
+  $("saveCheckBtn").addEventListener("click", function(){
+    if (!current) return;
+    var d = new Date();
+    var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    data().history.unshift({ place: current.place, date: iso, low: current.low, band: bandFor(current.low), sample: !!current.sample });
+    if (mode === "user") persist();
+    renderHistory();
+    $("checkMsg").textContent = "Saved to History.";
+  });
+  $("icsBtn").addEventListener("click", function(){
+    if (!current) return;
+    var d = new Date();
+    function p(n){ return String(n).padStart(2, "0"); }
+    var dt = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "T200000";
+    var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Rule of Thumb//Pipe Freeze Warning//EN","BEGIN:VEVENT",
+      "UID:pipe-freeze-" + dt + "@ruleofthumb","DTSTART:" + dt,"DURATION:PT1H",
+      "SUMMARY:Pipe Freeze Warning — check the taps tonight",
+      "DESCRIPTION:Forecast low " + current.low + "°F (" + bandFor(current.low) + ") for " + current.place + ". Drip exposed taps, open cabinet doors on outside walls, keep the heat up overnight.",
+      "END:VEVENT","END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "pipe-freeze-tonight.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+
+  // ---- History + CSV ----
+  function renderHistory(){
+    var box = $("historyBox"), rows = data().history;
+    if (!rows.length){
+      box.innerHTML = '<p class="hint">No saved checks yet. Run a check on the Tonight tab and tap Save this check.</p>';
+      return;
+    }
+    var html = '<table class="hist"><thead><tr><th>Place</th><th>Date</th><th>Low</th><th>Risk band</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr><td>' + esc(r.place) + (r.sample ? ' (sample)' : '') + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.low) + '°F</td><td>' + esc(r.band) + '</td></tr>';
+    });
+    box.innerHTML = html + '</tbody></table>';
+  }
+  function csvCell(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  $("exportBtn").addEventListener("click", function(){
+    var lines = ["Place,Date,Forecast low (F),Risk band"];
+    data().history.forEach(function(r){ lines.push([r.place, r.date, r.low, r.band].map(csvCell).join(",")); });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv" }));
+    a.download = "pipe-freeze-checks.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  });
+  function parseCSV(text){
+    var rows = [], row = [], cell = "", inQ = false, i, c;
+    for (i = 0; i < text.length; i++){
+      c = text[i];
+      if (inQ){
+        if (c === '"'){ if (text[i + 1] === '"'){ cell += '"'; i++; } else inQ = false; }
+        else cell += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ","){ row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r"){
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); cell = "";
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    row.push(cell);
+    if (row.length > 1 || row[0] !== "") rows.push(row);
+    return rows;
+  }
+  $("csvFile").addEventListener("change", function(){
+    var f = $("csvFile").files && $("csvFile").files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var rows = parseCSV(String(reader.result || ""));
+      if (rows.length < 2){ $("mapperBox").innerHTML = '<p class="hint">That file has no data rows to import.</p>'; return; }
+      csvHeaders = rows[0]; csvRows = rows.slice(1);
+      var labels = { place: "Place", date: "Date", low: "Forecast low (°F)", band: "Risk band" };
+      var html = "";
+      FIELDS.forEach(function(field){
+        html += '<label for="map-' + field + '">' + labels[field] + ' comes from column</label><select id="map-' + field + '">';
+        csvHeaders.forEach(function(h, idx){
+          var guess = h.toLowerCase();
+          var sel = (field === "place" && /place|zip|city|location/.test(guess)) ||
+                    (field === "date" && /date|day|when/.test(guess)) ||
+                    (field === "low" && /low|temp/.test(guess)) ||
+                    (field === "band" && /band|risk/.test(guess));
+          html += '<option value="' + idx + '"' + (sel ? " selected" : "") + '>' + esc(h) + '</option>';
+        });
+        html += '</select>';
+      });
+      html += '<div class="row"><button type="button" class="btn accent" id="importBtn">Import rows</button></div>';
+      $("mapperBox").innerHTML = html;
+      $("importBtn").addEventListener("click", function(){
+        var idx = {};
+        FIELDS.forEach(function(field){ idx[field] = parseInt($("map-" + field).value, 10); });
+        var added = 0;
+        csvRows.forEach(function(r){
+          var low = parseFloat(String(r[idx.low] || "").replace(/[^0-9.\-]/g, ""));
+          if (isNaN(low)) return;
+          user.history.push({ place: String(r[idx.place] || ""), date: String(r[idx.date] || ""), low: low,
+            band: String(r[idx.band] || "") || bandFor(low), sample: false });
+          added++;
+        });
+        persist();
+        if (mode === "sample") setMode("user"); else renderHistory();
+        $("mapperBox").innerHTML = '<p class="hint">Imported ' + added + ' row' + (added === 1 ? "" : "s") + ' into your saved checks.</p>';
+      });
+    };
+    reader.readAsText(f);
+  });
+
+  load(); applySetupToForm(); renderThreshold(); renderHistory();
+})();
+</script>
+<script>
+/* design layer: reads what the engine has already put on screen and drives only the engine's own controls.
+   It computes no new figure, writes no storage and makes no network call. */
+(function(){
+  "use strict";
+  function q(id){ return document.getElementById(id); }
+  var RM = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var NUM = /(-?\d+(?:\.\d+)?)°F/;
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function each(list, fn){ Array.prototype.forEach.call(list, fn); }
+
+  /* ---- one linear temperature scale: every mark sits at its true value ---- */
+  function scale(svg, o){
+    var x0 = 16, x1 = 324, by = 36, bh = 14;
+    var vals = [28, 32];
+    if (o.fill != null) vals.push(o.fill);
+    o.marks.forEach(function(m){ vals.push(m.t); });
+    var lo = Math.min(0, Math.floor((Math.min.apply(null, vals) - 4) / 10) * 10);
+    var hi = Math.max(50, Math.ceil((Math.max.apply(null, vals) + 4) / 10) * 10);
+    function X(t){ return x0 + (t - lo) / (hi - lo) * (x1 - x0); }
+    function n(v){ return String(Math.round(v * 100) / 100); }
+    function anchor(x, txt){ var half = String(txt).length * 3.6; return x - half < 2 ? "start" : (x + half > 338 ? "end" : "middle"); }
+    var s = "";
+    s += '<rect class="z-hard" x="' + n(X(lo)) + '" y="' + by + '" width="' + n(X(28) - X(lo)) + '" height="' + bh + '"/>';
+    s += '<rect class="z-freeze" x="' + n(X(28)) + '" y="' + by + '" width="' + n(X(32) - X(28)) + '" height="' + bh + '"/>';
+    s += '<rect class="z-ok" x="' + n(X(32)) + '" y="' + by + '" width="' + n(X(hi) - X(32)) + '" height="' + bh + '"/>';
+    if (o.span){
+      var a = Math.min(o.span[0], o.span[1]), b = Math.max(o.span[0], o.span[1]);
+      s += '<rect x="' + n(X(a)) + '" y="' + (by - 3) + '" width="' + n(X(b) - X(a)) + '" height="' + (bh + 6) + '" fill="#E8A317" fill-opacity=".6"/>';
+    }
+    if (o.fill != null){
+      s += '<rect class="m-' + o.band + '" x="' + n(X(lo)) + '" y="' + (by + 4) + '" width="' + n(Math.max(0, X(o.fill) - X(lo))) + '" height="6"/>';
+      s += '<circle class="m-' + o.band + '" cx="' + n(X(lo)) + '" cy="' + (by + 7) + '" r="7"/>';
+    }
+    for (var t = lo; t <= hi; t += 10){
+      var tx = X(t);
+      s += '<path d="M' + n(tx) + ' ' + (by + bh) + 'v5" stroke="#5a5344"/>';
+      s += '<text class="tk" x="' + n(tx) + '" y="' + (by + bh + 16) + '" text-anchor="' + (t === lo ? "start" : (t === hi ? "end" : "middle")) + '">' + t + '°F</text>';
+    }
+    o.marks.forEach(function(m){
+      var mx = X(m.t);
+      if (m.side === "top"){
+        s += '<polygon points="' + n(mx - 6) + ',' + (by - 11) + ' ' + n(mx + 6) + ',' + (by - 11) + ' ' + n(mx) + ',' + (by - 1) + '" fill="#1A1814"/>';
+        s += '<text class="mk" x="' + n(mx) + '" y="' + (by - 15) + '" text-anchor="' + anchor(mx, m.txt) + '">' + esc(m.txt) + '</text>';
+      } else {
+        s += '<path d="M' + n(mx) + ' ' + (by - 4) + 'V' + (by + bh + 24) + '" stroke="#173A52" stroke-width="2" stroke-dasharray="4 3"/>';
+        s += '<text class="mk" x="' + n(mx) + '" y="' + (by + bh + 36) + '" text-anchor="' + anchor(mx, m.txt) + '">' + esc(m.txt) + '</text>';
+      }
+    });
+    svg.innerHTML = s;
+    svg.setAttribute("aria-label", o.label);
+  }
+
+  /* ---- Tonight: hero state, gauge, action pictures ---- */
+  var hero = q("dsHero"), gauge = q("dsGauge"), vbox = q("verdictBox"), lastKey = "";
+  function paintTonight(){
+    var v = vbox.querySelector(".verdict");
+    if (!v){
+      hero.setAttribute("data-band", "");
+      gauge.classList.add("hidden"); gauge.setAttribute("data-band", ""); lastKey = "";
+      return;
+    }
+    var band = v.classList.contains("hard") ? "hard" : (v.classList.contains("freeze") ? "freeze" : "ok");
+    hero.setAttribute("data-band", band);
+    var big = v.querySelector(".big"), det = v.querySelector("p");
+    var m = big ? big.textContent.match(NUM) : null;
+    if (!m){ gauge.classList.add("hidden"); lastKey = ""; return; }
+    var lowTxt = m[1], low = parseFloat(lowTxt);
+    var w = det ? det.textContent.match(/watch point (?:of|is) (-?\d+(?:\.\d+)?)°F/) : null;
+    var key = band + "|" + v.textContent;
+    if (key === lastKey) return;
+    lastKey = key;
+    var marks = [{ t: low, txt: lowTxt + "°F", side: "top" }];
+    if (w) marks.push({ t: parseFloat(w[1]), txt: "Your watch point " + w[1] + "°F", side: "bottom" });
+    scale(q("dsScale"), { band: band, fill: low, span: null, marks: marks,
+      label: "Forecast low " + lowTxt + "°F on a temperature scale: hard freeze below 28°F, freeze at or below 32°F" +
+        (w ? "; your watch point " + w[1] + "°F" : "") + "." });
+    q("dsLegWp").classList.toggle("hidden", !w);
+    each(q("dsActs").children, function(li){
+      li.classList.toggle("hidden", (" " + li.getAttribute("data-for") + " ").indexOf(" " + band + " ") < 0);
+    });
+    q("dsActs").classList.toggle("hidden", band === "ok");
+    gauge.setAttribute("data-band", band);
+    gauge.classList.remove("hidden");
+    gauge.classList.remove("ds-rise"); void gauge.offsetWidth; gauge.classList.add("ds-rise");
+  }
+
+  /* ---- watch point: chip on Tonight, scale on My place (both read the engine's own box) ---- */
+  function paintChip(){
+    var b = q("thresholdBox").querySelector(".kv b");
+    q("dsWpText").innerHTML = b ? "<small>Your watch point</small><b>" + esc(b.textContent) + "</b>" : "<b>No watch point yet</b>";
+  }
+  q("dsWpChip").addEventListener("click", function(){
+    var t = q("tabBtn-place");
+    t.click(); t.focus();
+    t.scrollIntoView({ block: "nearest", behavior: RM.matches ? "auto" : "smooth" });
+  });
+  function paintWp(){
+    var box = q("thresholdBox"), b = box.querySelector(".kv b"), wrap = q("dsWp");
+    var m = b ? b.textContent.match(NUM) : null;
+    if (!m){ wrap.classList.add("hidden"); return; }
+    var first = box.querySelector("p.hint");
+    var bm = first ? first.textContent.match(/^Base: (-?\d+(?:\.\d+)?)°F/) : null;
+    var wp = parseFloat(m[1]);
+    var marks = [{ t: wp, txt: "Your watch point " + m[1] + "°F", side: "top" }];
+    if (bm) marks.push({ t: parseFloat(bm[1]), txt: "Base: " + bm[1] + "°F", side: "bottom" });
+    scale(q("dsWpScale"), { band: null, fill: null, span: bm ? [parseFloat(bm[1]), wp] : null, marks: marks,
+      label: "Your watch point " + m[1] + "°F on a temperature scale" + (bm ? ", up from the base of " + bm[1] + "°F" : "") +
+        "; hard freeze below 28°F, freeze at or below 32°F." });
+    wrap.classList.remove("hidden");
+  }
+
+  /* ---- My place: live house drawing and option chips that set the engine's own selects ---- */
+  var house = q("dsHouse"), optSets = [];
+  function paintOpts(){
+    optSets.forEach(function(set){
+      set.btns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-v") === set.sel.value ? "true" : "false"); });
+    });
+  }
+  function paintHouse(){
+    house.setAttribute("data-walls", q("fWalls").checked ? "1" : "0");
+    house.setAttribute("data-unheated", q("fUnheated").checked ? "1" : "0");
+    house.setAttribute("data-insul", q("fInsul").value);
+    house.setAttribute("data-indoor", q("fIndoor").value);
+    paintOpts();
+  }
+  function buildOpts(sel, wrap, icon){
+    var btns = [];
+    each(sel.options, function(o){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ds-opt"; b.setAttribute("data-v", o.value);
+      b.innerHTML = icon(o.value);
+      var sp = document.createElement("span"); sp.textContent = o.textContent; b.appendChild(sp);
+      b.addEventListener("click", function(){
+        sel.value = o.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+        paintHouse();
+      });
+      wrap.appendChild(b); btns.push(b);
+    });
+    optSets.push({ sel: sel, btns: btns });
+  }
+  buildOpts(q("fInsul"), q("dsInsulOpts"), function(v){
+    var sleeve = v === "none" ? "" : '<path d="M2 12h36" stroke="#E8D9B0" stroke-width="11"' + (v === "poor" ? ' stroke-dasharray="9 6"' : "") + '/>';
+    return '<svg viewBox="0 0 40 24" aria-hidden="true">' + sleeve + '<path d="M2 12h36" stroke="#2E5A78" stroke-width="5"/></svg>';
+  });
+  buildOpts(q("fIndoor"), q("dsIndoorOpts"), function(v){
+    var lit = { normal: 3, cool: 2, cold: 1 }[v] || 0;
+    var s = '<svg viewBox="0 0 40 24" aria-hidden="true"><rect x="12" y="1" width="16" height="22" rx="3" fill="#FFFFFF" stroke="#5a5344"/>';
+    for (var k = 1; k <= 3; k++) s += '<rect x="15" y="' + (21 - k * 6) + '" width="10" height="4" rx="1" fill="' + (k <= lit ? "#C05A2E" : "#E4DCCB") + '"/>';
+    return s + "</svg>";
+  });
+  ["fWalls", "fUnheated", "fInsul", "fIndoor"].forEach(function(id){ q(id).addEventListener("change", paintHouse); });
+
+  /* ---- History: one thermometer tile per row the engine shows ---- */
+  var tilesWrap = q("dsTilesWrap"), tiles = q("dsTiles");
+  var BANDCLS = { "Hard freeze": "hard", "Freeze": "freeze", "No freeze": "ok" };
+  var tilesKey = null;
+  function paintTiles(){
+    var hk = q("historyBox").textContent;
+    if (hk === tilesKey) return;
+    tilesKey = hk;
+    var rows = q("historyBox").querySelectorAll("tbody tr");
+    tiles.innerHTML = "";
+    if (!rows.length){ tilesWrap.classList.add("hidden"); return; }
+    var list = [], lows = [32];
+    each(rows, function(tr){
+      var td = tr.children;
+      if (td.length < 4) return;
+      var place = td[0].textContent, lowTxt = td[2].textContent, low = parseFloat(lowTxt);
+      list.push({ tr: tr, place: place, date: td[1].textContent, lowTxt: lowTxt, low: low, band: td[3].textContent, sample: / \(sample\)$/.test(place) });
+      if (isFinite(low)) lows.push(low);
+    });
+    var lo = Math.min(0, Math.floor((Math.min.apply(null, lows) - 4) / 10) * 10);
+    var hi = Math.max(50, Math.ceil((Math.max.apply(null, lows) + 4) / 10) * 10);
+    function Y(t){ return 78 - (t - lo) / (hi - lo) * 72; }
+    list.forEach(function(d){
+      var cls = BANDCLS[d.band] || "none";
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "ds-tile" + (d.sample ? " sample" : "");
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", d.place + ", " + d.date + ", " + d.lowTxt + ", " + d.band);
+      var svg = '<svg viewBox="0 0 30 96" aria-hidden="true"><rect x="9" y="6" width="12" height="72" rx="6" fill="#F3F0E8" stroke="#B9AE94"/>';
+      if (isFinite(d.low)) svg += '<rect class="m-' + cls + '" x="11.5" y="' + Y(d.low).toFixed(2) + '" width="7" height="' + (78 - Y(d.low)).toFixed(2) + '"/>';
+      svg += '<circle class="m-' + cls + '" cx="15" cy="84" r="8"/>';
+      svg += '<path d="M3 ' + Y(32).toFixed(2) + 'h24" stroke="#173A52" stroke-width="1.5" stroke-dasharray="3 2"/></svg>';
+      b.innerHTML = svg + '<span><span class="dt">' + esc(d.date) + '</span><b>' + esc(d.lowTxt) + '</b><span class="bd">' + esc(d.band) + '</span></span>';
+      b.addEventListener("click", function(){
+        each(tiles.children, function(x){ x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+        each(rows, function(r){ r.classList.remove("ds-hl"); });
+        d.tr.classList.add("ds-hl");
+        d.tr.scrollIntoView({ block: "nearest", behavior: RM.matches ? "auto" : "smooth" });
+      });
+      tiles.appendChild(b);
+    });
+    tilesWrap.classList.remove("hidden");
+  }
+
+  /* ---- sample button on every tab: presses the engine's own Load sample ---- */
+  ["dsSamplePlace", "dsSampleHist"].forEach(function(id){
+    q(id).addEventListener("click", function(){ q("sampleBtn").click(); });
+  });
+  function paintSample(){
+    var inSample = !q("sampleBar").classList.contains("hidden");
+    each(document.querySelectorAll("[data-ds-sample]"), function(el){ el.classList.toggle("hidden", inSample); });
+  }
+
+  /* ---- repaint whenever the engine redraws ---- */
+  var pending = false;
+  function paintAll(){ pending = false; paintTonight(); paintChip(); paintWp(); paintHouse(); paintTiles(); paintSample(); }
+  function schedule(){
+    if (pending) return;
+    pending = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(paintAll); else setTimeout(paintAll, 16);
+  }
+  if (window.MutationObserver){
+    var mo = new MutationObserver(schedule);
+    mo.observe(vbox, { childList: true, subtree: true, characterData: true });
+    mo.observe(q("thresholdBox"), { childList: true, subtree: true });
+    mo.observe(q("historyBox"), { childList: true, subtree: true });
+    mo.observe(q("sampleBar"), { attributes: true, attributeFilter: ["class"] });
+  }
+  paintAll();
+})();
+</script>
+</body>
+</html>

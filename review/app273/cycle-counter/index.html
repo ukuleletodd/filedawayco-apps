@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycle Counter — How Often Does It Run?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233D4E9E'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='34' font-weight='bold' fill='%23FAF7F0' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --indigo:#3D4E9E; --indigo-deep:#232F5E; --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--indigo)}
+  header.suite .mark{width:34px;height:34px;border-radius:7px;background:var(--indigo);color:#FAF7F0;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .byline{font-size:12px;color:#5a5344}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.tabs button{flex:1;border:none;border-radius:0;background:transparent;color:var(--ink);font-weight:bold;border-bottom:3px solid transparent}
+  nav.tabs button[aria-selected="true"]{border-bottom-color:var(--indigo);color:var(--indigo-deep)}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .readout{background:var(--indigo-deep);color:#F3EFE2;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05}
+  .readout .unit{font-size:15px;opacity:.85}
+  .readout .sub{font-size:14px;margin-top:6px;opacity:.92}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.primary{background:var(--indigo);border-color:var(--indigo)}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.danger{background:#fff;color:var(--terra);border-color:var(--terra)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .hidden{display:none}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+  .small{font-size:12.5px;color:#5a5344}
+  .tag{display:inline-block;font-size:11px;font-weight:bold;letter-spacing:.06em;background:var(--indigo);color:#FAF7F0;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  .meterWrap{background:#E9E4D2;border-radius:6px;height:14px;overflow:hidden;margin-top:8px}
+  .meterFill{background:var(--indigo);height:100%;width:0%}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+  .timeline{list-style:none;margin:8px 0;padding:0}
+  .timeline li{padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
+  .timeline .on{color:var(--indigo-deep);font-weight:bold}
+  .timeline .off{color:#5a5344;font-weight:bold}
+  .mapgrid{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+  @media (min-width:560px){ .mapgrid{grid-template-columns:1fr 1fr} }
+  @media print{ nav.tabs, button, .noprint{ display:none; } }
+</style>
+<style>
+:root{ --indigo-soft:#E6E9F6; --wall:#EFE8D8; --muted:#5a5344; }
+header.suite{padding:10px 14px 8px}
+@media (min-width:900px){ header.suite{padding:11px 24px 9px} }
+main{padding:10px 14px 14px}
+@media (min-width:1100px){ main{max-width:880px} }
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+nav.tabs button:focus-visible{outline-offset:-3px}
+nav.tabs button{transition:color .2s, border-color .2s}
+#sampleBar{margin:0 0 8px}
+#sampleBar #sampleNote{margin:6px 0 0;padding:8px 10px;background:var(--indigo-soft);border-left:3px solid var(--indigo);border-radius:0 6px 6px 0;color:var(--ink)}
+.introCard{padding:9px 12px;margin-bottom:6px}
+.introCopy .tag{margin-bottom:3px}
+.introCopy h2{font-size:18.5px;line-height:1.2}
+.introCopy p{margin:4px 0 0;font-size:13.5px;line-height:1.36}
+.hero{margin:0 0 7px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#EFE8D8 0 71%,#C9BEA6 71% 73%,#D9CFBA 73% 100%)}
+.hero svg{display:block;width:auto;max-width:100%;height:86px;margin:0 auto}
+@media (min-width:680px){
+.introCard{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:center;padding:12px 14px;margin-bottom:10px}
+.introCopy{order:1}
+.introCopy p{font-size:14px;line-height:1.45}
+.introCard .hero{order:2;margin:0}
+.introCard .hero svg{width:100%;height:auto}
+}
+.hero .wave{opacity:0;animation:ccWave 2.6s ease-out infinite}
+.hero .wave.w2{animation-delay:.45s} .hero .wave.w3{animation-delay:.9s}
+.hero .float{animation:ccBob 3.2s ease-in-out infinite}
+.hero .scrDot{animation:ccPop 2.6s ease-out infinite}
+.hero .scrDot.d2{animation-delay:.8s} .hero .scrDot.d3{animation-delay:1.6s}
+@keyframes ccWave{0%{opacity:0;transform:translateX(6px)}25%{opacity:1}100%{opacity:0;transform:translateX(-10px)}}
+@keyframes ccBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes ccPop{0%,60%{opacity:.35}70%{opacity:1}100%{opacity:.35}}
+.steps{list-style:none;margin:0 0 6px;padding:2px 4px;display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;counter-reset:none}
+.steps li{flex:1;position:relative;display:flex;justify-content:center}
+.steps li + li::before{content:"";position:absolute;top:50%;left:-4px;width:8px;height:2px;border-radius:2px;background:var(--line);transform:translateY(-50%);transition:background .4s}
+.steps li.done + li::before{background:var(--indigo)}
+.step{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:0;padding:4px 3px;border-radius:8px;font-family:Verdana,sans-serif;font-size:11.5px;font-weight:bold;color:var(--muted);white-space:nowrap}
+.step:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.step .disc{position:relative;width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;transition:background .3s,border-color .3s}
+.step .disc svg{width:16px;height:16px}
+.step .disc .ok{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--amber);display:none;align-items:center;justify-content:center;border:2px solid var(--card)}
+.step .disc .ok svg{width:8px;height:8px}
+@media (min-width:385px){
+.steps{padding:2px 6px;gap:4px}
+.step{gap:5px;padding:4px 5px;font-size:12px}
+.step .disc{width:28px;height:28px}
+.step .disc svg{width:17px;height:17px}
+}
+@media (min-width:680px){
+.steps{margin:0 0 10px;padding:5px 10px;gap:12px}
+.steps li + li::before{left:-22px;width:32px}
+.step{gap:8px;font-size:13px;padding:4px 10px}
+.step .disc{width:34px;height:34px}
+.step .disc svg{width:20px;height:20px}
+}
+#teachCard{padding:9px 14px 12px}
+#teachCard .tag{margin-bottom:3px}
+#teachCard h2{font-size:18.5px;line-height:1.2}
+#teachCard label{margin:5px 0 3px}
+#teachCard input{padding:7px 10px}
+#teachCard > p{margin:5px 0 0;font-size:13.5px;line-height:1.36}
+#teachCard .row{margin-top:7px}
+@media (min-width:680px){ #teachCard > p{font-size:14px;line-height:1.45} }
+.steps li.done .step{color:var(--indigo-deep)}
+.steps li.done .disc{border-color:var(--indigo);background:var(--indigo-soft)}
+.steps li.done .disc .ok{display:flex}
+.steps li.current .step{color:var(--indigo-deep)}
+.steps li.current .disc{border-color:var(--indigo);background:#fff;box-shadow:0 0 0 0 rgba(61,78,158,.45);animation:ccRing 2s ease-out infinite}
+@keyframes ccRing{0%{box-shadow:0 0 0 0 rgba(61,78,158,.45)}70%{box-shadow:0 0 0 10px rgba(61,78,158,0)}100%{box-shadow:0 0 0 0 rgba(61,78,158,0)}}
+.card.stepDone > .tag::after{content:" \2713"}
+.teachRow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.teachRow p{margin:0}
+#teachRing{flex:none;width:40px;height:40px;display:none}
+#teachRing.on{display:block}
+#teachRing circle{fill:none;stroke-width:5}
+#teachRing .trBg{stroke:var(--line)}
+#teachRing .trFg{stroke:var(--indigo);stroke-linecap:round;transform:rotate(-90deg);transform-origin:20px 20px}
+.fpBox{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px 6px}
+.fpBox svg{display:block;width:100%;height:64px}
+.fpBox .fpBar{fill:var(--indigo);transform-box:fill-box;transform-origin:bottom;animation:ccGrowY .35s ease-out both}
+.fpBox .fpEmpty{stroke:var(--line);stroke-width:2;stroke-dasharray:4 5}
+.fpAxis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.readout{padding:16px 14px 14px}
+.dialWrap{position:relative;width:228px;height:228px;margin:0 auto 6px}
+.dialWrap svg{position:absolute;inset:0;width:100%;height:100%}
+.dialCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:118px;text-align:center}
+.dialCenter .unit{font-size:12.5px;line-height:1.3}
+.dial .ring{fill:none;stroke:rgba(243,239,226,.18);stroke-width:14}
+.dial .hr{stroke:rgba(243,239,226,.45);stroke-width:1.5}
+.dial .hrMaj{stroke:#F3EFE2;stroke-width:2.5}
+.dial .lbl{fill:#F3EFE2;font:11px Verdana,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.dial .run{fill:none;stroke:var(--amber);stroke-width:14}
+.dial .runOpen{stroke-dasharray:3 3}
+.dial .st{fill:var(--amber);stroke:var(--indigo-deep);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ccDot .5s ease-out both}
+.dial.calm .st{animation:none}
+.dial .now{stroke:#F3EFE2;stroke-width:2;stroke-linecap:round}
+@keyframes ccDot{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+.meterWrap{height:16px;border-radius:8px;background:#E9E4D2}
+.meterFill{background:linear-gradient(90deg,var(--indigo),var(--amber));border-radius:8px;transition:width .2s linear}
+.earIcon{display:inline-block;vertical-align:-4px;margin-left:8px;width:26px;height:22px}
+.earIcon .ew{opacity:.25}
+#listenCard.is-listening .earIcon .ew{animation:ccPop 1.6s ease-out infinite}
+#listenCard.is-listening .earIcon .ew.e2{animation-delay:.3s}
+#listenCard.is-listening .earIcon .ew.e3{animation-delay:.6s}
+input[type=range]{padding:0;height:44px;accent-color:var(--indigo);background:transparent;border:none}
+#tallyCard .row button:not(.hidden){display:inline-flex;align-items:center;gap:8px}
+#tallyCard .row button svg{width:16px;height:16px;flex:none}
+.runDot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:8px;background:var(--line);vertical-align:1px}
+#tallyCard.is-running .runDot{background:var(--indigo);animation:ccPulse 1.2s ease-in-out infinite}
+@keyframes ccPulse{0%,100%{box-shadow:0 0 0 0 rgba(61,78,158,.5)}50%{box-shadow:0 0 0 7px rgba(61,78,158,0)}}
+.timeline li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.timeline .on,.timeline .off{display:inline-block;font-size:11.5px;letter-spacing:.05em;border-radius:999px;padding:2px 9px}
+.timeline .on{background:var(--indigo);color:#FAF7F0}
+.timeline .off{background:#ECE6D6;color:#3f3a30}
+#liveLog li:first-child{animation:ccSlide .35s ease-out}
+@keyframes ccSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#repBody{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#repBody > *{grid-column:1/-1}
+#repBody > .kv{grid-column:auto;flex-direction:column;justify-content:flex-start;gap:2px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px}
+#repBody > .kv span{font-size:12.5px;color:var(--muted)}
+#repBody > .kv strong{font-family:Georgia,serif;font-size:19px;color:var(--indigo-deep)}
+#repBody > .kv:nth-child(-n+2){background:var(--indigo-deep);border-color:var(--indigo-deep)}
+#repBody > .kv:nth-child(-n+2) span{color:#E4E0D2}
+#repBody > .kv:nth-child(-n+2) strong{color:#FAF7F0;font-size:30px}
+@media (min-width:640px){ #repBody{grid-template-columns:repeat(3,1fr)} }
+.viz{margin:6px 0 2px}
+.viz h3{font-size:16px;margin:12px 0 4px}
+.viz svg{display:block;width:100%}
+.viz .lane{fill:#ECE6D6}
+.viz .runR{fill:var(--indigo);transform-box:fill-box;transform-origin:left;animation:ccGrowX .35s ease-out both}
+.viz .runOpenR{fill:var(--indigo);fill-opacity:.35;stroke:var(--indigo);stroke-dasharray:3 2}
+.viz .tick{stroke:var(--terra);stroke-width:2}
+.viz .grid{stroke:#D9D0BC;stroke-width:1}
+.viz .ax{fill:var(--muted);font:11.5px Verdana,sans-serif}
+.viz .cnt{fill:var(--indigo-deep);font:bold 11.5px Verdana,sans-serif;text-anchor:middle}
+.viz .bar{fill:var(--indigo);transform-box:fill-box;transform-origin:bottom;animation:ccGrowY .35s ease-out both}
+.viz .barLong{fill:var(--terra)}
+.viz .base{stroke:#bdb39c;stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.legend .lRun{background:var(--indigo)} .legend .lQuiet{background:#ECE6D6;border:1px solid #D9D0BC}
+.legend .lTick{width:3px;height:12px;background:var(--terra);border-radius:1px}
+.mini{display:block;width:100%;height:12px;margin:2px 0 6px}
+.mini .lane{fill:#ECE6D6} .mini .runR{fill:var(--indigo)}
+@keyframes ccGrowY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes ccGrowX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{animation:none !important;transition:none !important}
+.hero .wave{opacity:.8}
+}
+@media print{.hero,.steps{display:none}.viz .runR,.viz .bar{animation:none}.readout,#repBody>.kv:nth-child(-n+2),.viz{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+/* OIC v4: 530 B name check + Android WebView/in-app detection + v3 fallback panel. No sensor probe. */
+(function(){
+  try {
+  var ua = navigator.userAgent || "";
+  if (!/Android/i.test(ua)) return; // never desktop, never iOS
+  var other = /SamsungBrowser|EdgA|Edg\/|OPR\/|OPT\/|Opera|Brave|Vivaldi|YaBrowser|YaApp|UCBrowser|UCWEB|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|DuckDuckGo|Silk\/|Whale\/|QQBrowser|Quark|Puffin|OculusBrowser|Ecosia/i;
+  var inApp = /;\s*wv\)|Version\/[\d.]+ Chrome\/|FBAN|FBAV|FB_IAB|FB4A|Instagram|Barcelona|musical_ly|Bytedance|TikTok|trill_|\bLine\/|MicroMessenger|GSA\/|LinkedInApp|Twitter|Snapchat|Pinterest|Telegram|KAKAOTALK|NAVER\(|DaumApps|Discord|Reddit/i;
+  // Optional UA-CH / Brave signals: can only reveal the bar; plain Chrome never matches.
+  var extra = false;
+  try {
+    var b = navigator.userAgentData && navigator.userAgentData.brands, s = "";
+    for (var i = 0; b && i < b.length; i++) s += b[i].brand + "|";
+    extra = /Brave|Edge|Opera|Samsung|Yandex|Vivaldi|DuckDuckGo|WebView|Whale|Huawei|Miui/i.test(s) ||
+      !!(navigator.brave && typeof navigator.brave.isBrave == "function");
+  } catch (e) {}
+  var isPlainChrome = /Chrome\//.test(ua) && !other.test(ua) && !inApp.test(ua) && !extra;
+  if (isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+
+  // Fallback panel if the tap doesn't take us away (no pagehide / hidden) within ~1 s.
+  var pending, panel;
+  function disarm(){
+    if (!pending) return;
+    clearTimeout(pending.t);
+    document.removeEventListener('visibilitychange', pending.v);
+    window.removeEventListener('pagehide', disarm);
+    pending = null;
+  }
+  btn.addEventListener('click', function(){
+    disarm();
+    pending = {
+      v: function(){ if (document.visibilityState == 'hidden') disarm(); },
+      t: setTimeout(function(){ disarm(); try { if (document.visibilityState != 'hidden') show(); } catch (e) {} }, 1000)
+    };
+    document.addEventListener('visibilitychange', pending.v);
+    window.addEventListener('pagehide', disarm);
+  });
+  function el(tag, css, text){
+    var n = document.createElement(tag);
+    n.style.cssText = css;
+    n.textContent = text || '';
+    return n;
+  }
+  function focusPanel(){
+    try { panel.focus({preventScroll: true}); } catch (e) { panel.focus(); }
+    var r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight || r.top < 0) panel.scrollIntoView({block: 'nearest'});
+  }
+  function close(){
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    panel = null;
+    btn.focus();
+  }
+  function show(){
+    if (panel && panel.parentNode) return focusPanel();
+    var url = location.href, pill = 'font:600 13px/1 Verdana, sans-serif;border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;';
+    panel = el('div', 'margin:8px 0 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;box-sizing:border-box;');
+    panel.id = 'oicPanel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-labelledby', 'oicPanelTitle');
+    panel.setAttribute('tabindex', '-1');
+    var title = el('div', 'font-weight:700;margin-bottom:4px;', 'Chrome did not open from here.');
+    title.id = 'oicPanelTitle';
+    var link = el('div', 'margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;overflow-wrap:anywhere;font-size:12px;', url);
+    var status = el('div', 'font-size:12px;margin-top:6px;');
+    status.setAttribute('role', 'status');
+    var copy = el('button', pill + 'color:#16233F;background:#E8A317;border:0;', 'Copy link');
+    var shut = el('button', pill + 'color:#1A1814;background:transparent;border:1px solid #bbb;margin-left:8px;', 'Close');
+    copy.type = shut.type = 'button';
+    function copied(){ status.textContent = 'Link copied. Open Chrome and paste it into the address bar.'; }
+    function fallbackCopy(){
+      var ok = false, ta = el('textarea', 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      copy.focus();
+      if (ok) return copied();
+      status.textContent = 'Copy is blocked here. Press and hold the link above to copy it.';
+      try { var r = document.createRange(); r.selectNodeContents(link); getSelection().removeAllRanges(); getSelection().addRange(r); } catch (e) {}
+    }
+    copy.addEventListener('click', function(){
+      try { navigator.clipboard.writeText(url).then(copied, fallbackCopy); } catch (e) { fallbackCopy(); }
+    });
+    shut.addEventListener('click', close);
+    panel.addEventListener('keydown', function(e){ if (e.key == 'Escape') close(); });
+    panel.appendChild(title);
+    panel.appendChild(el('div', '', 'Copy this page’s link and paste it into Chrome, or open this app’s menu (⋮ or ⋯) and choose Open in Chrome or Open in browser:'));
+    panel.appendChild(link);
+    panel.appendChild(copy);
+    panel.appendChild(shut);
+    panel.appendChild(status);
+    bar.appendChild(panel);
+    focusPanel();
+  }
+  } catch (e) {}
+})();
+</script>
+
+<header class="suite">
+  <div class="mark">C</div>
+  <div>
+    <div class="name">Cycle Counter</div>
+    <div class="byline">Rule of Thumb</div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Cycle Counter sections">
+  <button type="button" role="tab" id="tabBtnListen" aria-selected="true">Listen</button>
+  <button type="button" role="tab" id="tabBtnReport" aria-selected="false">Report</button>
+  <button type="button" role="tab" id="tabBtnHelp" aria-selected="false">Help</button>
+</nav>
+
+<main>
+  <div id="sampleBar">
+    <div class="row" style="margin-top:0">
+      <button type="button" class="secondary" id="btnSample">Try the sample</button>
+      <button type="button" class="secondary hidden" id="btnBack">Back to my data</button>
+    </div>
+    <p class="small hidden" id="sampleNote">You are looking at the <strong>sample night</strong> — a made-up sump-pump night that shows the shape of a report. Your own sessions are kept separate and are not changed. Tap <strong>Back to my data</strong> to return to them.</p>
+  </div>
+
+  <!-- ============ LISTEN ============ -->
+  <section id="tabListen">
+    <div class="card introCard">
+      <div class="hero">
+<svg viewBox="0 0 360 170" role="img" aria-label="A phone on a stool beside a sump pump at night, plugged in and listening for each time the pump starts">
+<rect width="360" height="170" fill="#EFE8D8"/>
+<rect x="0" y="122" width="360" height="48" fill="#D9CFBA"/>
+<rect x="0" y="120" width="360" height="3" fill="#C9BEA6"/>
+<rect x="22" y="16" width="76" height="54" rx="3" fill="#232F5E" stroke="#FFFDF7" stroke-width="4"/>
+<line x1="60" y1="16" x2="60" y2="70" stroke="#FFFDF7" stroke-width="3"/>
+<circle cx="82" cy="34" r="10" fill="#F3EFE2"/><circle cx="87" cy="30" r="9" fill="#232F5E"/>
+<circle cx="34" cy="28" r="1.6" fill="#E8A317"/><circle cx="46" cy="48" r="1.3" fill="#E8A317"/><circle cx="70" cy="56" r="1.3" fill="#E8A317"/><circle cx="40" cy="60" r="1" fill="#F3EFE2"/>
+<path d="M276 132 V24 H360" fill="none" stroke="#7D8291" stroke-width="9" stroke-linejoin="round"/>
+<rect x="270" y="70" width="12" height="8" rx="2" fill="#5F6474"/>
+<rect x="222" y="122" width="108" height="48" fill="#B3A88F"/>
+<rect x="228" y="122" width="96" height="48" fill="#CFC6B0"/>
+<rect x="228" y="146" width="96" height="24" fill="#8FA3D1" opacity=".75"/>
+<path d="M228 146 q8 -3 16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#3D4E9E" stroke-width="1.5" opacity=".6"/>
+<rect x="258" y="130" width="36" height="34" rx="7" fill="#16233F"/>
+<rect x="262" y="126" width="28" height="8" rx="3" fill="#232F5E"/>
+<rect x="264" y="142" width="24" height="3" rx="1.5" fill="#3D4E9E"/>
+<rect x="264" y="149" width="24" height="3" rx="1.5" fill="#3D4E9E"/>
+<g class="float"><line x1="294" y1="140" x2="309" y2="140" stroke="#16233F" stroke-width="2"/><circle cx="312" cy="142" r="6" fill="#E8A317" stroke="#16233F" stroke-width="1.5"/></g>
+<g fill="none" stroke="#3D4E9E" stroke-width="3" stroke-linecap="round">
+<path class="wave" d="M240 100 q-9 14 0 28"/>
+<path class="wave w2" d="M226 94 q-12 20 0 40"/>
+<path class="wave w3" d="M212 88 q-15 26 0 52"/>
+</g>
+<rect x="112" y="86" width="16" height="22" rx="3" fill="#FFFDF7" stroke="#B3A88F" stroke-width="1.5"/>
+<rect x="116" y="92" width="2.2" height="5" fill="#5a5344"/><rect x="121.8" y="92" width="2.2" height="5" fill="#5a5344"/>
+<path d="M120 101 C120 122 150 122 158 112" fill="none" stroke="#16233F" stroke-width="2.4"/>
+<rect x="138" y="112" width="52" height="7" rx="3" fill="#C05A2E"/>
+<path d="M146 119 L141 160 M182 119 L187 160 M164 119 V160" stroke="#9A4824" stroke-width="4" stroke-linecap="round"/>
+<path d="M152 112 L160 104 L168 112" fill="#5F6474"/>
+<rect x="149" y="56" width="32" height="54" rx="6" fill="#1A1814" transform="rotate(-6 165 83)"/>
+<g transform="rotate(-6 165 83)">
+<rect x="152" y="61" width="26" height="44" rx="3" fill="#232F5E"/>
+<circle cx="165" cy="81" r="9" fill="none" stroke="#F3EFE2" stroke-opacity=".35" stroke-width="3"/>
+<circle class="scrDot" cx="165" cy="72" r="2.2" fill="#E8A317"/>
+<circle class="scrDot d2" cx="173.5" cy="84" r="2.2" fill="#E8A317"/>
+<circle class="scrDot d3" cx="158" cy="87" r="2.2" fill="#E8A317"/>
+</g>
+</svg>
+</div>
+      <div class="introCopy">
+        <span class="tag">THE QUESTION</span>
+        <h2>How often does it cycle?</h2>
+        <p>That is the first thing a pump or furnace technician asks — and almost nobody knows. Cycle Counter teaches itself your equipment's start-up sound, then sits up all night counting starts and stops: cycles per hour, run lengths, and a timeline to show in the morning.</p>
+      </div>
+    </div>
+
+<ol class="steps" aria-label="Steps">
+      <li id="step1"><button type="button" class="step"><span class="disc"><svg viewBox='0 0 26 26' aria-hidden='true'><g fill='#3D4E9E'><rect x='2' y='12' width='3' height='8' rx='1'/><rect x='7' y='7' width='3' height='13' rx='1'/><rect x='12' y='4' width='3' height='16' rx='1'/><rect x='17' y='9' width='3' height='11' rx='1'/><rect x='22' y='14' width='2.5' height='6' rx='1'/></g><rect x='1' y='22' width='24' height='1.6' rx='.8' fill='#232F5E'/></svg><span class='ok'><svg viewBox='0 0 12 12' aria-hidden='true'><path id='ccOk' d='M2 6.3 L4.8 9 L10 3' fill='none' stroke='#16233F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg></span></span><span>1 · Teach</span></button></li>
+      <li id="step2"><button type="button" class="step"><span class="disc"><svg viewBox='0 0 26 26' aria-hidden='true'><rect x='4' y='3' width='11' height='20' rx='2.5' fill='#232F5E'/><circle cx='9.5' cy='13' r='3.2' fill='none' stroke='#E8A317' stroke-width='1.6'/><path d='M18 9 q3 4 0 8' fill='none' stroke='#3D4E9E' stroke-width='2' stroke-linecap='round'/><path d='M21 6 q5 7 0 14' fill='none' stroke='#3D4E9E' stroke-width='2' stroke-linecap='round'/></svg><span class='ok'><svg viewBox='0 0 12 12' aria-hidden='true'><use href='#ccOk'/></svg></span></span><span>2 · Listen</span></button></li>
+      <li id="step3"><button type="button" class="step"><span class="disc"><svg viewBox='0 0 26 26' aria-hidden='true'><rect x='4' y='3' width='18' height='21' rx='2.5' fill='#FFFDF7' stroke='#232F5E' stroke-width='1.8'/><rect x='9' y='1.5' width='8' height='4' rx='1.2' fill='#232F5E'/><rect x='7' y='9' width='12' height='3.5' rx='1' fill='#ECE6D6'/><rect x='8' y='9' width='3' height='3.5' fill='#3D4E9E'/><rect x='14' y='9' width='2' height='3.5' fill='#3D4E9E'/><g fill='#3D4E9E'><rect x='7.5' y='17' width='2.4' height='4'/><rect x='11.5' y='15' width='2.4' height='6'/><rect x='15.5' y='18' width='2.4' height='3'/></g></svg><span class='ok'><svg viewBox='0 0 12 12' aria-hidden='true'><use href='#ccOk'/></svg></span></span><span>3 · Report</span></button></li>
+    </ol>
+
+    <div class="card" id="teachCard">
+      <span class="tag">STEP 1 · TEACH</span>
+      <h2>Teach it the sound</h2>
+      <label for="equipName">What is running?</label>
+      <input id="equipName" type="text" value="Sump pump" maxlength="60">
+      <p>Stand near the equipment. Tap <strong>Teach the sound</strong>, then start the equipment (or wait for it to start) so the microphone hears a few seconds of it running. Cycle Counter keeps a fingerprint of that sound — the recording itself never leaves this phone.</p>
+      <div class="row">
+        <button type="button" class="primary" id="btnTeach">Teach the sound</button>
+      </div>
+      <div class="teachRow"><svg id="teachRing" viewBox="0 0 40 40" aria-hidden="true"><circle class="trBg" cx="20" cy="20" r="16"/><circle class="trFg" id="trFg" cx="20" cy="20" r="16"/></svg><p class="small" id="teachStatus">No sound taught yet.</p></div>
+      <div class="fpBox" aria-hidden="true"><svg id="fpViz" viewBox="0 0 240 60" preserveAspectRatio="none"></svg><div class="fpAxis"><span>low tones</span><span>high tones</span></div></div>
+      <div class="notice hidden" id="micFailTeach">
+        The microphone is not available in this browser, so the teach step cannot run. You can still count by hand — use <strong>Manual tally</strong> below; it makes the same log and the same counts.
+      </div>
+    </div>
+
+    <div class="card" id="listenCard">
+      <span class="tag">STEP 2 · LISTEN OVERNIGHT</span>
+      <h2>Leave it listening<svg class="earIcon" viewBox="0 0 26 22" aria-hidden="true"><g fill="none" stroke="#3D4E9E" stroke-width="2.4" stroke-linecap="round"><path class="ew" d="M4 7 q-3 4 0 8"/><path class="ew e2" d="M10 4 q-5 7 0 14"/><path class="ew e3" d="M16 1 q-7 10 0 20"/></g></svg></h2>
+      <div class="readout">
+        <div class="dialWrap">
+          <svg id="nightDial" class="dial" viewBox="0 0 228 228" aria-hidden="true"></svg>
+          <div class="dialCenter">
+            <div class="big" id="roCycles">0</div>
+            <div class="unit">starts counted this session</div>
+          </div>
+        </div>
+        <div class="sub" id="roStatus">Not listening</div>
+        <div class="sub" id="roRate">—</div>
+      </div>
+      <div class="meterWrap" aria-hidden="true"><div class="meterFill" id="levelFill"></div></div>
+      <p class="small" id="levelNote">Live sound level and match appear here while listening.</p>
+      <label for="sensRange">Matching strictness</label>
+      <input id="sensRange" type="range" min="70" max="95" value="86">
+      <p class="small">Higher = only very close matches count (fewer false counts, may miss a quiet start). Lower = more sounds count.</p>
+      <div class="row">
+        <button type="button" class="primary" id="btnListen">Start listening</button>
+        <button type="button" class="secondary hidden" id="btnStopListen">Stop &amp; save session</button>
+      </div>
+      <div class="notice" style="margin-top:12px;">
+        <strong>Keep the screen awake.</strong> Cycle Counter asks your phone to keep the screen on while it listens, and it needs the screen on to keep listening. iPhone web apps installed to the home screen only gained that wake-lock ability in iOS 18.4 — on an older iPhone the screen may sleep and listening stops.
+      </div>
+      <div class="notice" style="margin-top:10px;">
+        Counts sounds that match the one you taught it. Loud TVs and nearby appliances can add false counts. Phone must stay plugged in and on screen.
+      </div>
+      <div class="notice hidden" id="micFailListen">
+        The microphone is not available in this browser, so listening cannot run. Use <strong>Manual tally</strong> below — it produces the same log and counts.
+      </div>
+    </div>
+
+    <div class="card" id="tallyCard">
+      <span class="tag">NO MICROPHONE? · MANUAL TALLY</span>
+      <h2>Count it by hand<span class="runDot" aria-hidden="true"></span></h2>
+      <p>If the microphone is unavailable — or you would rather count yourself — tap as it runs. This makes exactly the same log, counts and report as listening does.</p>
+      <div class="row">
+        <button type="button" class="primary" id="btnTallyStart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="currentColor"/></svg>It just started</button>
+        <button type="button" class="secondary" id="btnTallyStop"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="currentColor"/></svg>It just stopped</button>
+        <button type="button" class="secondary hidden" id="btnTallySave">Save tally session</button>
+      </div>
+      <p class="small" id="tallyStatus">No tally running.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">TONIGHT SO FAR</span>
+      <h2>Live log</h2>
+      <ul class="timeline" id="liveLog"><li class="small">Nothing counted yet.</li></ul>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section id="tabReport" class="hidden">
+    <div class="card">
+      <span class="tag">THE MORNING REPORT</span>
+      <h2 id="repTitle">Latest session</h2>
+      <div id="repBody"><p class="small">No session yet. Run a listening or tally session, or tap <strong>Try the sample</strong> to see the shape of a report.</p></div>
+      <div class="notice" style="margin-top:12px;">
+        A quiet night is not proof the pump is healthy — the app counts sounds, it does not test the pump.
+      </div>
+      <div class="row noprint">
+        <button type="button" class="secondary" id="btnExport">Export session as CSV</button>
+        <button type="button" class="secondary" id="btnPrint">Print report</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">SAVED ON THIS PHONE</span>
+      <h2>Past sessions</h2>
+      <div id="sessionList"><p class="small">No saved sessions yet.</p></div>
+    </div>
+
+    <div class="card">
+      <span class="tag">BRING IN A LOG</span>
+      <h2>Import a session CSV</h2>
+      <p class="small">Bring in a session exported from Cycle Counter (or any spreadsheet with start and stop times). Pick the file, match its columns, review the rows, then confirm — <strong>nothing is imported until you tap Confirm import</strong>.</p>
+      <label for="csvFile">CSV file</label>
+      <input id="csvFile" type="file" accept=".csv,text/csv">
+      <p class="small" id="importStatus"></p>
+      <div id="mapWrap" class="hidden">
+        <h3>Match the columns</h3>
+        <div class="mapgrid">
+          <div><label for="mapStart">Start time column</label><select id="mapStart"></select></div>
+          <div><label for="mapEnd">Stop time column</label><select id="mapEnd"></select></div>
+          <div><label for="mapEquip">Equipment name column (optional)</label><select id="mapEquip"></select></div>
+        </div>
+        <div id="importReview"></div>
+        <div class="row">
+          <button type="button" class="primary" id="btnImport">Confirm import</button>
+          <button type="button" class="secondary" id="btnImportCancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section id="tabHelp" class="hidden">
+    <div class="card">
+      <h2>How it works</h2>
+      <p><strong>Teach.</strong> The microphone listens for a few seconds while your equipment runs. Cycle Counter averages the sound into a fingerprint — how loud it is, and how its energy spreads across low and high tones. The fingerprint is kept on this phone; no recording is stored or sent anywhere.</p>
+      <p><strong>Listen.</strong> All night, the app compares each moment of sound against the fingerprint. When the sound matches closely and stays matching, a <em>start</em> is logged; when it stops matching, a <em>stop</em> is logged. A short cooling-off gap after each change stops one start from being counted three times, and runs shorter than a few seconds are discarded as knocks, not cycles.</p>
+      <p><strong>Report.</strong> In the morning you get the count, cycles per hour, run lengths, and a timeline — the numbers a technician actually asks for. Very short cycles, hour after hour, are the pattern that points at a waterlogged pressure tank, an oversized furnace or a stuck float switch; the app shows the pattern and leaves the diagnosis to the technician.</p>
+    </div>
+    <div class="card">
+      <h2>What it cannot do</h2>
+      <p>Counts sounds that match the one you taught it. Loud TVs and nearby appliances can add false counts. Phone must stay plugged in and on screen.</p>
+      <p>A quiet night is not proof the pump is healthy — the app counts sounds, it does not test the pump.</p>
+      <p>It counts the equipment you taught it, in the room the phone is in. It cannot hear through closed doors across the house, and it cannot tell two similar machines apart.</p>
+    </div>
+    <div class="card">
+      <h2>Screen awake &amp; battery</h2>
+      <p>The screen has to stay on for the microphone to keep listening — that is a browser rule, not a choice. Cycle Counter requests a wake lock while it listens; iPhone web apps installed to the home screen only gained wake lock in iOS 18.4, so on an older iPhone the screen may sleep and listening stops. Keep the phone plugged in: a night of listening will drain an unplugged phone.</p>
+    </div>
+    <div class="card">
+      <h2>Your data</h2>
+      <p>Sessions, the taught fingerprint and your equipment name are stored only on this phone, in this browser. Nothing is uploaded. Export a session as CSV if you want a copy elsewhere.</p>
+      <p>This app was designed and built with help from AI tools and checked by a person.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+var LS_KEY = "fac_cycle_counter_v1";
+var state = loadState();
+var view = { sample:false, sessionId:null };
+var audio = { ctx:null, stream:null, analyser:null, mode:null, timer:null };
+var teachFrames = [], teachRms = [];
+var live = null;        // live listening/tally session in progress
+var wakeLock = null;
+var importRows = [], importHeaders = [];
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw){ var s = JSON.parse(raw); if (s && typeof s === "object") return normalize(s); }
+  }catch(e){}
+  return { equipment:"Sump pump", fingerprint:null, sessions:[] };
+}
+function normalize(s){
+  if (typeof s.equipment !== "string") s.equipment = "Sump pump";
+  if (!("fingerprint" in s)) s.fingerprint = null;
+  if (!Array.isArray(s.sessions)) s.sessions = [];
+  return s;
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+function fmtTime(ms){
+  var d = new Date(ms);
+  var h = d.getHours(), m = d.getMinutes();
+  var ap = h >= 12 ? "PM" : "AM"; h = h % 12; if (h === 0) h = 12;
+  return h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+}
+function fmtDur(ms){
+  var s = Math.round(ms/1000);
+  if (s < 60) return s + " sec";
+  var m = Math.floor(s/60), r = s % 60;
+  if (m < 60) return m + " min" + (r ? " " + r + " sec" : "");
+  var hh = Math.floor(m/60); return hh + " hr " + (m%60) + " min";
+}
+function cyclesOf(session){
+  var out = [], start = null;
+  session.events.forEach(function(ev){
+    if (ev.type === "start"){ if (start === null) start = ev.t; }
+    else if (ev.type === "stop"){ if (start !== null){ out.push({start:start, stop:ev.t}); start = null; } }
+  });
+  if (start !== null) out.push({start:start, stop:null});
+  return out;
+}
+function sessionStats(session){
+  var cyc = cyclesOf(session);
+  var closed = cyc.filter(function(c){ return c.stop !== null; });
+  var spanEnd = session.endedAt || (session.events.length ? session.events[session.events.length-1].t : session.startedAt);
+  var spanH = Math.max((spanEnd - session.startedAt)/3600000, 0.01);
+  var runs = closed.map(function(c){ return c.stop - c.start; });
+  var avg = runs.length ? runs.reduce(function(a,b){return a+b;},0)/runs.length : 0;
+  return { starts:cyc.length, closed:closed.length, perHour:cyc.length/spanH, spanH:spanH,
+           avgRun:avg, longest:runs.length?Math.max.apply(null,runs):0, shortest:runs.length?Math.min.apply(null,runs):0 };
+}
+
+/* ---------- tabs ---------- */
+function showTab(name){
+  ["Listen","Report","Help"].forEach(function(n){
+    $("tab"+n).classList.toggle("hidden", n !== name);
+    $("tabBtn"+n).setAttribute("aria-selected", n === name ? "true" : "false");
+  });
+  if (name === "Report") renderReport();
+}
+$("tabBtnListen").addEventListener("click", function(){ showTab("Listen"); });
+$("tabBtnReport").addEventListener("click", function(){ showTab("Report"); });
+$("tabBtnHelp").addEventListener("click", function(){ showTab("Help"); });
+
+/* ---------- sample ---------- */
+function sampleSession(){
+  var base = new Date(); base.setHours(22,0,0,0); base = base.getTime() - 86400000; // last night 10 PM
+  var events = [], t = base;
+  var gapsMin = [38,52,44,61,47,55,40,58,49,63,42,51,46,57];
+  var runsMin = [2.4,1.8,3.1,2.0,2.7,1.6,3.4,2.2,1.9,2.8,2.1,3.0,1.7,2.5];
+  for (var i = 0; i < gapsMin.length; i++){
+    t += gapsMin[i]*60000;
+    events.push({t:t, type:"start"});
+    t += runsMin[i]*60000;
+    events.push({t:t, type:"stop"});
+  }
+  return { id:"sample", equipment:"Sump pump (sample)", startedAt:base, endedAt:t + 30*60000, source:"sample", events:events };
+}
+$("btnSample").addEventListener("click", function(){
+  view.sample = true; view.sessionId = "sample";
+  $("btnSample").classList.add("hidden"); $("btnBack").classList.remove("hidden"); $("sampleNote").classList.remove("hidden");
+  renderLive(sampleSession()); showTab("Report");
+});
+$("btnBack").addEventListener("click", function(){
+  view.sample = false; view.sessionId = null;
+  $("btnSample").classList.remove("hidden"); $("btnBack").classList.add("hidden"); $("sampleNote").classList.add("hidden");
+  renderLive(live); showTab("Listen");
+});
+function currentSession(){
+  if (view.sample) return sampleSession();
+  if (view.sessionId){
+    for (var i = 0; i < state.sessions.length; i++) if (state.sessions[i].id === view.sessionId) return state.sessions[i];
+  }
+  return state.sessions.length ? state.sessions[state.sessions.length-1] : null;
+}
+
+/* ---------- audio fingerprint ---------- */
+var BINS = 24;
+function frameFingerprint(analyser){
+  var freq = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(freq);
+  var bins = [], i, j, sum = 0;
+  for (i = 0; i < BINS; i++){
+    var lo = Math.floor(Math.pow(i/BINS, 2) * freq.length * 0.72) + 1;
+    var hi = Math.max(lo+1, Math.floor(Math.pow((i+1)/BINS, 2) * freq.length * 0.72) + 1);
+    var acc = 0, n = 0;
+    for (j = lo; j < hi && j < freq.length; j++){ acc += freq[j]; n++; }
+    var v = n ? acc/n : 0; bins.push(v); sum += v*v;
+  }
+  var norm = Math.sqrt(sum) || 1;
+  return bins.map(function(v){ return v/norm; });
+}
+function frameRms(analyser){
+  var td = new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(td);
+  var acc = 0;
+  for (var i = 0; i < td.length; i++){ var d = (td[i]-128)/128; acc += d*d; }
+  return Math.sqrt(acc/td.length);
+}
+function cosine(a, b){
+  var dot = 0, na = 0, nb = 0;
+  for (var i = 0; i < a.length; i++){ dot += a[i]*b[i]; na += a[i]*a[i]; nb += b[i]*b[i]; }
+  return dot / ((Math.sqrt(na)*Math.sqrt(nb)) || 1);
+}
+function openMic(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error("no mic"));
+  return navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false } }).then(function(stream){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();
+    var src = ctx.createMediaStreamSource(stream);
+    var analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.35;
+    src.connect(analyser);
+    return { ctx:ctx, stream:stream, analyser:analyser };
+  });
+}
+function closeMic(){
+  if (audio.timer){ clearInterval(audio.timer); audio.timer = null; }
+  if (audio.stream){ audio.stream.getTracks().forEach(function(t){ t.stop(); }); }
+  if (audio.ctx){ try{ audio.ctx.close(); }catch(e){} }
+  audio = { ctx:null, stream:null, analyser:null, mode:null, timer:null };
+}
+
+/* ---------- teach ---------- */
+$("equipName").addEventListener("change", function(){ state.equipment = $("equipName").value.trim() || "Equipment"; saveState(); refreshTeachStatus(); });
+function refreshTeachStatus(){
+  $("teachStatus").textContent = state.fingerprint
+    ? "Sound taught for \u201C" + state.equipment + "\u201D. You can teach again any time to replace it."
+    : "No sound taught yet.";
+}
+$("btnTeach").addEventListener("click", function(){
+  $("btnTeach").disabled = true;
+  $("teachStatus").textContent = "Listening for 5 seconds — start the equipment now if it is not already running…";
+  openMic().then(function(a){
+    audio = a; audio.mode = "teach"; teachFrames = []; teachRms = [];
+    var started = Date.now();
+    audio.timer = setInterval(function(){
+      teachFrames.push(frameFingerprint(audio.analyser));
+      teachRms.push(frameRms(audio.analyser));
+      if (Date.now() - started >= 5000){
+        clearInterval(audio.timer);
+        var avg = new Array(BINS).fill(0);
+        teachFrames.forEach(function(f){ for (var i = 0; i < BINS; i++) avg[i] += f[i]/teachFrames.length; });
+        var rms = teachRms.reduce(function(x,y){return x+y;},0) / (teachRms.length || 1);
+        closeMic();
+        state.equipment = $("equipName").value.trim() || "Equipment";
+        state.fingerprint = { bins:avg, rms:rms };
+        saveState(); refreshTeachStatus();
+        $("teachStatus").textContent = "Taught. \u201C" + state.equipment + "\u201D fingerprint saved on this phone. Now tap Start listening and leave the phone nearby, plugged in.";
+        $("btnTeach").disabled = false;
+      }
+    }, 200);
+  }).catch(function(){
+    $("btnTeach").disabled = false;
+    $("teachStatus").textContent = "The microphone could not be opened.";
+    $("micFailTeach").classList.remove("hidden"); $("micFailListen").classList.remove("hidden");
+  });
+});
+
+/* ---------- listening ---------- */
+function requestWake(){
+  if ("wakeLock" in navigator){
+    navigator.wakeLock.request("screen").then(function(wl){ wakeLock = wl; }).catch(function(){ wakeLock = null; });
+  }
+}
+function releaseWake(){ if (wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; } }
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" && live && live.source === "mic") requestWake();
+});
+
+$("btnListen").addEventListener("click", function(){
+  if (!state.fingerprint){
+    $("teachStatus").textContent = "Teach the sound first (Step 1) — Cycle Counter needs to know what to listen for.";
+    $("teachCard").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+  openMic().then(function(a){
+    audio = a; audio.mode = "listen";
+    live = { id:"s" + Date.now(), equipment:state.equipment, startedAt:Date.now(), endedAt:null, source:"mic", events:[] };
+    requestWake();
+    var running = false, onStreak = 0, offStreak = 0, lastChange = 0, floor = 0.004, floorN = 0;
+    $("btnListen").classList.add("hidden"); $("btnStopListen").classList.remove("hidden");
+    $("roStatus").textContent = "Listening — waiting for \u201C" + state.equipment + "\u201D…";
+    renderLive(live);
+    audio.timer = setInterval(function(){
+      var fp = frameFingerprint(audio.analyser);
+      var rms = frameRms(audio.analyser);
+      var sim = cosine(fp, state.fingerprint.bins);
+      var threshold = parseInt($("sensRange").value, 10)/100;
+      var loudEnough = rms >= Math.max(state.fingerprint.rms * 0.3, floor * 1.8, 0.006);
+      $("levelFill").style.width = Math.min(100, Math.round(rms*450)) + "%";
+      $("levelNote").textContent = "Match " + Math.round(sim*100) + "% · level " + rms.toFixed(3) + (running ? " · running" : " · quiet");
+      if (!running && sim < 0.6){ floor = floorN ? (floor* floorN + rms)/(floorN+1) : rms; floorN++; }
+      var now = Date.now();
+      if (!running){
+        if (sim >= threshold && loudEnough){ onStreak++; } else onStreak = 0;
+        if (onStreak >= 2 && now - lastChange >= 8000){
+          running = true; lastChange = now; offStreak = 0;
+          live.events.push({t:now, type:"start"});
+          $("roStatus").textContent = "Running — \u201C" + state.equipment + "\u201D started at " + fmtTime(now);
+          renderLive(live);
+        }
+      } else {
+        if (sim < threshold - 0.14 || rms < floor * 1.3){ offStreak++; } else offStreak = 0;
+        if (offStreak >= 3 && now - lastChange >= 3000){
+          running = false; lastChange = now; onStreak = 0;
+          live.events.push({t:now, type:"stop"});
+          $("roStatus").textContent = "Listening — last run ended at " + fmtTime(now);
+          renderLive(live);
+        }
+      }
+    }, 220);
+  }).catch(function(){
+    $("micFailListen").classList.remove("hidden"); $("micFailTeach").classList.remove("hidden");
+    $("roStatus").textContent = "Microphone unavailable — use Manual tally below.";
+  });
+});
+$("btnStopListen").addEventListener("click", function(){
+  if (audio.mode === "listen") closeMic();
+  releaseWake();
+  $("btnListen").classList.remove("hidden"); $("btnStopListen").classList.add("hidden");
+  $("levelFill").style.width = "0%"; $("levelNote").textContent = "Live sound level and match appear here while listening.";
+  if (live && live.events.length){
+    live.endedAt = Date.now();
+    state.sessions.push(live); saveState();
+    view.sessionId = live.id;
+    $("roStatus").textContent = "Session saved. See the Report tab.";
+  } else {
+    $("roStatus").textContent = "Stopped — nothing was counted, so no session was saved.";
+  }
+  live = null; renderLive(null);
+});
+
+/* ---------- manual tally ---------- */
+$("btnTallyStart").addEventListener("click", function(){
+  if (!live || live.source !== "manual"){
+    live = { id:"s" + Date.now(), equipment:$("equipName").value.trim() || "Equipment", startedAt:Date.now(), endedAt:null, source:"manual", events:[] };
+  }
+  var last = live.events[live.events.length-1];
+  if (last && last.type === "start"){ $("tallyStatus").textContent = "Already counted as running — tap \u201CIt just stopped\u201D when it stops."; return; }
+  live.events.push({t:Date.now(), type:"start"});
+  $("btnTallySave").classList.remove("hidden");
+  $("tallyStatus").textContent = "Start counted at " + fmtTime(Date.now()) + ".";
+  renderLive(live);
+});
+$("btnTallyStop").addEventListener("click", function(){
+  if (!live || live.source !== "manual"){ $("tallyStatus").textContent = "No tally running — tap \u201CIt just started\u201D first."; return; }
+  var last = live.events[live.events.length-1];
+  if (!last || last.type !== "start"){ $("tallyStatus").textContent = "It is not counted as running right now."; return; }
+  live.events.push({t:Date.now(), type:"stop"});
+  $("tallyStatus").textContent = "Stop counted at " + fmtTime(Date.now()) + ".";
+  renderLive(live);
+});
+$("btnTallySave").addEventListener("click", function(){
+  if (!live) return;
+  live.endedAt = Date.now();
+  state.sessions.push(live); saveState();
+  view.sessionId = live.id;
+  $("tallyStatus").textContent = "Tally session saved. See the Report tab.";
+  $("btnTallySave").classList.add("hidden");
+  live = null; renderLive(null);
+});
+
+/* ---------- live log + report ---------- */
+function renderLive(session){
+  var ul = $("liveLog");
+  var src = session || live;
+  if (!src || !src.events.length){
+    ul.innerHTML = "<li class='small'>Nothing counted yet.</li>";
+    if (!live){ $("roCycles").textContent = "0"; $("roRate").textContent = "—"; }
+    return;
+  }
+  var st = sessionStats({startedAt:src.startedAt, endedAt:src.endedAt || Date.now(), events:src.events});
+  $("roCycles").textContent = st.starts;
+  $("roRate").textContent = st.perHour.toFixed(1) + " starts per hour so far";
+  ul.innerHTML = src.events.slice(-12).reverse().map(function(ev){
+    return "<li><span class='" + (ev.type === "start" ? "on" : "off") + "'>" +
+      (ev.type === "start" ? "START" : "STOP") + "</span> · " + fmtTime(ev.t) + "</li>";
+  }).join("");
+}
+function renderReport(){
+  var s = currentSession();
+  var list = $("sessionList");
+  if (!state.sessions.length){
+    list.innerHTML = "<p class='small'>No saved sessions yet.</p>";
+  } else {
+    list.innerHTML = state.sessions.slice().reverse().map(function(x){
+      var st = sessionStats(x);
+      return "<div class='kv'><span><strong>" + escapeHtml(x.equipment) + "</strong> · " + new Date(x.startedAt).toLocaleDateString() +
+        " · " + (x.source === "manual" ? "manual tally" : x.source === "import" ? "imported" : "listened") +
+        "</span><span>" + st.starts + " starts</span></div>";
+    }).join("");
+  }
+  if (!s){ $("repTitle").textContent = "Latest session"; $("repBody").innerHTML = "<p class='small'>No session yet. Run a listening or tally session, or tap <strong>Try the sample</strong> to see the shape of a report.</p>"; return; }
+  var st = sessionStats(s);
+  $("repTitle").textContent = (view.sample ? "Sample night — " : "") + s.equipment;
+  var cyc = cyclesOf(s);
+  var tl = cyc.map(function(c, i){
+    return "<li><span class='on'>START</span> " + fmtTime(c.start) + " → <span class='off'>STOP</span> " +
+      (c.stop ? fmtTime(c.stop) + " · ran " + fmtDur(c.stop - c.start) : "still running when the session ended") + "</li>";
+  }).join("");
+  $("repBody").innerHTML =
+    "<div class='kv'><span>Starts counted</span><strong>" + st.starts + "</strong></div>" +
+    "<div class='kv'><span>Cycles per hour</span><strong>" + st.perHour.toFixed(1) + "</strong></div>" +
+    "<div class='kv'><span>Session length</span><strong>" + fmtDur((s.endedAt || s.startedAt) - s.startedAt) + "</strong></div>" +
+    "<div class='kv'><span>Average run</span><strong>" + (st.closed ? fmtDur(st.avgRun) : "—") + "</strong></div>" +
+    "<div class='kv'><span>Longest run</span><strong>" + (st.closed ? fmtDur(st.longest) : "—") + "</strong></div>" +
+    "<div class='kv'><span>Shortest run</span><strong>" + (st.closed ? fmtDur(st.shortest) : "—") + "</strong></div>" +
+    "<h3 style='margin-top:12px'>Timeline</h3><ul class='timeline'>" + (tl || "<li class='small'>No complete cycles.</li>") + "</ul>" +
+    (view.sample ? "<p class='small'>Sample numbers — made up to show the shape of a report. Not your equipment.</p>" : "");
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- export / print ---------- */
+$("btnExport").addEventListener("click", function(){
+  var s = currentSession();
+  if (!s){ return; }
+  var lines = ["Equipment,Start,Stop,Run seconds"];
+  cyclesOf(s).forEach(function(c){
+    lines.push('"' + s.equipment.replace(/"/g,'""') + '",' + new Date(c.start).toISOString() + "," +
+      (c.stop ? new Date(c.stop).toISOString() : "") + "," + (c.stop ? Math.round((c.stop-c.start)/1000) : ""));
+  });
+  var blob = new Blob([lines.join("\n")], {type:"text/csv"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "cycle-counter-session.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+});
+$("btnPrint").addEventListener("click", function(){ showTab("Report"); window.print(); });
+
+/* ---------- CSV import with mapper + review ---------- */
+function parseCsv(text){
+  var rows = [], row = [], cur = "", inQ = false;
+  for (var i = 0; i < text.length; i++){
+    var ch = text[i];
+    if (inQ){
+      if (ch === '"'){ if (text[i+1] === '"'){ cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"'){ inQ = true; }
+    else if (ch === ","){ row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r"){
+      if (ch === "\r" && text[i+1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+$("csvFile").addEventListener("change", function(){
+  var f = $("csvFile").files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var rows = parseCsv(String(reader.result));
+    if (rows.length < 2){ $("importStatus").textContent = "That file has no data rows under its header."; return; }
+    importHeaders = rows[0].map(function(h){ return h.trim(); });
+    importRows = rows.slice(1);
+    $("importStatus").textContent = importRows.length + " data rows found. Match the columns, review the rows, then confirm.";
+    [["mapStart", ["start","begin","on"]], ["mapEnd", ["stop","end","off"]], ["mapEquip", ["equip","name","machine"]]].forEach(function(pair){
+      var sel = $(pair[0]); sel.innerHTML = "";
+      var none = document.createElement("option"); none.value = "-1"; none.textContent = "— not in file —"; sel.appendChild(none);
+      importHeaders.forEach(function(h, idx){
+        var o = document.createElement("option"); o.value = idx; o.textContent = h || ("Column " + (idx+1)); sel.appendChild(o);
+        var hl = h.toLowerCase();
+        if (pair[1].some(function(k){ return hl.indexOf(k) >= 0; })) sel.value = idx;
+      });
+      if (pair[0] !== "mapEquip" && sel.value === "-1" && importHeaders.length) sel.value = pair[0] === "mapEnd" && importHeaders.length > 1 ? "1" : "0";
+    });
+    $("mapWrap").classList.remove("hidden");
+    renderImportReview();
+  };
+  reader.readAsText(f);
+});
+["mapStart","mapEnd","mapEquip"].forEach(function(id){ $(id).addEventListener("change", renderImportReview); });
+function parseWhen(v){
+  if (v === null || v === undefined) return null;
+  v = String(v).trim(); if (!v) return null;
+  var t = Date.parse(v);
+  if (!isNaN(t)) return t;
+  var m = v.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+  if (m){
+    var d = new Date(); var hh = parseInt(m[1],10) % 12;
+    if (/PM/i.test(m[4] || "")) hh += 12;
+    d.setHours(hh, parseInt(m[2],10), parseInt(m[3]||"0",10), 0);
+    return d.getTime();
+  }
+  return null;
+}
+function importPairs(){
+  var si = parseInt($("mapStart").value,10), ei = parseInt($("mapEnd").value,10), qi = parseInt($("mapEquip").value,10);
+  var out = [];
+  importRows.forEach(function(r){
+    var st = si >= 0 ? parseWhen(r[si]) : null;
+    var en = ei >= 0 ? parseWhen(r[ei]) : null;
+    if (st !== null && en !== null && en > st) out.push({start:st, stop:en, equip: qi >= 0 ? String(r[qi]||"").trim() : ""});
+  });
+  return out;
+}
+function renderImportReview(){
+  if ($("mapWrap").classList.contains("hidden")) return;
+  var pairs = importPairs();
+  var html = "<h3 style='margin-top:10px'>Review — " + pairs.length + " of " + importRows.length + " rows read as cycles</h3>";
+  if (!pairs.length){ html += "<p class='small'>No rows read yet. Check the column matching above — start and stop times must both be readable times.</p>"; }
+  else {
+    html += "<table><tr><th>Start</th><th>Stop</th><th>Run</th></tr>" + pairs.slice(0,10).map(function(p){
+      return "<tr><td>" + fmtTime(p.start) + "</td><td>" + fmtTime(p.stop) + "</td><td>" + fmtDur(p.stop-p.start) + "</td></tr>";
+    }).join("") + "</table>" + (pairs.length > 10 ? "<p class='small'>…and " + (pairs.length-10) + " more.</p>" : "");
+  }
+  $("importReview").innerHTML = html;
+}
+$("btnImport").addEventListener("click", function(){
+  var pairs = importPairs();
+  if (!pairs.length){ $("importStatus").textContent = "Nothing to import — no rows read as cycles."; return; }
+  var events = [];
+  pairs.forEach(function(p){ events.push({t:p.start, type:"start"}); events.push({t:p.stop, type:"stop"}); });
+  events.sort(function(a,b){ return a.t-b.t; });
+  var first = pairs[0];
+  var session = { id:"s" + Date.now(), equipment: first.equip || state.equipment, startedAt: first.start, endedAt: pairs[pairs.length-1].stop, source:"import", events:events };
+  state.sessions.push(session); saveState();
+  view.sessionId = session.id; view.sample = false;
+  $("importStatus").textContent = "Imported " + pairs.length + " cycles as a saved session.";
+  $("mapWrap").classList.add("hidden");
+  renderReport();
+});
+$("btnImportCancel").addEventListener("click", function(){
+  $("mapWrap").classList.add("hidden"); importRows = [];
+  $("importStatus").textContent = "Import cancelled — nothing was imported.";
+});
+
+/* ---------- init ---------- */
+$("equipName").value = state.equipment;
+refreshTeachStatus();
+renderLive(null);
+</script>
+<script>
+(function(){
+"use strict";
+var H1 = 3600000;
+function fmtHour(t){ var d = new Date(t), h = d.getHours(), ap = h >= 12 ? "PM" : "AM"; h = h % 12; if (h === 0) h = 12; return h + " " + ap; }
+function r2(n){ return Math.round(n*100)/100; }
+function spanOf(s){
+var end = s.endedAt || (s.events.length ? s.events[s.events.length-1].t : s.startedAt);
+if (end <= s.startedAt) end = s.startedAt + 60000;
+return { a:s.startedAt, b:end };
+}
+function hourMarks(a, b, maxLabels){
+var first = new Date(a); first.setMinutes(0,0,0); var t = first.getTime(); if (t < a) t += H1;
+var hours = (b - a)/H1, step = Math.max(1, Math.ceil(hours / maxLabels)), inc = hours > 168 ? step*H1 : H1, out = [], i = 0;
+for (; t <= b && out.length < 200; t += inc, i++) out.push({ t:t, label: inc > H1 ? true : (i % step === 0) });
+return out;
+}
+function angleOf(t){ var d = new Date(t); return ((d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600) / 24) * 360; }
+function polar(cx, cy, r, deg){ var a = (deg - 90) * Math.PI/180; return [r2(cx + r*Math.cos(a)), r2(cy + r*Math.sin(a))]; }
+function arcPath(cx, cy, r, d1, d2){
+var sweep = d2 - d1; while (sweep < 0) sweep += 360; if (sweep >= 359.99) sweep = 359.99;
+var p1 = polar(cx, cy, r, d1), p2 = polar(cx, cy, r, d1 + sweep);
+return "M" + p1[0] + " " + p1[1] + " A" + r + " " + r + " 0 " + (sweep > 180 ? 1 : 0) + " 1 " + p2[0] + " " + p2[1];
+}
+function dialInner(src, showNow){
+var C = 114, R = 96, s = "<circle class='ring' cx='114' cy='114' r='96'/>";
+for (var h = 0; h < 24; h++){
+var maj = h % 6 === 0, p1 = polar(C, C, R + 8, h*15), p2 = polar(C, C, R + (maj ? 16 : 12), h*15);
+s += "<line class='" + (maj ? "hrMaj" : "hr") + "' x1='" + p1[0] + "' y1='" + p1[1] + "' x2='" + p2[0] + "' y2='" + p2[1] + "'/>";
+}
+[["12 AM",0],["6 AM",90],["12 PM",180],["6 PM",270]].forEach(function(q){ var p = polar(C, C, 77, q[1]); s += "<text class='lbl' x='" + p[0] + "' y='" + p[1] + "'>" + q[0] + "</text>"; });
+if (src && src.events && src.events.length){
+var end = src.endedAt || Date.now();
+cyclesOf(src).forEach(function(c){
+var stop = c.stop !== null ? c.stop : end;
+if (stop - c.start >= 24*H1) s += "<circle class='run' cx='114' cy='114' r='96'/>";
+else if (stop > c.start) s += "<path class='run" + (c.stop === null ? " runOpen" : "") + "' d='" + arcPath(C, C, R, angleOf(c.start), angleOf(stop)) + "'/>";
+});
+cyclesOf(src).forEach(function(c, i){ var p = polar(C, C, R, angleOf(c.start)); s += "<circle class='st' style='animation-delay:" + Math.min(i*16, 240) + "ms' cx='" + p[0] + "' cy='" + p[1] + "' r='5'><title>START " + fmtTime(c.start) + "</title></circle>"; });
+}
+if (showNow) s += "<line class='now' id='dialNow'" + nowAttrs() + "/>";
+return s;
+}
+function nowAttrs(){ var a = angleOf(Date.now()), n1 = polar(114, 114, 84, a), n2 = polar(114, 114, 108, a); return " x1='" + n1[0] + "' y1='" + n1[1] + "' x2='" + n2[0] + "' y2='" + n2[1] + "'"; }
+function stripSvg(s, W){
+var sp = spanOf(s), L = 8, Rt = W - 8, X = function(t){ return r2(L + (t - sp.a)/(sp.b - sp.a)*(Rt - L)); };
+var o = "<rect class='lane' x='" + L + "' y='22' width='" + r2(Rt - L) + "' height='28' rx='3'/>";
+hourMarks(sp.a, sp.b, Math.max(3, Math.floor(W/70))).forEach(function(m){
+var x = X(m.t); o += "<line class='grid' x1='" + x + "' y1='50' x2='" + x + "' y2='" + (m.label ? 60 : 55) + "'/>";
+if (m.label) o += "<text class='ax' x='" + x + "' y='76' text-anchor='" + (x < L + 24 ? "start" : x > Rt - 24 ? "end" : "middle") + "'>" + fmtHour(m.t) + "</text>";
+});
+cyclesOf(s).forEach(function(c, i){
+var x1 = X(c.start), x2 = X(c.stop !== null ? c.stop : sp.b);
+o += "<rect class='" + (c.stop !== null ? "runR" : "runOpenR") + "' style='animation-delay:" + Math.min(i*12, 180) + "ms' x='" + x1 + "' y='22' width='" + r2(Math.max(0, x2 - x1)) + "' height='28'><title>START " + fmtTime(c.start) + (c.stop !== null ? " · ran " + fmtDur(c.stop - c.start) : " · still running when the session ended") + "</title></rect>";
+o += "<line class='tick' x1='" + x1 + "' y1='10' x2='" + x1 + "' y2='22'/>";
+});
+return "<svg role='img' aria-label='" + cyclesOf(s).length + " starts between " + fmtTime(sp.a) + " and " + fmtTime(sp.b) + "' viewBox='0 0 " + W + " 84' height='84'>" + o + "</svg>";
+}
+function hourBarsSvg(s, W){
+var sp = spanOf(s), h0d = new Date(sp.a); h0d.setMinutes(0,0,0); var h0 = h0d.getTime();
+var rawN = Math.max(1, Math.ceil((sp.b - h0)/H1)), bStep = rawN > 168 ? Math.ceil(rawN / 48) : 1, binMs = bStep*H1;
+var n = Math.max(1, Math.ceil((sp.b - h0)/binMs)), counts = [], i;
+for (i = 0; i < n; i++) counts.push(0);
+cyclesOf(s).forEach(function(c){ var k = Math.floor((c.start - h0)/binMs); if (k >= 0 && k < n) counts[k]++; });
+var max = Math.max.apply(null, counts) || 1, L = 8, Rt = W - 8, top = 18, base = 96, bw = (Rt - L)/n, gap = Math.min(6, bw*0.25);
+var step = Math.max(1, Math.ceil(n / Math.max(3, Math.floor(W/70)))), o = "";
+counts.forEach(function(c, k){
+var h = (c/max)*(base - top), x = L + k*bw + gap/2;
+if (c > 0){
+o += "<rect class='bar' style='animation-delay:" + Math.min(k*12, 180) + "ms' x='" + r2(x) + "' y='" + r2(base - h) + "' width='" + r2(bw - gap) + "' height='" + r2(h) + "'><title>" + fmtHour(h0 + k*binMs) + ": " + c + "</title></rect>";
+o += "<text class='cnt' x='" + r2(x + (bw - gap)/2) + "' y='" + r2(base - h - 4) + "'>" + c + "</text>";
+}
+if (k % step === 0){ var lx = L + k*bw, far = lx > Rt - 46; o += "<text class='ax' x='" + r2(far ? Rt : lx) + "' y='114'" + (far ? " text-anchor='end'" : "") + ">" + fmtHour(h0 + k*binMs) + "</text>"; }
+});
+o += "<line class='base' x1='" + L + "' y1='" + base + "' x2='" + Rt + "' y2='" + base + "'/>";
+return "<svg role='img' aria-label='Starts in each hour, highest " + max + "' viewBox='0 0 " + W + " 120' height='120'>" + o + "</svg>";
+}
+function runBarsSvg(s, W){
+var closed = cyclesOf(s).filter(function(c){ return c.stop !== null; });
+if (!closed.length) return "<p class='small'>No complete cycles.</p>";
+var runs = closed.map(function(c){ return c.stop - c.start; }), max = Math.max.apply(null, runs);
+var L = 8, Rt = W - 8, top = 22, base = 100, n = runs.length, bw = (Rt - L)/n, gap = Math.min(4, bw*0.3), o = "";
+o += "<line class='grid' x1='" + L + "' y1='" + top + "' x2='" + Rt + "' y2='" + top + "' stroke-dasharray='4 4'/>";
+o += "<text class='ax' x='" + L + "' y='" + (top - 6) + "'>Longest run " + fmtDur(max) + "</text>";
+runs.forEach(function(r, k){
+var h = (r/max)*(base - top);
+o += "<rect class='bar" + (r === max ? " barLong" : "") + "' style='animation-delay:" + Math.min(k*12, 180) + "ms' x='" + r2(L + k*bw + gap/2) + "' y='" + r2(base - h) + "' width='" + r2(Math.max(1, bw - gap)) + "' height='" + r2(h) + "'><title>START " + fmtTime(closed[k].start) + " · ran " + fmtDur(r) + "</title></rect>";
+});
+o += "<line class='base' x1='" + L + "' y1='" + base + "' x2='" + Rt + "' y2='" + base + "'/>";
+o += "<text class='ax' x='" + L + "' y='116'>" + fmtTime(closed[0].start) + "</text><text class='ax' x='" + Rt + "' y='116' text-anchor='end'>" + fmtTime(closed[n-1].start) + "</text>";
+return "<svg role='img' aria-label='Run length of each cycle, longest " + fmtDur(max) + "' viewBox='0 0 " + W + " 122' height='122'>" + o + "</svg>";
+}
+function miniSvg(s, W){
+var sp = spanOf(s), X = function(t){ return r2((t - sp.a)/(sp.b - sp.a)*W); }, o = "<rect class='lane' x='0' y='0' width='" + W + "' height='12' rx='2'/>";
+cyclesOf(s).forEach(function(c){ var x1 = X(c.start), x2 = X(c.stop !== null ? c.stop : sp.b); o += "<rect class='runR' x='" + x1 + "' y='0' width='" + r2(Math.max(0, x2 - x1)) + "' height='12'/>"; });
+return "<svg class='mini' aria-hidden='true' viewBox='0 0 " + W + " 12' preserveAspectRatio='none'>" + o + "</svg>";
+}
+window.__ccViz = { stripSvg:stripSvg, hourBarsSvg:hourBarsSvg, runBarsSvg:runBarsSvg, miniSvg:miniSvg, dialInner:dialInner };
+if (typeof document === "undefined") return;
+var baseRenderLive = renderLive, baseRenderReport = renderReport, baseRefreshTeach = refreshTeachStatus;
+function drawDial(session, calm){
+var src = session || live;
+var el = $("nightDial"); if (!el) return;
+el.classList.toggle("calm", !!calm);
+el.innerHTML = dialInner(src, !!(live && src === live));
+}
+function moveNow(){
+var n = $("dialNow"); if (!n) return;
+var a = angleOf(Date.now()), p1 = polar(114, 114, 84, a), p2 = polar(114, 114, 108, a);
+n.setAttribute("x1", p1[0]); n.setAttribute("y1", p1[1]); n.setAttribute("x2", p2[0]); n.setAttribute("y2", p2[1]);
+}
+function syncUi(){ var l = !!(live && live.source === "mic"); $("listenCard").classList.toggle("is-listening", l); var tr = !!(live && live.source === "manual" && live.events.length && live.events[live.events.length-1].type === "start"); $("tallyCard").classList.toggle("is-running", tr); $("listenCard").classList.toggle("stepDone", state.sessions.length > 0); updateSteps(); }
+renderLive = function(session){ baseRenderLive(session); drawDial(session); syncUi(); };
+function drawFingerprint(){
+var el = $("fpViz"); if (!el) return;
+var fp = state.fingerprint, o = "";
+if (fp && fp.bins && fp.bins.length){
+var max = Math.max.apply(null, fp.bins) || 1, n = fp.bins.length, bw = 240/n;
+fp.bins.forEach(function(v, i){ var h = (v/max)*56; o += "<rect class='fpBar' style='animation-delay:" + (i*10) + "ms' x='" + r2(i*bw + 1) + "' y='" + r2(60 - h) + "' width='" + r2(bw - 2) + "' height='" + r2(h) + "' rx='1.5'/>"; });
+} else {
+o = "<line class='fpEmpty' x1='2' y1='58' x2='238' y2='58'/>";
+}
+el.innerHTML = o;
+$("teachCard").classList.toggle("stepDone", !!fp);
+}
+refreshTeachStatus = function(){ baseRefreshTeach(); drawFingerprint(); };
+function vizWidth(el){ var w = el && el.clientWidth ? el.clientWidth : 340; return Math.max(260, Math.round(w)); }
+renderReport = function(){
+baseRenderReport();
+var s = currentSession(), body = $("repBody");
+if (s){
+var W = vizWidth(body), box = document.createElement("div");
+box.className = "viz";
+box.innerHTML =
+"<h3>Running and quiet times</h3>" + stripSvg(s, W) +
+"<div class='legend'><span><i class='lRun'></i>running</span><span><i class='lQuiet'></i>quiet</span><span><i class='lTick'></i>start</span></div>" +
+"<h3>Starts in each hour</h3>" + hourBarsSvg(s, W) +
+"<h3>How long each run lasted</h3>" + runBarsSvg(s, W);
+var tlHead = body.querySelector("h3");
+body.insertBefore(box, tlHead);
+}
+var rows = $("sessionList").querySelectorAll(".kv"), list = state.sessions.slice().reverse();
+for (var i = 0; i < rows.length && i < list.length; i++){
+var m = document.createElement("div"); m.innerHTML = miniSvg(list[i], vizWidth($("sessionList")));
+rows[i].parentNode.insertBefore(m.firstChild, rows[i].nextSibling);
+}
+updateSteps();
+};
+function updateSteps(){
+var done = [ !!state.fingerprint, state.sessions.length > 0, false ];
+var cur = live ? 1 : (done[0] || done[1] ? (done[1] ? 2 : 1) : 0);
+["step1","step2","step3"].forEach(function(id, i){
+var li = $(id); if (!li) return;
+li.classList.toggle("done", done[i]);
+li.classList.toggle("current", i === cur);
+var b = li.querySelector("button"); if (i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+});
+}
+function goStep(n){
+if (n === 3){ showTab("Report"); return; }
+showTab("Listen");
+var target = $(n === 1 ? "teachCard" : "listenCard");
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"start" });
+}
+[1,2,3].forEach(function(n){ var b = $("step" + n).querySelector("button"); b.addEventListener("click", function(){ goStep(n); }); });
+var ringStart = 0, CIRC = 2*Math.PI*16;
+function tick(){
+syncUi();
+tickN++;
+if (live && view && !view.sample){ if (tickN % 30 === 0) drawDial(live, true); else moveNow(); }
+}
+var tickN = 0;
+setInterval(tick, 1000);
+function ringFrame(){
+var ring = $("teachRing"), fg = $("trFg");
+if (audio && audio.mode === "teach"){
+if (!ringStart) ringStart = Date.now();
+var p = Math.min(1, (Date.now() - ringStart)/5000);
+ring.classList.add("on"); fg.style.strokeDasharray = CIRC; fg.style.strokeDashoffset = r2(CIRC*(1 - p));
+requestAnimationFrame(ringFrame);
+} else if ($("btnTeach").disabled){
+requestAnimationFrame(ringFrame);
+} else {
+ring.classList.remove("on"); ringStart = 0;
+}
+}
+$("btnTeach").addEventListener("click", function(){ ringStart = 0; requestAnimationFrame(ringFrame); });
+var rz = null;
+window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ if (!$("tabReport").classList.contains("hidden")) renderReport(); }, 200); });
+drawFingerprint();
+drawDial(null);
+updateSteps();
+})();
+</script>
+</body>
+</html>
