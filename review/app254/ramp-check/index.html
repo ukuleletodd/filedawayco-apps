@@ -146,6 +146,67 @@
   .help-art{display:block;width:100%;max-width:460px;height:auto;margin:4px auto 12px}
   @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   @keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+  /* ---------- first-screen fold fix (app254) ---------- */
+  header.suite{align-items:center;padding:8px 14px;gap:10px}
+  header.suite .mark{width:34px;height:34px;padding:3px}
+  header.suite .name{font-size:18px;line-height:1.15}
+  header.suite .byline,header.suite .tagline{display:inline;font-size:12px;color:#5a5344}
+  header.suite .tagline::before{content:" · ";opacity:.7}
+  @media (min-width:900px){
+    header.suite{padding:9px 24px}
+    header.suite .mark{width:34px;height:34px}
+    header.suite .name{font-size:19px}
+  }
+  nav.tabs button{min-height:46px;padding:5px 2px;gap:2px;font-size:12.5px}
+  nav.tabs button svg{width:18px;height:18px}
+  @media (min-width:720px){
+    nav.tabs button{flex-direction:row;gap:7px;min-height:42px;font-size:13.5px}
+  }
+  main{padding:10px 12px}
+  @media (min-width:900px){ main{padding:12px 16px} }
+  .samplebar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;margin:0 0 8px;font-size:12.5px;line-height:1.3}
+  .samplebar #sampleBarText{flex:1 1 auto;min-width:0}
+  .samplebar .row{margin-top:0;flex:0 0 auto;flex-wrap:nowrap}
+  .samplebar button{min-height:40px;padding:7px 11px;font-size:12.5px;white-space:nowrap}
+  @media (min-width:900px){
+    .samplebar{padding:8px 14px;font-size:13.5px;margin:0 0 10px}
+    .samplebar button{min-height:40px;padding:8px 14px;font-size:13.5px}
+  }
+  .hero{display:grid;grid-template-columns:138px minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:center;padding:9px 11px;margin:0 0 8px;background:linear-gradient(180deg,#EDF1F4,var(--card) 64%)}
+  .hero>.hero-art{grid-column:1;grid-row:1;width:100%;max-width:138px;margin:0}
+  .hero>h2{grid-column:2;grid-row:1;font-size:15.5px;line-height:1.2}
+  .hero>.notice.red{grid-column:1 / -1;grid-row:2;padding:7px 9px;font-size:12px;line-height:1.35}
+  @media (min-width:900px){
+    .hero{grid-template-columns:224px minmax(0,1fr);column-gap:18px;row-gap:6px;padding:10px 14px;margin:0 0 10px;align-items:center}
+    .hero>.hero-art{grid-column:1;grid-row:1 / span 2;max-width:224px}
+    .hero>h2{grid-column:2;grid-row:1;font-size:17.5px}
+    .hero>.notice.red{grid-column:2;grid-row:2;font-size:13px;padding:8px 11px;line-height:1.4}
+  }
+  .stepper{padding:4px 0;margin:0 0 8px}
+  .stepper .step{min-height:38px;padding:5px 4px;font-size:12.5px}
+  .step .dot{width:20px;height:20px;font-size:11.5px}
+  #measureCard{padding:12px 13px}
+  #measureCard .stephead{margin:0 0 8px;gap:8px}
+  #measureCard .stephead .ic{width:32px;height:32px}
+  #measureCard .stephead h2{font-size:18px}
+  #dsReadout{display:grid;grid-template-columns:minmax(0,1fr) minmax(134px,46%);gap:10px;align-items:center;padding:10px 12px;text-align:left}
+  #dsReadout .readout-nums{min-width:0}
+  #dsReadout .big{font-size:38px;line-height:1.05}
+  #dsReadout .unit{font-size:12px;margin-top:2px}
+  #dsReadout .ratio{font-size:20px;margin-top:4px}
+  #dsReadout .live-art{max-width:190px;margin:0 auto}
+  @media (min-width:900px){
+    #dsReadout{grid-template-columns:minmax(0,1fr) 210px;padding:12px 16px}
+    #dsReadout .big{font-size:44px}
+    #dsReadout .unit{font-size:13px}
+    #dsReadout .ratio{font-size:22px}
+    #dsReadout .live-art{max-width:210px}
+  }
+  .start-row{margin-top:10px;align-items:center}
+  #startBtn{font-weight:bold;padding:10px 20px;min-height:44px}
+  @media (max-width:520px){ #startBtn{width:100%} }
+  #sensorMsg{margin:7px 0 8px}
+  .measure-tip{font-size:13.5px;margin:12px 0 4px}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
@@ -158,40 +219,15 @@
 <script>
 (function(){
   var ua = navigator.userAgent || "";
-  if (!/Android/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
   var bar = document.getElementById('oicBar');
   var btn = document.getElementById('oicBtn');
   if (!bar || !btn) return;
   btn.href = 'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;end';
-  var isWebView = /; wv\)/.test(ua);
-  var isPlainChrome = /Chrome\//.test(ua) && !isWebView && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
-  if (!isPlainChrome) { bar.style.display = 'block'; return; }
-  // Plain-Chrome token: hide the button only if the sensor path actually goes
-  // live. Feature detection, not UA — a WebView that merely carries a Chrome
-  // token never delivers a magnetometer reading, so the button shows there.
-  if (!('Magnetometer' in window)) { bar.style.display = 'block'; return; }
-  var settled = false;
-  try {
-    var probe = new Magnetometer({frequency: 1});
-    var timer = setTimeout(function(){
-      if (settled) return; settled = true;
-      try { probe.stop(); } catch(e) {}
-      bar.style.display = 'block';
-    }, 1800);
-    probe.addEventListener('reading', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      try { probe.stop(); } catch(e) {}
-      // A reading arrived: the sensor path is live; the button stays hidden.
-    });
-    probe.addEventListener('error', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      bar.style.display = 'block';
-    });
-    probe.start();
-  } catch(e) { bar.style.display = 'block'; }
+  bar.style.display = 'block';
 })();
 </script>
 
@@ -259,7 +295,29 @@
     <div class="mcols">
     <section class="card" id="measureCard">
       <div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#EDF1F4"/><path d="M7 31H33" stroke="#8A8273" stroke-width="2"/><path d="M8 30L32 20" stroke="#43586E" stroke-width="2.6" stroke-linecap="round"/><g transform="rotate(-22.62 20 25)"><rect x="13" y="20.6" width="14" height="4.4" rx="1.3" fill="#16233F"/><rect x="24.5" y="20.6" width="2.5" height="4.4" fill="#E8A317"/></g></svg></span><h2>Measure a slope</h2></div>
-      <p style="font-size:14px">Lay a straight edge (a level, a straight board) along the slope. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>uphill</b>. Keep it still and read the slope.</p>
+      <div class="readout" id="dsReadout">
+        <div class="readout-nums">
+          <div class="big"><span id="liveAngle">—</span></div>
+          <div class="unit">slope angle (degrees)</div>
+          <div class="ratio" id="liveRatio">—</div>
+        </div>
+        <svg class="live-art wd idle" id="dsLive" viewBox="0 0 320 156" aria-hidden="true">
+          <line class="w-ground" x1="8" y1="136" x2="312" y2="136"/>
+          <g id="dsLiveG"></g>
+          <line class="w-ref" x1="22" y1="136" x2="305.02" y2="112.41"/>
+          <text class="w-lab" x="305" y="104" text-anchor="end">1:12</text>
+        </svg>
+      </div>
+      <div class="row start-row">
+        <button id="startBtn" type="button">Start measuring</button>
+      </div>
+      <p id="sensorMsg" style="font-size:13.5px">Tap Start measuring, then lay the phone on the straight edge.</p>
+      <div id="factBox" class="fact hidden">—</div>
+      <p style="font-size:13.5px" id="factNote"></p>
+      <div class="kv"><span>Grade</span><b id="liveGrade">—</b></div>
+      <div class="kv"><span>Drop per foot</span><b id="liveDrop">—</b></div>
+      <div class="kv"><span>Calibration</span><b id="calState">not calibrated</b></div>
+      <p class="measure-tip">Lay a straight edge (a level, a straight board) along the slope. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>uphill</b>. Keep it still and read the slope.</p>
       <svg class="bumps" viewBox="0 0 320 96" role="img" aria-label="A phone alone tips on a bump; on a straight edge it sits flat across the bumps.">
         <rect x="0" y="0" width="150" height="96" rx="8" fill="#F9E9E0"/>
         <rect x="170" y="0" width="150" height="96" rx="8" fill="#EDF1F4"/>
@@ -271,26 +329,6 @@
         <path d="M118 14l14 14M132 14l-14 14" stroke="#C05A2E" stroke-width="3" stroke-linecap="round"/>
         <path d="M284 21l6 6 12-12" fill="none" stroke="#43586E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <div class="readout" id="dsReadout">
-        <div class="big"><span id="liveAngle">—</span></div>
-        <div class="unit">slope angle (degrees)</div>
-        <div class="ratio" id="liveRatio">—</div>
-        <svg class="live-art wd idle" id="dsLive" viewBox="0 0 320 156" aria-hidden="true">
-          <line class="w-ground" x1="8" y1="136" x2="312" y2="136"/>
-          <g id="dsLiveG"></g>
-          <line class="w-ref" x1="22" y1="136" x2="305.02" y2="112.41"/>
-          <text class="w-lab" x="305" y="104" text-anchor="end">1:12</text>
-        </svg>
-      </div>
-      <div class="kv"><span>Grade</span><b id="liveGrade">—</b></div>
-      <div class="kv"><span>Drop per foot</span><b id="liveDrop">—</b></div>
-      <div class="kv"><span>Calibration</span><b id="calState">not calibrated</b></div>
-      <div id="factBox" class="fact hidden">—</div>
-      <p style="font-size:13.5px" id="factNote"></p>
-      <div class="row">
-        <button id="startBtn" type="button">Start measuring</button>
-      </div>
-      <p id="sensorMsg" style="font-size:13.5px">Tap Start measuring, then lay the phone on the straight edge.</p>
       <h3 style="margin-top:14px" id="dsFlipHead">Flip calibration (recommended)</h3>
       <ol class="steps">
         <li>Phone on the straight edge, top edge uphill. Tap <b>Capture side 1</b>.</li>
