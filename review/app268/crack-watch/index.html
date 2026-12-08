@@ -218,7 +218,7 @@
     </div>
   </section>
   <div class="samplebar" id="sampleBar">
-    <span id="sampleBarText">New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack below.</span>
+    <span id="sampleBarText">New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack in <b>Add a crack</b> on the <b>Watch</b> tab.</span>
     <div class="row">
       <button id="sampleBtn" type="button" class="accent">Try the sample</button>
       <button id="backBtn" type="button" class="secondary hidden">Back to my data</button>
@@ -234,7 +234,7 @@
 
     <section class="card">
       <h2>Your cracks</h2>
-      <div id="crackList"><p style="font-size:14px">No cracks yet. Add the first one below.</p></div>
+      <div id="crackList"><p style="font-size:14px">No cracks yet. Add the first one in Add a crack below.</p></div>
     </section>
 
     <section class="card" id="addCrackCard">
@@ -262,6 +262,26 @@
 
   <!-- RECORD -->
   <section class="pane" id="pane-record">
+    <section class="card hidden" id="recAddCrack">
+      <h2>Name this crack first</h2>
+      <p style="font-size:14px">Give this crack a name and pick the coin you will put beside it for scale, then choose a photo.</p>
+      <label for="recCrackName">Name or place (e.g. "Basement wall — east side")</label>
+      <input id="recCrackName" type="text" placeholder="Name this crack">
+      <label for="recCoinSel">Coin you will put beside the crack for scale</label>
+      <select id="recCoinSel">
+        <option value="24.26">US quarter — 24.26 mm</option>
+        <option value="19.05">US penny — 19.05 mm</option>
+        <option value="21.21">US nickel — 21.21 mm</option>
+        <option value="17.91">US dime — 17.91 mm</option>
+        <option value="custom">Other — type the diameter</option>
+      </select>
+      <div id="recCoinCustomWrap" class="hidden">
+        <label for="recCoinCustom">Coin diameter (mm)</label>
+        <input id="recCoinCustom" type="number" step="0.01" min="1" inputmode="decimal" placeholder="e.g. 25.75">
+      </div>
+      <div class="row"><button id="recAddCrackBtn" type="button" class="accent">Add this crack</button></div>
+      <p id="recAddCrackMsg" style="font-size:13.5px"></p>
+    </section>
     <section class="card">
       <h2>Record a photo</h2>
       <p style="font-size:14px">Stand in the same spot as last time, put the same coin flat beside the crack, and take the photo straight on. Photos are downscaled for storage and stamped with their date at capture.</p>
@@ -485,8 +505,10 @@
   function inSample(){ return loadStore().sample; }
 
   /* ---------- tabs ---------- */
+  var currentTab = "watch";
   var tabBtns = document.querySelectorAll("nav.tabs button");
   function showTab(name){
+    currentTab = name;
     for (var i = 0; i < tabBtns.length; i++){
       var on = tabBtns[i].getAttribute("data-tab") === name;
       if (on) tabBtns[i].setAttribute("aria-current", "page");
@@ -496,6 +518,7 @@
     for (var j = 0; j < panes.length; j++){
       panes[j].classList.toggle("on", panes[j].id === "pane-" + name);
     }
+    refreshSampleBar();
   }
   for (var t = 0; t < tabBtns.length; t++){
     tabBtns[t].addEventListener("click", function(){ showTab(this.getAttribute("data-tab")); });
@@ -509,7 +532,11 @@
       $("sampleBtn").classList.add("hidden");
       $("backBtn").classList.remove("hidden");
     } else {
-      $("sampleBarText").innerHTML = "New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack below.";
+      if (currentTab === "record" && !s.cracks.length){
+        $("sampleBarText").innerHTML = "New here? Tap <b>Try the sample</b> to see a finished crack record, or use <b>Name this crack first</b> below.";
+      } else {
+        $("sampleBarText").innerHTML = "New here? Tap <b>Try the sample</b> to see a finished crack record, or add your own crack in <b>Add a crack</b> on the <b>Watch</b> tab.";
+      }
       $("sampleBtn").classList.remove("hidden");
       $("backBtn").classList.add("hidden");
     }
@@ -552,7 +579,7 @@
     var cracks = activeCracks();
     var wrap = $("crackList");
     if (!cracks.length){
-      wrap.innerHTML = "<p style=\"font-size:14px\">No cracks yet. Add the first one below.</p>";
+      wrap.innerHTML = "<p style=\"font-size:14px\">No cracks yet. Add the first one in Add a crack below.</p>";
       return;
     }
     var html = "";
@@ -564,7 +591,7 @@
         if (c.entries[j].widthMm !== null && c.entries[j].verdict !== "none"){ lastMeasured = c.entries[j]; break; }
       }
       html += "<div class=\"crackitem\"><h3>" + esc(c.name) + "</h3>";
-      html += "<div style=\"font-size:13.5px\">" + esc(c.loc || "") + " · Coin: " + esc(c.coinLabel) + " (" + fmt(c.coinMm, 2) + " mm) · " + c.entries.length + (c.entries.length === 1 ? " entry" : " entries") + "</div>";
+      html += "<div style=\"font-size:13.5px\">" + (c.loc ? esc(c.loc) + " · " : "") + "Coin: " + esc(c.coinLabel) + " (" + fmt(c.coinMm, 2) + " mm) · " + c.entries.length + (c.entries.length === 1 ? " entry" : " entries") + "</div>";
       if (lastMeasured){
         html += "<div class=\"verdict\">Latest measured width: <b>" + fmt(lastMeasured.widthMm, 2) + " mm</b> (" + esc(lastMeasured.date) + ")</div>";
       }
@@ -593,28 +620,53 @@
   }
 
   /* ---------- add crack ---------- */
-  $("coinSel").addEventListener("change", function(){
-    $("coinCustomWrap").classList.toggle("hidden", this.value !== "custom");
-  });
-  $("addCrackBtn").addEventListener("click", function(){
-    var name = $("crackName").value.trim();
-    if (!name){ $("addCrackMsg").textContent = "Give the crack a name first — where it is works well."; return; }
-    var sel = $("coinSel");
+  function bindCoinCustom(selId, wrapId){
+    $(selId).addEventListener("change", function(){
+      $(wrapId).classList.toggle("hidden", this.value !== "custom");
+    });
+  }
+  bindCoinCustom("coinSel", "coinCustomWrap");
+  bindCoinCustom("recCoinSel", "recCoinCustomWrap");
+
+  function createCrack(opts){
+    if (inSample()){ $(opts.msgId).textContent = "You are looking at sample data. Tap Back to my data to add your own crack."; return null; }
+    var name = $(opts.nameId).value.trim();
+    if (!name){ $(opts.msgId).textContent = "Give the crack a name first — where it is works well."; return null; }
+    var sel = $(opts.coinSelId);
     var coinMm, coinLabel;
     if (sel.value === "custom"){
-      coinMm = parseFloat($("coinCustom").value);
-      if (!(coinMm > 0)){ $("addCrackMsg").textContent = "Type the coin's diameter in millimetres."; return; }
+      coinMm = parseFloat($(opts.coinCustomId).value);
+      if (!(coinMm > 0)){ $(opts.msgId).textContent = "Type the coin's diameter in millimetres."; return null; }
       coinLabel = "Other coin";
     } else {
       coinMm = parseFloat(sel.value);
       coinLabel = sel.options[sel.selectedIndex].text.split(" — ")[0];
     }
+    var loc = opts.locId ? $(opts.locId).value.trim() : "";
+    var crack = { id: uid(), name: name, loc: loc, coinLabel: coinLabel, coinMm: coinMm, entries: [] };
     var s = loadStore();
-    s.cracks.push({ id: uid(), name: name, loc: $("crackLoc").value.trim(), coinLabel: coinLabel, coinMm: coinMm, entries: [] });
+    s.cracks.push(crack);
     saveStore(s);
-    $("crackName").value = ""; $("crackLoc").value = "";
+    $(opts.nameId).value = "";
+    if (opts.locId) $(opts.locId).value = "";
+    if (sel.value === "custom") $(opts.coinCustomId).value = "";
+    return crack;
+  }
+
+  $("addCrackBtn").addEventListener("click", function(){
+    var c = createCrack({ nameId:"crackName", locId:"crackLoc", coinSelId:"coinSel", coinCustomId:"coinCustom", msgId:"addCrackMsg" });
+    if (!c) return;
     $("addCrackMsg").textContent = "Added. Now record its first photo in the Record tab — that photo is the baseline.";
     refreshAll();
+  });
+  $("recAddCrackBtn").addEventListener("click", function(){
+    var c = createCrack({ nameId:"recCrackName", locId:null, coinSelId:"recCoinSel", coinCustomId:"recCoinCustom", msgId:"recAddCrackMsg" });
+    if (!c) return;
+    $("recAddCrackMsg").textContent = "";
+    refreshAll();
+    $("recCrack").value = c.id;
+    $("manCrack").value = c.id;
+    $("photoMsg").textContent = "Added \"" + c.name + "\". Now choose a photo to record its baseline.";
   });
 
   /* ---------- record: selects ---------- */
@@ -736,12 +788,12 @@
     $("coinPxOut").textContent = m.coinPx ? fmt(m.coinPx, 0) + " px" : "—";
     $("scaleOut").textContent = m.mmPerPx ? fmt(m.mmPerPx, 3) + " mm per px" : "—";
     $("widthOut").textContent = m.widthMm ? fmt(m.widthMm, 2) + " mm" : "—";
-    if (!ghostPrev()) $("alignOut").textContent = "No earlier photo — this one is the baseline.";
-    else if (m.residualPx === null || m.residualPx === undefined) $("alignOut").textContent = "Not checked — mark a fixed point (step 3) to check it.";
-    else $("alignOut").textContent = "Leftover distance " + fmt(m.residualPx, 0) + " px = ±" + fmt(m.noiseMm, 2) + " mm of noise.";
+    if (!ghostPrev()) $("alignOut").textContent = work.alignTap ? "Fixed point set — baseline photo ready to save." : "No earlier photo — this one is the baseline.";
+    else if (m.residualPx === null || m.residualPx === undefined) $("alignOut").textContent = "Not checked — tap 3 · Mark a fixed point to check it.";
+    else $("alignOut").textContent = "Fixed point set — leftover distance " + fmt(m.residualPx, 0) + " px = ±" + fmt(m.noiseMm, 2) + " mm of noise.";
   }
   stage.addEventListener("click", function(ev){
-    if (!work.img) return;
+    if (!work.img || !getCrack($("recCrack").value)) return;
     var r = stage.getBoundingClientRect();
     var p = { x: (ev.clientX - r.left) * stage.width / r.width, y: (ev.clientY - r.top) * stage.height / r.height };
     if (work.mode === "coin"){
@@ -752,6 +804,7 @@
       if (work.widthTaps.length === 2) setMode("align");
     } else {
       work.alignTap = p;
+      $("tapMsg").textContent = "Fixed point set. Tap Save this photo when ready (or tap the photo again to move it).";
     }
     drawStage(); refreshMeasure();
   });
@@ -759,6 +812,7 @@
   $("photoFile").addEventListener("change", function(){
     var f = this.files && this.files[0];
     if (!f) return;
+    if (!getCrack($("recCrack").value)){ $("photoMsg").textContent = "Use Name this crack first above, then choose a photo."; this.value = ""; return; }
     var url = URL.createObjectURL(f);
     var img = new Image();
     img.onload = function(){
@@ -793,7 +847,7 @@
           g.src = prev.photo;
         }
         $("stageWrap").classList.remove("hidden");
-        $("photoMsg").textContent = "Photo loaded and downscaled to " + cw + " × " + ch + ", stamped " + stamp + ". Now mark the coin.";
+        $("photoMsg").textContent = "Photo loaded and downscaled to " + cw + " × " + ch + ", stamped " + stamp + ". Now use 1 · Mark the coin.";
         setMode("coin");
         drawStage(); refreshMeasure();
       };
@@ -813,10 +867,10 @@
   $("savePhotoBtn").addEventListener("click", function(){
     if (inSample()){ $("savePhotoMsg").textContent = "You are looking at sample data. Tap Back to my data to record your own."; return; }
     var c = getCrack($("recCrack").value);
-    if (!c){ $("savePhotoMsg").textContent = "Add a crack first, in the Watch tab."; return; }
+    if (!c){ $("savePhotoMsg").textContent = "Use Name this crack first above, or add a crack in Add a crack on the Watch tab."; return; }
     if (!work.img || !work.dataUrl){ $("savePhotoMsg").textContent = "Load a photo first."; return; }
     var m = measure();
-    if (!m.widthMm){ $("savePhotoMsg").textContent = "Mark the coin (step 1) and the crack (step 2) before saving — or use the typed entry below."; return; }
+    if (!m.widthMm){ $("savePhotoMsg").textContent = "Use 1 · Mark the coin and 2 · Mark the crack before saving — or use Or type a width in below."; return; }
     var prev = null;
     for (var i = c.entries.length - 1; i >= 0; i--){
       if (c.entries[i].kind === "photo" && c.entries[i].verdict !== "none" && c.entries[i].widthMm !== null){ prev = c.entries[i]; break; }
@@ -848,7 +902,7 @@
   $("saveManBtn").addEventListener("click", function(){
     if (inSample()){ $("saveManMsg").textContent = "You are looking at sample data. Tap Back to my data to record your own."; return; }
     var c = getCrack($("manCrack").value);
-    if (!c){ $("saveManMsg").textContent = "Add a crack first, in the Watch tab."; return; }
+    if (!c){ $("saveManMsg").textContent = "Use Name this crack first above, or add a crack in Add a crack on the Watch tab."; return; }
     var w = parseFloat($("manWidth").value);
     if (!(w >= 0)){ $("saveManMsg").textContent = "Type the width in millimetres."; return; }
     var entry = { id: uid(), date: $("manDate").value || todayStr(), kind: "manual",
@@ -988,7 +1042,7 @@
       if (csvMapped.length <= 20) html += "<div>" + esc(item.date) + " · " + esc(item.crack) + " · " + fmt(item.width, 2) + " mm" + (item.note ? " · " + esc(item.note) : "") + "</div>";
     }
     if (!csvMapped.length){ $("importMsg").textContent = "No rows with a usable width were found."; return; }
-    $("reviewCount").textContent = csvMapped.length + (csvMapped.length === 1 ? " row" : " rows") + " ready. Check them, then confirm — nothing has been imported yet.";
+    $("reviewCount").textContent = csvMapped.length + (csvMapped.length === 1 ? " row" : " rows") + " ready. Check them, then tap Confirm import — nothing has been imported yet.";
     $("reviewList").innerHTML = html;
     $("reviewWrap").classList.remove("hidden");
     $("importMsg").textContent = "";
@@ -1023,8 +1077,25 @@
   });
 
   /* ---------- init ---------- */
+  function syncRecordBlankState(){
+    var empty = !activeCracks().length && !inSample();
+    $("recAddCrack").classList.toggle("hidden", !empty);
+    $("photoFile").disabled = empty;
+    var blankPrompt = "Use Name this crack first above, then choose a photo.";
+    if (empty){
+      if (work.img || work.dataUrl){
+        work.img = null; work.dataUrl = null;
+        $("stageWrap").classList.add("hidden");
+        $("photoFile").value = "";
+        $("verdictBox").classList.add("hidden");
+      }
+      $("photoMsg").textContent = blankPrompt;
+    } else if ($("photoMsg").textContent === blankPrompt){
+      $("photoMsg").textContent = "";
+    }
+  }
   function refreshAll(){
-    refreshSampleBar(); renderWatch(); fillCrackSelects(); renderLog();
+    refreshSampleBar(); renderWatch(); fillCrackSelects(); syncRecordBlankState(); renderLog();
   }
   $("entryDate").value = todayStr();
   $("manDate").value = todayStr();
