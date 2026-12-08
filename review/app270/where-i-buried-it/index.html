@@ -184,7 +184,7 @@
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
   @media print{
-    #oicBar,#oicPanel,nav.tabs,.samplebar,.dz-steps{display:none!important}
+    #oicBar,nav.tabs,.samplebar,.dz-steps{display:none!important}
     .tape,.notice.red{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
@@ -196,85 +196,15 @@
 <script>
 (function(){
   var ua = navigator.userAgent || "";
-  if (!/Android/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
   var bar = document.getElementById('oicBar');
   var btn = document.getElementById('oicBtn');
   if (!bar || !btn) return;
   btn.href = 'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;end';
-  // Tap behaviour: try the Chrome handoff; if this browser swallows it (the
-  // page never loses visibility), show a fallback panel after ~1 second with
-  // the page URL, a copy button and the menu route into Chrome.
-  btn.addEventListener('click', function(){
-    var gone = false;
-    function markGone(){ gone = true; }
-    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') markGone(); });
-    window.addEventListener('pagehide', markGone);
-    setTimeout(function(){
-      if (gone || document.visibilityState === 'hidden') return;
-      if (document.getElementById('oicPanel')) return;
-      var panel = document.createElement('div');
-      panel.id = 'oicPanel';
-      panel.style.cssText = 'margin:8px 2px 0;padding:10px 12px;background:#FFF8E6;border:1px solid #E8A317;border-radius:10px;font:13px/1.5 Verdana, sans-serif;color:#1A1814;text-align:left;';
-      var url = location.href;
-      panel.innerHTML = '<div style="font-weight:700;margin-bottom:4px;">Opening Chrome did not work in this browser.</div>' +
-        '<div>Copy this page\'s link and paste it into Chrome, or use this app\'s menu \u2192 <b>Open in Chrome</b>:</div>' +
-        '<div style="margin:8px 0;padding:6px 8px;background:#fff;border:1px solid #ddd;border-radius:6px;word-break:break-all;font-size:12px;">' + url + '</div>';
-      var copy = document.createElement('button');
-      copy.type = 'button';
-      copy.textContent = 'Copy link';
-      copy.style.cssText = 'font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;';
-      copy.addEventListener('click', function(){
-        function done(){ copy.textContent = 'Copied'; }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(); });
-        } else { fallbackCopy(); }
-        function fallbackCopy(){
-          var ta = document.createElement('textarea');
-          ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { document.execCommand('copy'); done(); } catch(e) { copy.textContent = 'Select the link above'; }
-          document.body.removeChild(ta);
-        }
-      });
-      var close = document.createElement('button');
-      close.type = 'button';
-      close.textContent = 'Close';
-      close.style.cssText = 'font:600 13px/1 Verdana, sans-serif;color:#1A1814;background:transparent;border:1px solid #bbb;border-radius:999px;padding:9px 14px;margin-left:8px;cursor:pointer;';
-      close.addEventListener('click', function(){ panel.remove(); });
-      panel.appendChild(copy);
-      panel.appendChild(close);
-      bar.parentNode.insertBefore(panel, bar.nextSibling);
-    }, 1000);
-  });
-  var isWebView = /; wv\)/.test(ua);
-  var isPlainChrome = /Chrome\//.test(ua) && !isWebView && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
-  if (!isPlainChrome) { bar.style.display = 'block'; return; }
-  // Plain-Chrome token: hide the button only if the sensor path actually goes
-  // live. Feature detection, not UA — a WebView that merely carries a Chrome
-  // token never delivers a magnetometer reading, so the button shows there.
-  if (!('Magnetometer' in window)) { bar.style.display = 'block'; return; }
-  var settled = false;
-  try {
-    var probe = new Magnetometer({frequency: 1});
-    var timer = setTimeout(function(){
-      if (settled) return; settled = true;
-      try { probe.stop(); } catch(e) {}
-      bar.style.display = 'block';
-    }, 1800);
-    probe.addEventListener('reading', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      try { probe.stop(); } catch(e) {}
-      // A reading arrived: the sensor path is live; the button stays hidden.
-    });
-    probe.addEventListener('error', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      bar.style.display = 'block';
-    });
-    probe.start();
-  } catch(e) { bar.style.display = 'block'; }
+  bar.style.display = 'block';
 })();
 </script>
 
@@ -637,15 +567,50 @@
     s += '<circle cx="' + c2x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="' + (r2M * scale).toFixed(1) + '" fill="none" stroke="#B9AE94" stroke-dasharray="4 4"/>';
     s += '<circle cx="' + c1x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="5" fill="#3E2723"/>';
     s += '<circle cx="' + c2x.toFixed(1) + '" cy="' + baseY.toFixed(1) + '" r="5" fill="#3E2723"/>';
-    s += '<text x="' + c1x.toFixed(1) + '" y="' + (baseY + 18).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + esc(rec.p1.name || "Point 1") + '</text>';
-    s += '<text x="' + c2x.toFixed(1) + '" y="' + (baseY + 18).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + esc(rec.p2.name || "Point 2") + '</text>';
+    function wrapSvgLabel(text, maxChars){
+      var words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [""];
+      var lines = [], cur = "";
+      words.forEach(function(w){
+        while (w.length > maxChars){
+          if (cur){ lines.push(cur); cur = ""; }
+          lines.push(w.slice(0, maxChars - 1) + "-");
+          w = w.slice(maxChars - 1);
+        }
+        if (!cur) cur = w;
+        else if (cur.length + 1 + w.length <= maxChars) cur += " " + w;
+        else { lines.push(cur); cur = w; }
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    var x1 = Math.min(c1x + 4, cx - 12);
+    var x2 = Math.max(c2x - 4, cx + 12);
+    var maxC1 = Math.max(10, Math.floor((x1 - 8) / 6.9));
+    var maxC2 = Math.max(10, Math.floor((W - 8 - x2) / 6.9));
+    var lines1 = wrapSvgLabel(rec.p1.name || "Point 1", maxC1);
+    var lines2 = wrapSvgLabel(rec.p2.name || "Point 2", maxC2);
+    var lblY = baseY + 21, lineH = 13.5;
+    function ptLabel(dotX, anchorX, anchor, lines, ptNum){
+      var tipX = anchor === "end" ? Math.min(dotX, anchorX - 4) : Math.max(dotX, anchorX + 4);
+      var out = '<line x1="' + dotX.toFixed(1) + '" y1="' + (baseY + 5).toFixed(1) + '" x2="' + tipX.toFixed(1) + '" y2="' + (lblY - 10).toFixed(1) + '" stroke="#5D4037" stroke-opacity=".55" stroke-width="1"/>';
+      out += '<text data-pt="' + ptNum + '" x="' + anchorX.toFixed(1) + '" y="' + lblY.toFixed(1) + '" font-size="11" text-anchor="' + anchor + '" fill="#1A1814" stroke="#fff" stroke-width="3" paint-order="stroke">';
+      lines.forEach(function(ln, idx){
+        out += '<tspan x="' + anchorX.toFixed(1) + '"' + (idx ? ' dy="' + lineH + '"' : '') + '>' + esc(ln) + '</tspan>';
+      });
+      out += '</text>';
+      return out;
+    }
+    s += ptLabel(c1x, x1, "end", lines1, 1);
+    s += ptLabel(c2x, x2, "start", lines2, 2);
     function dot(py, side){
       var isChosen = pickedSide === side;
       var fill = isChosen ? "#C05A2E" : "#FFFDF7";
       var stroke = isChosen ? "#C05A2E" : "#5D4037";
       var tap = interactive ? ' data-side="' + side + '" style="cursor:pointer"' : '';
+      var ty = side === -1 ? Math.min(H - 6, py + 20) : Math.max(13, py - 13);
       return '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (isChosen ? 9 : 7) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"' + tap + '/>' +
-        '<text x="' + px.toFixed(1) + '" y="' + (py - 13).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814">' + (isChosen ? "the spot" : "or here") + '</text>';
+        '<text x="' + px.toFixed(1) + '" y="' + ty.toFixed(1) + '" font-size="11" text-anchor="middle" fill="#1A1814" stroke="#fff" stroke-width="3" paint-order="stroke">' + (isChosen ? "the spot" : "or here") + '</text>';
     }
     s += dot(pyA, 1) + dot(pyB, -1);
     s += '</svg>';
@@ -979,16 +944,16 @@
     return rows.filter(function(r){ return r.length > 1 || (r.length === 1 && r[0].trim() !== ""); });
   }
   var IMPORT_FIELDS = [
-    { key: "name", label: "What it is (name)", match: ["name","item","what","site name","label","thing"] },
-    { key: "p1name", label: "Fixed point 1 label", match: ["point1_label","point 1","corner 1","p1"] },
-    { key: "p1dist", label: "Distance from point 1", match: ["point1_distance","distance 1","dist 1","d1"] },
-    { key: "p2name", label: "Fixed point 2 label", match: ["point2_label","point 2","corner 2","p2"] },
-    { key: "p2dist", label: "Distance from point 2", match: ["point2_distance","distance 2","dist 2","d2"] },
-    { key: "unit", label: "Unit for the distances", match: ["unit","units","point1_unit"] },
-    { key: "sep", label: "Distance between the points (optional)", match: ["points_apart","apart","between","separation"] },
+    { key: "name", label: "What it is (name)", match: ["name","item","what","site name","label","thing","spot","title"] },
+    { key: "p1name", label: "Fixed point 1 label", match: ["point1_label","point 1","point a","ref 1","ref a","reference 1","reference a","corner 1","corner a","fixed point 1","fixed point a","p1"] },
+    { key: "p1dist", label: "Distance from point 1", match: ["point1_distance","distance 1","distance a","dist 1","dist a","tape 1","tape a","d1","r1"] },
+    { key: "p2name", label: "Fixed point 2 label", match: ["point2_label","point 2","point b","ref 2","ref b","reference 2","reference b","corner 2","corner b","fixed point 2","fixed point b","p2"] },
+    { key: "p2dist", label: "Distance from point 2", match: ["point2_distance","distance 2","distance b","dist 2","dist b","tape 2","tape b","d2","r2"] },
+    { key: "unit", label: "Unit for the distances", match: ["unit","units","point1_unit","distance unit","tape unit"] },
+    { key: "sep", label: "Distance between the points (optional)", match: ["points_apart","points apart","apart","between","separation","gap","baseline"] },
     { key: "lat", label: "GPS latitude (optional)", match: ["gps_lat","lat","latitude"] },
     { key: "lon", label: "GPS longitude (optional)", match: ["gps_lon","lon","lng","longitude"] },
-    { key: "notes", label: "Notes (optional)", match: ["notes","note","description"] },
+    { key: "notes", label: "Notes (optional)", match: ["notes","note","description","comments","comment"] },
     { key: "date", label: "Date (optional)", match: ["date","recorded","when"] }
   ];
   var parsedRows = null, parsedHeaders = null;
@@ -1010,14 +975,60 @@
     reader.onerror = function(){ $("csvMsg").textContent = "That file could not be read. Nothing was imported."; };
     reader.readAsText(file);
   });
-  function guessColumn(field){
-    if (!parsedHeaders) return -1;
-    var best = -1;
-    parsedHeaders.forEach(function(h, idx){
-      var hl = h.toLowerCase();
-      field.match.forEach(function(m){ if (hl === m || hl.indexOf(m) !== -1) best = idx; });
+  function normHeader(h){
+    return String(h || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function hasSlot(raw, norm, n){
+    var re = n === 1
+      ? /(?:^|[\s_#-])(?:1|a)(?:$|[\s_])|[a-z]1(?:$|[\s_])/
+      : /(?:^|[\s_#-])(?:2|b)(?:$|[\s_])|[a-z]2(?:$|[\s_])/;
+    return re.test(raw) || re.test(norm);
+  }
+  function guessColumns(){
+    var map = {};
+    if (!parsedHeaders) return map;
+    var raws = parsedHeaders.map(function(h){ return String(h || "").toLowerCase().trim(); });
+    var norms = parsedHeaders.map(normHeader);
+    var used = {};
+    function claim(key, idx){ map[key] = idx; used[idx] = true; }
+    IMPORT_FIELDS.forEach(function(f){
+      for (var i = 0; i < raws.length; i++){
+        if (used[i]) continue;
+        for (var j = 0; j < f.match.length; j++){
+          var m = f.match[j];
+          if (raws[i] === m || norms[i] === normHeader(m)){ claim(f.key, i); return; }
+        }
+      }
     });
-    return best;
+    function findMatch(fn){
+      for (var i = 0; i < raws.length; i++){
+        if (!used[i] && fn(raws[i], norms[i])) return i;
+      }
+      return -1;
+    }
+    var rules = [
+      ["sep", function(r, n){ return /\b(apart|between|separation|gap|baseline)\b/.test(n); }],
+      ["p1dist", function(r, n){ return hasSlot(r, n, 1) && /\b(tape|dist|distance|length)[12]?\b/.test(n) && !/\b(unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p2dist", function(r, n){ return hasSlot(r, n, 2) && /\b(tape|dist|distance|length)[12]?\b/.test(n) && !/\b(unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p1name", function(r, n){ return hasSlot(r, n, 1) && /\b(point|ref|reference|corner|fixed|landmark|anchor)[12]?\b/.test(n) && !/\b(tape|dist|distance|unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p2name", function(r, n){ return hasSlot(r, n, 2) && /\b(point|ref|reference|corner|fixed|landmark|anchor)[12]?\b/.test(n) && !/\b(tape|dist|distance|unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["unit", function(r, n){ return /\bunits?\b/.test(n); }],
+      ["lat", function(r, n){ return /\b(lat|latitude)\b/.test(n) || r.indexOf("gps_lat") !== -1; }],
+      ["lon", function(r, n){ return /\b(lon|lng|longitude)\b/.test(n) || r.indexOf("gps_lon") !== -1; }],
+      ["date", function(r, n){ return /\b(date|recorded|when)\b/.test(n); }],
+      ["notes", function(r, n){ return /\b(notes?|description|comments?)\b/.test(n); }],
+      ["name", function(r, n){ return /\b(name|item|thing|spot|what|title)\b/.test(n) && !/\b(point|ref|reference|corner)\b/.test(n); }],
+      ["p1name", function(r, n){ return /\b(point|ref|reference|corner)[12]?\b/.test(n) && !/\b(tape|dist|distance|unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p2name", function(r, n){ return /\b(point|ref|reference|corner)[12]?\b/.test(n) && !/\b(tape|dist|distance|unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p1dist", function(r, n){ return /\b(tape|dist|distance)[12]?\b/.test(n) && !/\b(unit|units|apart|between|gap|separation)\b/.test(n); }],
+      ["p2dist", function(r, n){ return /\b(tape|dist|distance)[12]?\b/.test(n) && !/\b(unit|units|apart|between|gap|separation)\b/.test(n); }]
+    ];
+    rules.forEach(function(pair){
+      if (map[pair[0]] != null) return;
+      var idx = findMatch(pair[1]);
+      if (idx >= 0) claim(pair[0], idx);
+    });
+    return map;
   }
   function buildMapper(){
     var grid = $("mapperGrid");
@@ -1028,9 +1039,10 @@
       html += '<div><label for="map-' + f.key + '">' + esc(f.label) + '</label><select id="map-' + f.key + '">' + opts + '</select></div>';
     });
     grid.innerHTML = html;
+    var guessed = guessColumns();
     IMPORT_FIELDS.forEach(function(f){
-      var sel = $("map-" + f.key), g = guessColumn(f);
-      if (g >= 0) sel.value = String(g);
+      var sel = $("map-" + f.key), g = guessed[f.key];
+      if (g != null && g >= 0) sel.value = String(g);
     });
     var prev = '<table class="preview"><tr>' + parsedHeaders.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join("") + '</tr>';
     parsedRows.slice(0, 3).forEach(function(r){
