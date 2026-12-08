@@ -15690,6 +15690,14 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2:not(.in-suite):not(.fa31-stage) body #faa nav.f
   color: #1B2A40;
 }
 #ffSampleBar .ff-stxt b { font-weight: 700; }
+#ffSampleBar .ff-snote {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #1B2A40;
+}
+#ffSampleBar .ff-snote[hidden] { display: none !important; }
 .ff-btn {
   min-height: 44px;
   padding: 0 14px;
@@ -16156,6 +16164,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa nav.faa-nav > .in > button[ari
             '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11V2M4.5 5.5 8 2l3.5 3.5M2.5 10.5v3h11v-3" fill="none" stroke="#1B2A40" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
             '<span>Import CSV</span>' +
           '</button>' +
+          '<p class="ff-snote" id="ffSampleNote" role="note">Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.</p>' +
         '</div>';
       top.parentNode.insertBefore(sb, top.nextSibling);
 
@@ -16163,13 +16172,22 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa nav.faa-nav > .in > button[ari
         if (W.FAA2) {
           var isS = !!(api() && api().isSample());
           var needsR = !!(W.FAA2.needsReal && W.FAA2.needsReal());
-          if (needsR) W.FAA2.backToReal(null);
-          else if (isS) W.FAA2.clearSample();
-          else W.FAA2.trySample();
+          if (needsR) {
+            W.FAA2.backToReal(null);
+            return;
+          }
+          if (isS) {
+            W.FAA2.clearSample();
+          } else {
+            if (W.FAA2.stashForce) W.FAA2.stashForce();
+            else if (W.FAA2.stash) W.FAA2.stash();
+            W.FAA2.trySample();
+          }
           if (W.FA38 && W.FA38.syncHomeBar) setTimeout(W.FA38.syncHomeBar, 250);
         } else if (W.FA38 && W.FA38.onSampleClick) {
           W.FA38.onSampleClick();
         }
+        syncTopStrips();
         setTimeout(syncAll, 120);
         setTimeout(syncAll, 400);
       });
@@ -16200,25 +16218,31 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body #faa nav.faa-nav > .in > button[ari
 
     var stxt = D.getElementById('ffSampleText');
     var sbtn = D.getElementById('ffSampleBtn');
+    var snote = D.getElementById('ffSampleNote');
     if (!stxt || !sbtn) return;
     var isS = A.isSample();
-    var hasRealSnap = false;
+    var needsR = false;
     try {
-      if (W.FAA2 && W.FAA2.needsReal && W.FAA2.needsReal() && W.FAA2.parts && W.FAA2.snap) {
-        var sn = W.FAA2.snap(W.FAA2.parts[0]);
-        var d0 = sn && sn.data && sn.data[W.FAA2.parts[0].main];
-        var st0 = typeof d0 === 'string' ? JSON.parse(d0) : d0;
-        hasRealSnap = !!(st0 && ((st0.deps && st0.deps.length > 0) || (st0.goals && st0.goals.length > 0) || (st0.bills && st0.bills.length > 0)));
-      }
+      needsR = !!(W.FAA2 && W.FAA2.needsReal && W.FAA2.needsReal());
     } catch(e){}
     if (isS) {
       var ao = A.asOf();
       var asOfTxt = ao ? ('Made-up numbers, figures as of ' + A.asOfLabel(ao)) : 'Made-up numbers';
+      var lbl = needsR ? 'Back to my data' : 'Clear sample';
       stxt.innerHTML = '<b>Sample saver: Maya \u2014 ' + esc(asOfTxt) + '</b>';
-      sbtn.textContent = hasRealSnap ? 'Back to my data' : 'Clear sample';
+      sbtn.textContent = lbl;
+      sbtn.classList.toggle('is-back', needsR);
+      sbtn.setAttribute('data-state', needsR ? 'back' : 'clear');
+      if (snote) {
+        snote.hidden = false;
+        snote.textContent = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap ' + lbl + '.';
+      }
     } else {
       stxt.textContent = 'Your own numbers. Sample cleared.';
       sbtn.textContent = 'Show sample';
+      sbtn.classList.remove('is-back');
+      sbtn.setAttribute('data-state', 'try');
+      if (snote) snote.hidden = true;
     }
   }
 
