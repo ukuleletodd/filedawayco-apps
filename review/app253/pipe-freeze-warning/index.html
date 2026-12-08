@@ -223,40 +223,15 @@
 <script>
 (function(){
   var ua = navigator.userAgent || "";
-  if (!/Android/i.test(ua)) return;
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
   var bar = document.getElementById('oicBar');
   var btn = document.getElementById('oicBtn');
   if (!bar || !btn) return;
   btn.href = 'intent://' + location.host + location.pathname + location.search +
     '#Intent;scheme=https;package=com.android.chrome;end';
-  var isWebView = /; wv\)/.test(ua);
-  var isPlainChrome = /Chrome\//.test(ua) && !isWebView && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
-  if (!isPlainChrome) { bar.style.display = 'block'; return; }
-  // Plain-Chrome token: hide the button only if the sensor path actually goes
-  // live. Feature detection, not UA — a WebView that merely carries a Chrome
-  // token never delivers a magnetometer reading, so the button shows there.
-  if (!('Magnetometer' in window)) { bar.style.display = 'block'; return; }
-  var settled = false;
-  try {
-    var probe = new Magnetometer({frequency: 1});
-    var timer = setTimeout(function(){
-      if (settled) return; settled = true;
-      try { probe.stop(); } catch(e) {}
-      bar.style.display = 'block';
-    }, 1800);
-    probe.addEventListener('reading', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      try { probe.stop(); } catch(e) {}
-      // A reading arrived: the sensor path is live; the button stays hidden.
-    });
-    probe.addEventListener('error', function(){
-      if (settled) return; settled = true;
-      clearTimeout(timer);
-      bar.style.display = 'block';
-    });
-    probe.start();
-  } catch(e) { bar.style.display = 'block'; }
+  bar.style.display = 'block';
 })();
 </script>
 
@@ -466,7 +441,7 @@
       <div class="ds-pair ds-fig"><figure><svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#FFF1D8"/><rect x="68" y="0" width="24" height="110" fill="#E4DCCB"/><path d="M80 0v110" stroke="#E8D9B0" stroke-width="15"/><path d="M80 0v110" stroke="#2E5A78" stroke-width="6"/><g style="color:#C05A2E" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#i-dial" x="112" y="34" width="30" height="30"/></g></svg><figcaption>A wrapped pipe in a heated wall</figcaption></figure><figure><svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#E7EEF3"/><rect x="84" y="0" width="76" height="84" fill="#F7F3EA"/><rect x="60" y="0" width="24" height="84" fill="#C9DCE8"/><rect x="60" y="84" width="100" height="26" fill="#CFC6B2"/><path d="M72 110V0" stroke="#2E5A78" stroke-width="6"/><g style="color:#173A52" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><use href="#i-snow" x="64" y="22" width="16" height="16"/><use href="#i-snow" x="64" y="54" width="16" height="16"/><use href="#i-snow" x="64" y="88" width="16" height="16"/><use href="#i-snow" x="14" y="16" width="22" height="22"/></g></svg><figcaption>a bare pipe in an outside wall above a crawlspace</figcaption></figure></div>
       <p style="font-size:14px"><b>What to do on a risk night:</b> let a tap on the exposed run drip a pencil-thin stream, open cabinet doors under sinks on outside walls, and keep the thermostat at its daytime setting overnight. If a pipe does freeze, shut the water off at the main before it thaws — the burst is usually already there; the flood comes at the thaw.</p>
       <ul class="ds-todo"><li><svg class="ic" aria-hidden="true"><use href="#i-tap"/></svg><span>drip a pencil-thin stream</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-cabinet"/></svg><span>open cabinet doors under sinks on outside walls</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-dial"/></svg><span>keep the thermostat at its daytime setting overnight</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-valve"/></svg><span>shut the water off at the main</span></li></ul>
-      <p style="font-size:14px"><b>Background alerts are not in this draft.</b> Real background alerts — a nightly check and a push that reaches your phone while it sleeps — ride the live pipe-freeze Worker at ship time (the Cloudflare Workers Paid plan is approved and the Worker is live). This draft is not wired to that Worker yet, so it still works when you open it, plus any calendar reminder you add yourself.</p>
+      <p style="font-size:14px"><b>Background alerts are not in this draft.</b> Real background alerts — a nightly check and a push that reaches your phone while it sleeps — would need the Cloudflare Workers Paid plan, about $5/month per account, which covers the shop's connected tools at small scale. That spend needs the shop owner's approval first, and it has not been given for this draft. Until then, this tool only works when you open it, plus any calendar reminder you add yourself.</p>
       <p style="font-size:14px"><b>Data:</b> your setup and saved checks stay on this device. A check sends your ZIP (to a free ZIP lookup, zippopotam.us) or, if you tap it, your location, and then reads the forecast from the National Weather Service (api.weather.gov). That is a weather lookup, not an account, and nothing about you is kept by this app beyond what sits in this browser.</p>
       <p style="font-size:14px"><b>Limits, plainly:</b> US forecasts only; a forecast can be wrong; pipes in outside walls can freeze sooner. This is not a monitored alarm and it will not wake your phone at night in this first draft. A burst pipe is a real risk; this app helps you look ahead, it does not watch the house.</p>
       <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
@@ -475,7 +450,6 @@
 </main>
 <footer>
   <p>Pipe Freeze Warning — a Rule of Thumb tool. First draft: it checks the National Weather Service forecast when opened. No background alerts run from this page.</p>
-  <p>This app was designed and built with help from AI tools and checked by a person.</p>
 </footer>
 <script>
 (function(){
