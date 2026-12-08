@@ -6,227 +6,763 @@
 <title>Tree Fall Zone — Would It Hit the House?</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2333523B'/%3E%3Cpath d='M12 2.2L18.2 11H15.2L19.4 17.2H4.6L8.8 11H5.8Z' fill='%23fff'/%3E%3Crect x='11' y='17.2' width='2' height='4.2' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-  *{box-sizing:border-box}
+*{box-sizing:border-box}
   :root{
-    --paper:#FAF7F0; --card:#FFFDF8; --ink:#1A1814; --navy:#16233F;
-    --amber:#E8A317; --terra:#C05A2E; --line:#D8D0BE;
-    --forest:#33523B; --forest-deep:#22382A; --muted:#5A5344;
+    --paper:#F5F0E4; --paper-top:#ECE5D4; --card:#FFFDF8; --ink:#1A1814;
+    --navy:#16233F; --navy-soft:#25385E;
+    --amber:#E8A317; --amber-hi:#F4B835; --amber-deep:#9F6804; --amber-bg:#FCF3DA;
+    --terra:#C05A2E; --terra-deep:#8A3418; --terra-bg:#FBEAE1;
+    --line:#DBD2BE; --line-soft:#EAE3D3;
+    --forest:#33523B; --forest-mid:#2B4733; --forest-deep:#1E3325; --forest-dark:#17281D;
+    --forest-bg:#E8F0E5; --muted:#5B5344; --pale:#F4F0E3; --moss:#9DB89A; --sky:#DCEAD8;
+    --shadow-card:0 2px 6px rgba(26,24,20,.05), 0 12px 28px rgba(30,51,37,.09);
+    --shadow-soft:0 1px 3px rgba(26,24,20,.06), 0 6px 16px rgba(30,51,37,.06);
   }
+  html{overflow-x:clip}
   html,body{margin:0;padding:0}
-  body{background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:14px;line-height:1.45}
+  body{
+    background:linear-gradient(180deg,var(--paper-top) 0%,var(--paper) 170px,var(--paper) 100%);
+    color:var(--ink);
+    font-family:Verdana,Geneva,sans-serif;
+    font-size:14px;
+    line-height:1.45;
+  }
   h1,h2,h3,.georgia{font-family:Georgia,'Times New Roman',serif}
-  .wrap{max-width:760px;margin:0 auto}
-  /* ---- suite header ---- */
-  header.suite{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
-  .mark{flex:0 0 auto;width:36px;height:36px;border-radius:8px;background:var(--forest);display:flex;align-items:center;justify-content:center}
-  .mark svg{width:24px;height:24px;display:block}
-  .name{font-family:Georgia,serif;font-weight:bold;font-size:20px;line-height:1.15;color:var(--ink)}
-  .byline{font-size:12px;color:var(--muted);margin-top:1px}
-  .tagline{padding:0 12px 10px;font-size:12.5px;color:var(--forest-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* ---- tabs: first tab flush to x=0, fill touches the header rule (0px seam) ---- */
-  nav.tabs{display:flex;gap:2px;border-top:2px solid var(--forest-deep);margin:0;padding:0}
-  nav.tabs button{flex:1 1 0;min-height:48px;padding:10px 4px;border:0;border-radius:0;background:transparent;color:var(--forest-deep);font-family:Verdana,sans-serif;font-size:14px;font-weight:bold;cursor:pointer}
-  nav.tabs button[aria-current="page"]{background:var(--forest);color:#fff;box-shadow:inset 0 -4px 0 var(--amber)}
-  main{padding:0 12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
-  .card h2{font-size:19px;margin:0 0 8px;color:var(--forest-deep)}
-  .card h3{font-size:16px;margin:14px 0 6px;color:var(--forest-deep)}
+  figure{margin:0}
   p{margin:6px 0}
   .small{font-size:12.5px;color:var(--muted)}
-  button.btn{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--forest);background:var(--forest);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
-  button.btn.secondary{background:#fff;color:var(--forest-deep)}
-  button.btn:disabled{opacity:.45;cursor:default}
-  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:10px 0}
-  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
-  .hidden{display:none}
-  .readout{text-align:center;padding:8px 0 2px}
-  .readout .big{font-family:Georgia,serif;font-size:44px;font-weight:bold;color:var(--forest-deep);line-height:1.05}
-  .readout .unit{font-size:13px;color:var(--muted)}
-  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
-  label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
-  input[type="number"],input[type="text"],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
-  .verdict{font-family:Georgia,serif;font-size:28px;font-weight:bold;text-align:center;padding:14px 10px;border-radius:10px;margin-top:12px;line-height:1.2}
-  .verdict.reach{background:#F9E9E0;color:#8A3418;border:2px solid var(--terra)}
-  .verdict.safe{background:#E7EFE4;color:var(--forest-deep);border:2px solid var(--forest)}
-  .verdict.close{background:#FBF3DC;color:#7A5A10;border:2px solid var(--amber)}
-  .samplebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .record{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff}
-  .record .rname{font-family:Georgia,serif;font-weight:bold;font-size:16px}
-  .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:bold}
-  .tag.reach{background:#F9E9E0;color:#8A3418;border:1px solid var(--terra)}
-  .tag.safe{background:#E7EFE4;color:var(--forest-deep);border:1px solid var(--forest)}
-  .tag.close{background:#FBF3DC;color:#7A5A10;border:1px solid var(--amber)}
-  footer{padding:6px 14px 26px;font-size:12.5px;color:var(--muted)}
-  svg.diagram{width:100%;height:auto;display:block}
-
-  /* ---- design layer ---- */
-  :root{ --pale:#F3EFE2; --moss:#9DB89A; --sky:#EEF3EA; }
-  html{overflow-x:clip}
-  figure{margin:0}
+  .hidden{display:none!important}
   :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-  .mark{box-shadow:inset 0 -3px 0 var(--amber)}
-  nav.tabs button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-  nav.tabs button .ti{width:22px;height:22px;display:block}
-  .card h2 .hi,.card h3 .hi{width:22px;height:22px;vertical-align:-4px;margin-right:8px;color:var(--forest)}
-  .card h3 .hi{width:19px;height:19px;vertical-align:-3px}
-  .card{scroll-margin-top:12px}
-  /* hero */
-  .hero .scene{background:linear-gradient(180deg,var(--sky),var(--card) 85%);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
-  .hero .scene svg{display:block;width:100%;height:auto}
-  .hero .herotext h2{font-size:21px}
-  .sway{transform-box:view-box;transform-origin:170px 150px;animation:dzSway 7s ease-in-out infinite}
-  @keyframes dzSway{0%,100%{transform:rotate(0)}50%{transform:rotate(1.2deg)}}
-  .ghost{transform-box:view-box;transform-origin:170px 150px;opacity:0;animation:dzFall 7s ease-in infinite}
-  @keyframes dzFall{0%,22%{transform:rotate(0);opacity:0}30%{opacity:1}62%{transform:rotate(90deg);opacity:1}86%{transform:rotate(90deg);opacity:1}100%{transform:rotate(90deg);opacity:0}}
-  /* step bar */
-  nav.steps{display:flex;gap:5px;background:var(--paper);padding:5px 0;margin:0}
-  nav.steps button{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 5px;font:bold 12px/1.2 Verdana,sans-serif;color:var(--forest-deep);text-align:left;cursor:pointer}
-  nav.steps .n{flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:2px solid var(--forest);display:flex;align-items:center;justify-content:center;font-size:11.5px;background:#fff;color:var(--forest-deep)}
-  nav.steps .n svg{width:13px;height:13px}
-  nav.steps .sl{min-width:0;overflow-wrap:normal}
-  @media (min-width:400px){nav.steps{gap:6px}nav.steps button{gap:7px;padding:5px 7px;font-size:12.5px}nav.steps .n{flex:0 0 26px;width:26px;height:26px;font-size:12px}nav.steps .n svg{width:14px;height:14px}}
-  nav.steps button[aria-current="step"]{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:inset 0 -3px 0 var(--amber)}
-  nav.steps button[aria-current="step"] .n{border-color:#fff}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{
+    outline:3px solid var(--amber);outline-offset:2px
+  }
+
+  .wrap{max-width:780px;margin:0 auto}
+
+  /* ---- suite header ---- */
+  header.suite{
+    display:flex;align-items:center;gap:10px;
+    padding:8px 14px 2px;
+  }
+  .mark{
+    flex:0 0 auto;width:35px;height:35px;border-radius:10px;
+    background:linear-gradient(155deg,#3E6449 0%,var(--forest) 58%,var(--forest-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 -3px 0 var(--amber), inset 0 1px 0 rgba(255,255,255,.22), 0 2px 6px rgba(30,51,37,.22);
+  }
+  .mark svg{width:21px;height:21px;display:block}
+  .brand-text{min-width:0}
+  .name{font-family:Georgia,serif;font-weight:bold;font-size:19px;line-height:1.1;color:var(--ink);letter-spacing:-.01em}
+  .byline{font-size:11.5px;color:var(--muted);margin-top:1px;letter-spacing:.02em}
+  .tagline{
+    padding:0 14px 6px;
+    font-size:12px;line-height:1.25;color:var(--forest-mid);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* ---- top tabs: flush to x=0, 0px seam ---- */
+  nav.tabs{
+    display:flex;gap:0;
+    border-top:2px solid var(--forest-deep);
+    border-bottom:1px solid var(--line);
+    background:rgba(255,253,248,.68);
+    margin:0;padding:0;
+  }
+  nav.tabs button{
+    flex:1 1 0;min-height:44px;padding:7px 6px;border:0;border-radius:0;
+    background:transparent;color:var(--forest-deep);
+    font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;
+    transition:background .15s ease, color .15s ease;
+  }
+  nav.tabs button:hover:not([aria-current="page"]){background:rgba(51,82,59,.08)}
+  nav.tabs button .ti{width:18px;height:18px;display:block;flex:0 0 18px}
+  nav.tabs button[aria-current="page"]{
+    background:var(--forest);color:#fff;
+    box-shadow:inset 0 -4px 0 var(--amber);
+  }
+
+  /* ---- global sample bar (shown on Saved/Help tabs while sample mode active) ---- */
+  #dzGlobalSampleSlot:empty{display:none}
+  #dzGlobalSampleSlot{padding:8px 12px 0}
+  #dzGlobalSampleSlot .sample-strip{
+    background:var(--amber-bg);border:1px solid #E2C379;border-left:4px solid var(--amber);
+    border-radius:11px;padding:8px 12px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+  }
+  #dzGlobalSampleSlot #sampleNote{margin:0;flex:1 1 200px;color:#4C390B;font-size:12.5px;line-height:1.35}
+
+  main{padding:7px 10px 6px}
+
+  /* ---- cards & controls ---- */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:15px;margin:11px 0;
+    box-shadow:var(--shadow-soft);
+    scroll-margin-top:12px;
+  }
+  .card h2{font-size:18.5px;margin:0 0 8px;color:var(--forest-deep);display:flex;align-items:center;gap:8px;line-height:1.2}
+  .card h3{font-size:16px;margin:15px 0 6px;color:var(--forest-deep);display:flex;align-items:center;gap:7px}
+  .card h2 .hi,.card h3 .hi{width:20px;height:20px;flex:0 0 20px;color:var(--forest)}
+  .card h3 .hi{width:18px;height:18px;flex:0 0 18px}
+  .card-sub-pill{
+    margin-left:auto;font-family:Verdana,sans-serif;font-size:11px;font-weight:bold;
+    color:var(--forest-mid);background:var(--forest-bg);border:1px solid #C5D7C1;
+    border-radius:999px;padding:2px 9px;white-space:nowrap;
+  }
+
+  button.btn{
+    min-height:44px;padding:9px 15px;border-radius:10px;
+    border:1px solid var(--forest);
+    background:linear-gradient(180deg,#3C6146 0%,var(--forest) 100%);
+    color:#fff;font-family:Verdana,sans-serif;font-size:13.5px;font-weight:bold;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    box-shadow:0 2px 0 var(--forest-deep), 0 4px 10px rgba(30,51,37,.14);
+    transition:transform .12s ease, box-shadow .12s ease, filter .15s ease, background .15s ease;
+  }
+  button.btn:hover:not(:disabled){filter:brightness(1.05)}
+  button.btn:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 var(--forest-deep)}
+  button.btn.secondary{
+    background:#FFFDF8;color:var(--forest-deep);border:1.5px solid #C6BEAA;
+    box-shadow:0 1px 2px rgba(26,24,20,.05);
+  }
+  button.btn.secondary:hover:not(:disabled){background:#F5EFE0;border-color:var(--forest)}
+  button.btn:disabled{opacity:.46;cursor:default;box-shadow:none}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+  .notice{border-left:4px solid var(--amber);background:var(--amber-bg);padding:10px 12px;border-radius:0 10px 10px 0;font-size:13px;margin:10px 0}
+  .notice.red{border-left-color:var(--terra);background:var(--terra-bg);color:#4D1E0E}
+
+  label{display:block;font-size:12.5px;font-weight:bold;color:var(--forest-deep);margin:9px 0 4px}
+  input[type="number"],input[type="text"],select,textarea{
+    width:100%;min-height:44px;padding:8px 11px;
+    border:1.5px solid #CFC6B2;border-radius:10px;
+    font:inherit;font-size:14px;background:#fff;color:var(--ink);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input[type="number"]:focus,input[type="text"]:focus,select:focus,textarea:focus{
+    border-color:var(--forest);box-shadow:0 0 0 3px rgba(51,82,59,.14);outline:none;
+  }
+  input[type="file"]{width:100%;padding:8px 0;font-size:13px}
+  textarea{min-height:92px;resize:vertical}
+
+  /* =========================================================================
+     UNIFIED HERO INSTRUMENT CARD (#dzHero)
+     ========================================================================= */
+  .hero-board{
+    background:var(--card);
+    border:1.5px solid #D3C9B2;
+    border-radius:18px;
+    overflow:hidden;
+    margin:0 0 7px;
+    box-shadow:var(--shadow-card);
+    padding:0;
+  }
+
+  /* Slim 3-step rail docked on card edge — proportioned so NO label truncates */
+  nav.steps{
+    display:grid;
+    grid-template-columns:1.26fr 0.86fr 0.88fr;
+    background:#EFE9DA;
+    border-bottom:1px solid var(--line);
+    padding:0;margin:0;
+  }
+  nav.steps button{
+    min-width:0;min-height:44px;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    border:0;border-right:1px solid var(--line);border-radius:0;
+    background:transparent;padding:5px 4px;
+    font:bold 11.5px/1.15 Verdana,sans-serif;
+    color:var(--forest-mid);text-align:left;cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  nav.steps button:last-child{border-right:0}
+  nav.steps button:hover:not([aria-current="step"]){background:rgba(51,82,59,.07)}
+  nav.steps .n{
+    flex:0 0 20px;width:20px;height:20px;border-radius:50%;
+    border:1.8px solid var(--forest);
+    display:flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:bold;background:#fff;color:var(--forest-deep);
+  }
+  nav.steps .n svg{width:11px;height:11px}
+  nav.steps .sl{min-width:0;white-space:nowrap}
+  nav.steps button[aria-current="step"]{
+    background:var(--forest);color:#fff;
+    box-shadow:inset 0 -3px 0 var(--amber);
+  }
+  nav.steps button[aria-current="step"] .n{border-color:#fff;background:var(--amber);color:var(--forest-dark)}
   nav.steps button.done .n{background:var(--forest);border-color:var(--forest);color:#fff}
   nav.steps button.done[aria-current="step"] .n{background:#fff;border-color:#fff;color:var(--forest-deep)}
-  /* sighting instrument */
-  #sightCard{background:var(--forest-deep);border-color:var(--forest-deep);color:var(--pale)}
-  #sightCard h2,#sightCard h2 .hi{color:var(--pale)}
-  #sightCard p,#sightCard b{color:var(--pale)}
-  #sightCard .small{color:#D5DCCF}
-  #sightCard .readout{text-align:left;padding:0;min-width:0}
-  #sightCard .readout .big{color:#fff;font-size:44px;line-height:1.05;white-space:nowrap}
-  #sightCard .readout .unit{color:#D5DCCF}
-  #sightCard .kv{border-bottom-color:#4A6A52}
-  #sightCard .kv b{color:#fff}
-  #sightCard .btn{background:var(--amber);border-color:var(--amber);color:var(--forest-deep);font-weight:bold}
-  #sightCard .btn.secondary{background:#2E4A36;border-color:#7FA287;color:#fff;font-weight:bold}
-  #sightCard .btn:disabled{opacity:.5}
-  .holdpic{background:rgba(255,255,255,.05);border-radius:10px;padding:4px 6px;margin:8px 0}
-  .holdpic svg{display:block;width:100%;height:auto;max-height:76px}
-  .instr{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:10px;align-items:center;margin:6px 0 4px}
-  @media (min-width:400px){.instr{grid-template-columns:minmax(0,138px) minmax(0,1fr);gap:14px}}
+
+  /* Single-line Hero Card Header Bar */
+  .hero-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:4px 11px;
+    background:linear-gradient(180deg,#FFFDF8 0%,#F7F2E7 100%);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .hero-title-group{min-width:0;display:flex;align-items:center;gap:8px}
+  .hero-head h2{
+    margin:0;font-size:17.5px;line-height:1.15;color:var(--forest-deep);
+    white-space:nowrap;
+  }
+
+  .hero-sample-slot{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+  .hero-sample-slot .sample-strip{display:inline-flex;align-items:center}
+  .hero-sample-slot .sample-strip:has(#backBtn.hidden){display:none}
+  #sampleBtn{
+    min-height:44px;padding:7px 13px;border-radius:999px;
+    font-size:12.5px;white-space:nowrap;
+    background:#FFFDF8;color:var(--forest-deep);
+    border:1.5px solid var(--forest);
+    box-shadow:0 1px 2px rgba(30,51,37,.10);
+  }
+  #sampleBtn:hover{background:var(--forest-bg)}
+  #sampleBtn svg{width:14px;height:14px;flex:0 0 14px;color:var(--amber-deep)}
+  .hero-board.is-sample #sampleBtn{display:none}
+
+  #backBtn{
+    min-height:44px;padding:7px 13px;border-radius:999px;
+    font-size:12.5px;white-space:nowrap;
+    background:var(--amber-bg);color:#4A3404;
+    border:1.5px solid var(--amber-deep);
+    box-shadow:0 1px 3px rgba(159,104,4,.16);
+  }
+  #backBtn:hover{background:#F7E5B4}
+
+  .hero-sample-note-wrap{
+    background:var(--amber-bg);
+    border-bottom:1px solid #E4C77E;
+    padding:5px 11px;
+  }
+  .hero-sample-note-wrap:has(#sampleNote.hidden){display:none}
+  .hero-sample-note-wrap #sampleNote{margin:0;color:#523D0A;font-size:12px;line-height:1.32}
+
+  /* ---- ILLUSTRATED INTERACTIVE STAGE (.scene) ---- */
+  .hero-board .scene{
+    position:relative;
+    background:linear-gradient(180deg,#D8E8D4 0%,#EEF3E4 60%,#FAF6E9 81%,#C8DCB7 81%,#B1C99E 100%);
+    overflow:hidden;
+    border-bottom:2px solid rgba(232,163,23,.58);
+  }
+  .hero-board .scene svg{
+    display:block;width:100%;height:auto;
+    min-height:148px;
+  }
+  .scene-hit{cursor:pointer}
+  .scene-hit:hover{filter:brightness(1.04)}
+
+  /* Frosted corner status pill in upper-left of stage */
+  .status-pill{
+    position:absolute;top:7px;left:8px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:bold;color:var(--forest-deep);
+    background:rgba(255,253,248,.9);
+    border:1px solid rgba(51,82,59,.24);
+    border-radius:999px;padding:3px 9px;white-space:nowrap;
+    box-shadow:0 2px 6px rgba(26,24,20,.08);
+    pointer-events:none;
+  }
+  .status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--forest)}
+  .status-pill.is-active{background:rgba(252,243,218,.95);border-color:#DFBA64;color:#6E4B05}
+  .status-pill.is-active .dot{background:var(--amber)}
+  .status-pill.is-reach{background:rgba(251,234,225,.95);border-color:#DFAA91;color:var(--terra-deep)}
+  .status-pill.is-reach .dot{background:var(--terra)}
+  .status-pill.is-safe{background:rgba(232,240,229,.95);border-color:#A8C6A2;color:var(--forest-deep)}
+  .status-pill.is-safe .dot{background:var(--forest)}
+
+  /* Floating verdict card in upper-right of stage (only in result / sample state) */
+  .scene-verdict-pill{
+    position:absolute;top:6px;right:7px;z-index:2;
+    background:rgba(255,253,248,.96);
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    padding:4px 8px 5px;
+    box-shadow:0 4px 14px rgba(22,35,63,.16);
+    display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+    cursor:pointer;text-align:right;max-width:48%;
+    min-height:44px;justify-content:center;
+    transition:transform .15s ease;
+  }
+  .scene-verdict-pill:hover{transform:translateY(-1px)}
+  .scene-verdict-pill .sv-badge{
+    font-family:Georgia,serif;font-weight:bold;font-size:11.5px;line-height:1.15;
+    padding:1px 7px;border-radius:999px;letter-spacing:.02em;white-space:nowrap;
+  }
+  .scene-verdict-pill.reach{border-color:var(--terra)}
+  .scene-verdict-pill.reach .sv-badge{background:var(--terra-bg);color:var(--terra-deep)}
+  .scene-verdict-pill.safe{border-color:var(--forest)}
+  .scene-verdict-pill.safe .sv-badge{background:var(--forest-bg);color:var(--forest-deep)}
+  .scene-verdict-pill.close{border-color:var(--amber-deep)}
+  .scene-verdict-pill.close .sv-badge{background:var(--amber-bg);color:#6B4A06}
+  .scene-verdict-pill .sv-diff{font-size:10px;font-weight:bold;color:var(--ink);line-height:1.2}
+  .scene-verdict-pill .sv-more{font-size:9.5px;color:var(--muted);line-height:1.15}
+
+  /* Organic motion (disabled by prefers-reduced-motion) */
+  .sway{transform-box:fill-box;transform-origin:50% 96%;animation:dzSway 7.5s ease-in-out infinite}
+  @keyframes dzSway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.1deg)}}
+  .cloud-drift{animation:dzCloud 22s ease-in-out infinite}
+  @keyframes dzCloud{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+  .ghost-fall{transform-box:view-box;transform-origin:266px 214px;opacity:0;animation:dzGhostFall 6.8s ease-in-out infinite}
+  @keyframes dzGhostFall{
+    0%,22%{transform:rotate(0deg);opacity:0}
+    30%{opacity:.52}
+    62%{transform:rotate(90deg);opacity:.52}
+    82%{transform:rotate(90deg);opacity:.38}
+    96%,100%{transform:rotate(90deg);opacity:0}
+  }
+  .hero-board.has-result .ghost-fall{display:none}
+  .target-pulse{animation:dzPulse 2.2s ease-in-out infinite}
+  @keyframes dzPulse{0%,100%{opacity:.96}50%{opacity:.46}}
+
+  /* ---- FUSED DEEP-SPRUCE INSTRUMENT DECK (#sightCard inside #dzHero) ---- */
+  #sightCard{
+    background:linear-gradient(180deg,#203829 0%,var(--forest-deep) 56%,var(--forest-dark) 100%);
+    color:var(--pale);
+    border:0;border-radius:0;margin:0;
+    padding:7px 11px 9px;
+    box-shadow:none;
+  }
+  #sightCard.pulse-ring{box-shadow:inset 0 0 0 2px var(--amber)}
+  .how-start-line{
+    margin:0 0 6px;
+    font-size:11.5px;line-height:1.3;
+    color:#DCE5D6;
+    background:rgba(255,255,255,.06);
+    border:1px solid rgba(157,184,154,.2);
+    border-radius:8px;
+    padding:5px 9px;
+  }
+  .how-start-line b{color:#FFFDF8}
+
+  .deck-body{display:flex;flex-direction:column;gap:7px}
+
+  .instr{
+    display:grid;
+    grid-template-columns:minmax(0,96px) minmax(0,1fr);
+    gap:10px;align-items:center;
+    margin:0;
+  }
+  .dialbox{
+    background:radial-gradient(circle at 18% 50%, rgba(232,163,23,.13) 0%, rgba(15,28,20,.48) 76%);
+    border:1px solid rgba(157,184,154,.24);
+    border-radius:11px;
+    padding:3px 2px 3px 4px;
+  }
   .dial{display:block;width:100%;height:auto}
-  .needle,.ray{transform-box:view-box;transform-origin:22px 100px;transition:transform .25s ease-out,opacity .25s}
-  /* distances */
-  .lineup{background:linear-gradient(180deg,var(--sky),var(--card));border:1px solid var(--line);border-radius:10px;padding:4px 6px;margin:4px 0 6px}
+  .needle,.ray{transform-box:view-box;transform-origin:22px 100px;transition:transform .22s ease-out,opacity .22s}
+
+  .instr-side{min-width:0;display:flex;flex-direction:column;gap:5px}
+  .readout{text-align:left;padding:0;min-width:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .readout .big{
+    font-family:Georgia,serif;font-weight:bold;
+    font-size:34px;line-height:1;color:#FFFDF8;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .readout .unit{font-size:11px;color:#C4D2BE;line-height:1.2}
+
+  .angle-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .kv.chip{
+    display:flex;flex-direction:column;gap:1px;
+    border:1px solid rgba(157,184,154,.26);
+    border-left:3px solid rgba(157,184,154,.45);
+    border-radius:9px;
+    background:rgba(255,255,255,.05);
+    padding:4px 8px;
+    font-size:11px;color:#C9D6C3;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .kv.chip b{
+    font-size:13px;color:#FFFDF8;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .kv.chip.is-set{
+    border-color:rgba(232,163,23,.58);
+    border-left-color:var(--amber);
+    background:rgba(232,163,23,.14);
+  }
+  .kv.chip.is-set b{color:#FFE08D}
+
+  .deck-controls{display:flex;flex-direction:column;gap:5px}
+  .sight-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+    margin:0;
+  }
+  #sightCard #startBtn{
+    grid-column:1 / -1;
+    min-height:45px;padding:9px 16px;border-radius:10px;
+    background:linear-gradient(180deg,var(--amber-hi) 0%,var(--amber) 100%);
+    border:1px solid #C8880B;
+    color:#16261B;font-size:14.5px;font-weight:bold;
+    box-shadow:0 3px 0 #946105, 0 5px 14px rgba(0,0,0,.22);
+  }
+  #sightCard #startBtn:hover{filter:brightness(1.04)}
+  #sightCard #startBtn:active{transform:translateY(1px);box-shadow:0 2px 0 #946105}
+  #sightCard .btn.secondary{
+    min-height:44px;padding:7px 9px;border-radius:9px;
+    background:rgba(255,255,255,.08);
+    border:1.5px solid rgba(157,184,154,.46);
+    color:#F4F8F2;font-size:13px;font-weight:bold;
+    box-shadow:none;
+  }
+  #sightCard .btn.secondary:not(:disabled){
+    background:rgba(232,163,23,.15);
+    border-color:var(--amber);
+    color:#FFF8E2;
+  }
+  #sightCard .btn.secondary:hover:not(:disabled){background:rgba(232,163,23,.25)}
+  #sightCard .btn:disabled{opacity:.48}
+
+  #sightCard #sensorMsg{
+    margin:1px 0 0;font-size:11.5px;line-height:1.3;color:#C8D6C2;
+  }
+  #sightCard #sensorMsg b{color:#FFFDF8}
+
+  /* ---- FIRST-SCREEN HONESTY / LIMITS RIBBON ---- */
+  .first-limits{
+    display:flex;align-items:flex-start;gap:8px;
+    background:#FDF6F0;
+    border:1px solid #E5C8B7;
+    border-left:4px solid var(--terra);
+    border-radius:11px;
+    padding:6px 10px;
+    margin:0 0 8px;
+    font-size:11.5px;line-height:1.3;color:#4E2414;
+  }
+  .first-limits svg{width:15px;height:15px;flex:0 0 15px;color:var(--terra);margin-top:1px}
+  .first-limits b{color:#7A2B11}
+
+  /* ---- COLLAPSIBLE PHONE-HOLDING GUIDE (one tap away, directly below honesty bar) ---- */
+  details.how-hold{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:0 12px;
+    margin:0 0 10px;
+    box-shadow:0 1px 2px rgba(26,24,20,.04);
+  }
+  details.how-hold summary{
+    list-style:none;cursor:pointer;
+    min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:13px;font-weight:bold;color:var(--forest-deep);
+    padding:4px 0;
+  }
+  details.how-hold summary::-webkit-details-marker{display:none}
+  details.how-hold summary .hl-left{display:inline-flex;align-items:center;gap:7px}
+  details.how-hold summary .hl-ico{width:17px;height:17px;color:var(--forest)}
+  details.how-hold summary .chev{width:16px;height:16px;transition:transform .2s ease;color:var(--forest)}
+  details.how-hold[open] summary .chev{transform:rotate(180deg)}
+  .how-hold-body{padding:0 0 10px}
+  .how-hold-body p{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0 0 7px}
+  .holdpic{background:var(--forest-deep);border-radius:10px;padding:6px 8px}
+  .holdpic svg{display:block;width:100%;height:auto;max-height:66px}
+
+  /* =========================================================================
+     DISTANCES SURVEYOR BOARD (#dzDistCard)
+     ========================================================================= */
+  .dist-card{padding:14px 15px 15px}
+  .dist-card.pulse-ring,.manual-card.pulse-ring,.result-card.pulse-ring{
+    box-shadow:0 0 0 3px rgba(232,163,23,.55), var(--shadow-soft);
+  }
+  .lineup{
+    background:linear-gradient(180deg,#E2EFE0 0%,#F9F6EB 71%,#CDE0BE 71%,#BDD3AC 100%);
+    border:1px solid var(--line);border-radius:12px;
+    padding:4px 6px 2px;margin:4px 0 11px;
+    cursor:pointer;transition:border-color .15s ease;
+  }
+  .lineup:hover{border-color:var(--forest)}
   .lineup svg{display:block;width:100%;height:auto}
   #dzLuTree{transition:transform .3s ease-out}
-  #dzDistCard select{min-height:44px}
-  /* result */
-  #diagramBox{background:linear-gradient(180deg,var(--sky),var(--card) 90%);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
-  .vwrap{display:flex;align-items:center;gap:10px;margin-top:12px}
-  .vwrap .verdict{flex:1 1 auto;margin-top:0;min-width:0}
-  .vicon{flex:0 0 64px;width:64px;height:64px}
-  .vicon svg{display:block;width:64px;height:64px}
-  .vicon.pop{animation:dzPop .4s ease-out}
-  @keyframes dzPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
-  .bars{margin:10px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:4px 0 10px;align-items:end}
-  .brow:last-child{margin-bottom:4px}
-  .bl{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+
+  .metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 8px}
+  .metric-tile{
+    background:#FAF6EC;border:1.5px solid #DDD4C0;border-radius:12px;
+    padding:8px 10px 9px;display:flex;flex-direction:column;justify-content:space-between;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .metric-tile:focus-within{border-color:var(--forest);box-shadow:0 3px 10px rgba(30,51,37,.08)}
+  .metric-tile.is-amber{border-top:3.5px solid var(--amber)}
+  .metric-tile.is-navy{border-top:3.5px solid var(--navy)}
+  .metric-tile label{
+    margin:0 0 6px;font-size:12px;line-height:1.25;color:var(--forest-deep);
+    display:flex;align-items:center;gap:5px;
+  }
+  .metric-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+  .metric-tile.is-amber .metric-dot{background:var(--amber)}
+  .metric-tile.is-navy .metric-dot{background:var(--navy)}
+  .metric-tile input{
+    font-family:Georgia,serif;font-size:18px;font-weight:bold;
+    padding:8px 10px;background:#fff;font-variant-numeric:tabular-nums;
+  }
+
+  .meta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 2px}
+  .meta-grid label{margin-top:4px}
+  .dist-card #calcBtn{width:100%;min-height:46px;font-size:14.5px;margin-top:2px}
+
+  /* =========================================================================
+     MANUAL ANGLES CALIBRATION CARD (#manualCard)
+     ========================================================================= */
+  .manual-card{
+    background:#FAF6EB;border:1px solid #D9D0BC;border-left:4px solid var(--forest);
+    padding:13px 15px;
+  }
+  .manual-card h2{font-size:16.5px;margin-bottom:4px}
+  .manual-card .man-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+  .manual-card .man-grid > div{display:flex;flex-direction:column;justify-content:space-between}
+  .manual-card .man-grid label{margin-top:0;font-size:12px;line-height:1.28}
+  .manual-card .man-grid input{font-family:Georgia,serif;font-size:16px;font-weight:bold}
+
+  /* =========================================================================
+     RESULT CARD (#resultCard)
+     ========================================================================= */
+  .result-card{
+    border:1.5px solid #CFC5AE;
+    box-shadow:var(--shadow-card);
+  }
+  .vwrap{display:flex;align-items:center;gap:12px;margin:8px 0 10px}
+  .vicon{flex:0 0 66px;width:66px;height:66px}
+  .vicon svg{display:block;width:66px;height:66px}
+  .vicon.pop{animation:dzPop .38s ease-out}
+  @keyframes dzPop{0%{transform:scale(.78);opacity:0}100%{transform:scale(1);opacity:1}}
+  .verdict{
+    flex:1 1 auto;min-width:0;
+    font-family:Georgia,serif;font-size:24px;font-weight:bold;
+    text-align:center;padding:13px 10px;border-radius:12px;line-height:1.15;
+    letter-spacing:.01em;
+  }
+  .verdict.reach{background:var(--terra-bg);color:var(--terra-deep);border:2px solid var(--terra)}
+  .verdict.safe{background:var(--forest-bg);color:var(--forest-deep);border:2px solid var(--forest)}
+  .verdict.close{background:var(--amber-bg);color:#755309;border:2px solid var(--amber)}
+
+  #diagramBox{
+    background:linear-gradient(180deg,#E2EFE0 0%,#FAF7EE 80%,#D2E2C4 80%,#C3D6B3 100%);
+    border:1px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:10px;
+  }
+  svg.diagram{width:100%;height:auto;display:block}
+
+  .bars{
+    margin:10px 0 10px;padding:12px 13px;
+    border:1px solid var(--line);border-radius:12px;background:#FAF7EF;
+  }
+  .brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin:4px 0 11px;align-items:end}
+  .brow:last-child{margin-bottom:2px}
+  .bl{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;font-weight:bold}
   .bi{width:16px;height:16px;flex:0 0 16px}
-  .bv{font-size:13px;color:var(--ink)}
-  .track{grid-column:1/-1;position:relative;height:14px;background:#EFEADD;border-radius:7px}
+  .bv{font-family:Georgia,serif;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .track{grid-column:1/-1;position:relative;height:15px;background:#E9E2D0;border-radius:8px;overflow:visible}
   .track i{position:absolute;top:0;bottom:0;display:block}
-  .track .fill{left:0;width:0;border-radius:7px;background:var(--forest);transition:width .6s ease-out}
+  .track .fill{left:0;width:0;border-radius:8px;background:var(--forest);transition:width .55s ease-out}
   .track .fill.d{background:var(--navy)}
-  .track .band{background:repeating-linear-gradient(135deg,rgba(232,163,23,.55) 0 3px,rgba(232,163,23,.18) 3px 6px);border:1px dashed var(--amber);border-radius:3px;width:0}
-  .track .hm{width:2px;top:-5px;bottom:-5px;background:var(--navy);transform:translateX(-1px)}
-  .limits{border:1px solid #E3C9BB;border-radius:10px;background:#FFF9F5;padding:8px 12px 6px;margin:12px 0}
-  .limits .notice{margin-top:4px}
-  .limhead .hi{width:22px;height:22px;color:var(--terra);display:block}
-  /* saved */
-  .rlegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:6px 0 2px}
+  .track .band{
+    background:repeating-linear-gradient(135deg,rgba(232,163,23,.58) 0 3px,rgba(232,163,23,.2) 3px 6px);
+    border:1px dashed var(--amber-deep);border-radius:4px;width:0;
+  }
+  .track .hm{width:2.5px;top:-5px;bottom:-5px;background:var(--navy);border-radius:2px;transform:translateX(-1px)}
+
+  .result-kpis{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+    margin:10px 0 12px;
+  }
+  .result-kpis .kv{
+    display:flex;flex-direction:column;gap:2px;
+    background:#FAF7EF;border:1px solid var(--line);border-radius:10px;
+    padding:8px 9px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--muted);
+  }
+  .result-kpis .kv b{
+    font-family:Georgia,serif;font-size:14.5px;color:var(--forest-deep);line-height:1.2;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .limits{
+    border:1px solid #E4C8B8;border-radius:12px;background:#FFF9F5;
+    padding:10px 12px 8px;margin:12px 0;
+  }
+  .limhead{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .limhead .hi{width:20px;height:20px;color:var(--terra);display:block}
+  .limits .notice{margin:4px 0 8px}
+  .limits p{font-size:13px;line-height:1.42}
+
+  /* =========================================================================
+     SAVED & HELP TABS
+     ========================================================================= */
+  .rlegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:6px 0 4px}
   .rlegend span{display:inline-flex;align-items:center;gap:6px}
-  .rlegend .sw{display:inline-block;width:22px;height:8px;border-radius:4px;background:var(--forest)}
+  .rlegend .sw{display:inline-block;width:24px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--terra) 0 33%,var(--amber) 33% 66%,var(--forest) 66%)}
   .rlegend .mk{display:inline-block;width:2px;height:14px;background:var(--navy)}
+  .record{
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin:9px 0;
+    background:#FAF8F2;box-shadow:0 1px 3px rgba(26,24,20,.04);
+    animation:dzRise .28s ease-out;
+  }
+  @keyframes dzRise{0%{transform:translateY(4px);opacity:0}100%{transform:none;opacity:1}}
+  .record .rname{font-family:Georgia,serif;font-weight:bold;font-size:16.5px;color:var(--forest-deep)}
+  .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:bold;letter-spacing:.02em}
+  .tag.reach{background:var(--terra-bg);color:var(--terra-deep);border:1px solid var(--terra)}
+  .tag.safe{background:var(--forest-bg);color:var(--forest-deep);border:1px solid var(--forest)}
+  .tag.close{background:var(--amber-bg);color:#755309;border:1px solid var(--amber)}
   .rmini{margin:8px 0 4px}
   .rmini .track{height:8px;border-radius:4px}
   .rmini .track .fill{border-radius:4px}
   .rmini .track .hm{top:-4px;bottom:-4px}
-  .record{animation:dzRise .3s ease-out}
-  @keyframes dzRise{0%{transform:translateY(4px);opacity:0}100%{transform:none;opacity:1}}
-  #noRecords .emptypic{display:block;width:120px;height:auto;margin:6px auto 8px}
-  #noRecords{text-align:center}
-  /* help */
-  .hfig{margin:10px 0 12px;background:linear-gradient(180deg,var(--sky),var(--card));border:1px solid var(--line);border-radius:10px;padding:6px}
+  #noRecords{text-align:center;padding:8px 0}
+  #noRecords .emptypic{display:block;width:132px;height:auto;margin:6px auto 8px}
+
+  .hfig{
+    margin:10px 0 12px;
+    background:linear-gradient(180deg,#E2EFE0 0%,#FAF7EE 85%);
+    border:1px solid var(--line);border-radius:12px;padding:8px;
+  }
   .hfig svg{display:block;width:100%;height:auto}
-  .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
-  .panels figure{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center}
+  .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+  .panels figure{background:#FAF7EF;border:1px solid var(--line);border-radius:12px;padding:8px 5px;text-align:center}
   .panels svg{display:block;width:100%;height:auto}
-  .panels figcaption{font:bold 11px/1.25 Verdana,sans-serif;margin-top:4px}
-  .panels .reach{color:#8A3418}.panels .close{color:#7A5A10}.panels .safe{color:var(--forest-deep)}
-  @media (min-width:900px){
-    .wrap{max-width:1100px}
-    main{padding:0 20px}
-    header.suite{padding:16px 20px 8px}
-    .tagline{padding:0 20px 10px}
-    #viewMeasure:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
-    #viewMeasure > .hero,#viewMeasure > nav.steps{grid-column:1/-1}
-    .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}
-    .hero .scene{margin-bottom:0}
-    #viewSaved:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
-    #viewHelp .card{max-width:860px;margin-left:auto;margin-right:auto}
-    nav.steps{position:sticky;top:0;z-index:5;padding:7px 0;box-shadow:0 6px 8px -8px rgba(26,24,20,.35)}
-    .card{scroll-margin-top:76px}
-    .instr{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px}
-    #sightCard .readout .big{font-size:48px}
+  .panels figcaption{font:bold 11px/1.25 Verdana,sans-serif;margin-top:5px}
+  .panels .reach{color:var(--terra-deep)}.panels .close{color:#755309}.panels .safe{color:var(--forest-deep)}
+
+  details.help-fold{
+    border:1px solid var(--line);border-radius:12px;background:#FAF7EF;
+    padding:4px 12px;margin:10px 0;
   }
-  .rlegend .sw{background:linear-gradient(90deg,var(--terra) 0 33%,var(--amber) 33% 66%,var(--forest) 66%)}
-  /* ---- fold layout (app255) ---- */
-  header.suite{padding:8px 14px 4px;gap:10px}
-  .mark{width:34px;height:34px}
-  .mark svg{width:22px;height:22px}
-  .name{font-size:19px;line-height:1.1}
-  .byline{font-size:11.5px;margin-top:1px}
-  .tagline{padding:0 14px 6px;font-size:12px;line-height:1.25}
-  nav.tabs button{min-height:44px;padding:6px 4px;flex-direction:row;gap:6px;font-size:13.5px}
-  nav.tabs button .ti{width:18px;height:18px}
-  .card.hero{padding:9px 10px;margin:8px 0 6px}
-  .hero .scene{margin-bottom:6px;padding:0;text-align:center;background:linear-gradient(180deg,var(--sky) 0%,var(--card) 81.5%,#8A7F63 81.5%,#8A7F63 82.9%,#DCE6D3 82.9%,#DCE6D3 100%)}
-  .hero .scene svg{width:auto;max-width:100%;height:86px;margin:0 auto}
-  .hero .herotext h2{font-size:17px;margin:0 0 3px}
-  .hero .herotext p{font-size:12.5px;line-height:1.35;margin:0 0 6px}
-  .hero .samplebar{margin-top:4px;gap:6px}
-  .hero #sampleNote{margin:5px 0 0;font-size:12px;line-height:1.35}
-  nav.steps{padding:4px 0;margin:0}
-  nav.steps button{min-height:44px;padding:4px 5px}
-  #sightCard{padding:10px 12px;margin:6px 0 12px}
-  #sightCard h2{font-size:18px;margin:0 0 4px}
-  #sightCard .sight-intro{font-size:12.5px;line-height:1.35;margin:0 0 4px}
-  .instr{grid-template-columns:minmax(0,100px) minmax(0,1fr);gap:10px;align-items:center;margin:2px 0 5px}
-  .instr-side{min-width:0}
-  #sightCard .readout .big{font-size:36px;line-height:1.02}
-  #sightCard .readout .unit{font-size:11.5px;margin-bottom:6px}
-  #sightCard .kv{padding:3px 0;font-size:13px}
-  #sightCard .row{margin-top:4px;gap:6px}
-  #sightCard .row .btn{padding:8px 12px;font-size:13.5px}
-  #sightCard #sensorMsg{margin:6px 0 6px;font-size:12px;line-height:1.35}
-  .holdpic{margin:4px 0 0;padding:3px 6px}
-  .holdpic svg{max-height:56px}
+  details.help-fold summary{
+    list-style:none;cursor:pointer;min-height:44px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-family:Georgia,serif;font-weight:bold;font-size:15.5px;color:var(--forest-deep);
+  }
+  details.help-fold summary::-webkit-details-marker{display:none}
+  details.help-fold summary .chev{width:18px;height:18px;color:var(--forest);transition:transform .2s ease}
+  details.help-fold[open] summary .chev{transform:rotate(180deg)}
+  details.help-fold .fold-body{padding:2px 0 10px}
+
+  footer{padding:6px 14px 28px;font-size:12px;color:var(--muted);text-align:center}
+
+  /* ---- Compact phone (<= 380px width: 360x740 & 360x800) ---- */
+  @media (max-width:380px){
+    header.suite{padding:6px 12px 2px;gap:8px}
+    .mark{width:30px;height:30px;border-radius:9px}
+    .mark svg{width:18px;height:18px}
+    .name{font-size:17.5px}
+    .tagline{padding:0 12px 4px;font-size:11.5px}
+    nav.tabs button{min-height:44px;font-size:13px;gap:5px}
+    main{padding:5px 8px 4px}
+    .hero-board{margin-bottom:5px}
+    nav.steps button{font-size:10.5px;gap:4px;padding:4px 3px}
+    nav.steps .n{flex:0 0 18px;width:18px;height:18px;font-size:10px}
+    .hero-head{padding:2px 9px}
+    .hero-head h2{font-size:16px}
+    #sampleBtn,#backBtn{padding:6px 11px;font-size:12px}
+    .hero-board .scene svg{min-height:134px;max-height:144px}
+    #sightCard{padding:5px 9px 6px}
+    .how-start-line{font-size:11px;padding:4px 7px;margin-bottom:4px}
+    .deck-body{gap:5px}
+    .instr{grid-template-columns:minmax(0,82px) minmax(0,1fr);gap:8px}
+    .readout .big{font-size:28px}
+    .kv.chip{padding:3px 6px;font-size:10.5px}
+    .kv.chip b{font-size:12px}
+    .sight-actions{gap:5px}
+    #sightCard #startBtn{min-height:44px;font-size:14px;padding:8px 12px}
+    #sightCard .btn.secondary{font-size:12px;padding:6px 6px}
+    #sightCard #sensorMsg{font-size:11px}
+    .first-limits{font-size:11px;padding:5px 8px;margin-bottom:6px}
+    .result-kpis{grid-template-columns:1fr}
+  }
+
+  /* ---- Medium phone (>= 400px) ---- */
   @media (min-width:400px){
-    .instr{grid-template-columns:minmax(0,108px) minmax(0,1fr);gap:12px}
+    .instr{grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:12px}
+    .readout .big{font-size:36px}
+    .hero-board .scene svg{min-height:170px}
   }
+
+  /* ---- Desktop 2-column instrument board (>= 900px, targeting 1366x768) ---- */
   @media (min-width:900px){
-    header.suite{padding:8px 20px 4px}
-    .tagline{padding:0 20px 6px}
-    .card.hero{display:grid;grid-template-columns:minmax(0,268px) minmax(0,1fr);gap:18px;align-items:center;padding:10px 14px;margin:8px 0 6px}
-    .hero .scene{margin-bottom:0;padding:0;background:linear-gradient(180deg,var(--sky),var(--card) 85%)}
-    .hero .scene svg{width:100%;height:auto;max-height:126px}
-    .hero .herotext h2{font-size:19px}
-    .hero .herotext p{font-size:13px}
-    nav.steps{padding:5px 0}
-    #sightCard,#dzDistCard{margin:8px 0 12px;padding:12px 14px}
-    .instr{grid-template-columns:minmax(0,114px) minmax(0,1fr);gap:14px;margin:4px 0 8px}
-    #sightCard .readout .big{font-size:42px}
-    .lineup svg{max-height:62px}
+    .wrap{max-width:1160px}
+    header.suite{padding:7px 20px 2px;gap:11px}
+    .tagline{padding:0 20px 5px;font-size:12.5px}
+    nav.tabs button{min-height:44px;font-size:14px}
+    #dzGlobalSampleSlot{padding:9px 20px 0}
+    main{padding:9px 20px 8px}
+
+    #viewMeasure:not(.hidden){
+      display:grid;
+      grid-template-columns:minmax(0,1.40fr) minmax(0,1fr);
+      gap:14px 20px;
+      align-items:start;
+    }
+    .colL,.colR{min-width:0}
+
+    nav.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+    nav.steps button{font-size:12.5px;gap:7px}
+    nav.steps .n{flex:0 0 22px;width:22px;height:22px;font-size:11px}
+
+    .hero-board{margin:0 0 8px}
+    .hero-head{padding:5px 14px}
+    .hero-head h2{font-size:19px}
+
+    /* Full-bleed edge-to-edge desktop scene: ZERO side gutters! */
+    .hero-board .scene svg{
+      width:100%;
+      height:236px;
+      min-height:236px;
+    }
+    .scene-verdict-pill{
+      top:10px;right:11px;padding:6px 11px;max-width:44%;
+    }
+    .scene-verdict-pill .sv-badge{font-size:13px;padding:2px 9px}
+    .scene-verdict-pill .sv-diff{font-size:11.5px}
+    .status-pill{top:10px;left:11px;font-size:11.5px;padding:4px 10px}
+
+    /* Side-by-side cockpit inside #sightCard so EVERYTHING fits cleanly inside 768px */
+    #sightCard{padding:8px 14px 9px}
+    .how-start-line{font-size:11.5px;margin-bottom:7px;padding:5px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .deck-body{
+      display:grid;
+      grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+      gap:14px;
+      align-items:center;
+    }
+    .instr{
+      grid-template-columns:minmax(0,100px) minmax(0,1fr);
+      gap:10px;
+    }
+    .readout .big{font-size:34px}
+    .angle-chips{grid-template-columns:1fr;gap:5px}
+    .kv.chip{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;font-size:11.5px}
+    .kv.chip b{font-size:13px}
+    .deck-controls{gap:6px}
+    .sight-actions{gap:7px}
+    #sightCard #startBtn{min-height:46px;font-size:14.5px}
+    #sightCard .btn.secondary{font-size:12.5px;padding:8px 8px}
+    #sightCard #sensorMsg{font-size:11.5px;margin-top:2px}
+
+    .first-limits{margin:0 0 8px;padding:6px 12px;font-size:12px}
+    details.how-hold{margin:0 0 12px}
+
+    .dist-card{margin:0 0 14px;padding:14px 16px 15px}
+    .dist-card h2{margin-bottom:6px;font-size:18.5px}
+    .lineup{margin:2px 0 10px}
+    .lineup svg{max-height:76px}
+    .metric-grid{gap:10px;margin:0 0 6px}
+    .metric-tile{padding:8px 10px 9px}
+    .metric-tile label{font-size:12px;margin-bottom:5px}
+    .meta-grid{gap:10px;margin:4px 0 0}
+    .dist-card label{margin:8px 0 4px}
+    .dist-card .row{margin-top:10px}
+
+    .manual-card{margin:0 0 14px}
+    .result-card{margin:0 0 14px}
+
+    #viewSaved:not(.hidden){
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      column-gap:20px;align-items:start;
+    }
+    #viewHelp .card{max-width:880px;margin-left:auto;margin-right:auto}
   }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none!important;transition:none!important}
-    .ghost{display:none}
+    .ghost-fall{display:none!important}
   }
 </style>
 </head>
@@ -252,7 +788,7 @@
 <div class="wrap">
 <header class="suite">
   <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8 L18.6 11 H15.4 L19.8 17.4 H4.2 L8.6 11 H5.4 Z" fill="#fff"/><rect x="11" y="17.4" width="2" height="4.4" fill="#fff"/></svg></div>
-  <div>
+  <div class="brand-text">
     <div class="name">Tree Fall Zone</div>
     <div class="byline">Rule of Thumb</div>
   </div>
@@ -264,159 +800,444 @@
   <button type="button" id="tabSaved"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Saved</button>
   <button type="button" id="tabHelp"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></svg>Help</button>
 </nav>
+<div id="dzGlobalSampleSlot"></div>
 
 <main>
 <!-- ================= MEASURE ================= -->
 <section id="viewMeasure">
-  <div class="card hero" id="dzHero">
-<figure class="scene" role="img" aria-label="A person sights a tree with a phone held upright. A dashed arc shows how far the tree would reach toward the house if it fell straight that way.">
-<svg viewBox="0 12 360 168" aria-hidden="true">
-  <rect x="0" y="150" width="360" height="30" fill="#DCE6D3"/>
-  <path d="M0 150H360" stroke="#8A7F63" stroke-width="2"/>
-  <g stroke="#1A1814" stroke-width="2.4" stroke-linecap="round" fill="none">
-    <circle cx="30" cy="94" r="7" fill="#FAF7F0"/>
-    <path d="M30 101v29M30 130l-7 20M30 130l7 20M30 108l11 -6"/>
-  </g>
-  <rect x="40" y="86" width="5" height="14" rx="1.5" fill="#16233F"/>
-  <path d="M43 86L170 24" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
-  <path d="M43 86L170 150" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
-  <g class="sway">
-    <rect x="166" y="58" width="8" height="92" fill="#5D4037"/>
-    <circle cx="152" cy="66" r="19" fill="#3E6349"/>
-    <circle cx="188" cy="66" r="19" fill="#3E6349"/>
-    <circle cx="170" cy="50" r="26" fill="#33523B"/>
-  </g>
-  <path d="M170 24A126 126 0 0 1 296 150" fill="none" stroke="#C05A2E" stroke-width="2" stroke-dasharray="6 4"/>
-  <g class="ghost"><path d="M170 150V30" stroke="#C05A2E" stroke-width="5" stroke-linecap="round" opacity=".5"/><circle cx="170" cy="32" r="10" fill="#C05A2E" opacity=".35"/></g>
-  <circle cx="296" cy="150" r="3.5" fill="#C05A2E"/>
-  <rect x="300" y="112" width="48" height="38" fill="#16233F"/>
-  <path d="M295 112L324 90L353 112Z" fill="#C05A2E"/>
-  <rect x="309" y="122" width="11" height="10" fill="#FBF3DC"/>
-  <rect x="329" y="128" width="10" height="22" fill="#FBF3DC"/>
-  <path d="M214 24V150M210 24h8M210 150h8" stroke="#16233F" stroke-width="1"/>
-  <text x="219" y="92" font-size="13" font-weight="bold" fill="#16233F">height</text>
-  <path d="M174 162H300M174 158v8M300 158v8" stroke="#16233F" stroke-width="1"/>
-  <text x="237" y="176" font-size="13" font-weight="bold" fill="#16233F" text-anchor="middle">tree to house</text>
-</svg></figure>
-  <div class="herotext">
-    <h2>Check a tree</h2>
-    <p>Measure a tree's height from the ground, then compare it with the distance to your house. Tap <b>Start sighting</b>, then <b>Aim at the base</b> and <b>Aim at the top</b> — or tap <b>Try the sample</b> first.</p>
-    <div class="samplebar">
-      <button class="btn" type="button" id="sampleBtn">Try the sample</button>
-      <button class="btn secondary hidden" type="button" id="backBtn">Back to my data</button>
-    </div>
-    <p class="small hidden" id="sampleNote">You are looking at the sample. Your own measurements are kept separate — tap <b>Back to my data</b> to return to them.</p>
-  </div>
-  </div>
-
-<nav class="steps" id="dzSteps" aria-label="Measure steps">
-  <button type="button" data-go="sightCard"><span class="n">1</span><span class="sl">Sight the tree</span></button>
-  <button type="button" data-go="dzDistCard"><span class="n">2</span><span class="sl">Distances</span></button>
-  <button type="button" data-go="resultCard"><span class="n">3</span><span class="sl">The result</span></button>
-</nav>
   <div class="colL">
+    <!-- UNIFIED HERO INSTRUMENT BOARD -->
+    <div class="hero-board" id="dzHero">
+      <nav class="steps" id="dzSteps" aria-label="Measure steps">
+        <button type="button" data-go="sightCard" aria-current="step"><span class="n">1</span><span class="sl">Sight the tree</span></button>
+        <button type="button" data-go="dzDistCard"><span class="n">2</span><span class="sl">Distances</span></button>
+        <button type="button" data-go="resultCard"><span class="n">3</span><span class="sl">The result</span></button>
+      </nav>
 
-  <div class="card" id="sightCard">
-    <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-5 8-5 8 5 8 5-3.5 5-8 5-8-5-8-5z"/><circle cx="10" cy="12" r="2"/><path d="M19 12h3" stroke-dasharray="1.5 1.5"/></svg>Sight the tree</h2>
-    <p class="sight-intro">Stand where you can see the whole tree. Hold the phone upright in portrait, sight along its top edge, and tap <b>Start sighting</b> — then <b>Aim at the base</b> and <b>Aim at the top</b>.</p>
-    <div class="instr"><div class="dialbox"><svg class="dial" viewBox="0 0 150 200" aria-hidden="true"><path d="M22 184 A84 84 0 0 0 106 100 A84 84 0 0 0 22 16" fill="none" stroke="#2E4A36" stroke-width="14"/><path d="M22.0 177.0L22.0 191.0" stroke="#9DB89A" stroke-width="1.6"/><path d="M36.1 179.8L37.3 186.7" stroke="#9DB89A" stroke-width="1"/><path d="M49.7 176.1L52.1 182.7" stroke="#9DB89A" stroke-width="1"/><path d="M60.5 166.7L67.5 178.8" stroke="#9DB89A" stroke-width="1.6"/><path d="M74.1 162.0L78.6 167.4" stroke="#9DB89A" stroke-width="1"/><path d="M84.0 152.1L89.4 156.6" stroke="#9DB89A" stroke-width="1"/><path d="M88.7 138.5L100.8 145.5" stroke="#9DB89A" stroke-width="1.6"/><path d="M98.1 127.7L104.7 130.1" stroke="#9DB89A" stroke-width="1"/><path d="M101.8 114.1L108.7 115.3" stroke="#9DB89A" stroke-width="1"/><path d="M99.0 100.0L113.0 100.0" stroke="#9DB89A" stroke-width="1.6"/><path d="M101.8 85.9L108.7 84.7" stroke="#9DB89A" stroke-width="1"/><path d="M98.1 72.3L104.7 69.9" stroke="#9DB89A" stroke-width="1"/><path d="M88.7 61.5L100.8 54.5" stroke="#9DB89A" stroke-width="1.6"/><path d="M84.0 47.9L89.4 43.4" stroke="#9DB89A" stroke-width="1"/><path d="M74.1 38.0L78.6 32.6" stroke="#9DB89A" stroke-width="1"/><path d="M60.5 33.3L67.5 21.2" stroke="#9DB89A" stroke-width="1.6"/><path d="M49.7 23.9L52.1 17.3" stroke="#9DB89A" stroke-width="1"/><path d="M36.1 20.2L37.3 13.3" stroke="#9DB89A" stroke-width="1"/><path d="M22.0 23.0L22.0 9.0" stroke="#9DB89A" stroke-width="1.6"/><text x="70.5" y="188.0" font-size="10" fill="#C9D6C3">−60°</text><text x="106.0" y="152.5" font-size="10" fill="#C9D6C3">−30°</text><text x="119.0" y="104.0" font-size="10" fill="#C9D6C3">0°</text><text x="106.0" y="55.5" font-size="10" fill="#C9D6C3">30°</text><text x="70.5" y="20.0" font-size="10" fill="#C9D6C3">60°</text><path id="dzWedge" d="M0 0" fill="#E8A317" fill-opacity=".2"/><path d="M22 100H98" stroke="#5E8268" stroke-width="1" stroke-dasharray="3 3"/><g id="dzBaseRay" class="ray" style="opacity:0"><path d="M22 100H113" stroke="#F3EFE2" stroke-width="1.6" stroke-dasharray="4 3"/></g><text id="dzBaseLbl" x="0" y="0" font-size="10" fill="#F3EFE2" style="opacity:0">base</text><g id="dzTopRay" class="ray" style="opacity:0"><path d="M22 100H113" stroke="#F3EFE2" stroke-width="1.6" stroke-dasharray="4 3"/></g><text id="dzTopLbl" x="0" y="0" font-size="10" fill="#F3EFE2" style="opacity:0">top</text><g id="dzNeedle" class="needle" style="opacity:0"><path d="M22 100H102" stroke="#E8A317" stroke-width="3" stroke-linecap="round"/><circle cx="102" cy="100" r="3.5" fill="#E8A317"/></g><circle cx="22" cy="100" r="5" fill="#E8A317"/></svg></div>
-    <div class="instr-side">
-      <div class="readout">
-        <div class="big"><span id="liveAngle">—</span></div>
-        <div class="unit">sight angle above level (degrees)</div>
+      <div class="hero-head">
+        <div class="hero-title-group">
+          <h2>Check a tree</h2>
+        </div>
+        <div class="hero-sample-slot" id="dzHeroSampleSlot">
+          <button class="btn secondary" type="button" id="sampleBtn"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12M3.5 9.5L8 4l4.5 5.5"/></svg>Try the sample</button>
+          <span class="sample-strip" id="dzSampleStrip">
+            <button class="btn secondary hidden" type="button" id="backBtn">Back to my data</button>
+          </span>
+        </div>
       </div>
-      <div class="kv"><span>Base sighting</span><b id="baseVal">not marked</b></div>
-      <div class="kv"><span>Top sighting</span><b id="topVal">not marked</b></div>
+
+      <div class="hero-sample-note-wrap" id="dzHeroNoteSlot">
+        <p class="small hidden" id="sampleNote">You are looking at the sample. Your own measurements are kept separate — tap <b>Back to my data</b> to return to them.</p>
+      </div>
+
+      <figure class="scene" role="img" aria-label="A person sights a tree with a phone held upright. Dashed sight lines meet the base and crown, and a dashed fall arc shows whether the tree would reach the house.">
+        <span class="status-pill" id="dzStatusPill"><span class="dot" aria-hidden="true"></span><span id="dzStatusText">Ready to sight</span></span>
+
+        <svg id="dzSceneSvg" viewBox="0 0 580 256" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="dzSkyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D4E5D1"/>
+              <stop offset="58%" stop-color="#EEF3E4"/>
+              <stop offset="100%" stop-color="#FBF7EA"/>
+            </linearGradient>
+            <radialGradient id="dzSunGlow" cx="26%" cy="28%" r="36%">
+              <stop offset="0%" stop-color="#FFF5CF" stop-opacity=".92"/>
+              <stop offset="55%" stop-color="#FCEBB6" stop-opacity=".28"/>
+              <stop offset="100%" stop-color="#FCEBB6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="dzLawnGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#C8DCB7"/>
+              <stop offset="100%" stop-color="#AEC79B"/>
+            </linearGradient>
+            <linearGradient id="dzWedgeGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+              <stop offset="0%" stop-color="#E8A317" stop-opacity=".34"/>
+              <stop offset="100%" stop-color="#E8A317" stop-opacity=".10"/>
+            </linearGradient>
+            <pattern id="dzHatchAmber" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#E8A317" fill-opacity=".20"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#9F6804" stroke-width="1.8" stroke-opacity=".6"/>
+            </pattern>
+            <pattern id="dzHatchTerra" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#C05A2E" fill-opacity=".16"/>
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#C05A2E" stroke-width="1.8" stroke-opacity=".55"/>
+            </pattern>
+          </defs>
+
+          <!-- Sky + warm sun glow -->
+          <rect x="0" y="0" width="580" height="214" fill="url(#dzSkyGrad)"/>
+          <rect x="0" y="0" width="580" height="196" fill="url(#dzSunGlow)"/>
+          <circle cx="152" cy="58" r="16" fill="#FFF7D6" opacity=".88"/>
+
+          <!-- Soft drifting clouds -->
+          <g class="cloud-drift" opacity=".72">
+            <path d="M188 54h32a6.5 6.5 0 0 0-2-12 10 10 0 0 0-19-3 7.5 7.5 0 0 0-11 15z" fill="#FFFDF8"/>
+            <path d="M366 46h26a5.5 5.5 0 0 0-2-10 8.5 8.5 0 0 0-15-2 6.5 6.5 0 0 0-9 12z" fill="#FFFDF8"/>
+          </g>
+
+          <!-- Distant evergreen ridge silhouettes -->
+          <path d="M0 178 Q88 150 180 166 T372 158 T580 168 V214 H0 Z" fill="#C4D6BE" opacity=".72"/>
+          <g fill="#AFC5AA" opacity=".6">
+            <path d="M32 174l5-14 5 14zM42 174l4-11 4 11zM118 166l5-15 5 15zM130 167l4-11 4 11zM334 164l5-14 5 14zM346 164l4-11 4 11zM542 168l5-14 5 14z"/>
+          </g>
+          <path d="M0 192 Q125 172 246 185 T466 177 T580 187 V214 H0 Z" fill="#B4C9AD" opacity=".72"/>
+
+          <!-- Ground lawn & subtle measurement baseline -->
+          <rect x="0" y="214" width="580" height="42" fill="url(#dzLawnGrad)"/>
+          <path d="M0 214 H580" stroke="#7A7057" stroke-width="2.2"/>
+          <g stroke="#7A976B" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".62">
+            <path d="M38 220l-2-4m2 4l2-3"/>
+            <path d="M160 220l-2-4m2 4l2-3"/>
+            <path d="M388 220l-2-4m2 4l2-3"/>
+          </g>
+
+          <!-- Eye-level reference dashed horizon -->
+          <path d="M92 148 H554" stroke="#5A5344" stroke-width="1" stroke-dasharray="3 4" opacity=".42"/>
+
+          <!-- Sighting wedge (when base & top marked) -->
+          <path id="dzSceneWedge" d="M0 0" fill="url(#dzWedgeGrad)" style="opacity:0"/>
+
+          <!-- Illustrated person holding phone upright (left) -->
+          <g id="dzStagePerson">
+            <ellipse cx="72" cy="214.5" rx="16" ry="3.2" fill="#6E8262" opacity=".42"/>
+            <path d="M69 182 L63 212 M75 182 L81 212" stroke="#1E2C3E" stroke-width="5.2" stroke-linecap="round"/>
+            <path d="M59 213 h7 M79 213 h7" stroke="#3D2B20" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M63 154 C63 148 81 148 81 154 L83 184 H61 Z" fill="#2B4A35"/>
+            <path d="M72 152 V184" stroke="#1E3526" stroke-width="1.4" opacity=".6"/>
+            <path d="M77 158 L89 151" stroke="#2B4A35" stroke-width="4.8" stroke-linecap="round"/>
+            <circle cx="89" cy="151" r="2.7" fill="#E3B994"/>
+            <circle cx="72" cy="140" r="8" fill="#E3B994"/>
+            <path d="M64 138 C65 131 79 131 80 138 Z" fill="#33523B"/>
+            <path d="M75 137 L84 138" stroke="#33523B" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="89" y="139" width="6.5" height="17" rx="1.8" fill="#16233F" stroke="#0F182C" stroke-width="1"/>
+            <line x1="89" y1="139.8" x2="95.5" y2="139.8" stroke="#E8A317" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+
+          <!-- Translucent falling ghost (fresh state only) -->
+          <g id="dzStageGhost" class="ghost-fall">
+            <path d="M266 214 V74" stroke="#C05A2E" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+            <circle cx="266" cy="80" r="19" fill="#C05A2E" opacity=".32"/>
+          </g>
+
+          <!-- Rich layered broadleaf tree (anchor at 266, 214; transformed dynamically) -->
+          <g id="dzStageTree" class="scene-hit" transform="translate(266 214)">
+            <ellipse cx="0" cy="1" rx="28" ry="4.2" fill="#5D7452" opacity=".42"/>
+            <g class="sway">
+              <path d="M-8 0 Q-5 -10 -4.8 -90 H4.8 Q5 -10 8 0 Z" fill="#5A3D2E"/>
+              <path d="M-2.2 -4 Q-1.5 -35 -1.4 -90 H3.2 Q3.5 -35 5.2 -4 Z" fill="#704D3A"/>
+              <path d="M-3 -78 L-17 -96 M2 -82 L16 -99" stroke="#5A3D2E" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="-23" cy="-98" r="23" fill="#243D2C"/>
+              <circle cx="24" cy="-96" r="22" fill="#243D2C"/>
+              <circle cx="0" cy="-126" r="25" fill="#294632"/>
+              <circle cx="-17" cy="-108" r="23" fill="#33523B"/>
+              <circle cx="18" cy="-106" r="22" fill="#33523B"/>
+              <circle cx="0" cy="-117" r="28" fill="#3A6044"/>
+              <circle cx="-11" cy="-126" r="17" fill="#4C7A56"/>
+              <circle cx="8" cy="-130" r="14" fill="#568760"/>
+              <ellipse cx="-8" cy="-136" rx="10" ry="6.5" fill="#6E9E75" opacity=".68"/>
+            </g>
+          </g>
+
+          <!-- Craftsman house + subtle timber fence (right; translated dynamically) -->
+          <g id="dzStageHouse" transform="translate(0 0)">
+            <!-- Low garden fence peeking right of house -->
+            <g stroke="#8E8168" stroke-width="1.6" opacity=".65">
+              <path d="M534 201h26M534 208h26M540 197v17M550 197v17M558 197v17"/>
+            </g>
+            <ellipse cx="498" cy="215" rx="44" ry="4" fill="#5D7452" opacity=".42"/>
+            <rect x="516" y="136" width="11" height="24" fill="#9E4622"/>
+            <rect x="514" y="134" width="15" height="4" rx="1" fill="#84381A"/>
+            <rect x="462" y="160" width="72" height="54" fill="#16233F"/>
+            <rect x="462" y="207" width="72" height="7" fill="#7E7A6E"/>
+            <path d="M462 171h72M462 182h72M462 193h72" stroke="#22355D" stroke-width="1" opacity=".7"/>
+            <path d="M462 160h72v5h-72z" fill="#0D1629" opacity=".55"/>
+            <path d="M454 162 L498 128 L542 162 Z" fill="#C05A2E"/>
+            <path d="M454 162 L498 128 L498 136 L461 162 Z" fill="#D97043"/>
+            <path d="M454 162 L498 128 L542 162" fill="none" stroke="#FBF3DC" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="473" y="172" width="18" height="16" rx="1.5" fill="#FBF3DC" stroke="#2B4068" stroke-width="1.5"/>
+            <path d="M482 172v16M473 180h18" stroke="#16233F" stroke-width="1.2"/>
+            <rect x="504" y="180" width="17" height="28" rx="1.5" fill="#F4E7C8" stroke="#2B4068" stroke-width="1.2"/>
+            <circle cx="517.5" cy="194" r="1.4" fill="#16233F"/>
+            <circle cx="499" cy="184" r="2.2" fill="#E8A317"/>
+            <rect x="500" y="208" width="25" height="6" rx="1" fill="#A89F8D"/>
+          </g>
+
+          <!-- Impact highlight overlay on house (WOULD REACH only) -->
+          <rect id="dzSceneImpact" x="462" y="128" width="38" height="86" rx="4" fill="url(#dzHatchTerra)" stroke="#C05A2E" stroke-width="1.4" stroke-dasharray="4 3" style="opacity:0"/>
+
+          <!-- ±10% measurement uncertainty band on ground -->
+          <rect id="dzSceneBand" x="404" y="208" width="30" height="12" rx="3" fill="url(#dzHatchAmber)" stroke="#9F6804" stroke-width="1" stroke-dasharray="2 2" style="opacity:0"/>
+
+          <!-- Dashed sight lines -->
+          <path id="dzSceneBaseRay" d="M92 148L266 214" fill="none" stroke="#E8A317" stroke-width="1.8" stroke-dasharray="6 4" opacity=".62"/>
+          <path id="dzSceneTopRay" d="M92 148L266 66" fill="none" stroke="#E8A317" stroke-width="1.8" stroke-dasharray="6 4" opacity=".62"/>
+
+          <!-- Active sensor aiming ray -->
+          <g id="dzSceneLiveGroup" style="opacity:0">
+            <path id="dzSceneLiveRay" d="M92 148L266 148" fill="none" stroke="#F4B835" stroke-width="2.6" stroke-linecap="round"/>
+            <circle id="dzSceneLiveDot" cx="266" cy="148" r="5" fill="#E8A317" stroke="#FFFDF8" stroke-width="1.8"/>
+          </g>
+
+          <!-- Pinned target markers -->
+          <circle id="dzSceneBasePin" class="target-pulse" cx="266" cy="214" r="5.2" fill="#E8A317" stroke="#FFFDF8" stroke-width="1.8" style="opacity:0"/>
+          <circle id="dzSceneTopPin" class="target-pulse" cx="266" cy="66" r="5.2" fill="#E8A317" stroke="#FFFDF8" stroke-width="1.8" style="opacity:0"/>
+
+          <!-- Pinned degree badges along rays -->
+          <g id="dzSceneBaseTag" transform="translate(182 190)" style="opacity:0">
+            <rect x="-20" y="-10" width="40" height="17" rx="8.5" fill="#1E3325" stroke="#E8A317" stroke-width="1.2"/>
+            <text x="0" y="2" font-size="10.5" font-weight="bold" fill="#FFE08D" text-anchor="middle">0°</text>
+          </g>
+          <g id="dzSceneTopTag" transform="translate(178 100)" style="opacity:0">
+            <rect x="-24" y="-10" width="48" height="17" rx="8.5" fill="#1E3325" stroke="#E8A317" stroke-width="1.2"/>
+            <text x="0" y="2" font-size="10.5" font-weight="bold" fill="#FFE08D" text-anchor="middle">36.9°</text>
+          </g>
+
+          <!-- Fall arc & ground reach line (with crisp light halo so it pops over roof & sky) -->
+          <path id="dzSceneArcBg" d="M266 66A148 148 0 0 1 414 214" fill="none" stroke="#FFFDF8" stroke-width="4.6" stroke-linecap="round" opacity=".55"/>
+          <path id="dzSceneArc" d="M266 66A148 148 0 0 1 414 214" fill="none" stroke="#C05A2E" stroke-width="2.1" stroke-dasharray="6 4"/>
+          <path id="dzSceneReachBar" d="M266 214H414" fill="none" stroke="#C05A2E" stroke-width="4" stroke-linecap="round" style="opacity:0"/>
+          <circle id="dzSceneReachDot" cx="414" cy="214" r="4.5" fill="#C05A2E" stroke="#FFFDF8" stroke-width="1.6"/>
+
+          <!-- Architectural dimension mark: height -->
+          <g>
+            <path id="dzDimHLine" d="M292 66V214M288 66h8M288 214h8" stroke="#16233F" stroke-width="1.2" opacity=".78"/>
+            <g id="dzDimHLabel" transform="translate(298 140)">
+              <rect id="dzDimHRect" x="0" y="-10" width="54" height="19" rx="9.5" fill="#FFFDF8" fill-opacity=".93" stroke="#CFC6B2" stroke-width="1"/>
+              <text id="dzDimHText" x="8" y="3" font-size="11.5" font-weight="bold" fill="#16233F">height</text>
+            </g>
+          </g>
+
+          <!-- Architectural dimension mark: sighter to tree -->
+          <g id="dzDimSGroup" style="opacity:0">
+            <path id="dzDimSLine" d="M92 228H266M92 224v8M266 224v8" stroke="#9F6804" stroke-width="1.5"/>
+            <g id="dzDimSLabel" transform="translate(179 245)">
+              <rect id="dzDimSRect" x="-34" y="-10" width="68" height="18" rx="9" fill="#FCF3DA" stroke="#DFBA64" stroke-width="1"/>
+              <text id="dzDimSText" x="0" y="2.5" font-size="10.5" font-weight="bold" fill="#6A4804" text-anchor="middle"></text>
+            </g>
+          </g>
+
+          <!-- Architectural dimension mark: tree to house (clickable to jump to Distances) -->
+          <g id="dzDimDHit" class="scene-hit">
+            <path id="dzDimDLine" d="M266 228H462M266 224v8M462 224v8" stroke="#16233F" stroke-width="1.5"/>
+            <g id="dzDimDLabel" transform="translate(364 245)">
+              <rect id="dzDimDRect" x="-52" y="-10" width="104" height="18" rx="9" fill="#FFFDF8" fill-opacity=".94" stroke="#B9C4D6" stroke-width="1"/>
+              <text id="dzDimDText" x="0" y="2.5" font-size="11" font-weight="bold" fill="#16233F" text-anchor="middle">tree to house</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Compact floating verdict pill (result / sample state) -->
+        <button type="button" class="scene-verdict-pill hidden" id="dzSceneVerdict" aria-label="Jump to full result">
+          <span class="sv-badge" id="dzSvBadge"></span>
+          <span class="sv-diff" id="dzSvDiff"></span>
+          <span class="sv-more">See details ›</span>
+        </button>
+      </figure>
+
+      <!-- FUSED DEEP-SPRUCE CLINOMETER CONSOLE -->
+      <div class="card" id="sightCard">
+        <p class="how-start-line" id="dzHowStart">How to start: tap <b>Start sighting</b>, <b>Aim at the base</b>, then <b>Aim at the top</b> — or <b>Try the sample</b>.</p>
+
+        <div class="deck-body">
+          <div class="instr">
+            <div class="dialbox">
+              <svg class="dial" viewBox="0 0 150 198" aria-hidden="true">
+                <path d="M22 184 A84 84 0 0 0 106 100 A84 84 0 0 0 22 16" fill="none" stroke="#2D4A36" stroke-width="14"/>
+                <path d="M22 184 A84 84 0 0 0 106 100 A84 84 0 0 0 22 16" fill="none" stroke="#4D7057" stroke-width="1" stroke-dasharray="2 3"/>
+                <path d="M22.0 177.0L22.0 191.0" stroke="#A7C2A4" stroke-width="1.6"/>
+                <path d="M36.1 179.8L37.3 186.7" stroke="#85A482" stroke-width="1"/>
+                <path d="M49.7 176.1L52.1 182.7" stroke="#85A482" stroke-width="1"/>
+                <path d="M60.5 166.7L67.5 178.8" stroke="#A7C2A4" stroke-width="1.6"/>
+                <path d="M74.1 162.0L78.6 167.4" stroke="#85A482" stroke-width="1"/>
+                <path d="M84.0 152.1L89.4 156.6" stroke="#85A482" stroke-width="1"/>
+                <path d="M88.7 138.5L100.8 145.5" stroke="#A7C2A4" stroke-width="1.6"/>
+                <path d="M98.1 127.7L104.7 130.1" stroke="#85A482" stroke-width="1"/>
+                <path d="M101.8 114.1L108.7 115.3" stroke="#85A482" stroke-width="1"/>
+                <path d="M99.0 100.0L113.0 100.0" stroke="#E8A317" stroke-width="2"/>
+                <path d="M101.8 85.9L108.7 84.7" stroke="#85A482" stroke-width="1"/>
+                <path d="M98.1 72.3L104.7 69.9" stroke="#85A482" stroke-width="1"/>
+                <path d="M88.7 61.5L100.8 54.5" stroke="#A7C2A4" stroke-width="1.6"/>
+                <path d="M84.0 47.9L89.4 43.4" stroke="#85A482" stroke-width="1"/>
+                <path d="M74.1 38.0L78.6 32.6" stroke="#85A482" stroke-width="1"/>
+                <path d="M60.5 33.3L67.5 21.2" stroke="#A7C2A4" stroke-width="1.6"/>
+                <path d="M49.7 23.9L52.1 17.3" stroke="#85A482" stroke-width="1"/>
+                <path d="M36.1 20.2L37.3 13.3" stroke="#85A482" stroke-width="1"/>
+                <path d="M22.0 23.0L22.0 9.0" stroke="#A7C2A4" stroke-width="1.6"/>
+                <text x="70.5" y="188.0" font-size="10" fill="#CFE0CA">−60°</text>
+                <text x="106.0" y="152.5" font-size="10" fill="#CFE0CA">−30°</text>
+                <text x="119.0" y="104.0" font-size="10.5" font-weight="bold" fill="#FFE08D">0°</text>
+                <text x="106.0" y="55.5" font-size="10" fill="#CFE0CA">30°</text>
+                <text x="70.5" y="20.0" font-size="10" fill="#CFE0CA">60°</text>
+                <path id="dzWedge" d="M0 0" fill="#E8A317" fill-opacity=".28"/>
+                <path d="M22 100H98" stroke="#688E72" stroke-width="1" stroke-dasharray="3 3"/>
+                <g id="dzBaseRay" class="ray" style="opacity:0"><path d="M22 100H113" stroke="#F4F0E3" stroke-width="1.8" stroke-dasharray="4 3"/></g>
+                <text id="dzBaseLbl" x="0" y="0" font-size="10" font-weight="bold" fill="#F4F0E3" style="opacity:0">base</text>
+                <g id="dzTopRay" class="ray" style="opacity:0"><path d="M22 100H113" stroke="#F4F0E3" stroke-width="1.8" stroke-dasharray="4 3"/></g>
+                <text id="dzTopLbl" x="0" y="0" font-size="10" font-weight="bold" fill="#F4F0E3" style="opacity:0">top</text>
+                <g id="dzNeedle" class="needle" style="opacity:0"><path d="M22 100H102" stroke="#F4B835" stroke-width="3.2" stroke-linecap="round"/><circle cx="102" cy="100" r="3.8" fill="#F4B835" stroke="#1E3325" stroke-width="1"/></g>
+                <circle cx="22" cy="100" r="6" fill="#E8A317" stroke="#1E3325" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="instr-side">
+              <div class="readout">
+                <div class="big"><span id="liveAngle">—</span></div>
+                <div class="unit">sight angle above level (degrees)</div>
+              </div>
+              <div class="angle-chips">
+                <div class="kv chip" id="dzBaseChip"><span>Base sighting</span><b id="baseVal">not marked</b></div>
+                <div class="kv chip" id="dzTopChip"><span>Top sighting</span><b id="topVal">not marked</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-controls">
+            <div class="sight-actions">
+              <button class="btn" type="button" id="startBtn">Start sighting</button>
+              <button class="btn secondary" type="button" id="aimBaseBtn" disabled>Aim at the base</button>
+              <button class="btn secondary" type="button" id="aimTopBtn" disabled>Aim at the top</button>
+            </div>
+            <p class="small" id="sensorMsg">Tap <b>Start sighting</b>, then hold the phone still for a moment while the angle settles.</p>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- FIRST-SCREEN HONESTY / LIMITS LINE (visible inside viewport on phone & desktop) -->
+    <div class="first-limits" id="dzFirstLimits">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".7" fill="currentColor"/></svg>
+      <span><b>An awareness estimate, not a felling plan.</b> Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</span>
     </div>
-    <div class="row">
-      <button class="btn" type="button" id="startBtn">Start sighting</button>
-      <button class="btn secondary" type="button" id="aimBaseBtn" disabled>Aim at the base</button>
-      <button class="btn secondary" type="button" id="aimTopBtn" disabled>Aim at the top</button>
+
+    <!-- COLLAPSIBLE PHONE-HOLDING GUIDE (one tap away) -->
+    <details class="how-hold">
+      <summary><span class="hl-left"><svg class="hl-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-5 8-5 8 5 8 5-3.5 5-8 5-8-5-8-5z"/><circle cx="10" cy="12" r="2"/><path d="M19 12h3" stroke-dasharray="1.5 1.5"/></svg>How to hold your phone</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg></summary>
+      <div class="how-hold-body">
+        <p>Stand where you can see the whole tree. Hold the phone upright in portrait, sight along its top edge, and tap <b>Start sighting</b> — then <b>Aim at the base</b> and <b>Aim at the top</b>.</p>
+        <figure class="holdpic" aria-hidden="true"><svg viewBox="0 0 300 72">
+          <path d="M6 34s5-7 12-7 12 7 12 7-5 7-12 7-12-7-12-7z" fill="none" stroke="#F4F0E3" stroke-width="1.8"/>
+          <circle cx="18" cy="34" r="3" fill="#F4F0E3"/>
+          <rect x="44" y="28" width="7" height="38" rx="2" fill="#F4F0E3"/>
+          <path d="M30 32L270 10" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
+          <path d="M44 28h7" stroke="#E8A317" stroke-width="3"/>
+          <rect x="266" y="30" width="7" height="38" fill="#8A6A4F"/>
+          <circle cx="270" cy="22" r="14" fill="#9DB89A"/>
+          <path d="M230 68H300" stroke="#5E8268" stroke-width="1.5"/>
+        </svg></figure>
+      </div>
+    </details>
+
+    <!-- NO SENSOR? TYPE THE ANGLES -->
+    <div class="card manual-card" id="manualCard">
+      <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0z"/><path d="M12 18l5-7"/><path d="M7 18v-1.5M17 18v-1.5M12 18V9.5" stroke-width="1.2"/></svg>No sensor? Type the angles</h2>
+      <p class="small">Read the two angles off any clinometer or angle app, type them below, and tap <b>Use typed angles</b>.</p>
+      <div class="man-grid">
+        <div>
+          <label for="manBase">Base angle (deg, negative if below you)</label>
+          <input type="number" id="manBase" step="0.1" inputmode="decimal" placeholder="e.g. 0">
+        </div>
+        <div>
+          <label for="manTop">Top angle (degrees)</label>
+          <input type="number" id="manTop" step="0.1" inputmode="decimal" placeholder="e.g. 36.9">
+        </div>
+      </div>
+      <div class="row"><button class="btn secondary" type="button" id="manUseBtn">Use typed angles</button></div>
+      <p class="small" id="manMsg"></p>
     </div>
-    <p class="small" id="sensorMsg">Tap <b>Start sighting</b>, then hold the phone still for a moment while the angle settles.</p>
-    <figure class="holdpic" aria-hidden="true"><svg viewBox="0 0 300 72">
-  <path d="M6 34s5-7 12-7 12 7 12 7-5 7-12 7-12-7-12-7z" fill="none" stroke="#F3EFE2" stroke-width="1.8"/>
-  <circle cx="18" cy="34" r="3" fill="#F3EFE2"/>
-  <rect x="44" y="28" width="7" height="38" rx="2" fill="#F3EFE2"/>
-  <path d="M30 32L270 10" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
-  <path d="M44 28h7" stroke="#E8A317" stroke-width="3"/>
-  <rect x="266" y="30" width="7" height="38" fill="#8A6A4F"/>
-  <circle cx="270" cy="22" r="14" fill="#9DB89A"/>
-  <path d="M230 68H300" stroke="#5E8268" stroke-width="1.5"/>
-</svg></figure>
   </div>
 
-  <div class="card" id="manualCard">
-    <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0z"/><path d="M12 18l5-7"/><path d="M7 18v-1.5M17 18v-1.5M12 18V9.5" stroke-width="1.2"/></svg>No sensor? Type the angles</h2>
-    <p style="font-size:14px">If the sighting buttons cannot work in this browser, read the two angles off any clinometer or angle app, type them in here, and tap <b>Use typed angles</b>.</p>
-    <label for="manBase">Base angle (degrees — can be negative if the base sits below you)</label>
-    <input type="number" id="manBase" step="0.1" inputmode="decimal" placeholder="e.g. 0">
-    <label for="manTop">Top angle (degrees)</label>
-    <input type="number" id="manTop" step="0.1" inputmode="decimal" placeholder="e.g. 36.9">
-    <div class="row"><button class="btn secondary" type="button" id="manUseBtn">Use typed angles</button></div>
-    <p class="small" id="manMsg"></p>
-  </div>
-  </div>
   <div class="colR">
+    <!-- DISTANCES SURVEYOR BOARD -->
+    <div class="card dist-card" id="dzDistCard">
+      <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="7" rx="1"/><path d="M6 9v3M10 9v4M14 9v3M18 9v4"/></svg>Distances<span class="card-sub-pill">Step 2</span></h2>
+      <figure class="lineup" id="dzLineup" aria-hidden="true"><svg viewBox="0 0 360 80">
+        <path d="M6 52H354" stroke="#7A7057" stroke-width="1.8"/>
+        <g>
+          <circle cx="22" cy="24" r="4.2" fill="#E3B994"/>
+          <path d="M18 30 C18 28 26 28 26 30 L27 42 H17 Z" fill="#2B4A35"/>
+          <path d="M20 42l-2.5 10M24 42l2.5 10" stroke="#1E2C3E" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="28" y="25" width="3.5" height="8" rx="1" fill="#16233F"/>
+        </g>
+        <path id="dzLuA" d="M30 60H172" stroke="#E8A317" stroke-width="3.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+        <path id="dzLuB" d="M172 60H314" stroke="#16233F" stroke-width="3.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+        <g id="dzLuTree" transform="translate(172 0)">
+          <rect x="-2.6" y="29" width="5.2" height="23" fill="#5D4037"/>
+          <circle cx="-6" cy="24" r="7.5" fill="#2B4733"/>
+          <circle cx="6" cy="24" r="7.5" fill="#2B4733"/>
+          <circle cx="0" cy="19" r="10.5" fill="#3A6044"/>
+        </g>
+        <g>
+          <rect x="314" y="33" width="30" height="19" fill="#16233F"/>
+          <path d="M310 33L329 20L348 33Z" fill="#C05A2E"/>
+          <rect x="320" y="38" width="7" height="6" fill="#FBF3DC"/>
+          <rect x="332" y="40" width="7" height="12" fill="#F4E7C8"/>
+        </g>
+        <text id="dzLuTA" x="101" y="75" font-size="11" font-weight="bold" text-anchor="middle" fill="#8C5D05">you to tree</text>
+        <text id="dzLuTB" x="243" y="75" font-size="11" font-weight="bold" text-anchor="middle" fill="#16233F">tree to house</text>
+      </svg></figure>
 
-  <div class="card" id="dzDistCard">
-    <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="20" height="7" rx="1"/><path d="M6 9v3M10 9v4M14 9v3M18 9v4"/></svg>Distances</h2>
-    <figure class="lineup" id="dzLineup" aria-hidden="true"><svg viewBox="0 0 340 78">
-  <path d="M4 52H336" stroke="#8A7F63" stroke-width="1.5"/>
-  <g stroke="#1A1814" stroke-width="1.8" fill="none" stroke-linecap="round"><circle cx="18" cy="24" r="4.5" fill="#FAF7F0"/><path d="M18 29v12M18 41l-5 11M18 41l5 11M18 33l7-3"/></g>
-  <path id="dzLuA" d="M24 60H165" stroke="#E8A317" stroke-width="3" stroke-dasharray="5 4"/>
-  <path id="dzLuB" d="M165 60H306" stroke="#16233F" stroke-width="3" stroke-dasharray="5 4"/>
-  <g id="dzLuTree" transform="translate(165 0)"><rect x="-2.5" y="28" width="5" height="24" fill="#5D4037"/><circle cx="0" cy="22" r="11" fill="#33523B"/></g>
-  <g><rect x="306" y="34" width="26" height="18" fill="#16233F"/><path d="M303 34L319 22L335 34Z" fill="#C05A2E"/></g>
-  <text id="dzLuTA" x="94" y="74" font-size="11" text-anchor="middle" fill="#7A5A10"></text>
-  <text id="dzLuTB" x="235" y="74" font-size="11" text-anchor="middle" fill="#16233F"></text>
-</svg></figure>
-    <label for="unitSel">Units</label>
-    <select id="unitSel">
-      <option value="ft" selected>Feet</option>
-      <option value="m">Metres</option>
-    </select>
-    <label for="distTree">Distance from where you stand to the tree (<span class="unitWord">feet</span>)</label>
-    <input type="number" id="distTree" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 80">
-    <label for="distHouse">Distance from the tree to the house (<span class="unitWord">feet</span>)</label>
-    <input type="number" id="distHouse" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 45">
-    <label for="treeName">Label for this tree (optional)</label>
-    <input type="text" id="treeName" placeholder="e.g. Big oak by the fence">
-    <label for="houseSide">Which side of the house (optional)</label>
-    <select id="houseSide">
-      <option value="">Not specified</option>
-      <option>Front</option><option>Back</option>
-      <option>Left side</option><option>Right side</option>
-    </select>
-    <div class="row"><button class="btn" type="button" id="calcBtn">See the result</button></div>
-    <p class="small" id="calcMsg"></p>
-  </div>
+      <div class="metric-grid">
+        <div class="metric-tile is-amber">
+          <label for="distTree"><span class="metric-dot" aria-hidden="true"></span><span>You to tree (<span class="unitWord">feet</span>)</span></label>
+          <input type="number" id="distTree" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 80">
+        </div>
+        <div class="metric-tile is-navy">
+          <label for="distHouse"><span class="metric-dot" aria-hidden="true"></span><span>Tree to house (<span class="unitWord">feet</span>)</span></label>
+          <input type="number" id="distHouse" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 45">
+        </div>
+      </div>
 
-  <div class="card hidden" id="resultCard">
-    <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20v-7l4.5-3.5L22 13v7z"/><path d="M6 20v-7"/><circle cx="6" cy="9" r="4"/><path d="M2 20h20"/></svg>The result</h2>
-    <div id="diagramBox"></div>
-    <div class="vwrap"><div class="vicon" id="dzVIcon" aria-hidden="true"></div><div class="verdict" id="verdictBox"></div></div>
-    <p id="verdictText"></p>
-    <figure class="bars" id="dzBars" aria-hidden="true">
-  <div class="brow"><span class="bl"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="8" width="2" height="7" fill="#5D4037"/><circle cx="8" cy="6" r="5" fill="#33523B"/></svg>Tree height</span><b class="bv" id="dzBvH"></b>
-    <div class="track"><i class="fill" id="dzFillH"></i><i class="band" id="dzBand"></i><i class="hm" id="dzMarkH"></i></div></div>
-  <div class="brow"><span class="bl"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" fill="#16233F"/><path d="M1.5 7.5L8 2l6.5 5.5z" fill="#C05A2E"/></svg>Distance, tree to house</span><b class="bv" id="dzBvD"></b>
-    <div class="track"><i class="fill d" id="dzFillD"></i><i class="hm" id="dzMarkD"></i></div></div>
-</figure>
-    <div class="kv"><span>Tree height</span><b id="rHeight">—</b></div>
-    <div class="kv"><span>Distance, tree to house</span><b id="rDist">—</b></div>
-    <div class="kv"><span>Difference</span><b id="rDiff">—</b></div>
-    <div class="limits"><div class="limhead" aria-hidden="true"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".7" fill="currentColor"/></svg></div>
-    <div class="notice red"><b>An awareness estimate, not a felling plan</b> — nobody should decide to cut a tree, or to skip cutting, on this number alone. A leaning tree, wind, rot, and targets beside the house are out of scope.</div>
-    <p><b>Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</b></p>
-    <p>A real falling tree can kill or destroy property. This tool does not assess danger, direction, or health, and it is not advice from an arborist.</p>
+      <div class="meta-grid">
+        <div>
+          <label for="unitSel">Units</label>
+          <select id="unitSel">
+            <option value="ft" selected>Feet</option>
+            <option value="m">Metres</option>
+          </select>
+        </div>
+        <div>
+          <label for="houseSide">House side (optional)</label>
+          <select id="houseSide">
+            <option value="">Not specified</option>
+            <option>Front</option><option>Back</option>
+            <option>Left side</option><option>Right side</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="treeName">Label for this tree (optional)</label>
+      <input type="text" id="treeName" placeholder="e.g. Big oak by the fence">
+
+      <div class="row"><button class="btn" type="button" id="calcBtn">See the result</button></div>
+      <p class="small" id="calcMsg"></p>
     </div>
-    <div class="row">
-      <button class="btn" type="button" id="saveBtn">Save this measurement</button>
+
+    <!-- RESULT CARD -->
+    <div class="card result-card hidden" id="resultCard">
+      <h2><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 20v-7l4.5-3.5L22 13v7z"/><path d="M6 20v-7"/><circle cx="6" cy="9" r="4"/><path d="M2 20h20"/></svg>The result</h2>
+      <div class="vwrap"><div class="vicon" id="dzVIcon" aria-hidden="true"></div><div class="verdict" id="verdictBox"></div></div>
+      <p id="verdictText"></p>
+      <div id="diagramBox"></div>
+      <figure class="bars" id="dzBars" aria-hidden="true">
+        <div class="brow"><span class="bl"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><rect x="7" y="8" width="2" height="7" fill="#5D4037"/><circle cx="8" cy="6" r="5" fill="#33523B"/></svg>Tree height</span><b class="bv" id="dzBvH"></b>
+          <div class="track"><i class="fill" id="dzFillH"></i><i class="band" id="dzBand"></i><i class="hm" id="dzMarkH"></i></div></div>
+        <div class="brow"><span class="bl"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" fill="#16233F"/><path d="M1.5 7.5L8 2l6.5 5.5z" fill="#C05A2E"/></svg>Distance, tree to house</span><b class="bv" id="dzBvD"></b>
+          <div class="track"><i class="fill d" id="dzFillD"></i><i class="hm" id="dzMarkD"></i></div></div>
+      </figure>
+      <div class="result-kpis">
+        <div class="kv"><span>Tree height</span><b id="rHeight">—</b></div>
+        <div class="kv"><span>Tree to house</span><b id="rDist">—</b></div>
+        <div class="kv"><span>Difference</span><b id="rDiff">—</b></div>
+      </div>
+      <div class="limits">
+        <div class="limhead" aria-hidden="true"><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".7" fill="currentColor"/></svg><b style="font-size:12.5px;color:#8A3418">Important limits</b></div>
+        <div class="notice red"><b>An awareness estimate, not a felling plan</b> — nobody should decide to cut a tree, or to skip cutting, on this number alone. A leaning tree, wind, rot, and targets beside the house are out of scope.</div>
+        <p><b>Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</b></p>
+        <p>A real falling tree can kill or destroy property. This tool does not assess danger, direction, or health, and it is not advice from an arborist.</p>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="saveBtn">Save this measurement</button>
+      </div>
+      <p class="small" id="saveMsg"></p>
     </div>
-    <p class="small" id="saveMsg"></p>
-  </div>
   </div>
 </section>
 
@@ -427,7 +1248,7 @@
     <p>Your saved trees live on this device only. Load one to see it again on the Measure screen, or export them as a CSV file.</p>
     <div class="rlegend hidden" id="dzLegend" aria-hidden="true"><span><i class="sw"></i>Tree height</span><span><i class="mk"></i>Distance, tree to house</span></div>
     <div id="recordList"></div>
-    <p class="small" id="noRecords"><svg class="emptypic" viewBox="0 0 120 70" aria-hidden="true"><rect x="34" y="6" width="52" height="60" rx="5" fill="#FFFDF8" stroke="#D8D0BE" stroke-width="2"/><rect x="50" y="2" width="20" height="9" rx="3" fill="#D8D0BE"/><path d="M42 58h36" stroke="#8A7F63" stroke-width="1.5"/><rect x="58.5" y="38" width="3" height="20" fill="#5D4037"/><circle cx="60" cy="32" r="10" fill="#9DB89A"/><path d="M44 22h10M44 28h6" stroke="#D8D0BE" stroke-width="2" stroke-linecap="round"/></svg>No saved measurements yet. Measure a tree and tap <b>Save this measurement</b>.</p>
+    <p class="small" id="noRecords"><svg class="emptypic" viewBox="0 0 120 70" aria-hidden="true"><rect x="34" y="6" width="52" height="60" rx="6" fill="#FFFDF8" stroke="#D3C9B2" stroke-width="2"/><rect x="50" y="2" width="20" height="9" rx="3" fill="#D3C9B2"/><path d="M42 58h36" stroke="#8A7F63" stroke-width="1.5"/><rect x="58.5" y="38" width="3" height="20" fill="#5D4037"/><circle cx="60" cy="31" r="11" fill="#466E4F"/><path d="M44 21h10M44 27h6" stroke="#D3C9B2" stroke-width="2" stroke-linecap="round"/></svg>No saved measurements yet. Measure a tree and tap <b>Save this measurement</b>.</p>
     <div class="row">
       <button class="btn secondary" type="button" id="exportBtn">Export CSV</button>
       <button class="btn secondary" type="button" id="sampleCsvBtn">Download sample CSV</button>
@@ -463,32 +1284,44 @@
     <p>Tree Fall Zone uses the standard clinometer method from forestry field work. You sight the base of the tree and the top of the crown from one spot, then the app does the tangent maths:</p>
     <p class="georgia" style="font-size:16px;text-align:center">Height = Distance × (tan top angle − tan base angle)</p>
     <figure class="hfig" role="img" aria-label="Clinometer method: from one spot you sight the base and the top of the tree. The two angles are measured from level, and the distance runs along the ground to the trunk.">
-<svg viewBox="0 0 360 205" aria-hidden="true">
-  <path d="M0 118L60 122Q150 150 230 170L360 170" fill="none" stroke="#8A7F63" stroke-width="2"/>
-  <g stroke="#1A1814" stroke-width="2.2" fill="none" stroke-linecap="round"><circle cx="33" cy="80" r="7" fill="#FAF7F0"/><path d="M33 87v20M33 107l-6 13M33 107l6 14"/></g>
-  <path d="M40 80H252" stroke="#5A5344" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="196" y="76" font-size="10" fill="#5A5344">level</text>
-  <rect x="256" y="58" width="8" height="112" fill="#5D4037"/>
-  <circle cx="246" cy="58" r="16" fill="#3E6349"/><circle cx="274" cy="58" r="16" fill="#3E6349"/><circle cx="260" cy="44" r="24" fill="#33523B"/>
-  <path d="M40 80L260 20" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
-  <path d="M40 80L260 170" stroke="#C05A2E" stroke-width="2" stroke-dasharray="5 4"/>
-  <path d="M86 80A46 46 0 0 0 84.4 67.9" fill="none" stroke="#7A5A10" stroke-width="1.6"/>
-  <path d="M74 80A34 34 0 0 1 71.5 92.8" fill="none" stroke="#8A3418" stroke-width="1.6"/>
-  <text x="100" y="76" font-size="10" fill="#7A5A10">top angle</text>
-  <text x="100" y="96" font-size="10" fill="#8A3418">base angle</text>
-  <path d="M296 20V170M292 20h8M292 170h8" stroke="#16233F" stroke-width="1"/>
-  <text x="301" y="99" font-size="11" fill="#16233F" font-weight="bold">Height</text>
-  <path d="M40 188H260M40 183v10M260 183v10" stroke="#16233F" stroke-width="1"/>
-  <text x="150" y="202" font-size="11" text-anchor="middle" fill="#16233F" font-weight="bold">Distance</text>
-</svg></figure>
-    <p>The base angle is negative when the base sits below your eye level, which is why it is subtracted. The method is the one described in USDA Forest Service forest-measurements practice and in the University of Minnesota Extension write-up "Measuring Tree Height" (height = distance × tangent of the angle).</p>
-    <p>Then the app compares the height with the distance from the tree to your house. If the height is greater than or equal to that distance, the tree could reach the house if it fell straight toward it.</p>
-    <div class="panels" aria-hidden="true"><figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#C05A2E" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="52" y="62" width="20" height="16" fill="#16233F"/><path d="M50 62L62 53L74 62Z" fill="#C05A2E"/></svg><figcaption class="reach">WOULD REACH</figcaption></figure><figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#E8A317" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="66" y="62" width="20" height="16" fill="#16233F"/><path d="M64 62L76 53L88 62Z" fill="#C05A2E"/><text x="70" y="91" font-size="8.5" text-anchor="middle" fill="#7A5A10">±10%</text></svg><figcaption class="close">TOO CLOSE TO CALL</figcaption></figure><figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#33523B" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="84" y="62" width="20" height="16" fill="#16233F"/><path d="M82 62L94 53L106 62Z" fill="#C05A2E"/></svg><figcaption class="safe">WOULD NOT REACH</figcaption></figure></div>
-    <h3><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>Getting a good reading</h3>
-    <p>The distance you pace or type matters more than the angles. Pace it twice if you can. Judge the true top of the crown — a leaning or flat-topped crown is the biggest source of error. Height within about 10% if you aim carefully.</p>
+      <svg viewBox="0 0 360 205" aria-hidden="true">
+        <path d="M0 118L60 122Q150 150 230 170L360 170" fill="none" stroke="#8A7F63" stroke-width="2"/>
+        <g stroke="#1A1814" stroke-width="2.2" fill="none" stroke-linecap="round"><circle cx="33" cy="80" r="7" fill="#FAF7F0"/><path d="M33 87v20M33 107l-6 13M33 107l6 14"/></g>
+        <path d="M40 80H252" stroke="#5A5344" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="196" y="76" font-size="10" fill="#5A5344">level</text>
+        <rect x="256" y="58" width="8" height="112" fill="#5D4037"/>
+        <circle cx="246" cy="58" r="16" fill="#3E6349"/><circle cx="274" cy="58" r="16" fill="#3E6349"/><circle cx="260" cy="44" r="24" fill="#33523B"/>
+        <path d="M40 80L260 20" stroke="#E8A317" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M40 80L260 170" stroke="#C05A2E" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M86 80A46 46 0 0 0 84.4 67.9" fill="none" stroke="#7A5A10" stroke-width="1.6"/>
+        <path d="M74 80A34 34 0 0 1 71.5 92.8" fill="none" stroke="#8A3418" stroke-width="1.6"/>
+        <text x="100" y="76" font-size="10" fill="#7A5A10">top angle</text>
+        <text x="100" y="96" font-size="10" fill="#8A3418">base angle</text>
+        <path d="M296 20V170M292 20h8M292 170h8" stroke="#16233F" stroke-width="1"/>
+        <text x="301" y="99" font-size="11" fill="#16233F" font-weight="bold">Height</text>
+        <path d="M40 188H260M40 183v10M260 183v10" stroke="#16233F" stroke-width="1"/>
+        <text x="150" y="202" font-size="11" text-anchor="middle" fill="#16233F" font-weight="bold">Distance</text>
+      </svg>
+    </figure>
+    <div class="panels" aria-hidden="true">
+      <figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#C05A2E" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="52" y="62" width="20" height="16" fill="#16233F"/><path d="M50 62L62 53L74 62Z" fill="#C05A2E"/></svg><figcaption class="reach">WOULD REACH</figcaption></figure>
+      <figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#E8A317" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="66" y="62" width="20" height="16" fill="#16233F"/><path d="M64 62L76 53L88 62Z" fill="#C05A2E"/><text x="70" y="91" font-size="8.5" text-anchor="middle" fill="#7A5A10">±10%</text></svg><figcaption class="close">TOO CLOSE TO CALL</figcaption></figure>
+      <figure><svg viewBox="0 0 110 92" aria-hidden="true"><path d="M2 78H108" stroke="#8A7F63" stroke-width="1.5"/><rect x="64.4" y="74" width="11.2" height="8" fill="#E8A317" fill-opacity=".35" stroke="#E8A317" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="12" y="40" width="4" height="38" fill="#5D4037"/><circle cx="14" cy="32" r="11" fill="#33523B"/><path d="M14 22A56 56 0 0 1 70 78" fill="none" stroke="#33523B" stroke-width="1.6" stroke-dasharray="4 3"/><rect x="84" y="62" width="20" height="16" fill="#16233F"/><path d="M82 62L94 53L106 62Z" fill="#C05A2E"/></svg><figcaption class="safe">WOULD NOT REACH</figcaption></figure>
+    </div>
+
+    <details class="help-fold">
+      <summary><span>How the maths and tips work</span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg></summary>
+      <div class="fold-body">
+        <p>The base angle is negative when the base sits below your eye level, which is why it is subtracted. The method is the one described in USDA Forest Service forest-measurements practice and in the University of Minnesota Extension write-up "Measuring Tree Height" (height = distance × tangent of the angle).</p>
+        <p>Then the app compares the height with the distance from the tree to your house. If the height is greater than or equal to that distance, the tree could reach the house if it fell straight toward it.</p>
+        <p>The distance you pace or type matters more than the angles. Pace it twice if you can. Judge the true top of the crown — a leaning or flat-topped crown is the biggest source of error. Height within about 10% if you aim carefully.</p>
+      </div>
+    </details>
+
     <h3><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".7" fill="currentColor"/></svg>Limits</h3>
     <p><b>Height within about 10% if you aim carefully. Says nothing about the tree's health or which way it would fall.</b></p>
     <p>This is an awareness estimate, not a felling plan. Nobody should decide to cut a tree, or to skip cutting, on this number alone. A leaning tree, wind, rot, and targets beside the house are out of scope. A real falling tree can kill or destroy property. This tool does not assess danger, direction, or health, and it is not advice from an arborist.</p>
+
     <h3><svg class="hi" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".7" fill="currentColor"/></svg>About this app</h3>
     <p>This app was designed and built with help from AI tools and checked by a person.</p>
     <p class="small">Tree Fall Zone is part of Rule of Thumb. Your measurements stay on this device; nothing is uploaded.</p>
@@ -935,27 +1768,99 @@
   function isHidden(el){ return !el || el.classList.contains("hidden"); }
   var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
 
-  /* ---------- clinometer dial: reads the engine's own angle text ---------- */
+  /* ---------- keep "Back to my data" visible on EVERY tab while sample mode is active ---------- */
+  var sampleStrip = $("dzSampleStrip");
+  var heroSampleSlot = $("dzHeroSampleSlot");
+  var heroNoteSlot = $("dzHeroNoteSlot");
+  var globalSampleSlot = $("dzGlobalSampleSlot");
+  var sampleNoteEl = $("sampleNote");
+  var backBtnEl = $("backBtn");
+  var heroBoard = $("dzHero");
+  var howStartEl = $("dzHowStart");
+  var HOW_FRESH = 'How to start: tap <b>Start sighting</b>, <b>Aim at the base</b>, then <b>Aim at the top</b> — or <b>Try the sample</b>.';
+  var HOW_SAMPLE = 'Sample loaded: tap <b>Back to my data</b> for your own tree, or tap <b>Start sighting</b> now.';
+  var lastSampleFlag = null;
+
+  function syncSamplePlacement(){
+    var inSample = backBtnEl && !isHidden(backBtnEl);
+    if (heroBoard) heroBoard.classList.toggle("is-sample", inSample);
+    if (howStartEl && lastSampleFlag !== inSample){
+      lastSampleFlag = inSample;
+      howStartEl.innerHTML = inSample ? HOW_SAMPLE : HOW_FRESH;
+    }
+    var onMeasure = !isHidden($("viewMeasure"));
+    if (!sampleStrip || !heroSampleSlot || !globalSampleSlot) return;
+    if (inSample && !onMeasure){
+      if (sampleNoteEl && sampleNoteEl.parentNode !== sampleStrip){
+        sampleStrip.insertBefore(sampleNoteEl, sampleStrip.firstChild);
+      }
+      if (sampleStrip.parentNode !== globalSampleSlot){
+        globalSampleSlot.appendChild(sampleStrip);
+      }
+    } else {
+      if (sampleNoteEl && heroNoteSlot && sampleNoteEl.parentNode !== heroNoteSlot){
+        heroNoteSlot.appendChild(sampleNoteEl);
+      }
+      if (sampleStrip.parentNode !== heroSampleSlot){
+        heroSampleSlot.appendChild(sampleStrip);
+      }
+    }
+  }
+
+  /* ---------- clinometer dial + telemetry chips ---------- */
   var CX = 22, CY = 100, R = 84;
   function clampA(a){ return Math.max(-90, Math.min(90, a)); }
-  function pt(a, r){ var t = a*Math.PI/180; return [CX + r*Math.cos(t), CY - r*Math.sin(t)]; }
+  function pt(a, r){ var t = a * Math.PI / 180; return [CX + r * Math.cos(t), CY - r * Math.sin(t)]; }
   function setRot(el, a){ el.style.transform = "rotate(" + (-clampA(a)) + "deg)"; }
-  function paintNeedle(){
-    var n = $("dzNeedle"), t = $("liveAngle");
-    if (!n || !t) return;
-    var v = numFrom(t.textContent);
-    if (v === null){ n.style.opacity = "0"; return; }
-    setRot(n, v); n.style.opacity = "1";
-  }
+
   function markedAngle(id){
     var el = $(id);
     if (!el || el.textContent.indexOf("°") < 0) return null;
     return numFrom(el.textContent);
   }
+
+  function paintNeedle(){
+    var n = $("dzNeedle"), t = $("liveAngle");
+    if (!n || !t) return;
+    var v = numFrom(t.textContent);
+    if (v === null){
+      n.style.opacity = "0";
+      paintSceneLiveRay(null);
+      return;
+    }
+    setRot(n, v); n.style.opacity = "1";
+    paintSceneLiveRay(v);
+  }
+
+  /* ---------- interactive hero stage geometry (viewBox 0 0 580 256) ---------- */
+  var EYE_X = 92, EYE_Y = 148, GND_Y = 214;
+  var currentTreeX = 266;
+
+  function paintSceneLiveRay(deg){
+    var g = $("dzSceneLiveGroup");
+    if (!g) return;
+    if (deg === null){
+      g.style.opacity = "0";
+      return;
+    }
+    var rad = Math.max(-55, Math.min(60, deg)) * Math.PI / 180;
+    var tx = currentTreeX;
+    var dx = Math.max(40, tx - EYE_X);
+    var ty = EYE_Y - Math.tan(rad) * dx;
+    ty = Math.max(24, Math.min(224, ty));
+    $("dzSceneLiveRay").setAttribute("d", "M" + EYE_X + " " + EYE_Y + "L" + tx.toFixed(1) + " " + ty.toFixed(1));
+    $("dzSceneLiveDot").setAttribute("cx", tx.toFixed(1));
+    $("dzSceneLiveDot").setAttribute("cy", ty.toFixed(1));
+    g.style.opacity = "1";
+  }
+
   var raySig = null;
   function paintRays(){
     var b = markedAngle("baseVal"), t = markedAngle("topVal"), sig = b + "|" + t;
     if (sig === raySig) return; raySig = sig;
+    var bc = $("dzBaseChip"), tc = $("dzTopChip");
+    if (bc) bc.classList.toggle("is-set", b !== null);
+    if (tc) tc.classList.toggle("is-set", t !== null);
     [["Base", b], ["Top", t]].forEach(function(p){
       var g = $("dz" + p[0] + "Ray"), l = $("dz" + p[0] + "Lbl"), a = p[1];
       if (!g || !l) return;
@@ -967,15 +1872,251 @@
       l.style.opacity = "1";
     });
     var w = $("dzWedge");
-    if (!w) return;
-    if (b !== null && t !== null && t > b){
-      var r = R - 8, A = pt(clampA(b), r), B = pt(clampA(t), r);
-      w.setAttribute("d", "M" + CX + " " + CY + "L" + A[0].toFixed(2) + " " + A[1].toFixed(2) +
-        "A" + r + " " + r + " 0 0 0 " + B[0].toFixed(2) + " " + B[1].toFixed(2) + "Z");
-    } else w.setAttribute("d", "M0 0");
+    if (w){
+      if (b !== null && t !== null && t > b){
+        var r = R - 8, A = pt(clampA(b), r), B = pt(clampA(t), r);
+        w.setAttribute("d", "M" + CX + " " + CY + "L" + A[0].toFixed(2) + " " + A[1].toFixed(2) +
+          "A" + r + " " + r + " 0 0 0 " + B[0].toFixed(2) + " " + B[1].toFixed(2) + "Z");
+      } else w.setAttribute("d", "M0 0");
+    }
+    paintScene();
   }
 
-  /* ---------- step bar: tracks the engine's visible state ---------- */
+  var COL = { reach:"#C05A2E", close:"#E8A317", safe:"#33523B" };
+  function verdictClass(){
+    var vb = $("verdictBox");
+    if (!vb) return "";
+    var c = vb.className;
+    return /\breach\b/.test(c) ? "reach" : /\bsafe\b/.test(c) ? "safe" : /\bclose\b/.test(c) ? "close" : "";
+  }
+
+  var sceneSig = null;
+  function paintScene(){
+    var hasRes = !isHidden($("resultCard"));
+    var b = markedAngle("baseVal"), t = markedAngle("topVal");
+    var dTs = $("distTree") ? $("distTree").value : "";
+    var dHs = $("distHouse") ? $("distHouse").value : "";
+    var uw = document.querySelector(".unitWord"), w = uw ? uw.textContent : "feet";
+    var htText = hasRes ? $("rHeight").textContent : "";
+    var dtText = hasRes ? $("rDist").textContent : "";
+    var dfText = hasRes ? $("rDiff").textContent : "";
+    var vText  = hasRes ? $("verdictBox").textContent : "";
+    var vCls   = hasRes ? verdictClass() : "";
+    var tName  = $("treeName") ? $("treeName").value.trim() : "";
+    var liveT  = $("liveAngle") ? $("liveAngle").textContent : "—";
+    var sig = [hasRes, b, t, dTs, dHs, w, htText, dtText, dfText, vText, vCls, tName, liveT].join("|");
+    if (sig === sceneSig) return;
+    sceneSig = sig;
+
+    if (heroBoard) heroBoard.classList.toggle("has-result", hasRes);
+
+    /* Corner HUD status pill */
+    var pill = $("dzStatusPill"), pillTxt = $("dzStatusText");
+    if (pill && pillTxt){
+      pill.className = "status-pill";
+      if (hasRes){
+        pill.classList.add(vCls === "reach" ? "is-reach" : vCls === "safe" ? "is-safe" : "is-active");
+        pillTxt.textContent = (tName ? tName + " · " : "") + htText;
+      } else if (b !== null && t !== null){
+        pill.classList.add("is-active");
+        pillTxt.textContent = "Angles marked";
+      } else if (numFrom(liveT) !== null){
+        pill.classList.add("is-active");
+        pillTxt.textContent = "Sighting active";
+      } else {
+        pillTxt.textContent = "Ready to sight";
+      }
+    }
+
+    /* Stage geometry driven strictly by typed inputs & engine output */
+    var dT = parseFloat(dTs), dH = parseFloat(dHs);
+    var okT = !isNaN(dT) && dT > 0, okH = !isNaN(dH) && dH >= 0;
+    var treeX = 266, houseX = 462, treeH = 148;
+
+    if (hasRes){
+      var hVal = numFrom(htText), dVal = numFrom(dtText);
+      if (hVal !== null && dVal !== null && hVal > 0){
+        if (okT && okH && (dT + dH) > 0){
+          var frac = Math.max(0.32, Math.min(0.58, dT / (dT + dH)));
+          treeX = Math.round(148 + frac * 208);
+        } else {
+          treeX = 256;
+        }
+        var maxSpan = Math.max(hVal * 1.12, dVal * 1.06, 1);
+        var availR = 508 - treeX;
+        var pxPerU = Math.min(148 / Math.max(hVal, 1), availR / maxSpan);
+        treeH = Math.max(74, Math.min(148, Math.round(hVal * pxPerU)));
+        var houseDistPx = Math.max(54, Math.min(availR - 14, Math.round(dVal * pxPerU)));
+        houseX = Math.max(treeX + 54, Math.min(490, treeX + houseDistPx));
+      }
+    } else if (okT && okH && (dT + dH) > 0){
+      var f = Math.max(0.28, Math.min(0.62, dT / (dT + dH)));
+      treeX = Math.round(150 + f * 230);
+      houseX = 462;
+      treeH = 148;
+    }
+    currentTreeX = treeX;
+    var topY = GND_Y - treeH;
+
+    var treeScaleY = treeH / 148;
+    var treeG = $("dzStageTree");
+    if (treeG){
+      treeG.setAttribute("transform", "translate(" + treeX + " " + GND_Y + ") scale(1 " + treeScaleY.toFixed(3) + ")");
+    }
+    var ghostG = $("dzStageGhost");
+    if (ghostG){
+      ghostG.style.transformOrigin = treeX + "px " + GND_Y + "px";
+      ghostG.setAttribute("transform", "translate(" + (treeX - 266) + " 0)");
+    }
+    var houseG = $("dzStageHouse");
+    if (houseG){
+      houseG.setAttribute("transform", "translate(" + (houseX - 462) + " 0)");
+    }
+
+    var baseRay = $("dzSceneBaseRay"), topRay = $("dzSceneTopRay"), wedge = $("dzSceneWedge");
+    var basePin = $("dzSceneBasePin"), topPin = $("dzSceneTopPin");
+    var baseTag = $("dzSceneBaseTag"), topTag = $("dzSceneTopTag");
+    if (baseRay && topRay && wedge){
+      baseRay.setAttribute("d", "M" + EYE_X + " " + EYE_Y + "L" + treeX + " " + GND_Y);
+      topRay.setAttribute("d", "M" + EYE_X + " " + EYE_Y + "L" + treeX + " " + topY);
+      var bPinned = b !== null, tPinned = t !== null;
+      baseRay.setAttribute("stroke-dasharray", bPinned ? "none" : "6 4");
+      baseRay.setAttribute("stroke-width", bPinned ? "2.4" : "1.8");
+      baseRay.setAttribute("opacity", bPinned ? "0.95" : "0.62");
+      topRay.setAttribute("stroke-dasharray", tPinned ? "none" : "6 4");
+      topRay.setAttribute("stroke-width", tPinned ? "2.6" : "1.8");
+      topRay.setAttribute("opacity", tPinned ? "0.98" : "0.62");
+
+      if (bPinned && tPinned){
+        wedge.setAttribute("d", "M" + EYE_X + " " + EYE_Y + "L" + treeX + " " + topY + "L" + treeX + " " + GND_Y + "Z");
+        wedge.style.opacity = "1";
+      } else {
+        wedge.style.opacity = "0";
+      }
+
+      if (basePin){
+        basePin.setAttribute("cx", treeX); basePin.setAttribute("cy", GND_Y);
+        basePin.style.opacity = bPinned ? "1" : "0";
+      }
+      if (topPin){
+        topPin.setAttribute("cx", treeX); topPin.setAttribute("cy", topY);
+        topPin.style.opacity = tPinned ? "1" : "0";
+      }
+      if (baseTag){
+        if (bPinned){
+          var bx = (EYE_X + treeX) * 0.52, by = (EYE_Y + GND_Y) * 0.52 + 12;
+          baseTag.setAttribute("transform", "translate(" + bx.toFixed(1) + " " + by.toFixed(1) + ")");
+          baseTag.querySelector("text").textContent = $("baseVal").textContent;
+          baseTag.style.opacity = "1";
+        } else baseTag.style.opacity = "0";
+      }
+      if (topTag){
+        if (tPinned){
+          var tx = (EYE_X + treeX) * 0.48, ty = (EYE_Y + topY) * 0.48 - 10;
+          topTag.setAttribute("transform", "translate(" + tx.toFixed(1) + " " + ty.toFixed(1) + ")");
+          topTag.querySelector("text").textContent = $("topVal").textContent;
+          topTag.style.opacity = "1";
+        } else topTag.style.opacity = "0";
+      }
+    }
+
+    var arc = $("dzSceneArc"), arcBg = $("dzSceneArcBg"), reachBar = $("dzSceneReachBar"), reachDot = $("dzSceneReachDot");
+    var bandEl = $("dzSceneBand"), impactEl = $("dzSceneImpact");
+    var arcEnd = Math.min(562, treeX + treeH);
+    var arcCol = hasRes ? (COL[vCls] || "#C05A2E") : "#C05A2E";
+    var arcPath = "M" + treeX + " " + topY + "A" + treeH + " " + treeH + " 0 0 1 " + arcEnd + " " + GND_Y;
+    if (arcBg){
+      arcBg.setAttribute("d", arcPath);
+      arcBg.style.opacity = hasRes ? "0.86" : "0.55";
+    }
+    if (arc){
+      arc.setAttribute("d", arcPath);
+      arc.setAttribute("stroke", arcCol);
+      arc.setAttribute("stroke-width", hasRes ? "2.8" : "2.1");
+      arc.setAttribute("stroke-dasharray", hasRes ? "7 4" : "6 4");
+    }
+    if (reachBar){
+      reachBar.setAttribute("d", "M" + treeX + " " + GND_Y + "H" + arcEnd);
+      reachBar.setAttribute("stroke", arcCol);
+      reachBar.style.opacity = hasRes ? "1" : "0";
+    }
+    if (reachDot){
+      reachDot.setAttribute("cx", arcEnd); reachDot.setAttribute("cy", GND_Y);
+      reachDot.setAttribute("fill", arcCol);
+    }
+    if (bandEl){
+      if (hasRes){
+        var b0 = Math.max(treeX + 4, treeX + treeH * 0.9);
+        var b1 = Math.min(566, treeX + treeH * 1.1);
+        bandEl.setAttribute("x", b0.toFixed(1));
+        bandEl.setAttribute("width", Math.max(4, b1 - b0).toFixed(1));
+        bandEl.style.opacity = "1";
+      } else bandEl.style.opacity = "0";
+    }
+    if (impactEl){
+      if (hasRes && vCls === "reach" && arcEnd > houseX){
+        impactEl.setAttribute("x", houseX);
+        impactEl.setAttribute("width", Math.min(82, Math.max(12, arcEnd - houseX)));
+        impactEl.style.opacity = "1";
+      } else {
+        impactEl.style.opacity = "0";
+      }
+    }
+
+    var hBracketX = treeX + 26;
+    var hMidY = (topY + GND_Y) / 2;
+    if ($("dzDimHLine")){
+      $("dzDimHLine").setAttribute("d", "M" + hBracketX + " " + topY + "V" + GND_Y + "M" + (hBracketX - 4) + " " + topY + "h8M" + (hBracketX - 4) + " " + GND_Y + "h8");
+      $("dzDimHLabel").setAttribute("transform", "translate(" + (hBracketX + 6) + " " + hMidY.toFixed(1) + ")");
+      var hStr = hasRes ? htText : "height";
+      $("dzDimHText").textContent = hStr;
+      var hw = Math.max(48, hStr.length * 7.2 + 14);
+      $("dzDimHRect").setAttribute("width", hw.toFixed(0));
+    }
+
+    if ($("dzDimDLine")){
+      var dY = 228;
+      $("dzDimDLine").setAttribute("d", "M" + treeX + " " + dY + "H" + houseX + "M" + treeX + " " + (dY - 4) + "v8M" + houseX + " " + (dY - 4) + "v8");
+      var dMid = (treeX + houseX) / 2;
+      var dStr = hasRes ? (dtText + " to house") : (okH ? (dHs.trim() + " " + w + " to house") : "tree to house");
+      $("dzDimDLabel").setAttribute("transform", "translate(" + dMid.toFixed(1) + " 245)");
+      $("dzDimDText").textContent = dStr;
+      var dw = Math.max(92, dStr.length * 6.8 + 16);
+      $("dzDimDRect").setAttribute("x", (-dw / 2).toFixed(1));
+      $("dzDimDRect").setAttribute("width", dw.toFixed(0));
+    }
+
+    if ($("dzDimSGroup")){
+      if (okT){
+        var sY = 228;
+        $("dzDimSLine").setAttribute("d", "M" + EYE_X + " " + sY + "H" + treeX + "M" + EYE_X + " " + (sY - 4) + "v8M" + treeX + " " + (sY - 4) + "v8");
+        var sMid = (EYE_X + treeX) / 2;
+        var sStr = dTs.trim() + " " + w;
+        $("dzDimSLabel").setAttribute("transform", "translate(" + sMid.toFixed(1) + " 245)");
+        $("dzDimSText").textContent = sStr;
+        var sw = Math.max(54, sStr.length * 6.8 + 14);
+        $("dzDimSRect").setAttribute("x", (-sw / 2).toFixed(1));
+        $("dzDimSRect").setAttribute("width", sw.toFixed(0));
+        $("dzDimSGroup").style.opacity = "1";
+      } else {
+        $("dzDimSGroup").style.opacity = "0";
+      }
+    }
+
+    var sv = $("dzSceneVerdict");
+    if (sv){
+      if (hasRes){
+        sv.className = "scene-verdict-pill " + vCls;
+        $("dzSvBadge").textContent = vText;
+        $("dzSvDiff").textContent = dfText;
+        sv.classList.remove("hidden");
+      } else {
+        sv.classList.add("hidden");
+      }
+    }
+  }
+
+  /* ---------- step bar & interactive scene hotspots ---------- */
   var stepBtns = document.querySelectorAll("#dzSteps button"), stepSig = "";
   function stepState(){
     var sighted = markedAngle("baseVal") !== null && markedAngle("topVal") !== null;
@@ -989,52 +2130,84 @@
       b.querySelector(".n").innerHTML = done ? CHECK : String(i + 1);
     }
   }
+  function jumpTo(id){
+    var el = $(id);
+    if (id === "resultCard" && isHidden(el)) el = $("dzDistCard");
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+    el.classList.add("pulse-ring");
+    setTimeout(function(){ el.classList.remove("pulse-ring"); }, 900);
+    var h = el.querySelector("h2");
+    if (h){ h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch(e){} }
+  }
   Array.prototype.forEach.call(stepBtns, function(b){
-    b.addEventListener("click", function(){
-      var id = b.getAttribute("data-go"), el = $(id);
-      if (id === "resultCard" && isHidden(el)) el = $("dzDistCard");
-      if (!el) return;
-      el.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
-      var h = el.querySelector("h2");
-      if (h){ h.setAttribute("tabindex", "-1"); try { h.focus({ preventScroll: true }); } catch(e){} }
-    });
+    b.addEventListener("click", function(){ jumpTo(b.getAttribute("data-go")); });
   });
+  if ($("dzSceneVerdict")){
+    $("dzSceneVerdict").addEventListener("click", function(){ jumpTo("resultCard"); });
+  }
+  if ($("dzDimDHit")){
+    $("dzDimDHit").addEventListener("click", function(){
+      jumpTo("dzDistCard");
+      var d = $("distHouse");
+      if (d) setTimeout(function(){ try { d.focus({ preventScroll: true }); } catch(e){} }, 350);
+    });
+  }
+  if ($("dzStageTree")){
+    $("dzStageTree").addEventListener("click", function(){
+      var sc = $("sightCard");
+      if (sc){ sc.classList.add("pulse-ring"); setTimeout(function(){ sc.classList.remove("pulse-ring"); }, 700); }
+    });
+  }
+  if ($("dzLineup")){
+    $("dzLineup").addEventListener("click", function(){
+      var d = $("distTree");
+      if (d) d.focus();
+    });
+  }
 
-  /* ---------- distances line-up: the two typed distances to scale ---------- */
+  /* ---------- distances yard line-up ---------- */
   var luSig = null;
   function paintLineup(){
     var a = $("distTree").value, b = $("distHouse").value;
     var uw = document.querySelector(".unitWord"), w = uw ? uw.textContent : "";
     var sig = a + "|" + b + "|" + w;
     if (sig === luSig) return; luSig = sig;
-    var dT = parseFloat(a), dH = parseFloat(b), xs = 24, xh = 306;
-    var okT = !isNaN(dT) && dT > 0, okH = !isNaN(dH) && dH >= 0, ok = okT && okH;
-    var xt = ok ? xs + (xh - xs) * dT / (dT + dH) : (xs + xh) / 2;
+    var dT = parseFloat(a), dH = parseFloat(b), xs = 30, xh = 314;
+    var okT = !isNaN(dT) && dT > 0, okH = !isNaN(dH) && dH >= 0, ok = okT && okH && (dT + dH) > 0;
+    var xt = ok ? Math.max(76, Math.min(268, xs + (xh - xs) * dT / (dT + dH))) : (xs + xh) / 2;
     $("dzLuTree").setAttribute("transform", "translate(" + xt.toFixed(1) + " 0)");
     $("dzLuA").setAttribute("d", "M" + xs + " 60H" + xt.toFixed(1));
     $("dzLuB").setAttribute("d", "M" + xt.toFixed(1) + " 60H" + xh);
     $("dzLuA").setAttribute("stroke-dasharray", ok ? "none" : "5 4");
     $("dzLuB").setAttribute("stroke-dasharray", ok ? "none" : "5 4");
     var ta = $("dzLuTA"), tb = $("dzLuTB");
-    ta.textContent = okT ? a.trim() + " " + w : "";
-    tb.textContent = okH ? b.trim() + " " + w : "";
+    ta.textContent = okT ? a.trim() + " " + w : "you to tree";
+    tb.textContent = okH ? b.trim() + " " + w : "tree to house";
     ta.setAttribute("x", ((xs + xt) / 2).toFixed(1));
     tb.setAttribute("x", ((xt + xh) / 2).toFixed(1));
+    paintScene();
   }
 
-  /* ---------- result: verdict picture and height-vs-distance bars ---------- */
+  /* ---------- result: verdict picture, unclip engine diagram viewBox, height-vs-distance bars ---------- */
   var VICON = {
-    reach: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#F9E9E0" stroke="#C05A2E" stroke-width="1.5"/><path d="M6 50H58" stroke="#8A7F63" stroke-width="2"/><rect x="35" y="33" width="17" height="17" fill="#16233F"/><path d="M32 33L43.5 23L55 33Z" fill="#C05A2E"/><path d="M8 49L38 32" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="30" r="8" fill="#33523B"/><path d="M48 17l3-5M54 22l5-2M42 15V10" stroke="#C05A2E" stroke-width="2" stroke-linecap="round"/></svg>',
-    close: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#FBF3DC" stroke="#E8A317" stroke-width="1.5"/><path d="M6 50H58" stroke="#8A7F63" stroke-width="2"/><rect x="28" y="45" width="12" height="6" fill="#E8A317" fill-opacity=".45" stroke="#B07A0C" stroke-width=".8" stroke-dasharray="2 1.5"/><rect x="38" y="33" width="16" height="17" fill="#16233F"/><path d="M35 33L46 24L57 33Z" fill="#C05A2E"/><path d="M7 49H28" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="45" r="6" fill="#33523B"/></svg>',
-    safe: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#E7EFE4" stroke="#33523B" stroke-width="1.5"/><path d="M6 50H58" stroke="#8A7F63" stroke-width="2"/><rect x="40" y="33" width="16" height="17" fill="#16233F"/><path d="M37 33L48 24L59 33Z" fill="#C05A2E"/><path d="M6 49H20" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="45" r="6" fill="#33523B"/><path d="M33 42H39M33 42l2-2M33 42l2 2M39 42l-2-2M39 42l-2 2" stroke="#33523B" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    reach: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.5" fill="#FBEAE1" stroke="#C05A2E" stroke-width="1.8"/><path d="M7 49H57" stroke="#8A7F63" stroke-width="2"/><rect x="35" y="33" width="17" height="16" fill="#16233F"/><path d="M32 33L43.5 23L55 33Z" fill="#C05A2E"/><rect x="39" y="38" width="5" height="5" fill="#FBF3DC"/><path d="M9 48L38 31" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="39" cy="29" r="8.5" fill="#33523B"/><path d="M48 17l3-5M54 22l5-2M42 15V10" stroke="#C05A2E" stroke-width="2" stroke-linecap="round"/></svg>',
+    close: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.5" fill="#FCF3DA" stroke="#E8A317" stroke-width="1.8"/><path d="M7 49H57" stroke="#8A7F63" stroke-width="2"/><rect x="27" y="44" width="13" height="6" fill="#E8A317" fill-opacity=".48" stroke="#9F6804" stroke-width=".9" stroke-dasharray="2 1.5"/><rect x="38" y="33" width="16" height="16" fill="#16233F"/><path d="M35 33L46 24L57 33Z" fill="#C05A2E"/><rect x="42" y="38" width="5" height="5" fill="#FBF3DC"/><path d="M8 48H28" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="44" r="6.5" fill="#33523B"/></svg>',
+    safe: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.5" fill="#E8F0E5" stroke="#33523B" stroke-width="1.8"/><path d="M7 49H57" stroke="#8A7F63" stroke-width="2"/><rect x="40" y="33" width="16" height="16" fill="#16233F"/><path d="M37 33L48 24L59 33Z" fill="#C05A2E"/><rect x="44" y="38" width="5" height="5" fill="#FBF3DC"/><path d="M7 48H20" stroke="#5D4037" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="44" r="6.5" fill="#33523B"/><path d="M33 41H39M33 41l2-2M33 41l2 2M39 41l-2-2M39 41l-2 2" stroke="#33523B" stroke-width="1.5" stroke-linecap="round"/></svg>'
   };
-  function verdictClass(){
-    var c = $("verdictBox").className;
-    return /\breach\b/.test(c) ? "reach" : /\bsafe\b/.test(c) ? "safe" : /\bclose\b/.test(c) ? "close" : "";
+
+  function polishEngineDiagram(){
+    var box = $("diagramBox");
+    if (!box) return;
+    var svg = box.querySelector("svg.diagram");
+    if (svg && svg.getAttribute("viewBox") === "0 0 320 190"){
+      svg.setAttribute("viewBox", "-26 -10 356 206");
+    }
   }
-  var COL = { reach:"#C05A2E", close:"#E8A317", safe:"#33523B" };
+
   var barSig = null;
   function paintResult(){
+    polishEngineDiagram();
     if (isHidden($("resultCard"))){ barSig = null; return; }
     var ht = $("rHeight").textContent, dt = $("rDist").textContent, v = verdictClass();
     var sig = ht + "|" + dt + "|" + v;
@@ -1056,7 +2229,7 @@
     $("dzMarkH").style.left = pc(d); $("dzMarkD").style.left = pc(d);
   }
 
-  /* ---------- saved: a small to-scale bar on each engine-rendered record ---------- */
+  /* ---------- saved: mini to-scale bar on each engine-rendered record ---------- */
   function decorateRecords(){
     var box = $("recordList");
     if (!box) return;
@@ -1078,14 +2251,27 @@
     });
   }
 
-  function tick(){ paintRays(); stepState(); paintLineup(); paintResult(); }
+  function tick(){
+    syncSamplePlacement();
+    paintRays();
+    stepState();
+    paintLineup();
+    paintResult();
+    paintScene();
+  }
+
   new MutationObserver(paintNeedle).observe($("liveAngle"), { childList: true, characterData: true, subtree: true });
   new MutationObserver(decorateRecords).observe($("recordList"), { childList: true });
-  ["distTree","distHouse","unitSel"].forEach(function(id){
-    var el = $(id); if (el){ el.addEventListener("input", paintLineup); el.addEventListener("change", paintLineup); }
+  new MutationObserver(polishEngineDiagram).observe($("diagramBox"), { childList: true });
+  ["tabMeasure","tabSaved","tabHelp","sampleBtn","backBtn","calcBtn","manUseBtn"].forEach(function(id){
+    var el = $(id); if (el) el.addEventListener("click", function(){ setTimeout(tick, 0); });
   });
+  ["distTree","distHouse","unitSel","treeName"].forEach(function(id){
+    var el = $(id); if (el){ el.addEventListener("input", tick); el.addEventListener("change", tick); }
+  });
+
   paintNeedle(); decorateRecords(); tick();
-  setInterval(tick, 250);
+  setInterval(tick, 220);
 })();
 </script>
 </body>
