@@ -3158,7 +3158,7 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
 
   <div class="banner no-print" id="sampleBanner" data-sample-banner="1" hidden style="display:none">
     <span><b>Sample shop</b> — example items &amp; delist alert, not your inventory</span>
-    <button type="button" id="clearSampleBtn">Clear sample</button>
+    <button type="button" id="clearSampleBtn">Back to my data</button>
   </div>
 
   <nav class="tabbar no-print" aria-hidden="true" data-legacy-nav="1">
@@ -3291,39 +3291,10 @@ html.faa-on.faa-home body>#fa38ModalScrim#fa38ModalScrim#fa38ModalScrim[hidden],
       <div id="queueBox"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="queueImportCard">
       <h2>Import a sales report CSV</h2>
-      <p class="cap" style="margin:0 0 10px">Read locally on your device — never uploaded. Supports eBay, Poshmark, Mercari, Depop, Whatnot, Vinted, Etsy, and Facebook. Matches similar item titles to your SKU even if the CSV leaves SKU blank — nothing saves until you confirm.</p>
-      <label class="field" style="margin-bottom:10px">
-        <span class="l">Marketplace (used if your CSV has no Platform column)</span>
-        <span class="inp-wrap"><select id="csvSiteFallback">
-          <option value="">Auto-detect from CSV headers</option>
-          <option value="eBay">eBay</option><option value="Poshmark">Poshmark</option><option value="Mercari">Mercari</option>
-          <option value="Depop">Depop</option><option value="Whatnot">Whatnot</option><option value="Vinted">Vinted</option>
-          <option value="Etsy">Etsy</option><option value="Facebook">Facebook</option>
-        </select></span>
-      </label>
-      <label class="btn sec full" for="csvFile" style="cursor:pointer">Choose sales report CSV</label>
-      <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" style="display:none">
-      <label class="field" style="margin-top:10px">
-        <span class="l">Or paste sales rows (copy them from a spreadsheet or a CSV, header row first)</span>
-        <textarea id="salesPaste" class="faux-ta" style="min-height:84px" placeholder="Sale date,SKU,Item title,Platform,Sold for,Fee&#10;2026-11-20,B1-101,Denim jacket,Poshmark,48.00,9.60"></textarea>
-      </label>
-      <button type="button" class="btn sec sm" id="salesPasteBtn" style="margin-top:4px">Preview pasted sales</button><!-- v30: paste from a spreadsheet (tabs or commas) -->
-    </div>
-
-    <div class="card" id="reviewCard" style="display:none">
-      <h2>Review draft sales before saving</h2>
-      <p class="cap" id="importNotes" style="color:var(--warn-ink);font-weight:700"></p>
-      <div id="salesMapBox"></div><!-- v30: column matching you can change -->
-      <label class="chk-lbl" id="useRepRow" style="display:none;margin:0 0 8px"><input type="checkbox" id="useRepFee" checked><span>Use the fee from the report (your real payout) instead of the estimate</span></label>
-      <div class="tbl-wrap"><table class="grid" id="reviewTable"></table></div>
-      <label class="chk-lbl" id="capRow" style="display:none;margin-top:8px"><input type="checkbox" id="capOk"><span>Include rows over $100,000 (verified against platform report)</span></label>
-      <div class="btn-row">
-        <button type="button" class="btn" id="confirmBtn">Confirm import &amp; update delist list</button>
-        <button type="button" class="btn sec" id="discardDraftBtn">Discard draft</button>
-      </div>
-      <p style="margin:8px 0 0"><a class="badread" href="mailto:filedawayco@gmail.com?subject=Delist%20Alert%20%E2%80%94%20CSV%20import%20bad%20read&body=Platform%3A%0AColumn%20headers%3A%0AWhat%20looked%20wrong%3A">Report a bad read</a></p>
+      <p class="cap" style="margin:0 0 10px">Read locally on your device — never uploaded. Choose a CSV file or paste rows from a spreadsheet. Auto-detects eBay Seller Hub, Etsy, Shopify, PayPal and Square, or lets you map columns for Poshmark, Mercari, Depop, Whatnot, Vinted or Facebook — nothing saves until you confirm.</p>
+      <button type="button" class="btn full" id="queueOpenImportBtn">Import a sales report CSV</button>
     </div>
   </section>
 
@@ -4407,7 +4378,7 @@ function renderQueue(){
 
   var box = document.getElementById("queueBox");
   if (!state.queue.length) {
-    box.innerHTML = '<p class="cap" style="margin:0">Nothing to delist yet. Load sample items, tap Mark sold on Inventory, or import a sales CSV below — every other site an item is still live on will appear here.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0">Nothing to delist yet. Tap See a sample shop, tap Mark sold on Inventory, or tap Import a sales report CSV below — every other site an item is still live on will appear here.</p>';
     return;
   }
   if (!open.length) {
@@ -4646,7 +4617,7 @@ function renderSalesLog(){
   salesChipsDraw(); /* v31 */
   if (!state.sales.length) {
     salesCountSet(0);
-    box.innerHTML = '<p class="cap" style="margin:0">No confirmed sales yet. Tap Mark sold on Inventory or import a sales report on Delist.</p>';
+    box.innerHTML = '<p class="cap" style="margin:0">No confirmed sales yet. Tap Mark sold on Inventory or tap Import a sales report CSV.</p>';
     return;
   }
   var orderAll = state.sales.map(function(s, i){ return { s: s, idx: i }; }).reverse().filter(function(e){ return salesFilter === "all" || (salesFilter === "returned" ? !!e.s.returned : e.s.platform === salesFilter); }); /* v31: chips */
@@ -6114,16 +6085,24 @@ function buildSalesDraft(){
   document.getElementById("reviewCard").style.display = "block";
   try { document.getElementById("reviewCard").scrollIntoView({ block: "start" }); } catch(e){}
 }
-document.getElementById("salesMapBox").addEventListener("change", function(ev){
+var salesMapBoxEl = document.getElementById("salesMapBox");
+if (salesMapBoxEl) salesMapBoxEl.addEventListener("change", function(ev){
   var s = ev.target.closest("[data-salesmap]"); if (!s || !salesSrc.map) return;
   salesSrc.opened = true; salesSrc.map[s.getAttribute("data-salesmap")] = +s.value; buildSalesDraft();
 });
-document.getElementById("csvSiteFallback").addEventListener("change", function(){ if (salesSrc.text && document.getElementById("reviewCard").style.display !== "none") buildSalesDraft(); });
-document.getElementById("csvFile").addEventListener("change", function(ev){
+var csvSiteFallbackEl = document.getElementById("csvSiteFallback");
+if (csvSiteFallbackEl) csvSiteFallbackEl.addEventListener("change", function(){ if (salesSrc.text && document.getElementById("reviewCard") && document.getElementById("reviewCard").style.display !== "none") buildSalesDraft(); });
+var csvFileEl = document.getElementById("csvFile");
+if (csvFileEl) csvFileEl.addEventListener("change", function(ev){
   var f = ev.target.files && ev.target.files[0]; if (!f) return;
   var rd = new FileReader();
   rd.onload = function(){ salesSrc = { text: String(rd.result || ""), name: f.name, map: null }; buildSalesDraft(); };
   rd.readAsText(f); ev.target.value = "";
+});
+var queueOpenImportBtnEl = document.getElementById("queueOpenImportBtn");
+if (queueOpenImportBtnEl) queueOpenImportBtnEl.addEventListener("click", function(){
+  if (window.FA38 && window.FA38.onImportClick) window.FA38.onImportClick();
+  else if (window.FA38_IMPORT && window.FA38_IMPORT.open) window.FA38_IMPORT.open();
 });
 
 document.getElementById("restoreFile").addEventListener("change", function(ev){
@@ -6323,6 +6302,7 @@ function bind(){
 
 /* ---------- Import sheet ---------- */
 function importSheet(){
+  if (window.FA38_IMPORT && window.FA38_IMPORT.open) { closeOv(); window.FA38_IMPORT.open(); return; }
   var opts = (C.imports || []).map(function(o, i){
     return '<div class="faux-opt"><b>' + esc(o.label) + '</b><small>' + o.formats + '</small><div class="faux-row">' +
       '<button type="button" class="faux-btn" data-imp="' + i + '" data-how="file">Choose file</button>' +
@@ -6358,7 +6338,18 @@ function handleText(text, o, name){
     var res = o.raw ? { csv: text, note: '' } : normalizeText(text, o.normalize);
     if (res.error) return errSheet(res.error);
     closeOv(); if (o.tab) goTab(o.tab); if (o.open) { var od = $(o.open); if (od && 'open' in od) od.open = true; }
-    var inp = $(o.target); if (!inp) return errSheet('This app has no import box here.');
+    var inp = $(o.target);
+    if (!inp) {
+      if (window.FA38_IMPORT && window.FA38_IMPORT.open) {
+        window.FA38_IMPORT.open();
+        setTimeout(function(){
+          var pa = D.getElementById('fa38ImpPaste');
+          if (pa) { pa.value = res.csv; pa.dispatchEvent(new Event('input', { bubbles: true })); }
+        }, 60);
+        return;
+      }
+      return errSheet('This app has no import box here.');
+    }
     setTimeout(function(){
       feed(inp, o.raw ? (name || 'import.json').replace(/\.csv$/i, '.json') : (name || 'import').replace(/\.(tsv|txt)$/i, '.csv'), res.csv, o.raw ? 'application/json' : 'text/csv');
       if (res.note) toast(res.note);
@@ -6530,7 +6521,7 @@ FAA_P['delist-alert-reseller-tracker'] = function(){ return {
   sub: function(q){ var e = q.el('#sSite'), site = e && e.options[e.selectedIndex] ? e.options[e.selectedIndex].textContent : ''; var m = q.t('#outMaxBuySub').match(/Keep (\$[\d,.]+)/); return 'Sell it for $' + q.v('#sPrice') + ' on ' + site + ' and you keep ' + (m ? m[1] : '') + ' after fees and shipping. Take off your $' + q.v('#sTarget') + ' profit goal.'; },
   isEmpty: function(q){ return !q.v('#sPrice'); },
   stats: [['Listings to delist', function(q){ return q.t('#qBadge') || '0'; }, 'queue'], ['Highest-net site', function(q){ return q.t('#outBestSite').split('(')[0].trim(); }], ['Items in inventory', function(q){ return q.t('#invCountTag').replace(/\s*items?/, ''); }]],
-  actions: [WIZ('Check an item (3 questions)'), IMP('Import my sales report', 'eBay, Poshmark, Mercari, Depop, Whatnot, Vinted, Etsy or Facebook CSV')],
+  actions: [WIZ('Check an item (3 questions)'), IMP('Import a sales report CSV', 'eBay, Poshmark, Mercari, Depop, Whatnot, Vinted, Etsy or Facebook CSV')],
   /* v31: the Add sheet is "Add an item" and holds only ways to add items */
   addTitle: 'Add an item', addIntro: 'Type one in, or bring in a whole list. Nothing is saved until you say so.', addLean: true,
   more: [{ label: 'Type in one item', note: 'Title, what you paid and the sites it is listed on', run: function(q, api){ api.show('details', 'inv'); if (window.FA31) window.FA31.openAdd(); } },
@@ -6592,7 +6583,7 @@ function build(){
     '<div class="faa-homev" role="main">' +
       '<header class="faa-hd">' + logo('light') + '<div class="t"><h1>' + esc(X.name) + '</h1><small>by FiledAway<b>Co</b></small></div></header>' +
       '<p class="faa-one">' + esc(P.one || X.oneLine) + '</p>' +
-      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Clear sample data</button></div>' +
+      '<div class="faa-samp" hidden><span>' + esc(P.sampleText || 'These are made-up sample numbers.') + '</span><button type="button" data-a="mine">Back to my data</button></div>' +
       '<div class="faa-heroW"></div>' +
       '<div class="faa-auto" hidden></div>' +
       '<div class="faa-cta"></div>' +
@@ -6677,6 +6668,7 @@ function act(ac, res){
 }
 var api = { show: show, toast: toast, refresh: refresh, clearSample: clearSample, loadSample: loadSample, goTab: goTab };
 function startImport(i){
+  if (window.FA38_IMPORT && window.FA38_IMPORT.open) { window.FA38_IMPORT.open(); return; }
   var o = imports()[i]; if (!o || !window.FAUX) return;
   clearSample(); lsSet(LS, '1');
   window.FAUX.importSheet();
@@ -6725,7 +6717,7 @@ function addSheet(){
   var items = [];
   (P.addLean ? [] : (P.actions || [])).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-act="' + i + '" data-kind="' + (ac.wizard ? 'wizard' : (ac.imp != null ? 'imp' : 'other')) + '"><span class="ic">' + (ac.icon || '＋') + '</span><span>' + esc(call(ac.label, '')) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
   (P.more || []).forEach(function(ac, i){ items.push('<button type="button" class="faa-item" data-more="' + i + '" data-kind="' + (ac.imp != null ? 'imp' : 'other') + '"><span class="ic">' + (ac.icon || '›') + '</span><span>' + esc(ac.label) + (ac.note ? '<small>' + esc(ac.note) + '</small>' : '') + '</span></button>'); });
-  if (!P.addLean && (X.sample || P.sampleSel || P.loadSample)) items.push('<div class="faa-tail-hd">Rack & inventory backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Clear sample data<small>Clears the five sample rack items so your shelf starts empty.' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span><span>Try with sample data<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you clear it.</small></span></button>'));
+  if (!P.addLean && (X.sample || P.sampleSel || P.loadSample)) items.push('<div class="faa-tail-hd">Rack & inventory backup</div>' + (isSample() ? '<button type="button" class="faa-item" data-a="mine"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></svg></span><span>Back to my data<small>Returns to your own rack (starts empty if you have not added items yet).' + (window.FAA2 && window.FAA2.needsReal() ? ' Your own data comes back.' : '') + '</small></span></button>' : '<button type="button" class="faa-item" data-a="a2try"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span><span>See a sample shop<small>Made-up numbers, clearly labeled. Your own data is set aside and comes back when you tap Back to my data.</small></span></button>'));
   if (!P.addLean && window.FAA2 && !(window.FAA2_CFG || {}).nodata) items.push('<button type="button" class="faa-item" data-a="a2save"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span>Save a backup file<small>Saves a copy of your cross-listed inventory and sales.</small></span></button>', '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg></span><span>Restore from backup<small>Shows what is inside your inventory backup before loading.</small></span></button>');
   openSheet('<h2>' + esc(P.addTitle || 'Add your info') + '</h2><p>' + esc(P.addIntro || 'Every way to add your own info. Importing a file is fastest, and you see a preview before anything is saved.') + '</p><div class="faa-list">' + items.join('') + '</div><button type="button" class="faa-btn ghost" data-a="close">Close</button>', P.addTitle || 'Add or import'); /* v31 */
 }
@@ -6739,7 +6731,7 @@ function helpSheet(){
     '<p>🔒 Private by design: no account, nothing uploaded. Your numbers stay in this browser on this device. Need help or a CSV won’t read? Email <b>filedawayco@gmail.com</b>.</p>' +
     '<p class="fa141-ai-note">This app was designed and built with help from AI tools and checked by a person.</p>' +
     '<div class="faa-list">' + /* v31: the old All features row is gone; every section is a shelf label at the top */ (window.FAA2 ? '<button type="button" class="faa-item" data-a="a2data"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg></span><span>Your data, backups and free extras<small>Save a backup file, restore, sample data, start guide, printables</small></span></button>' : '') + '</div>' +
-    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal() ? 'Back to my data<small>Restore your own saved entries untouched</small>' : (isSample() ? 'Clear sample data<small>Remove the made-up sample numbers and start with yours</small>' : 'See a sample shop<small>View made-up examples. Your own data is set aside safely.</small>')) + '</span></button></div>' +
+    '<div class="faa-list" style="margin-top:8px"><button type="button" class="faa-item" data-a="a38smp"><span class="ic">★</span><span>' + ((isSample() || (window.FAA2 && window.FAA2.needsReal && window.FAA2.needsReal())) ? 'Back to my data<small>Restore your own saved entries untouched, or start with your own empty rack</small>' : 'See a sample shop<small>View made-up examples. Your own data is set aside safely.</small>') + '</span></button></div>' +
     '<button type="button" class="faa-btn ghost" data-a="close">Close</button>', 'Help');
 }
 function toast(msg, undo){
@@ -7025,8 +7017,8 @@ function openData(){
     '<button type="button" class="a2-btn sec" data-a2="pick">Restore from backup</button>' +
     (u ? '<button type="button" class="a2-btn ghost" data-a2="undo">Undo the last restore (' + esc(when(u.at)) + ')</button>' : '') +
     '<h3>Sample data</h3>' +
-    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you clear the sample.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">' + (sn ? 'Back to my data' : 'Clear sample data') + '</button>'
-        : '<p>See how it works with made-up numbers first. ' + (PARTS.some(function(p){ return !!realOf(p); }) ? 'Your own data is set aside, untouched, and comes back when you clear the sample.' : 'Clear it whenever you are ready to add your own.') + '</p><button type="button" class="a2-btn sec" data-a2="try">See a sample shop</button>') +
+    (sm ? '<p>You are looking at made-up sample numbers. They are never mixed into your own data or saved in a backup.' + (sn ? ' Your own data is set aside and comes back when you tap Back to my data.' : '') + '</p><button type="button" class="a2-btn sec" data-a2="clear">Back to my data</button>'
+        : '<p>See how it works with made-up numbers first. ' + (PARTS.some(function(p){ return !!realOf(p); }) ? 'Your own data is set aside, untouched, and comes back when you tap Back to my data.' : 'Tap Back to my data whenever you are ready to add your own.') + '</p><button type="button" class="a2-btn sec" data-a2="try">See a sample shop</button>') +
     (ex ? '<h3>Free extras</h3><div class="a2-links">' + ex + '</div>' : '') +
     '<button type="button" class="a2-btn ghost" data-a2="close">Close</button>', 'Your data'); }
 function trySample(){ stash(); if (H.trySample) H.trySample(); setTimeout(renderNudge, 400); }
@@ -7670,7 +7662,7 @@ var FAQ_ALL = [
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser\u2019s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file here, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (Help, then Install or Add to Home Screen) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Back to my data on Home. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'PX']];
 /* v25: the print/export answer names this app's own section and its Show me jumps there (Muse: dead end in most apps) */
 var PX = { '1099-quarterly-tax-planner': 'Tax-time exports & printable sheets', 'debt-payoff-planner': 'Printable 1-page payoff sheets', 'first-100k-banked-planner': 'Weekly review & exports', 'freelancer-money-system': 'Spreadsheet files (CSV) & 1-page print', 'load-in': 'Printable sheets & pocket call card', 'small-business-bookkeeping': 'Downloads & printable summary', 'tips-overtime-deduction-tracker': 'Export, import & print', 'true-hourly': 'Export & print', 'ugc-creator-kit': 'Exports & backups', 'well-kept-host-kit': 'Export & print', 'timer-suite': 'Print run of show', 'clear-wedding-planner': 'Print', 'delist-alert-reseller-tracker': 'Export', 'qr-generator': 'Print' };
@@ -7711,7 +7703,7 @@ var FAQ_APP = {
  ['Can any app delist automatically?', 'Yes, but only paid cross-listing apps that connect to your shop accounts. A file on your device cannot sign in to eBay or Poshmark, so this tool does the remembering instead: the delist list shows every site where a sold item is still up.'],
  ['Are the fees current?', 'Fees use each marketplace\u2019s published rules, with switches for eBay category, Depop Boost and your Whatnot tier. Every fee row ends with the date it was checked and a link to the official page. Marketplaces change fees, so your payout is always the real number.'],
  ['What if my payout shows a different fee?', 'Your payout is the real number. When you mark an item sold, type the fee the site charged in Fee the site charged. You can also change the fee on any sale in the sales log, and a sales report with a fee column uses the report\u2019s fee.'],
- ['Can I import my sales?', 'Yes. Use Import a sales report CSV, or paste rows copied from a spreadsheet. You see every row first, can change how the columns were matched, and repeats are skipped before anything is saved.'],
+ ['Can I import my sales?', 'Yes. Tap Import a sales report CSV at the top (or on Delist) to choose a CSV file or paste rows copied from a spreadsheet. You see every row first, can map or change how the columns match, and repeats are skipped before anything is saved. You can undo right after importing.'],
  ['Can I bring in my inventory spreadsheet?', 'Yes. On Inventory, open Import inventory CSV. Choose a file or paste rows straight from Excel or Google Sheets, check the column matching and the preview, then tap Import. SKUs you already have, and rows repeated in the file, are skipped.'],
  ['How do I add items faster?', 'Leave SKU blank and the next number is filled in. Your Live on sites are remembered from the last item. On any item, Add another like this copies it into Quick add.'],
  ['How do I split the cost of a haul?', 'Use Split a haul / lot cost into cost per item. It divides the total over the items so each one shows its real profit.'],
@@ -7795,7 +7787,7 @@ var FAQ_OWN = {
  ['Are the fees current?', 'Fees use each marketplace’s published rules, with switches for eBay category, Depop Boost and your Whatnot category and tier. On Fees, every row ends with the date it was checked and a link to the official page. Marketplaces change fees, so your payout is always the real number.'],
  ['How do Whatnot tiers work here?', 'Whatnot’s commission depends on the category and on your tier, which comes from your total sales in your last four-week period. On Fees, open Category & fee switches, pick the Whatnot category, then tap your tier in the list. The Standard tier is 8% (4% for Coins). If Whatnot gave you a promotional or custom rate, pick My own rate and type it. The high-value switch takes commission off the part of a price over $1,500, which Whatnot offers in certain categories as a limited-time promotion. Checked on Whatnot’s own pages on November 30, 2026.'],
  ['What if my payout shows a different fee?', 'Your payout is the real number. When you mark an item sold, type the fee the site charged in Fee the site charged. You can also change the fee on any sale in the sales log on Sales, and a sales report with a fee column uses the report’s fee.'],
- ['Can I import my sales?', 'Yes. On Delist, use Import a sales report CSV, or paste rows copied from a spreadsheet. You see every row first, can change how the columns were matched, and repeats are skipped before anything is saved.'],
+ ['Can I import my sales?', 'Yes. Tap Import a sales report CSV at the top (or on Delist) to choose a CSV file or paste rows copied from a spreadsheet. You see every row first, can map or change how the columns match, and repeats are skipped before anything is saved. You can undo right after importing.'],
  ['Can I bring in my inventory spreadsheet?', 'Yes. On Inventory, tap Add an item, then open Import inventory CSV. Choose a file or paste rows straight from Excel or Google Sheets, check the column matching and the preview, then tap Import. SKUs you already have, and rows repeated in the file, are skipped.'],
  ['How do I add items faster?', 'On Inventory, tap Add an item. Leave SKU blank and the next number is filled in. Your Live on sites are remembered from the last item. On any item, Add another like this copies it into the add form.'],
  ['How do I split the cost of a haul?', 'On Inventory, tap Add an item and open Split a haul / lot cost into cost per item. It divides the total over the items so each one shows its real profit.'],
@@ -7811,7 +7803,7 @@ var FAQ_OWN = {
  ['Where is my data saved?', 'Only on this device, in this browser. Nothing is uploaded and there is no account. Clearing this browser’s site data deletes it, so save a backup file now and then.'],
  ['How do I move my data to a new phone or computer?', 'Tap Save a backup file at the bottom of Check an item, send the file to the new device (email, AirDrop, Drive), open the app there and tap Restore a backup. You see what is in the file before anything changes.'],
  ['Does it work without internet?', 'Yes. After the first open it works offline. Add it to your home screen (the steps are further down this Help page) so it opens like an app.'],
- ['How do I remove the sample numbers?', 'Tap Clear sample on the Sample rack label at the top. Your own entries are kept apart from the sample and are never mixed in.'],
+ ['How do I remove the sample numbers?', 'Tap Back to my data on the Sample rack label at the top. Your own entries are kept apart from the sample and are never mixed in.'],
  ['How do I print or export?', 'Open Sales. Under Confirmed sales summary you can download the sales file, print the one-page summary and print the worksheets; the year-end summary and the 1099-K check have their own Print and Download buttons. Inventory has Print bin pick-list, Print SKU labels and Download inventory. A backup file (Save a backup file, at the bottom of Check an item) is a copy of all your data.']],
 
  'seller-dashboard': [
@@ -8263,7 +8255,7 @@ function mount(){
   var mk = $('#faa .faa-bar .faa-mk');
   rail = D.createElement('div'); rail.className = 'fa31-rail';
   rail.innerHTML = '<header class="fa31-sign">' + (mk ? mk.outerHTML : '') + '<div><h1>Delist Alert <span>Reseller Tracker</span></h1><small>by FiledAway<b>Co</b></small></div></header>' +
-    '<div class="fa31-samp" hidden><div class="t"><b>Sample rack</b><span>Five made-up items, not your inventory.</span></div><button type="button" data-a="mine">Clear sample</button></div>' +
+    '<div class="fa31-samp" hidden><div class="t"><b>Sample rack</b><span>Five made-up items, not your inventory.</span></div><button type="button" data-a="mine">Back to my data</button></div>' +
     '<div class="fa31-shelf"></div>';
   root.insertBefore(rail, hv);
   shelf = $('.fa31-shelf', rail); sampEl = $('.fa31-samp', rail);
@@ -9428,7 +9420,7 @@ var TOOLS_INDEX = [
   { t: 'Poshmark, Mercari, Depop & Whatnot fees', sub: 'Full marketplace fee breakdown + Whatnot 7 tiers', act: 'tab', target: 'source', kw: 'poshmark mercari depop whatnot vinted etsy facebook tiers fees' },
   { t: 'Price check / max buy price tag', sub: 'Find the most to pay before buying stock', act: 'tab', target: 'source', kw: 'price tag max buy profit goal check item sourcing' },
   { t: 'Should I take this offer?', sub: 'Check a buyer offer against your cost & goal', act: 'jump', target: 'source:#offerCard', kw: 'offer check buyer counter profit' },
-  { t: 'Import sales report (CSV / paste)', sub: 'Bring in sold items from eBay, Poshmark, Mercari', act: 'tab', target: 'queue', kw: 'how to import sales report csv paste delist queue' },
+  { t: 'Import a sales report CSV', sub: 'Bring in sold items from eBay, Poshmark, Mercari', act: 'import', target: '', kw: 'how to import sales report csv paste delist queue' },
   { t: 'Import inventory spreadsheet', sub: 'Paste or upload your rack items', act: 'add', target: '', kw: 'how to import inventory csv spreadsheet rack add' },
   { t: 'Year-end summary & COGS', sub: 'Schedule C lines, COGS, mileage rates', act: 'jump', target: 'export:#taxYearCard', kw: 'year end summary cogs schedule c mileage taxes' },
   { t: '1099-K check', sub: 'Compare platform 1099-K Box 1a against your log', act: 'jump', target: 'export:#k1099Card', kw: '1099k 1099-k irs box 1a gross' },
@@ -9567,8 +9559,8 @@ function render(){
   if (stripEl) {
     var stCls = 'v35-strip' + (isSample ? '' : ' yours');
     var stHtml = isSample
-      ? '<span class="fa141-inner-mode" id="fa141InnerMode"><span class="fa141-dot" aria-hidden="true"></span>Sample mode</span><span class="tagw">SAMPLE</span><span class="t">Sample rack: ' + inv.length + ' made-up items, not your inventory.</span><button type="button" class="v35-strip-act" data-v35="clear">Clear sample</button>'
-      : '<span class="tagw">YOURS</span><span class="t">Your own rack, saved only on this device.</span><button type="button" class="v35-strip-act" data-v35="sample">Load sample</button>';
+      ? '<span class="fa141-inner-mode" id="fa141InnerMode"><span class="fa141-dot" aria-hidden="true"></span>Sample mode</span><span class="tagw">SAMPLE</span><span class="t">Sample rack: ' + inv.length + ' made-up items, not your inventory.</span><button type="button" class="v35-strip-act" data-v35="clear">Back to my data</button>'
+      : '<span class="tagw">YOURS</span><span class="t">Your own rack, saved only on this device.</span><button type="button" class="v35-strip-act" data-v35="sample">See a sample shop</button>';
     if (stripEl.className !== stCls) stripEl.className = stCls;
     if (stripEl.getAttribute('data-h') !== stHtml) { stripEl.innerHTML = stHtml; stripEl.setAttribute('data-h', stHtml); }
   }
@@ -9680,8 +9672,8 @@ function render(){
 
   /* Right column: Pinned desktop sample card */
   var pinnedHtml = isSample
-    ? '<section class="v35-card v35-pinned"><div class="v35-eyebrow">Sample rack</div><p style="font-size:12.5px;color:var(--v35-mute);margin:4px 0 8px">' + inv.length + ' made-up items, not your inventory.</p><button type="button" class="v35-btn ghost" data-v35="clear">Clear sample</button></section>'
-    : '<section class="v35-card v35-pinned"><div class="v35-eyebrow">Your rack</div><p style="font-size:12.5px;color:var(--v35-mute);margin:4px 0 8px">Saved only on this device. No sample loaded.</p><button type="button" class="v35-btn ghost" data-v35="sample">Load sample</button></section>';
+    ? '<section class="v35-card v35-pinned"><div class="v35-eyebrow">Sample rack</div><p style="font-size:12.5px;color:var(--v35-mute);margin:4px 0 8px">' + inv.length + ' made-up items, not your inventory.</p><button type="button" class="v35-btn ghost" data-v35="clear">Back to my data</button></section>'
+    : '<section class="v35-card v35-pinned"><div class="v35-eyebrow">Your rack</div><p style="font-size:12.5px;color:var(--v35-mute);margin:4px 0 8px">Saved only on this device. No sample loaded.</p><button type="button" class="v35-btn ghost" data-v35="sample">See a sample shop</button></section>';
 
   /* Right column: Chips + Showing + Cards */
   var ql = String(rackSearch || '').trim().toLowerCase();
@@ -9768,7 +9760,7 @@ function render(){
     cardsHtml = '<div class="v35-emptyc"><h3>Your rack is empty</h3>' +
       '<p>Nothing to pull and nothing aging, because nothing is listed here yet.</p>' +
       '<div class="acts"><button type="button" class="v35-btn" data-a="add">Add an item</button>' +
-      '<button type="button" class="v35-btn ghost" data-v35="tab" data-tab="queue">Import sales report</button></div></div>';
+      '<button type="button" class="v35-btn ghost" data-v35="import">Import a sales report CSV</button></div></div>';
   } else if (!cards.length) {
     cardsHtml = '<div class="v35-emptyc"><h3>' + (ql ? 'No matching items' : 'Nothing in this view') + '</h3>' +
       '<p>' + (ql ? 'Try another brand, SKU or marketplace.' : 'All clear here.') + '</p>' +
@@ -9876,7 +9868,7 @@ function mount(){
     var sb = D.createElement('div');
     sb.className = 'v35-subbar no-print';
     sb.innerHTML = '<button type="button" class="v35-subbtn" data-a="home" aria-pressed="false">‹ Back to Pull now tag</button>' +
-      '<button type="button" class="v35-subbtn" aria-pressed="true">Delist list &amp; sales report import</button>';
+      '<button type="button" class="v35-subbtn" aria-pressed="true">Delist list</button>';
     pq.insertBefore(sb, pq.firstChild);
   }
 
@@ -9974,6 +9966,9 @@ function mount(){
       } else if (la === 'add') {
         var ab = $('#faa .fa31-rack button[data-a="add"]') || $('[data-a="add"]');
         if (ab) ab.click();
+      } else if (la === 'import') {
+        if (W.FA38 && W.FA38.onImportClick) W.FA38.onImportClick();
+        else if (W.FA38_IMPORT && W.FA38_IMPORT.open) W.FA38_IMPORT.open();
       } else if (la === 'backup') {
         if (W.FAA2 && W.FAA2.open) W.FAA2.open();
       } else if (la === 'help') {
@@ -10003,6 +9998,9 @@ function mount(){
       if (st2 && !st2.value) { st2.value = '10'; st2.dispatchEvent(new Event('input', { bubbles: true })); }
       if (W.FAA2 && W.FAA2.trySample) W.FAA2.trySample();
       setTimeout(function(){ lastSig = ''; render(); }, 200);
+    } else if (act === 'import') {
+      if (W.FA38 && W.FA38.onImportClick) W.FA38.onImportClick();
+      else if (W.FA38_IMPORT && W.FA38_IMPORT.open) W.FA38_IMPORT.open();
     } else if (act === 'tab') {
       var tb = b.getAttribute('data-tab');
       if (tb) { W.FA31.go(tb); syncTabs(); }
@@ -10049,7 +10047,7 @@ W.__V35_DEL = { render: function(){ lastSig = ''; render(); }, setPriceBlank: fu
 <script id="fa38-import-js">
 (function(){
 'use strict';
-var W = window, D = document, SPEC = {"title": "Import reseller sales (CSV)", "subtitle": "Auto-detects eBay Seller Hub Orders, Etsy Monthly Statement, and Shopify Orders CSVs, or map Poshmark, Mercari, Depop, Whatnot, or any CSV.", "accept": ".csv,.tsv,.txt,text/csv,text/plain", "tplName": "Delist-Alert-Sales-Import-Template.csv", "tplHeaders": ["Sale date", "SKU", "Item title", "Platform", "Sold for", "Fees", "Order ID"], "tplSample": ["2026-11-18", "SKU-104", "Vintage denim jacket", "eBay", "64.00", "8.65", "EB-1001"], "fields": [{"k": "date", "lbl": "Sale date", "req": true}, {"k": "desc", "lbl": "Item title", "req": true}, {"k": "sku", "lbl": "SKU", "req": false}, {"k": "source", "lbl": "Platform", "req": false}, {"k": "gross", "lbl": "Sold for ($)", "req": true}, {"k": "fee", "lbl": "Fees ($)", "req": false}, {"k": "extId", "lbl": "Order ID", "req": false}], "presets": ["ebay_ord", "etsy_stmt", "shopify_ord", "paypal_act", "square_tx", "app_tpl"], "bridgeSources": ["seller-dashboard"], "slug": "delist-alert-reseller-tracker"}, SLUG = SPEC.slug;
+var W = window, D = document, SPEC = {"title": "Import a sales report CSV", "subtitle": "Auto-detects eBay Seller Hub Orders, Etsy Monthly Statement, and Shopify Orders CSVs, or map Poshmark, Mercari, Depop, Whatnot, or any CSV.", "accept": ".csv,.tsv,.txt,text/csv,text/plain", "tplName": "Delist-Alert-Sales-Import-Template.csv", "tplHeaders": ["Sale date", "SKU", "Item title", "Platform", "Sold for", "Fees", "Order ID"], "tplSample": ["2026-11-18", "SKU-104", "Vintage denim jacket", "eBay", "64.00", "8.65", "EB-1001"], "fields": [{"k": "date", "lbl": "Sale date", "req": true}, {"k": "desc", "lbl": "Item title", "req": true}, {"k": "sku", "lbl": "SKU", "req": false}, {"k": "source", "lbl": "Platform", "req": false}, {"k": "gross", "lbl": "Sold for ($)", "req": true}, {"k": "fee", "lbl": "Fees ($)", "req": false}, {"k": "extId", "lbl": "Order ID", "req": false}], "presets": ["ebay_ord", "etsy_stmt", "shopify_ord", "paypal_act", "square_tx", "app_tpl"], "bridgeSources": ["seller-dashboard"], "slug": "delist-alert-reseller-tracker"}, SLUG = SPEC.slug;
 var UNDO_KEY = 'fa38_imp_undo_' + SLUG;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function fmt$(n){ var v = Number(n) || 0; return (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -10859,9 +10857,26 @@ function commitImportedRows(rows, mode, replaceSample){
   } else if (SLUG === 'delist-alert-reseller-tracker') {
     if (replaceSample) { st.sample = false; st.sales = (st.sales || []).filter(function(x){ return !x.sample; }); st.inv = (st.inv || []).filter(function(x){ return !x.sample; }); st.queue = (st.queue || []).filter(function(x){ return !x.sample; }); }
     st.sales = st.sales || [];
+    st.inv = st.inv || [];
+    st.queue = st.queue || [];
     rows.forEach(function(r){
       var fp = rowFingerprint(r, mode);
-      st.sales.push({ id: uid('ds'), date: r.date || todayISO(), sku: r.sku || '', title: r.desc || 'Imported sale', platform: r.source || 'eBay', price: r2(Math.abs(r.gross || 0)), fee: r2(r.fee || 0), cost: 0, reported: false, flag: false, sample: false, _fa38ImpKey: fp });
+      var plat = r.source || 'eBay';
+      var sku = r.sku || '';
+      var title = r.desc || 'Imported sale';
+      var it = null;
+      if (sku) it = st.inv.filter(function(x){ return String(x.sku || '').toLowerCase() === sku.toLowerCase(); })[0];
+      if (!it && title) it = st.inv.filter(function(x){ return String(x.title || '').toLowerCase() === title.toLowerCase(); })[0];
+      if (it && !sku) sku = it.sku || '';
+      st.sales.push({ id: uid('ds'), date: r.date || todayISO(), sku: sku, title: title, platform: plat, price: r2(Math.abs(r.gross || 0)), fee: r2(r.fee || 0), cost: it ? r2(it.cost || 0) : 0, reported: false, flag: false, sample: false, _fa38ImpKey: fp });
+      if (it) {
+        (it.platforms || []).forEach(function(pl){
+          if (pl.toLowerCase() !== String(plat).toLowerCase()) {
+            var exists = st.queue.some(function(q){ return String(q.sku || '').toLowerCase() === String(it.sku || '').toLowerCase() && String(q.platform || '').toLowerCase() === pl.toLowerCase(); });
+            if (!exists) st.queue.push({ sku: it.sku, title: it.title, soldOn: plat, platform: pl, done: false, sample: false });
+          }
+        });
+      }
     });
     localStorage.setItem(mk, JSON.stringify(st));
   } else if (SLUG === 'well-kept-host-kit') {
@@ -11306,7 +11321,7 @@ else { checkImportToast(); wireTaxDrawerButton(); }
 <script id="fa38-core-js">
 (function(){
 'use strict';
-var W = window, D = document, CFG = {"slug": "delist-alert-reseller-tracker", "sampleLabel": "See a sample shop", "importLabel": "Import CSV / file", "darkDefault": false};
+var W = window, D = document, CFG = {"slug": "delist-alert-reseller-tracker", "sampleLabel": "See a sample shop", "importLabel": "Import a sales report CSV", "darkDefault": false};
 var SLUG = CFG.slug;
 if (CFG.darkDefault) try { D.documentElement.setAttribute('data-fa38-dark', '1'); } catch(e){}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -11563,14 +11578,14 @@ function syncHomeBar(){
     bar.hidden = !onHome;
     var sb = bar.querySelector('#fa38SampleBtn') || D.getElementById('fa38SampleBtn');
     if (sb) {
-      var want = nr ? 'Back to my data' : (smp ? 'Clear sample' : CFG.sampleLabel);
+      var want = (nr || smp) ? 'Back to my data' : CFG.sampleLabel;
       if (sb.textContent !== want) sb.textContent = want;
-      sb.classList.toggle('is-back', nr);
-      sb.setAttribute('data-state', nr ? 'back' : (smp ? 'clear' : 'try'));
+      sb.classList.toggle('is-back', nr || smp);
+      sb.setAttribute('data-state', (nr || smp) ? 'back' : 'try');
     }
   }
-  /* When real data is stashed behind sample, make sample banner buttons clearly say Back to my data */
-  if (nr) {
+  /* When sample is active, make sample banner buttons clearly say Back to my data */
+  if (nr || smp) {
     var sbs = D.querySelectorAll('#faa .faa-samp button[data-a="mine"], #suiteSamp button, #v35WedStrip [data-v35="clear"], [data-act="clearsample"]');
     for (var i = 0; i < sbs.length; i++) {
       if (sbs[i].textContent !== 'Back to my data') sbs[i].textContent = 'Back to my data';
@@ -12060,7 +12075,7 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
 /* app48: the sample contract, visible on Home in EVERY sample state (fresh, restored, Back to my data) and hidden when cleared */
 (function(){
   var D = document, W = window;
-  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+  var TXT = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Back to my data.';
   function on(){
     try {
       var F = W.FA38;
@@ -12087,14 +12102,14 @@ window.FA42_DATA = { render:render, keys:keys, age:age };
         if (/^Clear (all )?sample/i.test(x) && bs[i].offsetParent !== null) return x;
       }
     } catch(e){}
-    return 'Clear sample';
+    return 'Back to my data';
   }
   function sync(){
     var bar = D.getElementById('fa38HomeBar'), p = D.getElementById('fa42Contract');
     var show = !!(bar && !bar.hidden && bar.offsetParent !== null && on());
     if (!show) { if (p) p.remove(); return; }
     var lbl = getBtnLabel();
-    var txt = TXT.replace('Clear sample', lbl);
+    var txt = TXT.replace('Back to my data', lbl);
     if (!p) { p = D.createElement('p'); p.id = 'fa42Contract'; p.className = 'no-print'; p.setAttribute('role', 'note'); }
     p.hidden = false;
     if (p.style && p.style.display === 'none') p.style.removeProperty('display');
@@ -13622,7 +13637,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2.v35-mounted:not(.in-suite) body :is(#v35HubBar,
       ct.id = 'fa42Contract';
       ct.className = 'no-print';
       ct.setAttribute('role', 'note');
-      ct.textContent = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Clear sample.';
+      ct.textContent = 'Sample = made-up entries to look around. Anything you add is yours and stays when you tap Back to my data.';
     }
     if (body && ct.parentNode !== body) body.appendChild(ct);
     /* If fa42-contract injected a duplicate loose #fa42Contract outside chip, keep only the one inside chip */
@@ -15746,7 +15761,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.alert {
         '<div><p><b>No items on the rack.</b> Add your first cross-listed item or import a sales report CSV. When an item sells, every other site shows up here.</p>' +
         '<div class="fa232-empty-acts">' +
           '<button type="button" class="fa232-pillbtn solid" data-a="add">Add an item</button>' +
-          '<button type="button" class="fa232-pillbtn" data-fa232-go="queue">Import CSV</button>' +
+          '<button type="button" class="fa232-pillbtn" data-fa232-import="1">Import a sales report CSV</button>' +
         '</div></div></li>';
     } else if (!shownAlerts.length) {
       alertsHtml =
@@ -15804,7 +15819,7 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.alert {
     var actionFootHtml =
       '<div class="fa232-action-foot">' +
         (n > 0 ? '<button type="button" class="fa232-pillbtn" id="fa232CopyPullBtn">Copy pull list (' + n + ')</button>' : '<span class="fa232-quiet">All pull alerts clear</span>') +
-        '<button type="button" class="fa232-linkbtn" data-fa232-go="queue">Open full queue &amp; CSV import ›</button>' +
+        '<button type="button" class="fa232-linkbtn" data-fa232-go="queue">Open full delist queue ›</button>' +
       '</div>';
 
     var curPrice = (D.getElementById('sPrice') || {}).value || '';
@@ -16570,7 +16585,12 @@ html#fa-dp2#fa-dp2#fa-dp2#fa-dp2 body .shell .tag.alert {
       return;
     }
 
-    /* 4. Navigation shortcuts */
+    /* 4. Navigation shortcuts & single sales-report importer */
+    if (b.hasAttribute('data-fa232-import')) {
+      if (W.FA38 && W.FA38.onImportClick) W.FA38.onImportClick();
+      else if (W.FA38_IMPORT && W.FA38_IMPORT.open) W.FA38_IMPORT.open();
+      return;
+    }
     if (b.hasAttribute('data-fa232-go')) {
       var tab = b.getAttribute('data-fa232-go');
       if (W.FA31 && W.FA31.go) W.FA31.go(tab);
