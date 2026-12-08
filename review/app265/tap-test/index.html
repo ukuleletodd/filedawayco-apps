@@ -6,307 +6,577 @@
 <title>Tap Test — Compare Tile Taps to Find Hollow or Loose Ones</title>
 <style>
   :root{
-    --ink:#241a12; --accent:#A8481F; --accent-dark:#7E3413; --accent-soft:#f6e3d7;
-    --paper:#FAF7F0; --card:#ffffff; --line:#e2d5c6; --ok:#2e6b34; --okbg:#e6f2e4;
-    --flag:#8c2f12; --flagbg:#fbe9dd; --muted:#6b5d4f;
+    --ink:#231811;
+    --ink-soft:#413126;
+    --muted:#665649;
+    --accent:#A8481F;
+    --accent-dark:#7A3111;
+    --accent-hi:#C7592A;
+    --accent-soft:#F8E5D7;
+    --amber:#B86B1F;
+    --amber-bg:#FDF2DD;
+    --amber-ink:#6E3E0B;
+    --paper:#F5EFE5;
+    --card:#FFFDF9;
+    --warm:#FBF4E9;
+    --line:#E2D4C2;
+    --line-strong:#CBB79F;
+    --ok:#236339;
+    --ok-mid:#32824D;
+    --okbg:#E3F2E6;
+    --flag:#9C2B10;
+    --flag-dark:#761F0B;
+    --flagbg:#FCE7DD;
+    --shadow-card:0 1px 2px rgba(35,24,17,.06), 0 10px 24px rgba(92,52,24,.08);
+    --shadow-soft:0 1px 2px rgba(35,24,17,.05), 0 3px 10px rgba(92,52,24,.055);
+    --shadow-btn:0 2px 0 #6A2A0E, 0 6px 14px rgba(168,72,31,.25);
+    --font-serif:Georgia,"Palatino Linotype","Book Antiqua",serif;
+    --font-ui:system-ui,-apple-system,"Segoe UI",Verdana,Geneva,sans-serif;
   }
   *{ box-sizing:border-box; }
   html{ margin:0; padding:0; }
-  body{ margin:0; padding:0; font-family:Verdana,Geneva,sans-serif; background:var(--paper); color:var(--ink); }
-  .brandbar{ max-width:820px; margin:0 auto; padding:8px 14px 6px; }
-  .linename{ font-size:10px; letter-spacing:2px; font-weight:bold; color:var(--accent); text-transform:uppercase; margin:0; }
-  h1{ font-family:Georgia,serif; font-size:21px; line-height:1.15; margin:1px 0 0; }
-  .tagline{ font-size:12px; color:var(--muted); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .rule{ height:3px; background:var(--accent); }
-  nav.tabs{ display:flex; background:var(--paper); border-bottom:1px solid var(--line); max-width:820px; margin:0 auto; }
+  body{
+    margin:0; padding:0;
+    font-family:var(--font-ui);
+    background:radial-gradient(1200px 440px at 50% 0%, #FDF9F2 0%, var(--paper) 68%);
+    background-color:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  :focus-visible{ outline:3px solid var(--accent-dark); outline-offset:2px; }
+  .ds-vh{ position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+  /* ===== Header & Top Tabs ===== */
+  header{
+    background:var(--card);
+    box-shadow:0 1px 0 var(--line);
+  }
+  .brandbar{
+    max-width:1180px; margin:0 auto; padding:8px 14px 6px;
+    display:grid; grid-template-columns:38px minmax(0,1fr); column-gap:10px; align-items:center;
+  }
+  .ds-brandtext{ display:contents; }
+  .ds-mark{ grid-column:1; grid-row:1 / span 2; width:38px; height:38px; filter:drop-shadow(0 2px 4px rgba(122,49,17,.18)); }
+  .linename{
+    grid-column:2; font-size:10px; letter-spacing:2.2px; font-weight:700;
+    color:var(--accent); text-transform:uppercase; margin:0;
+  }
+  h1{
+    grid-column:2; font-family:var(--font-serif); font-size:21px; line-height:1.12;
+    letter-spacing:-0.01em; margin:1px 0 0; color:var(--ink);
+  }
+  .tagline{
+    grid-column:1 / -1; font-size:12px; color:var(--muted); margin:2px 0 0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .rule{
+    height:3px;
+    background:linear-gradient(90deg, var(--accent-dark) 0%, var(--accent) 45%, #D28A2B 100%);
+  }
+  nav.tabs{
+    display:flex; background:var(--card); border-bottom:1px solid var(--line);
+    max-width:1180px; margin:0 auto; padding:0 6px; gap:2px;
+  }
   nav.tabs button{
-    appearance:none; border:0; background:transparent; color:var(--ink);
-    font-family:Verdana,Geneva,sans-serif; font-size:13px; font-weight:bold;
-    min-height:44px; padding:8px 10px; cursor:pointer; border-radius:0;
-    border-bottom:4px solid transparent; margin-bottom:-1px;
+    appearance:none; border:0; background:transparent; color:var(--ink-soft);
+    font-family:var(--font-ui); font-size:13px; font-weight:700;
+    min-height:44px; padding:6px 8px; cursor:pointer; border-radius:8px 8px 0 0;
+    border-bottom:3px solid transparent; margin-bottom:-1px;
+    display:flex; flex-direction:row; align-items:center; justify-content:center; gap:6px;
+    flex:1 1 auto; white-space:nowrap; transition:background .18s, color .18s;
   }
-  nav.tabs button:first-child{ margin-left:0; }
-  nav.tabs button.active{ background:var(--accent); color:#fff; border-bottom:4px solid var(--accent-dark); }
-  main{ max-width:820px; margin:0 auto; padding:8px 12px 44px; }
-  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 12px; margin:8px 0; }
-  h2{ font-family:Georgia,serif; font-size:17px; margin:0 0 6px; }
-  h3{ font-family:Georgia,serif; font-size:15px; margin:10px 0 5px; }
-  p, li{ font-size:13px; line-height:1.45; }
-  .small{ font-size:11.5px; color:var(--muted); line-height:1.4; }
-  .honest{ border-left:5px solid var(--accent); }
+  nav.tabs button svg{ width:17px; height:17px; flex:0 0 17px; }
+  nav.tabs button:hover:not(.active){ background:var(--accent-soft); color:var(--accent-dark); }
+  nav.tabs button.active{
+    background:linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 100%);
+    color:#fff; border-bottom-color:var(--accent-dark);
+  }
+
+  /* ===== Main & Cards ===== */
+  main{ max-width:1180px; margin:0 auto; padding:8px 10px 44px; }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:12px 13px; margin:8px 0; box-shadow:var(--shadow-card);
+  }
+  .card.honest{ border-left:4px solid var(--accent); }
+  h2{ font-family:var(--font-serif); font-size:17px; line-height:1.2; margin:0 0 6px; letter-spacing:-0.01em; }
+  h3{ font-family:var(--font-serif); font-size:15px; margin:10px 0 5px; }
+  h2.ds-h{ display:flex; align-items:center; gap:8px; }
+  h2.ds-h > svg{ flex:0 0 26px; width:26px; height:26px; }
+  p, li{ font-size:13.5px; line-height:1.48; }
+  .small{ font-size:12px; color:var(--muted); line-height:1.42; }
+  .warnline{ color:var(--flag); font-weight:700; font-size:13px; }
+
+  /* ===== Buttons & Inputs ===== */
   button.btn{
-    min-height:44px; font-size:14px; border:0; border-radius:10px; padding:9px 15px;
-    background:var(--accent); color:#fff; cursor:pointer; font-family:Verdana,Geneva,sans-serif;
+    min-height:44px; font-size:14px; font-weight:700; border:0; border-radius:11px;
+    padding:9px 14px; cursor:pointer; font-family:var(--font-ui);
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 100%);
+    color:#fff; box-shadow:var(--shadow-btn);
+    transition:transform .12s, box-shadow .12s, filter .12s, background .15s;
   }
-  button.btn.alt{ background:var(--accent-soft); color:var(--ink); }
-  button.btn.ghost{ background:#fff; color:var(--accent-dark); border:1.5px solid var(--accent); }
-  button.btn:disabled{ opacity:.45; }
+  button.btn:hover:not(:disabled){ filter:brightness(1.04); }
+  button.btn:active:not(:disabled){ transform:translateY(1px); box-shadow:0 1px 0 #6A2A0E, 0 2px 6px rgba(168,72,31,.2); }
+  button.btn.alt{
+    background:var(--warm); color:var(--ink); border:1.5px solid var(--line-strong);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 5px rgba(35,24,17,.06);
+  }
+  button.btn.alt:hover:not(:disabled){ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); }
+  button.btn.ghost{
+    background:#FFFDF9; color:var(--accent-dark); border:1.5px solid var(--accent);
+    box-shadow:0 2px 6px rgba(168,72,31,.1);
+  }
+  button.btn.ghost:hover:not(:disabled){ background:var(--accent-soft); }
+  button.btn:disabled{ opacity:.48; cursor:not-allowed; box-shadow:none; }
   button.mini{
-    min-height:44px; font-size:12.5px; border:1px solid var(--line); border-radius:8px;
-    padding:6px 10px; background:#fff; color:var(--ink); cursor:pointer; font-family:Verdana,Geneva,sans-serif;
+    min-height:44px; font-size:12.5px; font-weight:600; border:1.5px solid var(--line); border-radius:9px;
+    padding:6px 11px; background:#fff; color:var(--ink); cursor:pointer; font-family:var(--font-ui);
+    transition:border-color .15s, background .15s;
   }
+  button.mini:hover{ border-color:var(--accent); background:var(--warm); }
   .btnrow{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; }
-  label{ display:block; font-size:12px; font-weight:bold; margin:7px 0 3px; }
+
+  /* ===== Shared Sample Banner (visible across every tab in sample mode) ===== */
+  .banner{
+    background:linear-gradient(90deg, #FBEAD9 0%, #FDF3E4 100%);
+    border:1.5px solid var(--accent); border-radius:12px;
+    padding:7px 12px; margin:0 0 8px; font-size:12px; line-height:1.38;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    box-shadow:var(--shadow-soft);
+  }
+  .banner-copy{ flex:1 1 200px; }
+  button.btn.banner-back{ display:none; flex:0 0 auto; }
+  body.tab-help button.btn.banner-back{ display:inline-flex; }
+
+  label{ display:block; font-size:12px; font-weight:700; color:var(--ink-soft); margin:7px 0 3px; }
   input[type="text"], select, textarea{
-    width:100%; min-height:44px; font-size:16px; padding:7px 10px;
-    border:1px solid #cbb9a4; border-radius:8px; background:#fff; color:var(--ink);
-    font-family:Verdana,Geneva,sans-serif;
+    width:100%; min-height:44px; font-size:15px; padding:8px 11px;
+    border:1.5px solid var(--line-strong); border-radius:10px;
+    background:#fff; color:var(--ink); font-family:var(--font-ui);
+    box-shadow:inset 0 1px 2px rgba(35,24,17,.05);
+    transition:border-color .15s, box-shadow .15s;
   }
-  .seg{ display:flex; border:1.5px solid var(--accent); border-radius:10px; overflow:hidden; margin:4px 0 5px; }
+  input[type="text"]:focus, select:focus, textarea:focus{
+    border-color:var(--accent); box-shadow:0 0 0 3px rgba(168,72,31,.14); outline:none;
+  }
+  input[type="text"]:disabled{ background:#F3ECE2; color:var(--ink-soft); opacity:1; }
+  body.is-sample #floorLabel::placeholder{ color:var(--ink-soft); font-weight:600; opacity:1; }
+
+  /* ===== HERO INSTRUMENT CARD ===== */
+  .ds-stage-card{
+    margin-top:0; padding:10px 11px 11px;
+    background:linear-gradient(180deg, #FFFDF9 0%, #FCF6EC 100%);
+    border:1.5px solid var(--line-strong);
+    border-radius:18px;
+    box-shadow:0 2px 4px rgba(35,24,17,.05), 0 14px 30px rgba(102,52,20,.10);
+  }
+  .ds-stage-head{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;
+  }
+  .ds-stage-titlewrap{ min-width:0; flex:1 1 auto; }
+  .ds-stage-titlewrap h2{ font-size:16.5px; margin:0; color:var(--ink); line-height:1.18; }
+  .ds-stage-sub{
+    font-size:11.5px; color:var(--muted); margin:2px 0 0; line-height:1.32;
+  }
+  .ds-sample-slot{ flex:0 0 auto; display:flex; align-items:center; gap:6px; }
+  .ds-sample-pill{
+    min-height:44px; padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:700;
+    white-space:nowrap;
+  }
+  .ds-sample-pill svg{ width:15px; height:15px; flex:0 0 15px; }
+  body.is-sample #btnSampleTop, body.is-sample #btnSample2{ display:none; }
+
+  /* Interactive Floor & Acoustic Stage SVG (full-bleed inside rounded frame) */
+  .ds-hero{
+    margin:0 0 9px; padding:0;
+    background:#F2E4D1;
+    border:1.5px solid #D5C1A7; border-radius:13px; overflow:hidden;
+    box-shadow:0 2px 6px rgba(56,34,15,.08), 0 1px 0 rgba(255,255,255,.85);
+  }
+  .ds-hero svg{ display:block; width:100%; height:auto; }
+  .ds-tile-btn{ cursor:pointer; outline:none; }
+  .ds-tile-btn .t-bg{ transition:filter .16s, stroke-width .16s; }
+  .ds-tile-btn:hover .t-bg, .ds-tile-btn:focus .t-bg{ filter:brightness(.97); stroke-width:2.2; }
+  .ds-tile-btn.is-sel .t-ring{ opacity:1; }
+  .ds-tile-btn .t-ring{ opacity:0; transition:opacity .16s; pointer-events:none; }
+  .ds-coin-bob{ animation:dsCoinBob 2.4s ease-in-out infinite; transform-box:fill-box; transform-origin:center; }
+  .ds-coin-bob.c2{ animation-delay:1.2s; }
+  .ds-wave-s{ animation:dsWaveFade 2.4s ease-out infinite; }
+  .ds-wave-h{ animation:dsWaveFade 2.4s ease-out infinite; animation-delay:1.2s; }
+  .ds-ripple-s{ animation:dsRip 2.4s ease-out infinite; transform-box:fill-box; transform-origin:center; }
+  .ds-ripple-h{ animation:dsRip 2.4s ease-out infinite; animation-delay:1.2s; transform-box:fill-box; transform-origin:center; }
+  @keyframes dsCoinBob{ 0%,100%{ transform:translateY(-3.5px); } 14%{ transform:translateY(1px); } 30%{ transform:translateY(-3.5px); } }
+  @keyframes dsWaveFade{ 0%,10%{ opacity:.78; } 22%{ opacity:1; } 75%{ opacity:.96; } 100%{ opacity:.78; } }
+  @keyframes dsRip{ 0%,10%{ opacity:0; transform:scale(.75); } 20%{ opacity:.75; transform:scale(1); } 65%{ opacity:0; transform:scale(1.22); } 100%{ opacity:0; } }
+  #dsStageSvg.is-listening .ds-mic-arc{ animation:dsArc 1.3s ease-out infinite; }
+  #dsStageSvg.is-listening .ds-mic-arc.a2{ animation-delay:.25s; }
+  @keyframes dsArc{ 0%{ opacity:.18; } 35%{ opacity:1; } 100%{ opacity:.18; } }
+
+  /* Unified Control Deck inside Hero Card */
+  .ds-deck{ display:grid; grid-template-columns:1fr; gap:8px; }
+  .ds-floor-row{
+    display:flex; align-items:center; gap:8px;
+  }
+  .ds-floor-row label{
+    margin:0; flex:0 0 auto; font-size:12px; font-weight:700; color:var(--ink-soft);
+    letter-spacing:.01em;
+  }
+  .ds-floor-row input{ flex:1 1 auto; min-width:0; padding:7px 10px; }
+
+  /* Two-State Mode Toggle + Tile Pips */
+  .ds-mode-box{
+    background:var(--warm); border:1px solid var(--line); border-radius:12px; padding:7px 8px 8px;
+  }
+  .seg{
+    display:flex; background:#EFE5D6; border:1.5px solid var(--line-strong);
+    border-radius:10px; padding:2px; gap:3px; margin:0;
+  }
   .seg button{
-    flex:1; min-height:44px; border:0; background:#fff; color:var(--accent-dark);
-    font-size:12.5px; font-weight:bold; cursor:pointer; font-family:Verdana,Geneva,sans-serif; padding:6px 4px;
+    flex:1; min-height:44px; border:0; border-radius:8px; background:transparent;
+    color:var(--ink-soft); font-size:12.5px; font-weight:700; cursor:pointer;
+    font-family:var(--font-ui); padding:6px 6px;
+    display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap;
+    transition:background .18s, color .18s, box-shadow .18s;
   }
-  .seg button.on{ background:var(--accent); color:#fff; }
-  .meterWrap{ background:#efe6da; border-radius:8px; height:20px; overflow:hidden; margin:8px 0 4px; }
-  .meter{ background:var(--accent); height:100%; width:0%; transition:width .06s linear; }
-  .status{ font-size:13.5px; min-height:20px; margin:6px 0; }
-  .taprow{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; background:#fff; }
-  .taprow.flag{ border-color:var(--flag); background:var(--flagbg); }
-  .taprow.good{ border-left:6px solid var(--accent); }
-  .taphead{ display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
-  .tapnum{ font-family:Georgia,serif; font-weight:bold; font-size:16px; }
-  .stats{ font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  .chip{ display:inline-block; font-size:12px; font-weight:bold; border-radius:999px; padding:4px 10px; }
-  .chip.ok{ background:var(--okbg); color:var(--ok); }
+  .seg button svg{ flex:0 0 18px; width:18px; height:18px; }
+  .seg button#modeGood.on{
+    background:linear-gradient(180deg, var(--ok-mid) 0%, var(--ok) 100%);
+    color:#fff; box-shadow:0 2px 6px rgba(35,99,57,.28);
+  }
+  .seg button#modeTest.on{
+    background:linear-gradient(180deg, var(--accent-hi) 0%, var(--accent) 100%);
+    color:#fff; box-shadow:0 2px 6px rgba(168,72,31,.28);
+  }
+  .ds-pips{
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+    margin:7px 2px 0; font-size:12px; color:var(--muted);
+  }
+  .ds-pips-left{ display:flex; align-items:center; gap:7px; }
+  .ds-pips .pipset{ display:flex; gap:5px; }
+  .ds-pips .pip{
+    width:22px; height:22px; border-radius:6px; border:1.5px dashed #BEA98F; background:#FFFDF9;
+    position:relative; transition:background .22s, border-color .22s, transform .22s;
+  }
+  .ds-pips .pip.on{
+    border:1.5px solid var(--ok); background:var(--okbg);
+    box-shadow:0 1px 3px rgba(35,99,57,.18);
+  }
+  .ds-pips .pip.on::after{
+    content:""; display:block; width:5.5px; height:10px; margin:2.5px auto 0;
+    border:solid var(--ok); border-width:0 2.5px 2.5px 0; transform:rotate(45deg);
+  }
+  .ds-pips .more{ font-weight:700; color:var(--ok); }
+  #modeHint{ margin:4px 2px 0; font-size:11.5px; color:var(--muted); line-height:1.34; }
+
+  /* Primary Listening Bar */
+  #card-listen{
+    display:flex; flex-direction:column; gap:7px;
+  }
+  .ds-listen-actions{
+    display:grid; grid-template-columns:1.14fr 1fr; gap:8px;
+  }
+  .ds-listen-actions .btn{
+    min-height:48px; padding:9px 8px; font-size:13.5px; width:100%; white-space:nowrap;
+  }
+  #btnListen svg, #btnStop svg{ width:17px; height:17px; flex:0 0 17px; }
+  #card-listen.is-listening #btnStop{
+    background:var(--flagbg); border-color:var(--flag); color:var(--flag-dark);
+  }
+  .ds-meter-line{
+    display:flex; align-items:center; gap:9px;
+    background:var(--warm); border:1px solid var(--line); border-radius:10px; padding:6px 9px;
+  }
+  .ds-vu-box{ display:flex; align-items:center; gap:5px; flex:0 0 auto; }
+  .ds-vu-lbl{ font-size:9.5px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .meterWrap{
+    width:68px; background:repeating-linear-gradient(90deg, #E6DAC8 0 6px, #FBF4E9 6px 8px);
+    border:1px solid #D7C6B0; border-radius:999px; height:10px;
+    overflow:hidden; box-shadow:inset 0 1px 2px rgba(35,24,17,.14);
+  }
+  .meter{
+    background:linear-gradient(90deg, var(--ok-mid) 0%, #D9922A 62%, var(--flag) 100%);
+    height:100%; width:0%; border-radius:999px; transition:width .06s linear;
+  }
+  .status{
+    flex:1 1 auto; font-size:11.5px; line-height:1.32; color:var(--ink-soft); margin:0;
+  }
+  .ds-latest{
+    display:none; border:1.5px solid var(--line-strong); border-radius:11px;
+    padding:8px 10px; margin:1px 0 0; background:#FFFDF9;
+    cursor:pointer; text-align:left; width:100%; font-family:var(--font-ui); color:var(--ink); min-height:44px;
+    box-shadow:var(--shadow-soft);
+  }
+  .ds-latest.show{ display:block; }
+  .ds-latest .k{ font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--accent-dark); font-weight:700; }
+  .ds-latest .taphead{ margin-top:3px; }
+  .ds-latest p{ margin:3px 0 0; }
+  .ds-latest.pop{ animation:dsPop .5s ease-out; }
+  @keyframes dsPop{ 0%{ transform:scale(.98); box-shadow:0 0 0 0 rgba(168,72,31,.42); } 100%{ transform:none; box-shadow:0 0 0 10px rgba(168,72,31,0); } }
+
+  /* First-screen Honesty & Safety Bar */
+  .ds-honest-strip{
+    display:flex; align-items:flex-start; gap:7px;
+    background:#FAF0E5; border:1px solid #E5CEB8; border-left:4px solid var(--accent);
+    border-radius:10px; padding:6px 9px; font-size:11.5px; line-height:1.34; color:var(--ink-soft);
+  }
+  .ds-honest-strip svg{ width:16px; height:16px; flex:0 0 16px; margin-top:1px; color:var(--flag); }
+  .ds-honest-strip strong{ color:var(--flag); }
+
+  /* Collapsible How to tap drawer */
+  details.ds-howto{
+    background:var(--card); border:1px solid var(--line); border-radius:13px;
+    padding:0 13px; margin:8px 0; box-shadow:var(--shadow-soft);
+  }
+  details.ds-howto summary{
+    cursor:pointer; font-size:13px; font-weight:700; color:var(--ink);
+    min-height:44px; padding:11px 0; display:flex; align-items:center; justify-content:space-between; list-style:none;
+  }
+  details.ds-howto summary::-webkit-details-marker{ display:none; }
+  details.ds-howto summary::after{
+    content:"\25BE"; font-size:14px; color:var(--accent-dark); transition:transform .2s;
+  }
+  details.ds-howto[open] summary::after{ transform:rotate(180deg); }
+  details.ds-howto .ds-howto-body{ padding:0 0 11px; border-top:1px solid var(--line); }
+  details.ds-howto .ds-howto-body p{ margin:8px 0 0; }
+
+  /* ===== Tap Map & Recorded Taps Card ===== */
+  .ds-map{ margin:0 0 10px; }
+  .ds-map .cap{ margin:0 0 7px; }
+  .ds-plot{
+    background:linear-gradient(180deg, #FFFDF9 0%, #FAF3E8 100%);
+    border:1.5px solid var(--line); border-radius:13px; padding:6px;
+    box-shadow:inset 0 1px 3px rgba(35,24,17,.05);
+  }
+  .ds-plot svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .ds-plot .frame{ fill:#FFFDF9; stroke:var(--line-strong); stroke-width:1.2; }
+  .ds-plot .ax{ font:600 10.5px var(--font-ui); fill:var(--muted); font-variant-numeric:tabular-nums; }
+  .ds-plot .axt{ font:700 11px var(--font-ui); fill:var(--ink-soft); }
+  .ds-plot .tick{ stroke:#C7B39B; stroke-width:1.1; }
+  .ds-plot .std{ stroke:var(--ok); stroke-width:1.5; stroke-dasharray:5 4; fill:none; opacity:.85; }
+  .ds-plot .stdmark{ fill:var(--ok); }
+  .ds-plot .hint{ font:italic 600 10.5px var(--font-ui); fill:var(--flag); }
+  .ds-plot .lead{ fill:none; stroke-width:1.5; stroke-linecap:round; opacity:.85; }
+  .ds-plot .lead.good{ stroke:var(--ok); }
+  .ds-plot .lead.test, .ds-plot .lead.unscored{ stroke:var(--amber); }
+  .ds-plot .lead.flag{ stroke:var(--flag); }
+  .ds-plot .pin-halo{ fill:#FFFDF9; }
+  .ds-plot .pin{ stroke-width:1.6; }
+  .ds-plot .pin.good{ fill:var(--okbg); stroke:var(--ok); }
+  .ds-plot .pin.test{ fill:var(--amber-bg); stroke:var(--amber); }
+  .ds-plot .pin.flag{ fill:var(--flag); stroke:var(--flag); }
+  .ds-plot .pin.unscored{ fill:#fff; stroke:var(--muted); }
+  .ds-pt{ cursor:pointer; outline:none; }
+  .ds-pt .hit{ fill:transparent; }
+  .ds-pt .dot{ stroke-width:2.1; transition:transform .16s; }
+  .ds-pt text{ font:700 9.5px var(--font-ui); pointer-events:none; text-anchor:middle; dominant-baseline:central; }
+  .ds-pt.good .dot{ fill:var(--okbg); stroke:var(--ok); } .ds-pt.good text{ fill:var(--ok); }
+  .ds-pt.test .dot{ fill:var(--amber-bg); stroke:var(--amber); } .ds-pt.test text{ fill:var(--amber-ink); }
+  .ds-pt.flag .dot{ fill:var(--flag); stroke:var(--flag-dark); } .ds-pt.flag text{ fill:#fff; }
+  .ds-pt.unscored .dot{ fill:#fff; stroke:var(--muted); stroke-dasharray:3 2; } .ds-pt.unscored text{ fill:var(--muted); }
+  .ds-pt:hover .dot, .ds-pt:focus .dot, .ds-pt.is-sel .dot{ stroke-width:3.4; }
+  .ds-pt:focus-visible .hit{ stroke:var(--accent-dark); stroke-width:2.5; }
+  .ds-pt.ds-new .dot{ animation:dsDot .6s ease-out; transform-box:fill-box; transform-origin:center; }
+  @keyframes dsDot{ 0%{ transform:scale(.25); } 70%{ transform:scale(1.22); } 100%{ transform:scale(1); } }
+
+  .ds-legend{ display:flex; flex-wrap:wrap; gap:6px 13px; margin:7px 2px 0; font-size:11.5px; color:var(--muted); align-items:center; }
+  .ds-legend span{ display:inline-flex; align-items:center; gap:5px; }
+  .ds-legend i{ display:inline-block; width:12px; height:12px; border-radius:50%; border:2px solid; }
+  .ds-legend i.good{ background:var(--okbg); border-color:var(--ok); }
+  .ds-legend i.test{ background:var(--amber-bg); border-color:var(--amber); }
+  .ds-legend i.flag{ background:var(--flag); border-color:var(--flag-dark); }
+  .ds-legend i.std{ width:17px; height:0; border-radius:0; border:0; border-top:2px dashed var(--ok); }
+  .ds-legend i.sq{ border-radius:3px; }
+  .ds-legend i.ear{ background:#EFE9E0; border-color:var(--muted); border-style:dashed; }
+  .ds-earlist{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 2px 0; }
+
+  /* Quick Acoustic Key inside Tap Map card (visible on empty state for instant clarity) */
+  .ds-keystrip{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin:8px 0 4px;
+  }
+  .ds-keypill{
+    border-radius:10px; padding:9px 10px; border:1px solid var(--line); background:var(--warm);
+    font-size:11px; line-height:1.32;
+  }
+  .ds-keypill strong{ display:block; font-size:11.5px; margin-bottom:1px; }
+  .ds-keypill.k-good{ background:#EFF8F1; border-color:#B7DAC0; }
+  .ds-keypill.k-good strong{ color:var(--ok); }
+  .ds-keypill.k-solid{ background:var(--amber-bg); border-color:#E7C891; }
+  .ds-keypill.k-solid strong{ color:var(--amber-ink); }
+  .ds-keypill.k-flag{ background:var(--flagbg); border-color:#E4A58F; }
+  .ds-keypill.k-flag strong{ color:var(--flag); }
+
+  /* ===== Tap Rows ===== */
+  .taprow{
+    border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0;
+    background:#FFFDF9; transition:box-shadow .25s, border-color .25s;
+    border-left:5px solid var(--amber);
+  }
+  .taprow.good{ border-left:5px solid var(--ok); background:#F8FCF8; }
+  .taprow.flag{ border-color:#DF9B84; border-left:5px solid var(--flag); background:var(--flagbg); }
+  .taprow.ds-hl{ box-shadow:0 0 0 3px var(--accent); border-color:var(--accent); }
+  .taphead{ display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+  .taprow .ds-rowicon{ width:24px; height:24px; flex:0 0 24px; }
+  .tapnum{ font-family:var(--font-serif); font-weight:700; font-size:15.5px; }
+  .stats{ font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; margin:4px 0 0; }
+  .chip{ display:inline-block; font-size:11.5px; font-weight:700; border-radius:999px; padding:3px 9px; font-variant-numeric:tabular-nums; }
+  .chip.ok{ background:var(--amber-bg); color:var(--amber-ink); border:1px solid #E5C287; }
   .chip.flag{ background:var(--flag); color:#fff; }
-  .chip.good{ background:var(--accent-soft); color:var(--accent-dark); }
-  .chip.none{ background:#eee; color:var(--muted); }
-  .taplabel{ flex:1; min-width:130px; }
+  .chip.good{ background:var(--okbg); color:var(--ok); border:1px solid #B5D9BC; }
+  .chip.none{ background:#EFE9E0; color:var(--muted); border:1px solid var(--line); }
+  .taplabel{ flex:1; min-width:130px; margin-top:6px; }
   .taplabel input{ min-height:44px; }
+  .ds-scorebar{ height:7px; border-radius:999px; background:#EDE2D3; margin:7px 0 2px; overflow:hidden; max-width:250px; }
+  .ds-scorebar b{ display:block; height:100%; background:linear-gradient(90deg, var(--amber), #DFA042); border-radius:999px; }
+  .taprow.flag .ds-scorebar b{ background:var(--flag); }
+
+  /* ===== Add a tap by ear drawer ===== */
+  details.ds-eardrawer{
+    margin:10px 0 2px; background:var(--warm); border:1px solid var(--line);
+    border-radius:12px; padding:0 12px;
+  }
+  details.ds-eardrawer summary{
+    cursor:pointer; font-size:13.5px; font-weight:700; min-height:44px; padding:11px 0;
+    color:var(--ink); display:flex; align-items:center; justify-content:space-between; list-style:none;
+  }
+  details.ds-eardrawer summary::-webkit-details-marker{ display:none; }
+  details.ds-eardrawer summary::after{ content:"\25BE"; color:var(--accent-dark); transition:transform .2s; }
+  details.ds-eardrawer[open] summary::after{ transform:rotate(180deg); }
+  details.ds-eardrawer .ds-ear-inner{ padding:0 0 12px; border-top:1px solid var(--line); }
+  .ds-earchips{ display:grid; grid-template-columns:1fr; gap:6px; margin:4px 0 6px; }
+  .ds-earchips button{
+    min-height:48px; display:flex; align-items:center; gap:10px; text-align:left;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:10px;
+    padding:7px 10px; font:13px var(--font-ui); cursor:pointer; transition:border-color .15s, background .15s;
+  }
+  .ds-earchips button svg{ flex:0 0 28px; width:28px; height:28px; }
+  .ds-earchips button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); font-weight:700; }
+
+  /* ===== Summary Ring & Limits ===== */
+  .ds-ringrow{
+    display:none; align-items:center; gap:14px; margin:4px 0 10px; padding:10px 12px;
+    border-radius:12px; background:var(--warm); border:1px solid var(--line);
+  }
+  .ds-ringrow.show{ display:flex; }
+  .ds-ringrow svg{ flex:0 0 88px; width:88px; height:88px; }
+  .ds-ringrow .trk{ fill:none; stroke:var(--amber-bg); stroke-width:11; }
+  .ds-ringrow .arc{ fill:none; stroke:var(--flag); stroke-width:11; stroke-linecap:round; transition:stroke-dasharray .5s ease; }
+  .ds-ringrow .big{ font:700 22px var(--font-serif); fill:var(--ink); text-anchor:middle; }
+  .ds-ringrow .sm{ font:600 11px var(--font-ui); fill:var(--muted); text-anchor:middle; }
+  .ds-ringrow .cap{ font-size:13px; line-height:1.45; margin:0; }
+  .limits{ border:1px solid var(--line); border-radius:12px; padding:6px 13px; background:var(--warm); }
+  .limits > p{ position:relative; padding-left:20px; margin:7px 0; }
+  .limits > p::before{
+    content:""; position:absolute; left:0; top:.45em; width:10px; height:10px;
+    border-radius:3px; border:2px solid var(--accent); background:var(--accent-soft);
+  }
+  .limits > p.warnline::before{ border-color:var(--flag); background:var(--flagbg); }
+
+  /* ===== Session Record & Help Views ===== */
   .tableWrap{ overflow-x:auto; }
-  table{ border-collapse:collapse; font-size:12.5px; min-width:520px; width:100%; }
+  table{ border-collapse:collapse; font-size:12.5px; min-width:520px; width:100%; font-variant-numeric:tabular-nums; }
   th, td{ border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; vertical-align:top; }
-  th{ font-size:11.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
-  .banner{ background:var(--accent-soft); border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin:10px 0; font-size:13.5px; }
-  .warnline{ color:var(--flag); font-weight:bold; font-size:13px; }
-  details{ margin:10px 0; }
-  summary{ cursor:pointer; font-size:13.5px; font-weight:bold; min-height:44px; padding:10px 0; }
+  th{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
   .mapgrid{ display:grid; grid-template-columns:1fr; gap:6px; margin:8px 0; }
-  @media (min-width:560px){ .mapgrid{ grid-template-columns:1fr 1fr; } }
+  .ds-mosaic{ display:flex; flex-wrap:wrap; gap:4px; margin:5px 0 8px; }
+  .ds-mosaic span{
+    width:24px; height:24px; border-radius:5px; border:1.5px solid;
+    display:grid; place-items:center; font:700 10px var(--font-ui);
+  }
+  .ds-mosaic .good{ background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+  .ds-mosaic .test{ background:var(--amber-bg); border-color:var(--amber); color:var(--amber-ink); }
+  .ds-mosaic .flag{ background:var(--flag); border-color:var(--flag-dark); color:#fff; }
+  .ds-mosaic .ear{ background:#EFE9E0; border-color:var(--muted); border-style:dashed; color:var(--muted); }
+  #dsSessLegend{ display:none; margin:0 0 8px; }
+  #dsSessLegend.show{ display:flex; }
+  .ds-diagram{
+    margin:6px 0 12px; background:var(--warm); border:1px solid var(--line);
+    border-radius:12px; padding:8px;
+  }
+  .ds-diagram svg{ display:block; width:100%; height:auto; max-height:260px; }
+  ul.ds-fair{ list-style:none; padding:0; margin:6px 0; }
+  ul.ds-fair li{ display:flex; gap:10px; align-items:flex-start; margin:7px 0; }
+  ul.ds-fair li svg{ flex:0 0 30px; width:30px; height:30px; margin-top:1px; }
+
+  /* ===== Responsive Breakpoints ===== */
+  @media (min-width:560px){
+    .brandbar{ grid-template-columns:42px minmax(0,1fr); padding:7px 16px 5px; }
+    .ds-mark{ grid-row:1 / span 3; width:42px; height:42px; }
+    .brandbar h1{ font-size:22px; }
+    .brandbar .tagline{ grid-column:2; margin-top:1px; font-size:12.5px; }
+    nav.tabs button{ flex:0 0 auto; gap:8px; padding:7px 18px; min-height:44px; font-size:14px; }
+    nav.tabs button svg{ width:18px; height:18px; flex:0 0 18px; }
+    .mapgrid{ grid-template-columns:1fr 1fr; }
+    .ds-listen-actions .btn{ font-size:14.5px; padding:9px 14px; }
+  }
+  @media (min-width:700px){
+    .ds-earchips{ grid-template-columns:1fr 1fr 1fr; }
+  }
+  @media (min-width:1000px){
+    main{ padding:9px 18px 40px; }
+    #oicBar{ max-width:1180px !important; }
+    #view-test{
+      display:grid;
+      grid-template-columns:minmax(0, 1.01fr) minmax(0, 0.99fr);
+      column-gap:18px;
+      row-gap:10px;
+      align-items:start;
+      grid-template-areas:
+        "hero taps"
+        "howto taps"
+        "summary taps"
+        "rest taps";
+    }
+    #heroCard{ grid-area:hero; margin:0; padding:11px 14px 11px; }
+    #dsHowto{ grid-area:howto; margin:0; }
+    #summaryCard{ grid-area:summary; margin:0; }
+    #card-taps{ grid-area:taps; margin:0; padding:14px 16px 15px; }
+    .ds-stage-titlewrap h2{ font-size:18px; }
+    .ds-hero svg{ width:100%; height:auto; }
+    .ds-deck{ gap:7px; }
+    .ds-plot svg{ max-height:305px; margin:0 auto; }
+    #view-session{
+      display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+      column-gap:18px; align-items:start;
+      grid-template-areas:"save list" "csv list" "honest list";
+    }
+    #view-session > :nth-child(1){ grid-area:save; }
+    #view-session > :nth-child(2){ grid-area:list; }
+    #view-session > :nth-child(3){ grid-area:csv; }
+    #view-session > :nth-child(4){ grid-area:honest; }
+    #view-help > .card{ max-width:860px; margin-left:auto; margin-right:auto; }
+  }
+
+  /* ===== Reduced Motion & Print ===== */
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation:none !important; transition:none !important; }
+    .ds-wave-s, .ds-wave-h{ opacity:1 !important; }
+    .ds-ripple-s, .ds-ripple-h{ opacity:.45 !important; }
+  }
   #printArea{ display:none; }
   @media print{
     body.printing > *:not(#printArea){ display:none !important; }
     body.printing #printArea{ display:block; }
-    #printArea{ font-family:Verdana,Geneva,sans-serif; color:#000; }
+    #printArea{ font-family:var(--font-ui); color:#000; }
     #printArea table{ min-width:0; }
   }
-</style>
-<style>
-:focus-visible{ outline:3px solid var(--accent-dark); outline-offset:2px; }
-.ds-vh{ position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-.brandbar{ display:grid; grid-template-columns:38px minmax(0,1fr); column-gap:10px; align-items:center; }
-.ds-brandtext{ display:contents; }
-.ds-mark{ grid-column:1; grid-row:1 / span 2; width:38px; height:38px; }
-.brandbar .linename, .brandbar h1{ grid-column:2; }
-.brandbar .tagline{ grid-column:1 / -1; margin-top:2px; }
-@media (min-width:560px){ .ds-mark{ grid-row:1 / span 3; width:48px; height:48px; } .brandbar{ grid-template-columns:48px minmax(0,1fr); padding:12px 16px 8px; } .brandbar h1{ font-size:24px; } .brandbar .tagline{ grid-column:2; margin-top:0; font-size:13px; } }
-nav.tabs button{ display:flex; flex-direction:row; align-items:center; justify-content:center; gap:5px;
-flex:1 1 auto; min-height:44px; padding:6px 8px; white-space:nowrap; }
-nav.tabs button svg{ width:17px; height:17px; flex:0 0 17px; }
-nav.tabs button:hover:not(.active){ background:var(--accent-soft); }
-@media (min-width:560px){
-nav.tabs button{ flex:0 0 auto; gap:8px; padding:10px 20px; min-height:50px; font-size:14.5px; }
-nav.tabs button svg{ width:20px; height:20px; flex:0 0 20px; }
-}
-.ds-intro{ margin-top:0; padding:8px 11px; }
-.ds-introgrid{ display:grid; grid-template-columns:1fr; gap:5px; }
-.ds-intro h2{ font-size:16px; margin:0 0 3px; }
-.ds-intro p{ margin:0 0 5px; font-size:12.5px; line-height:1.38; }
-.ds-samplebar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0; }
-.ds-samplebar .btn{ min-height:44px; padding:8px 14px; font-size:13.5px; flex:0 0 auto; }
-.ds-samplebar .ds-samplenote{ flex:1 1 140px; margin:0; font-size:11.5px; color:var(--muted); line-height:1.35; }
-.ds-hero{ margin:0; background:linear-gradient(#fffaf3,#fbf3e8); border:1px solid var(--line); border-radius:10px; padding:3px 6px 2px; }
-.ds-hero svg{ display:block; width:100%; height:auto; max-height:112px; }
-@media (min-width:760px){
-.ds-intro{ padding:12px 14px; }
-.ds-introgrid{ grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:16px; align-items:center; }
-.ds-intro h2{ font-size:18px; margin:0 0 5px; }
-.ds-intro p{ font-size:13.5px; line-height:1.5; margin:0 0 8px; }
-.ds-hero svg{ max-height:175px; }
-.seg button{ font-size:13.5px; padding:7px 6px; }
-}
-.ds-steps{ position:sticky; top:0; z-index:6; display:flex; gap:6px; background:var(--paper); padding:4px 0; margin:2px 0 0; }
-.ds-steps button{ flex:1 1 0; min-width:0; min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px;
-border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:4px 6px; cursor:pointer;
-font:bold 12px Verdana,Geneva,sans-serif; color:var(--ink); transition:background .2s, border-color .2s; }
-.ds-steps .dot{ flex:0 0 24px; width:24px; height:24px; border-radius:50%; display:grid; place-items:center;
-background:var(--accent-soft); color:var(--accent-dark); font-size:12px; }
-.ds-steps .dot svg{ width:14px; height:14px; }
-.ds-steps button[aria-current="step"]{ border-color:var(--accent); background:var(--accent-soft); }
-.ds-steps button[aria-current="step"] .dot{ background:var(--accent); color:#fff; }
-.ds-steps button.done .dot{ background:var(--ok); color:#fff; }
-.ds-card-step{ scroll-margin-top:58px; }
-h2.ds-h{ display:flex; align-items:center; gap:8px; }
-h2.ds-h > svg{ flex:0 0 28px; width:28px; height:28px; }
-.seg button{ display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap; }
-.seg button svg{ flex:0 0 18px; width:18px; height:18px; }
-#card-setup{ padding:9px 12px; margin:6px 0; }
-#card-setup #modeHint{ margin:3px 0 4px; }
-#card-listen{ padding:9px 12px; margin:6px 0; }
-.ds-pips{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 0; font-size:12px; color:var(--muted); }
-.ds-pips .pipset{ display:flex; gap:5px; }
-.ds-pips .pip{ width:20px; height:20px; border-radius:5px; border:1.5px dashed #cbb9a4; background:#fff; transition:background .25s, border-color .25s; }
-.ds-pips .pip.on{ border:1.5px solid var(--accent-dark); background:var(--accent-soft); }
-.ds-pips .pip.on::after{ content:""; display:block; width:6px; height:10px; margin:2px auto 0; border:solid var(--accent-dark); border-width:0 2.5px 2.5px 0; transform:rotate(45deg); }
-.ds-pips .more{ font-weight:bold; color:var(--accent-dark); }
-.ds-listen{ display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
-.ds-listen .btnrow{ margin:0; gap:6px; flex:1 1 auto; }
-.ds-listen .btnrow .btn{ padding:8px 11px; font-size:13.5px; }
-.ds-ear{ flex:0 0 64px; width:64px; height:48px; }
-@media (min-width:560px){
-  .ds-listen{ gap:12px; }
-  .ds-ear{ flex:0 0 88px; width:88px; height:66px; }
-  .ds-listen .btnrow .btn{ min-height:48px; padding:10px 16px; font-size:14.5px; }
-  h2.ds-h > svg{ flex:0 0 32px; width:32px; height:32px; }
-}
-.ds-ear .arc{ opacity:.25; }
-#card-listen.is-listening .ds-ear .arc{ animation:dsArc 1.4s ease-out infinite; }
-#card-listen.is-listening .ds-ear .arc.a2{ animation-delay:.25s; }
-#card-listen.is-listening .ds-ear .arc.a3{ animation-delay:.5s; }
-#card-listen.is-listening .ds-ear .live{ fill:var(--ok); }
-@keyframes dsArc{ 0%{ opacity:.15; } 30%{ opacity:1; } 100%{ opacity:.15; } }
-.meterWrap{ height:22px; box-shadow:inset 0 1px 2px rgba(36,26,18,.15); }
-.meter{ background:linear-gradient(90deg, var(--accent), var(--accent-dark)); }
-.ds-latest{ display:none; border:1.5px solid var(--line); border-radius:10px; padding:8px 10px; margin:10px 0 4px; background:#fffaf3;
-cursor:pointer; text-align:left; width:100%; font-family:Verdana,Geneva,sans-serif; color:var(--ink); min-height:44px; }
-.ds-latest.show{ display:block; }
-.ds-latest .k{ font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent-dark); font-weight:bold; }
-.ds-latest .taphead{ margin-top:3px; }
-.ds-latest p{ margin:3px 0 0; }
-.ds-latest.pop{ animation:dsPop .5s ease-out; }
-@keyframes dsPop{ 0%{ transform:scale(.97); box-shadow:0 0 0 0 rgba(168,72,31,.45); } 100%{ transform:none; box-shadow:0 0 0 10px rgba(168,72,31,0); } }
-.ds-map{ margin:2px 0 8px; }
-.ds-map h3{ margin-top:2px; }
-.ds-map .cap{ margin:0 0 6px; }
-.ds-plot{ background:#fffaf3; border:1px solid var(--line); border-radius:10px; padding:4px; }
-.ds-plot svg{ display:block; width:100%; height:auto; overflow:visible; }
-.ds-plot .lead{ fill:none; stroke-width:1.4; stroke-linecap:round; opacity:.82; }
-.ds-plot .lead.good{ stroke:var(--accent-dark); }
-.ds-plot .lead.test, .ds-plot .lead.unscored{ stroke:var(--ok); }
-.ds-plot .lead.flag{ stroke:var(--flag); }
-.ds-plot .pin-halo{ fill:#fff; }
-.ds-plot .pin{ stroke-width:1.5; }
-.ds-plot .pin.good{ fill:var(--accent-soft); stroke:var(--accent-dark); }
-.ds-plot .pin.test{ fill:var(--okbg); stroke:var(--ok); }
-.ds-plot .pin.flag{ fill:var(--flag); stroke:var(--flag); }
-.ds-plot .pin.unscored{ fill:#fff; stroke:var(--muted); }
-.ds-plot .frame{ fill:#fff; stroke:var(--line); }
-.ds-plot .ax{ font:11px Verdana,Geneva,sans-serif; fill:var(--muted); }
-.ds-plot .axt{ font:bold 11px Verdana,Geneva,sans-serif; fill:var(--ink); }
-.ds-plot .tick{ stroke:#cbb9a4; stroke-width:1; }
-.ds-plot .std{ stroke:var(--accent-dark); stroke-width:1.4; stroke-dasharray:5 4; fill:none; }
-.ds-plot .stdmark{ fill:var(--accent-dark); }
-.ds-plot .hint{ font:italic 11px Verdana,Geneva,sans-serif; fill:var(--flag); }
-.ds-plot .empty{ font:12px Verdana,Geneva,sans-serif; fill:var(--muted); }
-.ds-pt{ cursor:pointer; outline:none; }
-.ds-pt .hit{ fill:transparent; }
-.ds-pt .dot{ stroke-width:2; }
-.ds-pt text{ font:bold 9.5px Verdana,Geneva,sans-serif; pointer-events:none; text-anchor:middle; dominant-baseline:central; }
-.ds-pt.good .dot{ fill:var(--accent-soft); stroke:var(--accent-dark); } .ds-pt.good text{ fill:var(--accent-dark); }
-.ds-pt.test .dot{ fill:var(--okbg); stroke:var(--ok); } .ds-pt.test text{ fill:var(--ok); }
-.ds-pt.flag .dot{ fill:var(--flag); stroke:var(--flag); } .ds-pt.flag text{ fill:#fff; }
-.ds-pt.unscored .dot{ fill:#fff; stroke:var(--muted); stroke-dasharray:3 2; } .ds-pt.unscored text{ fill:var(--muted); }
-.ds-pt:hover .dot, .ds-pt:focus .dot{ stroke-width:3.5; }
-.ds-pt:focus-visible .hit{ stroke:var(--accent-dark); stroke-width:2.5; }
-.ds-pt.ds-new .dot{ animation:dsDot .6s ease-out; transform-box:fill-box; transform-origin:center; }
-@keyframes dsDot{ 0%{ transform:scale(.2); } 70%{ transform:scale(1.25); } 100%{ transform:scale(1); } }
-.ds-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 2px 0; font-size:12px; color:var(--muted); align-items:center; }
-.ds-legend span{ display:inline-flex; align-items:center; gap:5px; }
-.ds-legend i{ display:inline-block; width:13px; height:13px; border-radius:50%; border:2px solid; }
-.ds-legend i.good{ background:var(--accent-soft); border-color:var(--accent-dark); }
-.ds-legend i.test{ background:var(--okbg); border-color:var(--ok); }
-.ds-legend i.flag{ background:var(--flag); border-color:var(--flag); }
-.ds-legend i.std{ width:18px; height:0; border-radius:0; border:0; border-top:2px dashed var(--accent-dark); }
-.ds-legend i.sq{ border-radius:3px; }
-.ds-legend i.ear{ background:#eee; border-color:var(--muted); border-style:dashed; }
-.ds-earlist{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 2px 0; }
-.taprow{ transition:box-shadow .3s; }
-.taprow .ds-rowicon{ width:24px; height:24px; flex:0 0 24px; align-self:center; }
-.taprow .taphead{ align-items:center; }
-.taprow.ds-hl{ box-shadow:0 0 0 3px var(--accent); }
-.ds-scorebar{ height:8px; border-radius:6px; background:#efe6da; margin:7px 0 2px; overflow:hidden; max-width:260px; }
-.ds-scorebar b{ display:block; height:100%; background:var(--ok); border-radius:6px; }
-.taprow.flag .ds-scorebar b{ background:var(--flag); }
-.ds-earchips{ display:grid; grid-template-columns:1fr; gap:6px; margin:4px 0 6px; }
-.ds-earchips button{ min-height:48px; display:flex; align-items:center; gap:10px; text-align:left; border:1.5px solid var(--line);
-background:#fff; color:var(--ink); border-radius:10px; padding:6px 10px; font:13px Verdana,Geneva,sans-serif; cursor:pointer; }
-.ds-earchips button svg{ flex:0 0 28px; width:28px; height:28px; }
-.ds-earchips button[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); font-weight:bold; }
-@media (min-width:700px){ .ds-earchips{ grid-template-columns:1fr 1fr 1fr; } }
-.ds-ringrow{ display:none; align-items:center; gap:14px; margin:4px 0 8px; padding:8px 10px; border-radius:10px; background:#fffaf3; border:1px solid var(--line); }
-.ds-ringrow.show{ display:flex; }
-.ds-ringrow svg{ flex:0 0 92px; width:92px; height:92px; }
-.ds-ringrow .trk{ fill:none; stroke:var(--okbg); stroke-width:12; }
-.ds-ringrow .arc{ fill:none; stroke:var(--flag); stroke-width:12; transition:stroke-dasharray .5s ease; }
-.ds-ringrow .big{ font:bold 22px Georgia,serif; fill:var(--ink); text-anchor:middle; }
-.ds-ringrow .sm{ font:11px Verdana,Geneva,sans-serif; fill:var(--muted); text-anchor:middle; }
-.ds-ringrow .cap{ font-size:13px; line-height:1.45; margin:0; }
-.limits{ border:1px solid var(--line); border-radius:10px; padding:4px 12px; background:#fffaf3; }
-.limits > p{ position:relative; padding-left:22px; }
-.limits > p::before{ content:""; position:absolute; left:2px; top:.45em; width:11px; height:11px; border-radius:2px; border:2px solid var(--accent); background:var(--accent-soft); }
-.limits > p.warnline::before{ border-color:var(--flag); background:var(--flagbg); }
-.ds-mosaic{ display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 8px; }
-.ds-mosaic span{ width:24px; height:24px; border-radius:4px; border:1.5px solid; display:grid; place-items:center; font:bold 9.5px Verdana,Geneva,sans-serif; }
-.ds-mosaic .good{ background:var(--accent-soft); border-color:var(--accent-dark); color:var(--accent-dark); }
-.ds-mosaic .test{ background:var(--okbg); border-color:var(--ok); color:var(--ok); }
-.ds-mosaic .flag{ background:var(--flag); border-color:var(--flag); color:#fff; }
-.ds-mosaic .ear{ background:#eee; border-color:var(--muted); border-style:dashed; color:var(--muted); }
-#dsSessLegend{ display:none; margin:0 0 8px; }
-#dsSessLegend.show{ display:flex; }
-.ds-diagram{ margin:6px 0 12px; background:#fffaf3; border:1px solid var(--line); border-radius:10px; padding:6px; }
-.ds-diagram svg{ display:block; width:100%; height:auto; max-height:270px; }
-ul.ds-fair{ list-style:none; padding:0; margin:6px 0; }
-ul.ds-fair li{ display:flex; gap:10px; align-items:flex-start; margin:6px 0; }
-ul.ds-fair li svg{ flex:0 0 30px; width:30px; height:30px; margin-top:1px; }
-.card{ animation:dsRise .35s ease-out both; }
-@keyframes dsRise{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
-.ds-hero .coin{ animation:dsTap 2.4s ease-in-out infinite; }
-.ds-hero .coin.c2{ animation-delay:1.2s; }
-.ds-hero .w1{ animation:dsWave 2.4s ease-out infinite; }
-.ds-hero .w2{ animation:dsWave 2.4s ease-out infinite; animation-delay:1.2s; }
-@keyframes dsTap{ 0%,100%{ transform:translateY(-6px); } 12%{ transform:translateY(0); } 30%{ transform:translateY(-6px); } }
-@keyframes dsWave{ 0%,8%{ opacity:0; } 16%{ opacity:1; } 70%{ opacity:.85; } 100%{ opacity:0; } }
-@media (prefers-reduced-motion: reduce){
-*, *::before, *::after{ animation:none !important; transition:none !important; }
-.ds-hero .w1, .ds-hero .w2{ opacity:1; }
-}
-@media (min-width:1000px){
-.brandbar, nav.tabs, main{ max-width:1160px; }
-#oicBar{ max-width:1160px !important; }
-#view-test{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); column-gap:18px; align-items:start;
-grid-template-areas:"intro intro" "banner banner" "steps steps" "setup taps" "listen taps" "summary taps" "rest taps";
-grid-template-rows:auto auto auto auto auto auto 1fr; }
-#view-test > .ds-intro{ grid-area:intro; }
-#view-test > #sampleBanner{ grid-area:banner; }
-#view-test > #dsSteps{ grid-area:steps; }
-#view-test > #card-setup{ grid-area:setup; }
-#view-test > #card-listen{ grid-area:listen; }
-#view-test > #card-taps{ grid-area:taps; }
-#view-test > #summaryCard{ grid-area:summary; }
-#view-session{ display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); column-gap:18px; align-items:start;
-grid-template-areas:"save list" "csv list" "honest list"; }
-#view-session > :nth-child(1){ grid-area:save; }
-#view-session > :nth-child(2){ grid-area:list; }
-#view-session > :nth-child(3){ grid-area:csv; }
-#view-session > :nth-child(4){ grid-area:honest; }
-.ds-steps{ padding:6px 0 4px; margin:2px 0 0; }
-.ds-plot svg{ max-height:270px; margin:0 auto; }
-#view-help > .card{ max-width:860px; margin-left:auto; margin-right:auto; }
-}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <symbol id="ds-t-good" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#f6e3d7" stroke="#7E3413" stroke-width="2"/><path d="M9 16.5l4.5 4.5 9.5-10" fill="none" stroke="#7E3413" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="ds-t-test" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#fff" stroke="#6b5d4f" stroke-width="2"/><circle cx="16" cy="16" r="5" fill="none" stroke="#A8481F" stroke-width="2"/><circle cx="16" cy="16" r="1.6" fill="#A8481F"/></symbol>
-  <symbol id="ds-t-solid" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#e6f2e4" stroke="#2e6b34" stroke-width="2"/><path d="M8 16l2.5-5 2.5 9 2.5-7 2.5 5 2 -2h4" fill="none" stroke="#2e6b34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="ds-t-flag" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#fbe9dd" stroke="#8c2f12" stroke-width="2"/><path d="M6.5 15c2.5-7 5-7 7 0s4.5 6 6.5 0 3.5-4 5.5 0" fill="none" stroke="#8c2f12" stroke-width="2.2" stroke-linecap="round"/><path d="M8 23h16" stroke="#8c2f12" stroke-width="2" stroke-dasharray="2.5 2.5"/></symbol>
-  <symbol id="ds-t-ear" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="4" fill="#eeeeee" stroke="#6b5d4f" stroke-width="2" stroke-dasharray="4 3"/><path d="M12 13a5 5 0 0 1 10 0c0 3.5-3.5 4-3.5 7a2.6 2.6 0 0 1-5 .8" fill="none" stroke="#6b5d4f" stroke-width="2.2" stroke-linecap="round"/><path d="M15 13.5a2 2 0 0 1 4 0" fill="none" stroke="#6b5d4f" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ds-t-good" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#E3F2E6" stroke="#236339" stroke-width="2"/><path d="M9 16.5l4.5 4.5 9.5-10" fill="none" stroke="#236339" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ds-t-test" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#FFFDF9" stroke="#A8481F" stroke-width="2"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="#A8481F" stroke-width="2"/><circle cx="16" cy="16" r="1.8" fill="#A8481F"/></symbol>
+  <symbol id="ds-t-solid" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#FDF2DD" stroke="#B86B1F" stroke-width="2"/><path d="M8 16l2.5-5 2.5 9 2.5-7 2.5 5 2 -2h4" fill="none" stroke="#B86B1F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ds-t-flag" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#FCE7DD" stroke="#9C2B10" stroke-width="2"/><path d="M6.5 15c2.5-7 5-7 7 0s4.5 6 6.5 0 3.5-4 5.5 0" fill="none" stroke="#9C2B10" stroke-width="2.2" stroke-linecap="round"/><path d="M8 23h16" stroke="#9C2B10" stroke-width="2" stroke-dasharray="2.5 2.5"/></symbol>
+  <symbol id="ds-t-ear" viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="5" fill="#EFE9E0" stroke="#68584B" stroke-width="2" stroke-dasharray="4 3"/><path d="M12 13a5 5 0 0 1 10 0c0 3.5-3.5 4-3.5 7a2.6 2.6 0 0 1-5 .8" fill="none" stroke="#68584B" stroke-width="2.2" stroke-linecap="round"/><path d="M15 13.5a2 2 0 0 1 4 0" fill="none" stroke="#68584B" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="ds-i-test" viewBox="0 0 24 24"><rect x="2.5" y="13" width="19" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13v8" stroke="currentColor" stroke-width="1.4"/><ellipse cx="8" cy="7" rx="4" ry="2.4" fill="currentColor"/><path d="M14.5 9.5l2-1.5M15 6l2.5-.5M14 3.5l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="ds-i-record" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8.5" y="2" width="7" height="4" rx="1" fill="currentColor"/><path d="M8 11h8M8 14.5h8M8 18h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="ds-i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.2 9.3a2.9 2.9 0 1 1 3.9 2.7c-.8.3-1.1.9-1.1 1.7v.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="currentColor"/></symbol>
-  <symbol id="ds-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ds-i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="ds-i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="ds-i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="1.8" fill="currentColor"/></symbol>
+  <symbol id="ds-i-back" viewBox="0 0 24 24"><path d="M10 6L4 12l6 6M4 12h15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ds-i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3.2v6c0 5-3.4 8.5-8 10.3-4.6-1.8-8-5.3-8-10.3v-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.2" fill="currentColor"/></symbol>
 </svg>
 <div id="oicBar" style="display:none;text-align:right;padding:8px 10px 0;max-width:820px;margin:0 auto;">
   <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
@@ -329,17 +599,21 @@ grid-template-areas:"save list" "csv list" "honest list"; }
 <header>
   <div class="brandbar">
     <svg class="ds-mark" viewBox="0 0 46 46" aria-hidden="true" focusable="false">
-      <rect x="1" y="1" width="44" height="44" rx="9" fill="#A8481F"/>
-      <rect x="7" y="22" width="15" height="15" rx="2" fill="#f6e3d7"/>
-      <rect x="24" y="22" width="15" height="15" rx="2" fill="#FAF7F0"/>
-      <path d="M27 30c1.5-4 3-4 4.5 0s3 4 4.5 0" fill="none" stroke="#8c2f12" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="15" cy="12" rx="6" ry="3.2" fill="#FAF7F0"/>
-      <path d="M24 8l4-2.5M25 13.5h4.5" stroke="#FAF7F0" stroke-width="2" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="gMark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C45628"/><stop offset="100%" stop-color="#8A3714"/></linearGradient>
+      </defs>
+      <rect x="1" y="1" width="44" height="44" rx="10" fill="url(#gMark)"/>
+      <rect x="7" y="22" width="15" height="15" rx="2.5" fill="#E3F2E6"/>
+      <path d="M10.5 29.8l2.8 2.8 5.2-5.6" fill="none" stroke="#236339" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="24" y="22" width="15" height="15" rx="2.5" fill="#FFFDF9"/>
+      <path d="M27 30c1.5-4 3-4 4.5 0s3 4 4.5 0" fill="none" stroke="#9C2B10" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="15" cy="12" rx="6" ry="3.2" fill="#F9E9C6"/>
+      <path d="M24 8l4-2.5M25 13.5h4.5" stroke="#FFFDF9" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <div class="ds-brandtext">
-    <p class="linename">Rule of Thumb</p>
-    <h1>Tap Test</h1>
-    <p class="tagline">Compare tile taps to find hollow or loose ones.</p>
+      <p class="linename">Rule of Thumb</p>
+      <h1>Tap Test</h1>
+      <p class="tagline">Compare tile taps to find hollow or loose ones.</p>
     </div>
   </div>
   <div class="rule"></div>
@@ -351,140 +625,112 @@ grid-template-areas:"save list" "csv list" "honest list"; }
 </header>
 
 <main>
+  <div id="sampleBanner" class="banner" style="display:none;">
+    <span class="banner-copy">You are looking at the <strong>sample session</strong> — a finished kitchen-floor session. Your own taps are kept separate and are not changed. Tap <strong>Back to my data</strong> to return to them.</span>
+    <button type="button" class="btn ghost ds-sample-pill banner-back" id="btnBackBanner"><svg aria-hidden="true" focusable="false"><use href="#ds-i-back"/></svg>Back to my data</button>
+  </div>
+
   <!-- ======================= TEST VIEW ======================= -->
   <section id="view-test">
-    <div class="card honest ds-intro">
-      <div class="ds-introgrid">
+    <div class="card ds-stage-card ds-intro" id="heroCard">
+      <div class="ds-stage-head">
+        <div class="ds-stage-titlewrap">
+          <h2>Floor tap board</h2>
+          <p class="ds-stage-sub">Tap <strong>Start listening</strong>, record 3+ <strong>Known-good taps</strong>, then <strong>Test taps</strong>.</p>
+        </div>
+        <div class="ds-sample-slot">
+          <button type="button" class="btn ghost ds-sample-pill" id="btnSampleTop"><svg aria-hidden="true" focusable="false"><use href="#ds-i-grid"/></svg>See sample</button>
+          <button type="button" class="btn ghost ds-sample-pill" id="btnBackTop" style="display:none;"><svg aria-hidden="true" focusable="false"><use href="#ds-i-back"/></svg>Back to my data</button>
+        </div>
+      </div>
+
       <figure class="ds-hero">
-        <svg viewBox="0 0 360 160" role="img" aria-label="Drawing: a coin taps floor tiles. The solid tile gives a short ring; the tile over a mortar void rings lower and longer. A phone listens and compares the taps.">
-          <rect x="0" y="130" width="360" height="30" fill="#c9b8a3"/>
-          <g fill="#b3a08a"><circle cx="30" cy="144" r="2"/><circle cx="74" cy="152" r="1.6"/><circle cx="122" cy="142" r="2.2"/><circle cx="160" cy="154" r="1.5"/><circle cx="288" cy="144" r="2"/><circle cx="330" cy="153" r="1.7"/><circle cx="262" cy="155" r="1.4"/></g>
-          <rect x="0" y="114" width="360" height="16" fill="#d9cbb8"/>
-          <path d="M184 114 C190 122 200 125 214 124 C228 123 240 126 250 118 L250 114 Z" fill="#3a2a1e"/>
-          <g stroke="#7E3413" stroke-width="1.4">
-            <rect x="6" y="101" width="82" height="13" rx="2" fill="#f6e3d7"/>
-            <rect x="92" y="101" width="82" height="13" rx="2" fill="#ffffff"/>
-            <rect x="178" y="101" width="82" height="13" rx="2" fill="#fbe9dd"/>
-            <rect x="264" y="101" width="90" height="13" rx="2" fill="#ffffff"/>
-          </g>
-          <path d="M10 104h74M96 104h74M182 104h74M268 104h82" stroke="#ffffff" stroke-width="1.5" opacity=".8"/>
-          <path d="M226 126 L238 144" stroke="#241a12" stroke-width="1.2"/>
-          <text x="241" y="150" font-family="Verdana,Geneva,sans-serif" font-size="11" fill="#241a12">mortar void</text>
-          <g class="coin"><rect x="36" y="88" width="24" height="9" rx="4.5" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.5"/><path d="M41 92.5h14" stroke="#6b5d4f" stroke-width="1"/></g>
-          <g class="coin c2"><rect x="207" y="88" width="24" height="9" rx="4.5" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.5"/><path d="M212 92.5h14" stroke="#6b5d4f" stroke-width="1"/></g>
-          <g class="w1"><path d="M0.0,0.0 L1.5,-10.9 L3.0,-9.8 L4.5,-0.0 L6.0,7.9 L7.5,7.1 L9.0,0.0 L10.5,-5.7 L12.0,-5.1 L13.5,-0.0 L15.0,4.2 L16.5,3.7 L18.0,0.0 L19.5,-3.0 L21.0,-2.7 L22.5,-0.0 L24.0,2.2 L25.5,2.0 L27.0,0.0 L28.5,-1.6 L30.0,-1.4 L31.5,-0.0 L33.0,1.1 L34.5,1.0 L36.0,0.0 L37.5,-0.8 L39.0,-0.7 L40.5,-0.0 L42.0,0.6 L43.5,0.5 L45.0,0.0 L46.5,-0.4 L48.0,-0.4 L49.5,0.0 L51.0,0.3 L52.5,0.3 L54.0,0.0 L55.5,-0.2 L57.0,-0.2 L58.5,0.0 L60.0,0.2" transform="translate(18 64)" fill="none" stroke="#2e6b34" stroke-width="2.4" stroke-linejoin="round"/></g>
-          <g class="w2"><path d="M0.0,0.0 L2.0,-7.3 L4.0,-11.9 L6.0,-12.5 L8.0,-9.3 L10.0,-3.3 L12.0,3.2 L14.0,8.4 L16.0,10.6 L18.0,9.4 L20.0,5.4 L22.0,0.0 L24.0,-5.1 L26.0,-8.3 L28.0,-8.7 L30.0,-6.4 L32.0,-2.3 L34.0,2.2 L36.0,5.8 L38.0,7.4 L40.0,6.5 L42.0,3.8 L44.0,0.0 L46.0,-3.5 L48.0,-5.7 L50.0,-6.0 L52.0,-4.4 L54.0,-1.6 L56.0,1.6 L58.0,4.0 L60.0,5.1 L62.0,4.5 L64.0,2.6 L66.0,0.0 L68.0,-2.4 L70.0,-4.0 L72.0,-4.2 L74.0,-3.1 L76.0,-1.1 L78.0,1.1 L80.0,2.8 L82.0,3.5 L84.0,3.1 L86.0,1.8 L88.0,0.0 L90.0,-1.7 L92.0,-2.7 L94.0,-2.9 L96.0,-2.1 L98.0,-0.8 L100.0,0.7 L102.0,1.9 L104.0,2.4 L106.0,2.2 L108.0,1.3 L110.0,-0.0 L112.0,-1.2 L114.0,-1.9 L116.0,-2.0 L118.0,-1.5 L120.0,-0.5" transform="translate(160 64)" fill="none" stroke="#8c2f12" stroke-width="2.4" stroke-linejoin="round"/></g>
-          <text x="20" y="38" font-family="Georgia,serif" font-weight="bold" font-size="14" fill="#2e6b34">solid</text>
-          <text x="160" y="26" font-family="Georgia,serif" font-weight="bold" font-size="14" fill="#8c2f12">hollow</text>
-          <text x="160" y="40" font-family="Verdana,Geneva,sans-serif" font-style="italic" font-size="11" fill="#8c2f12">lower and longer</text>
-          <g>
-            <rect x="294" y="6" width="52" height="72" rx="8" fill="#241a12"/>
-            <rect x="299" y="14" width="42" height="54" rx="2.5" fill="#FAF7F0"/>
-            <rect x="303" y="18" width="34" height="4" rx="2" fill="#efe6da"/><rect x="303" y="18" width="21" height="4" rx="2" fill="#A8481F"/>
-            <rect x="303" y="26" width="34" height="38" fill="#ffffff" stroke="#e2d5c6"/>
-            <circle cx="310" cy="34" r="2.8" fill="#f6e3d7" stroke="#7E3413"/><circle cx="314" cy="32" r="2.8" fill="#f6e3d7" stroke="#7E3413"/><circle cx="316" cy="37" r="2.8" fill="#e6f2e4" stroke="#2e6b34"/>
-            <circle cx="330" cy="56" r="3.2" fill="#8c2f12"/>
-            <circle cx="320" cy="73" r="2" fill="#6b5d4f"/>
-          </g>
-          <g fill="none" stroke="#A8481F" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4">
-            <path d="M302 84 q18 8 36 0"/><path d="M295 92 q25 10 50 0"/>
-          </g>
-        </svg>
+        <svg id="dsStageSvg" viewBox="0 0 500 214" role="img" aria-label="Interactive floor tile board: a coin taps ceramic tiles over mortar and subfloor. Solid tiles give a short crisp ring; hollow tiles over a mortar void ring lower and longer. Each measured tap lights up a tile on the board."></svg>
       </figure>
-      <div>
-      <h2>Find the hollow tiles on this floor</h2>
-      <p>Tap <strong>Start listening</strong>, record 3+ solid tiles first, then tap each tile gently with a coin to score pitch, ring, and loudness.</p>
-      <div class="ds-samplebar">
-        <button type="button" class="btn" id="btnSampleTop">See sample</button>
-        <button type="button" class="btn ghost" id="btnBackTop" style="display:none;">Back to my data</button>
-        <span class="ds-samplenote">No tiles handy? Tap <strong>See sample</strong> to explore a finished floor.</span>
-      </div>
-      </div>
+
+      <div class="ds-deck">
+        <div class="ds-floor-row" id="card-setup">
+          <label for="floorLabel">Floor</label>
+          <input type="text" id="floorLabel" placeholder="e.g. Kitchen floor, ceramic tile" aria-label="Floor or room label">
+        </div>
+
+        <div class="ds-mode-box">
+          <div class="seg" role="group" aria-label="Tap kind">
+            <button type="button" id="modeGood" class="on"><svg aria-hidden="true" focusable="false"><use href="#ds-t-good"/></svg>Known-good taps</button>
+            <button type="button" id="modeTest"><svg aria-hidden="true" focusable="false"><use href="#ds-t-test"/></svg>Test taps</button>
+          </div>
+          <div class="ds-pips" id="dsPips" aria-live="polite">
+            <span class="ds-pips-left"><span class="pipset" aria-hidden="true"><span class="pip"></span><span class="pip"></span><span class="pip"></span></span><span id="dsPipText"></span></span>
+          </div>
+          <p id="modeHint">Marking tiles you know are solid to set this floor’s baseline.</p>
+        </div>
+
+        <div id="card-listen">
+          <div class="ds-listen-actions">
+            <button type="button" class="btn" id="btnListen"><svg aria-hidden="true" focusable="false"><use href="#ds-i-mic"/></svg>Start listening</button>
+            <button type="button" class="btn alt" id="btnStop" disabled><svg aria-hidden="true" focusable="false"><use href="#ds-i-stop"/></svg>Stop listening</button>
+          </div>
+          <div class="ds-meter-line">
+            <div class="ds-vu-box" aria-hidden="true"><span class="ds-vu-lbl">Mic</span><div class="meterWrap"><div class="meter" id="meter"></div></div></div>
+            <p class="status" id="listenStatus">Not listening yet. Tap <strong>Start listening</strong> and allow the microphone.</p>
+          </div>
+          <div class="ds-latest" id="dsLatest" role="button" tabindex="0" aria-live="polite"></div>
+        </div>
+
+        <div class="ds-honest-strip" id="dsFirstHonest">
+          <svg aria-hidden="true" focusable="false"><use href="#ds-i-shield"/></svg>
+          <span><strong>Tap gently</strong> — a coin can chip glazed or fragile tile. <strong>Comparative only</strong>: a flag is a clue for a closer look, not certified proof.</span>
+        </div>
       </div>
     </div>
 
-    <div id="sampleBanner" class="banner" style="display:none;">
-      You are looking at the <strong>sample session</strong> — a finished kitchen-floor session. Your own taps are kept separate and are not changed. Tap <strong>Back to my data</strong> to return to them.
-    </div>
-
-    <nav class="ds-steps" id="dsSteps" aria-label="Test steps">
-      <button type="button" data-target="card-setup"><span class="dot">1</span><span>Set up</span></button>
-      <button type="button" data-target="card-listen"><span class="dot">2</span><span>Listen</span></button>
-      <button type="button" data-target="card-taps"><span class="dot">3</span><span>Taps</span></button>
-    </nav>
-
-    <div class="card ds-card-step" id="card-setup">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="3" y="3" width="16" height="16" rx="2.5" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.8"/><path d="M7 11.5l3 3 5.5-6" fill="none" stroke="#7E3413" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="3" width="16" height="16" rx="2.5" fill="#fff" stroke="#7E3413" stroke-width="1.8"/><rect x="3" y="21" width="16" height="16" rx="2.5" fill="#fff" stroke="#7E3413" stroke-width="1.8"/><rect x="21" y="21" width="16" height="16" rx="2.5" fill="#fff" stroke="#7E3413" stroke-width="1.8"/><circle cx="29" cy="29" r="3" fill="none" stroke="#A8481F" stroke-width="1.8"/></svg>1 · Set up this floor</h2>
-      <label for="floorLabel">Floor or room label</label>
-      <input type="text" id="floorLabel" placeholder="e.g. Kitchen floor, ceramic tile">
-      <label>Which taps are you recording now?</label>
-      <div class="seg" role="group" aria-label="Tap kind">
-        <button type="button" id="modeGood" class="on"><svg aria-hidden="true" focusable="false"><use href="#ds-t-good"/></svg>Known-good taps</button>
-        <button type="button" id="modeTest"><svg aria-hidden="true" focusable="false"><use href="#ds-t-test"/></svg>Test taps</button>
+    <details class="ds-howto" id="dsHowto">
+      <summary>How to tap and how the mic listens</summary>
+      <div class="ds-howto-body">
+        <p class="small">Hold your phone near the floor, tap <strong>Start listening</strong>, and tap gently near the middle of each tile with the same coin or knuckle. Record 3 or more <strong>Known-good taps</strong> on tiles you know are solid first, then switch to <strong>Test taps</strong> for the rest of the floor.</p>
+        <p class="small">Each tap is numbered in the order you make it. Give a tap a place name in its row (for example “by the fridge”) so the record makes sense later. Tap Test asks the browser to turn off automatic gain and noise filtering so the ring is not cleaned up; not every browser honours that.</p>
+        <p class="small">No tiles handy right now? Tap <strong>See sample</strong> in the board header to explore a finished kitchen floor.</p>
       </div>
-      <p class="small" id="modeHint">Start with <strong>Known-good taps</strong>: tap 3 or more tiles you are sure are solid. Then switch to <strong>Test taps</strong> for the rest of the floor.</p>
-      <div class="ds-pips" id="dsPips" aria-live="polite"><span class="pipset" aria-hidden="true"><span class="pip"></span><span class="pip"></span><span class="pip"></span></span><span id="dsPipText"></span></div>
-    </div>
+    </details>
 
-    <div class="card ds-card-step" id="card-listen">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="20" y="2" width="16" height="30" rx="3.5" fill="#241a12"/><rect x="22.5" y="6" width="11" height="20" rx="1.5" fill="#f6e3d7"/><rect x="24" y="15" width="8" height="3" rx="1.5" fill="#A8481F"/><path d="M14 22a7 7 0 0 1 0 8M9.5 19a12 12 0 0 1 0 14" fill="none" stroke="#A8481F" stroke-width="2" stroke-linecap="round"/><rect x="1" y="35" width="38" height="4" rx="1" fill="#e2d5c6"/></svg>2 · Listen and tap</h2>
-      <div class="ds-listen">
-      <svg class="ds-ear" viewBox="0 0 96 72" aria-hidden="true" focusable="false">
-        <rect x="0" y="62" width="96" height="10" rx="2" fill="#e2d5c6"/>
-        <rect x="4" y="58" width="40" height="5" rx="1.5" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.2"/>
-        <rect x="14" y="48" width="18" height="7" rx="3.5" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.3"/>
-        <path class="arc" d="M40 44a10 10 0 0 1 0-14" fill="none" stroke="#A8481F" stroke-width="2.4" stroke-linecap="round"/>
-        <path class="arc a2" d="M47 49a18 18 0 0 1 0-24" fill="none" stroke="#A8481F" stroke-width="2.4" stroke-linecap="round"/>
-        <path class="arc a3" d="M54 54a26 26 0 0 1 0-34" fill="none" stroke="#A8481F" stroke-width="2.4" stroke-linecap="round"/>
-        <rect x="62" y="4" width="30" height="56" rx="6" fill="#241a12"/>
-        <rect x="65.5" y="11" width="23" height="40" rx="2" fill="#FAF7F0"/>
-        <circle class="live" cx="77" cy="55.5" r="2.4" fill="#6b5d4f"/>
-        <rect x="69" y="28" width="16" height="4" rx="2" fill="#A8481F"/>
-      </svg>
-      <div class="btnrow">
-        <button type="button" class="btn" id="btnListen">Start listening</button>
-        <button type="button" class="btn alt" id="btnStop" disabled>Stop listening</button>
-      </div>
-      </div>
-      <div class="meterWrap"><div class="meter" id="meter"></div></div>
-      <p class="status" id="listenStatus">Not listening yet. Tap <strong>Start listening</strong> and allow the microphone.</p>
-      <div class="ds-latest" id="dsLatest" role="button" tabindex="0" aria-live="polite"></div>
-      <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
-      <p class="small">Each tap is numbered in the order you make it. Give a tap a place name in its row (for example “by the fridge”) so the record makes sense later. Tap Test asks the browser to turn off automatic gain and noise filtering so the ring is not cleaned up; not every browser honours that.</p>
-    </div>
-
-    <div class="card ds-card-step" id="card-taps">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g stroke-width="1.6"><rect x="2" y="6" width="11" height="11" rx="2" fill="#f6e3d7" stroke="#7E3413"/><rect x="14.5" y="6" width="11" height="11" rx="2" fill="#e6f2e4" stroke="#2e6b34"/><rect x="27" y="6" width="11" height="11" rx="2" fill="#e6f2e4" stroke="#2e6b34"/><rect x="2" y="19" width="11" height="11" rx="2" fill="#e6f2e4" stroke="#2e6b34"/><rect x="14.5" y="19" width="11" height="11" rx="2" fill="#8c2f12" stroke="#8c2f12"/><rect x="27" y="19" width="11" height="11" rx="2" fill="#f6e3d7" stroke="#7E3413"/></g><path d="M17 26.5c1.2-3 2.4-3 3.6 0s2.4 3 3.6 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="33" width="36" height="3" rx="1.5" fill="#e2d5c6"/></svg>3 · Taps on this floor</h2>
+    <div class="card" id="card-taps">
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g stroke-width="1.6"><rect x="2" y="6" width="11" height="11" rx="2.5" fill="#E3F2E6" stroke="#236339"/><rect x="14.5" y="6" width="11" height="11" rx="2.5" fill="#FDF2DD" stroke="#B86B1F"/><rect x="27" y="6" width="11" height="11" rx="2.5" fill="#FDF2DD" stroke="#B86B1F"/><rect x="2" y="19" width="11" height="11" rx="2.5" fill="#E3F2E6" stroke="#236339"/><rect x="14.5" y="19" width="11" height="11" rx="2.5" fill="#9C2B10" stroke="#9C2B10"/><rect x="27" y="19" width="11" height="11" rx="2.5" fill="#FDF2DD" stroke="#B86B1F"/></g><path d="M17 26.5c1.2-3 2.4-3 3.6 0s2.4 3 3.6 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="33" width="36" height="3" rx="1.5" fill="#E2D4C2"/></svg>Tap map &amp; recorded taps</h2>
       <div class="ds-map" id="dsMap">
-        <h3>Tap map</h3>
-        <p class="small cap">Each dot is one measured tap, placed by its pitch and its ring. Tap a dot to jump to its row.</p>
+        <p class="small cap">Pitch versus ring for every measured tap. Tap a dot to jump to its row.</p>
         <div class="ds-plot" id="dsPlot"></div>
+        <div class="ds-keystrip" id="dsKeyStrip" aria-label="How tiles are coloured">
+          <div class="ds-keypill k-good"><strong>Known-good</strong>Solid baseline tiles</div>
+          <div class="ds-keypill k-solid"><strong>Test (solid)</strong>Matches baseline</div>
+          <div class="ds-keypill k-flag"><strong>Flagged</strong>Lower or longer ring</div>
+        </div>
         <div class="ds-legend" id="dsMapLegend">
-          <span><i class="good"></i>Known-good</span><span><i class="test"></i>Test</span><span><i class="flag"></i>Flagged</span><span><i class="std"></i>Known-good standard</span>
+          <span><i class="good"></i>Known-good</span><span><i class="test"></i>Test (solid)</span><span><i class="flag"></i>Flagged (hollow)</span><span><i class="std"></i>Known-good standard</span>
         </div>
         <div class="ds-earlist" id="dsEarList"></div>
       </div>
       <div id="tapList"></div>
-      <details>
+      <details class="ds-eardrawer">
         <summary>No microphone? Add a tap by ear</summary>
-        <p class="small">If the microphone is blocked or unavailable, you can still keep the record by ear — the way setters have always done it. By-ear taps carry no pitch or ring numbers, and they are marked “by ear” in the record.</p>
-        <label for="manualLabel">Tile or place label</label>
-        <input type="text" id="manualLabel" placeholder="e.g. By the fridge">
-        <label for="manualKind" id="manualKindLabel">How did it sound?</label>
-        <div class="ds-earchips" id="dsEarChips" role="group" aria-labelledby="manualKindLabel"></div>
-        <select id="manualKind" class="ds-vh" tabindex="-1" aria-hidden="true">
-          <option value="good">Solid — mark as known-good</option>
-          <option value="solid">Solid — a test tap that sounds fine</option>
-          <option value="hollow">Hollow — a test tap that sounds hollow</option>
-        </select>
-        <label for="manualNote">Note (optional)</label>
-        <input type="text" id="manualNote" placeholder="e.g. Dull thud, grout cracked nearby">
-        <div class="btnrow"><button type="button" class="btn alt" id="btnManual">Add a tap by ear</button></div>
+        <div class="ds-ear-inner">
+          <p class="small">If the microphone is blocked or unavailable, you can still keep the record by ear — the way setters have always done it. By-ear taps carry no pitch or ring numbers, and they are marked “by ear” in the record.</p>
+          <label for="manualLabel">Tile or place label</label>
+          <input type="text" id="manualLabel" placeholder="e.g. By the fridge">
+          <label for="manualKind" id="manualKindLabel">How did it sound?</label>
+          <div class="ds-earchips" id="dsEarChips" role="group" aria-labelledby="manualKindLabel"></div>
+          <select id="manualKind" class="ds-vh" tabindex="-1" aria-hidden="true">
+            <option value="good">Solid — mark as known-good</option>
+            <option value="solid">Solid — a test tap that sounds fine</option>
+            <option value="hollow">Hollow — a test tap that sounds hollow</option>
+          </select>
+          <label for="manualNote">Note (optional)</label>
+          <input type="text" id="manualNote" placeholder="e.g. Dull thud, grout cracked nearby">
+          <div class="btnrow"><button type="button" class="btn alt" id="btnManual">Add a tap by ear</button></div>
+        </div>
       </details>
     </div>
 
     <div class="card honest" id="summaryCard">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="3" y="20" width="22" height="16" rx="2.5" fill="#fbe9dd" stroke="#8c2f12" stroke-width="1.8"/><circle cx="23" cy="15" r="10" fill="#ffffff" fill-opacity=".85" stroke="#241a12" stroke-width="2.4"/><path d="M30.5 22.5l6.5 6.5" stroke="#241a12" stroke-width="3.4" stroke-linecap="round"/><path d="M17 16c1.5-4 3-4 4.5 0s3 4 4.5 0" fill="none" stroke="#8c2f12" stroke-width="1.8" stroke-linecap="round"/></svg>What this session shows</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="3" y="20" width="22" height="16" rx="2.5" fill="#FCE7DD" stroke="#9C2B10" stroke-width="1.8"/><circle cx="23" cy="15" r="10" fill="#FFFDF9" fill-opacity=".9" stroke="#231811" stroke-width="2.4"/><path d="M30.5 22.5l6.5 6.5" stroke="#231811" stroke-width="3.4" stroke-linecap="round"/><path d="M17 16c1.5-4 3-4 4.5 0s3 4 4.5 0" fill="none" stroke="#9C2B10" stroke-width="1.8" stroke-linecap="round"/></svg>What this session shows</h2>
       <div class="ds-ringrow" id="dsRingRow">
         <svg viewBox="0 0 92 92" aria-hidden="true" focusable="false">
           <circle class="trk" cx="46" cy="46" r="38"/>
@@ -497,9 +743,9 @@ grid-template-areas:"save list" "csv list" "honest list"; }
       <div id="summaryBox"><p class="small">No taps yet. Record a few known-good taps, then test the rest of the floor.</p></div>
       <h3>Read this before you act on it</h3>
       <div class="limits">
-      <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose.</p>
-      <p>A flag here — a tap that rings lower or longer than your known-good taps — is a <strong>clue for a closer look, not a proof of failure</strong>, and this record is not an inspection report you can treat as certified.</p>
-      <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
+        <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose.</p>
+        <p>A flag here — a tap that rings lower or longer than your known-good taps — is a <strong>clue for a closer look, not a proof of failure</strong>, and this record is not an inspection report you can treat as certified.</p>
+        <p class="warnline">Tap gently — a coin can chip glazed or fragile tile.</p>
       </div>
     </div>
   </section>
@@ -507,7 +753,7 @@ grid-template-areas:"save list" "csv list" "honest list"; }
   <!-- ======================= SESSION VIEW ======================= -->
   <section id="view-session" style="display:none;">
     <div class="card">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="7" y="6" width="26" height="31" rx="3" fill="#fff" stroke="#241a12" stroke-width="2"/><rect x="14" y="3" width="12" height="6" rx="1.5" fill="#A8481F"/><path d="M12 17h16M12 22h16M12 27h9" stroke="#cbb9a4" stroke-width="2" stroke-linecap="round"/><circle cx="29" cy="30" r="7" fill="#2e6b34"/><path d="M25.8 30.2l2.2 2.2 4-4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Save this session</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="7" y="6" width="26" height="31" rx="3" fill="#FFFDF9" stroke="#231811" stroke-width="2"/><rect x="14" y="3" width="12" height="6" rx="1.5" fill="#A8481F"/><path d="M12 17h16M12 22h16M12 27h9" stroke="#CBB79F" stroke-width="2" stroke-linecap="round"/><circle cx="29" cy="30" r="7" fill="#236339"/><path d="M25.8 30.2l2.2 2.2 4-4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Save this session</h2>
       <p>A session is one floor, on one phone, on one day — that is what makes the comparison fair. Save it and you have a record a tile setter, inspector, or buyer can be handed.</p>
       <div class="btnrow">
         <button type="button" class="btn" id="btnSaveSession">Save current session</button>
@@ -518,13 +764,13 @@ grid-template-areas:"save list" "csv list" "honest list"; }
     </div>
 
     <div class="card">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="10" y="3" width="25" height="28" rx="3" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.6"/><rect x="5" y="8" width="25" height="29" rx="3" fill="#fff" stroke="#241a12" stroke-width="2"/><g stroke-width="1.2"><rect x="9" y="13" width="5" height="5" rx="1" fill="#f6e3d7" stroke="#7E3413"/><rect x="15.5" y="13" width="5" height="5" rx="1" fill="#e6f2e4" stroke="#2e6b34"/><rect x="22" y="13" width="5" height="5" rx="1" fill="#8c2f12" stroke="#8c2f12"/></g><path d="M9 24h17M9 29h12" stroke="#cbb9a4" stroke-width="2" stroke-linecap="round"/></svg>Saved sessions</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="10" y="3" width="25" height="28" rx="3" fill="#F8E5D7" stroke="#7A3111" stroke-width="1.6"/><rect x="5" y="8" width="25" height="29" rx="3" fill="#FFFDF9" stroke="#231811" stroke-width="2"/><g stroke-width="1.2"><rect x="9" y="13" width="5" height="5" rx="1" fill="#E3F2E6" stroke="#236339"/><rect x="15.5" y="13" width="5" height="5" rx="1" fill="#FDF2DD" stroke="#B86B1F"/><rect x="22" y="13" width="5" height="5" rx="1" fill="#9C2B10" stroke="#9C2B10"/></g><path d="M9 24h17M9 29h12" stroke="#CBB79F" stroke-width="2" stroke-linecap="round"/></svg>Saved sessions</h2>
       <div class="ds-legend" id="dsSessLegend"><span><i class="good sq"></i>Known-good</span><span><i class="test sq"></i>Test</span><span><i class="flag sq"></i>Flagged</span><span><i class="ear sq"></i>By ear</span></div>
       <div id="sessionList"><p class="small">No sessions saved yet.</p></div>
     </div>
 
     <div class="card">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M9 3h15l8 8v26H9z" fill="#fff" stroke="#241a12" stroke-width="2" stroke-linejoin="round"/><path d="M24 3v8h8" fill="none" stroke="#241a12" stroke-width="2" stroke-linejoin="round"/><path d="M13 18h15M13 24h15M13 30h15M20 15v18" stroke="#cbb9a4" stroke-width="1.6"/><path d="M2 24h11m-4-4 4 4-4 4" fill="none" stroke="#A8481F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Import a session from CSV</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M9 3h15l8 8v26H9z" fill="#FFFDF9" stroke="#231811" stroke-width="2" stroke-linejoin="round"/><path d="M24 3v8h8" fill="none" stroke="#231811" stroke-width="2" stroke-linejoin="round"/><path d="M13 18h15M13 24h15M13 30h15M20 15v18" stroke="#CBB79F" stroke-width="1.6"/><path d="M2 24h11m-4-4 4 4-4 4" fill="none" stroke="#A8481F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Import a session from CSV</h2>
       <p class="small">Bring in a session exported from Tap Test (or any spreadsheet with the same numbers). Pick the file, match its columns to Tap Test’s fields, then import. Nothing is changed until you tap <strong>Import CSV</strong>.</p>
       <label for="csvFile">CSV file</label>
       <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
@@ -542,7 +788,7 @@ grid-template-areas:"save list" "csv list" "honest list"; }
     </div>
 
     <div class="card honest">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3l15 6v10c0 9-6.5 15-15 18-8.5-3-15-9-15-18V9z" fill="#f6e3d7" stroke="#A8481F" stroke-width="2" stroke-linejoin="round"/><path d="M20 11v11" stroke="#7E3413" stroke-width="3.2" stroke-linecap="round"/><circle cx="20" cy="28" r="2" fill="#7E3413"/></svg>What a saved session is — and is not</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 3l15 6v10c0 9-6.5 15-15 18-8.5-3-15-9-15-18V9z" fill="#F8E5D7" stroke="#A8481F" stroke-width="2" stroke-linejoin="round"/><path d="M20 11v11" stroke="#7A3111" stroke-width="3.2" stroke-linecap="round"/><circle cx="20" cy="28" r="2" fill="#7A3111"/></svg>What a saved session is — and is not</h2>
       <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose.</p>
       <p>A flag is a clue for a closer look, not a proof of failure, and a saved session is not an inspection report you can treat as certified. Pitch and ring numbers only mean something inside the session they were recorded in — a different phone, a different day, a different floor is a different comparison.</p>
     </div>
@@ -551,26 +797,26 @@ grid-template-areas:"save list" "csv list" "honest list"; }
   <!-- ======================= HELP VIEW ======================= -->
   <section id="view-help" style="display:none;">
     <div class="card">
-      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="2" y="30" width="36" height="7" rx="1.5" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.6"/><rect x="8" y="20" width="14" height="6" rx="3" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.4"/><path d="M24 14c2-6 4-6 6 0s4 6 6 0" fill="none" stroke="#8c2f12" stroke-width="2" stroke-linecap="round"/><path d="M15 16v-6m-4 3 4-4 4 4" fill="none" stroke="#A8481F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>How Tap Test works</h2>
+      <h2 class="ds-h"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect x="2" y="30" width="36" height="7" rx="1.5" fill="#E3F2E6" stroke="#236339" stroke-width="1.6"/><rect x="8" y="20" width="14" height="6" rx="3" fill="#F9E9C6" stroke="#6B4F1F" stroke-width="1.4"/><path d="M24 14c2-6 4-6 6 0s4 6 6 0" fill="none" stroke="#9C2B10" stroke-width="2" stroke-linecap="round"/><path d="M15 16v-6m-4 3 4-4 4 4" fill="none" stroke="#A8481F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>How Tap Test works</h2>
       <figure class="ds-diagram">
         <svg viewBox="0 0 340 200" role="img" aria-label="Diagram: on the left a solid tile bedded on full mortar gives a short ring; on the right a tile over a mortar void gives a hollow ring that is lower and longer.">
-          <g font-family="Verdana,Geneva,sans-serif" font-size="11" fill="#241a12">
-            <rect x="8" y="160" width="150" height="30" fill="#c9b8a3"/>
-            <rect x="8" y="146" width="150" height="14" fill="#d9cbb8"/>
-            <rect x="18" y="134" width="130" height="12" rx="2" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.4"/>
-            <rect x="70" y="118" width="26" height="9" rx="4.5" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.4"/>
-            <path d="M0.0,0.0 L1.5,-12.4 L3.0,-11.2 L4.5,-0.0 L6.0,9.0 L7.5,8.1 L9.0,0.0 L10.5,-6.5 L12.0,-5.9 L13.5,-0.0 L15.0,4.7 L16.5,4.3 L18.0,0.0 L19.5,-3.4 L21.0,-3.1 L22.5,-0.0 L24.0,2.5 L25.5,2.2 L27.0,0.0 L28.5,-1.8 L30.0,-1.6 L31.5,-0.0 L33.0,1.3 L34.5,1.2 L36.0,0.0 L37.5,-1.0 L39.0,-0.9 L40.5,-0.0 L42.0,0.7 L43.5,0.6 L45.0,0.0 L46.5,-0.5 L48.0,-0.4 L49.5,0.0 L51.0,0.4 L52.5,0.3 L54.0,0.0 L55.5,-0.3 L57.0,-0.2 L58.5,0.0 L60.0,0.2 L61.5,0.2 L63.0,0.0 L64.5,-0.1 L66.0,-0.1 L67.5,-0.0 L69.0,0.1" transform="translate(48 82)" fill="none" stroke="#2e6b34" stroke-width="2.4" stroke-linejoin="round"/>
-            <text x="83" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="15" fill="#2e6b34">solid</text>
-            <rect x="182" y="160" width="150" height="30" fill="#c9b8a3"/>
-            <rect x="182" y="146" width="150" height="14" fill="#d9cbb8"/>
-            <path d="M200 146 C208 155 222 157 257 156 C292 155 304 156 314 146 Z" fill="#3a2a1e"/>
-            <rect x="192" y="134" width="130" height="12" rx="2" fill="#fbe9dd" stroke="#8c2f12" stroke-width="1.4"/>
-            <rect x="244" y="118" width="26" height="9" rx="4.5" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.4"/>
-            <path d="M0.0,0.0 L2.0,-7.8 L4.0,-13.1 L6.0,-14.7 L8.0,-12.4 L10.0,-6.9 L12.0,-0.0 L14.0,6.5 L16.0,11.0 L18.0,12.4 L20.0,10.4 L22.0,5.8 L24.0,0.0 L26.0,-5.5 L28.0,-9.3 L30.0,-10.4 L32.0,-8.8 L34.0,-4.9 L36.0,-0.0 L38.0,4.6 L40.0,7.8 L42.0,8.8 L44.0,7.4 L46.0,4.1 L48.0,0.0 L50.0,-3.9 L52.0,-6.6 L54.0,-7.4 L56.0,-6.2 L58.0,-3.5 L60.0,-0.0 L62.0,3.3 L64.0,5.6 L66.0,6.2 L68.0,5.2 L70.0,2.9 L72.0,0.0 L74.0,-2.8 L76.0,-4.7 L78.0,-5.3 L80.0,-4.4 L82.0,-2.5 L84.0,-0.0 L86.0,2.3 L88.0,3.9 L90.0,4.4 L92.0,3.7 L94.0,2.1 L96.0,0.0 L98.0,-2.0 L100.0,-3.3 L102.0,-3.7 L104.0,-3.1 L106.0,-1.8 L108.0,-0.0 L110.0,1.7 L112.0,2.8 L114.0,3.1 L116.0,2.6 L118.0,1.5 L120.0,0.0 L122.0,-1.4 L124.0,-2.4 L126.0,-2.6 L128.0,-2.2 L130.0,-1.2 L132.0,0.0 L134.0,1.2 L136.0,2.0 L138.0,2.2 L140.0,1.9" transform="translate(188 82)" fill="none" stroke="#8c2f12" stroke-width="2.4" stroke-linejoin="round"/>
-            <text x="257" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="15" fill="#8c2f12">hollow</text>
-            <text x="257" y="56" text-anchor="middle" font-style="italic" fill="#8c2f12">lower and longer</text>
-            <path d="M257 158 L257 172" stroke="#241a12" stroke-width="1.2"/>
-            <text x="257" y="184" text-anchor="middle">mortar void</text>
+          <g font-family="system-ui,Verdana,sans-serif" font-size="11" fill="#231811">
+            <rect x="8" y="160" width="150" height="30" fill="#C6B59E"/>
+            <rect x="8" y="146" width="150" height="14" fill="#DFD2BE"/>
+            <rect x="18" y="134" width="130" height="12" rx="2.5" fill="#E3F2E6" stroke="#236339" stroke-width="1.4"/>
+            <rect x="70" y="118" width="26" height="9" rx="4.5" fill="#F1D79E" stroke="#6B4F1F" stroke-width="1.4"/>
+            <path d="M0.0,0.0 L1.5,-12.4 L3.0,-11.2 L4.5,-0.0 L6.0,9.0 L7.5,8.1 L9.0,0.0 L10.5,-6.5 L12.0,-5.9 L13.5,-0.0 L15.0,4.7 L16.5,4.3 L18.0,0.0 L19.5,-3.4 L21.0,-3.1 L22.5,-0.0 L24.0,2.5 L25.5,2.2 L27.0,0.0 L28.5,-1.8 L30.0,-1.6 L31.5,-0.0 L33.0,1.3 L34.5,1.2 L36.0,0.0 L37.5,-1.0 L39.0,-0.9 L40.5,-0.0 L42.0,0.7 L43.5,0.6 L45.0,0.0 L46.5,-0.5 L48.0,-0.4 L49.5,0.0 L51.0,0.4 L52.5,0.3 L54.0,0.0 L55.5,-0.3 L57.0,-0.2 L58.5,0.0 L60.0,0.2 L61.5,0.2 L63.0,0.0 L64.5,-0.1 L66.0,-0.1 L67.5,-0.0 L69.0,0.1" transform="translate(48 82)" fill="none" stroke="#236339" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="83" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#236339">solid</text>
+            <rect x="182" y="160" width="150" height="30" fill="#C6B59E"/>
+            <rect x="182" y="146" width="150" height="14" fill="#DFD2BE"/>
+            <path d="M200 146 C208 155 222 157 257 156 C292 155 304 156 314 146 Z" fill="#2E1E14"/>
+            <rect x="192" y="134" width="130" height="12" rx="2.5" fill="#FCE7DD" stroke="#9C2B10" stroke-width="1.4"/>
+            <rect x="244" y="118" width="26" height="9" rx="4.5" fill="#F1D79E" stroke="#6B4F1F" stroke-width="1.4"/>
+            <path d="M0.0,0.0 L2.0,-7.8 L4.0,-13.1 L6.0,-14.7 L8.0,-12.4 L10.0,-6.9 L12.0,-0.0 L14.0,6.5 L16.0,11.0 L18.0,12.4 L20.0,10.4 L22.0,5.8 L24.0,0.0 L26.0,-5.5 L28.0,-9.3 L30.0,-10.4 L32.0,-8.8 L34.0,-4.9 L36.0,-0.0 L38.0,4.6 L40.0,7.8 L42.0,8.8 L44.0,7.4 L46.0,4.1 L48.0,0.0 L50.0,-3.9 L52.0,-6.6 L54.0,-7.4 L56.0,-6.2 L58.0,-3.5 L60.0,-0.0 L62.0,3.3 L64.0,5.6 L66.0,6.2 L68.0,5.2 L70.0,2.9 L72.0,0.0 L74.0,-2.8 L76.0,-4.7 L78.0,-5.3 L80.0,-4.4 L82.0,-2.5 L84.0,-0.0 L86.0,2.3 L88.0,3.9 L90.0,4.4 L92.0,3.7 L94.0,2.1 L96.0,0.0 L98.0,-2.0 L100.0,-3.3 L102.0,-3.7 L104.0,-3.1 L106.0,-1.8 L108.0,-0.0 L110.0,1.7 L112.0,2.8 L114.0,3.1 L116.0,2.6 L118.0,1.5 L120.0,0.0 L122.0,-1.4 L124.0,-2.4 L126.0,-2.6 L128.0,-2.2 L130.0,-1.2 L132.0,0.0 L134.0,1.2 L136.0,2.0 L138.0,2.2 L140.0,1.9" transform="translate(188 82)" fill="none" stroke="#9C2B10" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="257" y="40" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#9C2B10">hollow</text>
+            <text x="257" y="56" text-anchor="middle" font-style="italic" fill="#9C2B10">lower and longer</text>
+            <path d="M257 158 L257 172" stroke="#231811" stroke-width="1.2"/>
+            <text x="257" y="184" text-anchor="middle" font-weight="600">mortar void</text>
           </g>
         </svg>
       </figure>
@@ -578,10 +824,10 @@ grid-template-areas:"save list" "csv list" "honest list"; }
       <p>There is no universal “hollow frequency.” A solid tap and a hollow tap only mean something next to each other — same floor, same session, same phone. That is why the first taps you record are the known-good ones: every later tap is scored against them (how far its pitch and ring time sit from the known-good cluster, shown as a score out of 100). Hollow tiles typically ring <em>lower</em> and <em>longer</em> than solid ones.</p>
       <h3>A fair session</h3>
       <ul class="ds-fair">
-        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="11" cy="16" r="8" fill="#e2d5c6" stroke="#6b5d4f" stroke-width="1.6"/><circle cx="11" cy="16" r="5" fill="none" stroke="#6b5d4f" stroke-width="1"/><path d="M22 12h7M22 16h7M22 20h7" stroke="#A8481F" stroke-width="2" stroke-linecap="round"/></svg><span>Use the same coin or knuckle, and about the same tap strength, all session.</span></li>
-        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="3" fill="#fff" stroke="#cbb9a4" stroke-width="2" stroke-dasharray="3 2"/><rect x="6" y="6" width="20" height="20" rx="2" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.4"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#A8481F" stroke-width="2"/><circle cx="16" cy="16" r="1.5" fill="#A8481F"/></svg><span>Tap near the middle of each tile, not on a grout line.</span></li>
-        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g stroke="#7E3413" stroke-width="1.3" fill="#f6e3d7"><rect x="1" y="11" width="9" height="9" rx="1.5"/><rect x="11.5" y="11" width="9" height="9" rx="1.5"/><rect x="22" y="11" width="9" height="9" rx="1.5"/></g><g fill="none" stroke="#7E3413" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5l1.8 1.8 3-3.4"/><path d="M13.5 15.5l1.8 1.8 3-3.4"/><path d="M24 15.5l1.8 1.8 3-3.4"/></g></svg><span>Mark at least three known-good taps on tiles you are sure are solid — corners and edges can sound different even when they are fine.</span></li>
-        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="24" width="28" height="6" rx="1.5" fill="#f6e3d7" stroke="#7E3413" stroke-width="1.3"/><rect x="17" y="2" width="11" height="19" rx="2.5" fill="#241a12"/><rect x="18.8" y="5" width="7.4" height="12" rx="1" fill="#FAF7F0"/><path d="M9 6v14m-3-3 3 3 3-3M9 6l-3 3M9 6l3 3" fill="none" stroke="#A8481F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0"/></svg><span>Keep the phone in roughly the same place relative to the tile for each tap.</span></li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="11" cy="16" r="8" fill="#F1D79E" stroke="#6B4F1F" stroke-width="1.6"/><circle cx="11" cy="16" r="5" fill="none" stroke="#6B4F1F" stroke-width="1"/><path d="M22 12h7M22 16h7M22 20h7" stroke="#A8481F" stroke-width="2" stroke-linecap="round"/></svg><span>Use the same coin or knuckle, and about the same tap strength, all session.</span></li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="2" width="28" height="28" rx="3" fill="#FFFDF9" stroke="#CBB79F" stroke-width="2" stroke-dasharray="3 2"/><rect x="6" y="6" width="20" height="20" rx="2" fill="#F8E5D7" stroke="#7A3111" stroke-width="1.4"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#A8481F" stroke-width="2"/><circle cx="16" cy="16" r="1.5" fill="#A8481F"/></svg><span>Tap near the middle of each tile, not on a grout line.</span></li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g stroke="#236339" stroke-width="1.3" fill="#E3F2E6"><rect x="1" y="11" width="9" height="9" rx="1.5"/><rect x="11.5" y="11" width="9" height="9" rx="1.5"/><rect x="22" y="11" width="9" height="9" rx="1.5"/></g><g fill="none" stroke="#236339" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15.5l1.8 1.8 3-3.4"/><path d="M13.5 15.5l1.8 1.8 3-3.4"/><path d="M24 15.5l1.8 1.8 3-3.4"/></g></svg><span>Mark at least three known-good taps on tiles you are sure are solid — corners and edges can sound different even when they are fine.</span></li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="2" y="24" width="28" height="6" rx="1.5" fill="#F8E5D7" stroke="#7A3111" stroke-width="1.3"/><rect x="17" y="2" width="11" height="19" rx="2.5" fill="#231811"/><rect x="18.8" y="5" width="7.4" height="12" rx="1" fill="#FAF6EE"/><path d="M9 6v14m-3-3 3 3 3-3M9 6l-3 3M9 6l3 3" fill="none" stroke="#A8481F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Keep the phone in roughly the same place relative to the tile for each tap.</span></li>
       </ul>
       <h3>Limits, stated plainly</h3>
       <p><strong>Comparative only.</strong> It compares tiles to each other on the same floor; it can’t tell you why a tile is loose. A hollow sound can come from a mortar void, a debonded tile, or the build of the floor itself — telling those apart is a job for someone on site with the tile up.</p>
@@ -1230,346 +1476,757 @@ function q(id){ return document.getElementById(id); }
 var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function e2(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function icon(id, cls){ return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' aria-hidden="true" focusable="false"><use href="#' + id + '"/></svg>'; }
-var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><use href="#ds-check"/></svg>';
+function trunc(s, n){ s = String(s || "").trim(); return s.length > n ? s.slice(0, n - 1).trim() + "\u2026" : s; }
+
 var ROWICON = { good:"ds-t-good", test:"ds-t-solid", flag:"ds-t-flag", unscored:"ds-t-test", ear:"ds-t-ear" };
-var KLAB = { good:"Known-good", test:"Test", flag:"Flagged", unscored:"Test" };
+var KLAB = { good:"Known-good", test:"Test", flag:"Flagged", unscored:"Test", ear:"By ear" };
+var selectedTapIdx = -1;
+var meterSmooth = 0;
+var waveHistory = [];
+for(var wh = 0; wh < 44; wh++) waveHistory.push(0);
+var rafId = 0;
+var origFloorPh = q("floorLabel") ? q("floorLabel").getAttribute("placeholder") : "";
+
 function kindOf(t, stats){
-if(t.manual) return "ear";
-if(t.kind === "good") return "good";
-var sc = scoreTap(t, stats);
-if(!sc) return "unscored";
-return sc.flagged ? "flag" : "test";
+  if(t.manual) return "ear";
+  if(t.kind === "good") return "good";
+  var sc = scoreTap(t, stats);
+  if(!sc) return "unscored";
+  return sc.flagged ? "flag" : "test";
 }
 function rowsNow(){ return q("tapList").querySelectorAll(".taprow"); }
-function focusRow(i){
-var rows = rowsNow(), r = rows[i];
-if(!r) return;
-r.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" });
-for(var k = 0; k < rows.length; k++) rows[k].classList.remove("ds-hl");
-r.classList.add("ds-hl");
-r.setAttribute("tabindex", "-1");
-try{ r.focus({ preventScroll:true }); }catch(e){}
-setTimeout(function(){ r.classList.remove("ds-hl"); }, 2200);
+
+function focusRow(i, doScroll){
+  selectedTapIdx = i;
+  paintStage();
+  var dots = document.querySelectorAll("#dsPlot .ds-pt");
+  for(var d = 0; d < dots.length; d++){
+    dots[d].classList.toggle("is-sel", Number(dots[d].getAttribute("data-i")) === i);
+  }
+  var rows = rowsNow(), r = rows[i];
+  if(!r) return;
+  if(doScroll !== false){
+    r.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" });
+  }
+  for(var k = 0; k < rows.length; k++) rows[k].classList.remove("ds-hl");
+  r.classList.add("ds-hl");
+  r.setAttribute("tabindex", "-1");
+  try{ r.focus({ preventScroll:true }); }catch(e){}
+  setTimeout(function(){ r.classList.remove("ds-hl"); }, 2200);
 }
+
 function onActivate(el, fn){
-el.addEventListener("click", fn);
-el.addEventListener("keydown", function(ev){
-if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); fn(); }
-});
+  el.addEventListener("click", fn);
+  el.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); fn(); }
+  });
 }
-var stepBtns = Array.prototype.slice.call(document.querySelectorAll("#dsSteps button"));
-stepBtns.forEach(function(b){
-b.addEventListener("click", function(){
-var t = q(b.getAttribute("data-target"));
-if(t) t.scrollIntoView({ block:"start", behavior: reduce ? "auto" : "smooth" });
-});
-});
-function paintSteps(){
-var n = activeSession().taps.length;
-var cur = listening ? 2 : (n ? 3 : 1);
-stepBtns.forEach(function(b, i){
-var k = i + 1, done = k < cur;
-b.classList.toggle("done", done);
-if(k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-b.querySelector(".dot").innerHTML = done ? CHECK : String(k);
-});
+
+/* Sync banner Back button, sample floor placeholder & tab state */
+var btnBackBanner = q("btnBackBanner");
+if(btnBackBanner){
+  btnBackBanner.addEventListener("click", function(){
+    q("btnBackTop").click();
+  });
 }
+function paintChrome(){
+  document.body.classList.toggle("is-sample", !!sampleMode);
+  var helpVisible = q("view-help").style.display !== "none";
+  document.body.classList.toggle("tab-help", helpVisible);
+  var fl = q("floorLabel");
+  if(fl){
+    fl.setAttribute("placeholder", sampleMode ? SAMPLE.label : origFloorPh);
+  }
+  var ks = q("dsKeyStrip");
+  if(ks){
+    ks.style.display = activeSession().taps.length ? "none" : "";
+  }
+}
+
+/* Known-good tile pips & visual 3+ solid rule */
 function paintPips(){
-var st = clusterStats(activeSession().taps), n = st ? st.n : 0;
-var pips = document.querySelectorAll("#dsPips .pip");
-for(var i = 0; i < pips.length; i++) pips[i].classList.toggle("on", i < n);
-q("dsPipText").innerHTML = "Known-good taps measured: <strong>" + n + "</strong>" + (n > pips.length ? ' <span class="more">+</span>' : "");
+  var sess = activeSession();
+  var st = clusterStats(sess.taps), n = st ? st.n : 0;
+  var pips = document.querySelectorAll("#dsPips .pip");
+  for(var i = 0; i < pips.length; i++) pips[i].classList.toggle("on", i < n);
+  var txt = q("dsPipText");
+  if(n === 0){
+    txt.innerHTML = "<strong>0 of 3</strong> solid baseline tiles \u2014 record 3+ first";
+  } else if(n < 3){
+    txt.innerHTML = "<strong>" + n + " of 3</strong> known-good tiles measured";
+  } else {
+    txt.innerHTML = "<strong>" + n + "</strong> known-good tiles set" + (n > 3 ? ' <span class="more">(+solid)</span>' : " \u2014 ready for Test taps");
+  }
 }
+
 function paintMode(){
-["modeGood","modeTest"].forEach(function(id){
-q(id).setAttribute("aria-pressed", q(id).classList.contains("on") ? "true" : "false");
-});
+  ["modeGood","modeTest"].forEach(function(id){
+    q(id).setAttribute("aria-pressed", q(id).classList.contains("on") ? "true" : "false");
+  });
 }
-function paintListen(){ q("card-listen").classList.toggle("is-listening", !!listening); }
+
+function paintListen(){
+  q("card-listen").classList.toggle("is-listening", !!listening);
+  var svg = q("dsStageSvg");
+  if(svg) svg.classList.toggle("is-listening", !!listening);
+  if(listening){ startWaveLoop(); } else { stopWaveLoop(); }
+}
+
+/* Generate damped sinusoid path string scaled strictly from real engine Hz & ms */
+function makeRingPath(xStart, yMid, width, amp, pitchHz, ringMs){
+  var cycles = Math.max(2.5, Math.min(11, (pitchHz / 320)));
+  var decayRate = Math.max(1.1, Math.min(4.8, 360 / Math.max(40, ringMs)));
+  var pts = 56, out = "";
+  for(var i = 0; i <= pts; i++){
+    var u = i / pts;
+    var x = xStart + u * width;
+    var env = Math.exp(-decayRate * u);
+    var y = yMid - Math.sin(u * cycles * Math.PI * 2) * amp * env;
+    out += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+  }
+  return out;
+}
+
+/* Interactive Floor Tile Board + Acoustic Stage SVG (500 x 214, full bleed) */
+function paintStage(){
+  var svg = q("dsStageSvg");
+  if(!svg) return;
+  var sess = activeSession();
+  var taps = sess.taps || [];
+  var st = clusterStats(taps);
+
+  if(taps.length === 0){
+    selectedTapIdx = -1;
+  } else if(selectedTapIdx < 0 || selectedTapIdx >= taps.length){
+    var pick = taps.length - 1;
+    if(sampleMode && st){
+      for(var fi = 0; fi < taps.length; fi++){
+        var fsc = taps[fi].kind === "test" ? scoreTap(taps[fi], st) : null;
+        if(fsc && fsc.flagged){ pick = fi; break; }
+      }
+    }
+    selectedTapIdx = pick;
+  }
+
+  var offset = taps.length > 8 ? taps.length - 8 : 0;
+
+  var frontVoidSlots = [];
+  if(taps.length === 0){
+    frontVoidSlots = [6];
+  } else {
+    for(var s = 4; s < 8; s++){
+      var ti = offset + s;
+      if(ti < taps.length && kindOf(taps[ti], st) === "flag") frontVoidSlots.push(s);
+    }
+  }
+
+  var o = "";
+  o += '<defs>' +
+    '<linearGradient id="gStageBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDF8EE"/><stop offset="100%" stop-color="#F1E3CE"/></linearGradient>' +
+    '<pattern id="pDraft" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#C7B196" stroke-opacity=".17" stroke-width=".8"/></pattern>' +
+    '<linearGradient id="gTileIdle" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFDF9"/><stop offset="100%" stop-color="#EFE1CD"/></linearGradient>' +
+    '<linearGradient id="gTileGood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#EFF9F1"/><stop offset="100%" stop-color="#CEE8D4"/></linearGradient>' +
+    '<linearGradient id="gTileSolid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF8EB"/><stop offset="100%" stop-color="#F6DBAF"/></linearGradient>' +
+    '<linearGradient id="gTileFlag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#BD3C1A"/><stop offset="100%" stop-color="#8B250C"/></linearGradient>' +
+    '<linearGradient id="gTileEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5F0E8"/><stop offset="100%" stop-color="#E5DDD0"/></linearGradient>' +
+    '<linearGradient id="gCoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBF0CE"/><stop offset="52%" stop-color="#D2A75A"/><stop offset="100%" stop-color="#8A6324"/></linearGradient>' +
+    '<linearGradient id="gPhone" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#35261C"/><stop offset="100%" stop-color="#1C130D"/></linearGradient>' +
+    '<linearGradient id="gMortar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#DFD1BC"/><stop offset="100%" stop-color="#CCBCA4"/></linearGradient>' +
+    '<linearGradient id="gSub" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C5B39B"/><stop offset="100%" stop-color="#B19D84"/></linearGradient>' +
+  '</defs>';
+
+  o += '<rect x="0" y="0" width="500" height="214" fill="url(#gStageBg)"/>';
+  o += '<rect x="0" y="0" width="500" height="214" fill="url(#pDraft)"/>';
+
+  /* ===== UPPER ACOUSTIC SCOPE (x=10..390, y=8..86) ===== */
+  o += '<rect x="10" y="8" width="380" height="78" rx="10" fill="#FFFDF9" stroke="#DAC7AF" stroke-width="1.4"/>';
+  o += '<line x1="20" y1="56" x2="380" y2="56" stroke="#EADCC9" stroke-width="1" stroke-dasharray="3 3"/>';
+
+  if(listening){
+    var mText = currentKind === "good" ? "RECORDING KNOWN-GOOD" : "RECORDING TEST TAPS";
+    var mCol = currentKind === "good" ? "#236339" : "#A8481F";
+    o += '<circle cx="25" cy="22" r="4.5" fill="' + mCol + '"/>';
+    o += '<text x="35" y="25.5" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="11.5" fill="' + mCol + '">' + mText + '</text>';
+    o += '<text x="378" y="25.5" text-anchor="end" font-family="system-ui,Verdana,sans-serif" font-weight="600" font-size="11" fill="#665649">Tap gently with a coin</text>';
+    o += '<path id="dsMicWave" d="M20,56 L380,56" fill="none" stroke="' + mCol + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  } else if(taps.length === 0){
+    o += '<line x1="195" y1="16" x2="195" y2="78" stroke="#E8DAC7" stroke-width="1.2" stroke-dasharray="3 3"/>';
+    o += '<circle cx="24" cy="22" r="4.2" fill="#236339"/>';
+    o += '<text x="33" y="25.5" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#236339">solid</text>';
+    o += '<text x="74" y="25.5" font-family="system-ui,Verdana,sans-serif" font-size="11.2" fill="#47664E">short, crisp ring</text>';
+    o += '<g class="ds-wave-s"><path d="' + makeRingPath(22, 56, 156, 17, 1850, 88) + '" fill="none" stroke="#236339" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    o += '<circle cx="209" cy="22" r="4.2" fill="#9C2B10"/>';
+    o += '<text x="218" y="25.5" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#9C2B10">hollow</text>';
+    o += '<text x="272" y="25.5" font-family="system-ui,Verdana,sans-serif" font-style="italic" font-size="11.2" fill="#9C2B10">lower &amp; longer</text>';
+    o += '<g class="ds-wave-h"><path d="' + makeRingPath(209, 56, 168, 18, 1180, 220) + '" fill="none" stroke="#9C2B10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>';
+  } else {
+    var selTap = taps[selectedTapIdx];
+    var selKind = kindOf(selTap, st);
+    var selSc = (selTap.kind === "test") ? scoreTap(selTap, st) : null;
+    var accentCol = selKind === "good" ? "#236339" : (selKind === "flag" ? "#9C2B10" : (selKind === "test" ? "#B86B1F" : "#665649"));
+    var badgeBg = selKind === "good" ? "#E3F2E6" : (selKind === "flag" ? "#9C2B10" : (selKind === "test" ? "#FDF2DD" : "#EFE9E0"));
+    var badgeInk = selKind === "flag" ? "#FFFFFF" : accentCol;
+    var badgeText = selKind === "good" ? "Known-good" : (selSc ? ("Score " + selSc.score + "/100") : (selTap.manual ? "By ear" : "Test"));
+
+    o += '<text x="20" y="24.5" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#231811">Tap ' + (selectedTapIdx + 1) + (selTap.label ? ' \u00b7 ' + e2(trunc(selTap.label, 21)) : '') + '</text>';
+    o += '<rect x="284" y="12.5" width="96" height="20" rx="10" fill="' + badgeBg + '" stroke="' + accentCol + '" stroke-width="1"/>';
+    o += '<text x="332" y="26" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="10.5" fill="' + badgeInk + '">' + e2(badgeText) + '</text>';
+
+    if(!selTap.manual && selTap.pitch && selTap.ring){
+      if(st && selTap.kind === "test"){
+        o += '<path d="' + makeRingPath(20, 55, 184, 15, st.meanPitch, st.meanRing) + '" fill="none" stroke="#236339" stroke-opacity=".30" stroke-width="1.8" stroke-dasharray="3 2"/>';
+      }
+      o += '<path d="' + makeRingPath(20, 55, 184, 17, selTap.pitch, selTap.ring) + '" fill="none" stroke="' + accentCol + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+      o += '<text x="218" y="51" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="13" fill="#231811">' + selTap.pitch + ' Hz \u00b7 ' + selTap.ring + ' ms</text>';
+      if(st){
+        o += '<text x="218" y="66.5" font-family="system-ui,Verdana,sans-serif" font-size="10.8" fill="#665649">Good avg: ' + Math.round(st.meanPitch) + ' Hz \u00b7 ' + Math.round(st.meanRing) + ' ms</text>';
+      } else {
+        o += '<text x="218" y="66.5" font-family="system-ui,Verdana,sans-serif" font-size="10.8" fill="#665649">Peak ' + selTap.peak + ' dB (relative)</text>';
+      }
+    } else {
+      o += '<text x="20" y="55" font-family="system-ui,Verdana,sans-serif" font-size="12" fill="#665649">' + e2(trunc(selTap.earVerdict || "Recorded by ear.", 48)) + '</text>';
+    }
+    var flagCnt = 0, testCnt = 0;
+    taps.forEach(function(tp){
+      if(tp.kind === "test"){ testCnt++; var sc2 = scoreTap(tp, st); if(sc2 && sc2.flagged) flagCnt++; }
+    });
+    o += '<text x="20" y="80" font-family="system-ui,Verdana,sans-serif" font-size="10.2" fill="#665649">' +
+      (st ? (st.n + ' solid \u00b7 ') : '') + testCnt + ' test' + (st && testCnt ? (' \u00b7 ' + flagCnt + ' flagged') : '') + '  \u00b7  Tap any tile to inspect</text>';
+  }
+
+  /* ===== LISTENING PHONE SILHOUETTE (x=404..488, y=8..90) ===== */
+  o += '<g>';
+  o += '<rect x="404" y="8" width="82" height="72" rx="11" fill="url(#gPhone)"/>';
+  o += '<rect x="410" y="15" width="70" height="53" rx="4" fill="#FAF6EE"/>';
+  o += '<rect x="415" y="19" width="60" height="5" rx="2.5" fill="#EAE0D1"/>';
+  o += '<rect x="415" y="19" width="' + (listening ? '42' : (taps.length ? '38' : '26')) + '" height="5" rx="2.5" fill="' + (listening ? '#236339' : '#A8481F') + '"/>';
+  o += '<rect x="415" y="28" width="60" height="35" rx="3" fill="#FFFDF9" stroke="#E2D4C2" stroke-width="1"/>';
+  if(taps.length === 0){
+    o += '<circle cx="428" cy="37" r="3.1" fill="#E3F2E6" stroke="#236339" stroke-width="1.2"/>';
+    o += '<circle cx="435" cy="35" r="3.1" fill="#E3F2E6" stroke="#236339" stroke-width="1.2"/>';
+    o += '<circle cx="438" cy="41.5" r="3.1" fill="#FDF2DD" stroke="#B86B1F" stroke-width="1.2"/>';
+    o += '<circle cx="461" cy="54" r="3.5" fill="#9C2B10"/>';
+  } else {
+    var maxDots = Math.min(taps.length, 8);
+    for(var md = 0; md < maxDots; md++){
+      var mk = kindOf(taps[offset + md], st);
+      var mCol2 = mk === "good" ? "#236339" : (mk === "flag" ? "#9C2B10" : (mk === "test" ? "#B86B1F" : "#665649"));
+      var mFill = mk === "flag" ? "#9C2B10" : (mk === "good" ? "#E3F2E6" : "#FDF2DD");
+      var px = mk === "flag" ? (456 + (md % 2) * 9) : (424 + (md % 3) * 7.5);
+      var py = mk === "flag" ? (51 + (md % 3) * 4) : (35 + Math.floor(md / 3) * 7);
+      o += '<circle cx="' + px + '" cy="' + py + '" r="' + (mk === "flag" ? '3.4' : '2.8') + '" fill="' + mFill + '" stroke="' + mCol2 + '" stroke-width="1.2"/>';
+    }
+  }
+  o += '<circle cx="445" cy="74" r="2.6" fill="' + (listening ? '#43B768' : '#8A7866') + '"/>';
+  o += '<g fill="none" stroke="' + (listening ? '#236339' : '#A8481F') + '" stroke-width="1.7" stroke-linecap="round">';
+  o += '<path class="ds-mic-arc" d="M427 84 q18 6 36 0" opacity="' + (listening ? '.95' : '.58') + '"/>';
+  o += '<path class="ds-mic-arc a2" d="M419 89.5 q26 8 52 0" opacity="' + (listening ? '.8' : '.4') + '"/>';
+  o += '</g></g>';
+
+  /* ===== INTERACTIVE 8-TILE CERAMIC FLOOR BOARD (2 rows x 4 cols, 2-line spacious tiles!) ===== */
+  o += '<rect x="8" y="95" width="484" height="80" rx="6" fill="#CBBAA4"/>';
+  var tileW = 116, tileH = 35, gapX = 4, gapY = 4, startX = 12, startY = 98;
+  for(var slot = 0; slot < 8; slot++){
+    var row = Math.floor(slot / 4), col = slot % 4;
+    var tx = startX + col * (tileW + gapX);
+    var ty = startY + row * (tileH + gapY);
+    var tapIdx = offset + slot;
+    var hasTap = tapIdx < taps.length;
+    if(hasTap){
+      var tp = taps[tapIdx];
+      var tk = kindOf(tp, st);
+      var tsc = tp.kind === "test" ? scoreTap(tp, st) : null;
+      var fillId = tk === "good" ? "url(#gTileGood)" : (tk === "flag" ? "url(#gTileFlag)" : (tk === "test" ? "url(#gTileSolid)" : "url(#gTileEar)"));
+      var strokeCol = tk === "good" ? "#236339" : (tk === "flag" ? "#6C1A07" : (tk === "test" ? "#B86B1F" : "#7A6B5C"));
+      var rimCol = tk === "good" ? "#9DCBA8" : (tk === "flag" ? "#661806" : (tk === "test" ? "#DFBA7E" : "#C9BFB1"));
+      var txtCol = tk === "flag" ? "#FFFDF9" : "#231811";
+      var numBg = tk === "good" ? "#236339" : (tk === "flag" ? "#FCE7DD" : (tk === "test" ? "#B86B1F" : "#665649"));
+      var numTxt = tk === "flag" ? "#8B250C" : "#FFFDF9";
+      var isSel = (tapIdx === selectedTapIdx);
+      var tileLabel = trunc(tp.label || ("Tile " + (tapIdx + 1)), 16);
+      var aria = "Tap " + (tapIdx + 1) + (tp.label ? " " + tp.label : "") + ", " + KLAB[tk] + (tsc ? ", Score " + tsc.score + " of 100" : "");
+
+      o += '<g class="ds-tile-btn' + (isSel ? ' is-sel' : '') + '" data-tile-tap="' + tapIdx + '" tabindex="0" role="button" aria-label="' + e2(aria) + '">';
+      o += '<rect class="t-bg" x="' + tx + '" y="' + ty + '" width="' + tileW + '" height="' + tileH + '" rx="4.5" fill="' + fillId + '" stroke="' + strokeCol + '" stroke-width="' + (isSel ? '2.2' : '1.4') + '"' + (tk === "ear" ? ' stroke-dasharray="4 2.5"' : '') + '/>';
+      // Ceramic bevel top highlight & bottom clay thickness rim
+      o += '<line x1="' + (tx + 4) + '" y1="' + (ty + 2.2) + '" x2="' + (tx + tileW - 4) + '" y2="' + (ty + 2.2) + '" stroke="#ffffff" stroke-opacity="' + (tk === "flag" ? '.3' : '.8') + '" stroke-width="1.3"/>';
+      o += '<line x1="' + (tx + 3) + '" y1="' + (ty + tileH - 2) + '" x2="' + (tx + tileW - 3) + '" y2="' + (ty + tileH - 2) + '" stroke="' + rimCol + '" stroke-width="2" stroke-linecap="round"/>';
+      // Golden focus halo on selected tile
+      o += '<rect class="t-ring" x="' + (tx - 1.5) + '" y="' + (ty - 1.5) + '" width="' + (tileW + 3) + '" height="' + (tileH + 3) + '" rx="5.5" fill="none" stroke="#E89A1E" stroke-width="2.8"/>';
+      if(isSel){
+        o += '<circle cx="' + (tx + 27) + '" cy="' + (ty + 11.5) + '" r="4.5" fill="url(#gCoin)" stroke="#6B4F1F" stroke-width="1"/>';
+      }
+      // Top row of tile: Tap # badge (left) + State/Score pill (right)
+      o += '<circle cx="' + (tx + 12.5) + '" cy="' + (ty + 11.5) + '" r="7.5" fill="' + numBg + '"/>';
+      o += '<text x="' + (tx + 12.5) + '" y="' + (ty + 11.8) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.2" fill="' + numTxt + '">' + (tapIdx + 1) + '</text>';
+      if(tk === "good"){
+        o += '<rect x="' + (tx + tileW - 46) + '" y="' + (ty + 4.5) + '" width="41" height="14" rx="7" fill="rgba(35,99,57,.14)"/>';
+        o += '<text x="' + (tx + tileW - 25.5) + '" y="' + (ty + 11.8) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="8.8" fill="#236339">\u2713 solid</text>';
+      } else if(tsc){
+        var pillBg = tk === "flag" ? "rgba(255,253,249,.22)" : "rgba(184,107,31,.18)";
+        var pillTxt = tk === "flag" ? ("hollow " + tsc.score) : ("score " + tsc.score);
+        o += '<rect x="' + (tx + tileW - 56) + '" y="' + (ty + 4.5) + '" width="51" height="14" rx="7" fill="' + pillBg + '"/>';
+        o += '<text x="' + (tx + tileW - 30.5) + '" y="' + (ty + 11.8) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="8.6" fill="' + txtCol + '">' + pillTxt + '</text>';
+      } else if(tk === "ear"){
+        o += '<text x="' + (tx + tileW - 6) + '" y="' + (ty + 11.8) + '" text-anchor="end" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="8.8" fill="#665649">by ear</text>';
+      }
+      // Bottom row of tile: Full-width clean place label (zero collision!)
+      o += '<text x="' + (tx + 7) + '" y="' + (ty + 26.5) + '" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.8" fill="' + txtCol + '">' + e2(tileLabel) + '</text>';
+      o += '</g>';
+    } else {
+      var isVoidPreview = (taps.length === 0 && slot === 6);
+      var isSolidPreview = (taps.length === 0 && slot === 4);
+      var idleStroke = isVoidPreview ? "#A8481F" : (isSolidPreview ? "#2E7446" : "#BCA68C");
+      var idleFill = isVoidPreview ? "#FBE8DC" : (isSolidPreview ? "#ECF7EE" : "url(#gTileIdle)");
+      var idleRim = isVoidPreview ? "#DFAA8D" : (isSolidPreview ? "#A7D1B2" : "#DDD0BD");
+      o += '<g>';
+      o += '<rect x="' + tx + '" y="' + ty + '" width="' + tileW + '" height="' + tileH + '" rx="4.5" fill="' + idleFill + '" stroke="' + idleStroke + '" stroke-width="' + (isVoidPreview || isSolidPreview ? '1.6' : '1.1') + '"/>';
+      o += '<line x1="' + (tx + 4) + '" y1="' + (ty + 2.2) + '" x2="' + (tx + tileW - 4) + '" y2="' + (ty + 2.2) + '" stroke="#ffffff" stroke-opacity=".82" stroke-width="1.3"/>';
+      o += '<line x1="' + (tx + 3) + '" y1="' + (ty + tileH - 2) + '" x2="' + (tx + tileW - 3) + '" y2="' + (ty + tileH - 2) + '" stroke="' + idleRim + '" stroke-width="2" stroke-linecap="round"/>';
+      o += '<text x="' + (tx + 9) + '" y="' + (ty + 12) + '" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.5" fill="' + (isSolidPreview ? '#236339' : (isVoidPreview ? '#9C2B10' : '#A28F7A')) + '">' + (slot + 1) + '</text>';
+      if(isSolidPreview){
+        o += '<ellipse class="ds-ripple-s" cx="' + (tx + 66) + '" cy="' + (ty + 20) + '" rx="22" ry="7.5" fill="none" stroke="#236339" stroke-width="1.3"/>';
+        o += '<g class="ds-coin-bob"><ellipse cx="' + (tx + 66) + '" cy="' + (ty + 17) + '" rx="13" ry="5.5" fill="url(#gCoin)" stroke="#6B4F1F" stroke-width="1.3"/><line x1="' + (tx + 58) + '" y1="' + (ty + 17) + '" x2="' + (tx + 74) + '" y2="' + (ty + 17) + '" stroke="#FFF6DF" stroke-opacity=".8" stroke-width="1.2"/></g>';
+        o += '<text x="' + (tx + 9) + '" y="' + (ty + 26.5) + '" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.5" fill="#236339">solid</text>';
+      } else if(isVoidPreview){
+        o += '<ellipse class="ds-ripple-h" cx="' + (tx + 66) + '" cy="' + (ty + 20) + '" rx="26" ry="8.5" fill="none" stroke="#9C2B10" stroke-width="1.4" stroke-dasharray="3 2"/>';
+        o += '<g class="ds-coin-bob c2"><ellipse cx="' + (tx + 66) + '" cy="' + (ty + 17) + '" rx="13" ry="5.5" fill="url(#gCoin)" stroke="#6B4F1F" stroke-width="1.3"/><line x1="' + (tx + 58) + '" y1="' + (ty + 17) + '" x2="' + (tx + 74) + '" y2="' + (ty + 17) + '" stroke="#FFF6DF" stroke-opacity=".8" stroke-width="1.2"/></g>';
+        o += '<text x="' + (tx + 9) + '" y="' + (ty + 26.5) + '" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.5" fill="#9C2B10">hollow</text>';
+      } else {
+        o += '<text x="' + (tx + tileW - 9) + '" y="' + (ty + 26) + '" text-anchor="end" dominant-baseline="central" font-family="system-ui,Verdana,sans-serif" font-size="8.8" fill="#B2A08B">tile ' + (slot + 1) + '</text>';
+      }
+      o += '</g>';
+    }
+  }
+
+  /* ===== MORTAR BED + MORTAR VOID + CONCRETE SUBFLOOR CUTAWAY (y=175..214) ===== */
+  o += '<rect x="0" y="175" width="500" height="16" fill="url(#gMortar)"/>';
+  o += '<path d="M0 183 H500" stroke="#C0AE95" stroke-width=".9" stroke-dasharray="10 6" opacity=".6"/>';
+  o += '<rect x="0" y="191" width="500" height="23" fill="url(#gSub)"/>';
+  o += '<g fill="#9A856B" opacity=".78"><circle cx="28" cy="202" r="2"/><circle cx="76" cy="207" r="1.5"/><circle cx="144" cy="200" r="2.2"/><circle cx="204" cy="208" r="1.6"/><circle cx="394" cy="202" r="2"/><circle cx="444" cy="208" r="1.7"/><circle cx="476" cy="199" r="1.4"/></g>';
+
+  frontVoidSlots.forEach(function(vs, vi){
+    var vx = startX + (vs - 4) * (tileW + gapX);
+    var vmid = vx + tileW / 2;
+    o += '<path d="M' + (vx + 12) + ' 175 C' + (vx + 22) + ' 187 ' + (vx + 38) + ' 190 ' + vmid + ' 189 C' + (vx + tileW - 34) + ' 188 ' + (vx + tileW - 18) + ' 190 ' + (vx + tileW - 10) + ' 175 Z" fill="#2D1D13"/>';
+    if(vi === 0){
+      var labelX = vmid + 26;
+      var anchor = "start";
+      if(labelX > 410){ labelX = vmid - 26; anchor = "end"; }
+      o += '<path d="M' + vmid + ' 190 L' + (anchor === "start" ? (labelX - 4) : (labelX + 4)) + ' 204" stroke="#231811" stroke-width="1.3"/>';
+      o += '<text x="' + labelX + '" y="207" text-anchor="' + anchor + '" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="11.2" fill="#231811">mortar void</text>';
+    }
+  });
+
+  if(taps.length > 8){
+    o += '<rect x="404" y="195" width="86" height="15" rx="7.5" fill="#231811" fill-opacity=".84"/>';
+    o += '<text x="447" y="205.5" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="9.5" fill="#FFFDF9">Latest 8 of ' + taps.length + '</text>';
+  }
+
+  svg.innerHTML = o;
+  Array.prototype.forEach.call(svg.querySelectorAll(".ds-tile-btn"), function(g){
+    onActivate(g, function(){
+      var idx = Number(g.getAttribute("data-tile-tap"));
+      var same = (idx === selectedTapIdx);
+      focusRow(idx, same);
+    });
+  });
+}
+
+/* Real-time waveform loop driven ONLY by engine #meter / analyser while listening */
+function drawWaveFrame(){
+  if(!listening){ rafId = 0; return; }
+  var waveEl = q("dsMicWave");
+  if(waveEl){
+    var mEl = q("meter");
+    var pct = mEl ? (parseFloat(mEl.style.width) || 0) : 0;
+    meterSmooth = meterSmooth * 0.65 + (pct / 100) * 0.35;
+    if(analyser && !reduce){
+      var td = new Float32Array(analyser.fftSize);
+      analyser.getFloatTimeDomainData(td);
+      var d = "", samples = 64, step = Math.floor(td.length / samples);
+      for(var i = 0; i <= samples; i++){
+        var x = 20 + (i / samples) * 360;
+        var val = td[Math.min(td.length - 1, i * step)] || 0;
+        var y = 56 - Math.max(-24, Math.min(24, val * 70));
+        d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+      }
+      waveEl.setAttribute("d", d);
+    } else {
+      waveHistory.push(meterSmooth);
+      if(waveHistory.length > 44) waveHistory.shift();
+      var d2 = "";
+      for(var j = 0; j < waveHistory.length; j++){
+        var x2 = 20 + (j / (waveHistory.length - 1)) * 360;
+        var amp = waveHistory[j] * 22;
+        var sign = (j % 2 === 0) ? -1 : 1;
+        var y2 = 56 + (reduce ? 0 : sign * amp);
+        d2 += (j === 0 ? "M" : "L") + x2.toFixed(1) + "," + y2.toFixed(1);
+      }
+      waveEl.setAttribute("d", d2);
+    }
+  }
+  rafId = requestAnimationFrame(drawWaveFrame);
+}
+function startWaveLoop(){
+  if(!rafId) rafId = requestAnimationFrame(drawWaveFrame);
+}
+function stopWaveLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+}
+
+/* Dress engine-rendered tap rows without altering ANY text or figures */
 function dressRows(){
-var s = activeSession(), st = clusterStats(s.taps), rows = rowsNow();
-for(var i = 0; i < rows.length; i++){
-var r = rows[i], t = s.taps[i];
-if(!t || r.getAttribute("data-ds")) continue;
-r.setAttribute("data-ds", "1");
-var head = r.querySelector(".taphead");
-if(!head) continue;
-head.insertAdjacentHTML("afterbegin", icon(ROWICON[kindOf(t, st)], "ds-rowicon"));
-var chips = r.querySelectorAll(".chip"), m = null;
-for(var c = 0; c < chips.length; c++){
-var mm = /^Score (\d+) \/ 100$/.exec(chips[c].textContent);
-if(mm) m = mm;
+  var s = activeSession(), st = clusterStats(s.taps), rows = rowsNow();
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i], t = s.taps[i];
+    if(!t || r.getAttribute("data-ds")) continue;
+    r.setAttribute("data-ds", "1");
+    var head = r.querySelector(".taphead");
+    if(!head) continue;
+    head.insertAdjacentHTML("afterbegin", icon(ROWICON[kindOf(t, st)], "ds-rowicon"));
+    var chips = r.querySelectorAll(".chip"), m = null;
+    for(var c = 0; c < chips.length; c++){
+      var mm = /^Score (\d+) \/ 100$/.exec(chips[c].textContent);
+      if(mm) m = mm;
+    }
+    if(m) head.insertAdjacentHTML("afterend", '<div class="ds-scorebar" aria-hidden="true"><b style="width:' + Number(m[1]) + '%"></b></div>');
+  }
 }
-if(m) head.insertAdjacentHTML("afterend", '<div class="ds-scorebar" aria-hidden="true"><b style="width:' + Number(m[1]) + '%"></b></div>');
-}
-}
+
 var latest = q("dsLatest"), lastCount = -1;
-onActivate(latest, function(){ var n = rowsNow().length; if(n) focusRow(n - 1); });
+onActivate(latest, function(){ var n = rowsNow().length; if(n) focusRow(n - 1, true); });
 function paintLatest(){
-var rows = rowsNow();
-if(sampleMode || !rows.length){ latest.classList.remove("show"); latest.innerHTML = ""; lastCount = sampleMode ? -1 : 0; return; }
-var r = rows[rows.length - 1];
-latest.innerHTML = '<span class="k">Latest tap</span>';
-var head = r.querySelector(".taphead");
-if(head) latest.appendChild(head.cloneNode(true));
-var ps = r.querySelectorAll("p.stats");
-for(var i = 0; i < ps.length; i++) latest.appendChild(ps[i].cloneNode(true));
-latest.classList.add("show");
-if(lastCount >= 0 && rows.length > lastCount && !reduce){
-latest.classList.remove("pop"); void latest.offsetWidth; latest.classList.add("pop");
+  var rows = rowsNow();
+  if(sampleMode || !rows.length){ latest.classList.remove("show"); latest.innerHTML = ""; lastCount = sampleMode ? -1 : 0; return; }
+  var r = rows[rows.length - 1];
+  latest.innerHTML = '<span class="k">Latest tap</span>';
+  var head = r.querySelector(".taphead");
+  if(head) latest.appendChild(head.cloneNode(true));
+  var ps = r.querySelectorAll("p.stats");
+  for(var i = 0; i < ps.length; i++) latest.appendChild(ps[i].cloneNode(true));
+  latest.classList.add("show");
+  if(lastCount >= 0 && rows.length > lastCount && !reduce){
+    latest.classList.remove("pop"); void latest.offsetWidth; latest.classList.add("pop");
+  }
+  lastCount = rows.length;
 }
-lastCount = rows.length;
-}
+
+/* Non-overlapping scatter map layout */
 var prevPts = -1, prevMode = null;
 function segCross(ax, ay, bx, by, cx, cy, dx, dy){
-function ccw(p1x, p1y, p2x, p2y, p3x, p3y){ return (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x); }
-return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
-(ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
+  function ccw(p1x, p1y, p2x, p2y, p3x, p3y){ return (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x); }
+  return (ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy)) &&
+    (ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy));
 }
 function layoutMapNodes(nodes, x0, x1, y0, y1){
-var SEP = 24, PIN_CLR = 16.5, MIN_X = x0 + 13, MAX_X = x1 - 13, MIN_Y = y0 + 13, MAX_Y = y1 - 13;
-var n = nodes.length, i, j, k;
-for(i = 0; i < n; i++){ nodes[i].bx = nodes[i].tx; nodes[i].by = nodes[i].ty; nodes[i].clustered = false; }
-var vis = [], comps = [];
-for(i = 0; i < n; i++){
-if(vis[i]) continue;
-var qidx = [i], comp = []; vis[i] = true;
-while(qidx.length){
-var u = qidx.shift(); comp.push(u);
-for(j = 0; j < n; j++){
-if(vis[j]) continue;
-if(Math.hypot(nodes[u].tx - nodes[j].tx, nodes[u].ty - nodes[j].ty) < SEP){
-vis[j] = true; qidx.push(j);
+  var SEP = 24, PIN_CLR = 16.5, MIN_X = x0 + 13, MAX_X = x1 - 13, MIN_Y = y0 + 13, MAX_Y = y1 - 13;
+  var n = nodes.length, i, j;
+  for(i = 0; i < n; i++){ nodes[i].bx = nodes[i].tx; nodes[i].by = nodes[i].ty; nodes[i].clustered = false; }
+  var vis = [], comps = [];
+  for(i = 0; i < n; i++){
+    if(vis[i]) continue;
+    var qidx = [i], comp = []; vis[i] = true;
+    while(qidx.length){
+      var u = qidx.shift(); comp.push(u);
+      for(j = 0; j < n; j++){
+        if(vis[j]) continue;
+        if(Math.hypot(nodes[u].tx - nodes[j].tx, nodes[u].ty - nodes[j].ty) < SEP){
+          vis[j] = true; qidx.push(j);
+        }
+      }
+    }
+    if(comp.length > 1) comps.push(comp);
+  }
+  if(!comps.length) return;
+  comps.forEach(function(comp){
+    var cx = 0, cy = 0;
+    comp.forEach(function(idx){ cx += nodes[idx].tx; cy += nodes[idx].ty; nodes[idx].clustered = true; });
+    cx /= comp.length; cy /= comp.length;
+    var toCenter = Math.atan2(((y0 + y1) / 2) - cy, ((x0 + x1) / 2) - cx);
+    var ordered = comp.slice().sort(function(a, b){
+      var aa = Math.atan2(nodes[a].ty - cy, nodes[a].tx - cx);
+      var ab = Math.atan2(nodes[b].ty - cy, nodes[b].tx - cx);
+      if(Math.abs(aa - ab) > 1e-4) return aa - ab;
+      return nodes[a].i - nodes[b].i;
+    });
+    var R = Math.max(28, (comp.length * SEP) / (1.85 * Math.PI) + 12);
+    var span = Math.min(Math.PI * 1.45, Math.max(Math.PI * 0.75, (comp.length - 1) * 0.44));
+    ordered.forEach(function(idx, pos){
+      var frac = ordered.length > 1 ? (pos / (ordered.length - 1) - 0.5) : 0;
+      var ang = toCenter + frac * span;
+      nodes[idx].bx = Math.max(MIN_X, Math.min(MAX_X, cx + Math.cos(ang) * R));
+      nodes[idx].by = Math.max(MIN_Y, Math.min(MAX_Y, cy + Math.sin(ang) * R));
+    });
+  });
+  for(var iter = 0; iter < 140; iter++){
+    for(i = 0; i < n; i++){
+      for(j = i + 1; j < n; j++){
+        var a = nodes[i], b = nodes[j];
+        if(!a.clustered && !b.clustered) continue;
+        var dx = b.bx - a.bx, dy = b.by - a.by, d = Math.hypot(dx, dy);
+        if(d < SEP){
+          var ux = d > 1e-3 ? dx / d : Math.cos((i + j + 1) * 1.3);
+          var uy = d > 1e-3 ? dy / d : Math.sin((i + j + 1) * 1.3);
+          var push = (SEP - d) * 0.56;
+          if(a.clustered && b.clustered){ a.bx -= ux * push; a.by -= uy * push; b.bx += ux * push; b.by += uy * push; }
+          else if(a.clustered){ a.bx -= ux * push * 1.9; a.by -= uy * push * 1.9; }
+          else { b.bx += ux * push * 1.9; b.by += uy * push * 1.9; }
+        }
+      }
+    }
+    for(i = 0; i < n; i++){
+      if(!nodes[i].clustered) continue;
+      var nd = nodes[i];
+      for(j = 0; j < n; j++){
+        if(!nodes[j].clustered) continue;
+        var px = nd.bx - nodes[j].tx, py = nd.by - nodes[j].ty, pd = Math.hypot(px, py);
+        if(pd < PIN_CLR){
+          var pux = pd > 1e-3 ? px / pd : 0.7, puy = pd > 1e-3 ? py / pd : 0.7;
+          nd.bx += pux * (PIN_CLR - pd) * 0.5;
+          nd.by += puy * (PIN_CLR - pd) * 0.5;
+        }
+      }
+      var tx = nd.tx - nd.bx, ty = nd.ty - nd.by, td = Math.hypot(tx, ty);
+      if(td > 26){
+        nd.bx += (tx / td) * (td - 26) * 0.06;
+        nd.by += (ty / td) * (td - 26) * 0.06;
+      }
+      nd.bx = Math.max(MIN_X, Math.min(MAX_X, nd.bx));
+      nd.by = Math.max(MIN_Y, Math.min(MAX_Y, nd.by));
+    }
+  }
+  comps.forEach(function(comp){
+    for(var pass = 0; pass < 8; pass++){
+      var swapped = false;
+      for(i = 0; i < comp.length; i++){
+        for(j = i + 1; j < comp.length; j++){
+          var a = nodes[comp[i]], b = nodes[comp[j]];
+          var curCost = Math.hypot(a.bx - a.tx, a.by - a.ty) + Math.hypot(b.bx - b.tx, b.by - b.ty);
+          var altCost = Math.hypot(b.bx - a.tx, b.by - a.ty) + Math.hypot(a.bx - b.tx, a.by - b.ty);
+          var cross = segCross(a.tx, a.ty, a.bx, a.by, b.tx, b.ty, b.bx, b.by);
+          if(cross || altCost + 0.5 < curCost){
+            var sx = a.bx, sy = a.by; a.bx = b.bx; a.by = b.by; b.bx = sx; b.by = sy;
+            swapped = true;
+          }
+        }
+      }
+      if(!swapped) break;
+    }
+  });
 }
-}
-}
-if(comp.length > 1) comps.push(comp);
-}
-if(!comps.length) return;
-comps.forEach(function(comp){
-var cx = 0, cy = 0;
-comp.forEach(function(idx){ cx += nodes[idx].tx; cy += nodes[idx].ty; nodes[idx].clustered = true; });
-cx /= comp.length; cy /= comp.length;
-var toCenter = Math.atan2(((y0 + y1) / 2) - cy, ((x0 + x1) / 2) - cx);
-var ordered = comp.slice().sort(function(a, b){
-var aa = Math.atan2(nodes[a].ty - cy, nodes[a].tx - cx);
-var ab = Math.atan2(nodes[b].ty - cy, nodes[b].tx - cx);
-if(Math.abs(aa - ab) > 1e-4) return aa - ab;
-return nodes[a].i - nodes[b].i;
-});
-var R = Math.max(28, (comp.length * SEP) / (1.85 * Math.PI) + 12);
-var span = Math.min(Math.PI * 1.45, Math.max(Math.PI * 0.75, (comp.length - 1) * 0.44));
-ordered.forEach(function(idx, pos){
-var frac = ordered.length > 1 ? (pos / (ordered.length - 1) - 0.5) : 0;
-var ang = toCenter + frac * span;
-nodes[idx].bx = Math.max(MIN_X, Math.min(MAX_X, cx + Math.cos(ang) * R));
-nodes[idx].by = Math.max(MIN_Y, Math.min(MAX_Y, cy + Math.sin(ang) * R));
-});
-});
-for(var iter = 0; iter < 140; iter++){
-for(i = 0; i < n; i++){
-for(j = i + 1; j < n; j++){
-var a = nodes[i], b = nodes[j];
-if(!a.clustered && !b.clustered) continue;
-var dx = b.bx - a.bx, dy = b.by - a.by, d = Math.hypot(dx, dy);
-if(d < SEP){
-var ux = d > 1e-3 ? dx / d : Math.cos((i + j + 1) * 1.3);
-var uy = d > 1e-3 ? dy / d : Math.sin((i + j + 1) * 1.3);
-var push = (SEP - d) * 0.56;
-if(a.clustered && b.clustered){ a.bx -= ux * push; a.by -= uy * push; b.bx += ux * push; b.by += uy * push; }
-else if(a.clustered){ a.bx -= ux * push * 1.9; a.by -= uy * push * 1.9; }
-else { b.bx += ux * push * 1.9; b.by += uy * push * 1.9; }
-}
-}
-}
-for(i = 0; i < n; i++){
-if(!nodes[i].clustered) continue;
-var nd = nodes[i];
-for(j = 0; j < n; j++){
-if(!nodes[j].clustered) continue;
-var px = nd.bx - nodes[j].tx, py = nd.by - nodes[j].ty, pd = Math.hypot(px, py);
-if(pd < PIN_CLR){
-var pux = pd > 1e-3 ? px / pd : 0.7, puy = pd > 1e-3 ? py / pd : 0.7;
-nd.bx += pux * (PIN_CLR - pd) * 0.5;
-nd.by += puy * (PIN_CLR - pd) * 0.5;
-}
-}
-var tx = nd.tx - nd.bx, ty = nd.ty - nd.by, td = Math.hypot(tx, ty);
-if(td > 26){
-nd.bx += (tx / td) * (td - 26) * 0.06;
-nd.by += (ty / td) * (td - 26) * 0.06;
-}
-nd.bx = Math.max(MIN_X, Math.min(MAX_X, nd.bx));
-nd.by = Math.max(MIN_Y, Math.min(MAX_Y, nd.by));
-}
-}
-comps.forEach(function(comp){
-for(var pass = 0; pass < 8; pass++){
-var swapped = false;
-for(i = 0; i < comp.length; i++){
-for(j = i + 1; j < comp.length; j++){
-var a = nodes[comp[i]], b = nodes[comp[j]];
-var curCost = Math.hypot(a.bx - a.tx, a.by - a.ty) + Math.hypot(b.bx - b.tx, b.by - b.ty);
-var altCost = Math.hypot(b.bx - a.tx, b.by - a.ty) + Math.hypot(a.bx - b.tx, a.by - b.ty);
-var cross = segCross(a.tx, a.ty, a.bx, a.by, b.tx, b.ty, b.bx, b.by);
-if(cross || altCost + 0.5 < curCost){
-var sx = a.bx, sy = a.by; a.bx = b.bx; a.by = b.by; b.bx = sx; b.by = sy;
-swapped = true;
-}
-}
-}
-if(!swapped) break;
-}
-});
-}
+
 function paintMap(){
-var s = activeSession(), st = clusterStats(s.taps), pts = [], ear = [];
-s.taps.forEach(function(t, i){
-if(t.manual || !t.pitch || !t.ring){ ear.push(i); return; }
-pts.push({ i:i, t:t, k:kindOf(t, st) });
-});
-var W = 360, H = 236, x0 = 66, x1 = 346, y0 = 14, y1 = 186;
-var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Tap map">';
-o += '<rect class="frame" x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="6"/>';
-o += '<text class="axt" x="' + x0 + '" y="' + (H - 8) + '">Ring (ms) →</text>';
-o += '<text class="axt" transform="translate(16 ' + ((y0 + y1) / 2) + ') rotate(-90)" text-anchor="middle">Pitch (Hz) →</text>';
-if(!pts.length){
-o += '<text class="empty" x="' + ((x0 + x1) / 2) + '" y="' + ((y0 + y1) / 2) + '" text-anchor="middle">Fills in as taps are measured.</text>';
-} else {
-var range = function(vals){
-var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = hi - lo;
-if(span === 0){ span = Math.max(1, Math.abs(lo) * 0.1); return [lo - span, hi + span, lo, hi]; }
-return [lo - span * 0.1, hi + span * 0.1, lo, hi];
-};
-var rx = range(pts.map(function(p){ return p.t.ring; }));
-var ry = range(pts.map(function(p){ return p.t.pitch; }));
-var X = function(v){ return x0 + (v - rx[0]) / (rx[1] - rx[0]) * (x1 - x0); };
-var Y = function(v){ return y1 - (v - ry[0]) / (ry[1] - ry[0]) * (y1 - y0); };
-var f = function(n){ return n.toFixed(1); };
-[rx[2], rx[3]].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){
-o += '<line class="tick" x1="' + f(X(v)) + '" x2="' + f(X(v)) + '" y1="' + y1 + '" y2="' + (y1 + 5) + '"/>';
-o += '<text class="ax" x="' + f(X(v)) + '" y="' + (y1 + 17) + '" text-anchor="middle">' + v + ' ms</text>';
-});
-[ry[2], ry[3]].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){
-o += '<line class="tick" x1="' + (x0 - 5) + '" x2="' + x0 + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>';
-o += '<text class="ax" x="' + (x0 - 8) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + v + ' Hz</text>';
-});
-o += '<text class="hint" x="' + x1 + '" y="' + (H - 8) + '" text-anchor="end">lower and longer ↘</text>';
-if(st){
-var mx = X(st.meanRing), my = Y(st.meanPitch);
-o += '<path class="std" d="M' + x0 + ' ' + f(my) + 'H' + x1 + 'M' + f(mx) + ' ' + y0 + 'V' + y1 + '"/>';
-o += '<path class="stdmark" d="M' + f(mx) + ' ' + f(my - 5) + 'l5 5-5 5-5-5z"/>';
+  var s = activeSession(), st = clusterStats(s.taps), pts = [], ear = [];
+  s.taps.forEach(function(t, i){
+    if(t.manual || !t.pitch || !t.ring){ ear.push(i); return; }
+    pts.push({ i:i, t:t, k:kindOf(t, st) });
+  });
+  var W = 380, H = 240, x0 = 60, x1 = 366, y0 = 12, y1 = 192;
+  var pw = x1 - x0, ph = y1 - y0;
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Tap map">';
+  o += '<defs><clipPath id="cpMap"><rect x="' + x0 + '" y="' + y0 + '" width="' + pw + '" height="' + ph + '" rx="8"/></clipPath></defs>';
+  o += '<rect class="frame" x="' + x0 + '" y="' + y0 + '" width="' + pw + '" height="' + ph + '" rx="8"/>';
+  o += '<g clip-path="url(#cpMap)">';
+  for(var gx = 1; gx < 4; gx++){
+    var xl = x0 + (pw * gx / 4);
+    o += '<line x1="' + xl.toFixed(1) + '" y1="' + y0 + '" x2="' + xl.toFixed(1) + '" y2="' + y1 + '" stroke="#EFE4D6" stroke-width="1"/>';
+  }
+  for(var gy = 1; gy < 4; gy++){
+    var yl = y0 + (ph * gy / 4);
+    o += '<line x1="' + x0 + '" y1="' + yl.toFixed(1) + '" x2="' + x1 + '" y2="' + yl.toFixed(1) + '" stroke="#EFE4D6" stroke-width="1"/>';
+  }
+  if(!pts.length){
+    var midX = x0 + pw * 0.5, midY = y0 + ph * 0.5;
+    // Upper-left Solid Zone (zero collisions!)
+    o += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (pw * 0.5) + '" height="' + (ph * 0.5) + '" fill="#EBF6EC" fill-opacity=".88"/>';
+    // Lower-right Hollow Zone
+    o += '<rect x="' + midX + '" y="' + midY + '" width="' + (pw * 0.5) + '" height="' + (ph * 0.5) + '" fill="#FCECE3" fill-opacity=".88"/>';
+    // Clean crosshair axes
+    o += '<line x1="' + midX + '" y1="' + y0 + '" x2="' + midX + '" y2="' + y1 + '" stroke="#CBB79F" stroke-width="1.2" stroke-dasharray="4 4"/>';
+    o += '<line x1="' + x0 + '" y1="' + midY + '" x2="' + x1 + '" y2="' + midY + '" stroke="#CBB79F" stroke-width="1.2" stroke-dasharray="4 4"/>';
+    // Upper-left: Solid cluster target + clean 2-line label tucked well inside upper-left quadrant
+    var ulx = x0 + pw * 0.25, uly = y0 + 30;
+    o += '<circle cx="' + ulx + '" cy="' + uly + '" r="16" fill="none" stroke="#236339" stroke-opacity=".28" stroke-width="1.4" stroke-dasharray="3 3"/>';
+    o += '<circle cx="' + ulx + '" cy="' + uly + '" r="6" fill="#E3F2E6" stroke="#236339" stroke-opacity=".75" stroke-width="1.6"/>';
+    o += '<text x="' + ulx + '" y="' + (uly + 29) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12" fill="#236339">Solid cluster</text>';
+    o += '<text x="' + ulx + '" y="' + (uly + 42) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-size="9.5" fill="#466F52">higher pitch \u00b7 short ring</text>';
+    // Upper-right: Clean status callout pill in open neutral quadrant (ZERO overlap!)
+    var urx = x0 + pw * 0.75, ury = y0 + ph * 0.25;
+    o += '<rect x="' + (urx - 66) + '" y="' + (ury - 18) + '" width="132" height="36" rx="9" fill="#FFFDF9" stroke="#D8C5AE" stroke-width="1.2"/>';
+    o += '<text x="' + urx + '" y="' + (ury - 3) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-weight="700" font-size="10.2" fill="#413126">Ready to plot</text>';
+    o += '<text x="' + urx + '" y="' + (ury + 10) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-size="9.2" fill="#665649">Measured taps land here</text>';
+    // Lower-left: Crisp subtle guide note in neutral quadrant
+    var llx = x0 + pw * 0.25, lly = y0 + ph * 0.75;
+    o += '<text x="' + llx + '" y="' + (lly - 4) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-weight="600" font-size="9.6" fill="#8B7968">Each dot = 1 tap</text>';
+    o += '<text x="' + llx + '" y="' + (lly + 10) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-size="9" fill="#9E8C7A">Tap dot to inspect row</text>';
+    // Lower-right: Hollow zone target + clean 2-line label tucked well inside lower-right quadrant
+    var lrx = x0 + pw * 0.75, lry = midY + 32;
+    o += '<circle cx="' + lrx + '" cy="' + lry + '" r="16" fill="none" stroke="#9C2B10" stroke-opacity=".3" stroke-width="1.4" stroke-dasharray="3 3"/>';
+    o += '<circle cx="' + lrx + '" cy="' + lry + '" r="6" fill="#FCE7DD" stroke="#9C2B10" stroke-opacity=".8" stroke-width="1.6"/>';
+    o += '<text x="' + lrx + '" y="' + (lry + 29) + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12" fill="#9C2B10">Hollow zone \u2198</text>';
+    o += '<text x="' + lrx + '" y="' + (lry + 42) + '" text-anchor="middle" font-family="system-ui,Verdana,sans-serif" font-size="9.5" fill="#9C2B10">lower pitch \u00b7 longer ring</text>';
+    o += '</g>';
+    o += '<text class="axt" x="' + x0 + '" y="' + (H - 8) + '">Ring (ms) \u2192</text>';
+    o += '<text class="axt" transform="translate(16 ' + ((y0 + y1) / 2) + ') rotate(-90)" text-anchor="middle">Pitch (Hz) \u2192</text>';
+    o += '<text class="hint" x="' + x1 + '" y="' + (H - 8) + '" text-anchor="end">lower and longer \u2198</text>';
+  } else {
+    var range = function(vals){
+      var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), span = hi - lo;
+      if(span === 0){ span = Math.max(1, Math.abs(lo) * 0.1); return [lo - span, hi + span, lo, hi]; }
+      return [lo - span * 0.1, hi + span * 0.1, lo, hi];
+    };
+    var rx = range(pts.map(function(p){ return p.t.ring; }));
+    var ry = range(pts.map(function(p){ return p.t.pitch; }));
+    var X = function(v){ return x0 + (v - rx[0]) / (rx[1] - rx[0]) * pw; };
+    var Y = function(v){ return y1 - (v - ry[0]) / (ry[1] - ry[0]) * ph; };
+    var f = function(n){ return n.toFixed(1); };
+    if(st){
+      var mx = X(st.meanRing), my = Y(st.meanPitch);
+      o += '<rect x="' + f(mx) + '" y="' + f(my) + '" width="' + f(Math.max(0, x1 - mx)) + '" height="' + f(Math.max(0, y1 - my)) + '" fill="#FCECE3" fill-opacity=".68"/>';
+      o += '<path class="std" d="M' + x0 + ' ' + f(my) + 'H' + x1 + 'M' + f(mx) + ' ' + y0 + 'V' + y1 + '"/>';
+      o += '<path class="stdmark" d="M' + f(mx) + ' ' + f(my - 5) + 'l5 5-5 5-5-5z"/>';
+    }
+    o += '</g>';
+    o += '<text class="axt" x="' + x0 + '" y="' + (H - 8) + '">Ring (ms) \u2192</text>';
+    o += '<text class="axt" transform="translate(16 ' + ((y0 + y1) / 2) + ') rotate(-90)" text-anchor="middle">Pitch (Hz) \u2192</text>';
+    [rx[2], rx[3]].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){
+      o += '<line class="tick" x1="' + f(X(v)) + '" x2="' + f(X(v)) + '" y1="' + y1 + '" y2="' + (y1 + 5) + '"/>';
+      o += '<text class="ax" x="' + f(X(v)) + '" y="' + (y1 + 17) + '" text-anchor="middle">' + v + ' ms</text>';
+    });
+    [ry[2], ry[3]].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(v){
+      o += '<line class="tick" x1="' + (x0 - 5) + '" x2="' + x0 + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>';
+      o += '<text class="ax" x="' + (x0 - 8) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + v + ' Hz</text>';
+    });
+    o += '<text class="hint" x="' + x1 + '" y="' + (H - 8) + '" text-anchor="end">lower and longer \u2198</text>';
+
+    var order = { good:0, test:1, unscored:1, flag:2 };
+    pts.sort(function(a, b){ return (order[a.k] - order[b.k]) || (a.i - b.i); });
+    pts.forEach(function(p){ p.tx = X(p.t.ring); p.ty = Y(p.t.pitch); });
+    layoutMapNodes(pts, x0, x1, y0, y1);
+    var newest = -1;
+    if(prevMode === sampleMode && prevPts >= 0 && pts.length > prevPts && !sampleMode){
+      pts.forEach(function(p){ if(p.i > newest) newest = p.i; });
+    }
+    pts.forEach(function(p){
+      if(!p.clustered) return;
+      o += '<line class="lead ' + p.k + '" x1="' + f(p.tx) + '" y1="' + f(p.ty) + '" x2="' + f(p.bx) + '" y2="' + f(p.by) + '"/>';
+    });
+    pts.forEach(function(p){
+      if(!p.clustered) return;
+      o += '<circle class="pin-halo" cx="' + f(p.tx) + '" cy="' + f(p.ty) + '" r="4.4"/>' +
+        '<circle class="pin ' + p.k + '" cx="' + f(p.tx) + '" cy="' + f(p.ty) + '" r="3.1"/>';
+    });
+    pts.forEach(function(p){
+      var cx = f(p.bx), cy = f(p.by), hitR = p.clustered ? "11.5" : "20";
+      var cls = "ds-pt " + (p.k === "unscored" ? "test unscored" : p.k) + (p.i === newest ? " ds-new" : "") + (p.i === selectedTapIdx ? " is-sel" : "");
+      var lab = "Tap " + (p.i + 1) + " \u00b7 " + KLAB[p.k] + " \u00b7 Pitch " + p.t.pitch + " Hz \u00b7 Ring " + p.t.ring + " ms";
+      o += '<g class="' + cls + '" data-i="' + p.i + '" data-tx="' + f(p.tx) + '" data-ty="' + f(p.ty) + '" data-bx="' + cx + '" data-by="' + cy + '" tabindex="0" role="button" aria-label="' + e2(lab) + '">' +
+        '<circle class="hit" cx="' + cx + '" cy="' + cy + '" r="' + hitR + '"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="10.8" fill="#FFFDF9"/>' +
+        '<circle class="dot" cx="' + cx + '" cy="' + cy + '" r="9.2"/>' +
+        '<text x="' + cx + '" y="' + cy + '">' + (p.i + 1) + '</text></g>';
+    });
+  }
+  o += '</svg>';
+  var plot = q("dsPlot");
+  plot.innerHTML = o;
+  Array.prototype.forEach.call(plot.querySelectorAll(".ds-pt"), function(g){
+    onActivate(g, function(){ focusRow(Number(g.getAttribute("data-i")), true); });
+  });
+  q("dsMapLegend").style.display = pts.length ? "" : "none";
+  var el = q("dsEarList");
+  if(ear.length){
+    el.innerHTML = '<span class="chip none">By ear</span>' + ear.map(function(i){
+      return '<button type="button" class="mini" data-i="' + i + '">Tap ' + (i + 1) + '</button>';
+    }).join("");
+    Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){ focusRow(Number(b.getAttribute("data-i")), true); });
+    });
+  } else el.innerHTML = "";
+  prevPts = pts.length; prevMode = sampleMode;
 }
-var order = { good:0, test:1, unscored:1, flag:2 };
-pts.sort(function(a, b){ return (order[a.k] - order[b.k]) || (a.i - b.i); });
-pts.forEach(function(p){ p.tx = X(p.t.ring); p.ty = Y(p.t.pitch); });
-layoutMapNodes(pts, x0, x1, y0, y1);
-var newest = -1;
-if(prevMode === sampleMode && prevPts >= 0 && pts.length > prevPts && !sampleMode){
-pts.forEach(function(p){ if(p.i > newest) newest = p.i; });
-}
-pts.forEach(function(p){
-if(!p.clustered) return;
-o += '<line class="lead ' + p.k + '" x1="' + f(p.tx) + '" y1="' + f(p.ty) + '" x2="' + f(p.bx) + '" y2="' + f(p.by) + '"/>';
-});
-pts.forEach(function(p){
-if(!p.clustered) return;
-o += '<circle class="pin-halo" cx="' + f(p.tx) + '" cy="' + f(p.ty) + '" r="4.4"/>' +
-'<circle class="pin ' + p.k + '" cx="' + f(p.tx) + '" cy="' + f(p.ty) + '" r="3.1"/>';
-});
-pts.forEach(function(p){
-var cx = f(p.bx), cy = f(p.by), hitR = p.clustered ? "11.5" : "20";
-var cls = "ds-pt " + (p.k === "unscored" ? "test unscored" : p.k) + (p.i === newest ? " ds-new" : "");
-var lab = "Tap " + (p.i + 1) + " · " + KLAB[p.k] + " · Pitch " + p.t.pitch + " Hz · Ring " + p.t.ring + " ms";
-o += '<g class="' + cls + '" data-i="' + p.i + '" data-tx="' + f(p.tx) + '" data-ty="' + f(p.ty) + '" data-bx="' + cx + '" data-by="' + cy + '" tabindex="0" role="button" aria-label="' + e2(lab) + '">' +
-'<circle class="hit" cx="' + cx + '" cy="' + cy + '" r="' + hitR + '"/>' +
-'<circle cx="' + cx + '" cy="' + cy + '" r="10.5" fill="#fff"/>' +
-'<circle class="dot" cx="' + cx + '" cy="' + cy + '" r="9"/>' +
-'<text x="' + cx + '" y="' + cy + '">' + (p.i + 1) + '</text></g>';
-});
-}
-o += '</svg>';
-var plot = q("dsPlot");
-plot.innerHTML = o;
-Array.prototype.forEach.call(plot.querySelectorAll(".ds-pt"), function(g){
-onActivate(g, function(){ focusRow(Number(g.getAttribute("data-i"))); });
-});
-q("dsMapLegend").style.display = pts.length ? "" : "none";
-var el = q("dsEarList");
-if(ear.length){
-el.innerHTML = '<span class="chip none">By ear</span>' + ear.map(function(i){
-return '<button type="button" class="mini" data-i="' + i + '">Tap ' + (i + 1) + '</button>';
-}).join("");
-Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){
-b.addEventListener("click", function(){ focusRow(Number(b.getAttribute("data-i"))); });
-});
-} else el.innerHTML = "";
-prevPts = pts.length; prevMode = sampleMode;
-}
+
 function paintRing(){
-var s = activeSession(), st = clusterStats(s.taps), row = q("dsRingRow");
-var tests = s.taps.filter(function(t){ return t.kind === "test"; });
-if(!st || !tests.length){ row.classList.remove("show"); return; }
-var fl = 0;
-tests.forEach(function(t){ var sc = scoreTap(t, st); if(sc && sc.flagged) fl++; });
-q("dsRingArc").setAttribute("stroke-dasharray", (fl / tests.length * 100).toFixed(3) + " 100");
-q("dsRingBig").textContent = String(fl);
-q("dsRingSm").textContent = "of " + tests.length;
-q("dsRingCap").innerHTML = "<strong>" + fl + "</strong> of <strong>" + tests.length + "</strong> test tap" + (tests.length === 1 ? "" : "s") +
-" flagged as sounding more hollow than the known-good taps.";
-row.classList.add("show");
+  var s = activeSession(), st = clusterStats(s.taps), row = q("dsRingRow");
+  var tests = s.taps.filter(function(t){ return t.kind === "test"; });
+  if(!st || !tests.length){ row.classList.remove("show"); return; }
+  var fl = 0;
+  tests.forEach(function(t){ var sc = scoreTap(t, st); if(sc && sc.flagged) fl++; });
+  q("dsRingArc").setAttribute("stroke-dasharray", (fl / tests.length * 100).toFixed(3) + " 100");
+  q("dsRingBig").textContent = String(fl);
+  q("dsRingSm").textContent = "of " + tests.length;
+  q("dsRingCap").innerHTML = "<strong>" + fl + "</strong> of <strong>" + tests.length + "</strong> test tap" + (tests.length === 1 ? "" : "s") +
+    " flagged as sounding more hollow than the known-good taps.";
+  row.classList.add("show");
 }
+
 function paintSessions(){
-var box = q("sessionList");
-var blocks = Array.prototype.filter.call(box.children, function(c){ return c.tagName === "DIV"; });
-q("dsSessLegend").classList.toggle("show", blocks.length > 0);
-blocks.forEach(function(b, si){
-var sess = state.sessions[si];
-if(!sess || b.getAttribute("data-ds")) return;
-b.setAttribute("data-ds", "1");
-var st = clusterStats(sess.taps), h = '<div class="ds-mosaic" aria-hidden="true">';
-sess.taps.forEach(function(t, i){
-var k = kindOf(t, st);
-h += '<span class="' + (k === "unscored" ? "test" : k) + '">' + (i + 1) + '</span>';
-});
-h += '</div>';
-var p = b.querySelector("p.small");
-if(p) p.insertAdjacentHTML("afterend", h);
-});
+  var box = q("sessionList");
+  var blocks = Array.prototype.filter.call(box.children, function(c){ return c.tagName === "DIV"; });
+  q("dsSessLegend").classList.toggle("show", blocks.length > 0);
+  blocks.forEach(function(b, si){
+    var sess = state.sessions[si];
+    if(!sess || b.getAttribute("data-ds")) return;
+    b.setAttribute("data-ds", "1");
+    var st = clusterStats(sess.taps), h = '<div class="ds-mosaic" aria-hidden="true">';
+    sess.taps.forEach(function(t, i){
+      var k = kindOf(t, st);
+      h += '<span class="' + (k === "unscored" ? "test" : k) + '">' + (i + 1) + '</span>';
+    });
+    h += '</div>';
+    var p = b.querySelector("p.small");
+    if(p) p.insertAdjacentHTML("afterend", h);
+  });
 }
+
+/* By-ear visual choice chips synced to #manualKind select */
 var sel = q("manualKind"), earWrap = q("dsEarChips");
 var EARI = { good:"ds-t-good", solid:"ds-t-solid", hollow:"ds-t-flag" };
 Array.prototype.forEach.call(sel.options, function(op){
-var b = document.createElement("button");
-b.type = "button"; b.setAttribute("data-v", op.value);
-b.innerHTML = icon(EARI[op.value] || "ds-t-test") + "<span>" + e2(op.textContent) + "</span>";
-b.addEventListener("click", function(){
-sel.value = op.value;
-sel.dispatchEvent(new Event("change", { bubbles:true }));
-paintEar();
-});
-earWrap.appendChild(b);
+  var b = document.createElement("button");
+  b.type = "button"; b.setAttribute("data-v", op.value);
+  b.innerHTML = icon(EARI[op.value] || "ds-t-test") + "<span>" + e2(op.textContent) + "</span>";
+  b.addEventListener("click", function(){
+    sel.value = op.value;
+    sel.dispatchEvent(new Event("change", { bubbles:true }));
+    paintEar();
+  });
+  earWrap.appendChild(b);
 });
 function paintEar(){
-Array.prototype.forEach.call(earWrap.querySelectorAll("button"), function(b){
-b.setAttribute("aria-pressed", b.getAttribute("data-v") === sel.value ? "true" : "false");
-});
+  Array.prototype.forEach.call(earWrap.querySelectorAll("button"), function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-v") === sel.value ? "true" : "false");
+  });
 }
 sel.addEventListener("change", paintEar);
+
 function paintAll(){
-paintMode(); paintListen(); paintSteps(); paintPips();
-dressRows(); paintLatest(); paintMap(); paintRing(); paintSessions(); paintEar();
+  paintChrome();
+  paintMode();
+  paintListen();
+  paintPips();
+  dressRows();
+  paintLatest();
+  paintStage();
+  paintMap();
+  paintRing();
+  paintSessions();
+  paintEar();
 }
+
 var pending = false;
 function schedule(){
-if(pending) return;
-pending = true;
-Promise.resolve().then(function(){ pending = false; paintAll(); });
+  if(pending) return;
+  pending = true;
+  Promise.resolve().then(function(){ pending = false; paintAll(); });
 }
 if(window.MutationObserver){
-var mo = new MutationObserver(schedule);
-["tapList","summaryBox","sessionList"].forEach(function(id){ mo.observe(q(id), { childList:true }); });
-["btnStop","modeGood","modeTest","sampleBanner"].forEach(function(id){ mo.observe(q(id), { attributes:true, attributeFilter:["disabled","class","style"] }); });
+  var mo = new MutationObserver(schedule);
+  ["tapList","summaryBox","sessionList"].forEach(function(id){ mo.observe(q(id), { childList:true }); });
+  ["btnStop","modeGood","modeTest","sampleBanner","view-test","view-help"].forEach(function(id){
+    mo.observe(q(id), { attributes:true, attributeFilter:["disabled","class","style"] });
+  });
 }
 paintAll();
 })();
