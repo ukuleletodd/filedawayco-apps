@@ -39,6 +39,10 @@
     .honesty-card .notice.red{padding:8px 12px;font-size:13px;line-height:1.42}
   }
   .readout{background:var(--zinc-deep);color:#F3EFE2;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout.backward{background:#6E1D14;border:2px solid var(--terra);color:#FFF7F3}
+  .dir-flag{display:inline-flex;align-items:center;gap:6px;background:#FFF7F3;color:#7A1E14;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:bold;margin-bottom:8px}
+  .dir-flag.hidden{display:none}
+  .ic-warn{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05}
   .readout .unit{font-size:15px;opacity:.85}
   .readout .ratio{font-family:Georgia,serif;font-size:26px;font-weight:bold;margin-top:6px}
@@ -57,6 +61,7 @@
   label{display:block;font-size:13.5px;font-weight:bold;margin:10px 0 4px}
   input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
   .fact{font-family:Georgia,serif;font-size:21px;font-weight:bold;text-align:center;padding:12px 10px;border-radius:10px;margin-top:12px;background:#EFE7D8;border:2px solid var(--zinc);color:var(--zinc-deep)}
+  .fact.backward{background:#F9E9E0;border-color:#A62C1E;color:#7A1E14}
   .samplebar{border:1px dashed var(--zinc);background:#EBEEF0;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.35;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px}
   .samplebar #sampleBarText{flex:1 1 165px;min-width:0}
   .samplebar .row{margin-top:0;flex:0 0 auto}
@@ -113,6 +118,7 @@
 
   .measure-grid{display:block}
   .slopefig{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 8px 6px;margin:12px 0 0}
+  .slopefig.backward{border-color:#A62C1E;background:#FFF9F6}
   .slopefig svg{width:100%;height:auto;display:block}
   .slopefig figcaption{font-size:12.5px;color:#4b4538;padding:2px 4px 0}
   @media (min-width:760px){
@@ -149,10 +155,16 @@
   .savedfig svg{width:100%;height:auto;display:block}
   .savedfig figcaption{font-size:12.5px;color:#4b4538;padding:0 4px 4px;font-weight:bold}
   .scdot{fill:#16233F}
+  .scdot-back{fill:#A62C1E}
   .scnum{font-family:Verdana,sans-serif;font-size:10px;font-weight:bold;fill:#FFFFFF}
   .saved-row span:first-child{display:flex;gap:8px;align-items:center}
   .saved-row .badge{width:24px;height:24px;flex:0 0 auto;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:bold;display:inline-flex;align-items:center;justify-content:center}
   .saved-row .ic{width:24px;height:24px;flex:0 0 auto}
+  .kv.is-backward{border-left:4px solid #A62C1E;background:#FDF3EE;padding:6px 8px;border-radius:0 6px 6px 0}
+  .kv.is-backward b{color:#7A1E14}
+  .back-pill{display:inline-flex;align-items:center;gap:3px;background:#A62C1E;color:#FFFDF7;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:bold;vertical-align:middle;margin-right:4px}
+  .ic-warn-sm{width:12px;height:12px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .back-note{font-size:12.5px;color:#7A1E14;margin:2px 0 4px 32px;font-weight:bold}
   .minigauge{margin:4px 0 6px 32px}
   .minigauge svg{width:100%;height:12px;display:block}
 
@@ -287,8 +299,9 @@
       <p style="font-size:14px;margin:0 0 10px">Lay a straight edge (a level, a straight board) along the run, in the direction the water should flow. Rest the phone flat on the edge, screen up, with the phone's top edge pointing <b>downhill</b> — the way the water runs. Keep it still and read the fall.</p>
       <div class="measure-grid">
       <div class="readout" id="measureReadout">
+        <div class="dir-flag hidden" id="liveDirFlag" role="status"><svg class="ic-warn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3zm0 6v5m0 3.5v.5"/></svg><span>Backward — rises the wrong way</span></div>
         <div class="big"><span id="liveFall">—</span></div>
-        <div class="unit">inches of fall per foot</div>
+        <div class="unit" id="liveUnit">inches of fall per foot</div>
         <div class="ratio" id="liveRatio">—</div>
       </div>
         <figure class="slopefig empty" id="slopeFig" aria-hidden="true">
@@ -399,8 +412,8 @@
         <option>Patio or slab</option>
         <option>Other run</option>
       </select>
-      <label for="manAngle">Angle in degrees — only if you are typing one in (leave blank to save the live reading)</label>
-      <input id="manAngle" type="number" step="0.05" min="0" inputmode="decimal" placeholder="optional">
+      <label for="manAngle">Angle in degrees — only if you are typing one in (use minus for backward; leave blank to save the live reading)</label>
+      <input id="manAngle" type="number" step="0.05" inputmode="decimal" placeholder="optional (e.g. 1.19 or -0.60)">
       <div class="row"><button id="saveBtn" type="button">Save this check</button></div>
       <p id="saveMsg" style="font-size:13.5px"></p>
     </section>
@@ -465,6 +478,7 @@
         <p class="cap">Pipe figures from IPC Table 704.1, as cited above; the gutter figure is the common pitch named above.</p>
       </div>
       <p style="font-size:14px">A phone is a consumer sensor, not a machinist's level. The flip check is what makes it honest: two readings, phone turned end-for-end on the same spot, averaged — the phone's own tilt error cancels. About ±0.1° after the flip check. Rest the phone on a straight edge, not on the pipe directly — a phone alone bridges bumps and lies, and a round pipe gives it nothing flat to sit on. Treat the last decimal as an estimate.</p>
+      <p style="font-size:14px">Direction matters: point the phone's top edge the way water should flow. A positive reading falls toward that end; a backward (negative) reading means the opposite end is lower and water would run back the other way. Under 0.05° is reported as level, with no measurable fall.</p>
       <p style="font-size:14px">This app was designed and built with help from AI tools and checked by a person.</p>
     </section>
   </section>
@@ -485,7 +499,8 @@
   var SAMPLE_CHECKS = [
     {name:"Kitchen sink drain, wall to trap", surface:"Drain pipe", when:"Sample", angle:1.19, note:"Sample check — right at the rule of thumb."},
     {name:"Front gutter, east run to outlet", surface:"Gutter", when:"Sample", angle:0.12, note:"Sample check — gutters run much gentler than drains."},
-    {name:"Back patio, north edge", surface:"Patio or slab", when:"Sample", angle:1.43, note:"Sample check — sheds water away from the house."}
+    {name:"Back patio, north edge", surface:"Patio or slab", when:"Sample", angle:1.43, note:"Sample check — sheds water away from the house."},
+    {name:"Back patio edge, backward", surface:"Patio or slab", when:"Sample", angle:-0.60, note:"Sample check — example of a backward pitch sloping back toward the house."}
   ];
 
   function loadStore(){
@@ -502,7 +517,11 @@
   function saveStore(s){
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
   }
-  function fmt(n, d){ return n.toFixed(d == null ? 2 : d); }
+  function fmt(n, d){
+    var p = d == null ? 2 : d;
+    var s = n.toFixed(p);
+    return Number(s) === 0 ? (0).toFixed(p) : s;
+  }
   function esc(s){
     return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
@@ -528,7 +547,7 @@
   function refreshSampleBar(){
     var s = loadStore();
     if (s.sample){
-      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — three finished checks that ship with the app. Your own checks are untouched.";
+      $("sampleBarText").innerHTML = "You are looking at <b>sample data</b> — four finished checks that ship with the app. Your own checks are untouched.";
       $("sampleBtn").classList.add("hidden");
       $("backBtn").classList.remove("hidden");
     } else {
@@ -548,19 +567,37 @@
 
   /* ---------- measuring ---------- */
   function slopeFacts(angleDeg){
-    var a = Math.abs(angleDeg);
-    if (a < 0.02) return {angle:a, ratio:null, grade:0, fall:0};
-    var t = Math.tan(a * Math.PI / 180);
-    return {angle:a, ratio:1 / t, grade:t * 100, fall:12 * t};
+    var signed = Number(angleDeg);
+    if (!isFinite(signed)) signed = 0;
+    var mag = Math.abs(signed);
+    if (mag < 0.05) return {angle:signed, absAngle:mag, ratio:null, grade:0, absGrade:0, fall:0, absFall:0, dir:"level", backward:false};
+    var sign = signed < 0 ? -1 : 1;
+    var t = Math.tan(mag * Math.PI / 180);
+    var absFall = 12 * t;
+    var absGrade = t * 100;
+    return {
+      angle: signed,
+      absAngle: mag,
+      ratio: 1 / t,
+      grade: sign * absGrade,
+      absGrade: absGrade,
+      fall: sign * absFall,
+      absFall: absFall,
+      dir: sign < 0 ? "backward" : "forward",
+      backward: sign < 0
+    };
   }
   function angleFromFall(fall){
     return Math.atan(fall / 12) * 180 / Math.PI;
   }
   function compareText(f){
-    if (f.ratio === null) return "Fall measures level (0.00 in per ft).";
-    var base = "Fall measures " + fmt(f.fall) + " in per ft (1:" + fmt(f.ratio, 1) + ").";
-    if (Math.abs(f.fall - RULE) <= 0.03) return base + " That is about the ¼ in per foot rule of thumb for drains 2½ in and smaller.";
-    return base + (f.fall > RULE ? " That is steeper than the ¼ in per foot rule of thumb." : " That is gentler than the ¼ in per foot rule of thumb.");
+    if (f.dir === "level") return "Level, no measurable fall (0.00 in per ft).";
+    if (f.backward){
+      return "Backward: " + fmt(f.absFall) + " in per ft backward (1:" + fmt(f.ratio, 1) + "). This run rises toward the end you pointed at. Water would run back the other way.";
+    }
+    var base = "Fall measures " + fmt(f.absFall) + " in per ft (1:" + fmt(f.ratio, 1) + ").";
+    if (Math.abs(f.absFall - RULE) <= 0.03) return base + " That is about the ¼ in per foot rule of thumb for drains 2½ in and smaller.";
+    return base + (f.absFall > RULE ? " That is steeper than the ¼ in per foot rule of thumb." : " That is gentler than the ¼ in per foot rule of thumb.");
   }
   function currentAngle(){
     if (liveBeta === null) return null;
@@ -580,14 +617,30 @@
     liveBeta = e.beta;
     var ang = currentAngle();
     var f = slopeFacts(ang);
+    $("measureReadout").classList.toggle("backward", f.backward);
+    $("liveDirFlag").classList.toggle("hidden", !f.backward);
+    $("liveUnit").textContent = f.backward ? "inches per foot backward (rises)" : "inches of fall per foot";
     $("liveFall").textContent = fmt(f.fall);
-    $("liveRatio").textContent = f.ratio === null ? "level — no fall" : ("1 : " + fmt(f.ratio, 1) + "  ·  " + fmt(f.angle) + "°");
-    $("liveAngle").textContent = fmt(f.angle) + "°";
-    $("liveGrade").textContent = fmt(f.grade) + " %";
+    if (f.dir === "level"){
+      $("liveRatio").textContent = "Level, no measurable fall";
+      $("liveAngle").textContent = fmt(f.absAngle) + "° (level)";
+      $("liveGrade").textContent = "0.00 %";
+    } else if (f.backward){
+      $("liveRatio").textContent = "Backward · 1 : " + fmt(f.ratio, 1) + "  ·  " + fmt(f.angle) + "°";
+      $("liveAngle").textContent = fmt(f.angle) + "° (backward)";
+      $("liveGrade").textContent = fmt(f.grade) + " % (backward)";
+    } else {
+      $("liveRatio").textContent = "1 : " + fmt(f.ratio, 1) + "  ·  " + fmt(f.angle) + "°";
+      $("liveAngle").textContent = fmt(f.angle) + "°";
+      $("liveGrade").textContent = fmt(f.grade) + " %";
+    }
     var fb = $("factBox");
     fb.textContent = compareText(f);
+    fb.classList.toggle("backward", f.backward);
     fb.classList.remove("hidden");
-    $("factNote").textContent = "That is the measured fact, set beside the rule of thumb. This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's.";
+    $("factNote").textContent = f.backward
+      ? "Check that the phone's top edge is pointing the way water should flow. If it is, the opposite end is lower. This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's."
+      : "That is the measured fact, set beside the rule of thumb. This measures slope only. Whether a drain meets your local code is your inspector's call, not this app's.";
   }
   function showNoSensor(msg){
     if (msg) $("noSensorMsg").textContent = msg;
@@ -664,8 +717,19 @@
     var html = "";
     checks.forEach(function(c, i){
       var f = slopeFacts(c.angle || 0);
-      html += '<div class="kv"><span>' + esc(c.name) + ' · ' + esc(c.surface || "Other run") + ' · ' + esc(c.when) + '</span><b>' +
-        (f.ratio === null ? "level" : (fmt(f.fall) + " in/ft · 1:" + fmt(f.ratio, 1))) + '</b></div>';
+      var rowClass = "kv" + (f.backward ? " is-backward" : "");
+      var reading;
+      if (f.dir === "level"){
+        reading = "Level, no measurable fall";
+      } else if (f.backward){
+        reading = '<span class="back-pill"><svg class="ic-warn-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3zm0 6v5m0 3.5v.5"/></svg>Backward</span> ' +
+          fmt(f.fall) + " in/ft · 1:" + fmt(f.ratio, 1);
+      } else {
+        reading = fmt(f.fall) + " in/ft · 1:" + fmt(f.ratio, 1);
+      }
+      html += '<div class="' + rowClass + '" data-fall="' + fmt(f.fall) + '" data-dir="' + f.dir + '"><span>' + esc(c.name) + ' · ' + esc(c.surface || "Other run") + ' · ' + esc(c.when) + '</span><b>' +
+        reading + '</b></div>';
+      if (f.backward) html += '<p class="back-note">Rises toward the end you pointed at — water would run back the other way.</p>';
       if (c.note) html += '<p style="font-size:13px;margin:2px 0 6px">' + esc(c.note) + '</p>';
       if (!s.sample) html += '<div style="text-align:right"><button type="button" class="secondary" data-del="' + i + '">Delete</button></div>';
     });
@@ -686,24 +750,31 @@
     var man = $("manAngle").value;
     var ang = null;
     if (man !== "" && !isNaN(parseFloat(man))){
-      ang = Math.abs(parseFloat(man));
+      ang = parseFloat(man);
     } else {
       var cur = currentAngle();
       if (cur === null){ $("saveMsg").textContent = "No live reading yet — start measuring first, or type an angle in."; return; }
-      ang = Math.abs(cur);
+      ang = cur;
     }
     var f = slopeFacts(ang);
+    var savedAngle = Math.round(ang * 100) / 100 || 0;
     var name = $("checkName").value.trim() || "Unnamed check";
     var s = loadStore();
     if (s.sample){ s.sample = false; refreshSampleBar(); }
     s.checks.push({
       name: name,
       surface: $("checkSurface").value,
-      angle: Math.round(f.angle * 100) / 100,
+      angle: savedAngle,
       when: new Date().toLocaleDateString()
     });
     saveStore(s);
-    $("saveMsg").textContent = "Saved: fall measures " + (f.ratio === null ? "level" : (fmt(f.fall) + " in per ft")) + ". It stays on this device. See it on the Saved tab.";
+    if (f.dir === "level"){
+      $("saveMsg").textContent = "Saved: level, no measurable fall. It stays on this device. See it on the Saved tab.";
+    } else if (f.backward){
+      $("saveMsg").textContent = "Saved: " + fmt(f.absFall) + " in per ft backward (rises the wrong way). It stays on this device. See it on the Saved tab.";
+    } else {
+      $("saveMsg").textContent = "Saved: fall measures " + fmt(f.absFall) + " in per ft. It stays on this device. See it on the Saved tab.";
+    }
     renderSaved();
   });
 
@@ -724,19 +795,21 @@
   $("exportBtn").addEventListener("click", function(){
     var checks = visibleChecks();
     if (!checks.length){ $("importMsg").textContent = "Nothing to export yet."; return; }
-    var lines = ["Name,Date,Surface,Angle (degrees),Fall (in per ft),Note"];
+    var lines = ["Name,Date,Surface,Angle (degrees),Fall (in per ft),Direction,Note"];
     checks.forEach(function(c){
       var f = slopeFacts(c.angle || 0);
-      lines.push([csvCell(c.name), csvCell(c.when), csvCell(c.surface || ""), fmt(f.angle), fmt(f.fall), csvCell(c.note || "")].join(","));
+      var dirLabel = f.dir === "level" ? "Level" : (f.backward ? "Backward" : "Forward");
+      lines.push([csvCell(c.name), csvCell(c.when), csvCell(c.surface || ""), fmt(f.dir === "level" ? 0 : f.angle), fmt(f.fall), dirLabel, csvCell(c.note || "")].join(","));
     });
     download("fall-check-checks.csv", lines.join("\n"));
     $("importMsg").textContent = "Exported " + checks.length + " check(s) as CSV.";
   });
   $("sampleCsvBtn").addEventListener("click", function(){
     download("fall-check-sample.csv",
-      "Name,Date,Surface,Angle (degrees),Fall (in per ft),Note\n" +
-      "Kitchen sink drain,2026-12-01,Drain pipe,1.19,0.25,Right at the rule of thumb\n" +
-      "Front gutter east,2026-12-01,Gutter,0.12,0.03,Gentle gutter pitch\n");
+      "Name,Date,Surface,Angle (degrees),Fall (in per ft),Direction,Note\n" +
+      "Kitchen sink drain,2026-12-01,Drain pipe,1.19,0.25,Forward,Right at the rule of thumb\n" +
+      "Front gutter east,2026-12-01,Gutter,0.12,0.03,Forward,Gentle gutter pitch\n" +
+      "Back patio edge (backward),2026-12-01,Patio or slab,-0.60,-0.13,Backward,Rises toward the pointed end\n");
     $("importMsg").textContent = "Sample CSV downloaded — import it back to see the mapper work.";
   });
 
@@ -814,12 +887,12 @@
       var row = csvRows[r];
       var ang = angI >= 0 ? parseFloat(row[angI]) : NaN;
       var fall = fallI >= 0 ? parseFloat(row[fallI]) : NaN;
-      if (isNaN(ang) && !isNaN(fall)) ang = angleFromFall(Math.abs(fall));
+      if (isNaN(ang) && !isNaN(fall)) ang = angleFromFall(fall);
       if (isNaN(ang)) continue;
       s.checks.push({
         name: nameI >= 0 && row[nameI] ? String(row[nameI]) : "Imported check",
         surface: surfI >= 0 && row[surfI] ? String(row[surfI]) : "Other run",
-        angle: Math.round(Math.abs(ang) * 100) / 100,
+        angle: Math.round(ang * 100) / 100 || 0,
         when: dateI >= 0 && row[dateI] ? String(row[dateI]) : new Date().toLocaleDateString(),
         note: noteI >= 0 && row[noteI] ? String(row[noteI]) : ""
       });
@@ -870,23 +943,37 @@
     return null;
   }
   function paint(v){
-    var d = v * VS, off = d > MAXD;
+    var back = v < 0;
+    var mag = Math.abs(v);
+    var d = mag * VS, off = d > MAXD;
     if (off) d = MAXD;
-    var y1 = Y0 + d;
-    var line = "M" + X0 + " " + Y0 + " L" + X1 + " " + y1.toFixed(2);
+    var yStart = back ? (Y0 + d) : Y0;
+    var yEnd = back ? Y0 : (Y0 + d);
+    var line = "M" + X0 + " " + yStart.toFixed(2) + " L" + X1 + " " + yEnd.toFixed(2);
     setAttr($("sfPipe"), "d", line);
+    setAttr($("sfPipe"), "stroke", back ? "#7A1E14" : "#2C363C");
     setAttr($("sfPipeIn"), "d", line);
-    setAttr($("sfWater"), "d", line);
-    var ang = Math.atan2(d, RUN) * 180 / Math.PI;
-    setAttr($("sfLevel"), "transform", "translate(" + ((X0 + X1) / 2) + " " + (Y0 + d / 2).toFixed(2) + ") rotate(" + ang.toFixed(3) + ")");
-    setAttr($("sfBubble"), "cx", (-Math.min(9, ang * 0.6)).toFixed(2));
-    setAttr($("sfTrue"), "y2", (Y0 + Math.min(v * TS, MAXD)).toFixed(2));
-    setAttr($("sfDim"), "y2", y1.toFixed(2));
-    setAttr($("sfDimEnd"), "d", "M313 " + y1.toFixed(2) + "h10");
-    setAttr($("sfFallLbl"), "y", Math.min(y1 + 26, 168).toFixed(2));
+    setAttr($("sfPipeIn"), "stroke", back ? "#F9E9E0" : "#DCE3E7");
+    setAttr($("sfWater"), "d", back ? ("M" + X1 + " " + yEnd.toFixed(2) + " L" + X0 + " " + yStart.toFixed(2)) : line);
+    var ang = Math.atan2(yEnd - yStart, RUN) * 180 / Math.PI;
+    setAttr($("sfLevel"), "transform", "translate(" + ((X0 + X1) / 2) + " " + ((yStart + yEnd) / 2).toFixed(2) + ") rotate(" + ang.toFixed(3) + ")");
+    var bxBubble = Math.max(-9, Math.min(9, -ang * 0.6));
+    setAttr($("sfBubble"), "cx", bxBubble.toFixed(2));
+    var trueD = Math.min(mag * TS, MAXD);
+    setAttr($("sfTrue"), "y1", (back ? Y0 + trueD : Y0).toFixed(2));
+    setAttr($("sfTrue"), "y2", (back ? Y0 : Y0 + trueD).toFixed(2));
+    var yDim = Y0 + d;
+    setAttr($("sfDim"), "y2", yDim.toFixed(2));
+    setAttr($("sfDimEnd"), "d", "M313 " + yDim.toFixed(2) + "h10");
+    setAttr($("sfFallLbl"), "y", (back ? Math.min(Math.max(yDim + 34, 112), 168) : Math.min(yDim + 26, 168)).toFixed(2));
     setAttr($("sfOff"), "display", off ? "inline" : "none");
-    var bx = BX0 + Math.min(Math.max(v, 0), BMAX) * BPX;
-    setAttr($("bandMark"), "transform", "translate(" + bx.toFixed(2) + " 0)");
+    if (back){
+      setAttr($("bandMark"), "display", "none");
+    } else {
+      setAttr($("bandMark"), "display", "inline");
+      var bx = BX0 + Math.min(Math.max(v, 0), BMAX) * BPX;
+      setAttr($("bandMark"), "transform", "translate(" + bx.toFixed(2) + " 0)");
+    }
   }
   function tick(){
     raf = 0;
@@ -899,8 +986,16 @@
   function refreshLive(){
     var v = readFall();
     var fig = $("slopeFig");
+    var back = v !== null && v < 0;
     setClass(fig, "empty", v === null);
-    setText($("sfFallLbl"), v === null ? "" : ($("liveFall").textContent + " in fall"));
+    setClass(fig, "backward", back);
+    var lbl = "";
+    if (v !== null){
+      if (back) lbl = Math.abs(v).toFixed(2) + " in backward";
+      else if (v === 0) lbl = "level";
+      else lbl = $("liveFall").textContent + " in fall";
+    }
+    setText($("sfFallLbl"), lbl);
     var z = zoneFromFact();
     var zs = fig.querySelectorAll(".zone, .zl");
     for (var i = 0; i < zs.length; i++){
@@ -959,15 +1054,23 @@
   var ICONS = [["Drain pipe","ic-pipe"],["Gutter","ic-gutter"],["Patio or slab","ic-patio"]];
   var chartSig = null;
   function fallOf(kv){
+    var attr = kv.getAttribute("data-fall");
+    if (attr !== null && attr !== ""){
+      var av = parseFloat(attr);
+      if (!isNaN(av)) return av;
+    }
     var b = kv.querySelector("b");
     var v = b ? parseFloat(b.textContent) : NaN;
     return isNaN(v) ? 0 : v;
   }
   function gaugeSvg(v){
-    var w = Math.min(Math.max(v, 0), BMAX) / BMAX * 300;
+    var back = v < 0;
+    var w = Math.min(Math.abs(v), BMAX) / BMAX * 300;
+    var track = back ? "#F9E9E0" : "#EBEEF0";
+    var fill = back ? "#A62C1E" : "#4E5D66";
     return '<svg viewBox="0 0 300 12" preserveAspectRatio="none" aria-hidden="true">' +
-      '<rect x="0" y="2" width="300" height="8" rx="2" fill="#EBEEF0"/>' +
-      '<rect x="0" y="2" width="' + w.toFixed(2) + '" height="8" rx="2" fill="#4E5D66"/>' +
+      '<rect x="0" y="2" width="300" height="8" rx="2" fill="' + track + '"/>' +
+      '<rect x="0" y="2" width="' + w.toFixed(2) + '" height="8" rx="2" fill="' + fill + '"/>' +
       '<line x1="150" y1="0" x2="150" y2="12" stroke="#1A1814" stroke-width="1.5" stroke-dasharray="3 2"/></svg>';
   }
   function dressSaved(){
@@ -1002,12 +1105,15 @@
     var items = falls.map(function(f, i){ return {f: f, i: i}; }).sort(function(a, b){ return a.f - b.f; });
     var last = [], html = "";
     items.forEach(function(it){
-      var x = BX0 + Math.min(Math.max(it.f, 0), BMAX) * BPX, lv = 0;
+      var back = it.f < 0;
+      var x = back ? 12 : (BX0 + Math.min(Math.max(it.f, 0), BMAX) * BPX), lv = 0;
       while (lv < 3 && last[lv] !== undefined && x - last[lv] < 19) lv++;
       last[lv] = x;
       var y = 46 - lv * 15;
-      html += '<line x1="' + x.toFixed(2) + '" y1="' + (y + 8) + '" x2="' + x.toFixed(2) + '" y2="62" stroke="#16233F" stroke-width="1.2"/>' +
-        '<circle class="scdot" cx="' + x.toFixed(2) + '" cy="' + y + '" r="8"/>' +
+      var stroke = back ? "#A62C1E" : "#16233F";
+      var cls = back ? "scdot scdot-back" : "scdot";
+      html += '<line x1="' + x.toFixed(2) + '" y1="' + (y + 8) + '" x2="' + x.toFixed(2) + '" y2="62" stroke="' + stroke + '" stroke-width="1.2"/>' +
+        '<circle class="' + cls + '" cx="' + x.toFixed(2) + '" cy="' + y + '" r="8"/>' +
         '<text class="scnum" x="' + x.toFixed(2) + '" y="' + (y + 3.5) + '" text-anchor="middle">' + (it.i + 1) + '</text>';
     });
     $("scDots").innerHTML = html;
