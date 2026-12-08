@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter Blink — Read Live Watts from Your Meter's Blink</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232A1C02'/%3E%3Ctext x='32' y='43' font-family='Georgia' font-size='34' font-weight='bold' fill='%23F5C04A' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FAF7F0; --ink:#1A1814; --navy:#16233F; --amber:#E8A317; --terra:#C05A2E;
+    --pulse:#B96A00; --pulse-deep:#2A1C02; --pulse-soft:#F7E8C8;
+    --card:#FFFDF7; --line:#E4DCCB;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0}
+  header.suite{display:flex;align-items:flex-start;gap:10px;padding:15px 14px 10px;border-bottom:3px solid var(--pulse)}
+  header.suite .mark{width:34px;height:34px;border-radius:7px;background:var(--pulse-deep);color:#F5C04A;font-family:Georgia,serif;font-weight:bold;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+  header.suite .name{font-family:Georgia,serif;font-weight:bold;font-size:18px;line-height:1.15}
+  header.suite .tagline{font-size:12px;color:#5a5344}
+  header.suite .linename{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pulse);font-weight:bold}
+  @media (min-width:900px){
+    header.suite{padding:17px 24px 12px}
+    header.suite .mark{width:36px;height:36px}
+    header.suite .name{font-size:20px}
+  }
+  nav.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+  nav.tabs button{flex:1;background:none;border:none;border-bottom:3px solid transparent;color:var(--ink);font-family:Verdana,sans-serif;font-size:14px;min-height:48px;padding:10px 4px;cursor:pointer}
+  nav.tabs button.active{background:var(--pulse-soft);border-bottom:3px solid var(--pulse);font-weight:bold}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}
+  .readout{background:var(--pulse-deep);color:#F7EFDA;border-radius:10px;padding:18px 14px;text-align:center}
+  .readout .big{font-family:Georgia,serif;font-size:52px;font-weight:bold;line-height:1.05;color:#F5C04A}
+  .readout .unit{font-size:15px;opacity:.85}
+  .readout .sub{font-size:13px;opacity:.85;margin-top:6px}
+  .stats{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.10);border-radius:8px;padding:6px 10px;font-size:12.5px;min-width:96px}
+  .stat b{display:block;font-size:16px}
+  button{min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-family:Verdana,sans-serif;font-size:14px;cursor:pointer}
+  button.accent{background:var(--pulse);border-color:var(--pulse);color:#fff}
+  button.secondary{background:#fff;color:var(--navy)}
+  button.small{min-height:44px;padding:8px 12px;font-size:13px}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice{border-left:4px solid var(--amber);background:#FBF3DC;padding:10px 12px;border-radius:0 8px 8px 0;font-size:13.5px;margin:0 0 12px}
+  .notice.red{border-left-color:var(--terra);background:#F9E9E0}
+  .notice.pulse{border-left-color:var(--pulse);background:var(--pulse-soft)}
+  .hidden{display:none}
+  label.f{display:block;font-size:13px;font-weight:bold;margin:10px 0 4px}
+  input[type=number],input[type=text],select{width:100%;min-height:44px;padding:9px 10px;border:1px solid #B9AE94;border-radius:8px;font-family:Verdana,sans-serif;font-size:15px;background:#fff;color:var(--ink)}
+  .hint{font-size:12.5px;color:#5a5344;margin-top:4px}
+  video#cam{width:100%;max-width:420px;display:block;margin:10px auto 0;background:#111;border-radius:8px}
+  .levelwrap{max-width:420px;margin:10px auto 0}
+  .levelbar{height:14px;background:#E9E2CE;border-radius:7px;position:relative}
+  .levelfill{position:absolute;left:0;top:0;bottom:0;background:var(--pulse);border-radius:7px;width:0%}
+  .blinkdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#CBBf9f;vertical-align:-2px;margin-right:6px}
+  .blinkdot.on{background:#F5C04A;box-shadow:0 0 8px #F5C04A}
+  table.sessions{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.sessions th,table.sessions td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+  table.sessions th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5a5344}
+  .kv{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:5px 0;font-size:14px}
+  footer{max-width:760px;margin:0 auto;padding:6px 14px 26px;font-size:12.5px;color:#5a5344}
+  .samplebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sampletag{font-size:12px;font-weight:bold;color:var(--pulse);text-transform:uppercase;letter-spacing:.06em}
+  ul.tight{margin:8px 0;padding-left:20px}
+  ul.tight li{margin:5px 0;font-size:14px}
+</style>
+<style>
+  /* design layer */
+  header.suite .mark{position:relative}
+  .ds-markled{position:absolute;right:-4px;top:-4px;width:13px;height:13px}
+  :focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  .readout :focus-visible{outline-color:#F5C04A}
+  nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+  nav.tabs button svg{width:22px;height:22px;flex:none}
+  nav.tabs button.active svg{color:var(--pulse)}
+  h2 .ds-hicon,h3 .ds-hicon{width:22px;height:22px;flex:none;color:var(--pulse)}
+  .card > h2,.card > h3{display:flex;align-items:center;gap:8px}
+  .ds-off{display:none !important}
+  .card{scroll-margin-top:76px}
+  /* measure layout */
+  #screen-measure:not(.hidden){display:flex;flex-direction:column}
+  .ds-cols{display:flex;flex-direction:column}
+  .ds-col{display:contents}
+  .ds-o1{order:1}.ds-o2{order:2}.ds-o3{order:3}.ds-o4{order:4}.ds-o5{order:5}.ds-o6{order:6}
+  /* step bar */
+  .ds-steps{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:8px 0;margin:0 0 12px;background:rgba(250,247,240,.97);border-bottom:1px solid var(--line)}
+  .ds-step{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-size:12.5px;line-height:1.2;text-align:left}
+  .ds-step .dot{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#E9E2CE;color:var(--ink);font-weight:bold;font-size:12px}
+  .ds-step .dot svg{width:14px;height:14px}
+  .ds-step[aria-current="step"]{border-color:var(--pulse);background:var(--pulse-soft);font-weight:bold}
+  .ds-step[aria-current="step"] .dot{background:var(--pulse-deep);color:#F5C04A}
+  .ds-step.done .dot{background:var(--navy);color:#fff}
+  /* hero */
+  .ds-herofig{margin:0 0 12px}
+  .ds-herofig svg{display:block;width:100%;height:auto;max-height:280px}
+  .ds-led-glow{animation:dsGlow 3.6s infinite}
+  .ds-led-core{animation:dsCore 3.6s infinite}
+  @keyframes dsGlow{0%,7%{opacity:.9}16%,100%{opacity:0}}
+  @keyframes dsCore{0%,7%{opacity:1}16%,100%{opacity:.45}}
+  /* sample */
+  .ds-samplefig{margin:12px 0 0}
+  .ds-samplefig svg{display:block;width:100%;height:auto;max-height:120px}
+  .ds-eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:13.5px}
+  .ds-chip{display:inline-block;padding:5px 10px;border-radius:999px;background:var(--pulse-soft);border:1px solid #E2C68A;font-weight:bold}
+  .ds-chip.out{background:var(--pulse-deep);border-color:var(--pulse-deep);color:#F5C04A}
+  /* nameplate */
+  .ds-platefig{margin:10px 0 0}
+  .ds-platefig svg{display:block;width:100%;max-width:360px;height:auto}
+  /* aim */
+  .ds-aimfig{margin:10px 0 0}
+  .ds-aimfig svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+  .ds-camwrap{position:relative;max-width:420px;margin:10px auto 0}
+  .ds-camwrap video#cam{margin:0 auto}
+  video#cam.hidden{display:none}
+  .ds-cambox{position:absolute;left:29.1667%;top:29.1667%;width:41.6667%;height:41.6667%;border:2px dashed #F5C04A;box-shadow:0 0 0 1px rgba(0,0,0,.55);border-radius:3px;pointer-events:none}
+  .ds-cap{text-align:center}
+  /* live readout */
+  .ds-bigled{display:block;width:42px;height:42px;margin:0 auto 4px}
+  .ds-bigled .g{fill:#F5C04A;opacity:0;transition:opacity .12s}
+  .ds-bigled .c{fill:#5C4A1E;stroke:#F5C04A;stroke-width:1.5;transition:fill .12s}
+  .ds-bigled.on .g{opacity:.55}
+  .ds-bigled.on .c{fill:#F5C04A}
+  .ds-tl{margin-top:12px}
+  .ds-tl-head{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5a5344;margin-bottom:4px}
+  .ds-tl-key{display:inline-flex;align-items:center;gap:5px}
+  .ds-tl-key i{display:inline-block}
+  .ds-tl-key .k-tick{width:3px;height:12px;border-radius:2px;background:var(--pulse)}
+  .ds-tl-key .k-line{width:16px;height:2px;background:#8A8273}
+  .ds-tl-plot{position:relative;height:84px;background:var(--pulse-deep);border-radius:10px}
+  .ds-tl-plot svg{position:absolute;left:0;top:0;width:100%;height:100%}
+  .ds-ticks{position:absolute;left:8px;right:8px;top:30px;bottom:6px}
+  .ds-tick{position:absolute;bottom:0;width:3px;height:100%;margin-left:-1.5px;border-radius:2px 2px 0 0;background:#F5C04A;box-shadow:0 0 6px rgba(245,192,74,.8);transform-origin:bottom;animation:dsPop .25s ease-out}
+  @keyframes dsPop{from{transform:scaleY(.1)}to{transform:scaleY(1)}}
+  .ds-gapwrap{position:absolute;left:8px;right:8px;top:18px;height:8px}
+  .ds-gap{position:absolute;top:0;height:8px;border:1.5px solid #F5C04A;border-bottom:none;border-radius:2px 2px 0 0}
+  .ds-gap span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:bold;color:#F5C04A;line-height:1.3}
+  .ds-tl-empty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font-size:12.5px;color:#E9DCBC}
+  .ds-tl-axis{display:flex;justify-content:space-between;font-size:11.5px;color:#5a5344;margin-top:3px}
+  /* limits */
+  .ds-lim{display:flex;gap:12px;align-items:flex-start;margin-top:12px}
+  .ds-lim > p{margin:0 !important;flex:1;min-width:0}
+  .ds-limic{flex:none;width:44px;height:44px;border-radius:10px;background:var(--pulse-soft);display:flex;align-items:center;justify-content:center}
+  .ds-limic svg{width:30px;height:30px}
+  .ds-lim.safety .ds-limic{background:#F9E9E0}
+  /* sessions bars */
+  .ds-readings{margin:10px 0 4px}
+  .ds-bar{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;min-height:44px;font-size:13px;animation:dsRise .3s ease-out both}
+  .ds-bar:hover{border-color:var(--pulse)}
+  .ds-bar.is-sample{border-style:dashed;border-color:#C9A45C}
+  .ds-bar-top{display:block;font-size:12.5px;color:#5a5344}
+  .ds-bar-row{display:flex;align-items:center;gap:10px;margin-top:5px}
+  .ds-track{flex:1;height:14px;background:#E9E2CE;border-radius:7px;overflow:hidden}
+  .ds-fill{display:block;height:100%;background:var(--pulse);border-radius:7px;transition:width .4s}
+  .ds-bar.is-sample .ds-fill{background:repeating-linear-gradient(135deg,var(--pulse) 0 6px,#D99A3A 6px 10px)}
+  .ds-bar-val{font-weight:bold;font-size:14px;min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+  table.sessions tr.ds-hl td{background:var(--pulse-soft)}
+  table.sessions td{transition:background .3s}
+  @keyframes dsRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  /* help */
+  .ds-helpfig{margin:12px 0 4px}
+  .ds-helpfig svg{display:block;width:100%;max-width:420px;height:auto}
+  .ds-irpair{display:flex;gap:10px;margin:10px 0 4px;max-width:420px}
+  .ds-irpair figure{flex:1;margin:0;text-align:center;font-size:12.5px}
+  .ds-irpair svg{display:block;width:100%;height:auto;border-radius:8px}
+  .ds-flick{animation:dsFlick .9s infinite}
+  @keyframes dsFlick{0%,100%{opacity:.9}30%{opacity:.3}55%{opacity:1}75%{opacity:.45}}
+  /* app250 compact first-screen & persistent sample bar */
+  header.suite{padding:7px 12px 6px;gap:8px;align-items:center}
+  header.suite .mark{width:30px;height:30px;font-size:17px}
+  header.suite .linename{font-size:10px;line-height:1.1}
+  header.suite .name{font-size:17px;line-height:1.1}
+  header.suite .tagline{font-size:11.5px;line-height:1.22}
+  nav.tabs button{flex-direction:row;gap:5px;min-height:44px;padding:6px 4px;font-size:13.5px}
+  nav.tabs button svg{width:18px;height:18px}
+  main{padding:6px 12px 14px}
+  #sampleBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 5px}
+  #sampleBar button{min-height:44px;padding:6px 12px;font-size:13px}
+  #sampleBar .sampletag{padding:4px 10px;border-radius:999px;background:var(--pulse-soft);border:1px solid #E2C68A;color:var(--pulse-deep);font-size:11.5px}
+  .ds-dup-sample{display:none !important}
+  .ds-steps{padding:3px 0;margin:0 0 6px;gap:4px}
+  .ds-step{min-height:44px;padding:4px 5px;font-size:11.5px;gap:4px;border-radius:8px}
+  .ds-step .dot{width:20px;height:20px;font-size:11px}
+  .ds-step .dot svg{width:12px;height:12px}
+  .card{padding:9px 11px;margin:0 0 7px}
+  #dsCard0{padding:7px 10px;margin:0 0 7px}
+  .ds-hero-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;align-items:center}
+  .ds-hero-lead{margin:0;font-size:12.5px;line-height:1.32}
+  .ds-herofig{margin:0}
+  .ds-herofig svg{max-height:68px}
+  .ds-safety-inline{margin:5px 0 0;padding:4px 7px;border-left:3px solid var(--terra);background:#F9E9E0;border-radius:0 6px 6px 0;font-size:11.5px;line-height:1.25;color:var(--ink)}
+  #dsCard1 h2,#dsCard2 h2,#dsCard3 h2{font-size:15.5px;line-height:1.2}
+  .ds-step1-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ds-step1-head h2{display:flex;align-items:center;gap:6px;min-width:0}
+  .ds-platefig{margin:0;flex:none;width:110px}
+  .ds-platefig svg{width:100%;max-width:110px;height:auto}
+  .ds-platefig figcaption.hint{display:none}
+  .ds-inputs-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:8px;margin-top:4px;align-items:end}
+  .ds-inputs-grid label.f{margin:0 0 3px;font-size:12px;line-height:1.2}
+  .ds-inputs-grid input{min-height:44px;padding:7px 8px;font-size:14px}
+  .ds-where{margin-top:5px;font-size:12px;color:#5a5344}
+  .ds-where summary{cursor:pointer;font-weight:bold;color:var(--pulse-deep);line-height:1.3;padding:2px 0}
+  .ds-where p.hint{margin:4px 0 0;font-size:12px;line-height:1.32}
+  #dsCard2 .ds-watch-intro{margin:4px 0 0;font-size:12.5px;line-height:1.3}
+  #dsCard2 .row{margin-top:6px;gap:6px}
+  #dsCard2 .row button{padding:7px 10px;font-size:13px}
+  #dsCard2 .ds-tap-head{font-size:13.5px;margin:7px 0 0}
+  #dsCard2 .ds-tap-copy{margin:2px 0 0;font-size:12px;line-height:1.28}
+  .ds-aimfig{margin:10px 0 0}
+  .ds-aimfig svg{max-width:340px}
+  @media (min-width:680px){
+    .ds-hero-top{grid-template-columns:minmax(0,1fr) 126px;gap:14px}
+    .ds-hero-lead{font-size:13.5px;line-height:1.38}
+    .ds-herofig svg{max-height:76px}
+    .ds-safety-inline{font-size:12px;padding:4px 9px}
+    .ds-platefig{width:136px}
+    .ds-platefig svg{max-width:136px}
+  }
+  @media (min-width:900px){
+    header.suite{padding:8px 24px 7px}
+    header.suite .mark{width:34px;height:34px;font-size:18px}
+    header.suite .name{font-size:19px}
+  }
+  @media (min-width:1024px){
+    main{max-width:1180px;padding:8px 24px 16px}
+    footer{max-width:1180px;padding-left:24px;padding-right:24px}
+    .ds-cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 18px;align-items:start}
+    .ds-col{display:block}
+    #screen-sessions,#screen-help{max-width:860px;margin:0 auto}
+    #sampleBar{max-width:1180px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div id="oicBar" style="display:none;text-align:right;padding:8px 8px 0;max-width:760px;margin:0 auto;">
+  <a id="oicBtn" href="#" style="display:inline-block;font:600 13px/1 Verdana, sans-serif;color:#16233F;background:#E8A317;border-radius:999px;padding:10px 16px;text-decoration:none;">Open in Chrome</a>
+</div>
+<script>
+(function(){
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isPlainChrome = /Chrome\//.test(ua) && !/SamsungBrowser|EdgA|Edg\/|OPR\/|Brave/i.test(ua);
+  if (!isAndroid || isPlainChrome) return;
+  var bar = document.getElementById('oicBar');
+  var btn = document.getElementById('oicBtn');
+  if (!bar || !btn) return;
+  btn.href = 'intent://' + location.host + location.pathname + location.search +
+    '#Intent;scheme=https;package=com.android.chrome;end';
+  bar.style.display = 'block';
+})();
+</script>
+
+<header class="suite">
+  <div class="mark" aria-hidden="true">M<svg class="ds-markled" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="6.5" fill="#F5C04A" opacity=".45" class="ds-led-glow"/><circle cx="7" cy="7" r="3.6" fill="#F5C04A" stroke="#2A1C02" stroke-width="1"/></svg></div>
+  <div>
+    <div class="linename">Rule of Thumb</div>
+    <div class="name">Meter Blink</div>
+    <div class="tagline">Read live whole-house watts from your meter's blink.</div>
+  </div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Meter Blink sections">
+  <button id="tab-measure" class="active" role="tab" aria-selected="true"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="7.5" y="5.5" width="9" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.5" cy="15" r="2" fill="#E8A317" stroke="currentColor" stroke-width="1"/><path d="M13 14h3.5M13 16.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Measure</span></button>
+  <button id="tab-sessions" role="tab" aria-selected="false"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Sessions</span></button>
+  <button id="tab-help" role="tab" aria-selected="false"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1.1" fill="currentColor"/></svg><span>Help</span></button>
+</nav>
+<main>
+<div id="sampleBar" class="samplebar">
+  <button id="btnSample" class="accent">Try the sample</button>
+  <button id="btnBackMine" class="secondary hidden">Back to my data</button>
+  <span id="sampleTag" class="sampletag hidden">Sample data — not yours</span>
+</div>
+<!-- ============ MEASURE ============ -->
+<section id="screen-measure">
+  <nav class="ds-steps" id="dsSteps" aria-label="Measure steps">
+    <button type="button" class="ds-step" data-target="dsCard1"><span class="dot">1</span><span>Pulse constant</span></button>
+    <button type="button" class="ds-step" data-target="dsCard2"><span class="dot">2</span><span>Test light</span></button>
+    <button type="button" class="ds-step" data-target="dsCard3"><span class="dot">3</span><span>Live watts</span></button>
+  </nav>
+  <div class="card" id="dsCard0">
+    <div class="ds-hero-top">
+      <p class="ds-hero-lead">Meter Blink times the blinking test light on your electricity meter and turns the gaps into live whole-house watts. Enter your blinks-per-kWh below, then tap <b>Start camera</b> or count by eye.</p>
+      <figure class="ds-herofig" role="img" aria-label="A phone held up to an electricity meter. The meter's small test light sits in the middle of the phone's picture; the gap between two blinks becomes watts.">
+    <svg viewBox="0 0 340 250" aria-hidden="true" focusable="false">
+      <rect x="0" y="0" width="340" height="250" rx="14" fill="#F1EADB"/>
+      <rect x="26" y="18" width="136" height="160" rx="18" fill="#DCD3C0" stroke="#8A8273" stroke-width="2"/>
+      <rect x="38" y="30" width="112" height="100" rx="10" fill="#FFFDF7" stroke="#B9AE94" stroke-width="1.5"/>
+      <rect x="50" y="42" width="88" height="26" rx="4" fill="#2E2A22"/>
+      <rect x="54" y="46" width="80" height="18" rx="2" fill="#3A352B"/>
+      <rect x="46" y="86" width="60" height="24" rx="4" fill="#F7E8C8" stroke="#B96A00" stroke-width="1.2"/>
+      <text x="76" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#1A1814" font-family="Verdana,sans-serif">imp/kWh</text>
+      <circle cx="128" cy="98" r="15" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
+      <circle cx="128" cy="98" r="6.5" fill="#F5C04A" stroke="#B96A00" stroke-width="1.5" class="ds-led-core"/>
+      <rect x="40" y="142" width="108" height="24" rx="6" fill="#CFC5B0"/>
+      <path d="M94 178c-9 12-4 24 6 22" fill="none" stroke="#8A8273" stroke-width="1.8"/>
+      <rect x="99" y="193" width="15" height="11" rx="2" fill="#C05A2E"/>
+      <path d="M142 98 206 105" stroke="#B96A00" stroke-width="2" stroke-dasharray="5 5"/>
+      <rect x="206" y="22" width="100" height="170" rx="16" fill="#16233F"/>
+      <rect x="214" y="36" width="84" height="138" rx="8" fill="#2A1C02"/>
+      <circle cx="256" cy="105" r="24" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
+      <circle cx="256" cy="105" r="9" fill="#F5C04A" class="ds-led-core"/>
+      <rect x="238.5" y="76.25" width="35" height="57.5" fill="none" stroke="#F5C04A" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="256" cy="29" r="2.2" fill="#3A4A6A"/>
+      <path d="M140 236h26l4-18 4 18h52l4-18 4 18h52l4-18 4 18h36" fill="none" stroke="#B96A00" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="170" cy="216" r="3.2" fill="#F5C04A" stroke="#B96A00"/>
+      <circle cx="230" cy="216" r="3.2" fill="#F5C04A" stroke="#B96A00"/>
+      <circle cx="290" cy="216" r="3.2" fill="#F5C04A" stroke="#B96A00"/>
+      <path d="M230 209v-5h60v5" fill="none" stroke="#1A1814" stroke-width="1.3"/>
+      <text x="260" y="200" text-anchor="middle" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">gap</text>
+    </svg>
+  </figure>
+    </div>
+    <p class="ds-safety-inline"><b>Safety:</b> the meter is utility property — removable tape only; never disturb the meter seal or open the meter can.</p>
+  </div>
+  <div class="ds-cols">
+  <div class="ds-col ds-colA">
+  <div class="card ds-o1" id="dsCard1">
+    <div class="ds-step1-head">
+      <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10.5h5M6 13.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="13" y="9.5" width="5.5" height="5" rx="1" fill="#F7E8C8" stroke="currentColor" stroke-width="1.3"/></svg>1 · Your meter's pulse constant</h2>
+      <figure class="ds-platefig" role="img" aria-label="Where the pulse constant sits on the meter face, with the number you type shown beside imp/kWh.">
+      <svg viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+        <rect x="10" y="10" width="100" height="90" rx="12" fill="#DCD3C0" stroke="#8A8273" stroke-width="1.5"/>
+        <rect x="20" y="20" width="80" height="70" rx="7" fill="#FFFDF7" stroke="#B9AE94"/>
+        <rect x="28" y="28" width="64" height="18" rx="3" fill="#2E2A22"/>
+        <circle cx="37" cy="66" r="5" fill="#F5C04A" stroke="#B96A00"/>
+        <rect x="50" y="58" width="42" height="16" rx="2" fill="#F7E8C8" stroke="#B96A00" stroke-width="2"/>
+        <path d="M92 58 150 24M92 74 150 86" fill="none" stroke="#B96A00" stroke-width="1.3" stroke-dasharray="3 3"/>
+        <rect x="150" y="20" width="140" height="70" rx="10" fill="#F7E8C8" stroke="#B96A00" stroke-width="2"/>
+        <text id="dsPlateVal" x="220" y="55" text-anchor="middle" font-size="22" font-weight="bold" font-family="Georgia,serif" fill="#1A1814">____</text>
+        <text x="220" y="77" text-anchor="middle" font-size="12" font-family="Verdana,sans-serif" fill="#5a5344">imp/kWh</text>
+      </svg>
+      <figcaption class="hint">Your number shows here as you type it.</figcaption>
+    </figure>
+    </div>
+    <div class="ds-inputs-grid">
+      <div>
+        <label class="f" for="impInput">Blinks per kWh (imp/kWh)</label>
+        <input type="number" id="impInput" inputmode="decimal" min="1" step="any" placeholder="e.g. 1000">
+      </div>
+      <div>
+        <label class="f" for="labelInput">Session label (optional)</label>
+        <input type="text" id="labelInput" placeholder="e.g. dryer on">
+      </div>
+    </div>
+    <details class="ds-where">
+      <summary>Where to find imp/kWh on your meter</summary>
+      <p class="hint">Where to find it: printed on the meter's face or nameplate, labelled "imp/kWh", "P/kWh" or "LED pulse constant". Common values are 800, 1,000 and 3,200, but they vary — type the number on <i>your</i> meter. The reading is only right if this number is.</p>
+    </details>
+  </div>
+
+  <div class="card ds-o2" id="dsCard2">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="2" width="11" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="9" y="8.5" width="6" height="7" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 1.5"/><circle cx="12" cy="12" r="1.8" fill="#E8A317"/></svg>2 · Watch the test light</h2>
+    <p class="ds-watch-intro">Tap <b>Start camera</b>, then hold the phone steady so the blinking test light fills the middle of the picture. Keep it there — each blink updates the watts.</p>
+    <div class="row">
+      <button id="btnCam" class="accent">Start camera</button>
+      <button id="btnFacing" class="secondary">Use front camera</button>
+    </div>
+    <div class="ds-camwrap"><video id="cam" class="hidden" playsinline muted autoplay></video><div class="ds-cambox ds-off" id="dsCamBox" aria-hidden="true"></div></div>
+    <p class="hint ds-cap ds-off" id="dsCamCap">The camera reads the light inside this box.</p>
+    <div class="levelwrap hidden" id="levelWrap">
+      <div style="font-size:12.5px;margin-bottom:4px"><span class="blinkdot" id="blinkDot"></span><span id="levelText">Light level: —</span></div>
+      <div class="levelbar"><div class="levelfill" id="levelFill"></div></div>
+    </div>
+    <p class="notice red hidden" id="camError" style="margin-top:10px"></p>
+    <p class="notice hidden" id="noBlinkNote" style="margin-top:10px">No blink seen yet. If your meter's light is infrared it may be invisible to this camera — tap <b>Use front camera</b>. Some meters have no pulse light at all (an LCD segment blinks instead); this tool cannot read those. You can also count by eye with the tap button below.</p>
+    <h3 class="ds-tap-head">No camera luck? Count by eye</h3>
+    <p class="ds-tap-copy">Tap <b>Tap — the light just blinked</b> at the moment the light blinks, each time it blinks. The same maths runs on your taps.</p>
+    <div class="row">
+      <button id="btnTap" class="secondary">Tap — the light just blinked</button>
+      <button id="btnResetCount" class="secondary">Reset count</button>
+    </div>
+    <figure class="ds-aimfig" id="dsAim" role="img" aria-label="Aim so the test light sits inside the dashed box in the middle of the picture, not at the edge.">
+      <svg viewBox="0 0 300 132" aria-hidden="true" focusable="false">
+        <rect x="20" y="10" width="120" height="90" rx="6" fill="#2A1C02"/>
+        <rect x="32" y="20" width="96" height="70" rx="8" fill="#3A3226"/>
+        <circle cx="80" cy="55" r="14" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
+        <circle cx="80" cy="55" r="6" fill="#F5C04A" class="ds-led-core"/>
+        <rect x="55" y="36.25" width="50" height="37.5" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <rect x="160" y="10" width="120" height="90" rx="6" fill="#2A1C02"/>
+        <rect x="150" y="20" width="60" height="70" rx="8" fill="#3A3226"/>
+        <circle cx="178" cy="26" r="6" fill="#F5C04A"/>
+        <rect x="195" y="36.25" width="50" height="37.5" fill="none" stroke="#F5C04A" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <rect x="150" y="10" width="10" height="90" fill="#FAF7F0"/>
+        <circle cx="80" cy="117" r="11" fill="#1F5C45"/>
+        <path d="M74.5 117l3.8 3.8 7-7.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="220" cy="117" r="11" fill="#C05A2E"/>
+        <path d="M215.5 112.5l9 9m0-9-9 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <figcaption class="hint ds-cap">Put the test light inside the dashed box &mdash; the camera reads only that middle part of the picture.</figcaption>
+    </figure>
+    <p class="hint" id="facingHint">Rear camera is showing. Many meter pulse lights are infrared: if the light looks invisible on the rear camera, tap <b>Use front camera</b> — front cameras often see infrared as a purple flicker.</p>
+  </div>
+  </div>
+  <div class="ds-col ds-colB">
+  <div class="card ds-o3" id="dsCard3">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 2.5 5.5 13.5h5.5l-1 8 8-11h-5.5z" fill="#F7E8C8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>3 · Live watts</h2>
+    <div class="readout" style="margin-top:10px">
+      <svg class="ds-bigled" id="dsBigLed" viewBox="0 0 42 42" aria-hidden="true" focusable="false"><circle class="g" cx="21" cy="21" r="20"/><circle class="c" cx="21" cy="21" r="8.5"/></svg>
+      <div class="big" id="wattsBig">— W</div>
+      <div class="unit" id="wattsAvg">average — W</div>
+      <div class="stats">
+        <div class="stat">Blinks counted<b id="statCount">0</b></div>
+        <div class="stat">Last gap<b id="statGap">—</b></div>
+        <div class="stat">Blink rate<b id="statRate">—</b></div>
+      </div>
+      <div class="sub" id="wattsState">Waiting for two blinks — watts come from the gap between them.</div>
+    </div>
+    <div class="ds-tl" aria-hidden="true">
+      <div class="ds-tl-head"><span class="ds-tl-key"><i class="k-tick"></i>Blinks counted</span><span class="ds-tl-key"><i class="k-line"></i>Light level</span></div>
+      <div class="ds-tl-plot">
+        <svg viewBox="0 0 300 84" preserveAspectRatio="none" focusable="false"><polyline id="dsTrace" points="" fill="none" stroke="#E9DCBC" stroke-opacity=".6" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+        <div class="ds-gapwrap"><div class="ds-gap ds-off" id="dsGap"><span id="dsGapTxt"></span></div></div>
+        <div class="ds-ticks" id="dsTicks"></div>
+        <p class="ds-tl-empty" id="dsTlEmpty">Blinks show here as they are counted.</p>
+      </div>
+      <div class="ds-tl-axis"><span>10 s ago</span><span>now</span></div>
+    </div>
+    <p class="notice red hidden" id="rateWarn" style="margin-top:12px">Blinks are arriving near this camera's frame rate, so some may be missed — treat the watts as a low estimate; this reading may be under-counting.</p>
+    <div class="row">
+      <button id="btnSave" class="accent" disabled>Save this reading</button>
+    </div>
+    <p class="hint">Saving stores the average watts with the time, your imp/kWh and the session label on the Sessions tab — on this phone only.</p>
+  </div>
+
+  <div class="card ds-o4" id="sampleCard">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 17h4.5l1.5-11 1.5 11h5l1.5-11 1.5 11H22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Sample reading</h2>
+    <p style="margin:6px 0 0">A meter marked <b>1,000 imp/kWh</b> blinking once every <b>3.6 seconds</b> is passing <b>1,000 W</b> — one blink is 1/1,000 of a kilowatt-hour, and 3,600 seconds ÷ 3.6 ÷ 1,000 = 1 kW. Tap <b>Try the sample</b> to see sample sessions on the Sessions tab.</p>
+    <figure class="ds-samplefig" role="img" aria-label="Blinks spaced 3.6 seconds apart on a time line.">
+      <svg viewBox="0 0 320 96" aria-hidden="true" focusable="false">
+        <rect x="0" y="0" width="320" height="96" rx="10" fill="#2A1C02"/>
+        <circle cx="30" cy="48" r="17" fill="#F5C04A" opacity=".9" class="ds-led-glow"/>
+        <circle cx="30" cy="48" r="7.5" fill="#F5C04A" class="ds-led-core"/>
+        <path d="M62 74h8M70 74v-34M70 74h80M150 74v-34M150 74h80M230 74v-34M230 74h80M310 74v-34" fill="none" stroke="#F5C04A" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M72 30v-6h76v6M152 30v-6h76v6M232 30v-6h76v6" fill="none" stroke="#E9DCBC" stroke-width="1.3"/>
+        <text x="110" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+        <text x="190" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+        <text x="270" y="19" text-anchor="middle" font-size="11" fill="#F7EFDA" font-family="Verdana,sans-serif">3.6 s</text>
+      </svg>
+    </figure>
+    <div class="ds-eq" aria-label="1,000 imp/kWh and a 3.6 s gap make 1,000 W"><span class="ds-chip">1,000 imp/kWh</span><span aria-hidden="true">+</span><span class="ds-chip">3.6 s gap</span><span aria-hidden="true">&rarr;</span><span class="ds-chip out">1,000 W</span></div>
+  </div>
+
+  <div class="card ds-o5" id="dsCard4">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.3" r="1.2" fill="currentColor"/></svg>What this reading can and cannot say</h2>
+    <div class="ds-lim"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="7" y="3" width="18" height="26" rx="4" fill="#FFFDF7" stroke="#1A1814" stroke-width="1.6"/><rect x="10" y="7" width="12" height="6" rx="1" fill="#2E2A22"/><circle cx="12.5" cy="20" r="2.6" fill="#F5C04A" stroke="#B96A00"/><path d="M17 19h4M17 22h3" stroke="#1A1814" stroke-width="1.3" stroke-linecap="round"/></svg></span><p style="margin:8px 0 0">Reads only meters with a blinking test light. Accurate if you enter the right blinks-per-kWh printed on your meter. Whole-house only; it can't see a single outlet.</p></div>
+    <div class="ds-lim"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="9" y="3" width="14" height="26" rx="3" fill="#16233F"/><rect x="11" y="7" width="10" height="17" rx="1.5" fill="#2A1C02"/><circle cx="16" cy="15.5" r="5" fill="#9B6FD0" opacity=".55" class="ds-flick"/><circle cx="16" cy="15.5" r="2.4" fill="#C9A8F0"/></svg></span><p>Many smart-meter pulse lights are infrared, not visible light. Rear phone cameras usually filter infrared out; front cameras often see it as a purple flicker. If the light looks invisible, try the front camera. Some meters have no pulse light at all (an LCD segment instead) — this tool cannot read those, and it will not invent a number for them.</p></div>
+    <div class="ds-lim"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="8" width="26" height="16" rx="2" fill="#2A1C02"/><path d="M5 10.5h2M10 10.5h2M15 10.5h2M20 10.5h2M25 10.5h2M5 21.5h2M10 21.5h2M15 21.5h2M20 21.5h2M25 21.5h2" stroke="#E9DCBC" stroke-width="1.6"/><rect x="5" y="13" width="6" height="6" fill="#5C4A1E"/><rect x="13" y="13" width="6" height="6" fill="#F5C04A"/><rect x="21" y="13" width="6" height="6" fill="#5C4A1E"/></svg></span><p>Phone cameras sample about 30 frames a second. At a high pulse constant under heavy load, blinks can come too fast to count reliably; when the blink rate gets near the frame rate, this app warns that it may be under-counting rather than showing a silent number.</p></div>
+    <div class="ds-lim safety"><span class="ds-limic"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M12 4a6 6 0 0 0 0 12" fill="none" stroke="#1A1814" stroke-width="1.8"/><path d="M12 16c3 3.5 6 5.5 9 6" fill="none" stroke="#1A1814" stroke-width="1.8"/><rect x="18.5" y="18.5" width="10" height="9" rx="1.6" fill="#C05A2E" stroke="#1A1814" stroke-width="1.2"/><circle cx="23.5" cy="23" r="1.4" fill="#FFFDF7"/></svg></span><p><b>Safety:</b> the meter is utility property. Never attach anything but removable tape. Never break, peel, or disturb the meter seal. Never open the meter can.</p></div>
+  </div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ SESSIONS ============ -->
+<section id="screen-sessions" class="hidden">
+  <div class="card">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Saved readings</h2>
+    <p style="margin:6px 0 0" id="sessEmpty">Nothing saved yet. Take a reading on the Measure tab and tap <b>Save this reading</b>.</p>
+    <div class="ds-readings ds-off" id="dsReadings" aria-hidden="true">
+      <div id="dsBars"></div>
+      <p class="hint">Bars are drawn to scale against the highest reading shown. Tap one to find its row in the table.</p>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="sessions hidden" id="sessTable">
+      <thead><tr><th>When</th><th>imp/kWh</th><th>Watts</th><th>Label</th><th></th></tr></thead>
+      <tbody id="sessBody"></tbody>
+    </table>
+    </div>
+    <div class="row ds-dup-sample">
+      <button id="btnSample2" class="accent">Try the sample</button>
+      <button id="btnBackMine2" class="secondary hidden">Back to my data</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 20V5M8 5 4.5 8.5M8 5l3.5 3.5M16 4v15m0 0-3.5-3.5M16 19l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Move readings in or out</h2>
+    <div class="row">
+      <button id="btnExport" class="secondary">Export CSV</button>
+      <button id="btnSampleCsv" class="secondary">Download a sample CSV</button>
+      <button id="btnImportOpen" class="secondary">Import CSV</button>
+    </div>
+    <div id="importBox" class="hidden" style="margin-top:12px">
+      <label class="f" for="csvFile">Choose a CSV file</label>
+      <input type="file" id="csvFile" accept=".csv,text/csv">
+      <div id="mapBox" class="hidden">
+        <p class="hint">Match each Meter Blink field to a column in your file, then tap <b>Import readings</b>.</p>
+        <label class="f" for="mapWhen">When</label><select id="mapWhen"></select>
+        <label class="f" for="mapImp">imp/kWh</label><select id="mapImp"></select>
+        <label class="f" for="mapWatts">Watts</label><select id="mapWatts"></select>
+        <label class="f" for="mapNote">Label / notes</label><select id="mapNote"></select>
+        <div class="row">
+          <button id="btnImportGo" class="accent">Import readings</button>
+          <button id="btnImportCancel" class="secondary">Cancel import</button>
+        </div>
+        <p class="hint" id="importMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HELP ============ -->
+<section id="screen-help" class="hidden">
+  <div class="card">
+    <h2 style="font-size:17px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 17h4.5l1.5-11 1.5 11h5l1.5-11 1.5 11H22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>How Meter Blink works</h2>
+    <p style="margin:8px 0 0">Most smart meters blink a small test light once for a fixed slice of energy. That slice is printed on the meter as a pulse constant — imp/kWh, blinks per kilowatt-hour. One blink at 1,000 imp/kWh is 1/1,000 of a kWh. Time the gap between two blinks and the maths is:</p>
+    <div class="kv"><span>Power (watts)</span><b>3,600,000 ÷ (gap in seconds × imp/kWh)</b></div>
+    <div class="kv"><span>Example: 3.6 s gap, 1,000 imp/kWh</span><b>1,000 W</b></div>
+    <figure class="ds-helpfig" role="img" aria-label="Meter face with its test light, pulse constant and meter seal labelled, and a blink line showing the gap between two blinks.">
+      <svg viewBox="0 0 320 218" aria-hidden="true" focusable="false">
+        <rect x="14" y="10" width="110" height="120" rx="14" fill="#DCD3C0" stroke="#8A8273" stroke-width="1.5"/>
+        <rect x="24" y="20" width="90" height="78" rx="8" fill="#FFFDF7" stroke="#B9AE94"/>
+        <rect x="34" y="30" width="70" height="20" rx="3" fill="#2E2A22"/>
+        <circle cx="46" cy="74" r="6" fill="#F5C04A" stroke="#B96A00" stroke-width="1.3"/>
+        <rect x="62" y="66" width="44" height="16" rx="2" fill="#F7E8C8" stroke="#B96A00" stroke-width="1.3"/>
+        <path d="M62 130c-8 10-3 20 8 18" fill="none" stroke="#8A8273" stroke-width="1.6"/>
+        <rect x="70" y="141" width="13" height="10" rx="2" fill="#C05A2E"/>
+        <path d="M46 80v32h100M106 74h40M83 146h63" fill="none" stroke="#1A1814" stroke-width="1"/>
+        <text x="150" y="116" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">test light</text>
+        <text x="150" y="78" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">pulse constant (imp/kWh)</text>
+        <text x="150" y="150" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">meter seal</text>
+        <path d="M14 208h24l4-20 4 20h72l4-20 4 20h72l4-20 4 20h72l4-20 4 20h10" fill="none" stroke="#B96A00" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M122 184v-6h80v6" fill="none" stroke="#1A1814" stroke-width="1.2"/>
+        <text x="162" y="173" text-anchor="middle" font-size="11" fill="#1A1814" font-family="Verdana,sans-serif">gap</text>
+      </svg>
+    </figure>
+    <p>This is the standard pulse-constant relationship for utility meters with an LED pulse output (the IEC 62053 meter family and manufacturer meter manuals describe the same constant). Pulse constants in the wild run about 800 to 10,000 imp/kWh, which is why you type the number printed on your own meter instead of this app assuming one.</p>
+    <h3 style="font-size:15px;margin-top:12px">Standing at the meter</h3>
+    <ul class="tight">
+      <li>Flip one breaker or switch one big load on and off, and watch the watts change — that difference is roughly what that load draws.</li>
+      <li>Prop the phone steady; a moving phone makes the light level jump and can fake a blink.</li>
+      <li>Shade the meter face if bright sun is washing the light out.</li>
+    </ul>
+    <h3 style="font-size:15px;margin-top:12px">If the light looks invisible</h3>
+    <p>Many smart-meter pulse lights are infrared, not visible light. Rear phone cameras usually filter infrared out; front cameras often see it as a purple flicker. If the light looks invisible, try the front camera. Some meters have no pulse light at all (an LCD segment instead) — this tool cannot read those, and it will not invent a number for them.</p>
+    <div class="ds-irpair" aria-hidden="true">
+      <figure><svg viewBox="0 0 120 90" focusable="false"><rect width="120" height="90" fill="#1B1712"/><rect x="22" y="14" width="76" height="62" rx="8" fill="#2E2A22"/><circle cx="60" cy="45" r="7" fill="none" stroke="#6B6252" stroke-width="1.6"/></svg><figcaption>Rear camera</figcaption></figure>
+      <figure><svg viewBox="0 0 120 90" focusable="false"><rect width="120" height="90" fill="#1B1712"/><rect x="22" y="14" width="76" height="62" rx="8" fill="#2E2A22"/><circle cx="60" cy="45" r="17" fill="#9B6FD0" opacity=".55" class="ds-flick"/><circle cx="60" cy="45" r="7" fill="#C9A8F0"/></svg><figcaption>Front camera</figcaption></figure>
+    </div>
+    <h3 style="font-size:15px;margin-top:12px">Fast meters, heavy loads</h3>
+    <p>Phone cameras sample about 30 frames a second. At a 10,000 imp/kWh constant under a 10 kW load, blinks approach 28 a second — at the edge of countable. When the blink rate gets near the frame rate, the Measure tab warns that the reading may be under-counting.</p>
+    <h3 style="font-size:15px;margin-top:12px"><svg class="ds-hicon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3.5a4.5 4.5 0 0 0 0 9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 12.5c2 2.5 4 4 6 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="6.5" rx="1.2" fill="#C05A2E" stroke="currentColor" stroke-width="1.2"/></svg>Safety</h3>
+    <p>The meter is utility property. Never attach anything but removable tape. Never break, peel, or disturb the meter seal. Never open the meter can.</p>
+    <h3 style="font-size:15px;margin-top:12px">Your data</h3>
+    <p>Readings are stored on this phone only, in this browser. Nothing is uploaded; the camera picture is analysed on the phone and never recorded or sent anywhere.</p>
+    <p style="margin-top:12px">This app was designed and built with help from AI tools and checked by a person.</p>
+  </div>
+</section>
+</main>
+<footer>Meter Blink · a Rule of Thumb instrument. Whole-house watts from your meter's blink — an estimate from the pulse constant you enter, not a utility reading.</footer>
+
+<script>
+"use strict";
+var KEY = "fac_meter_blink_v1";
+var state = { imp: "", records: [] };
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") { state.imp = p.imp || ""; state.records = Array.isArray(p.records) ? p.records : []; } }
+} catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+var SAMPLE = [
+  { ts: "2026-12-06T17:42:00", imp: 1000, watts: 212,  note: "Sample — house idle, evening" },
+  { ts: "2026-12-06T17:47:00", imp: 1000, watts: 2410, note: "Sample — kettle on" },
+  { ts: "2026-12-06T18:05:00", imp: 1000, watts: 4860, note: "Sample — dryer and oven on" },
+  { ts: "2026-12-06T18:12:00", imp: 1000, watts: 355,  note: "Sample — dryer off again" }
+];
+var sampleMode = false;
+function shownRecords() { return sampleMode ? SAMPLE : state.records; }
+
+function $(id) { return document.getElementById(id); }
+
+/* ---------- tabs ---------- */
+var screens = { measure: $("screen-measure"), sessions: $("screen-sessions"), help: $("screen-help") };
+var tabBtns = { measure: $("tab-measure"), sessions: $("tab-sessions"), help: $("tab-help") };
+function showTab(name) {
+  for (var k in screens) {
+    screens[k].classList.toggle("hidden", k !== name);
+    tabBtns[k].classList.toggle("active", k === name);
+    tabBtns[k].setAttribute("aria-selected", k === name ? "true" : "false");
+  }
+  if (name === "sessions") renderSessions();
+}
+tabBtns.measure.addEventListener("click", function () { showTab("measure"); });
+tabBtns.sessions.addEventListener("click", function () { showTab("sessions"); });
+tabBtns.help.addEventListener("click", function () { showTab("help"); });
+
+/* ---------- sample mode ---------- */
+function setSample(on) {
+  sampleMode = on;
+  $("btnBackMine").classList.toggle("hidden", !on);
+  $("btnBackMine2").classList.toggle("hidden", !on);
+  $("sampleTag").classList.toggle("hidden", !on);
+  $("btnSample").classList.toggle("hidden", on);
+  $("btnSample2").classList.toggle("hidden", on);
+  renderSessions();
+}
+$("btnSample").addEventListener("click", function () { setSample(true); showTab("sessions"); });
+$("btnSample2").addEventListener("click", function () { setSample(true); });
+$("btnBackMine").addEventListener("click", function () { setSample(false); });
+$("btnBackMine2").addEventListener("click", function () { setSample(false); });
+
+/* ---------- pulse engine (shared by camera and tap) ---------- */
+var pulses = [];           // performance.now() timestamps, ms
+var framesSeen = 0, fpsWindowStart = 0, fps = 0;
+function currentImp() {
+  var v = parseFloat($("impInput").value);
+  return (isFinite(v) && v > 0) ? v : null;
+}
+function wattsFor(gapSec, imp) { return 3600000 / (gapSec * imp); }
+function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
+
+function registerPulse(now) {
+  if (pulses.length && now - pulses[pulses.length - 1] < 70) return; // refractory
+  pulses.push(now);
+  if (pulses.length > 40) pulses.shift();
+  var dot = $("blinkDot");
+  dot.classList.add("on");
+  setTimeout(function () { dot.classList.remove("on"); }, 130);
+  updateReadout();
+}
+function resetCount() {
+  pulses = [];
+  updateReadout();
+}
+$("btnResetCount").addEventListener("click", resetCount);
+$("btnTap").addEventListener("click", function () { registerPulse(performance.now()); });
+$("impInput").addEventListener("input", function () { state.imp = $("impInput").value; persist(); updateReadout(); });
+if (state.imp) $("impInput").value = state.imp;
+
+function updateReadout() {
+  var imp = currentImp();
+  $("statCount").textContent = String(pulses.length);
+  var gaps = [];
+  for (var i = 1; i < pulses.length; i++) gaps.push((pulses[i] - pulses[i - 1]) / 1000);
+  var lastGap = gaps.length ? gaps[gaps.length - 1] : null;
+  $("statGap").textContent = lastGap ? lastGap.toFixed(2) + " s" : "—";
+  var rate = 0;
+  if (pulses.length > 1) {
+    var span = (pulses[pulses.length - 1] - pulses[0]) / 1000;
+    if (span > 0) rate = (pulses.length - 1) / span;
+  }
+  $("statRate").textContent = rate ? rate.toFixed(1) + " /s" : "—";
+  var warn = rate > 0 && fps > 0 && rate > Math.max(8, fps / 3);
+  $("rateWarn").classList.toggle("hidden", !warn);
+  if (!imp) {
+    $("wattsBig").textContent = "— W";
+    $("wattsAvg").textContent = "average — W";
+    $("wattsState").textContent = pulses.length ? "Type the blinks-per-kWh printed on your meter to turn these blinks into watts." : "Waiting for two blinks — watts come from the gap between them.";
+    $("btnSave").disabled = true;
+    return;
+  }
+  if (!gaps.length) {
+    $("wattsBig").textContent = "— W";
+    $("wattsAvg").textContent = "average — W";
+    $("wattsState").textContent = "One blink counted — waiting for the next one to time the gap.";
+    $("btnSave").disabled = true;
+    return;
+  }
+  var recent = gaps.slice(-5);
+  var inst = wattsFor(lastGap, imp);
+  var avg = wattsFor(median(recent), imp);
+  $("wattsBig").textContent = Math.round(inst).toLocaleString() + " W";
+  $("wattsAvg").textContent = "average " + Math.round(avg).toLocaleString() + " W (median of last " + recent.length + " gap" + (recent.length > 1 ? "s" : "") + ")";
+  $("wattsState").textContent = warn ? "Blinks are arriving near the camera's frame rate — this may be under-counting." : "Live, from the gap between blinks at " + imp + " imp/kWh.";
+  $("btnSave").disabled = false;
+  $("btnSave").dataset.watts = String(Math.round(avg));
+}
+</script>
+
+<script>
+"use strict";
+/* ---------- camera engine ---------- */
+var stream = null, facing = "environment", camRunning = false, camStartAt = 0, noBlinkShown = false;
+var cv = document.createElement("canvas"); cv.width = 96; cv.height = 72;
+var cx = cv.getContext("2d", { willReadFrequently: true });
+var samples = []; // {t, L} rolling 2.5 s window
+var armed = true;
+
+function frameLuminance() {
+  var v = $("cam");
+  if (!v.videoWidth) return null;
+  cx.drawImage(v, 0, 0, 96, 72);
+  var d;
+  try { d = cx.getImageData(28, 21, 40, 30).data; } catch (e) { return null; }
+  var sum = 0, n = 0;
+  for (var i = 0; i < d.length; i += 16) { sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; n++; }
+  return n ? sum / n : null;
+}
+function analyse(now) {
+  if (!camRunning) return;
+  framesSeen++;
+  if (!fpsWindowStart) fpsWindowStart = now;
+  if (now - fpsWindowStart >= 1000) { fps = framesSeen * 1000 / (now - fpsWindowStart); framesSeen = 0; fpsWindowStart = now; }
+  var L = frameLuminance();
+  if (L !== null) {
+    samples.push({ t: now, L: L });
+    while (samples.length && now - samples[0].t > 2500) samples.shift();
+    var mn = 255, mx = 0;
+    for (var i = 0; i < samples.length; i++) { if (samples[i].L < mn) mn = samples[i].L; if (samples[i].L > mx) mx = samples[i].L; }
+    var range = mx - mn;
+    var hi = mn + Math.max(6, range * 0.5);
+    var lo = mn + Math.max(3, range * 0.25);
+    $("levelFill").style.width = Math.max(0, Math.min(100, L / 2.55)) + "%";
+    $("levelText").textContent = "Light level: " + L.toFixed(0) + " (dim " + mn.toFixed(0) + " · bright " + mx.toFixed(0) + ")";
+    if (armed && L > hi) { registerPulse(now); armed = false; }
+    else if (!armed && L < lo) { armed = true; }
+    if (!noBlinkShown && pulses.length === 0 && now - camStartAt > 20000) { $("noBlinkNote").classList.remove("hidden"); noBlinkShown = true; }
+  }
+  requestAnimationFrame(analyse);
+}
+function stopCamera() {
+  camRunning = false;
+  if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  $("cam").classList.add("hidden");
+  $("levelWrap").classList.add("hidden");
+  $("btnCam").textContent = "Start camera";
+}
+function startCamera() {
+  $("camError").classList.add("hidden");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("camError").textContent = "This browser does not offer camera access here, so the camera watch cannot start. You can still count by eye with the tap button below.";
+    $("camError").classList.remove("hidden");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false }).then(function (s) {
+    stream = s;
+    var v = $("cam");
+    v.srcObject = s;
+    v.classList.remove("hidden");
+    $("levelWrap").classList.remove("hidden");
+    camRunning = true; camStartAt = performance.now(); noBlinkShown = false;
+    samples = []; armed = true;
+    $("btnCam").textContent = "Stop camera";
+    requestAnimationFrame(analyse);
+  }).catch(function () {
+    $("camError").textContent = "Camera permission was not given, so the camera watch cannot run. You can still count by eye with the tap button below.";
+    $("camError").classList.remove("hidden");
+  });
+}
+$("btnCam").addEventListener("click", function () { if (camRunning) { stopCamera(); } else { startCamera(); } });
+$("btnFacing").addEventListener("click", function () {
+  facing = (facing === "environment") ? "user" : "environment";
+  $("btnFacing").textContent = (facing === "environment") ? "Use front camera" : "Use rear camera";
+  $("facingHint").innerHTML = (facing === "environment")
+    ? "Rear camera is showing. Many meter pulse lights are infrared: if the light looks invisible on the rear camera, tap <b>Use front camera</b> — front cameras often see infrared as a purple flicker."
+    : "Front camera is showing — this is the one that often sees an infrared pulse light as a purple flicker. Tap <b>Use rear camera</b> to switch back.";
+  if (camRunning) { stopCamera(); startCamera(); }
+});
+
+/* ---------- save reading ---------- */
+$("btnSave").addEventListener("click", function () {
+  var imp = currentImp();
+  var w = parseInt($("btnSave").dataset.watts || "", 10);
+  if (!imp || !isFinite(w)) return;
+  state.records.push({ ts: new Date().toISOString(), imp: imp, watts: w, note: $("labelInput").value.trim() });
+  persist();
+  setSample(false);
+  showTab("sessions");
+});
+</script>
+
+<script>
+"use strict";
+/* ---------- sessions ---------- */
+function fmtWhen(ts) {
+  var d = new Date(ts);
+  if (isNaN(d)) return ts;
+  return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function renderSessions() {
+  var recs = shownRecords();
+  $("sessEmpty").classList.toggle("hidden", recs.length > 0);
+  $("sessEmpty").textContent = sampleMode ? "No sample readings." : "Nothing saved yet. Take a reading on the Measure tab and tap Save this reading.";
+  var tb = $("sessBody");
+  tb.innerHTML = "";
+  recs.slice().reverse().forEach(function (r, ri) {
+    var tr = document.createElement("tr");
+    function td(txt) { var c = document.createElement("td"); c.textContent = txt; return c; }
+    tr.appendChild(td(fmtWhen(r.ts)));
+    tr.appendChild(td(String(r.imp)));
+    tr.appendChild(td(Number(r.watts).toLocaleString() + " W"));
+    tr.appendChild(td(r.note || ""));
+    var c = document.createElement("td");
+    if (!sampleMode) {
+      var del = document.createElement("button");
+      del.className = "secondary small"; del.textContent = "Delete";
+      del.addEventListener("click", function () {
+        state.records.splice(state.records.length - 1 - ri, 1);
+        persist(); renderSessions();
+      });
+      c.appendChild(del);
+    }
+    tr.appendChild(c);
+    tb.appendChild(tr);
+  });
+  $("sessTable").classList.toggle("hidden", recs.length === 0);
+}
+
+/* ---------- CSV ---------- */
+function csvCell(v) { var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function download(name, text) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name; a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+$("btnExport").addEventListener("click", function () {
+  var lines = ["When,Imp per kWh,Watts,Label"];
+  shownRecords().forEach(function (r) { lines.push([csvCell(r.ts), csvCell(r.imp), csvCell(r.watts), csvCell(r.note || "")].join(",")); });
+  download("meter-blink-readings.csv", lines.join("\n") + "\n");
+});
+$("btnSampleCsv").addEventListener("click", function () {
+  var lines = ["When,Imp per kWh,Watts,Label"];
+  SAMPLE.forEach(function (r) { lines.push([csvCell(r.ts), csvCell(r.imp), csvCell(r.watts), csvCell(r.note)].join(",")); });
+  download("meter-blink-sample.csv", lines.join("\n") + "\n");
+});
+function parseCsv(text) {
+  var rows = [], row = [], cur = "", q = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (q) {
+      if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur);
+  if (row.length > 1 || row[0] !== "") rows.push(row);
+  return rows;
+}
+var importRows = null;
+$("btnImportOpen").addEventListener("click", function () { $("importBox").classList.toggle("hidden"); });
+$("btnImportCancel").addEventListener("click", function () { $("mapBox").classList.add("hidden"); $("csvFile").value = ""; importRows = null; });
+$("csvFile").addEventListener("change", function () {
+  var f = $("csvFile").files[0];
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    var rows = parseCsv(String(rd.result || ""));
+    if (rows.length < 2) { $("importMsg").textContent = "That file has no data rows under its header."; $("mapBox").classList.remove("hidden"); return; }
+    importRows = rows;
+    var heads = rows[0];
+    [["mapWhen", /when|date|time/i], ["mapImp", /imp|blink|const/i], ["mapWatts", /watt|power/i], ["mapNote", /label|note/i]].forEach(function (pair) {
+      var sel = $(pair[0]);
+      sel.innerHTML = "";
+      var none = document.createElement("option"); none.value = "-1"; none.textContent = "(not in file)"; sel.appendChild(none);
+      heads.forEach(function (h, idx) { var o = document.createElement("option"); o.value = String(idx); o.textContent = h; sel.appendChild(o); });
+      var guess = heads.findIndex(function (h) { return pair[1].test(h); });
+      sel.value = String(guess);
+    });
+    $("importMsg").textContent = "";
+    $("mapBox").classList.remove("hidden");
+  };
+  rd.readAsText(f);
+});
+$("btnImportGo").addEventListener("click", function () {
+  if (!importRows) return;
+  var iw = parseInt($("mapWhen").value, 10), ii = parseInt($("mapImp").value, 10),
+      ip = parseInt($("mapWatts").value, 10), ino = parseInt($("mapNote").value, 10);
+  if (iw < 0 || ip < 0) { $("importMsg").textContent = "Map at least the When and Watts columns."; return; }
+  var added = 0;
+  for (var r = 1; r < importRows.length; r++) {
+    var row = importRows[r];
+    var w = parseFloat(row[ip]);
+    if (!isFinite(w)) continue;
+    var imp = ii >= 0 ? parseFloat(row[ii]) : NaN;
+    state.records.push({ ts: row[iw] || new Date().toISOString(), imp: isFinite(imp) ? imp : "", watts: Math.round(w), note: ino >= 0 ? (row[ino] || "") : "" });
+    added++;
+  }
+  persist(); setSample(false); renderSessions();
+  $("importMsg").textContent = "Imported " + added + " reading" + (added === 1 ? "" : "s") + ".";
+  $("mapBox").classList.add("hidden");
+});
+updateReadout();
+renderSessions();
+</script>
+
+<script>
+/* ---------- design layer: reads the engine's state and drives only its own drawings ---------- */
+(function () {
+  "use strict";
+  function q(id) { return document.getElementById(id); }
+  function off(el, yes) { if (el) el.classList.toggle("ds-off", !!yes); }
+  var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  /* step bar: tracks the engine's real state */
+  var steps = document.querySelectorAll("#dsSteps .ds-step");
+  var CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  Array.prototype.forEach.call(steps, function (b) {
+    b.addEventListener("click", function () {
+      var t = q(b.getAttribute("data-target"));
+      if (t) t.scrollIntoView({ block: "start", behavior: reduce.matches ? "auto" : "smooth" });
+    });
+  });
+  var stepKey = "";
+  function paintSteps() {
+    var done = [currentImp() !== null, pulses.length >= 2, !q("btnSave").disabled];
+    var cur = done.indexOf(false);
+    var key = done.join(",") + "|" + cur;
+    if (key === stepKey) return;
+    stepKey = key;
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle("done", done[i]);
+      var isCur = (i === cur) || (cur === -1 && i === steps.length - 1);
+      if (isCur) steps[i].setAttribute("aria-current", "step"); else steps[i].removeAttribute("aria-current");
+      steps[i].querySelector(".dot").innerHTML = done[i] ? CHECK : String(i + 1);
+    }
+  }
+
+  /* nameplate: echoes what was typed, nothing calculated */
+  function paintPlate() {
+    var v = String(q("impInput").value || "").trim();
+    if (v.length > 9) v = v.slice(0, 9) + "…";
+    q("dsPlateVal").textContent = v || "____";
+  }
+  q("impInput").addEventListener("input", function () { paintPlate(); paintSteps(); });
+
+  /* camera: aim picture while off, sampled-region box while on */
+  function paintCam() {
+    var shown = !q("cam").classList.contains("hidden");
+    off(q("dsAim"), shown);
+    off(q("dsCamBox"), !shown);
+    off(q("dsCamCap"), !shown);
+  }
+
+  /* big test light mirrors the engine's own blink dot */
+  var dot = q("blinkDot"), big = q("dsBigLed");
+  function mirror() { big.classList.toggle("on", dot.classList.contains("on")); }
+  new MutationObserver(mirror).observe(dot, { attributes: true, attributeFilter: ["class"] });
+
+  /* blink line: the engine's pulse timestamps and light-level bar, last 10 s */
+  var WIN = 10000, trace = [], tickEls = new Map();
+  function xPct(t, now) { return Math.max(0, Math.min(100, (1 - (now - t) / WIN) * 100)); }
+  function paintLine() {
+    var now = performance.now();
+    if (!q("levelWrap").classList.contains("hidden")) {
+      var w = parseFloat(q("levelFill").style.width);
+      if (isFinite(w)) trace.push({ t: now, w: w });
+    }
+    while (trace.length && now - trace[0].t > WIN) trace.shift();
+    var pts = [];
+    for (var i = 0; i < trace.length; i++) {
+      pts.push((xPct(trace[i].t, now) * 3).toFixed(1) + "," + (80 - trace[i].w * 0.5).toFixed(1));
+    }
+    q("dsTrace").setAttribute("points", pts.join(" "));
+    var keep = new Set(), box = q("dsTicks"), inWin = [];
+    for (var j = 0; j < pulses.length; j++) {
+      var t = pulses[j];
+      if (now - t > WIN) continue;
+      keep.add(t); inWin.push(t);
+      var el = tickEls.get(t);
+      if (!el) { el = document.createElement("div"); el.className = "ds-tick"; box.appendChild(el); tickEls.set(t, el); }
+      el.style.left = xPct(t, now).toFixed(2) + "%";
+    }
+    tickEls.forEach(function (el, t) { if (!keep.has(t)) { el.remove(); tickEls.delete(t); } });
+    var g = q("dsGap"), gt = q("statGap").textContent, n = inWin.length, p = pulses.length;
+    if (n >= 2 && gt !== "—" && inWin[n - 1] === pulses[p - 1] && inWin[n - 2] === pulses[p - 2]) {
+      var a = xPct(inWin[n - 2], now), b = xPct(inWin[n - 1], now);
+      g.style.left = a.toFixed(2) + "%";
+      g.style.width = Math.max(0, b - a).toFixed(2) + "%";
+      q("dsGapTxt").textContent = gt;
+      off(g, false);
+    } else off(g, true);
+    off(q("dsTlEmpty"), n > 0 || trace.length > 1);
+  }
+
+  function frame() {
+    if (q("screen-measure").classList.contains("hidden")) return;
+    paintSteps(); paintCam(); paintLine();
+  }
+  setInterval(frame, 100);
+
+  /* saved readings: one bar per reading the engine shows, same order as its table */
+  function buildBars() {
+    var recs = shownRecords().slice().reverse();
+    var wrap = q("dsReadings"), bars = q("dsBars"), rows = q("sessBody").rows;
+    bars.innerHTML = "";
+    if (!recs.length) { off(wrap, true); return; }
+    off(wrap, false);
+    var max = 0;
+    recs.forEach(function (r) { var w = Number(r.watts); if (isFinite(w) && w > max) max = w; });
+    recs.forEach(function (r, i) {
+      var row = rows[i];
+      var w = Number(r.watts);
+      var pct = (max > 0 && isFinite(w) && w > 0) ? (w / max * 100) : 0;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.tabIndex = -1;
+      b.className = "ds-bar" + (sampleMode ? " is-sample" : "");
+      b.style.animationDelay = (i * 0.05).toFixed(2) + "s";
+      var top = document.createElement("span");
+      top.className = "ds-bar-top";
+      var when = row ? row.cells[0].textContent : "";
+      var note = row ? row.cells[3].textContent : "";
+      top.textContent = when + (note ? " · " + note : "");
+      var line = document.createElement("span"); line.className = "ds-bar-row";
+      var track = document.createElement("span"); track.className = "ds-track";
+      var fill = document.createElement("span"); fill.className = "ds-fill"; fill.style.width = pct.toFixed(2) + "%";
+      track.appendChild(fill);
+      var val = document.createElement("span"); val.className = "ds-bar-val";
+      val.textContent = row ? row.cells[2].textContent : "";
+      line.appendChild(track); line.appendChild(val);
+      b.appendChild(top); b.appendChild(line);
+      b.addEventListener("click", function () {
+        var all = q("sessBody").rows;
+        for (var k = 0; k < all.length; k++) all[k].classList.remove("ds-hl");
+        if (all[i]) {
+          all[i].classList.add("ds-hl");
+          all[i].scrollIntoView({ block: "nearest", behavior: reduce.matches ? "auto" : "smooth" });
+        }
+      });
+      bars.appendChild(b);
+    });
+  }
+  new MutationObserver(buildBars).observe(q("sessBody"), { childList: true });
+
+  paintPlate(); paintSteps(); paintCam(); paintLine(); mirror(); buildBars();
+})();
+</script>
+</body>
+</html>
