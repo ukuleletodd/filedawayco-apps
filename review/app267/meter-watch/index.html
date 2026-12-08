@@ -424,7 +424,7 @@
         <p class="hint">Match each Meter Watch field to a column in your file, then tap <b>Import sessions</b>. Nothing is imported until you tap it.</p>
         <label class="f" for="mapWhen">When</label><select id="mapWhen"></select>
         <label class="f" for="mapHow">How (camera / dial readings)</label><select id="mapHow"></select>
-        <label class="f" for="mapLen">Length (minutes)</label><select id="mapLen"></select>
+        <label class="f" for="mapLen">Length (duration, minutes or seconds)</label><select id="mapLen"></select>
         <label class="f" for="mapMoves">Movements</label><select id="mapMoves"></select>
         <label class="f" for="mapResult">Result</label><select id="mapResult"></select>
         <label class="f" for="mapNote">Label / notes</label><select id="mapNote"></select>
@@ -677,6 +677,7 @@ function startWatch() {
   $("resultCard").classList.add("hidden");
   $("eventsList").innerHTML = "";
   $("eventsEmpty").classList.remove("hidden");
+  $("watchState").textContent = "Watching, no movement so far";
   $("btnStartWatch").disabled = true;
   $("btnStopWatch").disabled = false;
   $("btnCam").disabled = true;
@@ -720,6 +721,67 @@ function stopWatch(silent) {
 $("btnStartWatch").addEventListener("click", startWatch);
 $("btnStopWatch").addEventListener("click", function () { stopWatch(false); });
 
+function fmtDurationLong(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  if (sec < 60) return sec + (sec === 1 ? " second" : " seconds");
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return s ? (m + " min " + s + " s") : (m + " min");
+}
+function fmtWatchAdj(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  if (sec < 60) return sec + "-second";
+  return fmtDurationLong(sec);
+}
+function fmtDurationShort(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  if (sec < 60) return sec + " s";
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return s ? (m + " min " + s + " s") : (m + " min");
+}
+function sessionSeconds(r) {
+  if (r && r.seconds != null && r.seconds !== "" && isFinite(Number(r.seconds))) {
+    return Math.max(0, Math.floor(Number(r.seconds)));
+  }
+  if (r && r.minutes != null && r.minutes !== "" && isFinite(Number(r.minutes))) {
+    return Math.max(0, Math.round(Number(r.minutes) * 60));
+  }
+  return null;
+}
+function fmtSessionLen(r) {
+  var sec = sessionSeconds(r);
+  if (sec !== null) return fmtDurationShort(sec);
+  return "";
+}
+function decimalPlaces(raw) {
+  var s = String(raw || "").trim();
+  var dot = s.indexOf(".");
+  if (dot === -1) return 0;
+  var frac = s.slice(dot + 1).replace(/[^0-9].*$/, "");
+  return frac.length;
+}
+function fmtTrimmed(num, places) {
+  if (!places) return String(Math.round(num));
+  return num.toFixed(places).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+}
+function parseDurationCell(raw, header) {
+  var s = String(raw || "").trim();
+  if (!s) return null;
+  var hm = s.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)\b/i);
+  var mm = s.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minute|minutes)\b/i);
+  var sm = s.match(/(\d+(?:\.\d+)?)\s*(?:s|sec|secs|second|seconds)\b/i);
+  if (hm || mm || sm) {
+    var total = 0;
+    if (hm) total += parseFloat(hm[1]) * 3600;
+    if (mm) total += parseFloat(mm[1]) * 60;
+    if (sm) total += parseFloat(sm[1]);
+    return isFinite(total) ? Math.max(0, Math.floor(total)) : null;
+  }
+  var n = parseFloat(s);
+  if (!isFinite(n)) return null;
+  if (/sec/i.test(String(header || ""))) return Math.max(0, Math.floor(n));
+  return Math.max(0, Math.round(n * 60));
+}
+
 function finishWatch(stoppedEarly) {
   watching = false;
   if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
@@ -727,14 +789,23 @@ function finishWatch(stoppedEarly) {
   $("btnStopWatch").disabled = true;
   $("btnCam").disabled = false;
   if (camOn) { $("btnStartWatch").disabled = false; previewLoop(); }
-  var minutes = Math.max(1, Math.round((Date.now() - watchStart) / 60000));
+  var elapsedMs = Math.max(0, Date.now() - watchStart);
+  var seconds = Math.floor(elapsedMs / 1000);
+  var plannedMinutes = Math.round(watchTargetMs / 60000);
+  if (!stoppedEarly && plannedMinutes > 0 && seconds > plannedMinutes * 60) seconds = plannedMinutes * 60;
   var moved = watchEvents.length > 0;
+  var durLong = fmtDurationLong(seconds);
+  var durAdj = fmtWatchAdj(seconds);
   $("watchClock").textContent = "Watch finished";
-  $("watchState").textContent = stoppedEarly ? "Stopped early — the result below covers the time watched." : "The full watch ran.";
+  $("watchState").textContent = stoppedEarly
+    ? "Stopped early after " + durLong + " (planned " + plannedMinutes + " min) — the result below covers the time watched."
+    : "The full " + durLong + " watch ran.";
   pendingSession = {
     ts: new Date(watchStart).toISOString(),
     how: "Camera watch",
-    minutes: minutes,
+    seconds: seconds,
+    minutes: +(seconds / 60).toFixed(2),
+    plannedMinutes: plannedMinutes,
     moves: watchEvents.length,
     result: moved ? "Movement seen — water is flowing" : "No movement seen",
     note: $("labelInput").value.trim(),
@@ -744,11 +815,15 @@ function finishWatch(stoppedEarly) {
   v.className = "verdict " + (moved ? "moving" : "still");
   $("resultBig").textContent = moved ? "Movement seen — water is flowing" : "No movement seen";
   $("resultSub").textContent = moved
-    ? "The leak-indicator wheel turned " + watchEvents.length + " time" + (watchEvents.length === 1 ? "" : "s") + " during a " + minutes + "-minute watch with every tap off. Water is passing through the meter."
-    : "The leak-indicator wheel did not turn during this " + minutes + "-minute watch.";
-  var det = "";
+    ? "The leak-indicator wheel turned " + watchEvents.length + " time" + (watchEvents.length === 1 ? "" : "s") + " during this " + durAdj + " watch with every tap off. Water is passing through the meter."
+    : "The leak-indicator wheel did not turn during this " + durAdj + " watch.";
+  var det = "<div class='kv'><span>Time watched</span><b>" + durLong + "</b></div>" +
+    "<div class='kv'><span>Planned watch</span><b>" + plannedMinutes + " min</b></div>";
+  if (seconds < 60) {
+    det += "<p class='hint' style='margin:8px 0 0'>A watch under 60 seconds is too short to say much — run a longer watch for a reliable check.</p>";
+  }
   if (watchEvents.length) {
-    det = "<p style='margin:0'><b>Movement log</b></p><ul class='events'>";
+    det += "<p style='margin:10px 0 0'><b>Movement log</b></p><ul class='events'>";
     for (var i = 0; i < watchEvents.length; i++) det += "<li>" + fmtClock(new Date(watchEvents[i])) + "</li>";
     det += "</ul>";
   }
@@ -768,18 +843,26 @@ $("btnSaveSession").addEventListener("click", function () {
 
 /* ---------- manual two-reading method ---------- */
 $("btnManual").addEventListener("click", function () {
-  var r1 = parseFloat($("mRead1").value), r2 = parseFloat($("mRead2").value), wait = parseFloat($("mWait").value);
+  var raw1 = $("mRead1").value, raw2 = $("mRead2").value, rawWait = $("mWait").value;
+  var r1 = parseFloat(raw1), r2 = parseFloat(raw2), wait = parseFloat(rawWait);
   var msg = $("manualMsg"), out = $("manualResult");
   out.innerHTML = "";
   if (!isFinite(r1) || !isFinite(r2)) { msg.textContent = "Type both readings first."; return; }
   if (!isFinite(wait) || wait <= 0) { msg.textContent = "Type how many minutes passed between the readings."; return; }
-  var diff = r2 - r1;
+  var places = Math.min(10, Math.max(decimalPlaces(raw1), decimalPlaces(raw2)));
+  var diff = Number((r2 - r1).toFixed(places));
+  var diffStr = fmtTrimmed(diff, places);
+  var waitPlaces = Math.min(6, decimalPlaces(rawWait));
+  var waitClean = Number(wait.toFixed(waitPlaces));
+  var waitStr = fmtTrimmed(waitClean, waitPlaces);
+  var waitUnit = waitClean === 1 ? "minute" : "minutes";
   var result, moves;
-  if (diff > 0) { result = "Dial moved " + diff + " unit" + (diff === 1 ? "" : "s") + " in " + wait + " minutes"; moves = 1; }
-  else if (diff === 0) { result = "Dial did not move in " + wait + " minutes"; moves = 0; }
+  if (diff > 0) { result = "Dial moved " + diffStr + " unit" + (diff === 1 ? "" : "s") + " in " + waitStr + " " + waitUnit; moves = 1; }
+  else if (diff === 0) { result = "Dial did not move in " + waitStr + " " + waitUnit; moves = 0; }
   else { msg.textContent = "The second reading is lower than the first — check the two numbers; a dial does not run backwards."; return; }
   state.sessions.push({
-    ts: new Date().toISOString(), how: "Dial readings", minutes: Math.round(wait),
+    ts: new Date().toISOString(), how: "Dial readings",
+    seconds: Math.round(waitClean * 60), minutes: waitClean,
     moves: moves, result: result, note: $("labelInput").value.trim()
   });
   persist();
@@ -803,7 +886,7 @@ function renderSessions() {
     function td(txt) { var c = document.createElement("td"); c.textContent = txt; return c; }
     tr.appendChild(td(fmtWhen(r.ts)));
     tr.appendChild(td(r.how || ""));
-    tr.appendChild(td(String(r.minutes != null ? r.minutes : "")));
+    tr.appendChild(td(fmtSessionLen(r)));
     tr.appendChild(td(String(r.moves != null ? r.moves : "")));
     tr.appendChild(td(r.result || ""));
     tr.appendChild(td(r.note || ""));
@@ -833,17 +916,18 @@ function download(name, text) {
   setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
 }
 $("btnExport").addEventListener("click", function () {
-  var lines = ["when,how,minutes,movements,result,note"];
+  var lines = ["when,how,duration,seconds,movements,result,note"];
   shownSessions().forEach(function (r) {
-    lines.push([r.ts, r.how, r.minutes, r.moves, r.result, r.note].map(csvEscape).join(","));
+    var sec = sessionSeconds(r);
+    lines.push([r.ts, r.how, fmtSessionLen(r), sec !== null ? sec : "", r.moves, r.result, r.note].map(csvEscape).join(","));
   });
   download("meter-watch-sessions.csv", lines.join("\n"));
 });
 $("btnSampleCsv").addEventListener("click", function () {
   download("meter-watch-sample.csv",
-    "when,how,minutes,movements,result,note\n" +
-    "2026-12-05T22:14:00,Camera watch,30,6,Movement seen — water is flowing,Overnight — all taps off\n" +
-    "2026-12-06T09:02:00,Camera watch,20,0,No movement seen,After the toilet flapper was replaced\n");
+    "when,how,duration,seconds,movements,result,note\n" +
+    "2026-12-05T22:14:00,Camera watch,30 min,1800,6,Movement seen — water is flowing,Overnight — all taps off\n" +
+    "2026-12-06T09:02:00,Camera watch,20 min,1200,0,No movement seen,After the toilet flapper was replaced\n");
 });
 function parseCsv(text) {
   var rows = [], row = [], cur = "", inQ = false;
@@ -869,7 +953,7 @@ var csvRows = null;
 var MAPFIELDS = [
   { id: "mapWhen", keys: ["when", "date", "time"] },
   { id: "mapHow", keys: ["how", "method"] },
-  { id: "mapLen", keys: ["minutes", "length", "duration"] },
+  { id: "mapLen", keys: ["duration", "seconds", "minutes", "length"] },
   { id: "mapMoves", keys: ["movements", "moves", "events"] },
   { id: "mapResult", keys: ["result", "verdict"] },
   { id: "mapNote", keys: ["note", "label", "notes"] }
@@ -915,17 +999,23 @@ $("btnImportGo").addEventListener("click", function () {
     var v = parseInt($(id).value, 10);
     return (v >= 0 && row[v] != null) ? String(row[v]).trim() : "";
   }
+  function colHead(id) {
+    var v = parseInt($(id).value, 10);
+    return (v >= 0 && csvRows[0] && csvRows[0][v] != null) ? String(csvRows[0][v]).trim() : "";
+  }
+  var lenHead = colHead("mapLen");
   var added = 0;
   for (var i = 1; i < csvRows.length; i++) {
     var r = csvRows[i];
     var when = cell(r, "mapWhen");
     if (!when) continue;
-    var mins = parseInt(cell(r, "mapLen"), 10);
+    var sec = parseDurationCell(cell(r, "mapLen"), lenHead);
     var moves = parseInt(cell(r, "mapMoves"), 10);
     state.sessions.push({
       ts: when,
       how: cell(r, "mapHow") || "Imported",
-      minutes: isFinite(mins) ? mins : "",
+      seconds: sec !== null ? sec : "",
+      minutes: sec !== null ? +(sec / 60).toFixed(2) : "",
       moves: isFinite(moves) ? moves : "",
       result: cell(r, "mapResult"),
       note: cell(r, "mapNote")
